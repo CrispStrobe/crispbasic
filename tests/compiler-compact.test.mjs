@@ -211,39 +211,6 @@ for (const [source, code] of [
         error.diagnostics?.[0]?.code === code);
 });
 
-
-test('the Spectrum adapter and ROM format are bound to the standalone Z80 target', async () => {
-    const source = await readFile(new URL('../compiler-platforms/retro/zx-spectrum-rom.c', import.meta.url), 'utf8');
-    assert.equal(compactPlatform('zx-spectrum-rom'), source);
-    const rom = Buffer.alloc(0x4000, 0xff);
-    rom.set([0xc3, 0x00, 0x02]);
-    rom[0x200] = 0x76;
-    assert.equal(validateCompactArtifact('zx-spectrum-rom', rom).resetVector, 0x200);
-    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom.subarray(0, -1)), /must cover/);
-    rom[2] = 0x40;
-    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom), /outside ROM/);
-    rom[2] = 0x02;
-    rom[0x200] = 0xff;
-    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom), /padding/);
-});
-
-const sdcc = process.env.SDCC || 'sdcc';
-test('SDCC links a Spectrum reset ROM for compact BASIC',
-    {skip: spawnSync(sdcc, ['--version']).status !== 0 && 'SDCC unavailable'}, async t => {
-        const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-spectrum-'));
-        t.after(() => rm(directory, {recursive: true, force: true}));
-        const target = 'zx-spectrum-rom';
-        const source = 'PRINT "HELLO, SPECTRUM!"\nFOR I = 1 TO 5\nPRINT ;I\nNEXT I\nEND';
-        const {c} = generateCompactC({...parseCompilerSource(source), target});
-        const sourcePath = path.join(directory, 'program.c');
-        const output = path.join(directory, 'program.bin');
-        await writeFile(sourcePath, c);
-        await buildCompactC({sourcePath, target, output, cc: sdcc});
-        const result = validateCompactArtifact(target, await readFile(output));
-        assert.equal(result.bytes, 0x4000);
-        assert.equal(result.loadAddress, 0);
-    });
-
 test('CrispLib CRC emission is opt-in and only includes the used binding', () => {
     const source = 'PRINT FNclcrc16(65535,49)\n';
     for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
@@ -281,5 +248,89 @@ test('CrispLib sort validates opt-in, scalar arity and duplicate definitions', (
         assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
         assert.throws(() => compileSource('PRINT FNclsortafter(1)\n', options), /expects two arguments/);
         assert.throws(() => compileSource('END\nDEF FNclsortafter(a,b)=a>b\n', options), /supplied by CrispLib/);
+    }
+});
+
+test('CrispLib PRNG is opt-in and accepts one explicit state', () => {
+    for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
+        const options = {target, allowCrispLibPrng: true};
+        const program = 'PRINT FNclprngnext(FNclprngnext(1))\n';
+        assert.throws(() => compileSource(program, {target}), /undefined FNclprngnext|outside the compact/);
+        assert.ok(compileSource(program, options).c.includes(`bindings/basic/prng-${header}.h`));
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
+        assert.throws(() => compileSource('PRINT FNclprngnext(1,2)\n', options), /expects one argument/);
+        assert.throws(() => compileSource('END\nDEF FNclprngnext(a)=a\n', options), /supplied by CrispLib/);
+    }
+});
+
+test('CrispLib hex pair is opt-in and checks the two digit codes', () => {
+    for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
+        const options = {target, allowCrispLibHex: true};
+        const source = 'PRINT FNclhexpair(70,102)\n';
+        assert.throws(() => compileSource(source, {target}), /undefined FNclhexpair|outside the compact/);
+        assert.ok(compileSource(source, options).c.includes(`bindings/basic/hex-${header}.h`));
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic\/hex/);
+        assert.throws(() => compileSource('PRINT FNclhexpair(48)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\nDEF FNclhexpair(a,b)=0\n', options), /supplied by CrispLib/);
+    }
+});
+
+test('CrispLib tokenization emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibJson: true};
+        for (const fn of ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/json-stage|basic\/json-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*json/);
+    }
+});
+
+test('the Spectrum adapter and ROM format are bound to the standalone Z80 target', async () => {
+    const source = await readFile(new URL('../compiler-platforms/retro/zx-spectrum-rom.c', import.meta.url), 'utf8');
+    assert.equal(compactPlatform('zx-spectrum-rom'), source);
+    const rom = Buffer.alloc(0x4000, 0xff);
+    rom.set([0xc3, 0x00, 0x02]);
+    rom[0x200] = 0x76;
+    assert.equal(validateCompactArtifact('zx-spectrum-rom', rom).resetVector, 0x200);
+    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom.subarray(0, -1)), /must cover/);
+    rom[2] = 0x40;
+    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom), /outside ROM/);
+    rom[2] = 0x02;
+    rom[0x200] = 0xff;
+    assert.throws(() => validateCompactArtifact('zx-spectrum-rom', rom), /padding/);
+});
+
+const sdcc = process.env.SDCC || 'sdcc';
+test('SDCC links a Spectrum reset ROM for compact BASIC',
+    {skip: spawnSync(sdcc, ['--version']).status !== 0 && 'SDCC unavailable'}, async t => {
+        const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-spectrum-'));
+        t.after(() => rm(directory, {recursive: true, force: true}));
+        const target = 'zx-spectrum-rom';
+        const source = 'PRINT "HELLO, SPECTRUM!"\nFOR I = 1 TO 5\nPRINT ;I\nNEXT I\nEND';
+        const {c} = generateCompactC({...parseCompilerSource(source), target});
+        const sourcePath = path.join(directory, 'program.c');
+        const output = path.join(directory, 'program.bin');
+        await writeFile(sourcePath, c);
+        await buildCompactC({sourcePath, target, output, cc: sdcc});
+        const result = validateCompactArtifact(target, await readFile(output));
+        assert.equal(result.bytes, 0x4000);
+        assert.equal(result.loadAddress, 0);
+    });
+
+test('CrispLib INI lookup emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibIni: true};
+        for (const fn of ['FNcliniput', 'FNclinifield']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/ini-stage|basic\/ini-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*ini/);
     }
 });

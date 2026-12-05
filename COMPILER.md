@@ -1690,3 +1690,94 @@ pass all three `--allow-crisplib-*` options with `--emit-c` and link
 `c/core/crc16.c`, `c/core/search.c` and `c/core/sort.c`. The search and sort
 routines each need their BASIC binding files. The [qualification record](validation/crisplib-consumer-20261205/README.md)
 includes the provider checks and the standalone Spectrum replay.
+
+[Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
+
+## Explicit PRNG state
+
+Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
+or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
+with the supplier's `c/core/prng.c` and `-I"$SDK" -I"$SDK/include"`.
+The result is 171. Keep the return value as the state for the next call.
+The generator accepts integer states 1 through 30268. Out-of-range
+states return 0, as do fractional numbers in the rich profile.
+Native BBCSDL and restricted browser BBCSDL can append the supplier's
+`prng-interpreter.bas` (with the native SYS shim) or `prng-standalone.bas`
+respectively.
+
+[Supplier adapters](https://github.com/CrispStrobe/CrispLib/tree/f7b42383265c24af9b7f8d49d561cd743e910f9f/bindings/basic)
+
+## Bounded hexadecimal decoding
+
+Enable `--allow-crisplib-hex --emit-c` and link `c/core/hex.c` from the
+corresponding CrispLib SDK. `FNclhexpair(high,low)` accepts two ASCII codes
+and returns a byte, or −1 for an invalid pair. The SDK's
+`bindings/basic/hex.bas` uses this reporter to validate the complete input
+before writing any output to the caller's array. See the SDK's hex guide for
+the array interface, reserved line numbers and interpreter providers.
+
+## Bounded JSON tokenization
+
+Use `--allow-crisplib-json --emit-c` with the CrispLib SDK, add its root and
+`include` to the C include path, and link `c/core/json.c`. The same three
+reporters run in the rich C99 and compact integer C89 profiles.
+
+```basic
+10 r%=FNcljsonput(0,91):r%=FNcljsonput(1,55):r%=FNcljsonput(2,93)
+20 PRINT ;FNcljsontokens(3,2)
+30 PRINT ;FNcljsonfield(1,1):PRINT ;FNcljsonfield(1,2)
+40 END
+```
+
+This stages `[7]`, prints two tokens and the inner value's byte offsets 1 and
+2. Stage up to 127 bytes in consecutive positions beginning at zero. Pass the
+length and token capacity (0–12) to `FNcljsontokens`. After success,
+`FNcljsonfield(index,field)` reads kind (0), start (1), end-exclusive (2)
+or child count (3). A new put or count invalidates the previous inspection.
+The CrispLib JSON guide documents tokenizer results and accepted syntax.
+
+For the native BBCSDL interpreter, append the SDK's numbered
+`bindings/basic/json-interpreter.bas` and load its native JSON adapter.
+For the restricted browser interpreter, build with
+`CRISPLIB_JSON_ROOT=/path/to/CrispLib node scripts/build-wasm.mjs`. This
+links the parser into the worker, records the supplier input hashes and places
+both MIT notices in the runtime's `licenses` folder. Ship those notices with
+applications that use the provider.
+
+The qualified JSON browser build checks its supplier inputs against
+`src/crisplib-json-package.mjs`. Flat release staging and the headless
+single-file HTML bundler verify the receipt and both license files. The HTML
+includes the full notices in its runtime metadata. Native interpreter programs
+that load the SYS adapter reserve `cljsonstarted%` for its per-program reset.
+
+## Bounded INI lookup
+
+Enable `--allow-crisplib-ini --emit-c` for rich C99 or compact integer C89.
+Include the SDK root and its `include` directory when compiling generated C,
+then link `c/core/ini.c`. The two reporters accept integers. The request consists
+of the ASCII section, LF (10), key, LF and the INI document, up to 127 bytes
+in total. An empty section selects global assignments.
+
+```basic
+10 REM Stage the global key x and the document x=7.
+20 r%=FNcliniput(0,10):r%=FNcliniput(1,120):r%=FNcliniput(2,10)
+30 r%=FNcliniput(3,120):r%=FNcliniput(4,61):r%=FNcliniput(5,55)
+40 PRINT ;FNclinifield(1,-1):PRINT ;CHR$(FNclinifield(1,0))
+50 END
+```
+
+The program prints the length 1 and the character 7. Supply indices in order
+from zero and check each put status. Repeated field lookups reuse the staged
+request. Use field −1 for length and fields from 0 for individual bytes.
+Capacity counts value bytes. A malformed request returns −1, a missing key −2,
+an insufficient capacity −3, and an invalid argument or field −4. A failed
+put invalidates the staged request. Start a new request at index zero.
+
+For the native BBCSDL interpreter, append `bindings/basic/ini-interpreter.bas`
+from CrispLib and load the accompanying `ini-interpreter.c` SYS adapter linked
+with `c/core/ini.c`. Reserve lines 57000–57170 and `clinistarted%` for its
+per-program state. To build the restricted browser interpreter, set
+`CRISPLIB_INI_ROOT=/path/to/CrispLib` when running `node scripts/build-wasm.mjs`.
+The release and offline HTML bundler verify the provider receipt and include
+the CrispLib MIT and inih BSD-3-Clause notices. The JSON module has a separate
+build switch and may be enabled alongside INI.
