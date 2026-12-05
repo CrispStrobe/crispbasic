@@ -19,7 +19,17 @@ const output = resolve(outputPath);
 const build = JSON.parse(await readFile(join(buildPath, 'build.json')));
 const runtime = JSON.parse(await readFile(join(runtimePath, 'runtime.json')));
 const architecture = process.arch;
+const machoArchitecture = architecture === 'x64' ? 'x86_64' : 'arm64';
 const inProcess = build.mode === 'in-process';
+
+function deploymentMinimum(file) {
+    const commands = execFileSync('/usr/bin/otool', ['-arch', machoArchitecture, '-l', file], {encoding: 'utf8'});
+    const minimum = commands.match(/^\s*minos (\d+(?:\.\d+){1,2})$/m)?.[1] ??
+        commands.match(/^\s*cmd LC_VERSION_MIN_MACOSX\n\s*cmdsize \d+\n\s*version (\d+(?:\.\d+){1,2})$/m)?.[1];
+    if (!minimum) throw new Error('Cannot read the macOS deployment minimum of ' + file);
+    const [major, minor, patch = 0] = minimum.split('.').map(Number);
+    return {minimum, order: major * 65536 + minor * 256 + patch};
+}
 if (build.platform !== 'darwin' || build.arch !== architecture || runtime.target !== 'macos-' + architecture ||
     runtime.upstreamCommit !== build.commit || !runtime.ideResources || !runtime.referenceFonts)
     throw new Error('Use matching macOS IDE builds and a runtime staged with both reference fonts and IDE resources');
@@ -94,15 +104,18 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             previewAdjustments: [{path: 'lib/sdldebug.bbc', description: 'Map Apple silicon debugger callbacks read-execute'}]};
             await writeFile(join(resources, 'runtime/runtime.json'), JSON.stringify(receipt, null, 2) + '\n');
         }
-        await writeFile(join(resources, 'program.json'), JSON.stringify({name, nodeVersion, contrast, inProcess}));
+        const nativeComponents = [join(resources, 'runtime/bbcsdl')];
         if (inProcess) {
             const compiler = process.env.CC || 'cc', cache = process.env.CMAKE_C_COMPILER_LAUNCHER;
-            const flags = ['-Wall', '-Wextra', '-fobjc-arc', '-Os', '-arch', architecture === 'x64' ? 'x86_64' : 'arm64',
+            nativeComponents.push(launcher, join(program, 'editor.dylib'));
+            const flags = ['-Wall', '-Wextra', '-fobjc-arc', '-Os', '-arch', machoArchitecture,
                 '-framework', 'Foundation', join(import.meta.dirname, 'launch-in-process.m'), '-o', launcher];
             execFileSync(cache || compiler, cache ? [compiler, ...flags] : flags, {stdio: 'inherit'});
         } else {
+            // The pipe launcher is a shell script. Its native helper sets the floor.
             const driver = join(resources, 'driver'), helpers = join(contents, 'Helpers');
             const embeddedNode = join(helpers, 'node');
+            nativeComponents.push(embeddedNode, join(program, name));
             await Promise.all([mkdir(join(driver, 'sdl'), {recursive: true}), mkdir(helpers)]);
             await Promise.all([
                 copyFile(node, embeddedNode),
@@ -117,6 +130,8 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
                 'contents=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 1\n' +
                 'exec "$contents/Helpers/node" "$contents/Resources/driver/launch.mjs"\n', {mode: 0o755});
         }
+        const [{minimum: minimumMacOS}] = nativeComponents.map(deploymentMinimum).sort((a, b) => b.order - a.order);
+        await writeFile(join(resources, 'program.json'), JSON.stringify({name, nodeVersion, contrast, inProcess}));
         await writeFile(join(contents, 'Info.plist'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
             '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
             '<plist version="1.0"><dict><key>CFBundleExecutable</key><string>launch</string>' +
@@ -125,6 +140,7 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             '<key>CFBundleName</key><string>' + title + '</string>' +
             '<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1</string>' +
             '<key>CFBundleShortVersionString</key><string>1.0</string><key>LSUIElement</key><true/>' +
+            '<key>LSMinimumSystemVersion</key><string>' + minimumMacOS + '</string>' +
             '<key>NSHighResolutionCapable</key><true/></dict></plist>\n');
         runMacOSSigningTool('/usr/bin/plutil', ['-lint', join(contents, 'Info.plist')]);
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', app]);

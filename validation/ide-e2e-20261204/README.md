@@ -323,6 +323,14 @@ packager checks the SDL host patch and launcher source recorded in the
 runtime receipt. An older host can start the editor and still hang when
 its debugger launches a child.
 
+To request an earlier macOS deployment target, set
+`MACOSX_DEPLOYMENT_TARGET` before building the SDL runtime, compiling the
+editors and bundling the preview apps. Start with a fresh SDL CMake build
+directory so the previous deployment setting is never reused. The app
+packager writes Finder's minimum macOS version from the highest Mach-O
+deployment minimum among its native components. A lower declared
+deployment minimum still needs an execution check on that macOS version.
+
 Verify the signed previews headlessly after moving them to temporary paths
 with spaces. The check waits for each editor to render, checks its private
 workspace fixture, and verifies a clean shutdown.
@@ -336,11 +344,10 @@ Add `--zip-dir` to produce shareable snapshots of the ad-hoc signed
 previews. The verifier expands each ZIP into a fresh path with spaces,
 checks the app signature and launches it with only macOS system directories
 on its executable search path. It publishes each ZIP after that app passes
-and prints its SHA-256 digest. The Apple silicon previews verified on
-5 December 2026 declare macOS 26.0 in the launcher, SDL runtime and
-compiled editor library. Those archives were exercised on macOS 26.2.
-Use the Mach-O deployment minimum of all three components when checking
-whether another build can launch on an earlier macOS version.
+and prints its SHA-256 digest. The first Apple silicon preview ZIPs
+declared macOS 26.0. A fresh rebuild with `MACOSX_DEPLOYMENT_TARGET=15.0`
+declared 15.0 in the launcher, SDL runtime, editor library and app metadata.
+Both sets of archives ran on macOS 26.2.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
