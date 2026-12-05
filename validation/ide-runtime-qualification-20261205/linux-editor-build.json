@@ -8,8 +8,8 @@
     {
       "path": "examples/tools/SDLIDE.bbc",
       "sourceSha256": "9544c4d7e03d287c3c01914ec1b1404bff39eb5bdafdfc9892cddf92ddcb56dc",
-      "cBytes": 11162211,
-      "cSha256": "894ddf7f737d491ef3a699daf5a0ba1649ef66344b43ff3cb195cb9935239e37",
+      "cBytes": 11164053,
+      "cSha256": "e0481d20f242077214fb0e8479a461d1709bffc84f9b26a2ae8de262f91c336e",
       "libraries": [
         "lib/fnusing.bbc",
         "lib/stringlib.bbc",
@@ -18,9 +18,9 @@
         "lib/script.bbc",
         "lib/utf8lib.bbc"
       ],
-      "generateMs": 2143,
+      "generateMs": 1926,
       "command": "gcc -std=c99 -Os -ffunction-sections -fdata-sections SDLIDE.c -Wl,--gc-sections -lm -o SDLIDE",
-      "buildMs": 137244,
+      "buildMs": 78375,
       "status": 0,
       "warningCount": 0,
       "sourceAdjustments": [
@@ -30,8 +30,8 @@
       ],
       "compiledSourceSha256": "4622b62937dba455cd39c63c61a972577fc4c95bc25687390c48031816f80c05",
       "warningKinds": [],
-      "binaryBytes": 3387080,
-      "binarySha256": "62f5c17010f70c47fcb9fb9b99badc9dba57685fec4cc708d10841aa8ed599f0",
+      "binaryBytes": 3387120,
+      "binarySha256": "9ab9d5043d95f741251a8b5194ff151547d24f256bcfd2b11678c953657f8d0f",
       "abi": {
         "format": "elf64",
         "architecture": "x64",
@@ -86,15 +86,15 @@
     {
       "path": "examples/tools/touchide.bbc",
       "sourceSha256": "f9b65fb3e93d5fb468de7a7ac5d872de9a1d39ffbce1dbdfd3fba1f74c065fa3",
-      "cBytes": 4220332,
-      "cSha256": "0dd53bcd5cf7a1c8c0c403ad28653e0362209738fbd40601b138738e22c64394",
+      "cBytes": 4222174,
+      "cSha256": "cb0c26c4ab23175617010b4ade9c0b496bbff202c6efcf7b9eb1c1dc39df599a",
       "libraries": [
         "lib/sortlib.bbc",
         "lib/stringlib.bbc"
       ],
-      "generateMs": 1753,
+      "generateMs": 567,
       "command": "gcc -std=c99 -Os -ffunction-sections -fdata-sections touchide.c -Wl,--gc-sections -lm -o touchide",
-      "buildMs": 53782,
+      "buildMs": 25778,
       "status": 0,
       "warningCount": 0,
       "sourceAdjustments": [
@@ -104,8 +104,8 @@
       "compiledSourceSha256": "8411e825efe97f32b6ede3964efe436a48b4f6a568353ba2c7106e1c2acc986b",
       "starterSha256": "900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca",
       "warningKinds": [],
-      "binaryBytes": 1176040,
-      "binarySha256": "7586a0fab8756c2313c260810f64cbe3f8810df9907e9eb90ff6e262f31573d3",
+      "binaryBytes": 1176088,
+      "binarySha256": "9770953f3d7de46ceaaadb72a8a45a75333a49bd6b5603cbfc7729b2bef5be7a",
       "abi": {
         "format": "elf64",
         "architecture": "x64",
