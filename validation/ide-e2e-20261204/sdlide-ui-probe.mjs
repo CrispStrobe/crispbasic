@@ -55,3 +55,28 @@ IF probeFile% CLOSE#probeFile%:ERROR 254,"First Run unexpectedly reached the chi
 SYS "chmod", @lib$+"../bbcsdl", &1C0 TO recoveryResult%
 IF recoveryResult% THEN ERROR 254,"Cannot restore the preview child interpreter"
 `;
+
+// The standard preview opens a 960×600 display. Click the File name field
+// in the centred Load File dialog.
+export const chooserFilename = 'chooser file.bbc';
+export const chooserRemark = ' loaded from the chooser';
+export const chooserSetup = 'probeStage%=60:chooserDue%=0';
+export const chooserInput = `IF TIME<chooserDue% THEN IF probeStage%>=60 THEN ENDPROC
+CASE probeStage% OF
+WHEN 60:
+IF a%(0)=0 THEN PROCprobeEvent(&300,108,&C0,""):probeStage%=61:chooserDue%=TIME+25
+ENDPROC
+WHEN 61:
+PROCprobeEvent(&401,407,485,""):probeStage%=62:chooserDue%=TIME+18
+ENDPROC
+WHEN 62:
+PROCprobeEvent(&303,0,0,"${chooserFilename}"):probeStage%=63:chooserDue%=TIME+18
+ENDPROC
+WHEN 63:
+OSCLI "SCREENSAVE load-file.bmp"
+PROCprobeEvent(&300,13,0,""):probeStage%=64:chooserDue%=TIME+20
+ENDPROC
+WHEN 64:
+IF a%(0)=0 THEN probeStage%=0
+ENDPROC
+ENDCASE`;

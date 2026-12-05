@@ -360,6 +360,16 @@ CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide
   --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_RECOVERY_RESULTS
 ```
 
+For the SDLIDE Load File dialog, set `CRISPBASIC_IDE_CHOOSER=1` with
+`--app`. The verifier types `chooser file.bbc`, opens it, saves an edit
+and runs it. It compares every saved byte, verifies that the startup file
+`hello.bbc` still has its original bytes, and saves an image of the chooser.
+
+```sh
+CRISPBASIC_IDE_CHOOSER=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_CHOOSER_RESULTS
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
