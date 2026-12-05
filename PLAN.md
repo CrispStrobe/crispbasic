@@ -1778,6 +1778,13 @@ continues to apply.
   The interactive CLI also preserves the current session and its 64 existing
   entries when the user exceeds a watch or breakpoint limit. See the
   [native protocol and API](docs/debug-protocol.md#session-api-and-state).
+- **Native array-element inspection (SC06)** lets a stopped controller read
+  `inspectElement('grid%%', [1, 2])`. CLI `print` and `watch` accept the same
+  cell as `grid%%(1,2)`. Reads follow the current procedure's array binding.
+  The [native session regressions](tests/compiler-debug-session.test.mjs)
+  exercise both numeric profiles, 32 dimensions, exact integers above 2^53,
+  signed zero, infinity, all 256 byte values and restoration after `LOCAL`.
+  Whole-array browsing, structure fields and editor adoption remain open.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.
