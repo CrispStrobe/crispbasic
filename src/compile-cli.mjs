@@ -146,8 +146,9 @@ export async function runCompileCli(
                 ? targetRecord
                 : targetRecord.id || targetRecord.name || targetRecord.target;
         if (values['ack-em-package'] !== undefined) {
-            if (!values['ack-em-package'] || target !== 'em44' || values['emit-c'] || values['emit-project'])
+            if (!values['ack-em-package'] || target !== 'em44')
                 throw new Error('--ack-em-package requires an EM44 package directory and a build with --target em44');
+            if (values['emit-c']) throw new Error('--ack-em-package cannot be combined with --emit-c');
             if (values.cc !== undefined) throw new Error('--ack-em-package and --cc select different providers; choose one');
         }
         if (values['allow-file-io'] && (target !== 'native' || values['numeric-profile'] === 'portable-integer'))
