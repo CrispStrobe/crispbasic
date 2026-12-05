@@ -543,6 +543,15 @@ test('compiled command parser refuses lookalikes, oversized and truncated JSON c
         '{"cmd":"setBasicBreakpoints","lines":[1e1]}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10],"kind":"basic"}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10]',
+        '{"cmd":"inspectElement","name":"a%%","indices":[]}\n',
+        '{"cmd":"inspectElement","name":"a%%","indices":[01]}\n',
+        '{"cmd":"inspectElement","name":"a%%","indices":[-1]}\n',
+        '{"cmd":"inspectElement","name":"a%%","indices":[1e1]}\n',
+        '{"cmd":"inspectElement","name":"a%%","indices":[2147483648]}\n',
+        '{"cmd":"inspectElement","name":"a(0)","indices":[0]}\n',
+        '{"cmd":"inspectElement","indices":[0],"name":"a"}\n',
+        '{"cmd":"inspectElement","name":"a","indices":[0],"extra":1}\n',
+        JSON.stringify({cmd: 'inspectElement', name: 'a', indices: Array(33).fill(0)})+'\n',
         JSON.stringify({cmd: 'setBasicBreakpoints', lines: Array(65).fill(10)})+'\n']) {
         const run = await runRawDebug(executable, command, {end: true});
         assert.equal(run.code, 1);
