@@ -1379,3 +1379,35 @@ The qualified JSON browser build checks its supplier inputs against
 single-file HTML bundler verify the receipt and both license files. The HTML
 includes the full notices in its runtime metadata. Native interpreter programs
 that load the SYS adapter reserve `cljsonstarted%` for its per-program reset.
+
+## Bounded INI lookup
+
+Enable `--allow-crisplib-ini --emit-c` for rich C99 or compact integer C89.
+Include the SDK root and its `include` directory when compiling generated C,
+then link `c/core/ini.c`. The two reporters accept integers. The request consists
+of the ASCII section, LF (10), key, LF and the INI document, up to 127 bytes
+in total. An empty section selects global assignments.
+
+```basic
+10 REM Stage the global key x and the document x=7.
+20 r%=FNcliniput(0,10):r%=FNcliniput(1,120):r%=FNcliniput(2,10)
+30 r%=FNcliniput(3,120):r%=FNcliniput(4,61):r%=FNcliniput(5,55)
+40 PRINT ;FNclinifield(1,-1):PRINT ;CHR$(FNclinifield(1,0))
+50 END
+```
+
+The program prints the length 1 and the character 7. Supply indices in order
+from zero and check each put status. Repeated field lookups reuse the staged
+request. Use field −1 for length and fields from 0 for individual bytes.
+Capacity counts value bytes. A malformed request returns −1, a missing key −2,
+an insufficient capacity −3, and an invalid argument or field −4. A failed
+put invalidates the staged request. Start a new request at index zero.
+
+For the native BBCSDL interpreter, append `bindings/basic/ini-interpreter.bas`
+from CrispLib and load the accompanying `ini-interpreter.c` SYS adapter linked
+with `c/core/ini.c`. Reserve lines 57000–57170 and `clinistarted%` for its
+per-program state. To build the restricted browser interpreter, set
+`CRISPLIB_INI_ROOT=/path/to/CrispLib` when running `node scripts/build-wasm.mjs`.
+The release and offline HTML bundler verify the provider receipt and include
+the CrispLib MIT and inih BSD-3-Clause notices. The JSON module has a separate
+build switch and may be enabled alongside INI.
