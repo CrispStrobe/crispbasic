@@ -12,7 +12,7 @@ import {dirname, join} from 'node:path';
 import {createNativeSession} from '../src/native-session.mjs';
 import {loadLockedLibraries} from '../src/library-lock.mjs';
 import {executable, nativeOptions} from './native-test-target.mjs';
-import {restCases, restLibrary, restLibraryCases, restRuntimeRefusals} from './compiler-ide-rest-cases.mjs';
+import {restCases, restLibrary, restLibraryCases, restRuntimeRefusals, restSortlibSource} from './compiler-ide-rest-cases.mjs';
 import {compiledRun} from './compiler-indirect-call-runner.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 
@@ -34,6 +34,43 @@ for (const fixture of restCases)
             assert.equal(result.status, 1);
         }
     });
+
+test('ide rest / BBCSDL native: the locked sortlib selects and executes the host sort', async t => {
+    const session = createNativeSession(nativeOptions());
+    t.after(() => session.dispose());
+    const reference = await session.run(restSortlibSource, {filename: 'rest.bas'});
+    assert.equal(reference.status, 'completed', JSON.stringify(reference.error));
+    const [first, selection, second] = reference.text.split('\r\n');
+    assert.equal(first, 'one');
+    assert.equal(second, 'two', 'FN_sortinit restores the caller’s DATA cursor');
+    const result = await compiledRun(t, restSortlibSource, {libraries});
+    if (selection === '        -1        -1        48') {
+        // Both returned addresses name the built-in ascending and descending routines.
+        assert.equal(result.status, 0, result.stderr.toString());
+        assert.equal(result.stderr.length, 0);
+        assert.deepEqual(result.stdout, Buffer.from(reference.output));
+        return;
+    }
+
+    assert.equal(selection, '         0         0        48');
+    assert.equal(result.status, 1);
+    if (process.arch === 'arm' || process.arch === 'ia32') {
+        // The 32-bit machine-code branch reaches its unsupported NOP in the library.
+        assert.equal(result.stdout.toString('latin1'), 'one\r\n');
+        assert.match(result.stderr.toString(), /^BASIC line 0: unsupported-memory-access: the inline assembler is compiled for AArch64 and x86-64 hosts only \(address &[0-9A-Fa-f]+\)\n$/);
+    } else {
+        assert.equal(result.stdout.toString('latin1'), [first, selection, second, ''].join('\r\n'));
+        assert.match(result.stderr.toString(), /^BASIC line 9: unsupported-memory-access: CALL executes the machine code at its address \(address &[0-9A-Fa-f]+\)\n$/);
+    }
+
+    // Substitute only the two initializers. The same calls and array slices
+    // must produce the same ordering as the interpreter's native machine code.
+    const bounded = restSortlibSource.replace('FN_sortinit(0,0)', '@fn%(14)').replace('FN_sortinit(1,0)', '@fn%(15)');
+    const sorted = await compiledRun(t, bounded, {libraries});
+    assert.equal(sorted.status, 0, sorted.stderr.toString());
+    assert.equal(sorted.stderr.length, 0);
+    assert.equal(sorted.stdout.toString('latin1'), reference.text.replace(selection, '        -1        -1        48'));
+});
 
 // The reference writes the records that follow its marker line, with line
 // number 0 as INSTALLed libraries have, and the terminator.
