@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
+  --allow-crisplib-crc8  Enable a CRC-8/SMBUS byte update with --emit-c and CrispLib
   --allow-crisplib-q8  Enable raw Q8.8 multiplication with --emit-c and CrispLib
   --allow-crisplib-ini  Enable bounded INI lookups with --emit-c and CrispLib
   --allow-crisplib-base64  Enable bounded Base64 decoding with --emit-c and CrispLib
@@ -77,6 +78,7 @@ export async function runCompileCli(
                 'emit-c': {type: 'boolean'},
                 'emit-project': {type: 'boolean'},
                 'allow-file-io': {type: 'boolean'},
+                'allow-crisplib-crc8': {type: 'boolean'},
                 'allow-crisplib-q8': {type: 'boolean'},
                 'allow-crisplib-ini': {type: 'boolean'},
                 'allow-crisplib-base64': {type: 'boolean'},
@@ -105,7 +107,7 @@ export async function runCompileCli(
             writeOut(HELP);
             return;
         }
-        const crispLibFlags = ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
+        const crispLibFlags = ['allow-crisplib-crc8', 'allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
             'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64'];
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
@@ -160,6 +162,7 @@ export async function runCompileCli(
             );
         }
         const compiled = compileSource(source, {
+            allowCrispLibCRC8: values['allow-crisplib-crc8'] ?? false,
             allowCrispLibQ8: values['allow-crisplib-q8'] ?? false,
             allowCrispLibIni: values['allow-crisplib-ini'] ?? false,
             allowCrispLibBase64: values['allow-crisplib-base64'] ?? false,
