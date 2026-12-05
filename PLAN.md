@@ -31,6 +31,16 @@ independent cases from the [preserved Priority 14 inputs](https://github.com/Cri
   Independent executions also cover native ARM integer conversions in
   QEMU Cortex-A53 and Cortex-A7 guests (41 transcript rows per target).
 
+AVR qualification caught a Nano flash regression. With the new numeric
+runtime, `examples/compiler/arrays.bas` grew from 28,196 to 31,024 bytes,
+past the 30,720-byte limit. AVR linker relaxation brings it to 30,306
+bytes with 906 bytes of static SRAM. The canonical Uno RETURN fixture
+also exceeded physical flash on the intake revision. Omitting the general
+power routine for AVR programs that never use exponentiation brings that
+image to 28,232 bytes with 1,036 bytes of static SRAM. Both board limits
+and binary64 precision are retained. All ten Uno firmware fixtures passed
+the pinned simulator on two cold boots each, including UART and GPIO checks.
+
 **Open follow-up — hexadecimal literals wider than eight digits.** Both
 native ARM references print `0` for `PRINT ;&100000000` and `-1` for
 `PRINT ;&7FFFFFFFFFFFFFFF`. Compiling the same two statements on the

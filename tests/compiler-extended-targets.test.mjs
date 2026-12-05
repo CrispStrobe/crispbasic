@@ -84,6 +84,15 @@ test('Mega maps every admitted header pin to the correct hardware port, bit and 
     for (const pin of [-1, 0, 1, 70]) assert.equal(spawnSync(output, [String(pin)], {timeout: 10000}).status, 1);
 });
 
+test('AVR power support follows the operations emitted for BASIC expressions, arrays and DATA', () => {
+    for (const source of ['PRINT 9^0.5', 'n=3:n^=2', 'DIM a%(1):a%()=2:a%()^=3',
+        'DATA 2^3\nREAD n\nPRINT n', 'PRINT FNp(2)\nEND\nDEF FNp(n)=n^2']) {
+        assert.match(generated(source + '\n', 'arduino-nano'), /^#define CB_PROGRAM_USES_POWER 1$/m, source);
+    }
+    assert.doesNotMatch(generated('REM ^ is text\nPRINT "^"\nEND\n', 'arduino-nano'),
+        /^#define CB_PROGRAM_USES_POWER 1$/m);
+});
+
 test('the array-assignment firmware fits the Nano application flash region', avrOptions, async t => {
     assert.equal(avrAvailable, true, 'An AVR GCC and avr-libc binary64 toolchain is required');
     const directory = await workspace(t), sourcePath = path.join(directory, 'arrays.c');
