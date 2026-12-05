@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
-          ref: dc2785b9916785eb4cf96937c8effa5e0d5f6551
+          ref: 9e9bcab87e4a7ca9a92c338a29e652a5f1250fc9
           path: checkouts/gcd
           persist-credentials: false
       - name: Execute GCD vectors in rich C99 and portable C89 programs
