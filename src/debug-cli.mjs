@@ -98,7 +98,7 @@ and run an interactive or scripted debugging session.
   --input FILE        Supply program stdin bytes from a file
   --allow-file-io     Opt in to native managed file I/O
   --cc PATH           C compiler executable (passed without a shell)
-  --timeout MS        Session timeout in milliseconds (default 30000)
+  --timeout MS        Compilation and debug session timeout (default 30000 ms each)
   --json              Emit machine-readable session transcript as JSON
   --help              Show this help
 

@@ -6,6 +6,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import {compileSource} from '../src/compiler/index.mjs';
+import {buildCompiledC} from '../src/compiler-targets.mjs';
 
 const cli = fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url));
 const isWindows = process.platform === 'win32';
@@ -447,11 +449,27 @@ test('debug CLI reports a BASIC runtime failure to scripts and the calling shell
 });
 
 test('debug CLI timeout closes an idle interactive prompt without another input byte',
-    {skip: isWindows, timeout: 10000}, async t => {
+    {skip: isWindows, timeout: 30000}, async t => {
         const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-idle-'));
         t.after(() => rm(dir, {recursive: true, force: true}));
-        await writeFile(join(dir, 'idle.bas'), 'a%=1\nEND\n');
-        const child = spawn(process.execPath, [cli, 'debug', 'idle.bas', '--timeout', '2000'],
+        const source = 'a%=1\nEND\n';
+        const filename = join(dir, 'idle.bas');
+        const cPath = join(dir, 'idle.c');
+        const compiler = join(dir, 'copy-fixture');
+        await writeFile(filename, source);
+        await writeFile(cPath, compileSource(source, {filename, target: 'native', debug: true}).c);
+        // Keep the real compiled runtime, with compilation outside this short session deadline.
+        await buildCompiledC({sourcePath: cPath, output: compiler + '.bin', timeoutMs: 20000});
+        await writeFile(compiler, `#!/bin/sh
+while [ "$#" -gt 1 ]; do
+    if [ "$1" = -o ]; then
+        exec /bin/cp "$0.bin" "$2"
+    fi
+    shift
+done
+exit 2
+`, {mode: 0o700});
+        const child = spawn(process.execPath, [cli, 'debug', 'idle.bas', '--cc', compiler, '--timeout', '2000'],
             {cwd: dir, stdio: ['pipe', 'pipe', 'pipe']});
         t.after(() => { child.kill('SIGKILL'); child.stdin.destroy(); });
         let stdout = '', stderr = '';
@@ -463,7 +481,7 @@ test('debug CLI timeout closes an idle interactive prompt without another input 
             child.once('close', resolve);
         });
         assert.equal(code, 1, stdout + stderr);
-        assert.match(stdout, /Stopped \(entry\)/);
+        assert.match(stdout, /Stopped \(entry\)/, stderr);
         assert.match(stdout, /\(cbdbg\)/);
         assert.match(stderr, /timed out after 2000 ms/);
     });
