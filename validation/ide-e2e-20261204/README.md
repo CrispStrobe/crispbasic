@@ -329,6 +329,10 @@ node validation/ide-e2e-20261204/bundle-macos.mjs CONTRAST_OUT \
 
 ## Reproduce
 
+On macOS, `npm run test:compiler:sdl-native` and
+`npm run test:bundle:sdl-native` default to the SDL dummy display and run
+in the background. Set `SDL_VIDEODRIVER` explicitly to select another driver.
+
 ```sh
 npm ci                                   # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 npm run build:sdl:native
