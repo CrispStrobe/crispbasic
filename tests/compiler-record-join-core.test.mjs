@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {CANONICAL_COMPILER_TARGETS} from './fixtures/compiler-target-cases.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {spawnSync} from 'node:child_process';
@@ -92,8 +93,8 @@ test('portable-integer: the rest of a matched WHEN list is evaluated', async t =
     assert.equal(result.stdout.toString(), 'BASIC line 2: division by zero\r\n');
 });
 
-test('all 36 catalog targets emit ELSE-tail and WHEN-list joins', () => {
-    assert.equal(targets.length, 36);
+test('all catalog targets emit ELSE-tail and WHEN-list joins', () => {
+    assert.equal(targets.length, CANONICAL_COMPILER_TARGETS.length);
     for (const target of targets) for (const item of elseTailCases.filter(candidate => candidate.compact)) {
         const result = compileSource(item.source, {target: target.id});
         assert.equal(result.metadata.target, target.id);
