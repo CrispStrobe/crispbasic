@@ -286,6 +286,24 @@ jobs:
             "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --basic . "${flags[@]}" --browser --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
           done
 
+      - name: Check out integer square root and its BASIC fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: a279b2f86c4a05dee4a5251c2d9fde16ddc32c91
+          path: checkouts/isqrt
+          persist-credentials: false
+      - name: Run integer square roots through BBCSDL, WASI and the staged browser worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}/checkouts/isqrt
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}/checkouts/isqrt
+        run: |
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/isqrt/tools/test-isqrt-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # Consumes the WASM artifact built above; nothing is compiled on these
