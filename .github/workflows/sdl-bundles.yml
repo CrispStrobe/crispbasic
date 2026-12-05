@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Install runtime dependencies
         run: |
           sudo dpkg --add-architecture armhf
@@ -20,48 +21,35 @@ jobs:
         run: |
           gh run download 47483126020 --repo "$GITHUB_REPOSITORY" -p 'crispbasic-full-sdl-linux-armv7-*' -D "$RUNNER_TEMP/arm-probe"
           find "$RUNNER_TEMP/arm-probe" -maxdepth 3 -type f | sort
-      - name: Locate QEMU stall
+      - name: Compare exact ARM assembler and exit variants
         shell: bash
         run: |
           pack=$(dirname "$(find "$RUNNER_TEMP/arm-probe" -type f -name bbcsdl -print -quit)")
-          chmod +x "$pack/bbcsdl"
-          cd "$RUNNER_TEMP"
-          cat > hello.bas <<'EOF'
-          10 SYS "write",1,"basic entered",13
-          20 PRINT "Hello from ARM"
-          30 QUIT
-          EOF
-          cat > assemble.bas <<'EOF'
-          10 SYS "write",1,"basic entered",13
-          20 DIM machine%% 64
-          30 machine%%=(machine%%+3)AND-4
-          40 P%=machine%%
-          50 SYS "write",1,"buffer ready",12
-          60 [OPT 2
-          70 mov r0,#42
-          80 bx lr
-          90 ]
-          100 SYS "write",1,"assembler returned",18
-          110 PRINT ~!machine%%,~(machine%%!4)
-          120 SYS "write",1,"calling usr",11
-          130 PRINT USR machine%%
-          140 SYS "write",1,"usr returned",12
-          150 QUIT
-          EOF
-          for driver in dummy x11; do
-            for source in hello assemble; do
-              file="$PWD/$source.bas"
-              prefix=()
-              if [[ "$driver" == x11 ]]; then prefix=(xvfb-run -a); fi
-              set +e
-              CRISP_BASIC_SOURCE="$file" CRISP_BASIC_CWD="$PWD" CRISP_BASIC_BATCH=1 CRISP_BASIC_VDU_STDOUT=1 SDL_VIDEODRIVER="$driver" \
-                SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software LD_LIBRARY_PATH="$pack" \
-                timeout -k 2 10 "${prefix[@]}" qemu-arm -cpu cortex-a7 -L / -strace "$pack/bbcsdl" "$file" \
-                >"$driver-$source.out" 2>"$driver-$source.trace"
-              status=$?
-              set -e
-              echo "$driver $source, status $status"
-              cat "$driver-$source.out"
-              tail -35 "$driver-$source.trace"
-            done
+          chmod +x "$pack/bbcsdl" "$pack/launcher"
+          node --version
+          export CRISP_BASIC_TEST_NATIVE_TARGET=linux-armv7
+          export CRISP_BASIC_TEST_NATIVE_RUNNER='{"executable":"qemu-arm","args":["-cpu","cortex-a7","-L","/"]}'
+          export CRISP_BASIC_SDL_RUNTIME_PACK="$pack"
+          export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software
+          node --input-type=module - "$RUNNER_TEMP" <<'JS'
+          import {prepareSource} from './src/source.mjs'; import {writeFileSync} from 'node:fs'; import {join} from 'node:path';
+          const body=['DIM machine%% 64','machine%%=(machine%%+3)AND-4','P%=machine%%','[OPT 2','mov r0,#42','bx lr',']','PRINT USR machine%%'];
+          for(const [name, lines] of [
+              ['original', [...body,'END']],
+              ['quit', [...body,'QUIT']],
+              ['exact',[ 'ON ERROR PRINT REPORT$:SYS "fflush",0:QUIT 1', 'PRINT "ARM assembly started":SYS "fflush",0', ...body.slice(0,-1),
+                  'IF !machine%%<>&E3A0002A OR machine%%!4<>&E12FFF1E THEN ERROR 254,"Unexpected ARM instructions"',
+                  'PRINT "ARM code assembled":SYS "fflush",0', body.at(-1), 'END' ]]
+          ]) writeFileSync(join(process.argv[2],name+'.bas'),prepareSource(lines.join('\n')).numberedSource,'latin1');
+          JS
+          for source in original quit exact; do
+            file="$RUNNER_TEMP/$source.bas"
+            set +e
+            CRISP_BASIC_SOURCE="$file" CRISP_BASIC_CWD="$RUNNER_TEMP" CRISP_BASIC_BATCH=1 CRISP_BASIC_VDU_STDOUT=1 LD_LIBRARY_PATH="$pack" \
+              timeout -k 2 10 qemu-arm -cpu cortex-a7 -L / "$pack/bbcsdl" "$file" > "$file.out" 2> "$file.err"
+            status=$?
+            set -e
+            echo "$source, status $status"
+            cat "$file.out" "$file.err"
           done
+          node --test --test-name-pattern='inline assembly and USR' tests/bundle-sdl.test.mjs
