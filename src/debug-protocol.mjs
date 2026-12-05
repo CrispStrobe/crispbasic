@@ -3,6 +3,8 @@
 import {SOURCE_LIMITS} from './source.mjs';
 
 const ordinaryArrayName = /^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/;
+const structureName = /^[A-Za-z_`][A-Za-z0-9_`]*$/;
+const structureField = /^[A-Za-z0-9_`]+(?:%%|[%$#&])?$/;
 
 export const DEBUG_PROTOCOL_VERSION = 1;
 export const MAX_DEBUG_BREAKPOINTS = 64;
@@ -10,7 +12,7 @@ export const MAX_DEBUG_LINE = 0x7fffffff;
 export const MAX_DEBUG_COMMAND_BYTES = 2048;
 export const DEBUG_COMMANDS = Object.freeze([
     'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints', 'pause',
-    'inspectElement', 'inspectArray', 'listArrays'
+    'inspectElement', 'inspectArray', 'listArrays', 'inspectField'
 ]);
 
 export function validateBreakpoints(lines, options = {}) {
@@ -48,12 +50,22 @@ export function encodeDebugCommand(cmd, payload = {}) {
     if (!DEBUG_COMMANDS.includes(cmd)) throw new TypeError(`unknown debug command: ${cmd}`);
     if (!payload || typeof payload !== 'object' || Array.isArray(payload))
         throw new TypeError('unexpected debug command payload');
-    if (cmd === 'inspectArray' || cmd === 'inspectElement') {
+    let command = {cmd};
+    if (cmd === 'inspectField') {
+        if (!Object.hasOwn(payload, 'name') || !Object.hasOwn(payload, 'field') || Object.keys(payload).length !== 2)
+            throw new TypeError('structure inspection requires a structure name and field');
+        const {name, field} = payload;
+        if (typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES || !structureName.test(name))
+            throw new TypeError('expected an unsuffixed BASIC structure name');
+        if (typeof field !== 'string' || field.length >= MAX_DEBUG_COMMAND_BYTES || !structureField.test(field))
+            throw new TypeError('expected one BASIC structure field name');
+        command = {cmd, name, field};
+    } else if (cmd === 'inspectArray' || cmd === 'inspectElement') {
         const {name} = payload;
         if (!Object.hasOwn(payload, 'name') ||
             typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES || !ordinaryArrayName.test(name))
             throw new TypeError('expected an ordinary BASIC array name');
-        const command = {cmd, name};
+        command = {cmd, name};
         if (cmd === 'inspectElement') {
             if (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'indices'))
                 throw new TypeError('expected an ordinary BASIC array name and indices');
@@ -61,17 +73,17 @@ export function encodeDebugCommand(cmd, payload = {}) {
         } else if (Object.keys(payload).length !== 1) {
             throw new TypeError('array dimensions require only the array name');
         }
-        const wire = JSON.stringify(command) + '\n';
-        // The validated grammar is ASCII, so string length is also the wire byte count.
-        if (wire.length >= MAX_DEBUG_COMMAND_BYTES) throw new RangeError('array inspection exceeds debug command limit');
-        return wire;
+    } else {
+        const breakpoints = cmd === 'setBreakpoints' || cmd === 'setBasicBreakpoints';
+        if (Object.keys(payload).some(key => !breakpoints || key !== 'lines'))
+            throw new TypeError('unexpected debug command payload');
+        if (breakpoints) command.lines = validateBreakpoints(payload.lines,
+            {lineKind: cmd === 'setBasicBreakpoints' ? 'basic' : 'physical'});
     }
-    const breakpoints = cmd === 'setBreakpoints' || cmd === 'setBasicBreakpoints';
-    if (Object.keys(payload).some(key => !breakpoints || key !== 'lines'))
-        throw new TypeError('unexpected debug command payload');
-    const command = breakpoints ? {cmd, lines: validateBreakpoints(payload.lines,
-        {lineKind: cmd === 'setBasicBreakpoints' ? 'basic' : 'physical'})} : {cmd};
-    return JSON.stringify(command) + '\n';
+    // The validated grammar is ASCII, so string length is also the wire byte count.
+    const wire = JSON.stringify(command) + '\n';
+    if (wire.length >= MAX_DEBUG_COMMAND_BYTES) throw new RangeError('inspection exceeds debug command limit');
+    return wire;
 }
 
 export function parseDebugEvent(line) {
@@ -103,7 +115,7 @@ export function parseDebugEvent(line) {
         valid = keys(event, ['event', 'names']) && Array.isArray(names) &&
             names.every((name, index) => typeof name === 'string' && ordinaryArrayName.test(name) &&
                 (index === 0 || names[index - 1] < name));
-    } else if (valid && event.event === 'arrayElement') {
+    } else if (valid && (event.event === 'arrayElement' || event.event === 'structField')) {
         valid = keys(event, ['event', 'value']) && (event.value === null ||
             (object(event.value) && keys(event.value, ['kind', 'value']) && validValue(event.value)));
     } else if (valid && event.event === 'array') {
