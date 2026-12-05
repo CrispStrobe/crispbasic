@@ -406,36 +406,41 @@ static int crisp_calendar_function(VAR *result)
 }
 #endif
 
-#ifdef CRISPLIB_GCD
-#include <crisp/gcd.h>
-
-int crisp_gcd_abi(void) { return 1; }
-
-static int gcd_arg(VAR value)
+#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16)
+static int crisp_bounded_arg(VAR value, int maximum)
 {
     if (value.s.t == -1) error(6, NULL);
     if (value.i.t == 0)
-        return value.i.n >= 0 && value.i.n <= 32767 ? (int)value.i.n : -1;
-    if (!(value.f >= 0 && value.f <= 32767) || trunc(value.f) != value.f) return -1;
+        return value.i.n >= 0 && value.i.n <= maximum ? (int)value.i.n : -1;
+    if (!(value.f >= 0 && value.f <= maximum) || trunc(value.f) != value.f) return -1;
     return (int)value.f;
 }
 
-static int crisp_gcd_function(VAR *result)
+static int crisp_binary_function(VAR *result, const char *name, int maximum,
+                                 int (*operation)(int, int))
 {
-    static const char name[] = "clgcd";
-    const size_t n = sizeof(name) - 1;
+    const size_t n = strlen(name);
     if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
     esi += n;
     if (nxt() != '(') error(16, NULL);
     esi++;
-    int a = gcd_arg(expr());
+    int a = crisp_bounded_arg(expr(), maximum);
     comma();
-    int b = gcd_arg(expr());
+    int b = crisp_bounded_arg(expr(), maximum);
     braket();
-    result->i.n = crisp_gcd(a, b);
+    result->i.n = operation(a, b);
     result->i.t = 0;
     return 1;
 }
+#endif
+
+#ifdef CRISPLIB_GCD
+#include <crisp/gcd.h>
+int crisp_gcd_abi(void) { return 1; }
+#endif
+#ifdef CRISPLIB_POPCOUNT16
+#include <crisp/popcount16.h>
+int crisp_popcount16_abi(void) { return 1; }
 #endif
 
 /* Narrow intrinsic used by the ordinary library above. This is not a new
@@ -451,7 +456,10 @@ int crisp_simulation_function(VAR *result)
     if (crisp_calendar_function(result)) return 1;
 #endif
 #ifdef CRISPLIB_GCD
-    if (crisp_gcd_function(result)) return 1;
+    if (crisp_binary_function(result, "clgcd", 32767, crisp_gcd)) return 1;
+#endif
+#ifdef CRISPLIB_POPCOUNT16
+    if (crisp_binary_function(result, "clpopcount16", 255, crisp_popcount16)) return 1;
 #endif
 #ifdef CRISPLIB_Q8
     if (crisp_q8_function(result)) return 1;

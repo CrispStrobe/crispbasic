@@ -676,7 +676,7 @@ function expressionTypes(node, functionTypes = null) {
     // EVAL's result type is the evaluated text's, known only at run time.
     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'calendar-days', 'gcd-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
+    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'calendar-days', 'gcd-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
@@ -765,7 +765,7 @@ function endsInlineStatement(statement, terminalKinds) {
 }
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false, allowCrispLibSort = false,
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
         chainRefusal = defaultChainRefusal, link = null, lowercase = false} = {}) {
@@ -795,6 +795,7 @@ class Parser {
         this.allowCrispLibSearch = allowCrispLibSearch;
         this.allowCrispLibCalendar = allowCrispLibCalendar;
         this.allowCrispLibGcd = allowCrispLibGcd;
+        this.allowCrispLibPopcount16 = allowCrispLibPopcount16;
         this.allowCrispLibSort = allowCrispLibSort;
         this.allowCrispLibPrng = allowCrispLibPrng;
         this.allowCrispLibHex = allowCrispLibHex;
@@ -1887,6 +1888,14 @@ class Parser {
             if (args.length !== 2) this.error('FNclgcd expects two arguments', t, 'arity');
             this.hasCrispLibGcd = true;
             return {kind: 'gcd-call', args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibPopcount16 && !this.dataExpression && t.value === 'FNclpopcount16') {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error('FNclpopcount16 expects two arguments', t, 'arity');
+            this.hasCrispLibPopcount16 = true;
+            return {kind: 'popcount16-call', args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name' && this.allowCrispLibQ8 && !this.dataExpression && t.value === 'FNclq8mul') {
             this.i++;
@@ -4231,10 +4240,11 @@ class Generator {
             case 'json-call':
             case 'hex-pair':
             case 'sort-scalar':
+            case 'popcount16-call':
             case 'gcd-call':
             case 'calendar-days':
             case 'search-scalar': {
-                const module = e.kind === 'crc8-byte' ? 'crc8' : e.kind === 'q8-mul' ? 'q8' : e.kind === 'base64-call' ? 'base64' : e.kind === 'base64_encode-call' ? 'base64_encode' : e.kind === 'hex_encode-call' ? 'hex_encode' : e.kind === 'ini-call' ? 'ini' : e.kind === 'json-call' ? 'json' : e.kind === 'calendar-days' ? 'calendar' : e.kind === 'gcd-call' ? 'gcd' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
+                const module = e.kind === 'crc8-byte' ? 'crc8' : e.kind === 'q8-mul' ? 'q8' : e.kind === 'base64-call' ? 'base64' : e.kind === 'base64_encode-call' ? 'base64_encode' : e.kind === 'hex_encode-call' ? 'hex_encode' : e.kind === 'ini-call' ? 'ini' : e.kind === 'json-call' ? 'json' : e.kind === 'calendar-days' ? 'calendar' : e.kind === 'gcd-call' ? 'gcd' : e.kind === 'popcount16-call' ? 'popcount16' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
                 const args = e.args.map(argument => {
                     const value = this.expression(argument);
                     const checked = this.fresh(module + '_argument');
@@ -4250,6 +4260,7 @@ class Generator {
                     e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
                     e.kind === 'calendar-days' ? 'cl_basic_days_in_month' :
                     e.kind === 'gcd-call' ? 'cl_basic_gcd' :
+                    e.kind === 'popcount16-call' ? 'cl_basic_popcount16' :
                     e.kind === 'hex-pair' ? 'cl_basic_hex_pair' : e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                     e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
                 return this.temp(`cb_integer_value(${name}(${args.join(', ')}))`);
@@ -6321,7 +6332,7 @@ class Generator {
  * (INSTALL "<name>"), after the reference's ".bbc" extension rule, whose
  * values are {filename, source, sha256} with the SHA-256 of the file bytes
  * the source was decoded from. */
-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false, allowCrispLibSort = false,
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
     allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
     memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, chainRefusal = defaultChainRefusal, nativeHost = false,
     libraries = null} = {}) {
@@ -6340,10 +6351,11 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     if (typeof allowCrispLibSearch !== 'boolean') throw new TypeError('allowCrispLibSearch must be a boolean');
     if (typeof allowCrispLibCalendar !== 'boolean') throw new TypeError('allowCrispLibCalendar must be a boolean');
     if (typeof allowCrispLibGcd !== 'boolean') throw new TypeError('allowCrispLibGcd must be a boolean');
+    if (typeof allowCrispLibPopcount16 !== 'boolean') throw new TypeError('allowCrispLibPopcount16 must be a boolean');
     const prepared = prepareSource(source, {filename});
     const link = linkLibraries(prepared, libraries, tokenize);
     linkContext = link;
-    const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibSort,
+    const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibPopcount16, allowCrispLibSort,
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link};
     const forced = new Set();
     for (;;) {
@@ -6356,6 +6368,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
                 (allowCrispLibCRC8 && def.name === 'FNclcrc8') ||
                 (allowCrispLibCalendar && def.name === 'FNcldaysinmonth') ||
                 (allowCrispLibGcd && def.name === 'FNclgcd') ||
+                (allowCrispLibPopcount16 && def.name === 'FNclpopcount16') ||
                 (allowCrispLibQ8 && def.name === 'FNclq8mul') ||
                 (allowCrispLibHex && def.name === 'FNclhexpair') ||
                 (allowCrispLibJson && ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(def.name)) ||
@@ -6401,7 +6414,7 @@ function compileLinkedSource(
         allowFileIO = false,
         allowNativeGraphics = false,
         allowCrispLibCRC16 = false,
-        allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false,
+        allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibGcd = false, allowCrispLibPopcount16 = false,
         allowCrispLibSort = false,
         allowCrispLibPrng = false,
         allowCrispLibHex = false,
@@ -6426,7 +6439,7 @@ function compileLinkedSource(
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibSort,
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibPopcount16, allowCrispLibSort,
             allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8,
             memoryRefusal: memoryRefusalFor(target, numericProfile),
             sysRefusal: sysRefusalFor(target, numericProfile, false), chainRefusal: chainRefusalFor(target, false)});
@@ -6440,7 +6453,7 @@ function compileLinkedSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main, link} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibSort,
+    const {prepared, parser, main, link} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibGcd, allowCrispLibPopcount16, allowCrispLibSort,
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
@@ -6516,6 +6529,7 @@ typedef long double cb_real;
             (parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-rich.h"\n' : '') +
             (parser.hasCrispLibCalendar ? '\n#include "bindings/basic/calendar-rich.h"\n' : '') +
             (parser.hasCrispLibGcd ? '\n#include "bindings/basic/gcd-rich.h"\n' : '') +
+            (parser.hasCrispLibPopcount16 ? '\n#include "bindings/basic/popcount16-rich.h"\n' : '') +
             (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +

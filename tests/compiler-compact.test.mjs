@@ -427,3 +427,17 @@ test('GCD is intrinsic only for opted-in programs that call it', () => {
     }
     assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_gcd/);
 });
+
+test('16-bit population count is intrinsic only for opted-in programs that call it', () => {
+    const source = 'PRINT FNclpopcount16(84,30)\n';
+    const definition = 'DEF FNclpopcount16(a,b)=99\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibPopcount16: true};
+        assert.throws(() => compileSource(source, {target}), /FNclpopcount16/);
+        assert.match(compileSource(source, options).c, /cl_basic_popcount16/);
+        assert.throws(() => compileSource('PRINT FNclpopcount16(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic\/popcount16/);
+    }
+    assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_popcount16/);
+});

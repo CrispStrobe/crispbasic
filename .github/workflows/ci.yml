@@ -46,6 +46,16 @@ jobs:
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
+      - name: Check out the population-count provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: c8331165322d19275afac4b724023c8f93025458
+          path: checkouts/popcount16
+          persist-credentials: false
+      - name: Exercise FNclpopcount16 in generated C99 and compact C89 programs
+        run: python3 checkouts/popcount16/tools/test-popcount16-basic.py --basic .
+
       - name: Check out the qualified GCD provider and common vectors
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
