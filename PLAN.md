@@ -31,6 +31,15 @@ independent cases from the [preserved Priority 14 inputs](https://github.com/Cri
   Independent executions also cover native ARM integer conversions in
   QEMU Cortex-A53 and Cortex-A7 guests (41 transcript rows per target).
 
+**Open follow-up — hexadecimal literals wider than eight digits.** Both
+native ARM references print `0` for `PRINT ;&100000000` and `-1` for
+`PRINT ;&7FFFFFFFFFFFFFFF`. Compiling the same two statements on the
+intake revision already produced different values. Qualify literal width,
+signed interpretation and trailing digits against each numeric profile,
+cover expressions and comparisons with equivalent decimal constants, and
+preserve compact targets' existing checks. The infinity tests use decimal
+anchors for the signed 64-bit endpoints.
+
 ## Current Status — 2026-12-03
 
 ### Native SDLIDE package continuation
