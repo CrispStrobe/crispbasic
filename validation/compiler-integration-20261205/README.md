@@ -12,3 +12,16 @@
 | Emulated boards and linked firmware | The expanded KIM-1 monitor tests and two cold Spectrum boots passed. A second Spectrum ROM linked CRC, search and sort and passed full-screen bitmap and attribute comparisons. The [board record](../board-integration-20261205/README.md) identifies both micro:bit V2 firmware builds and the [three-provider Spectrum record](../crisplib-consumer-20261205/README.md#crc-signed-search-and-signed-sort-in-one-spectrum-rom) gives the expected values and image hash. |
 
 The [comparison script](compare-defaults.mjs) takes clean checkouts of #89, #90 and the candidate. The [JSON result](defaults-comparison.json) identifies those revisions. Run `npm run build:native` and provide the pinned Wasm interpreter for the full `npm run audit:corpus` execution. The saved raw corpus report identifies local commit `b130dbf`. Its tree `158fa2e46181b36c9660b9a590a559fe7930ad50` is identical to the public `63a0969` tree.
+
+## Local test suites
+
+| Suite | Passed | Skipped | Command |
+| --- | ---: | ---: | --- |
+| [Source and public contracts](source.log.gz) | 470 | 1 | `npm test` |
+| [Compiler](compiler.log.gz) | 3,324 | 33 | `npm run test:compiler` |
+| [Definitions and linked libraries, native and Wasm references](linkage.log.gz) | 40 | 0 | `node --test --test-concurrency=1 tests/compiler-library-linkage{,-wasm}.test.mjs tests/compiler-definition{,-wasm}.test.mjs` |
+| [Hosted workflow definitions](workflows.log.gz) | 116 | 0 | `node --test .github/tests/*.test.mjs` |
+
+The final runs used Node 24.22.3, GCC 14.2, the native interpreter rebuilt from the integrated host and the pinned Emscripten 3.1.64 interpreter module. Source and compiler suites used separate CPU sets. The compiler also had SDCC 4.2.0, cc65, the pinned board emulator and Emscripten 4.0.23 available. Skips are identified in the archived output. The complete native and Wasm differential suites are selected in hosted CI. The local 40-case differential focused on function discovery and library linkage.
+
+AddressSanitizer and UndefinedBehaviorSanitizer ran with `ASAN_OPTIONS=detect_leaks=0`. The host uses ptrace, which caused a separate LeakSanitizer probe to terminate even when the probe freed its allocation. The provider ownership replay independently checks retained allocation and pending cleanup counts. An earlier compiler sweep during concurrent builds exceeded the GCC child deadline in four sanitizer cases. Each of the four passed in isolated replays before the final compiler run.
