@@ -221,3 +221,16 @@ test('CrispLib CRC emission is opt-in and only includes the used binding', () =>
     }
     assert.doesNotThrow(() => compileSource('PRINT FNclcrc16(1,2)\nEND\nDEF FNclcrc16(s,b)=s+b\n'));
 });
+
+test('indexed CrispLib search requires an explicit numeric binding', () => {
+    const source = 'PRINT FNclsearchmid(0,7),FNclsearchstep(0,7,-32768,1)\n';
+    for (const [target, header] of [['native', 'search-rich'], ['compact-host', 'search-arguments']]) {
+        assert.throws(() => compileSource(source, {target}), /undefined FNclsearchmid|outside the compact/);
+        const options = {target, allowCrispLibSearch: true};
+        const emitted = compileSource(source, options).c;
+        assert.ok(emitted.includes(`#include "bindings/basic/${header}.h"`));
+        assert.ok(emitted.includes('cl_basic_search_step('));
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
+        assert.throws(() => compileSource('PRINT FNclsearchstep(1,2)\n', options), /expects 4 arguments/);
+    }
+});

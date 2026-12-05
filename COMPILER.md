@@ -1298,3 +1298,15 @@ For compact host C89 add `--numeric-profile portable-integer` and use
 `-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
 `compileSource`. The supplied function name is reserved only with this option.
 The SDK includes the native BBCSDL adapter and executable cross-target fixtures.
+
+## Indexed signed-16 search
+
+Enable the two search reporters with `--allow-crisplib-search --emit-c` or
+`allowCrispLibSearch: true`. Both the rich and portable-integer generators
+include the matching SDK binding when a program uses either reporter.
+The SDK's numbered BASIC routine checks the actual array dimension, searches
+a sorted signed-16 prefix, and returns its lower bound and found flag.
+Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
+to your caller, then link the generated C with `c/core/search.c`. See
+[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
+for the array contract and a runnable example.
