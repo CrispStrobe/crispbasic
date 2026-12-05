@@ -1,6 +1,6 @@
 # Spectrum and micro:bit V2 qualification, 5 December 2026
 
-The compiled IDE, board and CrispLib integration at `101b432f9a1b204b4835b88366240a9a5dd470cf` produced the following target artifacts on Linux x64.
+The compiled IDE, board and CrispLib integration at [checkpoint `e9f643b`](https://github.com/CrispStrobe/crispbasic/commit/e9f643b9ffbcda2e4c43037deb00b5c81f785c52) produced the following target artifacts on Linux x64.
 
 ## ZX Spectrum
 
