@@ -40,15 +40,25 @@ power routine for AVR programs that never use exponentiation brings that
 image to 28,232 bytes with 1,036 bytes of static SRAM. Both board limits
 and binary64 precision are retained. All ten Uno firmware fixtures passed
 the pinned simulator on two cold boots each, including UART and GPIO checks.
+The [AVR qualification record](validation/priority14-runtime-20261205/avr-qualification.json)
+contains the toolchain IDs, size and hash of each linked image, and reproduction commands.
+
+At implementation checkpoint `50942c8`, the [standalone Wasm record](validation/priority14-runtime-20261205/wasm-qualification.json)
+identifies all 42 applications by their manifest. It records 168 direct and
+worker executions in Node, 24 independent Node-WASI comparisons, and 44
+passing checks in each of Chromium, Firefox and WebKit. The repository
+corpus audit passed all 97 programs with 154 exact output comparisons.
 
 **Open follow-up — hexadecimal literals wider than eight digits.** Both
 native ARM references print `0` for `PRINT ;&100000000` and `-1` for
 `PRINT ;&7FFFFFFFFFFFFFFF`. Compiling the same two statements on the
-intake revision already produced different values. Qualify literal width,
-signed interpretation and trailing digits against each numeric profile,
-cover expressions and comparisons with equivalent decimal constants, and
-preserve compact targets' existing checks. The infinity tests use decimal
-anchors for the signed 64-bit endpoints.
+intake revision already produced different values. The later IDE branch
+implements the default low-32-bit rule and has [hexadecimal and binary literal
+tests](https://github.com/CrispStrobe/crispbasic/blob/b0529a4c5f8a4e2ee952200eed3aa75d62aa55d4/tests/compiler-hex-literal.test.mjs).
+On the reconciled IDE tree all eight saved cases matched each native ARM
+reference. Bringing that implementation onto main remains open. Use
+equivalent decimal constants as independent checks and preserve compact
+targets' existing refusals.
 
 ## Current Status — 2026-12-03
 
