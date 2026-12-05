@@ -344,6 +344,86 @@ test('debug snapshots preserve exact int64, real precision and all BASIC string 
     await binaryDebug.terminate();
 });
 
+test('array element watches read exact values and current LOCAL bindings without executing BASIC', posix, async t => {
+    const zeroAxes = Array(32).fill(0);
+    const bytes = Buffer.from(Array.from({length: 256}, (_, index) => index)).toString('latin1');
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const binary64 = numericProfile === 'binary64' || ['arm', 'arm64'].includes(process.arch);
+        const source = [
+            `10 DIM Grid%%(1,2),grid%%(2),bytes$(1),real#(1),wide(0),edges%(${zeroAxes.join(',')})`,
+            '20 Grid%%=41:Grid%%(0,2)=7:Grid%%(1,0)=11:Grid%%(1,2)=9007199254740993:grid%%(1)=-13',
+            '30 FOR b%=0 TO 255:bytes$(0)+=CHR$(b%):NEXT:real#(0)=1.25:real#(1)=-1E-400',
+            `40 wide(0)=VAL(STRING$(${binary64 ? 309 : 4933},"9")):edges%(${zeroAxes.join(',')})=79`,
+            '50 PROCshadow',
+            '60 PRINT ;Grid%%;":";Grid%%(1,2)=9007199254740993;":";LEN(bytes$(0));":";real#(1);":";wide(0)',
+            '70 END',
+            '100 DEF PROCshadow',
+            '110 LOCAL Grid%%()',
+            '120 DIM Grid%%(1)',
+            '130 Grid%%(1)=-9007199254740993',
+            '140 PRINT ;Grid%%(1)=-9007199254740993',
+            '150 ENDPROC'
+        ].join('\n') + '\n';
+        const {executable} = await build(t, source, {numericProfile});
+        const debug = session(t, executable);
+        await debug.waitForStop();
+        assert.equal(await debug.inspectElement('Grid%%', [1, 2]), null);
+        debug.setBreakpoints([50, 60, 120, 140], {lineKind: 'basic'});
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, 50);
+
+        const scalarSnapshot = await debug.inspect();
+        assert.deepEqual(scalarSnapshot.find(v => v.name === 'Grid%%'),
+            {name: 'Grid%%', kind: 'integer', value: '41'});
+        for (const [name, indices, kind, value] of [
+            ['Grid%%', [0, 0], 'integer', '0'], ['Grid%%', [0, 2], 'integer', '7'],
+            ['Grid%%', [1, 0], 'integer', '11'], ['Grid%%', [1, 2], 'integer', '9007199254740993'],
+            ['grid%%', [1], 'integer', '-13'], ['edges%', zeroAxes, 'integer', '79'],
+            ['bytes$', [0], 'string', bytes], ['bytes$', [1], 'string', ''],
+            ['real#', [0], 'real', '1.25'], ['real#', [1], 'real', '-0'], ['wide', [0], 'real', 'inf']
+        ]) {
+            assert.deepEqual(await debug.inspectElement(name, indices), {kind, value}, `${name}(${indices})`);
+        }
+        for (const [name, indices] of [
+            ['Grid%%', [2, 0]], ['Grid%%', [0, 3]], ['Grid%%', [0]], ['Grid%%', [0, 0, 0]],
+            ['GRID%%', [1, 2]], ['b%', [0]], ['missing$', [0]], ['bytes$', [0x7fffffff]]
+        ]) {
+            assert.equal(await debug.inspectElement(name, indices), null, `${name}(${indices})`);
+        }
+        for (const [name, indices] of [
+            ['Grid%%(1,2)', [0]], ['bytes$', []], ['grid%%', [-1]], ['grid%%', [1.5]],
+            ['grid%%', ['b%']], ['bytes$', [0x80000000]], ['edges%', Array(33).fill(0)]
+        ]) {
+            await assert.rejects(async () => debug.inspectElement(name, indices));
+        }
+
+        const pendingElement = debug.inspectElement('bytes$', [0]);
+        assert.throws(() => debug.inspect(), /pending/);
+        assert.throws(() => debug.continue(), /pending/);
+        assert.deepEqual(await pendingElement, {kind: 'string', value: bytes});
+        const pendingScalars = debug.inspect();
+        await assert.rejects(async () => debug.inspectElement('bytes$', [1]), /pending/);
+        assert.deepEqual(await pendingScalars, scalarSnapshot);
+
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, 120);
+        assert.equal(await debug.inspectElement('Grid%%', [1, 2]), null);
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, 140);
+        assert.deepEqual(await debug.inspectElement('Grid%%', [1]), {kind: 'integer', value: '-9007199254740993'});
+        assert.equal(await debug.inspectElement('Grid%%', [1, 2]), null);
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, 60);
+        assert.deepEqual(await debug.inspectElement('Grid%%', [1, 2]), {kind: 'integer', value: '9007199254740993'});
+        debug.continue();
+        await assert.rejects(async () => debug.inspectElement('Grid%%', [1, 2]), /stopped/);
+        const done = await debug.waitForExit();
+        assert.equal(done.exitCode, 0, done.stderr.toString());
+        assert.equal(done.stdout.toString('latin1'), '-1\r\n41:-1:256:-0:INF\r\n');
+        assert.equal(done.stderr.length, 0);
+    }
+});
+
 test('terminate cancels running code and empty loops, while dispose absorbs pipe closure', {...posix, timeout: 8000}, async t => {
     for (const source of ['REPEAT\nx%=1\nUNTIL FALSE\n', 'REPEAT\nUNTIL FALSE\n']) {
         const {executable} = await build(t, source);
