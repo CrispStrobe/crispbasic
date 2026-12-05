@@ -85,6 +85,14 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
+        if (process.arch === 'x64') {
+            const sortInit = 'Sort%% = FN_sortinit(0,0)';
+            if (adjusted.split(sortInit).length !== 2) throw new Error('Locked TouchIDE sorter no longer matches');
+            // x86-64 sortlib returns generated machine code. Use the same
+            // compiled sort routine that the ARM64 sortlib selects.
+            adjusted = adjusted.replace(sortInit, () => 'Sort%% = @fn%(14)');
+            sourceAdjustments.push('use the compiled TouchIDE sorter on x86-64');
+        }
     } else {
         const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%';
         if (source.split(timer).length !== 2) throw new Error('Locked SDLIDE timer handler no longer matches');
