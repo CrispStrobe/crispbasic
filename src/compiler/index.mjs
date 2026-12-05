@@ -382,6 +382,12 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     }
                 }
             }
+            // In numeric DATA a leading point is a real literal even with no
+            // digits. Consume its exponent and sign so READ resumes at the
+            // original separator; string READ still uses the unmodified text.
+            const numberPattern = dataExpression && ch === '.'
+                ? /^\.\d*(?:E[+-]?\d*)?/
+                : /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/;
             const number = numberPattern.exec(text.slice(i));
             if (number) {
                 i += number[0].length;
