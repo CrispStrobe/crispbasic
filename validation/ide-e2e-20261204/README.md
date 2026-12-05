@@ -322,6 +322,15 @@ packager checks the SDL host patch and launcher source recorded in the
 runtime receipt. An older host can start the editor and still hang when
 its debugger launches a child.
 
+Verify the signed previews headlessly after moving them to temporary paths
+with spaces. The check waits for each editor to render, checks its private
+workspace fixture, and verifies a clean shutdown.
+
+```sh
+node validation/ide-e2e-20261204/verify-macos-preview.mjs \
+  "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
+```
+
 For comparing colours, the optional contrast preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
 adjustment in its build receipt and keeps a separate preview workspace.

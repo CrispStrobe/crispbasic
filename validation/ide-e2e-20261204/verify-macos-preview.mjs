@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+import {execFile, spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {basename, join, resolve} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {promisify} from 'node:util';
+
+const paths = process.argv.slice(2);
+if (process.platform !== 'darwin' || !paths.length || paths.some(path => !path.endsWith('.app')))
+    throw new Error('Usage on macOS: node verify-macos-preview.mjs PREVIEW.app [PREVIEW.app ...]');
+
+const run = promisify(execFile);
+const markers = new Map([['SDLIDE', 'SDLIDE version'], ['touchide', 'hello.bbc']]);
+for (const path of paths) {
+    const directory = await mkdtemp(join(tmpdir(), 'crispbasic relocated preview '));
+    try {
+        const app = join(directory, basename(path));
+        await run('/usr/bin/ditto', [resolve(path), app]);
+        await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]);
+        const contents = join(app, 'Contents'), resources = join(contents, 'Resources');
+        const {name, inProcess} = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
+        const marker = markers.get(name);
+        assert.ok(inProcess && marker, 'Expected a compiled in-process SDLIDE or TouchIDE preview');
+
+        const state = join(directory, 'Preview State');
+        const startedAt = performance.now();
+        const child = spawn(join(contents, 'MacOS', 'launch'), [], {cwd: directory, stdio: ['ignore', 'pipe', 'pipe'],
+            env: {...process.env, CRISPBASIC_IDE_PREVIEW_HOME: state, CRISPBASIC_IDE_PREVIEW_HEADLESS: '1',
+                CRISP_BASIC_VDU_STDOUT: '1', NSUnbufferedIO: 'YES'}});
+        const closed = once(child, 'close');
+        let stderr = '';
+        child.stderr.setEncoding('utf8').on('data', chunk => { stderr = (stderr + chunk).slice(-4096); });
+        const rendered = new Promise(ready => {
+            let tail = '';
+            child.stdout.setEncoding('latin1').on('data', chunk => {
+                const text = tail + chunk;
+                if (text.includes(marker)) ready(performance.now() - startedAt);
+                tail = text.slice(1 - marker.length);
+            });
+        });
+
+        let elapsed, result;
+        try {
+            elapsed = await Promise.race([
+                rendered,
+                closed.then(([code, signal]) => { throw new Error(name + ' exited before rendering (' + (code ?? signal) + ') ' + stderr); }),
+                delay(60000, null, {ref: false})
+            ]);
+            assert.notEqual(elapsed, null, name + ' did not render within 60 seconds. ' + stderr);
+            const workspace = join(state, name + ' In Process', 'Workspace');
+            assert.deepEqual(await readFile(join(workspace, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
+        } finally {
+            if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+            result = await Promise.race([closed, delay(12000, null, {ref: false})]);
+            if (result === null) {
+                child.kill('SIGKILL');
+                await closed;
+            }
+        }
+        assert.deepEqual(result, [0, null], name + ' did not shut down cleanly. ' + stderr);
+        console.log(name + ' rendered after relocation with a valid signature (' + (elapsed / 1000).toFixed(2) + ' s)');
+    } finally {
+        await rm(directory, {recursive: true, force: true});
+    }
+}
