@@ -10,6 +10,7 @@ import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
 import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
 import {base64BuildInputs, base64Notices} from '../src/crisplib-json-package.mjs';
+import {base64EncodeBuildInputs, base64EncodeNotices} from '../src/crisplib-json-package.mjs';
 import {iniBuildInputs, iniNotices, jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 
@@ -22,8 +23,10 @@ const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json')
 const emcc = process.env.EMCC || 'emcc';
 const q8Root = process.env.CRISPLIB_Q8_ROOT ? resolve(process.env.CRISPLIB_Q8_ROOT) : null;
 const base64Root = process.env.CRISPLIB_BASE64_ROOT ? resolve(process.env.CRISPLIB_BASE64_ROOT) : null;
+const base64EncodeRoot = process.env.CRISPLIB_BASE64_ENCODE_ROOT ? resolve(process.env.CRISPLIB_BASE64_ENCODE_ROOT) : null;
 const q8Inputs = q8Root ? q8BuildInputs(q8Root) : [];
 const base64Inputs = base64Root ? base64BuildInputs(base64Root) : [];
+const base64EncodeInputs = base64EncodeRoot ? base64EncodeBuildInputs(base64EncodeRoot) : [];
 const iniRoot = process.env.CRISPLIB_INI_ROOT ? resolve(process.env.CRISPLIB_INI_ROOT) : null;
 const iniInputs = iniRoot ? iniBuildInputs(iniRoot) : [];
 const jsonRoot = process.env.CRISPLIB_JSON_ROOT ? resolve(process.env.CRISPLIB_JSON_ROOT) : null;
@@ -89,6 +92,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
 const memoryFlags = ['-fno-delete-null-pointer-checks'];
 if (q8Root) includes.push('-DCRISPLIB_Q8=1', '-I', q8Root, '-I', join(q8Root, 'include'));
 if (base64Root) includes.push('-DCRISPLIB_BASE64=1', '-I', base64Root, '-I', join(base64Root, 'include'));
+if (base64EncodeRoot) includes.push('-DCRISPLIB_BASE64_ENCODE=1', '-I', base64EncodeRoot, '-I', join(base64EncodeRoot, 'include'));
 if (iniRoot) includes.push('-DCRISPLIB_INI=1', '-I', iniRoot, '-I', join(iniRoot, 'include'));
 if (jsonRoot) includes.push('-DCRISPLIB_JSON=1', '-I', jsonRoot, '-I', join(jsonRoot, 'include'));
 for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
@@ -113,6 +117,11 @@ if (base64Root) {
     runCompiler(['-O2', ...includes, '-c', join(base64Root, 'c/core/base64.c'), '-o', object]);
     objects.push(object);
 }
+if (base64EncodeRoot) {
+    const object = join(work, 'crisplib-base64-encode.o');
+    runCompiler(['-O2', ...includes, '-c', join(base64EncodeRoot, 'c/core/base64_encode.c'), '-o', object]);
+    objects.push(object);
+}
 if (iniRoot) {
     const object = join(work, 'crisplib-ini.o');
     runCompiler(['-O2', ...includes, '-c', join(iniRoot, 'c/core/ini.c'), '-o', object]);
@@ -134,6 +143,7 @@ const settings = [
     '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
         ...(q8Root ? ['_crisp_q8_abi'] : []),
         ...(base64Root ? ['_crisp_base64_abi'] : []),
+        ...(base64EncodeRoot ? ['_crisp_base64_encode_abi'] : []),
         ...(iniRoot ? ['_crisp_ini_abi'] : []),
         ...(jsonRoot ? ['_crisp_json_abi'] : [])]),
     '-sEXPORTED_RUNTIME_METHODS=["ccall"]'
@@ -172,6 +182,11 @@ if (base64Root) {
     for (const [name, path] of Object.entries(base64Notices))
         writeFileSync(join(work, 'licenses', name), readFileSync(join(base64Root, path)));
 }
+if (base64EncodeRoot) {
+    base64EncodeBuildInputs(base64EncodeRoot);
+    for (const [name, path] of Object.entries(base64EncodeNotices))
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(base64EncodeRoot, path)));
+}
 if (iniRoot) {
     iniBuildInputs(iniRoot);
     for (const [name, path] of Object.entries(iniNotices))
@@ -193,6 +208,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     localSourceInputs, ...(iniRoot ? {crisplibIniInputs: iniInputs} : {}),
     ...(q8Root ? {crisplibQ8Inputs: q8Inputs} : {}),
     ...(base64Root ? {crisplibBase64Inputs: base64Inputs} : {}),
+    ...(base64EncodeRoot ? {crisplibBase64EncodeInputs: base64EncodeInputs} : {}),
     ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
     moduleSha256: createHash('sha256').update(readFileSync(output)).digest('hex'),
     wasmSha256: createHash('sha256').update(binary).digest('hex')
