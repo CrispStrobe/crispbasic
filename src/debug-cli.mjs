@@ -7,7 +7,7 @@ import {createInterface} from 'node:readline';
 import {parseArgs} from 'node:util';
 import {CompileError, compileSource} from './compiler/index.mjs';
 import {buildCompiledC} from './compiler-targets.mjs';
-import {createCompiledDebugSession} from './compiled-debug-session.mjs';
+import {createCompiledDebugSession, DEFAULT_DEBUG_PAGE_CELLS, MAX_DEBUG_PAGE_CELLS} from './compiled-debug-session.mjs';
 import {encodeDebugCommand, MAX_DEBUG_COMMAND_BYTES, MAX_DEBUG_LINE, validateBreakpoints} from './debug-protocol.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
 import {SOURCE_LIMITS} from './source.mjs';
@@ -18,13 +18,26 @@ const COMMAND_NAMES = Object.freeze({
     b: 'break', break: 'break', clear: 'clear', del: 'clear',
     c: 'continue', continue: 'continue', s: 'step', step: 'step',
     n: 'next', next: 'next', o: 'stepout', out: 'stepout', stepout: 'stepout',
-    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print', dims: 'dims',
+    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print', dims: 'dims', page: 'page',
     w: 'watch', watch: 'watch', unwatch: 'unwatch', where: 'where', bt: 'where',
     l: 'list', list: 'list', q: 'quit', quit: 'quit', h: 'help', help: 'help'
 });
 
 function commandError(message) {
     return Object.assign(new Error(message), {code: 'debug-command'});
+}
+
+function validateArrayCommand(cmd, payload) {
+    try { encodeDebugCommand(cmd, payload); }
+    catch (error) { throw commandError(error.message); }
+}
+
+function parseArrayElement(selector) {
+    const match = /^([^\s()]+)\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)$/.exec(selector);
+    if (!match) throw commandError('Expected an array name and literal decimal indices, such as grid%(1,2)');
+    const element = {name: match[1], indices: match[2].split(',').map(Number)};
+    validateArrayCommand('inspectElement', element);
+    return element;
 }
 
 function parseCommand(raw, lineKind = 'physical') {
@@ -34,12 +47,19 @@ function parseCommand(raw, lineKind = 'physical') {
     const key = name.toLowerCase();
     if (!Object.hasOwn(COMMAND_NAMES, key)) throw commandError(`Unknown debug command "${name}"`);
     const verb = COMMAND_NAMES[key];
+    if (verb === 'page') {
+        const args = /^([^\s()]+(?:\s*\([^()]*\))?)(?:\s+(\S+))?$/.exec(rest.join(' '));
+        if (!args) throw commandError('Expected page NAME [COUNT] or page NAME(i,j) [COUNT]');
+        const [, selector, count] = args;
+        const limit = count === undefined ? DEFAULT_DEBUG_PAGE_CELLS : Number(count);
+        if (count !== undefined && (!/^\d+$/.test(count) || !Number.isSafeInteger(limit) || limit < 1 || limit > MAX_DEBUG_PAGE_CELLS))
+            throw commandError(`Page count must be an integer from 1 to ${MAX_DEBUG_PAGE_CELLS}`);
+        const element = selector.includes('(') ? parseArrayElement(selector) : null;
+        if (!element) validateArrayCommand('inspectElement', {name: selector, indices: [0]});
+        return {verb, rest: [element?.name ?? selector], element, limit};
+    }
     if (['print', 'watch', 'unwatch'].includes(verb) && rest.some(word => /[()]/.test(word))) {
-        const match = /^([^\s()]+)\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)$/.exec(rest.join(' '));
-        if (!match) throw commandError('Expected an array name and literal decimal indices, such as grid%(1,2)');
-        const element = {name: match[1], indices: match[2].split(',').map(Number)};
-        try { encodeDebugCommand('inspectElement', element); }
-        catch (error) { throw commandError(error.message); }
+        const element = parseArrayElement(rest.join(' '));
         // Equivalent spellings share one watch slot and one transcript key.
         return {verb, rest: [`${element.name}(${element.indices.join(',')})`], element};
     }
@@ -47,10 +67,7 @@ function parseCommand(raw, lineKind = 'physical') {
     const optional = ['clear', 'unwatch'].includes(verb);
     if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
         throw commandError(`Invalid arguments for debug command "${name}"`);
-    if (verb === 'dims') {
-        try { encodeDebugCommand('inspectArray', {name: rest[0]}); }
-        catch (error) { throw commandError(error.message); }
-    }
+    if (verb === 'dims') validateArrayCommand('inspectArray', {name: rest[0]});
     const maxLine = lineKind === 'basic' ? SOURCE_LIMITS.maxBasicLine : MAX_DEBUG_LINE;
     if (['break', 'clear'].includes(verb) && rest.length &&
         (!/^[0-9]+$/.test(rest[0]) || !Number.isSafeInteger(Number(rest[0])) ||
@@ -84,6 +101,8 @@ Interactive commands:
   v, vars, inspect    Inspect live defined scalar variables
   p, print VAR        Print a scalar or one array element, e.g. grid%(1,2)
   dims NAME           Show the inclusive upper bound of each array dimension
+  page NAME [COUNT]   Show up to COUNT cells (default ${DEFAULT_DEBUG_PAGE_CELLS}, maximum ${MAX_DEBUG_PAGE_CELLS})
+                      Use page NAME(i,j) [COUNT] to start at specific indices
   w, watch VAR        Auto-display VAR at every subsequent stop
   unwatch [VAR]       Remove one watch or all watches
   where, bt           Show current source file, line, call depth, and text
@@ -311,9 +330,9 @@ export async function runDebugCli(
                 const rawCmd = await nextCommand();
                 if (rawCmd === null) break;
                 if (!rawCmd) continue;
-                let verb, rest, element;
+                let verb, rest, element, limit;
                 try {
-                    ({verb, rest, element} = parseCommand(rawCmd, lineKind));
+                    ({verb, rest, element, limit} = parseCommand(rawCmd, lineKind));
                     if (verb === 'break') {
                         const selected = new Set(breakpoints);
                         selected.add(Number(rest[0]));
@@ -376,6 +395,23 @@ export async function runDebugCli(
                     record(snapshots, {line: currentStop.line, depth: currentStop.depth, name, upperBounds});
                     if (!json) writeOut(upperBounds === null ? `  ${name} = (unavailable)\n` :
                         `  DIM ${name}(${upperBounds.join(',')})\n`);
+                } else if (verb === 'page') {
+                    const name = rest[0];
+                    const startIndices = element?.indices ?? null;
+                    const page = await session.inspectArrayPage(name, startIndices, limit);
+                    record(snapshots, {line: currentStop.line, depth: currentStop.depth, name, startIndices, limit, page});
+                    if (!json && page) {
+                        writeOut(`  DIM ${name}(${page.upperBounds.join(',')})\n`);
+                        for (const {indices, value} of page.cells) {
+                            const displayed = value ? `${JSON.stringify(value.value)} (${value.kind})` : '(unavailable)';
+                            writeOut(`  ${name}(${indices.join(',')}) = ${displayed}\n`);
+                        }
+                        writeOut(page.nextIndices ? `  Continue with page ${name}(${page.nextIndices.join(',')}) ${limit}\n` :
+                            '  End of array\n');
+                    } else if (!json) {
+                        const selector = element ? `${name}(${startIndices.join(',')})` : name;
+                        writeOut(`  ${selector} = (unavailable)\n`);
+                    }
                 } else if (verb === 'w' || verb === 'watch') {
                     const target = rest[0];
                     watches.set(target, element);

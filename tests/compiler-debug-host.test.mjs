@@ -107,11 +107,121 @@ test('debug host handles fragmented events and rejects concurrent control reques
     const rejected = assert.rejects(inspection, error => error.name === 'AbortError');
     assert.throws(() => session.inspect(), /already pending/);
     assert.throws(() => session.inspectElement('a', [0]), /already pending/);
+    assert.throws(() => session.inspectArrayPage('a'), /already pending/);
     assert.throws(() => session.continue(), /already pending/);
     const done = await session.terminate();
     await rejected;
     assert.equal(done.terminated, true);
     assert.equal(done.signal, 'SIGKILL');
+});
+
+test('array page arguments are checked before any command and its cursor is copied', posix, async t => {
+    const session = fake(t, `const fs = require('node:fs');
+        fs.writeSync(3, ${JSON.stringify(entry)});
+        require('node:readline').createInterface({input: fs.createReadStream(null, {fd: 4})}).on('line', line => {
+            fs.writeSync(1, line + '\\n');
+            const {cmd} = JSON.parse(line);
+            if (cmd === 'continue') process.exit(0);
+            const event = cmd === 'inspectArray' ? {event: 'array', upperBounds: [2]} :
+                {event: 'arrayElement', value: null};
+            fs.writeSync(3, JSON.stringify(event) + '\\n');
+        });`);
+    assert.throws(() => session.inspectArrayPage('a'), /stopped/);
+    await session.waitForStop();
+    for (const limit of [0, -1, 65, 1.5, '2', null, Infinity])
+        assert.throws(() => session.inspectArrayPage('a', null, limit));
+    for (const start of [[], [-1], [1.5], ['1'], [2147483648], Array(2), Array(33).fill(0), '0'])
+        assert.throws(() => session.inspectArrayPage('a', start));
+    for (const name of ['', 'x.y', 'a'.repeat(2050)])
+        assert.throws(() => session.inspectArrayPage(name));
+    const reentrant = [0];
+    let innerInspection;
+    Object.defineProperty(reentrant, 0, {get() {
+        innerInspection = session.inspectArray('inner');
+        return 0;
+    }});
+    assert.throws(() => session.inspectArrayPage('a', reentrant), /already pending/);
+    assert.deepEqual(await innerInspection, [2]);
+    const cursor = [1];
+    const result = session.inspectArrayPage('a', cursor, 1);
+    cursor[0] = 2;
+    assert.deepEqual(await result, {
+        upperBounds: [2], cells: [{indices: [1], value: null}], nextIndices: [2]
+    });
+    session.continue();
+    assert.throws(() => session.inspectArrayPage('a'), /stopped/);
+    const done = await session.waitForExit();
+    assert.deepEqual(done.stdout.toString().trim().split('\n').map(line => JSON.parse(line)), [
+        {cmd: 'inspectArray', name: 'inner'},
+        {cmd: 'inspectArray', name: 'a'}, {cmd: 'inspectElement', name: 'a', indices: [1]}, {cmd: 'continue'}
+    ]);
+});
+
+test('a partially read page holds the stopped session until completion or cancellation', posix, async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-debug-page-cancel-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    for (const cancel of ['terminate', 'dispose']) {
+        const marker = path.join(dir, cancel);
+        const session = fake(t, `const fs = require('node:fs');
+            fs.writeSync(3, ${JSON.stringify(entry)});
+            require('node:readline').createInterface({input: fs.createReadStream(null, {fd: 4})}).on('line', line => {
+                const {cmd, indices} = JSON.parse(line);
+                if (cmd === 'terminate') process.exit(0);
+                if (cmd === 'inspectElement' && indices[0] === 1) {
+                    fs.writeFileSync(${JSON.stringify(marker)}, '');
+                    return;
+                }
+                const event = cmd === 'inspectArray' ? {event: 'array', upperBounds: [2]} :
+                    {event: 'arrayElement', value: null};
+                fs.writeSync(3, JSON.stringify(event) + '\\n');
+            });`, {timeoutMs: 5000});
+        await session.waitForStop();
+        const page = session.inspectArrayPage('a');
+        const aborted = assert.rejects(page, error => error.name === 'AbortError');
+        assert.throws(() => session.inspectArrayPage('a'), /already pending/);
+        // Wait for the peer to receive the *second* element request, then leave it unanswered.
+        for (let attempt = 0; ; attempt++) {
+            try { await access(marker); break; }
+            catch (error) {
+                if (error.code !== 'ENOENT' || attempt >= 400) throw error;
+            }
+            await delay(5);
+        }
+        for (const command of [() => session.inspect(), () => session.inspectArray('a'),
+            () => session.inspectElement('a', [0]), () => session.inspectArrayPage('a'),
+            () => session.setBreakpoints([1]), () => session.continue(), () => session.step(),
+            () => session.next(), () => session.stepOut()])
+            assert.throws(command, /already pending/);
+        await session[cancel]();
+        await aborted;
+        assert.equal((await session.waitForExit()).terminated, true);
+    }
+});
+
+test('page byte budget counts UTF-8 value JSON and resumes at the withheld cell', posix, async t => {
+    const value = {kind: 'string', value: 'x'.repeat(35) + '\u0000é'};
+    const maxEventBytes = 2 * Buffer.byteLength(JSON.stringify(value)) - 1;
+    const packet = JSON.stringify({event: 'arrayElement', value}).replaceAll('é', '\\u00e9') + '\n';
+    assert.ok(Buffer.byteLength(packet) <= maxEventBytes);
+    assert.ok(JSON.stringify(value).length * 2 <= maxEventBytes);
+    const session = fake(t, `const fs = require('node:fs');
+        fs.writeSync(3, ${JSON.stringify(entry)});
+        require('node:readline').createInterface({input: fs.createReadStream(null, {fd: 4})}).on('line', line => {
+            const {cmd} = JSON.parse(line);
+            if (cmd === 'continue') process.exit(0);
+            if (cmd === 'inspectArray') fs.writeSync(3, '{"event":"array","upperBounds":[2]}\\n');
+            else fs.writeSync(3, ${JSON.stringify(packet)});
+        });`, {maxEventBytes});
+    await session.waitForStop();
+    let cursor = null;
+    for (let index = 0; index < 3; index++) {
+        const page = await session.inspectArrayPage('a$', cursor, 64);
+        assert.deepEqual(page, {upperBounds: [2], cells: [{indices: [index], value}],
+            nextIndices: index < 2 ? [index + 1] : null});
+        cursor = page.nextIndices;
+    }
+    session.continue();
+    assert.equal((await session.waitForExit()).exitCode, 0);
 });
 
 test('debug host validates breakpoint coordinates and preserves canonical physical wire bytes', posix, async t => {

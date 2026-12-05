@@ -1,9 +1,25 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Owned, bounded POSIX process transport for compiled debug protocol v1.
 import {spawn} from 'node:child_process';
-import {encodeDebugCommand, parseDebugEvent, validateBreakpoints, MAX_DEBUG_COMMAND_BYTES} from './debug-protocol.mjs';
+import {encodeDebugCommand, parseDebugEvent, validateBreakpoints, validateDebugArrayIndices,
+    MAX_DEBUG_COMMAND_BYTES} from './debug-protocol.mjs';
 
 const MAX_BYTES = 64 * 1024 * 1024;
+export const DEFAULT_DEBUG_PAGE_CELLS = 16;
+export const MAX_DEBUG_PAGE_CELLS = 64;
+
+function nextArrayIndices(indices, upperBounds) {
+    const next = indices.slice();
+    for (let axis = next.length - 1; axis >= 0; axis--) {
+        if (next[axis] < upperBounds[axis]) {
+            next[axis]++;
+            return next;
+        }
+        next[axis] = 0;
+    }
+    return null;
+}
+
 function integer(value, name, min, max) {
     if (!Number.isSafeInteger(value) || value < min || value > max)
         throw new RangeError(`${name} must be an integer from ${min} to ${max}`);
@@ -42,7 +58,7 @@ export function createCompiledDebugSession(executable, {
     let outputBytes = 0, eventBuffer = Buffer.alloc(0), commandWrites = 0;
     let state = 'starting', failure = null, closed = false, terminated = false;
     let pendingStop = null, stopWaiter = null, inspectionWaiter = null, killTimer;
-    let pauseRequested = false;
+    let pauseRequested = false, readingPage = false;
     let resolveExit, rejectExit;
     const exitPromise = new Promise((resolve, reject) => { resolveExit = resolve; rejectExit = reject; });
     // A caller can await the first stop before deciding to await completion.
@@ -86,18 +102,41 @@ export function createCompiledDebugSession(executable, {
     function send(cmd, payload) {
         writeCommand(cmd, encodeDebugCommand(cmd, payload));
     }
-    function stopped() {
+    function stopped(insidePage = false) {
         if (closed || failure) throw failure || new Error('Debug session already exited');
         if (state !== 'stopped' || terminated) throw new Error('Debug command requires a stopped session');
-        if (inspectionWaiter) throw new Error('A debug inspection is already pending');
+        if (inspectionWaiter || (readingPage && !insidePage)) throw new Error('A debug inspection is already pending');
     }
-    function requestInspection(cmd, eventType, resultKey, payload) {
-        stopped();
+    function requestInspection(cmd, eventType, resultKey, payload, insidePage = false) {
+        stopped(insidePage);
         const command = encodeDebugCommand(cmd, payload);
         return new Promise((resolve, reject) => {
             writeCommand(cmd, command);
             inspectionWaiter = {resolve, reject, eventType, resultKey};
         });
+    }
+    async function readArrayPage(name, startIndices, limit) {
+        readingPage = true;
+        try {
+            const upperBounds = await requestInspection('inspectArray', 'array', 'upperBounds', {name}, true);
+            if (!upperBounds) return null;
+            let indices = startIndices ?? Array(upperBounds.length).fill(0);
+            if (indices.length !== upperBounds.length || indices.some((index, axis) => index > upperBounds[axis]))
+                return null;
+            const cells = [];
+            let valueBytes = 0;
+            while (indices && cells.length < limit) {
+                const value = await requestInspection('inspectElement', 'arrayElement', 'value', {name, indices}, true);
+                const bytes = Buffer.byteLength(JSON.stringify(value));
+                if (bytes > maxEventBytes - valueBytes) break;
+                valueBytes += bytes;
+                cells.push({indices, value});
+                indices = nextArrayIndices(indices, upperBounds);
+            }
+            return {upperBounds, cells, nextIndices: indices};
+        } finally {
+            readingPage = false;
+        }
     }
     function waitForStop() {
         if (failure || terminated || closed)
@@ -208,6 +247,15 @@ export function createCompiledDebugSession(executable, {
         },
         inspectArray(name) {
             return requestInspection('inspectArray', 'array', 'upperBounds', {name});
+        },
+        inspectArrayPage(name, startIndices = null, limit = DEFAULT_DEBUG_PAGE_CELLS) {
+            stopped();
+            integer(limit, 'page cell count', 1, MAX_DEBUG_PAGE_CELLS);
+            const cursor = startIndices === null ? null : validateDebugArrayIndices(startIndices);
+            encodeDebugCommand('inspectElement', {name, indices: cursor ?? [0]});
+            // A caller-supplied index getter may itself have started another command.
+            stopped();
+            return readArrayPage(name, cursor, limit);
         },
         terminate() {
             if (!closed && !terminated && !failure) {
