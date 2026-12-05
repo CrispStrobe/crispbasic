@@ -223,7 +223,8 @@ class CompactGenerator {
                     this.error('static DIM declarations for one array must have the same shape', variable);
             } else this.arrays.set(variable.name, {name: `cb_a${this.arrays.size}`, bounds, count, variable});
         }
-        if (node.kind === 'variable') {
+        // An INPUT item wraps its named variable and has no name or source token itself.
+        if (node.kind === 'variable' && node.name !== undefined) {
             this.validateName(node);
             if (node.indices === null && !this.variables.has(node.name)) this.variables.set(node.name, `cb_v${this.variables.size}`);
         }
