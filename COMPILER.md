@@ -1803,6 +1803,12 @@ linked with the provider. For the browser interpreter, set
 `CRISPLIB_Q8_ROOT=/path/to/CrispLib` when running `node scripts/build-wasm.mjs`.
 The worker, flat release and offline HTML carry the provider's MIT notice.
 
+## Bounded Base64 encoding
+
+The `--allow-crisplib-base64-encode` option enables `FNclb64eput(index,byte)` and `FNclb64eread(capacity,field)` in rich C99 and compact C89 output. Link with `c/core/base64_encode.c` and include both the CrispLib root and its `include` directory. The native interpreter uses `bindings/basic/base64_encode-interpreter.bas` and the matching C SYS shim. The optional browser build selects this provider with `CRISPLIB_BASE64_ENCODE_ROOT`.
+
+Stage 0–93 binary bytes in order. Index zero starts a fresh request. Use `FNclb64eput(-1,0)` for empty input. Read with capacity 0–124 and field −1 for the encoded length. A zero-based field returns an ASCII code. A short capacity returns −2 and permits a retry. For example, staging the byte 255 yields four output bytes, 47, 119, 61, 61 (`/w==`). The decoder has a separate buffer, so a program can feed the encoder output directly to it.
+
 ## Bounded Base64 decoding
 
 The optional `--allow-crisplib-base64` flag enables two integer functions in rich C99 and compact C89 output. Link the generated C with `c/core/base64.c` and add the matching CrispLib root and its `include` directory to the include path. For the native interpreter load the SDK's `bindings/basic/base64-interpreter.c` SYS shim and append `bindings/basic/base64-interpreter.bas`. To build the browser interpreter, set `CRISPLIB_BASE64_ROOT` to the same SDK and run `node scripts/build-wasm.mjs`.
