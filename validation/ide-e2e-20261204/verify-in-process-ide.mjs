@@ -9,7 +9,7 @@ import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
-import {tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
+import {recoveryInput, recoveryRetry, recoverySetup, tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -35,7 +35,9 @@ if (packaged) {
 }
 const sdlide = name === 'SDLIDE';
 const profile = sdlide && process.env.CRISPBASIC_IDE_PROFILE === '1';
-const edit = process.env.CRISPBASIC_IDE_EDIT === '1';
+const recovery = process.env.CRISPBASIC_IDE_RECOVERY === '1';
+if (recovery && (!packaged || !sdlide)) throw new Error('Recovery requires --app with the SDLIDE preview');
+const edit = recovery || process.env.CRISPBASIC_IDE_EDIT === '1';
 const newFile = !sdlide && process.env.CRISPBASIC_IDE_NEW_FILE === '1';
 const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
@@ -48,7 +50,7 @@ const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = debug ? debugInput : ui ? uiInput : files ? filesInput : sdlide ? `${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = debug ? debugInput : ui ? uiInput : files ? filesInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -56,7 +58,7 @@ IF probeSample%=24 THEN PROCprobeEvent(&300,115,&C0,"")
 IF probeSample%<38 THEN ENDPROC
 ENDIF` : ''}
 IF a%(0)=0 AND probeStage%=0 THEN
-probeStage%=1
+${recovery ? recoveryRetry : ''}probeStage%=1
 PROCprobeEvent(&401,251,9,"")
 ENDPROC
 ENDIF
@@ -178,6 +180,7 @@ try {
     const program = join(packaged ? scratch : directory, 'dispatcher.bas');
     let instrumented = source.replace('\nPROCbridge\n', '\nprobeStage%=0:probeSample%=0:DIM probeEvent%% 55\nPROCbridge\n')
         .replace(anchor, 'IF op%=3 AND a%(0)>=0 THEN PROCprobeInput\n' + anchor) + driver;
+    if (recovery) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + recoverySetup + '\nPROCbridge\n');
     if (debug) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + debugSetup + '\nPROCbridge\n') + debugProcedures;
     }
@@ -223,8 +226,8 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
-            ...process.env, CRISP_BASIC_VDU_STDOUT: '1',
-            CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
+            ...process.env, ...(recovery ? {LC_ALL: 'C'} : {}),
+            CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
         const env = {...process.env, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
@@ -255,6 +258,9 @@ PROCrespond`) + profiling;
         JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
     if (packaged && launchesProgram) assert.match(run.stderr, /exited with status 7/);
+    const recoveryDiagnostic = recovery ? run.stderr.split('\n').find(line =>
+        line.includes('/bbcsdl') && line.includes('Permission denied')) : undefined;
+    if (recovery) assert.ok(recoveryDiagnostic, 'Expected a child launch failure before retrying: ' + run.stderr);
     if (files) {
         const original = await readFile(join(packaged ? resources : app, 'hello.bbc'));
         assert.deepEqual(await readFile(join(directory, 'renamed.bbc')), original);
@@ -288,6 +294,7 @@ PROCrespond`) + profiling;
             summary.savedBytes = saved.length;
             summary.savedSha256 = createHash('sha256').update(saved).digest('hex');
         }
+        if (recovery) summary.firstRunDiagnostic = recoveryDiagnostic;
         if (debug) {
             assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
             summary.debugEvents = debugEvents.split('\n');

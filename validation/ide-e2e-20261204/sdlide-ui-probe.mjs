@@ -25,3 +25,27 @@ ELSE
 MOUSE r%(0),r%(1),r%(2)
 ENDIF
 rc%=3`;
+
+// The first Run goes through SDLIDE's usual asynchronous child command.
+// Keep its private interpreter non-executable until just before the retry.
+export const recoverySetup = 'probeStage%=50:recoveryDue%=0';
+export const recoveryInput = `CASE probeStage% OF
+WHEN 50:
+IF a%(0)=0 THEN
+SYS "chmod", @lib$+"../bbcsdl", &180 TO recoveryResult%
+IF recoveryResult% THEN ERROR 254,"Cannot disable the preview child interpreter"
+PROCprobeEvent(&401,251,9,""):probeStage%=51
+ENDIF
+ENDPROC
+WHEN 51:
+IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52:recoveryDue%=TIME+60
+ENDPROC
+WHEN 52:
+IF a%(0)=0 AND TIME>=recoveryDue% THEN probeStage%=0
+ENDPROC
+ENDCASE`;
+export const recoveryRetry = `probeFile%=OPENIN("chained.bmp")
+IF probeFile% CLOSE#probeFile%:ERROR 254,"First Run unexpectedly reached the child program"
+SYS "chmod", @lib$+"../bbcsdl", &1C0 TO recoveryResult%
+IF recoveryResult% THEN ERROR 254,"Cannot restore the preview child interpreter"
+`;

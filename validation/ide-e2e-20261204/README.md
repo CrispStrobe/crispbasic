@@ -347,6 +347,18 @@ CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs
   --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_SAVE_RUN_RESULTS
 ```
 
+For SDLIDE recovery, set `CRISPBASIC_IDE_RECOVERY=1` with `--app`. The
+verifier temporarily removes execute permission from the disposable copy's
+child interpreter. It expects a permission error in the shell's stderr,
+then saves an edit, restores execute permission and retries Run through the
+menu. The result records the diagnostic and the saved program and child
+bitmap hashes.
+
+```sh
+CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_RECOVERY_RESULTS
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
