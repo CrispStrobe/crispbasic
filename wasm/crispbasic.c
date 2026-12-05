@@ -406,7 +406,7 @@ static int crisp_calendar_function(VAR *result)
 }
 #endif
 
-#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16)
+#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16) || defined(CRISPLIB_ISQRT)
 static int crisp_bounded_arg(VAR value, int maximum)
 {
     if (value.s.t == -1) error(6, NULL);
@@ -416,14 +416,22 @@ static int crisp_bounded_arg(VAR value, int maximum)
     return (int)value.f;
 }
 
-static int crisp_binary_function(VAR *result, const char *name, int maximum,
-                                 int (*operation)(int, int))
+static int crisp_begin_bounded_function(const char *name)
 {
     const size_t n = strlen(name);
     if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
     esi += n;
     if (nxt() != '(') error(16, NULL);
     esi++;
+    return 1;
+}
+#endif
+
+#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16)
+static int crisp_binary_function(VAR *result, const char *name, int maximum,
+                                 int (*operation)(int, int))
+{
+    if (!crisp_begin_bounded_function(name)) return 0;
     int a = crisp_bounded_arg(expr(), maximum);
     comma();
     int b = crisp_bounded_arg(expr(), maximum);
@@ -443,6 +451,11 @@ int crisp_gcd_abi(void) { return 1; }
 int crisp_popcount16_abi(void) { return 1; }
 #endif
 
+#ifdef CRISPLIB_ISQRT
+#include <crisp/isqrt.h>
+int crisp_isqrt_abi(void) { return 1; }
+#endif
+
 /* Narrow intrinsic used by the ordinary library above. This is not a new
  * keyword, generic host-call facility or address lookup. The evaluator calls
  * it only at a normal FN expression boundary, preserving its original parser
@@ -454,6 +467,15 @@ int crisp_simulation_function(VAR *result)
 #endif
 #ifdef CRISPLIB_CALENDAR
     if (crisp_calendar_function(result)) return 1;
+#endif
+#ifdef CRISPLIB_ISQRT
+    if (crisp_begin_bounded_function("clisqrt")) {
+        int value = crisp_bounded_arg(expr(), 32767);
+        braket();
+        result->i.n = cl_isqrt(value);
+        result->i.t = 0;
+        return 1;
+    }
 #endif
 #ifdef CRISPLIB_GCD
     if (crisp_binary_function(result, "clgcd", 32767, crisp_gcd)) return 1;

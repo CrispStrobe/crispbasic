@@ -331,6 +331,9 @@ class CompactGenerator {
         } else if (node.kind === 'binary') {
             const left = this.expression(node.left), right = this.expression(node.right);
             value = this.binary(node.op, left, right, node);
+        } else if (node.kind === 'isqrt-call') {
+            const argument = this.expression(node.args[0]);
+            value = `(cb_int)cl_basic_isqrt(${argument})`;
         } else if (node.kind === 'prng-next') {
             const state = this.expression(node.args[0]);
             value = `(cb_int)cl_basic_prng_next(${state})`;
@@ -362,7 +365,7 @@ class CompactGenerator {
                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
+        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next' || node.kind === 'isqrt-call') && this.parser.hasContinuations)
             this.emit(`cb_line = ${node.endLine}UL;`);
         this.emit(`${output} = ${value};`);
         return output;
@@ -613,6 +616,7 @@ class CompactGenerator {
             (this.parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-arguments.h"\n' : '') +
             (this.parser.hasCrispLibCalendar ? '\n#include "bindings/basic/calendar-arguments.h"\n' : '') +
             (this.parser.hasCrispLibGcd ? '\n#include "bindings/basic/gcd-arguments.h"\n' : '') +
+            (this.parser.hasCrispLibIsqrt ? '\n#include "bindings/basic/isqrt-arguments.h"\n' : '') +
             (this.parser.hasCrispLibPopcount16 ? '\n#include "bindings/basic/popcount16-arguments.h"\n' : '') +
             (this.parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/arguments.h"\n' : '') +
             '\n' + declarations.join('\n') + '\nstatic void cb_program(void) {\n' +

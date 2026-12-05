@@ -85,6 +85,12 @@ export const popcount16Inputs = Object.freeze({
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
 export const popcount16Notices = gcdNotices;
+export const isqrtInputs = Object.freeze({
+    "include/crisp/isqrt.h": "205ca1752455cb3deceb7b65c81cb28d6401952230ce96b33f12071a71faae8d",
+    "c/core/isqrt.c": "7bfa15d26aefc1262ff44ace27025ab60b36180cea1bf44af1bbdfb68acab6e6",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const isqrtNotices = gcdNotices;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function buildInputs(directory, qualified, label) {
@@ -98,6 +104,7 @@ function buildInputs(directory, qualified, label) {
 export const calendarBuildInputs = directory => buildInputs(directory, calendarInputs, 'calendar');
 export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
 export const popcount16BuildInputs = directory => buildInputs(directory, popcount16Inputs, 'popcount16');
+export const isqrtBuildInputs = directory => buildInputs(directory, isqrtInputs, 'isqrt');
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
 export const base64EncodeNotices = base64Notices;
 export const hexEncodeNotices = base64Notices;
@@ -140,6 +147,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
             calendarInputs, calendarNotices, 'crisp_calendar_abi', 'calendar'),
         ...runtimeNotices(exports, receipt?.crisplibPopcount16Inputs, directory,
             popcount16Inputs, popcount16Notices, 'crisp_popcount16_abi', 'popcount16'),
+        ...runtimeNotices(exports, receipt?.crisplibIsqrtInputs, directory,
+            isqrtInputs, isqrtNotices, 'crisp_isqrt_abi', 'isqrt'),
         ...runtimeNotices(exports, receipt?.crisplibGcdInputs, directory,
             gcdInputs, gcdNotices, 'crisp_gcd_abi', 'gcd'),
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
