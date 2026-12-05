@@ -347,7 +347,11 @@ on its executable search path. It publishes each ZIP after that app passes
 and prints its SHA-256 digest. The first Apple silicon preview ZIPs
 declared macOS 26.0. A fresh rebuild with `MACOSX_DEPLOYMENT_TARGET=15.0`
 declared 15.0 in the launcher, SDL runtime, editor library and app metadata.
-Both sets of archives ran on macOS 26.2.
+Both sets of archives ran on macOS 26.2. The manually dispatched
+[macOS 15 preview workflow](../../.github/workflows/ide-macos-preview.yml)
+rebuilds the previews on an Apple silicon macOS 15 runner, verifies the
+ZIPs after relocation, and runs the SDLIDE recovery and TouchIDE tap checks
+headlessly. It retains the runner version, build receipts and test results.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
