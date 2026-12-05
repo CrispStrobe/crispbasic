@@ -35,6 +35,7 @@ The compiler's supported language, numeric profiles and diagnostic behavior are 
 
 ## Testing and contributing
 
+- [Open work plan](../PLAN.md) and [development history](../HISTORY.md) track outstanding tasks and the revisions that delivered earlier work.
 - [Compatibility audit](../AUDITING.md): the complete tracked BASIC corpus and shared fixtures, the real interpreter oracles, and explicit compiler refusals.
 - [Validation records](../VALIDATION.md): historical runs, exact source identities and observed results.
 - [MCU execution evidence](../COMPILING-BOARDS.md): firmware vs reference output, cold boots, pins, timing and memory limitations.

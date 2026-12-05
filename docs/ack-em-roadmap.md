@@ -3,17 +3,16 @@
 Status: implementation in progress, 2026-12-03. The compact EM44 pilot from
 #73 is preserved with the compiler repairs in #74. #77 has since merged as
 `8f705a6630ce8d3eb77e12cefaecfeae9452aefa`, adding its separately qualified
-compact EM22 route. The current catalog has 36 targets, including 15 compact
+compact EM22 route. The catalog at that revision had 36 targets, including 15 compact
 routes. This does not add a rich EM runtime, an EM debugger, browser stages or
 a 64-bit machine model, or complete the broader EM03/EM04 acceptance work.
 
-The IDE continuation is tracked separately in
-[PLAN Priority 20](../PLAN.md#priority-20-full-ide-execution-packaging-and-compilation-boundaries)
-and [PR #79](https://github.com/CrispStrobe/crispbasic/pull/79), preserving the
-held [#78](https://github.com/CrispStrobe/crispbasic/pull/78) source and actual
-merged #77 main. It retains the merged #74 and #76 histories and #78's
+The [IDE work plan](../PLAN.md#ide-workflows-and-hosts) tracks the remaining
+host and editor work. [PR #79](https://github.com/CrispStrobe/crispbasic/pull/79) preserved the
+held [#78](https://github.com/CrispStrobe/crispbasic/pull/78) source and the
+main revision that merged #77. It retained the merged #74 and #76 histories and #78's
 byte-preserving launch/resource stage.
-The continuation adds verified native IDE packages, the original entry identity,
+That continuation added verified native IDE packages, the original entry identity,
 resource lifetime, macOS code/data layout and relocated Linux editing-lifecycle
 evidence. Each candidate retains its own current-source/current-main gate;
 complete per-platform GUI and versioned packages remain Priority 19 delivery.
@@ -147,8 +146,9 @@ The recorded #67 desktop executions cover its exact merged tree, and the
 candidate evidence until the complete integration gate passes. At this intake
 there is no published GitHub Release, and `package.json` remains private at
 `0.1.0-dev.8`. Expiring CI artifacts are useful evidence, not durable releases.
-The [active plan](../PLAN.md#active-intake-and-next-work) owns the dated source
-snapshot; [platform support](../PLATFORM-SUPPORT.md) owns route boundaries.
+The [desktop release plan](../PLAN.md#desktop-packages-and-release) lists the
+remaining delivery gates. [Platform support](../PLATFORM-SUPPORT.md) records
+the supported routes.
 
 - [ ] **SC04/SC05/SC07 — release maintainers:** publish immutable, versioned
       packages for all six cells. Separate the BASIC frontend/SDK, selected

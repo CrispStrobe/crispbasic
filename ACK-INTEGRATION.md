@@ -1,24 +1,21 @@
 # CrispBASIC and the ACK integration plan
 
-## Current development scope — 2026-12-03
+## Implementation and qualification
 
-This plan now includes first-class ACK EM output and the shared wide-integer
-programme. The detailed, dependency-ordered scope is in
+Compact EM44 and EM22 are implemented. The next corpus and package checks are in
+the [work plan](PLAN.md#compact-em-and-compiler-compatibility). The detailed scope is in
 [ACK EM and shared toolchain roadmap](docs/ack-em-roadmap.md), using the same
 SC01–SC08, EM01–EM06 and W64-1–W64-4 IDs as the owning ACK and Cowgol plans.
-The compact EM44 pilot is now preserved from #73 in the #74 continuation.
-The richer EM runtime, EM22 and wide-model adoption remain planned work;
-the interpreter, C99 and compact C89 contracts below remain explicit.
+The [integration history](HISTORY.md#ack-em-and-desktop-delivery) records the compact pilots.
+The richer EM runtime and wide-model adoption remain open.
 
-This documentation continuation starts from held #74 head
-`06916c43c14a6f7cad9b49851004e494b53ff34f`, while intake main is
-`929b813348cb180917da95a5babfbf533310119c` (merged #73). The composition
-preserves #72 (#68–#71), the #73 pilot and later ownership/publication repairs.
-It remains subject to its own complete qualification; the documentation
-follow-up does not change that tested head. The
-[active PLAN intake](PLAN.md#active-intake-and-next-work) records the source
-responsibilities. The qualified downstream adoption below still pins
-`944b88cc`; a new plan or supplier merge does not update that package.
+On 3 December this documentation followed #74 at
+`06916c43c14a6f7cad9b49851004e494b53ff34f`, when main was
+`929b813348cb180917da95a5babfbf533310119c` (merged #73). That composition
+preserved #72 (#68–#71), the #73 pilot and later ownership/publication repairs.
+The [December intake record](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md#active-intake-and-next-work)
+identifies the implementation and qualification owners for each PR. The
+downstream adoption documented below used supplier `944b88cc`.
 
 The next [EM44 and desktop delivery milestone](docs/ack-em-roadmap.md#em44-and-desktop-delivery-milestone)
 closes the compact pilot's acceptance and packages the existing six desktop
