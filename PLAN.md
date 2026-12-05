@@ -5,6 +5,22 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## Priority 14 continuation — 2026-12-05
+
+The starting revision is `80d53fa` (main after #79 and #85). The IDE work
+continues beyond #84 on `ci/ide-qualification-20261204` (`500691d`). Its
+compiled SDLIDE and TouchIDE results supersede the older IDE refusal counts
+below for that branch. #86 owns the Calliope mini simulator source target.
+
+Two independent runtime cases remain from the Priority 14 investigation:
+
+- Replay `COLOUR STRING$(128,"x")` under a caught error. Compare live
+  allocations after one and 25 failures, preserve the error and source line,
+  and check valid colours and string aliases in both numeric profiles.
+- Replay decimal `VAL` at the extended and binary64 limits against each
+  pinned interpreter. Record which inputs return a value, which raise an
+  error, and the exact `ERR`, `ERL` and `REPORT$` observed in the handler.
+
 ## Current Status — 2026-12-03
 
 ### Native SDLIDE package continuation
