@@ -148,6 +148,41 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
     return (int)value.f;
 }
 
+#ifdef CRISPLIB_Q8
+#include <crisp/q8.h>
+
+int crisp_q8_abi(void) { return 1; }
+
+static cl_i16 crisp_q8_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0) {
+        if (value.i.n >= -32768L && value.i.n <= 32767) return (cl_i16)value.i.n;
+    } else if (value.f >= -32768L && value.f <= 32767 && trunc(value.f) == value.f) {
+        return (cl_i16)value.f;
+    }
+    error(20, "Q8.8 requires signed 16-bit integers");
+    return 0;
+}
+
+static int crisp_q8_function(VAR *result)
+{
+    static const char name[] = "clq8mul";
+    const size_t n = sizeof(name) - 1;
+    if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    cl_i16 a = crisp_q8_arg(expr());
+    comma();
+    cl_i16 b = crisp_q8_arg(expr());
+    braket();
+    result->i.n = cl_q8_mul_sat(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 #ifdef CRISPLIB_INI
 #include "bindings/shared/ini-stage.h"
 
@@ -235,6 +270,9 @@ static int crisp_json_function(VAR *result)
  * and stack behavior for every other function name. */
 int crisp_simulation_function(VAR *result)
 {
+#ifdef CRISPLIB_Q8
+    if (crisp_q8_function(result)) return 1;
+#endif
 #ifdef CRISPLIB_INI
     if (crisp_ini_function(result)) return 1;
 #endif

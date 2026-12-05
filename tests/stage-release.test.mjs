@@ -137,7 +137,7 @@ test('a failed restaging preserves every previously staged byte', t => {
     for (const [name, bytes] of before) assert.deepEqual(readFileSync(join(fixture.out, name)), bytes, name);
 });
 
-for (const variant of ['json', 'ini']) {
+for (const variant of ['json', 'ini', 'q8']) {
     test(variant + '-enabled Wasm requires its supplier receipt and notices', async t => {
         const {from, out} = fakeBuild(t);
         const {bundle} = await import('../src/bundle.mjs');
@@ -155,9 +155,9 @@ for (const variant of ['json', 'ini']) {
         assert.throws(() => stageRelease({from, out}), /CrispLib input receipt/);
         await assert.rejects(offline, /CrispLib input receipt/);
         editJSON(build, receipt => {
-            receipt[variant === 'json' ? 'crisplibJsonInputs' : 'crisplibIniInputs'] = Object.entries(module[variant + 'Inputs']).map(([path, sha256]) => ({path, sha256}));
+            receipt['crisplib' + variant[0].toUpperCase() + variant.slice(1) + 'Inputs'] = Object.entries(module[variant + 'Inputs']).map(([path, sha256]) => ({path, sha256}));
         });
-        writeFileSync(join(from, 'licenses', variant === 'json' ? 'JSMN-LICENSE.txt' : 'INIH-LICENSE.txt'), 'truncated');
+        writeFileSync(join(from, 'licenses', {json: 'JSMN-LICENSE.txt', ini: 'INIH-LICENSE.txt', q8: 'CRISPLIB-LICENSE.txt'}[variant]), 'truncated');
         assert.throws(() => stageRelease({from, out}), /Incorrect CrispLib notice/);
         await assert.rejects(offline, /Incorrect CrispLib notice/);
         assert.throws(() => readdirSync(out), /ENOENT/);

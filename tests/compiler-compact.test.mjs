@@ -334,3 +334,15 @@ test('CrispLib INI lookup emits checked calls only for opted-in applications', (
         assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*ini/);
     }
 });
+
+test('raw Q8 multiplication is opt-in and consumes two arguments', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibQ8: true};
+        const program = 'PRINT FNclq8mul(384,-128)\n';
+        assert.throws(() => compileSource(program, {target}));
+        assert.match(compileSource(program, options).c, /cl_basic_q8_mul/);
+        assert.throws(() => compileSource('PRINT FNclq8mul(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\nDEF FNclq8mul(a,b)=0\n', options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /q8/);
+    }
+});
