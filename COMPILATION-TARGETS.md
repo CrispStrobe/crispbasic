@@ -6,8 +6,9 @@ does not invoke Cowgol, translate BASIC into Cowgol, or link a Cowgol runtime.
 The [pinned target reference](compiler-platforms/target-reference.json) records
 the application targets used to compare coverage.
 
-There are **37 canonical CrispBASIC targets**, including compact EM44,
-its 16-bit EM22 sibling and expanded KIM-1. The preceding 34 routes cover the application routes in the pinned
+There are **38 canonical CrispBASIC targets**, including compact EM44,
+its 16-bit EM22 sibling, expanded KIM-1 and the standalone Spectrum ROM.
+The compiler covers the application routes in the pinned
 reference: `cgen-host` and `cgen-console` both resolve to `native`, and
 CrispBASIC also retains its separate `pico` flash/UF2 route. The compact CPU gate qualifies the `em44`, `em22` and `kim1` routes.
 `wasm-tools` in the reference is a distribution of compiler tools, rather than
@@ -75,6 +76,7 @@ a DOS, TOS, CP/M or bare-metal executable.
 | `lx68k` | Linux m68k, 68020/68881 ABI | `m68k-linux-gnu-gcc`, C99 | Static Linux `.elf`, image JSON |
 | `cpm8080` | CP/M 8080 | ACK C89, `cpm` platform | `.com`, loaded at `0100h` |
 | `cpmz80` | CP/M Z80 | SDCC C89 | `.com`, loaded at `0100h` |
+| `zx-spectrum-rom` | ZX Spectrum 48K and 128K reset ROM | SDCC C89 | 16 KiB `.bin` with ULA text output |
 | `msdos` | 8086 MS-DOS 2+ | ACK C89 plus CrispBASIC MZ writer | Genuine `.exe` with DOS PSP and stack allocation |
 | `unixv7` | PDP-11 UNIX V7 | ACK C89, `pdpv7` platform | V7 `a.out` in `.exe` file |
 | `bbct` | BBC MOS / Tube 65C02 | cc65 C89 | `.bin`, load/entry `0x0e00` |
