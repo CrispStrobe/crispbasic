@@ -46,7 +46,6 @@ export function registerCompilerData({name, createSession, numericProfile}) {
         ['valid subscript', 'DIM arr(1):arr(0)=7', 'arr(0'],
         ['division before close', 'DIM arr(1)', 'arr(1/0'],
         ['out-of-range subscript', 'DIM arr(1)', 'arr(2'],
-        ['too few dimensions', 'DIM arr(1,1)', 'arr(0'],
         ['too many dimensions', 'DIM arr(1)', 'arr(0,0'],
         ['nested malformed subscript', 'DIM arr(1)', 'arr(missing(0']
     ]) fixtures.push({

@@ -3957,11 +3957,11 @@ class Generator {
             const value = this.expression(expression);
             this.emit(`${index} = cb_index(&${arr}, ${dimension}, ${index}, ${value});`);
         });
-        // Only numeric DATA may carry a deferred closing delimiter. Name,
-        // null binding and subscript failures precede the missing close.
-        if (variable.dataMissingClose) this.emit('cb_fail("Missing )");');
         const p = this.fresh('element');
         this.emit(`cb_var *${p} = cb_element(&${arr}, ${variable.indices.length}, ${index});`);
+        // The array must have every required subscript before numeric DATA
+        // can report a missing closing delimiter.
+        if (variable.dataMissingClose) this.emit('cb_fail("Missing )");');
         return p;
     }
     graphicsRequest(operation, args, resultCount, t, endLine = t.line) {
