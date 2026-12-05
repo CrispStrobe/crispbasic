@@ -145,9 +145,12 @@ async function qualify(program, filename, work) {
 }
 
 async function providerIdentity(work) {
-    const files = ['bin/ack', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt',
+    const files = ['bin/ack', 'share/ack/descr/fe', 'share/ack/descr/em44', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt',
         'lib/ack/em_decode', 'lib/ack/em_encode', 'lib/ack/em_ass', 'lib/ack/em_int',
         ...['c-ansi.m', 'libc.a', 'libsys.a', 'libend.a'].map(name => 'share/ack/em44/' + name)];
+    if (hasLinux386) files.push('share/ack/descr/linux386', 'lib/ack/linux386/ncg', 'lib/ack/linux386/as',
+        'lib/ack/em_led', 'bin/aelflod', ...['boot.o', 'c-ansi.o', 'libc.a', 'libem.a', 'libsys.a', 'libend.a']
+            .map(name => 'share/ack/linux386/' + name));
     const hashes = {};
     for (const file of files) hashes[file] = digest(await readFile(path.join(ackRoot, file)));
     const provenance = path.join(ackRoot, 'toolchain-provenance.json');
@@ -163,6 +166,14 @@ test('the EM44 repository admissions have fixed anchors and the refusals have so
 test('live: EM44 repository corpus and boundary programs match fixed bytes and status', {skip: liveSkip}, async t => {
     assert.ok(hasEm44, 'ACK_EM_ROOT must provide em44 libraries and lib/ack/em_int');
     if (required) assert.ok(hasLinux386, 'ACK linux386 and qemu-i386 are required for the native comparison');
+    // The ACK driver honors inherited SDK/frontend overrides even when invoked by absolute path.
+    const {ACKDIR, ACKFE} = process.env;
+    t.after(() => {
+        if (ACKDIR === undefined) delete process.env.ACKDIR; else process.env.ACKDIR = ACKDIR;
+        if (ACKFE === undefined) delete process.env.ACKFE; else process.env.ACKFE = ACKFE;
+    });
+    process.env.ACKDIR = ackRoot;
+    delete process.env.ACKFE;
     const {programs, refusals} = await discoverEm44Corpus();
     const selected = [...programs, ...pilotPrograms, ...em44Corpus];
     const parent = path.resolve('.build/em44-tests');
