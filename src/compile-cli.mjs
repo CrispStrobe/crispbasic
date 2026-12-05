@@ -24,6 +24,7 @@ By default write program.c and build a native executable with GCC.
   --allow-crisplib-prng  Enable FNclprngnext with --emit-c and the CrispLib provider
   --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
+  --allow-crisplib-calendar  Enable Gregorian month lengths with --emit-c and CrispLib
   --allow-crisplib-crc16  Enable FNclcrc16 with --emit-c and a separately linked CrispLib provider
   --allow-file-io     Enable byte streams and binary file records for native C99
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
@@ -85,6 +86,7 @@ export async function runCompileCli(
                 'allow-crisplib-prng': {type: 'boolean'},
                 'allow-crisplib-sort': {type: 'boolean'},
                 'allow-crisplib-search': {type: 'boolean'},
+                'allow-crisplib-calendar': {type: 'boolean'},
                 'allow-crisplib-crc16': {type: 'boolean'},
                 cc: {type: 'string'},
                 'numeric-profile': {type: 'string'},
@@ -105,7 +107,7 @@ export async function runCompileCli(
             writeOut(HELP);
             return;
         }
-        const crispLibFlags = ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
+        const crispLibFlags = ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-calendar', 'allow-crisplib-sort',
             'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64'];
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
@@ -168,6 +170,7 @@ export async function runCompileCli(
             allowCrispLibPrng: values['allow-crisplib-prng'] ?? false,
             allowCrispLibSort: values['allow-crisplib-sort'] ?? false,
             allowCrispLibSearch: values['allow-crisplib-search'] ?? false,
+            allowCrispLibCalendar: values['allow-crisplib-calendar'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             filename,
             target,
