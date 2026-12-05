@@ -7,7 +7,7 @@ checkout of this repository without prior session context.
 
 ## Compiled IDE and runtime integration — 2026-12-05
 
-[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) preserves the compiled IDE, [Priority 14](https://github.com/CrispStrobe/crispbasic/pull/87), ARMv7 and [numeric DATA](https://github.com/CrispStrobe/crispbasic/pull/91) histories. On Linux x64 both unchanged IDEs emit C and link. The adjusted SDLIDE also edits, saves, runs its child and quits with a matching bitmap. The initial TouchIDE Linux run identified its directory sorter at record 327 as the first runtime blocker. The [qualification record](validation/ide-runtime-qualification-20261205/README.md) distinguishes those executions from the hosted current-head gates. KIM-1 (#88) and Spectrum (#90) continue on their own target branches.
+[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) preserves the compiled IDE, [Priority 14](https://github.com/CrispStrobe/crispbasic/pull/87), ARMv7 and [numeric DATA](https://github.com/CrispStrobe/crispbasic/pull/91) histories. On Linux x64 both unchanged IDEs emit C and link. The Linux x64 editor builds both edit, save, run their child and reproduce the reference bitmap. TouchIDE also creates the exact 107-byte starter file. Its build receipt records the bounded two-key sort used for the verified directory call at record 327. The [qualification record](validation/ide-runtime-qualification-20261205/README.md) distinguishes those executions from the hosted current-head gates. KIM-1 (#88) and Spectrum (#90) continue on their own target branches.
 
 ## Priority 14 continuation — 2026-12-05
 

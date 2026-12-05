@@ -2,13 +2,17 @@
 
 [PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) combines the existing compiled IDE, Priority 14 and later ARMv7 histories. Its merge of [PR #91](https://github.com/CrispStrobe/crispbasic/pull/91) resolves the incoming numeric DATA change in the IDE compiler's mode-aware scanner. All new work is based on the Calliope main, `607e95d`. The KIM-1 target (#88) and Spectrum ROM target (#90) have independent catalogs and qualification. The Linux-IDE and ARMv7 diagnostic branches replace workflows for individual experiments.
 
-## Unchanged IDEs and Linux SDLIDE interaction
+## Unchanged IDEs and Linux editor interaction
 
 The audit verified both original tokenized editors, their hashes and the pinned libraries. It emitted native C for each editor and recorded a diagnostic for each of the 72 remaining attempts. GCC 14.2 linked both unchanged sources as Linux x86-64 ELF applications. The [link record](linux-unchanged-links.json) identifies the source, generated C and binary for each. The emitted C at `2944753` matched the linked C from `b29778a` byte for byte.
 
 The separate interaction test used the existing editor adjustments from `build-ide.mjs`. On Linux x64 SDLIDE opened a tokenized file, accepted the injected edit, saved the bytes, ran the program from its Run menu and handled close. The [execution receipt](linux-sdlide.json) records exit 0 and the child bitmap hash shared with the interpreter. This run used the Linux x64 renderer from [artifact 15918134086](https://github.com/CrispStrobe/crispbasic/actions/runs/47485227690/artifacts/15918134086), ZIP SHA-256 `777cf22004fbbc059cf5ec1e9adf5b295b48717c902cd960419e7ef6833ec1b8`, staged with the locked reference fonts and IDE resources. The font layer was used only for local qualification.
 
 On the same runtime, TouchIDE reached `FNdirscan` but stopped before its first input event. At BASIC record 327 it called the sorter that the locked x86-64 sort library had placed in a DIM block. The compiled runtime refused that call with `unsupported-memory-access` at `&10032000`. This failure was observed in the new-file scenario.
+
+The Linux x64 editor builder now redirects this one verified call site to the existing compiled ascending sort. It retains the original initializer, array offsets and `C%` count. The editor and sort library are hash-locked and the build receipt lists the adjustment. The [sort record](../ide-e2e-20261204/receipts/linux-x64-touchide-directory-sort.json) includes the transcript from the original SDL library. The 16 comparisons included byte and string keys, duplicate keys, high bytes and slice endpoints. Generic machine-code CALL retains its runtime refusal.
+
+With this change, [TouchIDE edited and saved the file](linux-touchide-edit.json), ran the edited program through CHAIN, observed child exit 7 and produced the same bitmap as the reference. A separate run [created the 107-byte starter file](linux-touchide-new.json) with SHA-256 `900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca`. The normal Linux x64 SDL job now runs all three compiled workflows, using the staging and headless driver from the [Linux diagnostic branch](https://github.com/CrispStrobe/crispbasic/commit/a3dbeeee7ac53342e398be17fcb891939c300f9f). It uploads the compiler logs and receipts. The reference-font stage stays local to the job.
 
 ## Compiler and workflow checks
 

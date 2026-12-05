@@ -419,6 +419,21 @@ test('native compiled SDL requires real Linux and macOS execution and retains it
     assert.match(desktop, /\.build\/native-sdl-qualification\//);
 });
 
+test('Linux x64 qualifies both compiled editors against the staged runtime and retains their receipts', () => {
+    const linux = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'native');
+    const step = linux.split('      - name: Compile the editors and exercise their Linux x64 file workflows')[1]?.split('      - name:')[0];
+    assert.ok(step);
+    assert.match(step, /if: matrix.target == 'linux-x64'/);
+    assert.ok(step.includes('build-ide.mjs .build/linux-compiled-ides'));
+    for (const [editor, directory, options] of [
+        ['SDLIDE', 'linux-sdlide-check', ''], ['touchide', 'linux-touchide-check', ''],
+        ['touchide', 'linux-touchide-new', ' --new-file']
+    ]) {
+        assert.ok(step.includes(`headless.mjs ${editor} .build/linux-compiled-ides/${editor} .build/linux-ide-runtime .build/${directory}${options}\n`));
+        assert.ok(linux.includes(`.build/${directory}/summary.json`));
+    }
+});
+
 test('compiled SDL interaction requires every engine and physical Escape regression results', () => {
     const web = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'web');
     assert.match(web, /CRISPBASIC_REQUIRE_WASM_TOOLCHAIN=1 npm run test:compiler:graphics/);
