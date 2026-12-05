@@ -346,7 +346,7 @@ class CompactGenerator {
                 node.kind === 'base64_encode-call' ? 'cl_front_base64_encode_' + node.name.slice('FNclb64e'.length) :
                 node.kind === 'hex_encode-call' ? 'cl_front_hex_encode_' + node.name.slice('FNclhexe'.length) :
                 node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
-                node.kind === 'calendar-days' ? 'cl_basic_days_in_month' :
+                node.kind === 'calendar-days' ? (node.name === 'FNcldatevalid' ? 'cl_basic_date_valid' : 'cl_basic_days_in_month') :
                 node.kind === 'gcd-call' ? 'cl_basic_gcd' :
                 node.kind === 'popcount16-call' ? 'cl_basic_popcount16' :
                 node.kind === 'hex-pair' ? 'cl_basic_hex_pair' : node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :

@@ -27,7 +27,7 @@ By default write program.c and build a native executable with GCC.
   --allow-crisplib-prng  Enable FNclprngnext with --emit-c and the CrispLib provider
   --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
-  --allow-crisplib-calendar  Enable Gregorian month lengths with --emit-c and CrispLib
+  --allow-crisplib-calendar  Enable Gregorian month lengths and date validation with --emit-c and CrispLib
   --allow-crisplib-gcd  Enable the greatest common divisor with --emit-c and CrispLib
   --allow-crisplib-isqrt  Enable bounded integer square root with --emit-c and CrispLib
   --allow-crisplib-popcount16  Enable a population count of two octets with --emit-c and CrispLib

@@ -378,6 +378,9 @@ static int crisp_json_function(VAR *result)
 #include <crisp/calendar.h>
 
 int crisp_calendar_abi(void) { return 1; }
+#ifdef CL_CALENDAR_HAS_DATE_VALID
+int crisp_date_valid_abi(void) { return 1; }
+#endif
 
 static int calendar_arg(VAR value, int maximum)
 {
@@ -390,8 +393,12 @@ static int calendar_arg(VAR value, int maximum)
 
 static int crisp_calendar_function(VAR *result)
 {
-    static const char name[] = "cldaysinmonth";
-    const size_t n = sizeof(name) - 1;
+    const char *name = "cldaysinmonth";
+#ifdef CL_CALENDAR_HAS_DATE_VALID
+    int validate = strncmp((const char *)esi, "cldatevalid", 11) == 0;
+    if (validate) name = "cldatevalid";
+#endif
+    const size_t n = strlen(name);
     if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
     esi += n;
     if (nxt() != '(') error(16, NULL);
@@ -399,8 +406,15 @@ static int crisp_calendar_function(VAR *result)
     int year = calendar_arg(expr(), 9999);
     comma();
     int month = calendar_arg(expr(), 12);
+#ifdef CL_CALENDAR_HAS_DATE_VALID
+    if (validate) {
+        comma();
+        int day = calendar_arg(expr(), 31);
+        result->i.n = cl_date_valid(year, month, day);
+    } else
+#endif
+        result->i.n = cl_calendar_days(year, month);
     braket();
-    result->i.n = cl_calendar_days(year, month);
     result->i.t = 0;
     return 1;
 }

@@ -10,7 +10,7 @@ import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
 import {crc8BuildInputs, crc8Notices} from '../src/crisplib-json-package.mjs';
 import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
-import {calendarBuildInputs, calendarNotices} from '../src/crisplib-json-package.mjs';
+import {calendarBuildInputs, calendarNotices, hasDateValidation} from '../src/crisplib-json-package.mjs';
 import {gcdBuildInputs, gcdNotices} from '../src/crisplib-json-package.mjs';
 import {popcount16BuildInputs, popcount16Notices} from '../src/crisplib-json-package.mjs';
 import {isqrtBuildInputs, isqrtNotices} from '../src/crisplib-json-package.mjs';
@@ -198,6 +198,7 @@ const settings = [
         ...(crc8Root ? ['_crisp_crc8_abi'] : []),
         ...(q8Root ? ['_crisp_q8_abi'] : []),
         ...(calendarRoot ? ['_crisp_calendar_abi'] : []),
+        ...(hasDateValidation(calendarInputs) ? ['_crisp_date_valid_abi'] : []),
         ...(gcdRoot ? ['_crisp_gcd_abi'] : []),
         ...(popcount16Root ? ['_crisp_popcount16_abi'] : []),
         ...(isqrtRoot ? ['_crisp_isqrt_abi'] : []),

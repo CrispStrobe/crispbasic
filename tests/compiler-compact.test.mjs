@@ -414,6 +414,21 @@ test('Gregorian month lengths reserve the API only when selected', () => {
     }
 });
 
+test('calendar date validation checks all three inputs and respects user-defined functions', () => {
+    const source = 'PRINT FNcldatevalid(2000,2,29)\n';
+    const definition = 'DEF FNcldatevalid(year,month,day)=7\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibCalendar: true};
+        assert.match(compileSource(source, options).c, /cl_basic_date_valid/);
+        assert.throws(() => compileSource('PRINT FNcldatevalid(2000,2)\n', options), /expects three arguments/);
+        assert.throws(() => compileSource('PRINT FNcldatevalid(2000,2,29,1)\n', options), /expects three arguments/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.throws(() => compileSource(source, {target}), /FNcldatevalid/);
+        if (target === 'native')
+            assert.doesNotMatch(compileSource(source + 'END\n' + definition, {target}).c, /cl_basic_date_valid/);
+    }
+});
+
 test('GCD is intrinsic only for opted-in programs that call it', () => {
     const source = 'PRINT FNclgcd(84,30)\n';
     const definition = 'DEF FNclgcd(a,b)=99\n';

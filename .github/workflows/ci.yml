@@ -80,7 +80,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
-          ref: f72563c9a8d66d3f0c22e3d3b934fd6f0d218aa3
+          ref: 13ed607e66e30c3e70f2c8bc98ae0201849d1754
           path: checkouts/calendar
           persist-credentials: false
       - name: Execute Gregorian calendar vectors against both generated C dialects
@@ -285,6 +285,24 @@ jobs:
             python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --basic . "${flags[@]}" --basic-native .build/crispbasic-native --emcc "$EMCC"
             "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --basic . "${flags[@]}" --browser --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
           done
+
+      - name: Check out Gregorian month and date validation vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 13ed607e66e30c3e70f2c8bc98ae0201849d1754
+          path: checkouts/calendar
+          persist-credentials: false
+      - name: Replay Gregorian dates in native BASIC, compiled WASI and the packaged worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CALENDAR_ROOT: ${{ github.workspace }}/checkouts/calendar
+        run: |
+          python3 scripts/test-crisplib-calendar-native.py --sdk checkouts/calendar --native .build/crispbasic-native
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/calendar/tools/test-calendar-basic.py \
+            --basic . --basic-native .build/crispbasic-native --basic-wasm .build/wasm --emcc "$EMCC" \
+            --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
       - name: Check out integer square root and its BASIC fixtures
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
