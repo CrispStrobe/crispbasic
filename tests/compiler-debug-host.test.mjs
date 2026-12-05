@@ -33,6 +33,23 @@ test('array element protocol preserves canonical requests and rejects invalid va
         assert.deepEqual(parseDebugEvent(JSON.stringify({event: 'arrayElement', value})).value, value);
 });
 
+test('structure protocol accepts a single direct field and enforces the wire byte limit', () => {
+    const command = (name, field) => encodeDebugCommand('inspectField', {name, field});
+    assert.equal(command('rec', '0$'), '{"cmd":"inspectField","name":"rec","field":"0$"}\n');
+    const overhead = command('r', 'x').length - 1;
+    assert.equal(command('r', 'x'.repeat(2047 - overhead)).length, 2047);
+    assert.throws(() => command('r', 'x'.repeat(2048 - overhead)));
+    for (const [name, field] of [['', 'x%'], ['rec{}', 'x%'], ['0rec', 'x%'], ['rec', ''],
+        ['rec', 's.x'], ['rec', 'a%(0)'], ['rec', 'x\ny'], ['rec', null]])
+        assert.throws(() => command(name, field));
+    assert.throws(() => encodeDebugCommand('inspectField', {name: 'rec', field: 'x%', indices: [0]}));
+    const parse = value => parseDebugEvent(JSON.stringify({event: 'structField', value})).value;
+    for (const value of [null, {kind: 'integer', value: '9007199254740993'}, {kind: 'string', value: '\x00\xff'}])
+        assert.deepEqual(parse(value), value);
+    for (const value of [undefined, {kind: 'integer', value: 42}, {kind: 'string', value: '\u0100'}])
+        assert.throws(() => parse(value), /Malformed/);
+});
+
 test('array dimension requests and events validate names, rank and inclusive bounds', () => {
     const command = name => encodeDebugCommand('inspectArray', {name});
     assert.equal(command('grid%%'), '{"cmd":"inspectArray","name":"grid%%"}\n');
@@ -68,7 +85,8 @@ test('each inspection requires its own response type, even while paused', posix,
         [session => session.inspect(), {event: 'variables', variables: []}],
         [session => session.listArrays(), {event: 'arrays', names: []}],
         [session => session.inspectElement('a', [0]), {event: 'arrayElement', value: null}],
-        [session => session.inspectArray('a'), {event: 'array', upperBounds: null}]
+        [session => session.inspectArray('a'), {event: 'array', upperBounds: null}],
+        [session => session.inspectField('rec', 'x%'), {event: 'structField', value: null}]
     ];
     for (const [inspect, expectedEvent] of inspections) for (const [, wrongEvent] of inspections) {
         if (wrongEvent === expectedEvent) continue;

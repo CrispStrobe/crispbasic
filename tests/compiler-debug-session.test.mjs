@@ -426,6 +426,76 @@ test('array element watches read exact values and current LOCAL bindings without
     }
 });
 
+test('structure field inspection follows LOCAL and formal bindings without advancing the program', posix, async t => {
+    const source = [
+        '10 DIM Rec{n%%(1),n%%,0$,real#,vec%(1),child{x%}}',
+        '20 Rec.n%%=9007199254740993:Rec.n%%(0)=7:Rec.0$=CHR$(0)+CHR$(255):Rec.real#=1.25',
+        '30 PROCshadow(Rec{})',
+        '40 PRINT ;Rec.n%%=9007199254740993;":";LEN(Rec.0$);":";Rec.n%%(0)',
+        '50 END',
+        '100 DEF PROCshadow(alias{})',
+        '110 LOCAL Rec{}',
+        '120 DIM Rec{n%%,0$}',
+        '130 Rec.n%%=-9007199254740993', '135 Rec.0$="local"',
+        '140 PRINT ;Rec.n%%=-9007199254740993;":";Rec.0$',
+        '150 ENDPROC'
+    ].join('\n') + '\n';
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const {executable} = await build(t, source, {numericProfile});
+        const debug = session(t, executable);
+        await debug.waitForStop();
+        assert.equal(await debug.inspectField('Rec', 'n%%'), null);
+        const stops = [
+            [30, '9007199254740993', '\x00\xff', false],
+            [120, null, null, true], [130, '0', '', true],
+            [140, '-9007199254740993', 'local', true], [40, '9007199254740993', '\x00\xff', false]
+        ];
+        debug.setBreakpoints(stops.map(([line]) => line), {lineKind: 'basic'});
+        for (const [line, integer, string, inProc] of stops) {
+            debug.continue();
+            assert.equal((await debug.waitForStop()).basicLine, line);
+            assert.deepEqual(await debug.inspectField('Rec', 'n%%'), integer === null ? null : {kind: 'integer', value: integer});
+            assert.deepEqual(await debug.inspectField('Rec', '0$'), string === null ? null : {kind: 'string', value: string});
+            assert.deepEqual(await debug.inspectField('alias', 'n%%'), inProc ? {kind: 'integer', value: '9007199254740993'} : null);
+            assert.deepEqual(await debug.inspectField('Rec', 'real#'), inProc ? null : {kind: 'real', value: '1.25'});
+        }
+        for (const [name, field] of [['rec', 'n%%'], ['Rec', 'N%%'], ['Rec', 'missing%'], ['Rec', 'vec%'], ['Rec', 'child']])
+            assert.equal(await debug.inspectField(name, field), null, name + '.' + field);
+        const inspecting = debug.inspectField('Rec', '0$');
+        assert.throws(() => debug.continue(), /pending/);
+        assert.deepEqual(await inspecting, {kind: 'string', value: '\x00\xff'});
+        debug.continue();
+        assert.throws(() => debug.inspectField('Rec', 'n%%'), /stopped/);
+        const done = await debug.waitForExit();
+        assert.equal(done.exitCode, 0, done.stderr.toString());
+        assert.equal(done.stdout.toString('latin1'), '-1:local\r\n-1:2:7\r\n');
+        assert.equal(done.stderr.length, 0);
+    }
+});
+
+test('field inspection leaves raw-memory-bound structure members available to BASIC', posix, async t => {
+    const source = [
+        '10 DIM item{n%,text$}', '20 item.n%=7:item.text$="kept"',
+        '30 p%%=^item.n%', '40 !p%%=21',
+        '50 PRINT ;item.n%;":";item.text$', '60 END'
+    ].join('\n') + '\n';
+    const {executable} = await build(t, source);
+    const debug = session(t, executable);
+    await debug.waitForStop();
+    debug.setBreakpoints([30, 50], {lineKind: 'basic'});
+    debug.continue();
+    assert.equal((await debug.waitForStop()).basicLine, 30);
+    assert.deepEqual(await debug.inspectField('item', 'n%'), {kind: 'integer', value: '7'});
+    debug.continue();
+    assert.equal((await debug.waitForStop()).basicLine, 50);
+    assert.equal(await debug.inspectField('item', 'n%'), null);
+    assert.equal(await debug.inspectField('item', 'text$'), null);
+    debug.continue();
+    const done = await debug.waitForExit();
+    assert.equal(done.exitCode, 0, done.stderr.toString());
+    assert.equal(done.stdout.toString('latin1'), '21:kept\r\n');
+});
+
 test('array inspection reports inclusive DIM bounds through nested LOCAL and formal bindings', posix, async t => {
     const globalBounds = [1, 2, 0];
     const maxRankBounds = [...Array(31).fill(0), 2];
@@ -732,6 +802,10 @@ test('compiled command parser refuses lookalikes, oversized and truncated JSON c
         '{"cmd":"setBasicBreakpoints","lines":[10],"kind":"basic"}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10]',
         '{"cmd":"listArrays","name":"a%"}\n',
+        '{"cmd":"inspectField","name":"rec"}\n',
+        '{"cmd":"inspectField","name":"rec","field":"field%(0)"}\n',
+        '{"cmd":"inspectField","name":"rec","field":"child.x%"}\n',
+        '{"cmd":"inspectField","name":"rec","field":"x%","extra":1}\n',
         '{"cmd":"inspectArray"}\n',
         '{"cmd":"inspectArray","name":""}\n',
         '{"cmd":"inspectArray","name":"a(0)"}\n',
