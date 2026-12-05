@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Run-time EVAL (P20-C4) fixtures. `output` is the pinned reference's output
-// (native console BBCSDL 6c302988, and the WASM reference for the binary64
-// profile, which printed the same bytes); compiler-eval.test.mjs and
-// compiler-eval-wasm.test.mjs re-check it against the live references.
-export const evalCases = [
+// Fixed outputs from the pinned native console and Wasm EVAL implementations.
+// Native x64 BBCSDL retains the extended exponent range; ARM and Wasm use
+// binary64. Select the expected rows independently of the program's output.
+const evalFixtures = exponentRows => [
     {name: "operators, constants, names and errors", profiles: ["native-bbcsdl","binary64"],
         source: "DATA \"NOT 1.5\", \"NOT -2.7\", \"&FFFFFFFF\", \"&123456789\", \"%111\", \"%2\", \"&G\", \"3#+1\", \"PI#\", \".\", \"1.\", \"9223372036854775807\", \"9223372036854775808\"\nDATA \"-9223372036854775808\", \"1E400\", \"1E-400\", \"2^0.5\", \"2^-1\", \"1/0\", \"7 MOD 0\", \"\"\"a\"\"-1\", \"1+\"\"a\"\"\", \"(1\", \"\"\"abc\", \"1 < < 2\", \"1 =< 2\", \"2 => 1\", \"1 >< 2\"\nDATA \"3>>1\", \"-8>>>1\", \"1<<<2\", \"\"\"a\"\"<<1\", \"NOT \"\"a\"\"\", \"-\"\"a\"\"\", \"+\"\"a\"\"\", \"Q%\", \"@%\", \"abc\", \"abc$\", \"zz\", \"zz%\", \"abc$x\"\nDATA \"TRUE AND 3 OR 4 EOR 1\", \"1 AND 2 = 2\", \"1+2 = 3\", \"2*3^2\", \"-2^2\", \"10 DIV 3 * 2\", \"a%\", \"AB%\", \"abc%%\", \"_x\", \"`y\", \"[\", \"1:2\", \"4 5\"\nDATA \"1E5\", \"1.5E\", \"12345678901234567890\", \"0.1+0.2\", \"1 SUM 2\", \"x\"\nDIM a%(3)\nabc = 5 : abc$ = \"S\" : a% = 7 : AB% = 3 : abc%% = 2 : _x = 9 : `y = 8 : Q% = 11\nREPEAT\nREAD s$\nPRINT s$;\" -> \";\nPROCe(s$)\nUNTIL s$ = \"x\"\n\nEND\nDEF PROCe(s$)\nON ERROR LOCAL PRINT \"E\";ERR;\" \";REPORT$:ENDPROC\nPRINT EVAL(s$)\nENDPROC\n",
-        output: "NOT 1.5 ->         -2\r\nNOT -2.7 ->          1\r\n&FFFFFFFF ->         -1\r\n&123456789 ->  591751049\r\n%111 ->          7\r\n%2 -> E28 Bad hex or binary\r\n&G -> E28 Bad hex or binary\r\n3#+1 ->          4\r\nPI# -> 3.14159265\r\n. ->          0\r\n1. ->          1\r\n9223372036854775807 -> 9.22337204E18\r\n9223372036854775808 -> 9.22337204E18\r\n-9223372036854775808 -> -9.22337204E18\r\n1E400 -> E20 Number too big\r\n1E-400 ->          0\r\n2^0.5 -> 1.41421356\r\n2^-1 ->        0.5\r\n1/0 -> E18 Division by zero\r\n7 MOD 0 -> E18 Division by zero\r\n\"a\"-1 -> a\r\n1+\"a\" -> E6 Type mismatch\r\n(1 -> E27 Missing )\r\n\"abc -> E9 Missing \"\r\n1 < < 2 ->          4\r\n1 =< 2 ->         -1\r\n2 => 1 ->         -1\r\n1 >< 2 ->         -1\r\n3>>1 ->          1\r\n-8>>>1 -> 2.14748364E9\r\n1<<<2 ->          4\r\n\"a\"<<1 -> E6 Type mismatch\r\nNOT \"a\" -> E6 Type mismatch\r\n-\"a\" -> E6 Type mismatch\r\n+\"a\" -> E6 Type mismatch\r\nQ% ->         11\r\n@% ->       2314\r\nabc ->          5\r\nabc$ -> S\r\nzz -> E26 No such variable\r\nzz% -> E26 No such variable\r\nabc$x -> S\r\nTRUE AND 3 OR 4 EOR 1 ->          6\r\n1 AND 2 = 2 ->          1\r\n1+2 = 3 ->         -1\r\n2*3^2 ->         18\r\n-2^2 ->          4\r\n10 DIV 3 * 2 ->          6\r\na% ->          7\r\nAB% ->          3\r\nabc%% ->          2\r\n_x ->          9\r\n`y ->          8\r\n[ -> E16 Syntax error\r\n1:2 ->          1\r\n4 5 ->          4\r\n1E5 ->     100000\r\n1.5E ->        1.5\r\n12345678901234567890 -> 1.23456789E19\r\n0.1+0.2 ->        0.3\r\n1 SUM 2 ->          3\r\nx -> E26 No such variable\r\n"},
+        output: "NOT 1.5 ->         -2\r\nNOT -2.7 ->          1\r\n&FFFFFFFF ->         -1\r\n&123456789 ->  591751049\r\n%111 ->          7\r\n%2 -> E28 Bad hex or binary\r\n&G -> E28 Bad hex or binary\r\n3#+1 ->          4\r\nPI# -> 3.14159265\r\n. ->          0\r\n1. ->          1\r\n9223372036854775807 -> 9.22337204E18\r\n9223372036854775808 -> 9.22337204E18\r\n-9223372036854775808 -> -9.22337204E18\r\n" + exponentRows + "2^0.5 -> 1.41421356\r\n2^-1 ->        0.5\r\n1/0 -> E18 Division by zero\r\n7 MOD 0 -> E18 Division by zero\r\n\"a\"-1 -> a\r\n1+\"a\" -> E6 Type mismatch\r\n(1 -> E27 Missing )\r\n\"abc -> E9 Missing \"\r\n1 < < 2 ->          4\r\n1 =< 2 ->         -1\r\n2 => 1 ->         -1\r\n1 >< 2 ->         -1\r\n3>>1 ->          1\r\n-8>>>1 -> 2.14748364E9\r\n1<<<2 ->          4\r\n\"a\"<<1 -> E6 Type mismatch\r\nNOT \"a\" -> E6 Type mismatch\r\n-\"a\" -> E6 Type mismatch\r\n+\"a\" -> E6 Type mismatch\r\nQ% ->         11\r\n@% ->       2314\r\nabc ->          5\r\nabc$ -> S\r\nzz -> E26 No such variable\r\nzz% -> E26 No such variable\r\nabc$x -> S\r\nTRUE AND 3 OR 4 EOR 1 ->          6\r\n1 AND 2 = 2 ->          1\r\n1+2 = 3 ->         -1\r\n2*3^2 ->         18\r\n-2^2 ->          4\r\n10 DIV 3 * 2 ->          6\r\na% ->          7\r\nAB% ->          3\r\nabc%% ->          2\r\n_x ->          9\r\n`y ->          8\r\n[ -> E16 Syntax error\r\n1:2 ->          1\r\n4 5 ->          4\r\n1E5 ->     100000\r\n1.5E ->        1.5\r\n12345678901234567890 -> 1.23456789E19\r\n0.1+0.2 ->        0.3\r\n1 SUM 2 ->          3\r\nx -> E26 No such variable\r\n"},
     {name: "precedence, strings and statics", profiles: ["native-bbcsdl","binary64"],
         source: "PRINT EVAL(\"1+2*3\")\nA$=\"x\":PRINT EVAL(\"A$+\"\"y\"\"\")\nPRINT EVAL(\"\"\"a\"\" +\"\"b\"\"\")\nPRINT EVAL(\"2 3\")\nPRINT 0\nPRINT EVAL(\"&FFAND\")\nPRINT EVAL(\"Q%\")\nabc=5:PRINT EVAL(\"abc*2\"), EVAL(\"-abc^2\"), EVAL(\"NOT 3\"), EVAL(\"1<<33\"), EVAL(\"7 DIV 2 MOD 3\")\nPRINT EVAL(\"2=2\"), EVAL(\"\"\"a\"\"<\"\"b\"\"\"), EVAL(\"PI\"), EVAL(\"TRUE OR FALSE\")\nON ERROR PRINT ERR;\" \";REPORT$:END\nPRINT EVAL(\"\")\n",
         output: "         7\r\nxy\r\nab\r\n         2\r\n         0\r\n      4090\r\n         0\r\n        10        25        -4         0         0\r\n        -1        -13.14159265        -1\r\n        16 Syntax error\r\n"},
@@ -21,12 +20,19 @@ export const evalCases = [
         output: "C:\\my files\\prog.bbc\r\nsay \r\n/sd/\r\n        -1        -1\r\n        12\r\n         7\r\n         7\r\n"},
 ];
 
+export function evalCasesFor(profile, architecture = process.arch) {
+    const exponentRows = profile === 'native-bbcsdl' && architecture === 'x64'
+        ? '1E400 ->      1E400\r\n1E-400 ->     1E-400\r\n'
+        : '1E400 -> E20 Number too big\r\n1E-400 ->          0\r\n';
+    return evalFixtures(exponentRows).filter(fixture => fixture.profiles.includes(profile));
+}
+
 // Live check: the pinned reference must still print the recorded bytes, and
 // the compiled program must print the same.
-export async function registerEvalParity({name, profile, createSession}) {
+export async function registerEvalParity({name, profile, createSession, architecture}) {
     const [{default: assert}, {default: test}, helpers] = await Promise.all([
         import('node:assert/strict'), import('node:test'), import('./compiler-regression-helpers.mjs')]);
-    for (const fixture of evalCases.filter(c => c.profiles.includes(profile)))
+    for (const fixture of evalCasesFor(profile, architecture))
         test(`compiler EVAL / ${name}: ${fixture.name}`, async t => {
             const expected = Buffer.from(fixture.output, 'latin1');
             const session = createSession();
