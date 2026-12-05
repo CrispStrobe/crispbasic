@@ -38,6 +38,26 @@ jobs:
         env:
           CRISP_BASIC_TARGET: ${{ matrix.target }}
         run: npm run build:sdl:native
+      - name: Package the Linux x64 SDK and sample
+        if: matrix.target == 'linux-x64'
+        run: |
+          node scripts/package-linux-x64.mjs --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/desktop-sdk/crispbasic-linux-x64.tar.gz
+          node --test tests/linux-x64-install-integrity.test.mjs
+          cp scripts/verify-linux-x64-install.mjs .build/desktop-sdk/
+          cd .build/desktop-sdk
+          sha256sum crispbasic-linux-x64.tar.gz > crispbasic-linux-x64.tar.gz.sha256
+      - name: Transfer the Linux x64 installation to a fresh runner
+        if: matrix.target == 'linux-x64'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-linux-x64-install-${{ github.sha }}
+          path: |
+            .build/desktop-sdk/crispbasic-linux-x64.tar.gz
+            .build/desktop-sdk/crispbasic-linux-x64.tar.gz.sha256
+            .build/desktop-sdk/verify-linux-x64-install.mjs
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
       - name: Compare real SDL source and embedded application bytes
         env:
           CRISP_BASIC_TEST_NATIVE_TARGET: ${{ matrix.target }}
@@ -95,6 +115,47 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  linux-x64-install:
+    name: Relocated Linux x64 installation
+    needs: native
+    # The archive is uploaded before the editor checks. Verify it even when a
+    # later editor step or another matrix host fails.
+    if: ${{ !cancelled() && (needs.native.result == 'success' || needs.native.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    container: ubuntu:24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install the compiler and SDL system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates tar gzip clang binutils libc6-dev zlib1g libfreetype6 libharfbuzz0b
+          # Install the distro SDL build's platform dependencies. The SDK
+          # supplies the SDL, SDL_ttf and SDL_net shared objects themselves.
+          apt-get satisfy -y --no-install-recommends "$(apt-cache show --no-all-versions libsdl2-2.0-0 | sed -n 's/^Depends: //p')"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: crispbasic-linux-x64-install-${{ github.sha }}
+          path: download
+      - name: Compile and run from the relocated installation
+        working-directory: download
+        env:
+          CC: /usr/bin/clang
+          CANDIDATE_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CANDIDATE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          read -r digest filename < crispbasic-linux-x64.tar.gz.sha256
+          test "$filename" = crispbasic-linux-x64.tar.gz
+          node verify-linux-x64-install.mjs --archive "$filename" --sha256 "$digest" --output "$GITHUB_WORKSPACE/install-receipt.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-linux-x64-install-receipt-${{ github.sha }}
+          path: install-receipt.json
+          if-no-files-found: error
+          retention-days: 30
 
   armv7:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
