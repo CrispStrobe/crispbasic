@@ -28,6 +28,13 @@ export const consumingValueCases = [
         output: '126:30:128\r\n'
     },
     {
+        name: 'COLOUR consumes numeric and string results from the same FN',
+        source: lines('10 s$=STRING$(128,"x")', '20 ON ERROR PRINT ;ERR;":";ERL;":";LEN(s$):END',
+            '30 COLOUR FNmixed$(0)', '40 COLOUR FNmixed$(1)', '50 END',
+            '100 DEF FNmixed$(n%)', '110 IF n% THEN =s$', '120 =65'),
+        output: '\x11A6:40:128\r\n'
+    },
+    {
         name: 'consuming value preserves the original ABS rejection',
         compiledWasmId: 'consuming-abs',
         allocationProbe: true, allocationIterations: 25,

@@ -688,9 +688,11 @@ Potentially owning single-argument builtin values and ordinary assignment
 results use that chain until consumption as well. Compound stores protect both
 operands; rejected unary values are released by the consuming runtime helper.
 The existing SQR cleanup and non-owning numeric inspectors keep their own
-contracts, preserving staged calls and RETURN copyback. Statement-level
-numeric consumers such as COLOUR retain a separately documented ownership
-limitation under [Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
+contracts, preserving staged calls and RETURN copyback. `COLOUR` and `COLOR`
+release a rejected string argument when BASIC catches the type error. A handler
+can still read the original string variable. Earlier arguments keep their
+side effects, later arguments are skipped, and the command emits its VDU
+bytes only after every argument has converted successfully.
 
 Whole-array actuals in scalar RETURN positions, expression or parenthesized
 actuals, `TIME` destinations, and duplicate formal names remain explicit refusals. Argument functions that
