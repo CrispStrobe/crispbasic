@@ -2,24 +2,34 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {execFile, spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
-import {lstat, mkdtemp, readFile, rm} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import {copyFile, lstat, mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {promisify} from 'node:util';
+import {parseArgs, promisify} from 'node:util';
 
-const paths = process.argv.slice(2);
+const {values, positionals: paths} = parseArgs({allowPositionals: true, options: {'zip-dir': {type: 'string'}}});
 if (process.platform !== 'darwin' || !paths.length || paths.some(path => !path.endsWith('.app')))
-    throw new Error('Usage on macOS: node verify-macos-preview.mjs PREVIEW.app [PREVIEW.app ...]');
+    throw new Error('Usage on macOS: node verify-macos-preview.mjs [--zip-dir OUTPUT_DIR] PREVIEW.app [PREVIEW.app ...]');
+const output = values['zip-dir'] === undefined ? undefined : resolve(values['zip-dir']);
 
 const run = promisify(execFile);
 const markers = new Map([['SDLIDE', 'SDLIDE version'], ['touchide', 'hello.bbc']]);
 for (const path of paths) {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic relocated preview '));
     try {
-        const app = join(directory, basename(path));
-        await run('/usr/bin/ditto', [resolve(path), app]);
+        const archive = join(directory, basename(path) + '.zip');
+        const relocated = join(directory, 'Relocated Preview');
+        const app = join(relocated, basename(path));
+        if (output) {
+            await run('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', resolve(path), archive]);
+            await run('/usr/bin/ditto', ['-x', '-k', archive, relocated]);
+        } else {
+            await run('/usr/bin/ditto', [resolve(path), app]);
+        }
         await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]);
         const contents = join(app, 'Contents'), resources = join(contents, 'Resources');
         const {name, inProcess} = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
@@ -29,7 +39,7 @@ for (const path of paths) {
         const state = join(directory, 'Preview State');
         const startedAt = performance.now();
         const child = spawn(join(contents, 'MacOS', 'launch'), [], {cwd: directory, stdio: ['ignore', 'pipe', 'pipe'],
-            env: {...process.env, CRISPBASIC_IDE_PREVIEW_HOME: state, CRISPBASIC_IDE_PREVIEW_HEADLESS: '1',
+            env: {...process.env, PATH: '/usr/bin:/bin', CRISPBASIC_IDE_PREVIEW_HOME: state, CRISPBASIC_IDE_PREVIEW_HEADLESS: '1',
                 CRISP_BASIC_VDU_STDOUT: '1', NSUnbufferedIO: 'YES'}});
         const closed = once(child, 'close');
         let stderr = '';
@@ -72,6 +82,13 @@ for (const path of paths) {
         assert.throws(() => process.kill(rendererPid, 0), {code: 'ESRCH'}, 'Renderer remains alive after shutdown');
         await assert.rejects(lstat(rendererDirectory), {code: 'ENOENT'}, 'The private runtime remains after shutdown');
         console.log(name + ' rendered after relocation with a valid signature (' + (elapsed / 1000).toFixed(2) + ' s)');
+        if (output) {
+            await mkdir(output, {recursive: true});
+            const destination = join(output, basename(archive));
+            await copyFile(archive, destination, constants.COPYFILE_EXCL);
+            const sha256 = createHash('sha256').update(await readFile(destination)).digest('hex');
+            console.log(sha256 + '  ' + destination);
+        }
     } finally {
         await rm(directory, {recursive: true, force: true});
     }

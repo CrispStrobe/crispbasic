@@ -332,6 +332,17 @@ node validation/ide-e2e-20261204/verify-macos-preview.mjs \
   "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
 ```
 
+Add `--zip-dir` to produce shareable snapshots of the ad-hoc signed
+previews. The verifier expands each ZIP into a fresh path with spaces,
+checks the app signature and launches it with only macOS system directories
+on its executable search path. It publishes each ZIP after that app passes
+and prints its SHA-256 digest.
+
+```sh
+node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
+  "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
+```
+
 Use the same headless interaction scenarios against a packaged app with
 `--app`. The verifier checks the original signature, copies the app to a
 temporary path and signs the copy after adding synthetic input to its BASIC
