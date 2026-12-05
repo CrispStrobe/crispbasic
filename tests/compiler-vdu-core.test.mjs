@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
@@ -118,8 +118,11 @@ async function run(t, source, sanitize) {
     return {status: result.status, stdout: result.stdout.toString('latin1').replace(/\r\n/g, '\n'), stderr: result.stderr.toString('latin1')};
 }
 
-const record = new URL('../validation/ide-vdu-20261204/oracles/struct-reference-crisp-darwin-arm64.json', import.meta.url);
-const reference = existsSync(record) ? JSON.parse(readFileSync(record, 'utf8')).results : [];
+// Unsuffixed structure fields hold the x87 extended value on Intel and the
+// tagged binary64 value on ARM. Keep the byte-for-byte oracle for each layout.
+const referenceHost = ['x64', 'ia32'].includes(process.arch) ? 'linux-x64' : 'darwin-arm64';
+const record = new URL(`../validation/ide-vdu-20261204/oracles/struct-reference-crisp-${referenceHost}.json`, import.meta.url);
+const reference = JSON.parse(readFileSync(record, 'utf8')).results;
 for (const r of reference) {
     test(`struct views match the reference: ${r.id}`, async t => {
         for (const sanitize of ['undefined', 'address,undefined']) {

@@ -70,8 +70,9 @@ if (lockedLibraries.size !== librariesLock.files.length ||
     JSON.stringify([...lockedLibraries.keys()].sort()) !== JSON.stringify(basicLibraries.slice().sort())) {
     throw new Error('BBCSDL library lock must cover every standard BASIC library exactly once.');
 }
-rmSync(join(build, 'lib'), {recursive: true, force: true});
-mkdirSync(join(build, 'lib'), {recursive: true});
+const libraryOutput = join(output, 'lib');
+rmSync(libraryOutput, {recursive: true, force: true});
+mkdirSync(libraryOutput, {recursive: true});
 for (const libPath of libFiles) {
     const bytes = git(['show', lock.commit + ':' + libPath]);
     if (lockedLibraries.has(libPath)) {
@@ -80,11 +81,11 @@ for (const libPath of libFiles) {
     }
     // Preserve the pinned fonts, databases and documentation alongside the
     // BASIC libraries; adding the library lock must not remove existing assets.
-    const outLib = join(build, libPath);
+    const outLib = join(output, libPath);
     mkdirSync(dirname(outLib), {recursive: true});
     writeFileSync(outLib, bytes);
 }
-writeFileSync(join(build, 'lib', 'BBCSDL-LICENSE.txt'), readFileSync(join(work, 'licence.txt')));
+writeFileSync(join(libraryOutput, 'BBCSDL-LICENSE.txt'), readFileSync(join(work, 'licence.txt')));
 const includes = ['-I', join(work, 'include')];
 const core = ['bbmain', 'bbexec', 'bbeval'];
 const {assemblerSource, dataSource} = target;

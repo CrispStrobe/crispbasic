@@ -105,21 +105,22 @@ export const restCases = [
     },
     {
         name: 'OPT and NOP assemble at P% (Q% the high half); liston is LOCAL and reset by ]',
+        armv7Refusal: {line: 7, prefix: '         0\r\n'},
         source: lines('DIM p%% 100 : p%% = (p%% + 7) AND -8 : PROCa', 'PRINT ?419', 'END',
             'DEF PROCa', 'LOCAL P%, Q%, ?419', 'PRINT ?419', ']^P% = p%% + 1 : [OPT 0:nop:nop:]',
             'PRINT ?419, (P% AND &FFF) = ((p%% + 12) AND &FFF), Q% = (p%% >> 32), ~!p%%, ~p%%!4, ~p%%!8', 'ENDPROC')
-    },
-    {
-        name: 'the locked sortlib: FN_sortinit returns @fn%(14)/@fn%(15) after LOCAL DATA, the assembler and *HEX',
-        source: lines('READ x$ : PRINT x$', 'INSTALL @lib$+"sortlib"',
-            'S%% = FN_sortinit(0,0) : D%% = FN_sortinit(1,0)', 'PRINT S%% = @fn%(14), D%% = @fn%(15), ?419',
-            'READ x$ : PRINT x$',
-            'DIM a$(6), n%(6)', 'a$() = "pear", "Apple", "apple", "b", CHR$200, "", "pea"', 'n%() = 1,2,3,4,5,6,7',
-            'C% = 7 : CALL S%%, a$(0), n%(0)', 'FOR i%=0 TO 6 : PRINT a$(i%);"|";n%(i%) : NEXT',
-            'C% = 4 : CALL D%%, n%(2)', 'FOR i%=0 TO 6 : PRINT n%(i%); : NEXT : PRINT',
-            'DATA one, two')
     }
 ];
+
+// The locked library selects a native table routine or generates machine code
+// according to the host. The differential test checks both contracts.
+export const restSortlibSource = lines('READ x$ : PRINT x$', 'INSTALL @lib$+"sortlib"',
+    'S%% = FN_sortinit(0,0) : D%% = FN_sortinit(1,0)', 'PRINT S%% = @fn%(14), D%% = @fn%(15), ?419',
+    'READ x$ : PRINT x$',
+    'DIM a$(6), n%(6)', 'a$() = "pear", "Apple", "apple", "b", CHR$200, "", "pea"', 'n%() = 1,2,3,4,5,6,7',
+    'C% = 7 : CALL S%%, a$(0), n%(0)', 'FOR i%=0 TO 6 : PRINT a$(i%);"|";n%(i%) : NEXT',
+    'C% = 4 : CALL D%%, n%(2)', 'FOR i%=0 TO 6 : PRINT n%(i%); : NEXT : PRINT',
+    'DATA one, two');
 
 // Libraries made for the test: the reference INSTALLs them tokenised (made
 // by the reference itself), the compiled program links their text.

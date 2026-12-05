@@ -47,6 +47,12 @@ export const lowercaseCases = [
         output: "        10 20 301 4e4\r\n         5 6\r\n        10 2\r\n        16:Syntax error\r\n"
     },
     {
+        name: "READ: a bare point consumes the lowercase exponent only while enabled",
+        profiles: ["native-bbcsdl","binary64"],
+        source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 *LOWERCASE ON\n30 READ n,m:PRINT ;n;",";m\n40 *LOWERCASE OFF\n50 RESTORE:READ n:PRINT ;n\n60 READ m:PRINT ;m\n70 END\n100 DATA .e-2+3,.E+,8\n',
+        output: "3,0\r\n0\r\n16:100:Syntax error\r\n"
+    },
+    {
         name: "READ: exponent letters without digits (con() takes them)",
         profiles: ["native-bbcsdl","binary64"],
         source: "ON ERROR PRINT ERR;\":\";REPORT$:END\nREAD a:PRINT a\nREAD b:PRINT b\nREAD c\nPRINT c\nDATA 1E,2E+,3e3\n",

@@ -217,7 +217,7 @@ A SYS program that uses none of them does not need the API.
 
 ## Receipts
 
-All receipts are from macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
+The December 4 receipts are from macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
 
 - **Reference vs compiled probe.** [`oracles/memory-probe.mjs`](oracles/memory-probe.mjs)
   has 58 cases: 50 compared and 8 declared divergences.
@@ -299,10 +299,41 @@ All receipts are from macOS arm64 (Darwin 25.2, Apple clang), 2026-12-04.
 - **keyptr/keybdq** (`!436`, `]428`) and the other interpreter fields: refused
   by name. The `*KEY` and keyboard-queue machinery would need host support.
 - **System-variable addresses** (`^@vdu%`, `@vdu%!n`): W1a/W1b.
-- **Hosts not run.** Windows (commit on demand is implemented, not run),
-  32-bit hosts (`zero` = 0, 4-byte pointers; implemented, not run) and x86-64
-  (80-bit variants; the compiled side builds, but there is no x86 reference
-  record here).
+- **Hosts not run.** Windows (commit on demand is implemented, not run)
+  and 32-bit hosts (`zero` = 0, 4-byte pointers; implemented, not run).
+  Linux x86-64 numeric images have a separate reference record below.
 - **`DIM p LOCAL` outside a PROC/FN** is refused at compile time. The
   reference gives error 12 at run time.
 - **Strings of 64 KB and more** do not model the reference's `tmps` swap.
+
+## Linux x86-64 numeric images (2026-12-05)
+
+The pinned Linux x86-64 console and the macOS arm64 console produce different
+numeric bytes for the same BASIC source. In BBCSDL `6c302988`,
+`include/BBC.h` defines the x86 variant's real field as an extended
+`long double` and the ARM field as a `double`. The type-10 cases in
+`src/bbeval.c` (`loadn`) and `src/bbexec.c` (`storen`) copy ten bytes.
+For a typed `#` variable, `storen` converts the expression to binary64.
+For a `%%` store, it checks the integer conversion against the truncated real.
+
+| BASIC observation | Linux x86-64 | macOS arm64 |
+| --- | --- | --- |
+| Low 32 bits of `d# = -1E-300` | `C2F8F359` | `C2F8F358` |
+| Bytes 4–7 of `r(1) = 2.5`, followed by byte 8 | `A0000000 00` | `40040000 01` |
+| First trapped integer overflow in `qword-store` | Line 6 | Line 7 |
+| Line 4 of `write-through` on the reference | `NAN` | `1.5` |
+
+That line places a nonzero x87 exponent next to a clear explicit integer bit.
+A compiled Linux x86-64 program preserves those bytes in scalar and array
+images. BASIC may inspect them, copy them, finish the value in either byte
+order, or overwrite it by assignment. Reading the unfinished cell numerically
+produces an explicit `unsupported-memory-access` refusal. The regression
+requires the reference's full output including `NAN` and checks the compiled
+output, refusal text and line. Printing or calculating with such a value
+remains open.
+
+Recreate the [numeric receipt](oracles/reference-numeric-crisp-linux-x64.json)
+on Linux x86-64 with `node validation/ide-memory-20261204/oracles/memory-probe.mjs reference --numeric`
+after building the pinned native console. The reference executable used here
+had SHA-256 `6b677b4682056b06834e9e6b6b7ef9c821f4059b76780583203f85e05d8ad436`.
+Run `node --test tests/compiler-raw-memory-core.test.mjs` to replay it.

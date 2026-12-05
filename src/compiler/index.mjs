@@ -273,7 +273,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
     const result = [], delimiters = [];
     // In DATA, READ evaluates the text with con(), which takes the exponent
     // letter and its sign even without digits (1E is 1.0).
-    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
+    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
     let pendingContinuation = null;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
@@ -382,12 +382,6 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     }
                 }
             }
-            // In numeric DATA a leading point is a real literal even with no
-            // digits. Consume its exponent and sign so READ resumes at the
-            // original separator; string READ still uses the unmodified text.
-            const numberPattern = dataExpression && ch === '.'
-                ? /^\.\d*(?:E[+-]?\d*)?/
-                : /^(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?/;
             const number = numberPattern.exec(text.slice(i));
             if (number) {
                 i += number[0].length;
@@ -758,6 +752,16 @@ const relops = {
     '>>': '>>',
     '>>>': '>>>'
 };
+
+// A failed inline IF guard enters the next ELSE clause. On the last
+// clause it can leave the entire record, even when its last statement returns.
+function endsInlineStatement(statement, terminalKinds) {
+    if (!statement) return false;
+    if (terminalKinds.includes(statement.kind)) return true;
+    if (statement.kind !== 'inline-if' || statement.clauses.length < 2) return false;
+    return !statement.clauses.at(-1).some(s => s.kind === 'inline-if-guard') &&
+        statement.clauses.every(clause => endsInlineStatement(clause.findLast(s => s.kind !== 'noop'), terminalKinds));
+}
 
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
@@ -1224,16 +1228,7 @@ class Parser {
             }
         };
         walk(body);
-        const terminates = list => {
-            const last = list.filter(s => s.kind !== 'noop').at(-1);
-            if (!last) return false;
-            if (['event-return', 'quit', 'end', 'error'].includes(last.kind)) return true;
-            if (last.kind !== 'inline-if' || last.clauses.length < 2) return false;
-            // Every guard failure continues with the next clause; the last
-            // clause must not have its own guard.
-            return last.clauses.every(terminates) && !last.clauses.at(-1).some(s => s.kind === 'inline-if-guard');
-        };
-        if (!terminates(body))
+        if (!endsInlineStatement(body.findLast(s => s.kind !== 'noop'), ['event-return', 'quit', 'end', 'error']))
             this.error(`an ON ${event.value} handler path can continue past its line; end every path with RETURN, QUIT, END or ERROR`,
                 event, 'unsupported-event-handler');
     }
@@ -2109,12 +2104,10 @@ class Parser {
                 }
             } else {
                 def.body = this.sequence(['DEF']);
-                // An FN body without a top-level result statement runs into
-                // the next DEF line, which the reference skips (case TDEF),
-                // and continues with that routine's records (dlglib
-                // FN_getproc into FN_setproc).
-                if (this.is('DEF') && !def.body.some(statement => statement.kind === 'return') &&
-                    this.tokens[this.i + 1]?.kind === 'name' && this.tokens[this.i + 1].value.startsWith('FN')) {
+                // Reaching the next DEF skips its header and shares the later
+                // records (e.g. dlglib FN_getproc).
+                if (this.is('DEF') && this.tokens[this.i + 1]?.kind === 'name' &&
+                    this.tokens[this.i + 1].value.startsWith('FN') && !this.fnReturnsBeforeDefinition(def)) {
                     this.fallIntoDefinition(def);
                 }
             }
@@ -2151,6 +2144,16 @@ class Parser {
             body.push(...this.sequence(['ENDPROC', 'DEF']));
         }
         return body;
+    }
+    fnReturnsBeforeDefinition(def) {
+        const result = def.body.findLast(statement => endsInlineStatement(statement, ['return']));
+        if (!result) return false;
+        if (!def.jumpLines) return true;
+        // A numbered record after the result remains enterable by a jump,
+        // including a blank or REM that simply falls into the shared body.
+        // A computed destination can name any such record.
+        return !this.prepared.lines.some(({line, basicLine}) => line > result.t.line && line < this.token.line &&
+            (def.jumpLines.has(null) || def.jumpLines.has(basicLine)));
     }
     fallIntoDefinition(def) {
         // A PROC body without ENDPROC runs into the next DEF line, which the
@@ -2210,6 +2213,16 @@ class Parser {
         const start = this.i, context = this.context, blockIfDepth = this.blockIfDepth;
         try {
             const node = this.parseStatement();
+            // Preserve possible side entries into records after an FN result.
+            // Use the same signed BASIC line conversion as frame validation.
+            if (context?.name.startsWith('FN') && (node.kind === 'on-jump' ||
+                (node.target && ['goto', 'gosub', 'gosub-return'].includes(node.kind)))) {
+                context.jumpLines ??= new Set();
+                for (const target of node.targets ?? [node.target]) {
+                    const literal = literalInteger(target);
+                    context.jumpLines.add(literal === null ? null : Number(BigInt.asIntN(32, literal)));
+                }
+            }
             if (this.linkUnit !== null && libraryRefusedStatements.has(node.kind))
                 this.error('line-number jumps in library code are outside the compiled library subset ' +
                     '(the reference resolves line numbers in the program, not the library)', this.tokens[start], 'unsupported-library-form');
@@ -3457,6 +3470,7 @@ class Generator {
         this.arrays = new Map();
         this.structs = new Map();
         this.structArrays = new Map();
+        this.usesPower = false;
         this.privateSites = [];
         this.serial = 0;
         this.lines = [];
@@ -3480,6 +3494,10 @@ class Generator {
         if (this.parser.hasLibraries)
             line = line.replace(/\bcb_line = (\d+);/g, (match, number) => Number(number) >= LIBRARY_LINE_BASE ? 'cb_line = 0;' : match);
         this.lines.push('    '.repeat(this.indent) + line);
+    }
+    binaryOperator(op) {
+        if (op === '^') this.usesPower = true;
+        return cstring(op);
     }
     sourceLine(line, condition = null) {
         const prefix = condition === null ? '' : `if (${condition}) `;
@@ -4064,7 +4082,7 @@ class Generator {
                         this.emit(`if (${left}.string && (${left}.text->length + ${right}.text->length < ${left}.text->length || ${left}.text->length + ${right}.text->length > SIZE_MAX - sizeof(cb_string) - 1)) { cb_release(${left}); cb_release(${right}); cb_fail("string too long"); }`);
                     }
                 }
-                const result = this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
+                const result = this.temp(`cb_binary(${this.binaryOperator(e.op)}, ${left}, ${right})`);
                 // cb_binary consumes both inputs on success. Its catchable
                 // failures occur before releasing a string input, so the
                 // pending record also owns rejected type/length operands.
@@ -4899,7 +4917,7 @@ class Generator {
                     this.stageExpressionValue(operands, 0, value);
                     const old = this.temp(time ? 'cb_time_get()' : `cb_get(${p})`);
                     this.stageExpressionValue(operands, 1, old);
-                    value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    value = this.temp(`cb_binary(${this.binaryOperator(s.op.slice(0, -1))}, ${old}, ${value})`);
                     this.consumedExpressionValues(operands);
                 }
                 // cb_set also receives staged call/RETURN values, whose
@@ -4955,10 +4973,10 @@ class Generator {
                         const name = this.arrayExpressionOperand(operation.array, array, values);
                         this.emit(`cb_array ${rhs} = cb_array_snapshot(&${name});`);
                         if (this.parser.hasContinuations) this.sourceLine(operation.endLine);
-                        this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${cstring(operation.op)});`);
+                        this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${this.binaryOperator(operation.op)});`);
                     } else {
                         const value = this.expression(operation.value);
-                        this.emit(`cb_array_expression_scalar(&${array}, ${values}, ${value}, ${cstring(operation.op)}, ${operation.firstOnly ? 1 : 0});`);
+                        this.emit(`cb_array_expression_scalar(&${array}, ${values}, ${value}, ${this.binaryOperator(operation.op)}, ${operation.firstOnly ? 1 : 0});`);
                     }
                 }
                 s.values.forEach((value, index) => {
@@ -4968,7 +4986,7 @@ class Generator {
                     this.indent--;
                     this.emit('}');
                 });
-                this.emit(`cb_array_expression_finish(&${array}, ${values}, ${s.commas.length ? `${s.values.length + 1}u` : `${array}.count`}, ${cstring(s.op.slice(0, -1) || '=')});`);
+                this.emit(`cb_array_expression_finish(&${array}, ${values}, ${s.commas.length ? `${s.values.length + 1}u` : `${array}.count`}, ${this.binaryOperator(s.op.slice(0, -1) || '=')});`);
                 if (s.commas.length) {
                     this.emit(`if (${array}.count < ${s.values.length + 1}u) {`);
                     this.indent++;
@@ -5039,7 +5057,14 @@ class Generator {
                 // not appear inside its byte sequence.
                 const args = s.args.map(argument => {
                     const value = this.fresh('colour');
-                    this.emit(`int64_t ${value} = cb_as_int64(${this.expression(argument)});`);
+                    const operand = this.expression(argument);
+                    // cb_as_int64 borrows its input. A caught type error
+                    // abandons this statement while it still owns the string.
+                    const owner = expressionTypes(argument, this.parser.functionTypes) === NUMBER_RESULT
+                        ? null : this.pendingExpressionValues(1);
+                    this.stageExpressionValue(owner, 0, operand);
+                    this.emit(`int64_t ${value} = cb_as_int64(${operand});`);
+                    this.consumedExpressionValues(owner);
                     return value;
                 });
                 const bytes = args.length === 1 ? [17, args[0]] : args.length === 2
@@ -6254,6 +6279,7 @@ typedef long double cb_real;
         c:
             prelude +
             numeric +
+            (generator.usesPower ? '#define CB_PROGRAM_USES_POWER 1\n' : '') +
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +

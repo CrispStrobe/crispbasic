@@ -366,3 +366,21 @@ DRIVE_OUT=RUN WININPUT=OUT/wininput \
 steps. Keep the toolbar images and add-ins produced by `build-ide.mjs` beside
 the SDLIDE executable. TouchIDE starts in the directory containing its own
 executable.
+
+
+## Linux x64 TouchIDE directory sort
+
+The locked editor assigns `Sort%% = FN_sortinit(0,0)` at record 36. At
+record 327, `FNdirscan` uses that address to sort the directory entries by
+type and name, leaving index zero and the entries beyond `C%` untouched.
+On Linux x64 the locked library returns an address in its assembled routine.
+The native compiled TouchIDE build preserves the initializer and uses the
+compiler's bounded ascending sort at that single call. The builder checks
+the editor and library hashes, the initializer, the count and both operands.
+
+The [Linux x64 sort receipt](receipts/linux-x64-touchide-directory-sort.json)
+records the original SDL interpreter's output for the checked-in fixture,
+including equal names, a high-byte name and both slice endpoints. Its command
+requires a staged SDL runtime containing the locked `lib/sortlib.bbc`.
+`node --test tests/compiler-ide-rest-core.test.mjs` replays those bytes on
+the compiled route and checks that altered hashes or call sites are refused.

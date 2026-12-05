@@ -19,6 +19,7 @@ import {fastSDLIDEMenus, loadSDLIDEKeywords, readableSDLIDEMenus} from '../../sr
 import {compileSource} from '../../src/compiler/index.mjs';
 import {loadLockedLibraries} from '../../src/library-lock.mjs';
 import {validateIDEResourceLock} from '../../src/ide-resources.mjs';
+import {touchIDEDirectorySort} from './touchide-directory-sort.mjs';
 import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -86,12 +87,10 @@ for (const file of lock.files) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
         if (process.arch === 'x64') {
-            const sortInit = 'Sort%% = FN_sortinit(0,0)';
-            if (adjusted.split(sortInit).length !== 2) throw new Error('Locked TouchIDE sorter no longer matches');
-            // x86-64 sortlib returns generated machine code. Use the same
-            // compiled sort routine that the ARM64 sortlib selects.
-            adjusted = adjusted.replace(sortInit, () => 'Sort%% = @fn%(14)');
-            sourceAdjustments.push('use the compiled TouchIDE sorter on x86-64');
+            const keepInitializer = process.platform === 'linux';
+            adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256, {keepInitializer});
+            sourceAdjustments.push(keepInitializer ? 'Linux x64 TouchIDE directory type/name sort via the bounded compiled @fn%(14)' :
+                'use the compiled TouchIDE sorter on x86-64');
         }
     } else {
         const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%';

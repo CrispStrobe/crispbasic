@@ -1,7 +1,7 @@
 // CrispBASIC modifications to pinned BBCSDL sources. Original files remain
 // hash-verified in the checkout; only generated build copies are modified.
 // Exact-match checks make upstream drift fail rather than silently mispatch.
-export function patchUpstream(path, original, {platform = 'linux'} = {}) {
+export function patchUpstream(path, original, {platform = 'linux', nativeModuleBounds = true} = {}) {
     if (platform !== 'linux' && platform !== 'darwin') throw new Error('Unsupported native platform ' + platform);
     let source = original;
     const replace = (before, after, expected = 1) => {
@@ -13,6 +13,9 @@ export function patchUpstream(path, original, {platform = 'linux'} = {}) {
         replace('int main (int argc, char* argv[])', 'int crisp_unused_console_main (int argc, char* argv[])');
         replace('static void *mymap (uintptr_t size)', 'void *crisp_find_mapping (uintptr_t size)');
         replace('base = mymap (MaximumRAM)', 'base = crisp_find_mapping (MaximumRAM)');
+        // The host may probe several reservation sizes. Close each maps scan.
+        replace('return base ;\n\t\tbase =', 'break ;\n\t\tbase =');
+        replace('\treturn base ;\n}\n#endif', '\tfclose (fp) ;\n\treturn base ;\n}\n#endif');
         replace('"BBC BASIC for "PLATFORM" Console "VERSION', '"CrispBASIC native (BBCSDL "VERSION")"');
         for (const declaration of [
             'void oswrch (unsigned char vdu)',
@@ -36,6 +39,19 @@ export function patchUpstream(path, original, {platform = 'linux'} = {}) {
         source = source.replace(/_([a-z]*)/g, '$1');
         // On darwin (console/macm1) the file is assembled unmodified: Mach-O
         // C symbols carry the leading underscore it already has.
+    } else if (path === 'src/bbexec.c' && nativeModuleBounds) {
+        // The POSIX reservation is already mapped. Verify each INSTALL/CALL
+        // write against it before forming an end pointer or narrowing a size.
+        replace('heapptr oshwm (void *, int) ;', 'int crisp_room_above_himem(const void *, uint64_t);\nheapptr oshwm (void *, int) ;');
+        replace('int size ;\n\t\t\t\tsigned char *edi = libase', 'long long size ;\n\t\t\t\tsigned char *edi = libase');
+        replace('oshwm (edi + 1, 0) ;', 'if (!crisp_room_above_himem(edi, 1)) error(0, NULL);');
+        replace('oshwm (edi + v.s.l + 5 + size, 0) ;',
+            'if (size < 0 || size > INT32_MAX ||\n' +
+            '\t\t\t\t\t    !crisp_room_above_himem(edi, (uint64_t)v.s.l + 5 + size))\n' +
+            '\t\t\t\t\t\terror(0, NULL);');
+        replace('ISTORE(newtop, 0xF8000005) ;',
+            'if (!crisp_room_above_himem(newtop, 6)) { *edi = 0; error(0, NULL); }\n' +
+            '\t\t\t\t\t\tISTORE(newtop, 0xF8000005) ;');
     } else if (path === 'src/bbmain.c') {
         replace('#include <setjmp.h>', '#include <setjmp.h>\nvoid crisp_runtime_error(int, const char *, unsigned short);\nvoid crisp_set_exit(int);');
         // Source loading uses the tokenizer's actual string/DATA/REM/star modes.

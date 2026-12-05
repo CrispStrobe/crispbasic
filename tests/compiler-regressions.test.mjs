@@ -265,7 +265,7 @@ const refusals = [
     },
     ...[
         ['USR', 'PRINT USR(1)'],
-        ['inline assembler', '[ OPT 0 ]'],
+        ['inline assembler outside the OPT/NOP subset', '[ OPT 0 : ADD R0,R0,R0 : ]'],
         ['dynamic variables', 'PRINT a%()'],
         ['OS calls', 'SYS "anything"'],
         ['OS commands', '*CAT']

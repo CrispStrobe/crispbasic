@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
-import {evalCases} from './compiler-eval-cases.mjs';
+import {evalCasesFor} from './compiler-eval-cases.mjs';
 
 const posix = {skip: process.platform === 'win32' && 'POSIX sanitizers and memory profile 1 receipts'};
 
@@ -29,8 +29,8 @@ export async function runEval(t, source, numericProfile = 'native-bbcsdl', sanit
     return result;
 }
 
-for (const fixture of evalCases)
-    for (const profile of fixture.profiles)
+for (const profile of ['native-bbcsdl', 'binary64'])
+    for (const fixture of evalCasesFor(profile))
         test(`EVAL replays the reference / ${profile}: ${fixture.name}`, posix, async t => {
             const result = await runEval(t, fixture.source, profile);
             assert.equal(result.stderr, '');
@@ -39,7 +39,7 @@ for (const fixture of evalCases)
         });
 
 test('EVAL under ASan and UBSan: the tokeniser and evaluator stay inside their buffers', posix, async t => {
-    for (const fixture of evalCases.filter(c => /tokeniser|operators/.test(c.name))) {
+    for (const fixture of evalCasesFor('native-bbcsdl').filter(c => /tokeniser|operators/.test(c.name))) {
         const result = await runEval(t, fixture.source, 'native-bbcsdl', ['-fsanitize=address,undefined', '-g']);
         assert.equal(result.stderr, '');
         assert.equal(result.stdout, fixture.output);

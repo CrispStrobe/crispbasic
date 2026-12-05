@@ -88,6 +88,7 @@ jobs:
             .build/CrispBASIC-IDE-linux-x64
             .build/ide-gui/
             .build/linux-compiled-ides/build.json
+            .build/linux-compiled-ides/*.cc.log
             .build/linux-sdlide-check/summary.json
             .build/linux-touchide-check/summary.json
             .build/linux-touchide-new/summary.json
@@ -277,6 +278,7 @@ jobs:
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           import {readFile} from 'node:fs/promises';
+          import {verifySDLInteractionCases} from './.github/scripts/verify-sdl-interaction-cases.mjs';
           let runtime;
           for (const engine of ['chromium', 'firefox', 'webkit']) {
             const result = JSON.parse(await readFile(`.build/sdl-web-browser-results/browser-results-${engine}.json`, 'utf8'));
@@ -298,9 +300,7 @@ jobs:
             const interaction = JSON.parse(await readFile(`.build/sdl-interaction-${engine}.json`, 'utf8'));
             assert.equal(interaction.engine, engine);
             assert.equal(interaction.passed, true);
-            assert.equal(interaction.expectedTests, 26);
-            assert.equal(interaction.tests.length, 26);
-            assert.ok(interaction.tests.every(test => test.status === 'passed'));
+            verifySDLInteractionCases(interaction);
             for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
               const readback = interaction.tests.find(test => test.name === `${target} readback matches actual full SDL source`);
               assert.equal(readback.hostTextQueries.queryCount, 44);

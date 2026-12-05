@@ -75,6 +75,21 @@ const asan = new Set(['alias-strings', 'outlives-local-strings', 'dlglib-setlist
     'stringlib-split-idiom', 'self-and-swap']);
 for (const r of reference) {
     test(`array aliasing matches the reference: ${r.id}`, async t => {
+        if (r.id === 'return-scalar-int32') {
+            // The Darwin reference had a high descriptor address. Linux may
+            // place the same array within the signed RETURN formal's range.
+            // Observe the address in the same process, before the original call.
+            const call = 'PROCp(a%())';
+            const source = r.source.replace(call,
+                'PRINT ;(PTR(a%())>=-2147483648 AND PTR(a%())<=2147483647) : ' + call);
+            const c = await run(t, source, 'undefined');
+            assert.equal(c.stderr, '');
+            assert.equal(c.status, 0);
+            const [fits, ...output] = c.stdout.split('\n');
+            assert.match(fits, /^(?:-1|0)$/);
+            assert.equal(output.join('\n'), fits === '-1' ? 'in\n' : r.output);
+            return;
+        }
         for (const sanitize of asan.has(r.id) ? ['undefined', 'address,undefined'] : ['undefined']) {
             const c = await run(t, r.source, sanitize);
             if (declared.has(r.id)) {

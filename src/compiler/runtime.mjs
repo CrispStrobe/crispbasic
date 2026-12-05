@@ -278,15 +278,18 @@ static size_t cb_decimal_format(char *buffer,size_t capacity,double value) {
     return cb_decimal_format_control(buffer,capacity,value,0,9);
 }
 #endif
-static cb_value cb_number_value(long double number) {
+static cb_value cb_real_value(long double number) {
     cb_value v; v.string=0; v.number=number; v.text=NULL;v.integer=0;v.whole=0;
-    if (!isfinite(number)) cb_fail("numeric overflow or domain error");
 #ifndef CB_REAL_BINARY64
     /* The extended BBC numeric representation shares positive real zero's
      * zero tag with integer zero. Binary64 keeps its explicit real tag. */
     if(number==0&&!signbit(number))v.integer=1;
 #endif
     return v;
+}
+static cb_value cb_number_value(long double number) {
+    if (!isfinite(number)) cb_fail("numeric overflow or domain error");
+    return cb_real_value(number);
 }
 static cb_value cb_integer_value(int64_t number){cb_value v=cb_number_value((long double)number);v.integer=1;v.whole=number;return v;}
 static cb_value cb_arithmetic_value(long double number) {
@@ -352,9 +355,13 @@ static cb_value cb_numeric_text(const char *text) {
         bits=(uint32_t)fraction;if(exponentNegative)bits=0u-bits;
         exponent=bits<=INT32_MAX?(int64_t)bits:(int64_t)bits-INT64_C(4294967296);
         value=cb_decimal_scale(value,exponent);
+        if(!isfinite(value))cb_fail("number too big");
     }
     if(!real)return cb_integer_value(negative?-(int64_t)whole:(int64_t)whole);
-    return cb_number_value(negative?0-value:value);
+    /* Unsigned decimal digits can produce +infinity. An explicit exponent
+     * or the subtraction used for a negative VAL checks the result. */
+    if(negative&&!isfinite(value))cb_fail("number too big");
+    return cb_real_value(negative?0-value:value);
 }
 static cb_value cb_string_value(const unsigned char *bytes, size_t length) {
     cb_value v;
@@ -382,6 +389,7 @@ static cb_string *cb_text(cb_value value) {
 }
 static int32_t cb_int32(long double value) {
     long double r;
+    if(isinf(value))cb_fail("number too big for integer conversion");
     if(!isfinite(value)) cb_fail("integer conversion overflow");
     r=fmodl(truncl(value),4294967296.0L);
     if(r<0)r+=4294967296.0L;
@@ -390,7 +398,7 @@ static int32_t cb_int32(long double value) {
 }
 static int64_t cb_int64(long double value) {
     long double r;
-    if(!isfinite(value)) cb_fail("integer conversion overflow");
+    if(isnan(value))cb_fail("integer conversion overflow");
     r=truncl(value);
 #ifdef CB_NATIVE_AARCH64
     /* The qualified native AArch64 BBCSDL build saturates real-to-integer
@@ -412,7 +420,7 @@ static int64_t cb_armv7_assignment_integer(cb_value value) {
     long double real,magnitude;uint64_t bits;
     if(value.integer)return value.whole;
     real=truncl(cb_number(value));magnitude=real<0?-real:real;
-    if(!isfinite(magnitude))cb_fail("integer conversion overflow");
+    if(isnan(magnitude))cb_fail("integer conversion overflow");
     /* Match the native ARM EABI magnitude conversion without an undefined
      * out-of-range signed cast. Expression conversions still use cb_int64. */
     bits=magnitude>=18446744073709551616.0L?UINT64_MAX:(uint64_t)magnitude;
@@ -451,9 +459,15 @@ static void cb_set(cb_var *variable, cb_value value) {
              * bitwise conversion that silently wraps an out-of-range input. */
             value=cb_integer_value(variable->kind==5?(uint8_t)integer:integer);
         }
-        else if(variable->kind==4)value=cb_integer_value(cb_as_int64(value));
+        else if(variable->kind==4) {
+            /* An AArch64 expression saturates at the int64 bound, but a
+             * typed store rejects an infinite source on all profiles. */
+            if(isinf(value.number))cb_fail("number too big");
+            value=cb_integer_value(cb_as_int64(value));
+        }
         else if(variable->kind==3) {
             double stored=(double)value.number;uint64_t encoding;
+            if(isinf(stored))cb_fail("number too big");
             memcpy(&encoding,&stored,sizeof encoding);
             /* BBC eight-byte storage reserves a zero high word for integer
              * zero. Tiny positive doubles canonicalize; negative zero and
@@ -816,6 +830,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
         if(!r->address){free(r);continue;}
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+        if(!r->array && cb_raw_pending)cb_raw_pending_var(r->address,1);
 #endif
         if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS
@@ -856,6 +871,7 @@ static void cb_restore(cb_scope_record **scope) {
     while(*scope){cb_scope_record *r=*scope;*scope=r->next;
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+        if(!r->array && cb_raw_pending)cb_raw_pending_var(r->address,1);
 #endif
         if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS
@@ -894,6 +910,16 @@ static cb_value cb_unary(const char *operation,cb_value value) {
     if(!strcmp(operation,"NOT")){int64_t i=cb_as_int64(value);cb_release(value);return cb_integer_value(~i);}
     if(value.integer){int64_t i=value.whole;cb_release(value);if(!strcmp(operation,"+")||i==0)return cb_integer_value(i);if(i!=INT64_MIN)return cb_integer_value(-i);}
     else cb_release(value);
+    if(isinf(n)) {
+        if(!strcmp(operation,"+"))return value;
+#ifdef CB_REAL_BINARY64
+        return cb_real_value(-n);
+#else
+        /* The x87 reference mistakes negative infinity for a string
+         * descriptor. Refuse that value at the numeric boundary. */
+        cb_fail("number too big");
+#endif
+    }
     if(!strcmp(operation,"-"))n=-n;
     return cb_number_value(n);
 }
@@ -923,6 +949,7 @@ static cb_value cb_multiply(cb_value a,cb_value b) {
     if(a.integer&&b.integer&&cb_integer_math('*',a.whole,b.whole,&integral)) {
         cb_release(a);cb_release(b);return cb_integer_value(integral);
     }
+    if(isinf(x)||isinf(y))cb_fail("number too big");
     cb_release(a);cb_release(b);return cb_arithmetic_value(x*y);
 }
 #ifdef CB_NATIVE_ARMV7
@@ -966,6 +993,9 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     if(!strcmp(operation,"+"))n=x+y;
     else if(!strcmp(operation,"-"))n=x-y;
     else if(!strcmp(operation,"/")){if(y==0)cb_fail("division by zero");n=x/y;}
+#if !defined(__AVR__) || defined(CB_PROGRAM_USES_POWER)
+    /* Avoid linking the general power routine on small AVR images when
+     * the source emits no scalar or whole-array exponentiation. */
     else if(!strcmp(operation,"^")) {
         if(b.integer&&b.whole>=INT32_MIN&&b.whole<=INT32_MAX) {
             uint32_t exponent=(uint32_t)(b.whole<0?-b.whole:b.whole),bit=1;
@@ -987,6 +1017,7 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
         }
         n=powl(x,y);
     }
+#endif
     else if(!strcmp(operation,"DIV")||!strcmp(operation,"MOD")) {
         int64_t ix=cb_as_int64(a),iy=cb_as_int64(b),answer;
         if(!iy)cb_fail("division by zero");
@@ -1032,6 +1063,11 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
         cb_release(a);cb_release(b);return cb_integer_value(answer);
     }
     else cb_fail("unknown generated operator");
+    if(!isfinite(n)&&(isinf(x)||isinf(y))) {
+        if(operation[0]=='/')cb_fail("division by zero");
+        if(operation[0]=='^')cb_fail("Logarithm range");
+        cb_fail("number too big");
+    }
     cb_release(a);cb_release(b);return cb_arithmetic_value(n);
 }
 static cb_value cb_array_sum(const cb_array *array,int lengths) {
@@ -1576,6 +1612,16 @@ static size_t cb_format_value(char *buffer,size_t capacity,cb_value value,int he
         if(i>=capacity)return i;
         {size_t j;for(j=0;j<i;j++)buffer[j]=digits[i-1-j];buffer[i]=0;}return i;
     }
+    /* VAL can return an infinite real. Fixed format uses lower-case letters,
+     * including with the decimal-comma flag. Keep the text identical on
+     * hosts with differing printf spellings and on the AVR integer formatter. */
+    if(isinf(value.number)) {
+        const char *word=mode==2?"-inf":"-INF";
+        if(!signbit(value.number))++word;
+        length=strlen(word);
+        if(length<capacity)memcpy(buffer,word,length+1);
+        return length;
+    }
     if(mode==0||mode==3) {
         if(!precision)precision=9;
         if(value.integer) {
@@ -1696,7 +1742,7 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
          * domain check. Release that value before a caught type error jumps. */
         if(a.string){cb_release(a);cb_fail("type mismatch: number required");}
         n=cb_number(a);
-        if(n<0)cb_fail("Negative root");
+        if(n<0||isinf(n))cb_fail("Negative root");
         result=cb_number_value(sqrtl(n));
     }
     else {
@@ -1716,7 +1762,20 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
         else if(!strcmp(name,"RAD"))n=x*(cb_pi/180);
         else if(!strcmp(name,"DEG"))n=x*(180/cb_pi);
         else cb_fail("unknown generated builtin");
-        if(!strcmp(name,"SGN"))result=cb_integer_value((int64_t)n);
+        if(isinf(x)&&!isfinite(n)) {
+            if(!strcmp(name,"ABS"))result=cb_real_value(n);
+            else if(!strcmp(name,"INT")) {
+#ifdef CB_NATIVE_AARCH64
+                result=cb_integer_value(cb_int64(n));
+#else
+                result=cb_real_value(n);
+#endif
+            }
+            else if(!strcmp(name,"EXP"))cb_fail("Exponent range");
+            else if(!strcmp(name,"LN")||!strcmp(name,"LOG"))cb_fail("Logarithm range");
+            else cb_fail("number too big");
+        }
+        else if(!strcmp(name,"SGN"))result=cb_integer_value((int64_t)n);
         else if(!strcmp(name,"ABS")&&a.integer&&a.whole!=INT64_MIN)
             result=cb_integer_value(a.whole<0?-a.whole:a.whole);
         else if(!strcmp(name,"INT")&&n>=-9223372036854775808.0L&&n<9223372036854775808.0L)
@@ -2072,6 +2131,8 @@ static void cb_try_trap_fail(const char *message) {
     if (!strcmp(message, "out of memory")) return;
     if (!strcmp(message, "division by zero")) { code = 18; text = "Division by zero"; }
     else if (!strcmp(message, "Negative root")) { code = 21; }
+    else if (!strcmp(message, "Logarithm range")) { code = 22; }
+    else if (!strcmp(message, "Exponent range")) { code = 24; }
     else if (!strcmp(message, "Missing ,")) { code = 5; }
     else if (!strcmp(message, "Missing )")) { code = 27; }
     else if (!strcmp(message, "Syntax error")) { code = 16; }

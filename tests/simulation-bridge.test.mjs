@@ -341,10 +341,12 @@ test('timeout covers an uncooperative pending host promise', {timeout: 10000}, a
     const session = sessionFor(t, {timeoutMs: 300, simulation: {createHost: () => host}});
     const pending = session.run(scriptedSource([request()]));
     await entered.promise;
+    assert.equal(disposed, 0);
     t.mock.timers.tick(300);
     const result = await pending;
     assert.equal(result.status, 'timeout');
     assert.equal(disposed, 1);
+    assert.equal(session.state, 'idle');
 });
 
 test('AbortSignal, reset and dispose all release an outstanding request', async t => {

@@ -5,6 +5,66 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## Compiled IDE and runtime integration — 2026-12-05
+
+[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) preserves the compiled IDE, [Priority 14](https://github.com/CrispStrobe/crispbasic/pull/87), ARMv7 and [numeric DATA](https://github.com/CrispStrobe/crispbasic/pull/91) histories. On Linux x64 both unchanged IDEs emit C and link. The Linux x64 editor builds both edit, save, run their child and reproduce the reference bitmap. TouchIDE also creates the exact 107-byte starter file. Its build receipt records the bounded two-key sort used for the verified directory call at record 327. The [qualification record](validation/ide-runtime-qualification-20261205/README.md) distinguishes those executions from the hosted current-head gates. The integration includes the merged KIM-1 target from main. The unchanged-editor audit now covers 38 routes per editor. Spectrum and the micro:bit V2 fixes continue in #90.
+
+## Priority 14 continuation — 2026-12-05
+
+The starting revision is `80d53fa` (main after #79 and #85). The IDE work
+continues beyond #84 on `ci/ide-qualification-20261204` (`500691d`). Its
+compiled SDLIDE and TouchIDE results supersede the older IDE refusal counts
+below for that branch. During qualification #86 merged the Calliope mini
+simulator source target into main (`607e95d`), incorporated here in
+`0d14537`. The IDE branch advanced separately to `b0529a4`.
+
+[PR #87](https://github.com/CrispStrobe/crispbasic/pull/87) addresses two
+independent cases from the [preserved Priority 14 inputs](https://github.com/CrispStrobe/crispbasic/tree/86822e0d2be32dda74daab8378a2682adf82d3da/validation/consuming-value-followthrough-20261203/residuals).
+
+- `COLOUR STRING$(128,"x")` previously retained 2 and 26 live allocations
+  after one and 25 caught errors. Generated code now releases the rejected
+  argument, leaving 1 and 1 in both numeric profiles with no pending records.
+  Native and Wasm interpreter comparisons cover valid control bytes, argument
+  order, retained string aliases, and error 6 at the original BASIC line.
+- The unchanged 6,000-digit `VAL` program completes its loop on Linux x64.
+  The Wasm interpreter catches error 20 (`Number too big`) before continuing.
+  Both generated C profiles now reproduce their own reference output.
+  Boundary tests cover finite results, printable infinity, and caught errors
+  at the numbered evaluation line. The [numeric profiles](COMPILER.md#numeric-profiles)
+  document the decimal limits and the x64 extended unary-minus restriction.
+  Independent executions also cover native ARM integer conversions in
+  QEMU Cortex-A53 and Cortex-A7 guests (41 transcript rows per target).
+
+AVR qualification caught a Nano flash regression. With the new numeric
+runtime, `examples/compiler/arrays.bas` grew from 28,196 to 31,024 bytes,
+past the 30,720-byte limit. AVR linker relaxation brings it to 30,306
+bytes with 906 bytes of static SRAM. The canonical Uno RETURN fixture
+also exceeded physical flash on the intake revision. Omitting the general
+power routine for AVR programs that never use exponentiation brings that
+image to 28,232 flash bytes on the primary Priority 14 branch. The combined
+IDE and Priority 14 build uses 28,250 flash bytes for the same Uno program.
+Both use 1,036 bytes of static SRAM and retain binary64 precision. All ten
+Uno firmware fixtures passed the pinned simulator on two cold boots each
+on both branches, including UART and GPIO checks.
+The [AVR qualification record](validation/priority14-runtime-20261205/avr-qualification.json)
+contains the toolchain IDs, size and hash of each linked image, and reproduction commands.
+
+At implementation checkpoint `50942c8`, the [standalone Wasm record](validation/priority14-runtime-20261205/wasm-qualification.json)
+identifies all 42 applications by their manifest. It records 168 direct and
+worker executions in Node, 24 independent Node-WASI comparisons, and 44
+passing checks in each of Chromium, Firefox and WebKit. The repository
+corpus audit passed all 97 programs with 154 exact output comparisons.
+
+**Hexadecimal literals wider than eight digits.** Both native ARM
+references print `0` for `PRINT ;&100000000` and `-1` for
+`PRINT ;&7FFFFFFFFFFFFFFF`. The intake revision differed on both.
+The IDE compiler applies the default low-32-bit rule. All eight saved
+cases on the combined tree matched the pinned ARM64 and ARMv7 references.
+The [hexadecimal and binary literal tests](tests/compiler-hex-literal.test.mjs)
+also cover longer inputs and signed results. Bringing the implementation
+onto main remains open. Keep the independent decimal endpoint checks and
+the compact targets' existing refusals.
+
 ## Current Status — 2026-12-04
 
 ### Chained IF and early ENDPROC in SDLIDE
@@ -475,7 +535,7 @@ tests pass. Those previous-head successes do not qualify the new composition.
 The initial local browser replay reached engine launch but the installed
 Chromium wrapper had no binary; it is recorded as a failed local attempt.
 
-The next bounded ownership item is the preserved `COLOUR STRING$(128,"x")`
+At the time of #74 the next bounded ownership item was `COLOUR STRING$(128,"x")`
 statement conversion: baseline and candidate both retain 2/26 allocations.
 The independently observed native/WASM `VAL` overflow difference also remains
 explicit. Keep those controls and the existing DATA/null-array residuals when
@@ -1829,7 +1889,7 @@ continues to apply.
   actual compiled-WASM cases preserve aliases, completed copybacks, nested
   recovery and source records. Complete current-head/current-main hosted
   qualification remains required.
-- **Preserved next ownership and parity residuals**: statement-level numeric
+- **Historical ownership and parity residuals (addressed in #87 above)**: statement-level numeric
   conversion such as `COLOUR STRING$(128,"x")` still retains 2/26 allocations
   on both baseline and candidate, in both profiles. Both references complete
   its unchanged caught-error loop. Separately, `VAL(STRING$(6000,"9"))` does

@@ -82,7 +82,7 @@ typedef struct cb_raw_image {
     int kind;                   /* compiled variable kind: 0 variant, 1 %, 2 $, 3 #, 4 %%, 5 & */
     uintptr_t start, address;   /* [start, address) is a read-only array descriptor */
     cb_value *snap;             /* value each element's bytes encode */
-    unsigned char *valid;
+    unsigned char *valid;       /* 0 uninitialised, 1 synchronised, 2 pending raw bytes */
     uintptr_t *span;            /* string elements: the bytes their descriptor names */
     size_t *span_length;
     size_t *bounds, dimensions; /* an array image: its storage's extents (bounds[-1] counts references) */
@@ -386,10 +386,13 @@ static cb_raw_image *cb_raw_find_items(const cb_var *items) {
 /* The image and element a variable belongs to, if any. */
 static cb_raw_image *cb_raw_owner(const cb_var *variable, size_t *index) {
     size_t i;
+    uintptr_t address = (uintptr_t)variable;
     for (i = 0; i < cb_raw_image_count; i++) {
         cb_raw_image *image = cb_raw_images[i];
-        if (image->items && variable >= image->items && variable < image->items + image->count) {
-            *index = (size_t)(variable - image->items);
+        uintptr_t start = (uintptr_t)image->items;
+        /* A pending cell may belong to another allocation entirely. */
+        if (image->items && address >= start && (address - start) / sizeof *variable < image->count) {
+            *index = (size_t)((address - start) / sizeof *variable);
             return image;
         }
     }
@@ -515,6 +518,17 @@ static void cb_raw_encode_number(unsigned char *p, int kind, cb_value v) {
         }
     }
 }
+#ifndef CB_REAL_BINARY64
+/* BBCSDL's x87 variant reserves a zero tag for integers and 0xffff for
+ * strings. A remaining nonzero exponent requires an explicit integer bit.
+ * Inspect bytes before loading a representation the FPU cannot evaluate. */
+static int cb_raw_x87_unnormal(const unsigned char *p) {
+    uint16_t tag;
+    memcpy(&tag, p + 8, 2);
+    return tag != 0xffffu && (tag & 0x7fffu) != 0 && (p[7] & 0x80u) == 0;
+}
+#define CB_RAW_X87_REASON "numeric use of an x87 variant with a nonzero exponent and a clear integer bit"
+#endif
 static cb_value cb_raw_decode_number(const unsigned char *p, int kind) {
     switch (kind) {
         case 5: return cb_integer_value(p[0]);
@@ -536,7 +550,9 @@ static cb_value cb_raw_decode_number(const unsigned char *p, int kind) {
 #ifdef CB_REAL_BINARY64
                 double d; memcpy(&d, p, 8); return cb_number_value(d);
 #else
-                long double x; memset(&x, 0, sizeof x); memcpy(&x, p, 10); return cb_number_value(x);
+                long double x;
+                if (cb_raw_x87_unnormal(p)) cb_raw_refuse(CB_RAW_X87_REASON, 0);
+                memset(&x, 0, sizeof x); memcpy(&x, p, 10); return cb_number_value(x);
 #endif
             }
         }
@@ -545,6 +561,11 @@ static cb_value cb_raw_decode_number(const unsigned char *p, int kind) {
 static void cb_raw_set_var(cb_var *variable, cb_value value) {
     if (variable->defined) cb_release(variable->value);
     variable->value = value; variable->defined = 1;
+}
+static void cb_raw_mark_pending(cb_raw_image *image, size_t index) {
+    if (image->valid[index] == 2) return;
+    if (image->valid[index] == 1) cb_release(image->snap[index]);
+    image->valid[index] = 2; cb_raw_pending++;
 }
 static void cb_raw_set_snap(cb_raw_image *image, size_t index, cb_value value) {
     if (image->valid[index] == 2) cb_raw_pending--;
@@ -670,10 +691,7 @@ static void cb_raw_decode(cb_raw_image *image, size_t index) {
              * descriptor's offset and its length. The variable keeps its
              * value until the descriptor is completed, and any use of it
              * (or of its array) before then is refused. */
-            if (image->valid[index] != 2) {
-                if (image->valid[index] == 1) cb_release(image->snap[index]);
-                image->valid[index] = 2; cb_raw_pending++;
-            }
+            cb_raw_mark_pending(image, index);
             return;
         }
         if (length) {
@@ -686,6 +704,14 @@ static void cb_raw_decode(cb_raw_image *image, size_t index) {
         image->span[index] = chars; image->span_length[index] = (size_t)length;
         cb_raw_watch_add(image, index);
     } else {
+#ifndef CB_REAL_BINARY64
+        if (image->kind == 0 && cb_raw_x87_unnormal(p)) {
+            /* Several byte writes can form a valid value. Preserve the bytes
+             * and require a numeric representation only when the cell is read. */
+            cb_raw_mark_pending(image, index);
+            return;
+        }
+#endif
         value = cb_raw_decode_number(p, image->kind);
         cb_raw_set_var(variable, value);
         cb_raw_set_snap(image, index, value);
@@ -1340,7 +1366,7 @@ static void cb_raw_restore_record(void *record) {
     free(saved);
 }
 
-/* ---- Pending descriptors (see cb_raw_decode) ---- */
+/* ---- Pending raw images (see cb_raw_decode) ---- */
 static void cb_raw_pending_refuse(void) {
     cb_raw_refuse("a string is used while its descriptor names memory outside the program's heap", 0);
 }
@@ -1348,13 +1374,21 @@ static void cb_raw_pending_var(cb_var *variable, int assigning) {
     size_t index;
     cb_raw_image *image = cb_raw_owner(variable, &index);
     if (!image || image->valid[index] != 2) return;
-    if (!assigning) cb_raw_pending_refuse();
+    if (!assigning) {
+#ifndef CB_REAL_BINARY64
+        if (image->kind == 0) cb_raw_refuse(CB_RAW_X87_REASON, (uint64_t)(image->address + index * image->stride));
+#endif
+        cb_raw_pending_refuse();
+    }
     image->valid[index] = 0; cb_raw_pending--;
 }
 static void cb_raw_pending_array(const cb_array *array) {
     cb_raw_image *image = array->items ? cb_raw_find_items(array->items) : NULL;
     size_t i;
-    if (!image) return;
+    /* String reductions consume descriptors directly. Numeric operations
+     * fetch individual cells via cb_get, so neighbours and raw element
+     * addresses stay available while a numeric image is incomplete. */
+    if (!image || image->kind != 2) return;
     for (i = 0; i < image->count; i++) if (image->valid[i] == 2) cb_raw_pending_refuse();
 }
 
