@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
+import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
@@ -12,11 +13,25 @@ import {tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures} from './touchide-files-probe.mjs';
 
-const [name, app, pack, output] = process.argv.slice(2);
-if (!['SDLIDE', 'touchide'].includes(name) || !app || !pack || !output)
-    throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR');
-const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
-const directory = join(scratch, 'work'), home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
+const args = process.argv.slice(2);
+const packaged = args[0] === '--app';
+const bundle = packaged ? resolve(args[1] ?? '') : undefined;
+const contents = packaged ? join(bundle, 'Contents') : undefined;
+const resources = packaged ? join(contents, 'Resources') : undefined;
+if ((packaged && (process.platform !== 'darwin' || args.length !== 3 || !bundle.endsWith('.app'))) ||
+    (!packaged && (args.length !== 4 || !['SDLIDE', 'touchide'].includes(args[0]))))
+    throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
+        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR');
+
+const [, app, pack] = args;
+const output = args.at(-1);
+let name = args[0];
+if (packaged) {
+    runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
+    const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
+    assert.ok(metadata.inProcess && ['SDLIDE', 'touchide'].includes(metadata.name), 'Expected a compiled in-process IDE preview');
+    name = metadata.name;
+}
 const sdlide = name === 'SDLIDE';
 const profile = sdlide && process.env.CRISPBASIC_IDE_PROFILE === '1';
 const edit = process.env.CRISPBASIC_IDE_EDIT === '1';
@@ -25,6 +40,10 @@ const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
 if ([edit, newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
+const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
+const state = join(scratch, 'state');
+const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
+const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
@@ -119,36 +138,43 @@ NEXT
 CLOSE#file%
 ENDPROC
 `;
-async function runEditor(executable, program, env) {
-    const child = spawn(executable, [program, '-hidden'],
-        {cwd: directory, env, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
-    const kill = () => {
+async function runEditor(executable, commandArgs, cwd, env) {
+    const child = spawn(executable, commandArgs, {cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
+    const killGroup = signal => {
         if (!child.pid) return;
-        try { process.kill(-child.pid, 'SIGKILL'); }
+        try { process.kill(-child.pid, signal); }
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
     let stdout = '', stderr = '';
     child.stdout.on('data', chunk => { stdout = (stdout + chunk.toString('latin1')).slice(-16000); });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
-    const watchdog = setTimeout(kill, 90000);
+    let timedOut = false, killTimer;
+    const watchdog = setTimeout(() => {
+        timedOut = true;
+        killGroup('SIGTERM');
+        killTimer = setTimeout(() => killGroup('SIGKILL'), 5000);
+    }, 90000);
     try {
         const code = await new Promise((resolveStatus, reject) => {
             child.once('error', reject);
-            child.once('exit', (code, signal) => resolveStatus(code ?? signal));
+            child.once('close', (code, signal) => resolveStatus(code ?? signal));
         });
-        return {code, stdout, stderr};
+        return {code: timedOut ? 'timeout' : code, stdout, stderr};
     } finally {
         clearTimeout(watchdog);
-        kill();
+        clearTimeout(killTimer);
+        if (!packaged) killGroup('SIGKILL');
     }
 }
 try {
-    await Promise.all([directory, home, temporary].map(path => mkdir(path)));
-    for (const file of await readdir(app)) {
-        if (file === 'editor.dylib' || /[.](bbc|bmp)$/.test(file))
-            await copyFile(join(app, file), join(directory, file));
+    if (!packaged) {
+        await Promise.all([directory, home, temporary].map(path => mkdir(path)));
+        for (const file of await readdir(app)) {
+            if (file === 'editor.dylib' || /[.](bbc|bmp)$/.test(file))
+                await copyFile(join(app, file), join(directory, file));
+        }
     }
-    const program = join(directory, 'dispatcher.bas');
+    const program = join(packaged ? scratch : directory, 'dispatcher.bas');
     let instrumented = source.replace('\nPROCbridge\n', '\nprobeStage%=0:probeSample%=0:DIM probeEvent%% 55\nPROCbridge\n')
         .replace(anchor, 'IF op%=3 AND a%(0)>=0 THEN PROCprobeInput\n' + anchor) + driver;
     if (debug) {
@@ -185,18 +211,34 @@ PROCrespond`) + profiling;
         instrumented = instrumented.replace('DIM probeCalls%(80),probeElapsed%%(80):', 'DIM probeCalls%(80),probeElapsed%%(80):probeOperationStart%%=0:');
     }
     await writeFile(program, prepareSource(instrumented, {filename: program}).numberedSource, 'latin1');
-    const env = {...process.env, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
-        CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
-        SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
-    if (sdlide) env.CRISPBASIC_IN_PROCESS_DOCUMENT = join(directory, 'hello.bbc');
-    let runtime = resolve(pack);
-    if (debug && process.platform === 'darwin' && process.arch === 'arm64') {
-        runtime = join(scratch, 'runtime');
-        await cp(pack, runtime, {recursive: true});
-        const debuggerModule = join(runtime, 'lib/sdldebug.bbc');
-        await writeFile(debuggerModule, macOSArm64Debugger(await readFile(debuggerModule)));
+    let run;
+    if (packaged) {
+        const dispatcher = join(resources, 'program', 'dispatcher.bas');
+        const expected = prepareSource(source, {filename: dispatcher}).numberedSource;
+        assert.ok((await readFile(dispatcher, 'latin1')) === expected, 'Rebuild the preview with the current BASIC dispatcher');
+        const copy = join(scratch, 'Relocated ' + name + '.app');
+        execFileSync('/usr/bin/ditto', [bundle, copy]);
+        await copyFile(program, join(copy, 'Contents/Resources/program/dispatcher.bas'));
+        runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
+        runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
+        run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
+            ...process.env, CRISP_BASIC_VDU_STDOUT: '1',
+            CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
+        });
+    } else {
+        const env = {...process.env, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
+            CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
+            SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
+        if (sdlide) env.CRISPBASIC_IN_PROCESS_DOCUMENT = join(directory, 'hello.bbc');
+        let runtime = resolve(pack);
+        if (debug && process.platform === 'darwin' && process.arch === 'arm64') {
+            runtime = join(scratch, 'runtime');
+            await cp(pack, runtime, {recursive: true});
+            const debuggerModule = join(runtime, 'lib/sdldebug.bbc');
+            await writeFile(debuggerModule, macOSArm64Debugger(await readFile(debuggerModule)));
+        }
+        run = await runEditor(join(runtime, 'bbcsdl'), [program, '-hidden'], directory, env);
     }
-    const run = await runEditor(join(runtime, 'bbcsdl'), program, env);
     if (ui) {
         await mkdir(result);
         for (const file of ['dark-mode.bmp', 'keyword-tooltip.bmp']) {
@@ -207,11 +249,13 @@ PROCrespond`) + profiling;
     }
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
-    assert.equal(exitCode, !sdlide && !newFile && !files ? 7 : 0,
-        JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => ''), work: await readdir(directory), temporary: await readdir(temporary)} : {}),
+    const launchesProgram = !sdlide && !newFile && !files;
+    assert.equal(exitCode, launchesProgram ? (packaged ? 1 : 7) : 0,
+        JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
+    if (packaged && launchesProgram) assert.match(run.stderr, /exited with status 7/);
     if (files) {
-        const original = await readFile(join(app, 'hello.bbc'));
+        const original = await readFile(join(packaged ? resources : app, 'hello.bbc'));
         assert.deepEqual(await readFile(join(directory, 'renamed.bbc')), original);
         assert.ok(!(await readdir(directory)).includes('hello.bbc'));
         assert.deepEqual(await readdir(join(directory, 'check-folder')), []);

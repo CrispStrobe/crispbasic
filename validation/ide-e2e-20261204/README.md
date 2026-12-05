@@ -331,6 +331,21 @@ node validation/ide-e2e-20261204/verify-macos-preview.mjs \
   "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
 ```
 
+Use the same headless interaction scenarios against a packaged app with
+`--app`. The verifier checks the original signature, copies the app to a
+temporary path and signs the copy after adding synthetic input to its BASIC
+dispatcher. The copy uses a disposable workspace. The launcher, compiled
+editor and runtime come from the supplied app.
+
+```sh
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_SAVE_RUN_RESULTS
+CRISPBASIC_IDE_DEBUG=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_DEBUG_RESULTS
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_SAVE_RUN_RESULTS
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
