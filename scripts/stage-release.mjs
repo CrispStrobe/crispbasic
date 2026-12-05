@@ -12,7 +12,7 @@
 // version, so a release cannot be named for a different version than it ships.
 // The output layout is fixed and asserted (releaseFiles below); a consumer
 // pins each file by its SHA256SUMS line.
-import {jsonRuntimeNotices} from '../src/crisplib-json-package.mjs';
+import {crisplibRuntimeNotices} from '../src/crisplib-json-package.mjs';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {basename, join, resolve} from 'node:path';
@@ -64,7 +64,7 @@ export function stageRelease({from, out, tag, repo = root}) {
         const name = basename(notice.path);
         take(name, read(join('licenses', name)), notice.sha256, notice.path);
     }
-    const providerNotices = jsonRuntimeNotices(assets.get('crispbasic.wasm'), build, from);
+    const providerNotices = crisplibRuntimeNotices(assets.get('crispbasic.wasm'), build, from);
     for (const {name, bytes} of providerNotices) assets.set(name, bytes);
     const sums = [...assets].map(([name, bytes]) => `${sha256(bytes)}  ${name}\n`).join('');
     assets.set('SHA256SUMS', Buffer.from(sums));

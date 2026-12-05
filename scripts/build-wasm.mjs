@@ -8,7 +8,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
-import {jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
+import {iniBuildInputs, iniNotices, jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,6 +18,8 @@ const checkout = process.env.CRISP_BASIC_UPSTREAM ? resolve(process.env.CRISP_BA
 const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).bbcSDL;
 const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
 const emcc = process.env.EMCC || 'emcc';
+const iniRoot = process.env.CRISPLIB_INI_ROOT ? resolve(process.env.CRISPLIB_INI_ROOT) : null;
+const iniInputs = iniRoot ? iniBuildInputs(iniRoot) : [];
 const jsonRoot = process.env.CRISPLIB_JSON_ROOT ? resolve(process.env.CRISPLIB_JSON_ROOT) : null;
 const jsonInputs = jsonRoot ? jsonBuildInputs(jsonRoot) : [];
 const selected = new Set(WASM_UPSTREAM_INPUTS);
@@ -79,6 +81,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
 // LLVM that these pointers may alias ordinary linear-memory pointers: without
 // this flag it changes overlapping memmove calls into memcpy (string corruption).
 const memoryFlags = ['-fno-delete-null-pointer-checks'];
+if (iniRoot) includes.push('-DCRISPLIB_INI=1', '-I', iniRoot, '-I', join(iniRoot, 'include'));
 if (jsonRoot) includes.push('-DCRISPLIB_JSON=1', '-I', jsonRoot, '-I', join(jsonRoot, 'include'));
 for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
     const object = join(work, name + '.o');
@@ -90,6 +93,11 @@ for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
 for (const name of ['crispbasic', 'emscripten-host']) {
     const object = join(work, name + '.o');
     runCompiler(['-O2', '-Wall', '-Wextra', ...memoryFlags, ...includes, '-c', join(root, 'wasm', name + '.c'), '-o', object]);
+    objects.push(object);
+}
+if (iniRoot) {
+    const object = join(work, 'crisplib-ini.o');
+    runCompiler(['-O2', ...includes, '-c', join(iniRoot, 'c/core/ini.c'), '-o', object]);
     objects.push(object);
 }
 if (jsonRoot) {
@@ -106,6 +114,7 @@ const settings = [
     '-sFILESYSTEM=0', '-sDYNAMIC_EXECUTION=0', '-sALLOW_TABLE_GROWTH=0',
     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
     '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
+        ...(iniRoot ? ['_crisp_ini_abi'] : []),
         ...(jsonRoot ? ['_crisp_json_abi'] : [])]),
     '-sEXPORTED_RUNTIME_METHODS=["ccall"]'
 ];
@@ -133,6 +142,11 @@ mkdirSync(join(work, 'licenses'), {recursive: true});
 for (const notice of toolchain.notices) {
     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
 }
+if (iniRoot) {
+    iniBuildInputs(iniRoot);
+    for (const [name, path] of Object.entries(iniNotices))
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(iniRoot, path)));
+}
 if (jsonRoot) {
     jsonBuildInputs(jsonRoot);
     for (const [name, path] of Object.entries(jsonNotices))
@@ -146,7 +160,8 @@ for (const input of localSourceInputs) {
 writeFileSync(join(work, 'build.json'), JSON.stringify({
     schemaVersion: 1, backend: 'bbcsdl-wasm', upstreamCommit: lock.commit,
     compiler, compilerCommand, settings, memoryFlags, sourceInputs: verified, toolchain, imports,
-    localSourceInputs, ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
+    localSourceInputs, ...(iniRoot ? {crisplibIniInputs: iniInputs} : {}),
+    ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
     moduleSha256: createHash('sha256').update(readFileSync(output)).digest('hex'),
     wasmSha256: createHash('sha256').update(binary).digest('hex')
 }, null, 2) + '\n');

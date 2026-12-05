@@ -17,26 +17,41 @@ export const jsonNotices = Object.freeze({
     'JSMN-LICENSE.txt': 'vendor/jsmn/LICENSE',
     'CRISPLIB-LICENSE.txt': 'LICENSE'
 });
+export const iniInputs = Object.freeze({
+    "include/crisp/ini.h": "f2eb22c261cc2683dfd115cb1a19fe4a348f05edd33452af7f3ce6095502c3f6",
+    "c/core/ini.c": "acd063fa455a39875add76b8dac2398257675c249f1f601e027106ecd043d3dd",
+    "bindings/shared/ini-stage.h": "15e21106bcd33f789869ad011540a325966b5698b1627c2c3efc5279cac80b51",
+    "vendor/inih/ini.c": "3fa26458b711645cbae2e1097699164785e6e297c7096b585cca2f52f22795ee",
+    "vendor/inih/ini.h": "45a1e07d4f30dd8cb9729c7d2e1da5a47291e52a00fedeb8c4cebd94f457175e",
+    "vendor/inih/LICENSE.txt": "9ae3b39e83e9158e44b67733baa3bb2d84e80efdcfb14a5820210a42c7abdf7f",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const iniNotices = Object.freeze({
+    'INIH-LICENSE.txt': 'vendor/inih/LICENSE.txt',
+    'CRISPLIB-LICENSE.txt': 'LICENSE'
+});
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
-export function jsonBuildInputs(directory) {
-    return Object.entries(jsonInputs).map(([path, sha256]) => {
+function buildInputs(directory, qualified, label) {
+    return Object.entries(qualified).map(([path, sha256]) => {
         if (digest(readFileSync(join(directory, path))) !== sha256)
-            throw new Error('CrispLib JSON input differs from the qualified revision: ' + path);
+            throw new Error('CrispLib ' + label + ' input differs from the qualified revision: ' + path);
         return {path, sha256};
     });
 }
 
-export function jsonRuntimeNotices(wasm, receipt, directory) {
-    const optedIn = WebAssembly.Module.exports(new WebAssembly.Module(wasm))
-        .some(entry => entry.kind === 'function' && entry.name === 'crisp_json_abi');
-    const inputs = receipt?.crisplibJsonInputs;
+export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
+export const iniBuildInputs = directory => buildInputs(directory, iniInputs, 'INI');
+
+function runtimeNotices(exports, inputs, directory, qualified, notices, symbol, label) {
+    const optedIn = exports
+        .some(entry => entry.kind === 'function' && entry.name === symbol);
     if (!optedIn && inputs === undefined) return [];
-    if (!optedIn || !Array.isArray(inputs) || inputs.length !== Object.keys(jsonInputs).length ||
-        !Object.entries(jsonInputs).every(([path, hash]) =>
+    if (!optedIn || !Array.isArray(inputs) || inputs.length !== Object.keys(qualified).length ||
+        !Object.entries(qualified).every(([path, hash]) =>
             inputs.some(record => record?.path === path && record.sha256 === hash)))
-        throw new Error('JSON runtime and qualified CrispLib input receipt must match');
-    return Object.entries(jsonNotices).map(([name, source]) => {
+        throw new Error(label + ' runtime and qualified CrispLib input receipt must match');
+    return Object.entries(notices).map(([name, source]) => {
         let bytes;
         try { bytes = readFileSync(join(directory, 'licenses', name)); }
         catch (error) {
@@ -44,7 +59,18 @@ export function jsonRuntimeNotices(wasm, receipt, directory) {
             // Flat release assets keep licenses beside the runtime.
             bytes = readFileSync(join(directory, name));
         }
-        if (digest(bytes) !== jsonInputs[source]) throw new Error('Incorrect CrispLib notice: ' + name);
+        if (digest(bytes) !== qualified[source]) throw new Error('Incorrect CrispLib notice: ' + name);
         return {name, bytes};
     });
+}
+
+export function crisplibRuntimeNotices(wasm, receipt, directory) {
+    const exports = WebAssembly.Module.exports(new WebAssembly.Module(wasm));
+    const notices = [
+        ...runtimeNotices(exports, receipt?.crisplibJsonInputs, directory,
+            jsonInputs, jsonNotices, 'crisp_json_abi', 'JSON'),
+        ...runtimeNotices(exports, receipt?.crisplibIniInputs, directory,
+            iniInputs, iniNotices, 'crisp_ini_abi', 'INI')
+    ];
+    return [...new Map(notices.map(notice => [notice.name, notice])).values()];
 }
