@@ -1,25 +1,64 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+
+export function verifyFileMenuColours(bitmap, dark) {
+    const dataOffset = bitmap.readUInt32LE(10);
+    const width = bitmap.readInt32LE(18);
+    const height = bitmap.readInt32LE(22);
+    assert.ok(width >= 90 && height >= 87 && bitmap.readUInt16LE(28) === 24,
+        'Expected a 24-bit File menu screenshot');
+    const stride = (width * 3 + 3) & ~3;
+    const background = dark ? 64 : 240;
+    // The pinned font and preview scale place New and disabled Save here.
+    for (const [label, top, bottom, foreground] of [
+        ['New', 32, 50, dark ? 255 : 0],
+        ['Save', 70, 87, dark ? 184 : 104],
+    ]) {
+        let foregroundPixels = 0, backgroundPixels = 0;
+        for (let y = top; y < bottom; y++) {
+            for (let x = 34; x < 90; x++) {
+                const pixel = dataOffset + (height - 1 - y) * stride + x * 3;
+                const value = bitmap[pixel];
+                if (value !== bitmap[pixel + 1] || value !== bitmap[pixel + 2]) continue;
+                if (value === foreground) foregroundPixels++;
+                if (value === background) backgroundPixels++;
+            }
+        }
+        assert.ok(foregroundPixels >= 8 && backgroundPixels >= 450,
+            `Expected legible ${label} text in the ${dark ? 'dark' : 'light'} File menu (text pixels: ${foregroundPixels}, background pixels: ${backgroundPixels})`);
+    }
+}
+
 export const uiInput = `CASE probeStage% OF
 WHEN 0:
-IF a%(0)=0 THEN PROCprobeEvent(&401,193,9,""):probeStage%=1
+IF a%(0)=0 THEN PROCprobeEvent(&401,17,9,""):probeStage%=1
 WHEN 1:
-IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"d"):probeStage%=2
+IF a%(0)=4 THEN OSCLI "SCREENSAVE light-file-menu.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=2
 WHEN 2:
-IF a%(0)=0 THEN OSCLI "SCREENSAVE dark-mode.bmp":probeStage%=3
+IF a%(0)=0 THEN PROCprobeEvent(&401,193,9,""):probeStage%=3
 WHEN 3:
+IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"d"):probeStage%=4
+WHEN 4:
+IF a%(0)=0 THEN
+OSCLI "SCREENSAVE dark-mode.bmp"
+PROCprobeEvent(&401,17,9,""):probeStage%=5
+ENDIF
+WHEN 5:
+IF a%(0)=4 THEN OSCLI "SCREENSAVE dark-file-menu.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=6
+WHEN 6:
 IF a%(0)=1 THEN
 OSCLI "SCREENSAVE keyword-tooltip.bmp"
 PROCprobeEvent(&300,&4000004F,0,"")
-probeStage%=4
+probeStage%=7
 ENDIF
-WHEN 4:
-IF a%(0)=0 THEN PROCprobeEvent(&100,0,0,""):probeStage%=5
+WHEN 7:
+IF a%(0)=0 THEN PROCprobeEvent(&100,0,0,""):probeStage%=8
 ENDCASE`;
 
 // SDL's dummy driver has no hardware pointer. Keep it over PRINT on the
 // second line of the standard fixture using SDLIDE's graphics coordinates.
 export const tooltipMouse = `WHEN 5:
-IF probeStage%=3 THEN
+IF probeStage%=6 THEN
 r%(0)=170:r%(1)=1012:r%(2)=0
 ELSE
 MOUSE r%(0),r%(1),r%(2)

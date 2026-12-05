@@ -12,7 +12,7 @@ import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
 import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, recoveryInput, recoveryRetry, recoverySetup,
-    tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
+    tooltipMouse, uiInput, verifyFileMenuColours} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -30,12 +30,13 @@ if ((packaged && (process.platform !== 'darwin' || positionals.length !== 1 || !
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
-let name = positionals[0];
+let name = positionals[0], readableMenus = false;
 if (packaged) {
     runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
     assert.ok(metadata.inProcess && ['SDLIDE', 'touchide'].includes(metadata.name), 'Expected a compiled in-process IDE preview');
     name = metadata.name;
+    readableMenus = metadata.contrast === true;
 }
 const sdlide = name === 'SDLIDE';
 const reopen = values.reopen !== undefined;
@@ -284,7 +285,7 @@ PROCrespond`) + profiling;
     }
     if (ui) {
         await mkdir(result);
-        for (const file of ['dark-mode.bmp', 'keyword-tooltip.bmp']) {
+        for (const file of ['light-file-menu.bmp', 'dark-file-menu.bmp', 'dark-mode.bmp', 'keyword-tooltip.bmp']) {
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });
@@ -327,8 +328,14 @@ PROCrespond`) + profiling;
         const stride = (width * 3 + 3) & ~3;
         const pixel = pixelOffset + (height - 1 - 400) * stride + 50 * 3;
         assert.deepEqual([...screenshot.subarray(pixel, pixel + 3)], [16, 16, 16], 'dark editor background');
-        await writeFile(join(result, 'summary.json'), JSON.stringify({name, exitCode, darkMode: true, keywordTooltip: 'PRINT'}) + '\n');
-        console.log('Dark mode and the PRINT tooltip verified');
+        if (readableMenus) {
+            verifyFileMenuColours(await readFile(join(result, 'light-file-menu.bmp')), false);
+            verifyFileMenuColours(await readFile(join(result, 'dark-file-menu.bmp')), true);
+        }
+        const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',
+            ...(readableMenus ? {fileMenuColours: ['light', 'dark']} : {})};
+        await writeFile(join(result, 'summary.json'), JSON.stringify(summary) + '\n');
+        console.log(JSON.stringify(summary));
     } else {
         const artifact = newFile ? 'new-check.bbc' : 'chained.bmp';
         const hash = createHash('sha256').update(await readFile(join(directory, artifact))).digest('hex');

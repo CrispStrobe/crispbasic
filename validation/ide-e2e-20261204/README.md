@@ -290,8 +290,9 @@ edit and save the fixture before launching it. The verifier compares every
 byte of the saved tokenized program. Set `CRISPBASIC_IDE_NEW_FILE=1`
 for the TouchIDE starter-file scenario. `CRISPBASIC_IDE_FILES=1` checks
 rename, copy, delete, paste and new folder on a disposable TouchIDE fixture.
-`CRISPBASIC_IDE_UI=1` captures SDLIDE dark mode and a populated keyword
-tooltip. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
+`CRISPBASIC_IDE_UI=1` captures SDLIDE’s File menu in light and dark mode and
+a populated keyword tooltip. For an app built with `--readable-menus`, it
+checks the rendered text colours of active New and disabled Save in both menus. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
 commands, Stop and Run after debugging. `CRISPBASIC_IDE_PROFILE=1` records
 SDLIDE menu timing by renderer operation.
 
@@ -352,8 +353,8 @@ declared 15.0 in the launcher, SDL runtime, editor library and app metadata.
 Both sets of archives ran on macOS 26.2. The manually dispatched
 [macOS 15 preview workflow](../../.github/workflows/ide-macos-preview.yml)
 rebuilds the previews on an Apple silicon macOS 15 runner, verifies the
-ZIPs after relocation, and runs the SDLIDE recovery, SDLIDE add-in exit and
-TouchIDE tap checks headlessly. It retains the runner version, build receipts
+ZIPs after relocation, then checks SDLIDE recovery, add-in exit, File menu
+colours and the keyword tooltip, as well as TouchIDE tap-to-run. It retains the runner version, build receipts
 and test results.
 
 ```sh
