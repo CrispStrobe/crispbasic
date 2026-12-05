@@ -22,6 +22,7 @@ test('debug CLI --help prints usage and interactive commands', () => {
     assert.match(result.stdout, /--line-kind KIND/);
     assert.match(result.stdout, /physical \(default\) or basic/);
     assert.match(result.stdout, /dims NAME .*inclusive upper bound/);
+    assert.match(result.stdout, /page NAME \[COUNT\].*default 16, maximum 64/);
 });
 
 test('debug CLI runs scripted breakpoints, stepping, variable inspection, and clean exit as JSON', {skip: isWindows}, async t => {
@@ -340,6 +341,55 @@ test('interactive dims recovers from a cell selector and prints the current DIM 
     assert.match(result.stdout, /--- Program Output ---\n0\r\n/);
 });
 
+test('debug CLI pages return a reusable cursor and preserve integer and byte string values', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-pages-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'grid.bas'), [
+        'DIM grid%%(1,2),row$(0)',
+        'grid%%(0,2)=9007199254740993',
+        'grid%%(1,0)=-7',
+        'row$(0)=CHR$(0)+CHR$(255)',
+        'PRINT ;grid%%(1,0)',
+        'END'
+    ].join('\n') + '\n');
+    const commands = ['page grid%%', 'continue', 'page grid%% 2', 'page grid%%( 00, 02 ) 2',
+        'page grid%%(1,1) 64', 'page row$', 'page Grid%%', 'page grid%%(0)', 'page grid%%(0,3)', 'continue'];
+    const result = run(['grid.bas', '--break', '5', '--commands', commands.join(';'), '--json'], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.equal(receipt.stdout, '-7\r\n');
+    const [entry, first, middle, last, row, missing, rank, bounds] = receipt.snapshots;
+    assert.deepEqual(entry, {line: 1, depth: 0, name: 'grid%%', startIndices: null, limit: 16, page: null});
+    const cell = (indices, value) => ({indices, value: {kind: 'integer', value}});
+    assert.deepEqual(first, {line: 5, depth: 0, name: 'grid%%', startIndices: null, limit: 2,
+        page: {upperBounds: [1, 2], cells: [cell([0, 0], '0'), cell([0, 1], '0')], nextIndices: [0, 2]}});
+    assert.deepEqual(middle.startIndices, first.page.nextIndices);
+    assert.deepEqual(middle.page, {upperBounds: [1, 2],
+        cells: [cell([0, 2], '9007199254740993'), cell([1, 0], '-7')], nextIndices: [1, 1]});
+    assert.deepEqual(last.startIndices, middle.page.nextIndices);
+    assert.deepEqual(last.page, {upperBounds: [1, 2], cells: [cell([1, 1], '0'), cell([1, 2], '0')], nextIndices: null});
+    assert.deepEqual(row.page, {upperBounds: [0], cells: [{indices: [0], value: {kind: 'string', value: '\x00\xff'}}],
+        nextIndices: null});
+    for (const snapshot of [missing, rank, bounds]) assert.equal(snapshot.page, null);
+});
+
+test('interactive page keeps the program paused after invalid input and prints a continuation command',
+    {skip: isWindows}, async t => {
+        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-pages-prompt-'));
+        t.after(() => rm(dir, {recursive: true, force: true}));
+        await writeFile(join(dir, 'row.bas'), 'DIM row%(1)\nrow%(1)=42\nPRINT ;row%(1)\nEND\n');
+        const result = spawnSync(process.execPath, [cli, 'debug', 'row.bas', '--break', '3'], {
+            cwd: dir, encoding: 'utf8', timeout: 30000,
+            input: 'page row%\ncontinue\npage row% 65\npage row% 1\npage row%(1) 1\ncontinue\n'
+        });
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        assert.match(result.stderr, /Page count must be an integer from 1 to 64/);
+        assert.match(result.stdout, /  row% = \(unavailable\)/);
+        assert.match(result.stdout, /  DIM row%\(1\)\n  row%\(0\) = "0" \(integer\)\n  Continue with page row%\(1\) 1/);
+        assert.match(result.stdout, /  row%\(1\) = "42" \(integer\)\n  End of array/);
+        assert.match(result.stdout, /--- Program Output ---\n42\r\n/);
+    });
+
 test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
@@ -390,6 +440,9 @@ test('debug CLI refuses mistyped and malformed scripts before opening the source
         'continuu;continue', 'break zero;continue', 'continue unexpected', 'watch',
         'watch a(FNside)', 'print a(1+1)', 'unwatch a(-1)', 'print a()', 'print a%(0,)',
         'dims', 'dims a b', 'dims grid()', 'dims fields.x', 'dims 8',
+        'page', 'page a 0', 'page a 65', 'page a 1.5', 'page a 0x10', 'page a 1 2',
+        'page a(FNside) 2', 'page a(0,) 2', 'page a(2147483648) 2', 'page fields.x',
+        `page ${'a'.repeat(2010)}`,
         'watch a(2147483648)', `watch a(${Array(33).fill(0).join(',')})`,
         `watch ${'a'.repeat(2010)}(0)`
     ]) {
