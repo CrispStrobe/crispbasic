@@ -70,10 +70,10 @@ for an automated transcript. `--input FILE` supplies the BASIC program's
 input; stdin remains the debugger command channel. `--allow-file-io` retains
 the compiler's explicit native filesystem opt-in.
 
-The [debugger guide](docs/debug-protocol.md#command-line-debugger) describes
-commands, exit status, resource limits and cleanup. Breakpoint selection uses
-physical source lines, scalar inspection preserves exact numeric strings, and
-this command does not select the interpreter or WASM runtime.
+At a stop, `print grid%(1,2)` reads one array element, and `watch grid%(1,2)`
+follows that element at later stops. Type suffixes and case select the BASIC
+binding. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+describes scripting, exact values, resource limits and cleanup.
 
 ## Run and inspect
 

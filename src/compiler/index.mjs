@@ -6294,15 +6294,17 @@ class Generator {
         );
         if (this.debug) {
             const entries = [...this.variables].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
-            declarations.push('static const cb_debug_entry cb_debug_vars[] = {', ...entries, '    {NULL, NULL}', '};');
+            const arrayEntries = [...this.arrays].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
+            declarations.push('static const cb_debug_entry cb_debug_vars[] = {', ...entries, '    {NULL, NULL}', '};',
+                'static const cb_debug_array_entry cb_debug_arrays[] = {', ...arrayEntries, '    {NULL, NULL}', '};');
         }
         return [
             ...declarations,
             ...prototypes,
             ...this.lines,
             this.parser.hasHostValues
-                ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`
-                : `int main(void) { cb_platform_init(); ${this.debug ? `cb_debug_init(cb_debug_vars, ${this.variables.size}u); ` : ''}cb_program(); return 0; }`,
+                ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${this.debug ? 'cb_debug_init(cb_debug_vars, cb_debug_arrays); ' : ''}cb_program(); return 0; }`
+                : `int main(void) { cb_platform_init(); ${this.debug ? 'cb_debug_init(cb_debug_vars, cb_debug_arrays); ' : ''}cb_program(); return 0; }`,
             ''
         ].join('\n');
     }

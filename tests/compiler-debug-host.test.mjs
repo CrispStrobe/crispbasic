@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createCompiledDebugSession} from '../src/compiled-debug-session.mjs';
+import {encodeDebugCommand, parseDebugEvent} from '../src/debug-protocol.mjs';
 
 const posix = {skip: process.platform === 'win32' ? 'POSIX descriptor transport; Windows explicitly unsupported' : false};
 function fake(t, script, options = {}) {
@@ -14,6 +15,37 @@ function fake(t, script, options = {}) {
     return session;
 }
 const entry = JSON.stringify({event: 'stopped', reason: 'entry', line: 1, basicLine: 10, depth: 0})+'\n';
+
+test('array element protocol preserves canonical requests and rejects invalid value packets', () => {
+    assert.equal(encodeDebugCommand('inspectElement', {indices: [0, 2147483647], name: 'grid%%'}),
+        '{"cmd":"inspectElement","name":"grid%%","indices":[0,2147483647]}\n');
+    const indices = [3];
+    indices[Symbol.iterator] = function* () {};
+    assert.equal(encodeDebugCommand('inspectElement', {name: 'a', indices}),
+        '{"cmd":"inspectElement","name":"a","indices":[3]}\n');
+    for (const payload of [{name: 'a', indices: [0], extra: 1}, {name: 'a', indices: Array(2)},
+        {name: 'a'.repeat(2030), indices: [0]}, {name: 'x\ny', indices: [0]}])
+        assert.throws(() => encodeDebugCommand('inspectElement', payload));
+    for (const value of [{kind: 'integer', value: '9223372036854775808'}, {kind: 'real', value: 'NaN'},
+        {kind: 'string', value: '\u0100'}, {kind: 'integer', value: 3}, {kind: 'string', value: 'x', extra: 1}])
+        assert.throws(() => parseDebugEvent(JSON.stringify({event: 'arrayElement', value})), /Malformed/);
+    for (const value of [null, {kind: 'real', value: '-inf'}, {kind: 'integer', value: '-9223372036854775808'}])
+        assert.deepEqual(parseDebugEvent(JSON.stringify({event: 'arrayElement', value})).value, value);
+});
+
+test('each inspection requires its own response type, even while paused', posix, async t => {
+    for (const inspectArray of [true, false]) {
+        const wrongEvent = inspectArray ? {event: 'variables', variables: []} : {event: 'arrayElement', value: null};
+        const session = fake(t, `const fs = require('node:fs');
+            fs.writeSync(3, ${JSON.stringify(entry)});
+            require('node:readline').createInterface({input: fs.createReadStream(null, {fd: 4})})
+                .once('line', () => fs.writeSync(3, ${JSON.stringify(JSON.stringify(wrongEvent) + '\n')}));`);
+        await session.waitForStop();
+        const pending = inspectArray ? session.inspectElement('a', [0]) : session.inspect();
+        await assert.rejects(pending, /Unexpected debug inspection response/);
+        await assert.rejects(session.waitForExit(), /Unexpected debug inspection response/);
+    }
+});
 
 test('debug host validates options before spawning', posix, () => {
     for (const options of [{timeoutMs: 0}, {timeoutMs: Infinity}, {maxOutputBytes: -1}, {maxEventBytes: 0},

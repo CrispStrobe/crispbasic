@@ -46,8 +46,9 @@ BASIC numbers through the compiler's source map.
 | --- | --- |
 | `break LINE`, `clear [LINE]` | Add a breakpoint in the selected line namespace; remove one or all. |
 | `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
-| `vars`, `print NAME` | Inspect all defined scalar variables or one named scalar. |
-| `watch NAME`, `unwatch [NAME]` | Display a scalar at each later stop; remove one or all watches. |
+| `vars` | List all defined scalars in the current scope. |
+| `print NAME`, `print grid%(1,2)` | Read one scalar or one ordinary array element at this stop. |
+| `watch grid%(1,2)`, `unwatch [NAME]` | Display a scalar or element at subsequent stops. Remove one watch by its selector or clear them all. |
 | `where`, `list` | Show the current source location or nearby physical source lines. |
 | `quit`, `help` | Terminate the owned program or display command help. |
 
@@ -57,10 +58,22 @@ breakpoint or watch displays a diagnostic and leaves the program paused with
 the previous set intact. Use `clear LINE` or `unwatch NAME` to make room.
 Repeating an existing entry uses the same slot. When a script runs out of
 commands, execution continues.
+Array selectors take literal, nonnegative decimal indices. Names are case-sensitive.
+`watch grid%(01, 2)` and `unwatch grid%(1,2)` address the same watch. A scalar
+`grid%` has its own watch. Each array read returns just the selected element.
+
+The repository example below stops after the array initializers. The watch
+reports `2`, the print command reads `"string"`, and the program resumes.
+
+```sh
+node bin/crispbasic.mjs debug examples/compiler/arrays.bas --break 6 \
+  --commands 'watch spans(1); continue; print words$(0); continue' --json
+```
+
 Without `--commands`, stdin carries debugger commands; `--input FILE` supplies
 the BASIC program's input separately. End-of-input cancels the paused program.
 
-`--json` returns one transcript containing stops, scalar snapshots, watch
+`--json` returns one transcript containing stops, inspection results, watch
 observations, exit information and captured program output. Numeric snapshot
 values remain decimal strings, and stdout uses a Latin-1 view that preserves
 all bytes. `breakpointLineKind` records the selected `physical` or `basic`
@@ -82,12 +95,21 @@ failure and exceptions all dispose the debug session and temporary files.
 ## Session API and state
 
 Await `session.waitForStop()` for the initial `entry` event before issuing
-paused commands. `setBreakpoints(lines, options)`, `inspect()`, `step()`, `next()`,
+paused commands. `setBreakpoints(lines, options)`, `inspect()`, `inspectElement(name, indices)`, `step()`, `next()`,
 `stepOut()` and `continue()` require a stopped session. A pending inspection
 must finish before another control command; duplicate inspections and duplicate
 stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
 `continue` resumes immediately; await `waitForStop` for a breakpoint or
 `waitForExit` for completion. An event wait rejects when the process exits.
+
+`await session.inspectElement('grid%%', [1, 2])` returns a single
+`{kind, value}` object or `null`. Supply the ordinary array name with its
+type suffix and an index for each dimension. Accepted indices range from 0
+to 2147483647, with 1 to 32 dimensions. Invalid arguments throw before a
+command is sent. A valid request returns `null` for an unknown or undimensioned
+array, a rank mismatch, an index outside the declared bounds, or a cell whose
+raw memory currently has no valid BASIC representation. Inspection leaves
+the cell, the program's error handler and its paused position intact.
 
 An editor can call `session.pause()` while the program is running. It sends
 one cooperative request and returns immediately. A running program that
@@ -151,7 +173,8 @@ Incomplete or invalid descriptor configuration is an error. Stdout remains
 program output; debug events never share it.
 
 Commands use the canonical JSON shape produced by `encodeDebugCommand`, with
-`cmd` first and `lines` second when present. Optional spaces/tabs around tokens
+`cmd` first, followed by `lines` for breakpoints or `name` and `indices` for
+an array element. Optional spaces/tabs around tokens
 are accepted, but unknown fields, reordered keys and escaped command names are
 outside v1. A command ends with LF and is shorter than 2,048 bytes. A partial
 command at EOF is rejected. Events are ASCII JSON lines, with BASIC byte
@@ -169,6 +192,7 @@ strings escaped as needed. The controller validates every event before delivery.
 | `stepOut` | — | Stops at a shallower `PROC`/`FN` depth or a breakpoint. |
 | `pause` | — | Requests a stop at a running statement hook. A request reaching the runtime at an existing stop is consumed there. |
 | `inspect` | — | Reads currently defined scalar bindings without changing program state. |
+| `inspectElement` | `name: string`, `indices: number[]` | Reads one currently bound ordinary array cell. |
 | `terminate` | — | Requests cooperative termination; the controller supplies a bounded force-kill fallback. |
 
 `pause` and `terminate` are valid while running. Breakpoints apply to emitted statement
@@ -181,10 +205,9 @@ Both selectors compare the coordinates reported by these existing statement
 hooks; they do not add hooks, change stepping granularity or alter program
 control flow. A continued expression alone has no separate hook; a statement
 starting after a colon on a continuation record uses that record's BASIC
-number. Arrays, structures and caller-frame browsing are outside the v1 scalar
-inspection surface.
+number. Whole-array browsing, structures and caller-frame inspection remain open.
 
-`setBasicBreakpoints` and `pause` are additive v1 commands. Use a controller
+`setBasicBreakpoints`, `pause` and `inspectElement` are additive v1 commands. Use a controller
 and debug executable that both support the command being sent. Earlier
 executables reject commands they do not recognize.
 
@@ -200,15 +223,24 @@ Later stop reasons are `step`, `breakpoint` and `pause`. Every stop flushes C st
 first. Process completion comes from `waitForExit`; v1 does not emit a separate
 JSON `exited` event.
 
-Snapshots encode **all numeric values as decimal strings**. JavaScript JSON
+Snapshots encode **finite numeric values as decimal strings**. JavaScript JSON
 numbers cannot preserve the compiler's complete int64 or extended-real range.
 Use `BigInt(variable.value)` for exact integers; convert real strings only when
 the consumer accepts the resulting precision. Reals use the active profile's
-round-trip decimal precision, including a signed zero.
+round-trip decimal precision, including a signed zero. A stored infinity is
+encoded as `"inf"` or `"-inf"`.
 
 ```json
 {"event":"variables","variables":[{"name":"n%%","kind":"integer","value":"9007199254740993"},{"name":"label$","kind":"string","value":"run"}]}
 ```
+
+A single-element request returns an `arrayElement` event.
+
+```json
+{"event":"arrayElement","value":{"kind":"integer","value":"9007199254740993"}}
+```
+
+An unavailable element yields `{"event":"arrayElement","value":null}`.
 
 The `kind` is `integer`, `real` or `string`, and `value` is always a string.
 String code points 0–255 preserve BASIC bytes, including NUL and non-ASCII
