@@ -18,7 +18,8 @@ const COMMAND_NAMES = Object.freeze({
     b: 'break', break: 'break', clear: 'clear', del: 'clear',
     c: 'continue', continue: 'continue', s: 'step', step: 'step',
     n: 'next', next: 'next', o: 'stepout', out: 'stepout', stepout: 'stepout',
-    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print', dims: 'dims', page: 'page',
+    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print',
+    arrays: 'arrays', dims: 'dims', page: 'page',
     w: 'watch', watch: 'watch', unwatch: 'unwatch', where: 'where', bt: 'where',
     l: 'list', list: 'list', q: 'quit', quit: 'quit', h: 'help', help: 'help'
 });
@@ -100,6 +101,7 @@ Interactive commands:
   o, out, stepout     Step out of the current PROC/FN
   v, vars, inspect    Inspect live defined scalar variables
   p, print VAR        Print a scalar or one array element, e.g. grid%(1,2)
+  arrays              List dimensioned ordinary arrays visible at this stop
   dims NAME           Show the inclusive upper bound of each array dimension
   page NAME [COUNT]   Show up to COUNT cells (default ${DEFAULT_DEBUG_PAGE_CELLS}, maximum ${MAX_DEBUG_PAGE_CELLS})
                       Use page NAME(i,j) [COUNT] to start at specific indices
@@ -388,6 +390,13 @@ export async function runDebugCli(
                     record(snapshots, {line: currentStop.line, depth: currentStop.depth, query: target, variable: hit ?? null});
                     if (!json) {
                         writeOut(`  ${target} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
+                    }
+                } else if (verb === 'arrays') {
+                    const arrays = await session.listArrays();
+                    record(snapshots, {line: currentStop.line, depth: currentStop.depth, arrays});
+                    if (!json) {
+                        if (!arrays.length) writeOut('(no dimensioned arrays)\n');
+                        for (const name of arrays) writeOut(`  ${name}\n`);
                     }
                 } else if (verb === 'dims') {
                     const name = rest[0];
