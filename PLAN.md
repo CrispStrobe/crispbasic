@@ -1761,6 +1761,14 @@ continues to apply.
   Both modes replace the same 64-slot set and use the existing hook locations;
   the events retain both source coordinates. This is native compiler debugging;
   the WASM/interpreter debugger boundary remains separate.
+- **Native cooperative pause (2026-12-05)**: the POSIX session API accepts a
+  pause during continuous execution or a pending step. Existing statement
+  hooks supply both source coordinates and the current call depth. Tests cover
+  a non-returning PROC, scalar inspection, resume, concurrent breakpoint/step
+  stops and a program exiting with its own diagnostic before another hook.
+  The interactive CLI also preserves the current session and its 64 existing
+  entries when the user exceeds a watch or breakpoint limit. See the
+  [native protocol and API](docs/debug-protocol.md#session-api-and-state).
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.

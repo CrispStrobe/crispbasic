@@ -3077,13 +3077,13 @@ static int cb_dbg_token(const char **p, const char *token) {
 }
 static int cb_dbg_command(const char *line) {
     const char *p = line;
-    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\""};
+    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\"", "\"pause\""};
     unsigned long pending[64];
     size_t count = 0;
     int command;
     if (!cb_dbg_token(&p, "{") || !cb_dbg_token(&p, "\"cmd\"") || !cb_dbg_token(&p, ":")) return 0;
-    for (command = 1; command <= 8; command++) if (cb_dbg_token(&p, names[command - 1])) break;
-    if (command > 8) return 0;
+    for (command = 1; command <= 9; command++) if (cb_dbg_token(&p, names[command - 1])) break;
+    if (command > 9) return 0;
     if (command == 1 || command == 8) {
         if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"lines\"") ||
             !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "[")) return 0;
@@ -3120,15 +3120,16 @@ static int cb_dbg_read_command(void) {
     if (!command) cb_dbg_fail("invalid command");
     return command;
 }
-static void cb_dbg_poll_cancel(void) {
+static int cb_dbg_poll_pause(void) {
     struct pollfd fd = {cb_dbg_cmd_fd, POLLIN, 0};
-    int ready;
+    int ready, command;
     do { ready = poll(&fd, 1, 0); } while (ready < 0 && errno == EINTR);
     if (ready < 0) cb_dbg_fail("command poll failed");
-    if (ready > 0) {
-        if (cb_dbg_read_command() == 7) cb_dbg_finish(0);
-        cb_dbg_fail("only terminate is permitted while running");
-    }
+    if (!ready) return 0;
+    command = cb_dbg_read_command();
+    if (command == 7) cb_dbg_finish(0);
+    if (command != 9) cb_dbg_fail("only pause or terminate is permitted while running");
+    return 1;
 }
 static void cb_debug_init(const cb_debug_entry *vars, size_t count) {
     cb_dbg_vars = vars;
@@ -3159,7 +3160,8 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
     else if (cb_dbg_mode == 2 && cb_debug_depth <= cb_dbg_target_depth) reason = "step";
     else if (cb_dbg_mode == 3 && cb_debug_depth < cb_dbg_target_depth) reason = "step";
     else if (hit_bp) reason = "breakpoint";
-    if (!reason) { cb_dbg_poll_cancel(); return; }
+    else if (cb_dbg_poll_pause()) reason = "pause";
+    if (!reason) return;
     fflush(stdout);
     {
         char evt[160];
@@ -3171,6 +3173,8 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
         switch (cb_dbg_read_command()) {
             case 1: break;
             case 8: break;
+            /* A pause can race the stop event. The existing stop satisfies it. */
+            case 9: break;
             case 2: cb_dbg_mode = 0; return;
             case 3: cb_dbg_mode = 1; return;
             case 4: cb_dbg_mode = 2; cb_dbg_target_depth = cb_debug_depth; return;
