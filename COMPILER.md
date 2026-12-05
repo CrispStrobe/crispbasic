@@ -1373,3 +1373,9 @@ For the restricted browser interpreter, build with
 links the parser into the worker, records the supplier input hashes and places
 both MIT notices in the runtime's `licenses` folder. Ship those notices with
 applications that use the provider.
+
+The qualified JSON browser build checks its supplier inputs against
+`src/crisplib-json-package.mjs`. Flat release staging and the headless
+single-file HTML bundler verify the receipt and both license files. The HTML
+includes the full notices in its runtime metadata. Native interpreter programs
+that load the SYS adapter reserve `cljsonstarted%` for its per-program reset.

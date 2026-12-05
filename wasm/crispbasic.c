@@ -151,6 +151,8 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
 #ifdef CRISPLIB_JSON
 #include "bindings/shared/json-stage.h"
 
+int crisp_json_abi(void) { return 1; }
+
 static long crisp_json_arg(VAR value)
 {
     if (value.s.t == -1) error(6, NULL);
@@ -457,6 +459,9 @@ int crisp_run(const unsigned char *source, unsigned int length, int enable_simul
         return 1;
     }
     started = 1;
+#ifdef CRISPLIB_JSON
+    CL_FRONT_JSON_RESET();
+#endif
     if (enable_simulation != 0 && enable_simulation != 1) {
         source_error(255, "Invalid simulation capability flag", 0);
         return 1;

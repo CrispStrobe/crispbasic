@@ -8,6 +8,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
+import {jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,10 +19,7 @@ const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).
 const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
 const emcc = process.env.EMCC || 'emcc';
 const jsonRoot = process.env.CRISPLIB_JSON_ROOT ? resolve(process.env.CRISPLIB_JSON_ROOT) : null;
-const jsonFiles = ['include/crisp/types.h', 'include/crisp/json.h', 'c/core/json.c',
-    'bindings/shared/json-stage.h', 'vendor/jsmn/jsmn.h', 'vendor/jsmn/LICENSE', 'LICENSE'];
-const digest = (directory, path) => createHash('sha256').update(readFileSync(join(directory, path))).digest('hex');
-const jsonInputs = jsonRoot ? jsonFiles.map(path => ({path, sha256: digest(jsonRoot, path)})) : [];
+const jsonInputs = jsonRoot ? jsonBuildInputs(jsonRoot) : [];
 const selected = new Set(WASM_UPSTREAM_INPUTS);
 const localSourceInputs = WASM_LOCAL_INPUTS.map(path => ({path,
     sha256: createHash('sha256').update(readFileSync(join(root, path))).digest('hex')}));
@@ -107,7 +105,8 @@ const settings = [
     '-sSTACK_SIZE=2097152', '-sINITIAL_MEMORY=67108864', '-sALLOW_MEMORY_GROWTH=0',
     '-sFILESYSTEM=0', '-sDYNAMIC_EXECUTION=0', '-sALLOW_TABLE_GROWTH=0',
     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
-    '-sEXPORTED_FUNCTIONS=["_crisp_run","_crisp_simulation_abi","_malloc","_free"]',
+    '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
+        ...(jsonRoot ? ['_crisp_json_abi'] : [])]),
     '-sEXPORTED_RUNTIME_METHODS=["ccall"]'
 ];
 runCompiler([...objects, ...settings, '-o', output]);
@@ -135,11 +134,8 @@ for (const notice of toolchain.notices) {
     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
 }
 if (jsonRoot) {
-    for (const input of jsonInputs) {
-        if (digest(jsonRoot, input.path) !== input.sha256)
-            throw new Error('CrispLib input changed during compilation: ' + input.path);
-    }
-    for (const [path, name] of [['vendor/jsmn/LICENSE', 'JSMN-LICENSE.txt'], ['LICENSE', 'CRISPLIB-LICENSE.txt']])
+    jsonBuildInputs(jsonRoot);
+    for (const [name, path] of Object.entries(jsonNotices))
         writeFileSync(join(work, 'licenses', name), readFileSync(join(jsonRoot, path)));
 }
 for (const input of localSourceInputs) {
