@@ -66,6 +66,12 @@ export const calendarInputs = Object.freeze({
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
 export const calendarNotices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
+export const gcdInputs = Object.freeze({
+    "include/crisp/gcd.h": "15565ec08a1d1e39cbf58d2344691fab0a36fc0fff33bacb5bcb33d41f4c71e3",
+    "c/core/gcd.c": "7be725089aef4da0037a1cb33a1602703fc4bf2d85fed8b13eb84b6b6af44e11",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const gcdNotices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function buildInputs(directory, qualified, label) {
@@ -77,6 +83,7 @@ function buildInputs(directory, qualified, label) {
 }
 
 export const calendarBuildInputs = directory => buildInputs(directory, calendarInputs, 'calendar');
+export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
 export const base64EncodeNotices = base64Notices;
 export const base64EncodeBuildInputs = directory => buildInputs(directory, base64EncodeInputs, 'Base64 encoder');
@@ -113,6 +120,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
             base64EncodeInputs, base64EncodeNotices, 'crisp_base64_encode_abi', 'Base64 encoder'),
         ...runtimeNotices(exports, receipt?.crisplibCalendarInputs, directory,
             calendarInputs, calendarNotices, 'crisp_calendar_abi', 'calendar'),
+        ...runtimeNotices(exports, receipt?.crisplibGcdInputs, directory,
+            gcdInputs, gcdNotices, 'crisp_gcd_abi', 'gcd'),
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
             base64Inputs, base64Notices, 'crisp_base64_abi', 'Base64'),
         ...runtimeNotices(exports, receipt?.crisplibCRC8Inputs, directory,

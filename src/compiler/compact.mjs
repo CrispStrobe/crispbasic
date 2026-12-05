@@ -334,7 +334,7 @@ class CompactGenerator {
         } else if (node.kind === 'prng-next') {
             const state = this.expression(node.args[0]);
             value = `(cb_int)cl_basic_prng_next(${state})`;
-        } else if (node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
+        } else if (node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
             const args = node.args.map(arg => this.expression(arg));
             const name = node.kind === 'crc8-byte' ? 'cl_basic_crc8' : node.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
                 node.kind === 'ini-call' ? 'cl_front_ini_' + node.name.slice('FNclini'.length) :
@@ -342,6 +342,7 @@ class CompactGenerator {
                 node.kind === 'base64_encode-call' ? 'cl_front_base64_encode_' + node.name.slice('FNclb64e'.length) :
                 node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
                 node.kind === 'calendar-days' ? 'cl_basic_days_in_month' :
+                node.kind === 'gcd-call' ? 'cl_basic_gcd' :
                 node.kind === 'hex-pair' ? 'cl_basic_hex_pair' : node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                 node.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
             value = `(cb_int)${name}(${args.join(', ')})`;
@@ -359,7 +360,7 @@ class CompactGenerator {
                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
+        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
             this.emit(`cb_line = ${node.endLine}UL;`);
         this.emit(`${output} = ${value};`);
         return output;
@@ -608,6 +609,7 @@ class CompactGenerator {
             (this.parser.hasCrispLibSort ? '\n#include "bindings/basic/sort-arguments.h"\n' : '') +
             (this.parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-arguments.h"\n' : '') +
             (this.parser.hasCrispLibCalendar ? '\n#include "bindings/basic/calendar-arguments.h"\n' : '') +
+            (this.parser.hasCrispLibGcd ? '\n#include "bindings/basic/gcd-arguments.h"\n' : '') +
             (this.parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/arguments.h"\n' : '') +
             '\n' + declarations.join('\n') + '\nstatic void cb_program(void) {\n' +
             this.declarations.map(declaration => `    ${declaration}`).join('\n') + '\n' + this.lines.join('\n') +

@@ -399,3 +399,17 @@ test('Gregorian month lengths reserve the API only when selected', () => {
         assert.doesNotMatch(compileSource('END\n', options).c, /calendar/);
     }
 });
+
+test('GCD is intrinsic only for opted-in programs that call it', () => {
+    const source = 'PRINT FNclgcd(84,30)\n';
+    const definition = 'DEF FNclgcd(a,b)=99\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibGcd: true};
+        assert.throws(() => compileSource(source, {target}), /FNclgcd/);
+        assert.match(compileSource(source, options).c, /cl_basic_gcd/);
+        assert.throws(() => compileSource('PRINT FNclgcd(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic\/gcd/);
+    }
+    assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_gcd/);
+});

@@ -406,6 +406,38 @@ static int crisp_calendar_function(VAR *result)
 }
 #endif
 
+#ifdef CRISPLIB_GCD
+#include <crisp/gcd.h>
+
+int crisp_gcd_abi(void) { return 1; }
+
+static int gcd_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0)
+        return value.i.n >= 0 && value.i.n <= 32767 ? (int)value.i.n : -1;
+    if (!(value.f >= 0 && value.f <= 32767) || trunc(value.f) != value.f) return -1;
+    return (int)value.f;
+}
+
+static int crisp_gcd_function(VAR *result)
+{
+    static const char name[] = "clgcd";
+    const size_t n = sizeof(name) - 1;
+    if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    int a = gcd_arg(expr());
+    comma();
+    int b = gcd_arg(expr());
+    braket();
+    result->i.n = crisp_gcd(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 /* Narrow intrinsic used by the ordinary library above. This is not a new
  * keyword, generic host-call facility or address lookup. The evaluator calls
  * it only at a normal FN expression boundary, preserving its original parser
@@ -417,6 +449,9 @@ int crisp_simulation_function(VAR *result)
 #endif
 #ifdef CRISPLIB_CALENDAR
     if (crisp_calendar_function(result)) return 1;
+#endif
+#ifdef CRISPLIB_GCD
+    if (crisp_gcd_function(result)) return 1;
 #endif
 #ifdef CRISPLIB_Q8
     if (crisp_q8_function(result)) return 1;

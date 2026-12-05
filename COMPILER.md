@@ -1867,3 +1867,24 @@ Set `CRISPLIB_CALENDAR_ROOT` when building the restricted Wasm interpreter
 to include the provider in the offline runtime and its MIT notice in the
 staged release. The default interpreter and compiled applications without a
 calendar call carry no calendar provider.
+
+## Greatest common divisor
+
+`FNclgcd(a,b)` computes the greatest common divisor of integers from 0 through
+32767. One zero argument returns the other argument. Two zeros return zero.
+An out-of-range or fractional numeric argument returns −1. A string raises
+the usual numeric type error. The compact profile accepts integer expressions.
+
+```basic
+10 PRINT ;FNclgcd(84,30)
+20 PRINT ;FNclgcd(0,32767)
+30 END
+```
+
+The example prints `6` and `32767`. Select `--allow-crisplib-gcd --emit-c`
+for rich C99 or portable-integer C89 output. Add the CrispLib checkout and
+its `include` directory to the C include path and link `c/core/gcd.c`.
+The native BBCSDL route uses `bindings/basic/gcd-interpreter.bas` and the
+matching C SYS shim. Setting `CRISPLIB_GCD_ROOT` to the supplier checkout
+when building the restricted Wasm interpreter links the same provider and
+packages the CrispLib MIT notice with the runtime.
