@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Owned values rejected by a consuming unary operation, builtin or store.
+// Owned values rejected by a consuming operation, store or statement.
 // Original counterexamples are kept byte-for-byte; additional expected bytes
 // are independently anchored against native and WASM BBCSDL.
 const lines = (...source) => source.join('\n') + '\n';
@@ -13,6 +13,20 @@ const repeated = (name, statement, helpers = [], setup = []) => ({
 });
 
 export const consumingValueCases = [
+    {
+        name: 'COLOUR releases the original rejected string on each caught error',
+        allocationProbe: true, allocationIterations: 25,
+        source: lines('FOR i%=1 TO 25', 'PROCattempt', 'NEXT', 'PRINT "done"', 'END',
+            'DEF PROCattempt', 'ON ERROR LOCAL ENDPROC', 'COLOUR STRING$(128,"x")', 'ENDPROC'),
+        output: 'done\r\n'
+    },
+    {
+        name: 'COLOR preserves a live alias, argument order and partial output on rejection',
+        source: lines('10 s$=STRING$(128,"x")', '20 ON ERROR PRINT ;ERR;":";ERL;":";LEN(s$):END',
+            '30 COLOR FNmark(1),FNmark(2),s$,FNmark(4)', '40 END',
+            '50 DEF FNmark(n%)', '60 PRINT ;n%;', '70 =n%'),
+        output: '126:30:128\r\n'
+    },
     {
         name: 'consuming value preserves the original ABS rejection',
         compiledWasmId: 'consuming-abs',

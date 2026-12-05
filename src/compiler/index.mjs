@@ -3016,7 +3016,14 @@ class Generator {
                 // not appear inside its byte sequence.
                 const args = s.args.map(argument => {
                     const value = this.fresh('colour');
-                    this.emit(`int64_t ${value} = cb_as_int64(${this.expression(argument)});`);
+                    const operand = this.expression(argument);
+                    // cb_as_int64 borrows its input. A caught type error
+                    // abandons this statement while it still owns the string.
+                    const owner = expressionTypes(argument, this.parser.functionTypes) === NUMBER_RESULT
+                        ? null : this.pendingExpressionValues(1);
+                    this.stageExpressionValue(owner, 0, operand);
+                    this.emit(`int64_t ${value} = cb_as_int64(${operand});`);
+                    this.consumedExpressionValues(owner);
                     return value;
                 });
                 const bytes = args.length === 1 ? [17, args[0]] : args.length === 2
