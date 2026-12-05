@@ -13,6 +13,7 @@ const [buildPath, runtimePath, nodePath, outputPath, only] = process.argv.slice(
 if (process.platform !== 'darwin' || !buildPath || !runtimePath || !nodePath || !outputPath)
     throw new Error('Usage on macOS: bundle-macos.mjs BUILD_DIR RUNTIME_PACK NODE_DISTRIBUTION OUTPUT_DIR [SDLIDE|touchide]');
 const root = resolve(import.meta.dirname, '../..');
+const digest = value => createHash('sha256').update(value).digest('hex');
 const output = resolve(outputPath), node = join(resolve(nodePath), 'bin/node');
 const build = JSON.parse(await readFile(join(buildPath, 'build.json')));
 const runtime = JSON.parse(await readFile(join(runtimePath, 'runtime.json')));
@@ -21,6 +22,13 @@ const inProcess = build.mode === 'in-process';
 if (build.platform !== 'darwin' || build.arch !== architecture || runtime.target !== 'macos-' + architecture ||
     runtime.upstreamCommit !== build.commit || !runtime.ideResources || !runtime.referenceFonts)
     throw new Error('Use matching macOS IDE builds and a runtime staged with both reference fonts and IDE resources');
+if (inProcess) {
+    for (const file of ['sdl/patch-upstream.mjs', 'sdl/launcher.c']) {
+        const expected = digest(await readFile(join(root, file)));
+        if (runtime.localInputs?.[file] !== expected)
+            throw new Error('Rebuild and restage the macOS SDL runtime for the in-process IDE. Runtime source differs: ' + file);
+    }
+}
 const dependencies = execFileSync('/usr/bin/otool', ['-L', node], {encoding: 'utf8'}).split('\n').slice(1).filter(Boolean);
 if (!dependencies.length || dependencies.some(line => !/^\s*(\/usr\/lib\/|\/System\/Library\/)/.test(line)))
     throw new Error('Use a standalone macOS Node distribution with system-only dependencies');
@@ -29,7 +37,6 @@ if (Number(nodeVersion.match(/^v(\d+)/)?.[1]) < 22) throw new Error('The preview
 
 await mkdir(output, {recursive: true});
 const existing = new Set(await readdir(output));
-const digest = value => createHash('sha256').update(value).digest('hex');
 if (only && !['SDLIDE', 'touchide'].includes(only)) throw new Error('Unknown IDE: ' + only);
 for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'CrispBASIC TouchIDE']]) {
     if (only && only !== name) continue;
