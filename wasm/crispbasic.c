@@ -302,12 +302,47 @@ static int crisp_json_function(VAR *result)
 }
 #endif
 
+#ifdef CRISPLIB_CALENDAR
+#include <crisp/calendar.h>
+
+int crisp_calendar_abi(void) { return 1; }
+
+static int calendar_arg(VAR value, int maximum)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0)
+        return value.i.n >= 1 && value.i.n <= maximum ? (int)value.i.n : 0;
+    if (!(value.f >= 1 && value.f <= maximum) || trunc(value.f) != value.f) return 0;
+    return (int)value.f;
+}
+
+static int crisp_calendar_function(VAR *result)
+{
+    static const char name[] = "cldaysinmonth";
+    const size_t n = sizeof(name) - 1;
+    if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    int year = calendar_arg(expr(), 9999);
+    comma();
+    int month = calendar_arg(expr(), 12);
+    braket();
+    result->i.n = cl_calendar_days(year, month);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 /* Narrow intrinsic used by the ordinary library above. This is not a new
  * keyword, generic host-call facility or address lookup. The evaluator calls
  * it only at a normal FN expression boundary, preserving its original parser
  * and stack behavior for every other function name. */
 int crisp_simulation_function(VAR *result)
 {
+#ifdef CRISPLIB_CALENDAR
+    if (crisp_calendar_function(result)) return 1;
+#endif
 #ifdef CRISPLIB_Q8
     if (crisp_q8_function(result)) return 1;
 #endif
