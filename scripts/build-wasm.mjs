@@ -8,6 +8,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
+import {crc8BuildInputs, crc8Notices} from '../src/crisplib-json-package.mjs';
 import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
 import {base64BuildInputs, base64Notices} from '../src/crisplib-json-package.mjs';
 import {base64EncodeBuildInputs, base64EncodeNotices} from '../src/crisplib-json-package.mjs';
@@ -21,9 +22,11 @@ const checkout = process.env.CRISP_BASIC_UPSTREAM ? resolve(process.env.CRISP_BA
 const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).bbcSDL;
 const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
 const emcc = process.env.EMCC || 'emcc';
+const crc8Root = process.env.CRISPLIB_CRC8_ROOT ? resolve(process.env.CRISPLIB_CRC8_ROOT) : null;
 const q8Root = process.env.CRISPLIB_Q8_ROOT ? resolve(process.env.CRISPLIB_Q8_ROOT) : null;
 const base64Root = process.env.CRISPLIB_BASE64_ROOT ? resolve(process.env.CRISPLIB_BASE64_ROOT) : null;
 const base64EncodeRoot = process.env.CRISPLIB_BASE64_ENCODE_ROOT ? resolve(process.env.CRISPLIB_BASE64_ENCODE_ROOT) : null;
+const crc8Inputs = crc8Root ? crc8BuildInputs(crc8Root) : [];
 const q8Inputs = q8Root ? q8BuildInputs(q8Root) : [];
 const base64Inputs = base64Root ? base64BuildInputs(base64Root) : [];
 const base64EncodeInputs = base64EncodeRoot ? base64EncodeBuildInputs(base64EncodeRoot) : [];
@@ -90,6 +93,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
 // LLVM that these pointers may alias ordinary linear-memory pointers: without
 // this flag it changes overlapping memmove calls into memcpy (string corruption).
 const memoryFlags = ['-fno-delete-null-pointer-checks'];
+if (crc8Root) includes.push('-DCRISPLIB_CRC8=1', '-I', crc8Root, '-I', join(crc8Root, 'include'));
 if (q8Root) includes.push('-DCRISPLIB_Q8=1', '-I', q8Root, '-I', join(q8Root, 'include'));
 if (base64Root) includes.push('-DCRISPLIB_BASE64=1', '-I', base64Root, '-I', join(base64Root, 'include'));
 if (base64EncodeRoot) includes.push('-DCRISPLIB_BASE64_ENCODE=1', '-I', base64EncodeRoot, '-I', join(base64EncodeRoot, 'include'));
@@ -105,6 +109,11 @@ for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
 for (const name of ['crispbasic', 'emscripten-host']) {
     const object = join(work, name + '.o');
     runCompiler(['-O2', '-Wall', '-Wextra', ...memoryFlags, ...includes, '-c', join(root, 'wasm', name + '.c'), '-o', object]);
+    objects.push(object);
+}
+if (crc8Root) {
+    const object = join(work, 'crisplib-crc8.o');
+    runCompiler(['-O2', ...includes, '-c', join(crc8Root, 'c/core/crc8.c'), '-o', object]);
     objects.push(object);
 }
 if (q8Root) {
@@ -141,6 +150,7 @@ const settings = [
     '-sFILESYSTEM=0', '-sDYNAMIC_EXECUTION=0', '-sALLOW_TABLE_GROWTH=0',
     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
     '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
+        ...(crc8Root ? ['_crisp_crc8_abi'] : []),
         ...(q8Root ? ['_crisp_q8_abi'] : []),
         ...(base64Root ? ['_crisp_base64_abi'] : []),
         ...(base64EncodeRoot ? ['_crisp_base64_encode_abi'] : []),
@@ -171,6 +181,11 @@ writeFileSync(join(work, 'BBCSDL-LICENSE.txt'), readFileSync(join(work, 'licence
 mkdirSync(join(work, 'licenses'), {recursive: true});
 for (const notice of toolchain.notices) {
     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
+}
+if (crc8Root) {
+    crc8BuildInputs(crc8Root);
+    for (const [name, path] of Object.entries(crc8Notices))
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(crc8Root, path)));
 }
 if (q8Root) {
     q8BuildInputs(q8Root);
@@ -206,6 +221,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     schemaVersion: 1, backend: 'bbcsdl-wasm', upstreamCommit: lock.commit,
     compiler, compilerCommand, settings, memoryFlags, sourceInputs: verified, toolchain, imports,
     localSourceInputs, ...(iniRoot ? {crisplibIniInputs: iniInputs} : {}),
+    ...(crc8Root ? {crisplibCRC8Inputs: crc8Inputs} : {}),
     ...(q8Root ? {crisplibQ8Inputs: q8Inputs} : {}),
     ...(base64Root ? {crisplibBase64Inputs: base64Inputs} : {}),
     ...(base64EncodeRoot ? {crisplibBase64EncodeInputs: base64EncodeInputs} : {}),

@@ -1816,3 +1816,30 @@ The optional `--allow-crisplib-base64` flag enables two integer functions in ric
 `FNclb64put(index,byte)` stages ASCII codes in order, up to 124 bytes. Index zero starts a request. Use `FNclb64put(-1,0)` for empty input. `FNclb64read(capacity,-1)` returns the decoded length, and a zero-based field returns a decoded byte. The capacity is 0 through 93. For example, staging 81, 81, 61, 61 (`QQ==`) returns byte 65 at field zero. The first successful read finalizes the request in place. Every new program starts empty.
 
 The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/984a363143b37ca5b3e2d7c8deb73117e5cd98b2/docs/base64-basic-logo.md).
+
+## CRC-8/SMBUS
+
+`FNclcrc8(state,octet)` updates a CRC one byte at a time. Initialize the
+state to zero and use the returned integer as the next state. The polynomial
+is 0x07 with no reflection or final XOR. This program feeds the ASCII bytes
+for `123456789` and prints 244 (0xF4).
+
+```basic
+10 state%=0
+20 FOR octet%=49 TO 57:state%=FNclcrc8(state%,octet%):NEXT
+30 PRINT ;state%
+40 END
+```
+
+Both arguments must be whole numbers from 0 through 255. A numeric value
+outside that domain returns −1. A string raises a numeric type error. Compact
+C89 uses the compiler's portable-integer subset.
+
+For compiled programs, enable `--allow-crisplib-crc8 --emit-c` or pass
+`allowCrispLibCRC8: true` to `compileSource`. Include the CrispLib root and
+its `include` directory and link `c/core/crc8.c`. Native BBCSDL programs
+append `bindings/basic/crc8-interpreter.bas` (lines 55400–55460) and load the
+`crc8-interpreter.c` SYS adapter linked with that same provider. For the
+restricted browser interpreter, set `CRISPLIB_CRC8_ROOT` to the supplier
+checkout and run `node scripts/build-wasm.mjs`. The flat runtime and offline
+HTML bundler verify the provider hashes and include the CrispLib MIT notice.

@@ -335,6 +335,18 @@ test('CrispLib INI lookup emits checked calls only for opted-in applications', (
     }
 });
 
+test('CRC-8/SMBUS is opt-in and consumes two arguments', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibCRC8: true};
+        const program = 'PRINT FNclcrc8(0,128)\n';
+        assert.throws(() => compileSource(program, {target}));
+        assert.match(compileSource(program, options).c, /cl_basic_crc8/);
+        assert.throws(() => compileSource('PRINT FNclcrc8(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\nDEF FNclcrc8(a,b)=0\n', options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /crc8/);
+    }
+});
+
 test('raw Q8 multiplication is opt-in and consumes two arguments', () => {
     for (const target of ['native', 'compact-host']) {
         const options = {target, allowCrispLibQ8: true};
