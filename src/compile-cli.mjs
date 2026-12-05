@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
+  --allow-crisplib-crc16  Enable FNclcrc16 with --emit-c and a separately linked CrispLib provider
   --allow-file-io     Enable managed file byte streams for the native C99 target
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
   --allow-native-graphics Opt in to the native pipe graphics host ABI on native C99
@@ -66,6 +67,7 @@ export async function runCompileCli(
                 'emit-c': {type: 'boolean'},
                 'emit-project': {type: 'boolean'},
                 'allow-file-io': {type: 'boolean'},
+                'allow-crisplib-crc16': {type: 'boolean'},
                 cc: {type: 'string'},
                 'numeric-profile': {type: 'string'},
                 'allow-native-graphics': {type: 'boolean'},
@@ -131,7 +133,10 @@ export async function runCompileCli(
                 'invalid-source-type'
             );
         }
+        if (values['allow-crisplib-crc16'] && !values['emit-c'])
+            throw new Error('--allow-crisplib-crc16 requires --emit-c so the application can link its CrispLib provider');
         const compiled = compileSource(source, {
+            allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             filename,
             target,
             allowFileIO: values['allow-file-io'] ?? false,

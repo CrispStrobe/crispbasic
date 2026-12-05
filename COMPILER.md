@@ -1280,3 +1280,21 @@ Passing a corpus is evidence about the tested behavior, not a claim that every
 possible BBC BASIC program or every resource-constrained board program has
 been proven equivalent. The supported syntax, explicit refusals, target
 profiles and recorded execution evidence define the current contract.
+
+## Optional CrispLib CRC-16 library
+
+With a [CrispLib SDK checkout](https://github.com/CrispStrobe/CrispLib), the
+rich and compact code generators can call the same C89 checksum routine.
+Use `FNclcrc16(state,octet)` with an initial state of 65535 and one integer byte
+per call. The result is the next unsigned CRC-16/CCITT-FALSE state. Numeric
+inputs outside the state (0…65535) or byte (0…255) range return −1.
+
+```sh
+node bin/crispbasic.mjs compile example.bas --allow-crisplib-crc16 --emit-c -o example.c
+clang -std=c99 -I"$SDK" -I"$SDK/include" example.c "$SDK/c/core/crc16.c" -lm -o example
+```
+
+For compact host C89 add `--numeric-profile portable-integer` and use
+`-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
+`compileSource`. The supplied function name is reserved only with this option.
+The SDK includes the native BBCSDL adapter and executable cross-target fixtures.

@@ -6,7 +6,7 @@ import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {parseCompilerSource} from '../src/compiler/index.mjs';
+import {compileSource, parseCompilerSource} from '../src/compiler/index.mjs';
 import {generateCompactC} from '../src/compiler/compact.mjs';
 import {createNativeSession} from '../src/native-session.mjs';
 
@@ -207,4 +207,17 @@ for (const [source, code] of [
     assert.throws(() => compile(source, 'refusal.bas'), error => error.code === code && error.filename === 'refusal.bas' &&
         Number.isInteger(error.line) && error.line >= 1 && Number.isInteger(error.column) && error.column >= 1 &&
         error.diagnostics?.[0]?.code === code);
+});
+
+test('CrispLib CRC emission is opt-in and only includes the used binding', () => {
+    const source = 'PRINT FNclcrc16(65535,49)\n';
+    for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
+        assert.throws(() => compileSource(source, {target}), /undefined FNclcrc16|outside the compact/);
+        const options = {target, allowCrispLibCRC16: true};
+        assert.ok(compileSource(source, options).c.includes(`#include "bindings/basic/${header}.h"`));
+        assert.doesNotMatch(compileSource('PRINT 1\n', options).c, /bindings\/basic|cl_basic_crc16/);
+        assert.throws(() => compileSource('PRINT FNclcrc16(1)\n', options), /expects state and octet/);
+        assert.throws(() => compileSource('END\nDEF FNclcrc16(s,b)=s\n', options), /supplied by CrispLib/);
+    }
+    assert.doesNotThrow(() => compileSource('PRINT FNclcrc16(1,2)\nEND\nDEF FNclcrc16(s,b)=s+b\n'));
 });

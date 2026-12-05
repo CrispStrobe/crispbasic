@@ -412,7 +412,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -480,12 +480,13 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
+        this.allowCrispLibCRC16 = allowCrispLibCRC16;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -903,6 +904,14 @@ class Parser {
             if (this.take('(')) args = this.list(')', () => this.expression());
             else if (t.value !== 'RND') args = [this.primary()];
             return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && t.value === 'FNclcrc16' && this.allowCrispLibCRC16 && !this.dataExpression) {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error('FNclcrc16 expects state and octet', t, 'arity');
+            this.hasCrispLibCRC16 = true;
+            return {kind: 'crc16-byte', args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name') {
             this.i++;
@@ -2414,6 +2423,16 @@ class Generator {
                 this.consumedExpressionValues(expressionOwner);
                 return result;
             }
+            case 'crc16-byte': {
+                const args = e.args.map((argument, index) => {
+                    const value = this.expression(argument);
+                    const checked = this.fresh('crc16_argument');
+                    this.emit(`long ${checked} = cl_basic_argument(${value}, ${index === 0 ? '65535L' : '255L'});`);
+                    return checked;
+                });
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cl_basic_crc16(${args.join(', ')}))`);
+            }
             case 'builtin': {
                 const arities = {
                     LEFT$: [1, 2],
@@ -3851,13 +3870,18 @@ class Generator {
 }
 
 /** Parse once for CrispBASIC's independent target code generators. */
-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO});
+    if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
+    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO}),
+    if (allowCrispLibCRC16) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclcrc16');
+        if (duplicate) discovery.error('FNclcrc16 is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -3884,6 +3908,7 @@ export function compileSource(
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
         allowFileIO = false,
         allowNativeGraphics = false,
+        allowCrispLibCRC16 = false,
         debug = false
     } = {}
 ) {
@@ -3902,7 +3927,7 @@ export function compileSource(
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -3914,7 +3939,7 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
+    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16});
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
@@ -3964,6 +3989,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
+            (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
