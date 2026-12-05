@@ -354,6 +354,12 @@ class CompactGenerator {
         const value = this.constant(targetNode);
         if (value === null) this.error('dynamic GOTO/GOSUB targets require the full C99 profile', targetNode);
         const num = Number(BigInt.asIntN(32, value));
+        if (this.parser.continuedBlockIfLines.has(num))
+            this.error('cannot jump into a continued block-IF condition', targetNode, 'unsupported-jump');
+        if (this.parser.continuedInlineIfLines.has(num))
+            this.error('cannot jump into a continued inline-IF condition', targetNode, 'unsupported-jump');
+        if (this.parser.continuedEntryGuards.has(num))
+            this.error('cannot jump into ' + this.parser.continuedEntryGuards.get(num), targetNode, 'unsupported-jump');
         if (!deferCheck && !this.lineEntries.has(num)) this.error(`target BASIC line ${num} does not exist`, targetNode, 'no-such-line');
         return num;
     }
@@ -374,6 +380,11 @@ class CompactGenerator {
         this.emit(`cb_line = ${s.t.line}UL;`);
         switch (s.kind) {
             case 'noop': return;
+            // *LOWERCASE OFF leaves the flag as it is when nothing sets it.
+            case 'lowercase':
+                if (s.on) this.error('OS command *LOWERCASE ON is outside the compact integer subset (it has no VAL, INPUT parser or EVAL to read the flag)', s);
+                return;
+            case 'syntax-error': this.emit('cb_fail("Syntax error");'); return;
             case 'assign': {
                 const pointer = this.pointer(s.variable);
                 const value = this.expression(s.value);
@@ -467,7 +478,7 @@ class CompactGenerator {
             case 'if': {
                 const condition = this.expression(s.condition);
                 this.emit(`if (${s.physicalEmptyThen ? '1' : condition}) {`); ++this.indent; this.block(s.yes); --this.indent;
-                if (s.no.length) { this.emit('} else {'); ++this.indent; this.emitLineLabel(s.elseLineEntry); this.block(s.no); --this.indent; }
+                if (s.no.length) { this.emit('} else {'); ++this.indent; if (s._guardElse) this.emit(`${s._guardElse}: ;`); this.emitLineLabel(s.elseLineEntry); this.block(s.no); --this.indent; }
                 this.emit('}'); this.emitLineLabel(s.endifLineEntry); return;
             }
             case 'inline-if': {
@@ -475,7 +486,12 @@ class CompactGenerator {
                 const labels = s.clauses.map((_, index) => index === s.clauses.length - 1 ? done : this.label('inline_next'));
                 for (let index = 0; index < s.clauses.length; index++) {
                     if (index) this.emit(`${labels[index - 1]}: ;`);
-                    this.inlineFalse = labels[index]; this.block(s.clauses[index]);
+                    this.inlineFalse = labels[index];
+                    // IF a IF b THEN (block): a failed guard enters the block's ELSE.
+                    const chained = s.clauses.length === 1 ? s.clauses[index].at(-1) : null;
+                    if (chained?.kind === 'if' && chained.block && chained.no.length && !chained.physicalEmptyThen)
+                        this.inlineFalse = chained._guardElse = this.label('chain_else');
+                    this.block(s.clauses[index]);
                     if (index + 1 < s.clauses.length) this.emit(`goto ${done};`);
                 }
                 this.emit(`${done}: ;`); this.inlineFalse = previous; return;
@@ -517,11 +533,14 @@ class CompactGenerator {
                 for (const branch of s.branches) {
                     const hit = this.fresh('case_hit', 'int');
                     this.emit(`if (!${matched}) {`); ++this.indent; this.emit(`${hit} = 0;`);
-                    for (const match of branch.values) {
-                        this.emit(`if (!${hit}) {`); ++this.indent;
-                        this.emit(`${hit} = ${value} == ${this.expression(match)};`);
-                        --this.indent; this.emit('}');
-                    }
+                    // After a match the reference still evaluates the rest
+                    // of the WHEN list (side effects and errors), unchecked.
+                    branch.values.forEach((match, index) => {
+                        if (index === 0) { this.emit(`${hit} = ${value} == ${this.expression(match)};`); return; }
+                        const item = this.fresh('case_item');
+                        this.emit(`${item} = ${this.expression(match)};`);
+                        this.emit(`if (!${hit}) ${hit} = ${value} == ${item};`);
+                    });
                     this.emit(`if (${hit}) {`); ++this.indent; this.emit(`${matched} = 1;`); this.block(branch.body);
                     --this.indent; this.emit('}'); --this.indent; this.emit('}');
                 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFile, spawn} from 'node:child_process';
-import {access, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {access, mkdtemp, realpath, rm, writeFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -181,7 +181,8 @@ UNTIL FALSE
     assert.equal(result.code, 141, stderr);
     assert.doesNotMatch(stderr, /Unhandled|node:events|WriteWrap|at .*file:\/\//);
     assert.throws(() => process.kill(nativePid, 0), {code: 'ESRCH'});
-    assert.equal(workspace, path.dirname(filename));
+    // macOS tmpdir() is a symlink (/var -> /private/var); compare physical paths.
+    assert.equal(await realpath(workspace), await realpath(path.dirname(filename)));
     await access(path.join(workspace, 'output-ready.txt'));
 });
 

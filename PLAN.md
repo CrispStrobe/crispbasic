@@ -5,7 +5,207 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
-## Current Status — 2026-12-03
+## Current Status — 2026-12-04
+
+### Chained IF and early ENDPROC in SDLIDE
+
+The independent compiler accepts the seven-guard procedure return at physical
+4270–4271. A false guard on either record skips all remaining guards and
+continues in the procedure. The all-true path returns to the caller. Reference
+and generated-C runs cover all 128 truth combinations at each possible split
+in this seven-guard example. A GOSUB that reaches ENDPROC in its own procedure
+exposed an earlier return-frame defect. The repair preserves BASIC error 13
+for ENDPROC, error 7 for a completed FN result, handler depth and eligible
+RETURN copyback. Failed returns release active CASE selectors. Targeted RETURN
+has a profile-specific boundary where native x64 and WASM reference frames
+diverge. Compact targets retain their user-PROC refusal.
+
+The unchanged-source audit now reaches the OS command `*ESC OFF` at SDLIDE
+14:1. TouchIDE still reaches continued `ON CLOSE` at 397:64. Across 37 routes
+per original, all 74 attempts refuse independent C emission.
+[Language contract](COMPILER.md#continued-guard-chains-ending-in-endproc) ·
+[Execution and audit](validation/ide-chained-if-20261204/README.md).
+
+The guarded-return [candidate PR](https://github.com/CrispStrobe/crispbasic/pull/83)
+has local execution evidence at `e2d54046`. All 1,693 native-reference and
+1,582 WASM-reference checks passed. The 97-program corpus produced zero
+failures. Chromium, Firefox and WebKit each passed both the 64-application
+trapping matrix and the 44-application standard matrix. The full compiler
+suite has 2,807 passes, 39 skips and the debugger LeakSanitizer host failure
+also reproduced on the #82 repair tree.
+
+For integration, #82's first qualification on `21ad006` passed 25 of 27
+required jobs. Its Windows ARM64 and x64 jobs both reached a Git line-ending
+mismatch in an exact-source assertion. The repair in `111c2feb` pins LF for the
+14 compact C adapters. Each subsequent candidate needs the complete hosted
+qualification on its current head and main. The next SDLIDE milestone is the
+host's Escape-key behavior, specified under
+[P20-C5](docs/ide-compiler-roadmap.md#p20-c5--program-launch-files-and-resource-lifetime).
+
+### Continued inline-IF compiler continuation
+
+The new candidate preserves PR #81's compact-host repair `9a610dc` and adds
+paired inline conditions whose nonempty simple body and optional THEN/ELSE
+stay entirely on the final physical record. It implements SDLIDE's NOT
+FNsearch/array/RETURN pattern followed by `FindFlags% AND= &30000` without
+flattening body continuations or chained inline guards.
+
+The saved `d719fac` composition now has fresh executable recovery evidence:
+132 core tests plus 42 comparisons against each pinned interpreter pass, as
+do the complete 1,578-test native and 1,467-test WASM-reference suites. At the
+corrected inline source checkpoint `8ac3d253`, all 1,653 native-reference and
+1,542 WASM-reference tests pass with no skips. The focused 410-test suite
+passes 260 core checks with UBSan, strict compact C89 and all jump families,
+plus 75 comparisons against each reference. Its inventory preserves both exact
+former inline-refusal fixtures as accepted independent anchors. Additional
+review checks 40 adversarial source shapes against both interpreters and
+executes 70 generated C programs with UBSan, with ten expected refusals and
+zero mismatches. These counts overlap.
+
+At source checkpoint `a14ee688`, all 56 actual generated-WASM applications
+pass direct/worker execution and Chromium, Firefox and WebKit checks. A full
+unchanged-artifact replay at `8ac3d253` also passes: 224 direct/worker runs,
+38 independent Node-WASI runs, 18 logical-board profiles, and 58 tests with
+224 application executions in each browser. Complete artifacts and receipts
+are saved. The earlier full compiler suite retains 2,705 passes, 39 tool/platform
+skips and the unchanged LeakSanitizer/ptrace host failure, reproduced on
+`d719fac`. Production source is unchanged by the corrected legacy-fixture
+migration; the final focused suite covers its test changes. A separate
+ASan/UBSan ownership check has stable allocation counts across one/25
+iterations in both profiles. Original failures and interrupted attempts remain
+preserved alongside the final 63 accepted and 12 refusal fixtures.
+
+The corrected 97-program corpus audit records 340 C emissions, 48 expected
+refusals, 156 interpreter runs, 170 generated-C executions and 154 exact
+comparisons, with zero failures; 38 unavailable interpreter/host combinations
+remain explicitly unexecuted. Static target review has 1,971 emissions and
+360 expected compact refusals across 2,331 attempts; 1,776 ordinary/block
+baseline comparisons are identical. The vendor export verifies all 1,464
+exported files and passes 465 source tests with one platform skip.
+
+The unchanged-source audit still verifies 74 explicit refusals and zero C.
+SDLIDE advances from 1880:67 to chained inline IF at 4270:67; TouchIDE retains
+continued ON at 397:64. The new suites are registered in native/WASM-reference,
+Windows and compact qualification. The full actual-WASM/browser matrix now
+requires 56 applications with error trapping (40 without), retaining every
+earlier fixture. [PR #82](https://github.com/CrispStrobe/crispbasic/pull/82)
+preserves every checkpoint and still requires the complete 27-job
+current-head/current-main hosted qualification gate;
+[evidence](validation/ide-inline-if-20261204/README.md) records the exact local
+stages and their limits. Chained IF/ENDPROC, events, memory/layout, SYS/ABI and
+whole-IDE compilation remain separate open work.
+
+### Block-IF execution recovery and compact Windows bytes
+
+Fresh intake retains #80 and #81 on unchanged main `7d4e5a5e` and checks all
+169 remote heads. The saved #81 composition has 24/27 selected hosted jobs
+successful. Windows compiler execution exposes duplicate CR in every compact
+block-IF output; the compact host adapter now initializes checked binary stdin,
+stdout and stderr, with a strict-C89 all-byte round-trip regression. Expected
+outputs and sanitizer checks are unchanged. Local Linux passes 10 Windows
+contract tests and all 114 workflow-policy tests; native Windows execution of
+the repair remains required.
+
+Windows x64 and Intel macOS exhaust their former job budgets, now increased
+to 30 and 40 minutes respectively. Intel macOS also records a separate
+five-second ASan/UBSan array-error fixture timeout, retained for fresh
+execution. The original logs and exact source identities are preserved in the
+[recovery evidence](validation/ide-block-if-20261204/README.md). Historical
+successes do not qualify the repaired head. The inline continuation above
+implements the former 1880:67 blocker; after current-composition qualification,
+the next language slice is chained IF/ENDPROC at 4270:67.
+
+### Continued block-IF compiler continuation
+
+[PR #81](https://github.com/CrispStrobe/crispbasic/pull/81) preserves the exact
+#80 head `55b6397` and adds paired continuations inside block-IF conditions.
+Intake read the active plans, recent PRs and all 165 remote heads; #80 was the
+only open PR and main remained `7d4e5a5e`. Its incomplete hosted results are
+not qualification of this new composition.
+
+The admitted header starts with IF on its first physical record and ends with
+THEN at the exact end of its final record. Nested skipping, expression order,
+array-reference FN arguments, RETURN copyback and physical/BASIC error records
+retain independent anchors. Inline continued IF, a statement prefix before IF,
+THEN before a join or with trailing whitespace, and ON/events still refuse.
+
+Review found that the final continuation EOL could incorrectly become a GOTO
+body entry. Static GOTO/GOSUB targets into any continuation record now refuse
+with `unsupported-jump`; computed entry terminates with an explicit source-line
+unsupported-operation diagnostic, outside BASIC error trapping. Marker-only
+intermediate records are included. Partial-record execution is not admitted;
+both original references report Missing \\ (55) for the preserved counterexample.
+
+The original 38 successful fixture programs and four retained refusal cases
+have matching native/WASM interpreter outputs (84 reference executions).
+Before the executor outage, the initial implementation passed 42 new native
+comparisons, 21 existing core tests and 60 separate native/WASM comparisons
+from 30 additional probes. Counts overlap. The interrupted combined new suite
+reported 48 passes and a WASM process failure, and its standalone retry did not
+complete successfully. The later jump correction and the composed core suite
+have not yet received C execution at this checkpoint.
+
+Source, tests and qualification wiring were reconstructed from their known
+authoring inputs, checked against original blobs, read back exactly, and saved
+through GitHub after the executor disconnected. The composition preserves
+source checkpoints `497170e`/`786ecdd` and test checkpoints
+`b68396a`/`e36a873`. New suites are selected in native/WASM-reference,
+portable Windows and compact jobs. Actual generated-WASM direct/worker/browser
+qualification now requires 50 applications with error trapping (36 without),
+including nested skipping, array/RETURN and caught continuation-error anchors.
+
+A fresh independent in-memory source audit verifies both locked original byte
+hashes and all 74 routes: every attempt still refuses, zero C is emitted.
+SDLIDE advances from 1866:67 to a different continued IF at 1880:67, whose
+final record has an inline assignment instead of a terminal THEN. TouchIDE
+remains at continued ON, 397:64. This is parsing/C-emission evidence, not native,
+WASM, browser or whole-IDE execution. The complete unchanged 27-job
+current-head/current-main gate remains required; no release or supplier pin
+changes. See the [continuation record](validation/ide-block-if-20261203/README.md)
+and [P20-C6](docs/ide-compiler-roadmap.md#p20-c6--physical-record-control-and-event-handlers).
+
+### Independent IDE compiler continuation
+
+The compiler continuation starts from the actual #79 merge `7d4e5a5e2db456eb9a9e294c439541b0afc4c173`.
+The live intake found no open PRs and inspected 164 remote branch heads:
+128 are already in main ancestry; the 36 others are 34 evidence/qualification
+heads and two preserved historical diagnostic/superseded lanes. No competing
+IDE, structure or continuation implementation is pending.
+
+[#80](https://github.com/CrispStrobe/crispbasic/pull/80) implements original
+numeric and digit-leading member lexing, preserving literal spelling rather
+than converting member names to numbers. `DIM pal{0%(15)}` now compiles as an
+addressable, zero-initialized array member. Fixed native/WASM references cover
+scalars, strings, nested members, arrays, prototypes, copies and dimensioned
+LOCAL bindings. Review also repaired member lookup by both name and shape,
+No-such-variable error identity, decimal literals after typed values, and
+newly exposed declaration/path spacing boundaries. Undimensioned active LOCAL
+uses with divergent or crashing reference behavior explicitly refuse at runtime;
+stable direct-prototype Bad DIM and ordinary missing/PRIVATE errors remain
+catchable with their observed identities. Numeric DATA structure expressions
+retain an explicit, documented compilation refusal.
+
+The fresh [unchanged-IDE audit](validation/ide-compiler-layout-20261203/ide-audit-candidate.json)
+still has 74 attempts, 74 refusals and zero emitted C across 36 targets plus
+native binary64. SDLIDE now reaches the continued IF diagnostic at physical
+1866:67 instead of the numeric-member lexer refusal at 4882:52; TouchIDE still
+refuses its continued ON at 397:64. These are first diagnostics, not a complete
+inventory or an execution result. Events, raw layout, pointers and SYS remain
+unsupported for the original IDEs.
+
+Implementation and counterexamples are saved incrementally on
+`work/ide-compiler-layout-20261203`, including `d67e44c` and `f554a4e`.
+The executor recovered after an initial outage. Bounded local runs pass 465
+source tests (one platform skip), 1,525 native parity checks, 1,415 WASM-reference
+parity checks, 114 workflow-policy tests and the 97-program corpus audit. Late
+binding fixtures add 22 parity checks and 34 core executions. The compiler suite
+has 2,282 passes, 39 explicit skips and one retained LeakSanitizer/ptrace failure,
+reproduced identically on unchanged base main. Initial interrupted/failed logs
+are retained; the existing sanitizer gate is unchanged. The trusted
+current-head/current-main 27-job hosted gate remains required before integration. The
+[compiler roadmap](docs/ide-compiler-roadmap.md) separates seven concrete IDE
+compiler milestones from interpreter-backed packaging. See the
+[continuation record](validation/ide-compiler-layout-20261203/README.md).
 
 ### Native SDLIDE package continuation
 
@@ -1925,11 +2125,15 @@ than invent a second release or qualification contract.
       intended-OS IDE workflows and the versioned distribution gate. Do not
       infer release delivery from local packages or expiring CI artifacts.
 - [ ] Scope independent whole-IDE compilation from the preserved originals:
-      anonymous/raw structure layout, continued ON/events, SYS/ABI and pointer
+      numeric member values and raw structure layout, continued IF/ON/events, SYS/ABI and pointer
       semantics, dynamic INSTALL/RUN/CHAIN/EVAL, libraries and host services.
       Add original clean-room implementation and independent anchors per
       construct, or preserve clear source-mapped target refusals. Removing
       unsupported IDE code does not establish support for the original IDE.
+      [The seven compiler milestones](docs/ide-compiler-roadmap.md) now define
+      these acceptance boundaries. PR #80 implements the bounded numeric-member
+      value slice; qualification remains separate from implementation and from
+      complete unchanged-IDE compilation.
 - [ ] Let Brickwright adopt an immutable qualified supplier revision and run
       its own production editor build and GUI checks; CrispBASIC runtime builds
       alone do not qualify the Brickwright web/PWA/Tauri application.

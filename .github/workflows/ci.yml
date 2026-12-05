@@ -232,7 +232,9 @@ jobs:
           - {runner: macos-15, arch: arm64}
           - {runner: macos-15-intel, arch: x64}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    # The complete core plus reference suites exceed the previous 20-minute
+    # Intel budget; retain every check and leave time to upload failure logs.
+    timeout-minutes: 40
     env:
       CC: clang
       CRISP_BASIC_C99_CC: clang
@@ -272,7 +274,9 @@ jobs:
     name: Native compiled C on Windows x64
     needs: wasm
     runs-on: windows-2025
-    timeout-minutes: 15
+    # The growing exact-byte suite reached the former limit after execution,
+    # before its retained artifacts could be uploaded.
+    timeout-minutes: 30
     env:
       CC: gcc
     steps:
@@ -286,7 +290,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
@@ -319,7 +323,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence

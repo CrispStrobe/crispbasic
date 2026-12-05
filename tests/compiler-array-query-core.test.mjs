@@ -29,7 +29,7 @@ async function sanitized(t, source, numericProfile) {
 
 test('all 38 targets emit array dimension queries and integer SUM through the shared parser', () => {
     const targets = listCompilerTargets();
-    assert.equal(targets.length, 37);
+    assert.equal(targets.length, 38);
     for (const target of targets) {
         const result = compileSource(integerSource, {target: target.id});
         assert.equal(result.metadata.target, target.id);
@@ -118,9 +118,10 @@ test('compact array reductions retain their explicit integer-only boundary', () 
     }
 });
 
-test('binary64 reductions retain the existing explicit int64-array storage refusal', () => {
-    assert.throws(() => compileSource('DIM a%%(1)\na%%()=1,2\nPRINT SUM(a%%())\nEND\n',
-        {numericProfile: 'binary64'}), error => {
+test('binary64 reductions admit int64 arrays on qualified routes only', () => {
+    const source = 'DIM a%%(1)\na%%()=1,2\nPRINT SUM(a%%())\nEND\n';
+    assert.equal(compileSource(source, {numericProfile: 'binary64'}).metadata.numericProfile, 'binary64');
+    assert.throws(() => compileSource(source, {target: 'pico'}), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.code, 'target-precision');
         return true;

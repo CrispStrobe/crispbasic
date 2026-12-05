@@ -32,7 +32,7 @@ async function execute(t, code, numericProfile) {
 
 test('all 37 compiler targets emit conventional integer continuations through the shared parser', () => {
     const targets = listCompilerTargets();
-    assert.equal(targets.length, 37);
+    assert.equal(targets.length, 38);
     for (const target of targets) {
         const result = compileSource(integerProgram, {target: target.id});
         assert.equal(result.metadata.target, target.id);
@@ -92,7 +92,7 @@ test('continuation diagnostics preserve numbered source positions and the unchan
     const code = source('10 value%=1+' + slash, '', '90 ' + slash + '2', '150 PRINT value%', '200 END');
     const result = compileSource(code, {filename: 'numbered.bas'});
     assert.deepEqual(result.sourceMap, {10: 1, 90: 3, 150: 4, 200: 5});
-    assert.throws(() => compileSource(code.replace('\\2', '\\EVAL("2")'), {filename: 'numbered.bas'}), error => {
+    assert.throws(() => compileSource(code.replace('\\2', '\\USR(2)'), {filename: 'numbered.bas'}), error => {
         assert.ok(error instanceof CompileError);
         assert.equal(error.filename, 'numbered.bas');
         assert.equal(error.code, 'forbidden-feature');

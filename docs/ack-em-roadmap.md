@@ -23,6 +23,16 @@ both compiler and compact tiers for a fresh 27-job gate. EM22 retains #77's
 target/provider contract; no additional EM or 64-bit support is inferred from
 the IDE work.
 
+The next independent compiler slice is
+[PR #80](https://github.com/CrispStrobe/crispbasic/pull/80), based on the actual
+#79 merge. It implements numeric structure member values with retained native
+and WASM counterexamples and explicit unsupported boundaries. The
+[IDE compiler roadmap](ide-compiler-roadmap.md) separates the remaining layout,
+SYS/ABI, dynamic source, launch and event work. Its unchanged 74-route audit
+still emits no C: SDLIDE now first refuses a continued IF at 1866:67, while
+TouchIDE retains the continued ON refusal at 397:64. The compiler/compact gate
+must qualify the new head; this work does not extend the compact EM contract.
+
 The earlier desktop-roadmap intake recorded main
 [`929b813348cb180917da95a5babfbf533310119c`](https://github.com/CrispStrobe/crispbasic/commit/929b813348cb180917da95a5babfbf533310119c),
 the merge of [#73](https://github.com/CrispStrobe/crispbasic/pull/73), preserving

@@ -1,7 +1,8 @@
 // CrispBASIC modifications to pinned BBCSDL sources. Original files remain
 // hash-verified in the checkout; only generated build copies are modified.
 // Exact-match checks make upstream drift fail rather than silently mispatch.
-export function patchUpstream(path, original) {
+export function patchUpstream(path, original, {platform = 'linux'} = {}) {
+    if (platform !== 'linux' && platform !== 'darwin') throw new Error('Unsupported native platform ' + platform);
     let source = original;
     const replace = (before, after, expected = 1) => {
         const count = source.split(before).length - 1;
@@ -28,11 +29,13 @@ export function patchUpstream(path, original) {
         replace('#include "bbccon.h"', '#include "bbccon.h"\nvoid oswrch(unsigned char);\nvoid osline(char *);\nunsigned char osrdch(void);\nint oskey(int);');
         replace('xeqvdu (0x1700, 0, 0x1F) ;', '/* CrispBASIC: no ANSI terminal initialisation in raw VDU mode. */');
         replace('vflags = UTF8 ;', 'vflags = 0 ;');
-    } else if (path === 'src/bbdata_arm_64.s') {
+    } else if (path === 'src/bbdata_arm_64.s' && platform === 'linux') {
         // Identical to console/rpi64/makefile's sed 's/_\([a-z]*\)/\1/g'.
         // The shared upstream data file spells symbols for Mach-O. Linux ELF
         // symbols have no leading underscore; constants are transformed too.
         source = source.replace(/_([a-z]*)/g, '$1');
+        // On darwin (console/macm1) the file is assembled unmodified: Mach-O
+        // C symbols carry the leading underscore it already has.
     } else if (path === 'src/bbmain.c') {
         replace('#include <setjmp.h>', '#include <setjmp.h>\nvoid crisp_runtime_error(int, const char *, unsigned short);\nvoid crisp_set_exit(int);');
         // Source loading uses the tokenizer's actual string/DATA/REM/star modes.
