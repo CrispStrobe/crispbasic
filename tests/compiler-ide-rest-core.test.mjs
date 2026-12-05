@@ -68,6 +68,8 @@ test('TouchIDE Linux x64 directory sort keeps the initializer and sorts only the
     const adapt = source => touchIDEDirectorySort(source, editorHash, libraryHash);
     const changed = adapt(fixture);
     assert.equal(changed.replace('CALL @fn%(14)', 'CALL Sort%%'), fixture);
+    const tableInitializer = touchIDEDirectorySort(fixture, editorHash, libraryHash, {keepInitializer: false});
+    assert.equal(tableInitializer.replace('Sort%% = @fn%(14)', 'Sort%% = FN_sortinit(0,0)'), fixture);
     for (const modified of [
         fixture.replace('FN_sortinit(0,0)', 'FN_sortinit(1,0)'),
         fixture.replace('C% = N%', 'C% = N%+1'),

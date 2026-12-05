@@ -3,7 +3,7 @@
 // sorts C% entries of its parallel directory type and name arrays, from
 // index 1. The compiler's bounded sort has the same ordering as the locked
 // Linux x64 SDL sortlib for this signature, including high string bytes.
-export function touchIDEDirectorySort(source, editorHash, libraryHash) {
+export function touchIDEDirectorySort(source, editorHash, libraryHash, {keepInitializer = true} = {}) {
     const initializer = 'Sort%% = FN_sortinit(0,0)';
     const call = 'CALL Sort%%, type&(1), name$(1)';
     const records = source.split('\n');
@@ -13,6 +13,7 @@ export function touchIDEDirectorySort(source, editorHash, libraryHash) {
         !records.includes(initializer) || records[position - 1] !== 'C% = N%' ||
         (source.match(/Sort%%/gi) ?? []).length !== 2)
         throw new Error('Unrecognized TouchIDE directory sort or sortlib revision');
-    records[position] = 'CALL @fn%(14), type&(1), name$(1)';
+    if (keepInitializer) records[position] = 'CALL @fn%(14), type&(1), name$(1)';
+    else records[records.indexOf(initializer)] = 'Sort%% = @fn%(14)';
     return records.join('\n');
 }
