@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// ACK EM44 pilot: compact C89 -> exported readable EM -> linked EM44 image -> em_int.
+// ACK EM44 corpus: compact C89 -> exported readable EM -> linked EM44 image -> em_int.
 // The same exported EM also goes through ACK's linux386 backend as a native comparison.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import {parseCompilerSource} from '../src/compiler/index.mjs';
+import {compileSource} from '../src/compiler/index.mjs';
+import {discoverEm44Corpus} from './fixtures/em44-repository-corpus.mjs';
+import {em44Corpus} from './fixtures/em44-corpus.mjs';
 import {compactPlatform, isCompactTarget} from '../src/compiler/compact-platforms.mjs';
-import {generateCompactC} from '../src/compiler/compact.mjs';
 import {buildCompactC, resolveCompactCompilerTarget, validateCompactArtifact, validateExportedEm}
     from '../src/compiler-compact-targets.mjs';
 
@@ -61,11 +63,7 @@ test('EM44 load images and exported EM are validated before publication', () => 
     assert.throws(() => validateExportedEm(Buffer.from(' mes 2,4,4\n exp $other\n')), /\$main/);
 });
 
-const crossSource = await readFile(new URL('fixtures/compact-cross.bas', import.meta.url), 'utf8');
-const crossExpected = 'ARRAY 42,0\r\nQUERY 1,3,42\r\nARITH -12,-22,-85,-3,-2\r\nMUL -2.14540314E9,2.14540314E9\r\n' +
-    '7FFFFFFF\r\n80000000\r\nSHIFT -2\r\nLOOP 6\r\nFMT     x\r\n  y\x1fAB3\r\n';
-const programs = [
-    ['compact-cross fixture', crossSource, crossExpected, 0],
+const pilotPrograms = [
     ['arrays, signed DIV/MOD, 32-bit limits and GOSUB', `10 DIM a%(3)
 20 FOR i%=0 TO 3:a%(i%)=i%*i%-5:NEXT
 30 PRINT ;a%(0);",";a%(3);",";SUM a%()
@@ -81,53 +79,123 @@ const programs = [
     ['checked addition overflow at the boundary', 'a%=2147483647\nPRINT ;~a%\nPRINT ;a%+1\nEND\n',
         '7FFFFFFF\r\nBASIC line 3: portable-integer overflow\r\n', 1],
     ['division by zero', 'a%=0\nPRINT ;10 DIV a%\nEND\n', 'BASIC line 2: division by zero\r\n', 1],
-    ['array bounds', 'DIM a%(2)\ni%=3\na%(i%)=1\nPRINT "bad"\nEND\n', null, 1]
-];
+    ['array bounds', 'DIM a%(2)\ni%=3\na%(i%)=1\nPRINT "bad"\nEND\n', 'BASIC line 3: subscript out of range\r\n', 1]
+].map(([name, source, stdout, status]) => ({name, source, stdout, status, stderr: '', sourcePath: 'tests/compiler-em44.test.mjs'}));
 
-function runHost(work, name, source) {
-    const cfile = path.join(work, name + '-host.c'), binary = path.join(work, name + '-host');
-    return writeFile(cfile, generateCompactC({...parseCompilerSource(source, {filename: name + '.bas'}),
-        target: 'compact-host'}).c).then(() => {
-        const built = spawnSync(process.env.CRISP_BASIC_C99_CC || 'gcc', ['-std=c89', '-pedantic-errors', '-O2', cfile, '-o', binary],
-            {encoding: 'utf8', timeout: 60000});
-        assert.equal(built.status, 0, built.stderr);
-        return spawnSync(binary, [], {encoding: 'latin1', timeout: 10000});
-    });
+const digest = data => createHash('sha256').update(data).digest('hex');
+const hostCc = process.env.CRISP_BASIC_C99_CC || 'gcc';
+const reportFile = process.env.CRISPBASIC_EM44_REPORT || (process.env.CRISPBASIC_COMPACT_REPORT &&
+    path.join(path.dirname(process.env.CRISPBASIC_COMPACT_REPORT), 'em44.json'));
+
+function runChecked(command, args, cwd, timeout = 30000) {
+    const result = spawnSync(command, args, {cwd, timeout});
+    assert.ifError(result.error);
+    assert.equal(result.signal, null, result.stderr.toString());
+    return result;
 }
 
-test('live: exported EM runs identically on em_int, linux386 and the host compact build', {skip: liveSkip}, async t => {
+function runSuccessfully(command, args, cwd) {
+    const result = runChecked(command, args, cwd, 60000);
+    assert.equal(result.status, 0, result.stderr.toString());
+    return result.stdout.toString();
+}
+
+function execution(result) {
+    return {stdoutHex: result.stdout.toString('hex'), stderrHex: result.stderr.toString('hex'), status: result.status};
+}
+
+async function qualify(program, filename, work) {
+    const profile = {filename, numericProfile: 'portable-integer'};
+    const emitted = compileSource(program.source, {...profile, target: 'em44'});
+    const host = compileSource(program.source, {...profile, target: 'compact-host'});
+    assert.deepEqual(emitted.sourceMap, host.sourceMap);
+
+    const cfile = path.join(work, 'program.c'), image = path.join(work, 'program.em');
+    const exported = path.join(work, 'program.e');
+    await writeFile(cfile, emitted.c);
+    const built = await buildCompactC({sourcePath: cfile, target: 'em44', output: image, cc: ack});
+    assert.deepEqual(built.artifacts.map(item => [item.path, item.format]),
+        [[image, 'em-load'], [exported, 'em-text']]);
+    assert.deepEqual(built.commands.map(item => item.args.slice(0, 2)),
+        [['-mem44', '-ansi'], ['-mem44', '-.c']]);
+
+    // Feed the published companion back to ACK after the build directory has been removed.
+    const relinked = path.join(work, 'relinked.em');
+    runSuccessfully(ack, ['-mem44', '-.c', exported, '-o', relinked], work);
+    assert.deepEqual(await readFile(relinked), await readFile(image), 'published .e must reproduce the .em');
+    await writeFile(path.join(work, 'host.c'), host.c);
+    const hostBinary = path.join(work, 'host');
+    runSuccessfully(hostCc, ['-std=c89', '-pedantic-errors', '-O2', 'host.c', '-o', hostBinary], work);
+
+    const expected = {stdoutHex: Buffer.from(program.stdout, 'latin1').toString('hex'),
+        stderrHex: Buffer.from(program.stderr, 'latin1').toString('hex'), status: program.status};
+    const runs = {
+        hostC: execution(runChecked(hostBinary, [], work)),
+        em44: execution(runChecked(interpreter, [relinked], work))
+    };
+    if (hasLinux386) {
+        const native = path.join(work, 'program.386');
+        runSuccessfully(ack, ['-mlinux386', '-.c', exported, '-o', native], work);
+        runs.linux386 = execution(runChecked(qemu, [native], work));
+    }
+    for (const [engine, observed] of Object.entries(runs)) assert.deepEqual(observed, expected, engine);
+    return {id: program.name, filename, sourcePath: program.sourcePath ?? 'tests/fixtures/em44-corpus.mjs', sourceSha256: digest(program.source),
+        sourceMap: emitted.sourceMap, cSha256: digest(emitted.c), artifacts: built.artifacts.map(
+            ({format, bytes, sha256}) => ({format, bytes, sha256})), expected, runs};
+}
+
+async function providerIdentity(work) {
+    const files = ['bin/ack', 'share/ack/descr/fe', 'share/ack/descr/em44', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt',
+        'lib/ack/em_decode', 'lib/ack/em_encode', 'lib/ack/em_ass', 'lib/ack/em_int',
+        ...['c-ansi.m', 'libc.a', 'libsys.a', 'libend.a'].map(name => 'share/ack/em44/' + name)];
+    if (hasLinux386) files.push('share/ack/descr/linux386', 'lib/ack/linux386/ncg', 'lib/ack/linux386/as',
+        'lib/ack/em_led', 'bin/aelflod', ...['boot.o', 'c-ansi.o', 'libc.a', 'libem.a', 'libsys.a', 'libend.a']
+            .map(name => 'share/ack/linux386/' + name));
+    const hashes = {};
+    for (const file of files) hashes[file] = digest(await readFile(path.join(ackRoot, file)));
+    const provenance = path.join(ackRoot, 'toolchain-provenance.json');
+    return {provenance: existsSync(provenance) ? JSON.parse(await readFile(provenance, 'utf8')) : null, sha256: hashes,
+        hostCompiler: runSuccessfully(hostCc, ['--version'], work).split('\n')[0],
+        linux386Runner: hasLinux386 ? runSuccessfully(qemu, ['--version'], work).split('\n')[0] : null};
+}
+
+test('the EM44 repository admissions have fixed anchors and the refusals have source positions', async () => {
+    await discoverEm44Corpus();
+});
+
+test('live: EM44 repository corpus and boundary programs match fixed bytes and status', {skip: liveSkip}, async t => {
     assert.ok(hasEm44, 'ACK_EM_ROOT must provide em44 libraries and lib/ack/em_int');
     if (required) assert.ok(hasLinux386, 'ACK linux386 and qemu-i386 are required for the native comparison');
+    // The ACK driver honors inherited SDK/frontend overrides even when invoked by absolute path.
+    const {ACKDIR, ACKFE} = process.env;
+    t.after(() => {
+        if (ACKDIR === undefined) delete process.env.ACKDIR; else process.env.ACKDIR = ACKDIR;
+        if (ACKFE === undefined) delete process.env.ACKFE; else process.env.ACKFE = ACKFE;
+    });
+    process.env.ACKDIR = ackRoot;
+    delete process.env.ACKFE;
+    const {programs, refusals} = await discoverEm44Corpus();
+    const selected = [...programs, ...pilotPrograms, ...em44Corpus];
     const parent = path.resolve('.build/em44-tests');
     await mkdir(parent, {recursive: true});
     const work = await mkdtemp(path.join(parent, 'run-'));
     t.after(() => rm(work, {recursive: true, force: true}));
-    for (const [index, [label, source, expected, status]] of programs.entries()) {
-        await t.test(label, async () => {
-            const name = 'p' + index, cfile = path.join(work, name + '.c'), image = path.join(work, name + '.em');
-            await writeFile(cfile, generateCompactC({...parseCompilerSource(source, {filename: name + '.bas'}), target: 'em44'}).c);
-            const built = await buildCompactC({sourcePath: cfile, target: 'em44', output: image, cc: ack});
-            assert.deepEqual(built.artifacts.map(item => [path.basename(item.path), item.format]),
-                [[name + '.em', 'em-load'], [name + '.e', 'em-text']]);
-            assert.deepEqual(built.commands.map(item => item.args.slice(0, 2)),
-                [['-mem44', '-ansi'], ['-mem44', '-.c']], 'the image must be linked from the exported EM');
-            const em = spawnSync(interpreter, [image], {encoding: 'latin1', timeout: 30000, cwd: work});
-            assert.equal(em.signal, null, em.stderr);
-            const host = await runHost(work, name, source);
-            if (expected !== null) assert.equal(em.stdout, expected);
-            else assert.match(em.stdout, /^BASIC line 3: .*range/);
-            assert.equal(em.status, status, em.stderr);
-            assert.equal(em.stdout, host.stdout, 'em_int and host compact output differ');
-            assert.equal(em.status, host.status, 'em_int and host compact status differ');
-            if (hasLinux386) {
-                const native = path.join(work, name + '.386');
-                const linked = spawnSync(ack, ['-mlinux386', '-.c', path.join(work, name + '.e'), '-o', native],
-                    {encoding: 'utf8', timeout: 60000, cwd: work});
-                assert.equal(linked.status, 0, linked.stderr);
-                const run = spawnSync(qemu, [native], {encoding: 'latin1', timeout: 30000});
-                assert.equal(run.stdout, em.stdout, 'linux386 and em_int output differ');
-                assert.equal(run.status, em.status, 'linux386 and em_int status differ');
-            }
+    const results = [];
+    for (const [index, program] of selected.entries()) {
+        await t.test(program.name, async () => {
+            const subdir = path.join(work, String(index));
+            await mkdir(subdir);
+            results.push(await qualify(program, program.filename ?? 'boundary-' + index + '.bas', subdir));
         });
+    }
+    if (reportFile) {
+        const revision = runSuccessfully('git', ['rev-parse', 'HEAD'], parent).trim();
+        const changes = runSuccessfully('git', ['status', '--porcelain', '--untracked-files=no'], parent).trim();
+        const report = {schemaVersion: 1, sourceCommit: revision, trackedChanges: Boolean(changes), target: 'em44',
+            numericProfile: 'portable-integer', provider: await providerIdentity(work),
+            repositoryAdmitted: programs.length, repositoryRefused: refusals.length,
+            selected: selected.length, passed: results.length, results, refusals};
+        await mkdir(path.dirname(reportFile), {recursive: true});
+        await writeFile(reportFile, JSON.stringify(report, null, 2) + '\n');
     }
 });

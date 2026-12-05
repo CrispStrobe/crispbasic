@@ -92,7 +92,7 @@ and C99/compact language contracts without explicit qualification.
    histories; a candidate is not completed current-base qualification.
    Agree EM01, SC01 and receipt fields first.
 2. **P1: complete EM03 and desktop delivery in parallel.** Close the remaining
-   compact EM44 corpus, provider, source-map and package gates. Deliver the
+   EM44 provider authentication and package relocation gates. Deliver the
    already implemented C99 and SDL routes on the six desktop cells below
    through SC04/SC05/SC07. Desktop C99 distribution does not wait for ACK's
    future native 64-bit backends. Run the independent SC03/SC07 anchors.
@@ -260,9 +260,9 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
   runtime in `src/compiler/compact.mjs`. Add an explicit EM target/driver and
   neutral byte-console adapter rather than relabel a CP/M or DOS image.
 - First use EM44, with its declared word/pointer/long widths and selected ACK
-  C implementation. The preserved `em44` pilot now exports readable EM and
-  links/runs it with the pinned ACK tools. Broader corpus, provider, packaging
-  and complete hosted qualification remain required by the checklist below.
+  C implementation. The repository corpus runs through the pinned ACK tools.
+  Provider authentication, relocated packages and hosted qualification remain
+  separate gates. [Local execution receipt](../validation/em44-corpus-20261205/em44.json)
 - Deliver separately identified stages: generated C; textual or compact EM
   object as defined by EM01; linked executable image; actual runner result.
   An emitted `.e` file does not establish a runnable package.
@@ -282,14 +282,15 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
 
 - [ ] Real ACK C, assembler and linker produce authenticated EM44 artifacts;
       the full supported ACK runner executes the unchanged compact corpus.
-- [ ] Exact stdout/stderr/exit results agree with independent anchors and the
+- [x] Exact stdout/stderr/exit results for the default repository corpus and
+      its boundary fixtures agree with independent anchors and the
       existing host-C compact implementation. Include signed minima,
       multiplication/division boundaries, shift counts, descending loops,
       repeated DIM, invalid indices, GOSUB exhaustion, NUL/high bytes and CRLF.
 - [ ] Unsupported source forms fail before publishing an output. A failed
       build, wrong provider, truncated image, unresolved symbol or incompatible
       word/pointer profile leaves the previous output intact.
-- [ ] The receipt distinguishes emission, linking and execution and binds
+- [x] The local EM44 receipt distinguishes emission, linking and execution and binds
       the actual source, toolchain, runtime libraries and runner identities.
 - [ ] EM22 repeats those gates with independent capacity, stack and
       cross-model refusals; EM44 success alone cannot close this checkbox.

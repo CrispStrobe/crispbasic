@@ -373,19 +373,34 @@ records the initial all-thirteen-target execution, and the current
 candidate revisions. That evidence does not establish physical-device
 execution, vendor BK ROM execution or support for arbitrary BBC BASIC input.
 
-## EM44 pilot: shared EM through ACK
+## EM44 execution through ACK
 
 `em44` is the first step of the shared ACK EM plan. ACK's C frontend exports
 the compact C89 program as readable EM (`program.e`, published beside the
 image). That exported module is then linked as *external* EM with an
 explicitly selected C runtime (`ack -mem44 -.c program.e`), following ACK's
 external-EM contract, and runs under ACK's full EM interpreter `em_int`.
-[`tests/compiler-em44.test.mjs`](tests/compiler-em44.test.mjs) requires the
-interpreter's exact output and exit status to equal the host compact build
-and, from the same exported EM, ACK's native linux386 backend under
-`qemu-i386`. Cases cover the compact-cross fixture, arrays, signed `DIV`/`MOD`,
-32-bit limits, `GOSUB`, and checked overflow, division-by-zero and bounds
-failures.
+The EM44 suite discovers the repository fixtures accepted by the default
+compact profile and runs each alongside signed32, array, control-flow and
+byte-console cases. It relinks the published `.e`, compares the rebuilt image
+byte for byte, then checks stdout, stderr and exit status against fixed
+expectations on `em_int`, host C89 and ACK Linux i386 under QEMU.
+[Corpus and execution tests](tests/compiler-em44.test.mjs)
+
+To reproduce the full comparison with GCC and `qemu-i386` on PATH, run from
+the checkout root.
+
+```sh
+sh scripts/install-ack-em.sh "$PWD/.build/toolchains/ack-em"
+ACK_EM_ROOT="$PWD/.build/toolchains/ack-em" CRISPBASIC_REQUIRE_COMPACT_CROSS=1 \
+  CRISPBASIC_EM44_REPORT="$PWD/.build/compact-proof/em44.json" \
+  node --test tests/compiler-em44.test.mjs tests/compiler-em44-output.test.mjs
+```
+
+The compact CI artifact includes `em44.json` with BASIC-to-physical source
+maps, source and artifact hashes, provider identities, the three execution
+results for each program, and diagnostics for refused sources.
+[Recorded run](validation/em44-corpus-20261205/em44.json)
 
 Before publishing either file, the builder validates the complete EM44
 version-3 header, text/data/procedure sections and declared sizes. Truncated,
