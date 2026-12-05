@@ -18,7 +18,7 @@ const COMMAND_NAMES = Object.freeze({
     b: 'break', break: 'break', clear: 'clear', del: 'clear',
     c: 'continue', continue: 'continue', s: 'step', step: 'step',
     n: 'next', next: 'next', o: 'stepout', out: 'stepout', stepout: 'stepout',
-    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print',
+    v: 'inspect', vars: 'inspect', inspect: 'inspect', p: 'print', print: 'print', dims: 'dims',
     w: 'watch', watch: 'watch', unwatch: 'unwatch', where: 'where', bt: 'where',
     l: 'list', list: 'list', q: 'quit', quit: 'quit', h: 'help', help: 'help'
 });
@@ -43,10 +43,14 @@ function parseCommand(raw, lineKind = 'physical') {
         // Equivalent spellings share one watch slot and one transcript key.
         return {verb, rest: [`${element.name}(${element.indices.join(',')})`], element};
     }
-    const required = ['break', 'print', 'watch'].includes(verb);
+    const required = ['break', 'print', 'watch', 'dims'].includes(verb);
     const optional = ['clear', 'unwatch'].includes(verb);
     if (rest.length < (required ? 1 : 0) || rest.length > (required || optional ? 1 : 0))
         throw commandError(`Invalid arguments for debug command "${name}"`);
+    if (verb === 'dims') {
+        try { encodeDebugCommand('inspectArray', {name: rest[0]}); }
+        catch (error) { throw commandError(error.message); }
+    }
     const maxLine = lineKind === 'basic' ? SOURCE_LIMITS.maxBasicLine : MAX_DEBUG_LINE;
     if (['break', 'clear'].includes(verb) && rest.length &&
         (!/^[0-9]+$/.test(rest[0]) || !Number.isSafeInteger(Number(rest[0])) ||
@@ -79,6 +83,7 @@ Interactive commands:
   o, out, stepout     Step out of the current PROC/FN
   v, vars, inspect    Inspect live defined scalar variables
   p, print VAR        Print a scalar or one array element, e.g. grid%(1,2)
+  dims NAME           Show the inclusive upper bound of each array dimension
   w, watch VAR        Auto-display VAR at every subsequent stop
   unwatch [VAR]       Remove one watch or all watches
   where, bt           Show current source file, line, call depth, and text
@@ -365,6 +370,12 @@ export async function runDebugCli(
                     if (!json) {
                         writeOut(`  ${target} = ${hit ? `${JSON.stringify(hit.value)} (${hit.kind})` : '(undefined)'}\n`);
                     }
+                } else if (verb === 'dims') {
+                    const name = rest[0];
+                    const upperBounds = await session.inspectArray(name);
+                    record(snapshots, {line: currentStop.line, depth: currentStop.depth, name, upperBounds});
+                    if (!json) writeOut(upperBounds === null ? `  ${name} = (unavailable)\n` :
+                        `  DIM ${name}(${upperBounds.join(',')})\n`);
                 } else if (verb === 'w' || verb === 'watch') {
                     const target = rest[0];
                     watches.set(target, element);

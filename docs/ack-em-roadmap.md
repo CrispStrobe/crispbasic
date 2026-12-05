@@ -555,9 +555,9 @@ hooks, Brickwright owns the Code-tab UI. Priority: P2 onwards.**
 The [native C99 session](debug-protocol.md#session-api-and-state) implements
 cooperative pause at statement hooks, including during step-over and step-out.
 Brickwright can consume the returned physical line, BASIC line and call depth.
-Its native controller can also read one ordinary array cell by name and literal
-subscripts at a stop. The session and CLI tests exercise exact values and
-dynamic binding changes in both native numeric profiles.
+At a stop its native controller can read an ordinary array's inclusive bounds
+by name and fetch one cell by literal subscripts. The session and CLI tests
+exercise exact values and dynamic binding changes in both native numeric profiles.
 Editor adoption, reset, and the EM, WASM and interpreter adapters remain open.
 
 - [ ] Build on the implemented POSIX native C99 debugger and preserve its

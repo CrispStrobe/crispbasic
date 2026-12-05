@@ -33,15 +33,37 @@ test('array element protocol preserves canonical requests and rejects invalid va
         assert.deepEqual(parseDebugEvent(JSON.stringify({event: 'arrayElement', value})).value, value);
 });
 
+test('array dimension requests and events validate names, rank and inclusive bounds', () => {
+    const command = name => encodeDebugCommand('inspectArray', {name});
+    assert.equal(command('grid%%'), '{"cmd":"inspectArray","name":"grid%%"}\n');
+    const overhead = command('a').length - 1;
+    assert.equal(command('a'.repeat(2047 - overhead)).length, 2047);
+    assert.throws(() => command('a'.repeat(2048 - overhead)), /command limit/);
+    for (const name of ['', '1grid', 'a()', 'a.b', 'x\ny', 'bæ', null])
+        assert.throws(() => command(name), /array name/);
+    assert.throws(() => encodeDebugCommand('inspectArray', {name: 'a', indices: [0]}));
+    const parse = bounds => parseDebugEvent(JSON.stringify({event: 'array', upperBounds: bounds}));
+    for (const bounds of [null, [0], Array(32).fill(0), [2147483646]])
+        assert.deepEqual(parse(bounds).upperBounds, bounds);
+    for (const bounds of [undefined, 0, [], Array(33).fill(0), [-1], [2147483647], [0.5], ['1'], [null]])
+        assert.throws(() => parse(bounds), /Malformed/);
+    assert.throws(() => parseDebugEvent('{"event":"array","upperBounds":[0],"extra":true}'), /Malformed/);
+});
+
 test('each inspection requires its own response type, even while paused', posix, async t => {
-    for (const inspectArray of [true, false]) {
-        const wrongEvent = inspectArray ? {event: 'variables', variables: []} : {event: 'arrayElement', value: null};
+    const inspections = [
+        [session => session.inspect(), {event: 'variables', variables: []}],
+        [session => session.inspectElement('a', [0]), {event: 'arrayElement', value: null}],
+        [session => session.inspectArray('a'), {event: 'array', upperBounds: null}]
+    ];
+    for (const [inspect, expectedEvent] of inspections) for (const [, wrongEvent] of inspections) {
+        if (wrongEvent === expectedEvent) continue;
         const session = fake(t, `const fs = require('node:fs');
             fs.writeSync(3, ${JSON.stringify(entry)});
             require('node:readline').createInterface({input: fs.createReadStream(null, {fd: 4})})
                 .once('line', () => fs.writeSync(3, ${JSON.stringify(JSON.stringify(wrongEvent) + '\n')}));`);
         await session.waitForStop();
-        const pending = inspectArray ? session.inspectElement('a', [0]) : session.inspect();
+        const pending = inspect(session);
         await assert.rejects(pending, /Unexpected debug inspection response/);
         await assert.rejects(session.waitForExit(), /Unexpected debug inspection response/);
     }
@@ -81,9 +103,10 @@ test('debug host handles fragmented events and rejects concurrent control reques
     assert.throws(() => session.continue(), /stopped/);
     const stopped = await session.waitForStop();
     assert.equal(stopped.basicLine, 10);
-    const inspection = session.inspect();
+    const inspection = session.inspectArray('a');
     const rejected = assert.rejects(inspection, error => error.name === 'AbortError');
     assert.throws(() => session.inspect(), /already pending/);
+    assert.throws(() => session.inspectElement('a', [0]), /already pending/);
     assert.throws(() => session.continue(), /already pending/);
     const done = await session.terminate();
     await rejected;

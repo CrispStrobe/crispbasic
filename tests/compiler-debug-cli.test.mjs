@@ -21,6 +21,7 @@ test('debug CLI --help prints usage and interactive commands', () => {
     assert.match(result.stdout, /--commands LIST/);
     assert.match(result.stdout, /--line-kind KIND/);
     assert.match(result.stdout, /physical \(default\) or basic/);
+    assert.match(result.stdout, /dims NAME .*inclusive upper bound/);
 });
 
 test('debug CLI runs scripted breakpoints, stepping, variable inspection, and clean exit as JSON', {skip: isWindows}, async t => {
@@ -307,6 +308,38 @@ test('interactive array watches survive an invalid selector and display the upda
         assert.match(result.stdout, /--- Program Output ---\n255\r\n/);
     });
 
+test('debug CLI dims snapshots expose inclusive bounds at the requested stop', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-dims-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'bounds.bas'), 'grid%%=7\nDIM grid%%(0,3),row$(0)\nPRINT ;grid%%\nEND\n');
+    const result = run(['bounds.bas', '--commands',
+        'step;dims grid%%;step;dims grid%%;dims row$;dims Grid%%;print grid%%;continue', '--json'], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    const receipt = JSON.parse(result.stdout);
+    assert.deepEqual(receipt.snapshots, [
+        {line: 2, depth: 0, name: 'grid%%', upperBounds: null},
+        {line: 3, depth: 0, name: 'grid%%', upperBounds: [0, 3]},
+        {line: 3, depth: 0, name: 'row$', upperBounds: [0]},
+        {line: 3, depth: 0, name: 'Grid%%', upperBounds: null},
+        {line: 3, depth: 0, query: 'grid%%', variable: {name: 'grid%%', kind: 'integer', value: '7'}}
+    ]);
+    assert.equal(receipt.stdout, '7\r\n');
+});
+
+test('interactive dims recovers from a cell selector and prints the current DIM bounds', {skip: isWindows}, async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-dims-prompt-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    await writeFile(join(dir, 'bounds.bas'), 'DIM grid%(1,3)\nPRINT ;grid%(0,0)\nEND\n');
+    const result = spawnSync(process.execPath, [cli, 'debug', 'bounds.bas'], {
+        cwd: dir, encoding: 'utf8', timeout: 30000, input: 'dims grid%\ndims grid%(1,2)\nstep\ndims grid%\ncontinue\n'
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.match(result.stderr, /array name/);
+    assert.match(result.stdout, /  grid% = \(unavailable\)/);
+    assert.match(result.stdout, /  DIM grid%\(1,3\)/);
+    assert.match(result.stdout, /--- Program Output ---\n0\r\n/);
+});
+
 test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
@@ -356,6 +389,7 @@ test('debug CLI refuses mistyped and malformed scripts before opening the source
     for (const commands of [
         'continuu;continue', 'break zero;continue', 'continue unexpected', 'watch',
         'watch a(FNside)', 'print a(1+1)', 'unwatch a(-1)', 'print a()', 'print a%(0,)',
+        'dims', 'dims a b', 'dims grid()', 'dims fields.x', 'dims 8',
         'watch a(2147483648)', `watch a(${Array(33).fill(0).join(',')})`,
         `watch ${'a'.repeat(2010)}(0)`
     ]) {

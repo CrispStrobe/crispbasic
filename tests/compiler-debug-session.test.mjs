@@ -425,7 +425,62 @@ test('array element watches read exact values and current LOCAL bindings without
     }
 });
 
-test('array element watches preserve BASIC string descriptors during raw-memory updates', posix, async t => {
+test('array inspection reports inclusive DIM bounds through nested LOCAL and formal bindings', posix, async t => {
+    const globalBounds = [1, 2, 0];
+    const maxRankBounds = [...Array(31).fill(0), 2];
+    const source = [
+        `10 DIM Grid%(1,2,0),grid%(0),deep%(${maxRankBounds.join(',')})`,
+        '20 Grid%=42:Grid%(1,2,0)=7',
+        '30 PROCouter(Grid%())',
+        '40 PRINT ;Grid%;":";DIM(Grid%());":";Grid%(1,2,0)',
+        '50 END',
+        '100 DEF PROCouter(alias%())',
+        '110 LOCAL Grid%()',
+        '120 DIM Grid%(0)',
+        '130 PROCinner',
+        '140 PRINT ;DIM(Grid%(),1);":";alias%(1,2,0)',
+        '150 ENDPROC',
+        '200 DEF PROCinner',
+        '210 LOCAL Grid%()',
+        '220 DIM Grid%(3,1)',
+        '230 PRINT ;DIM(Grid%(),1);":";DIM(Grid%(),2)',
+        '240 ENDPROC'
+    ].join('\n') + '\n';
+
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const {executable} = await build(t, source, {numericProfile});
+        const direct = execFileSync(executable, {env: {...process.env, CRISPBASIC_DBG_EVT_FD: '', CRISPBASIC_DBG_CMD_FD: ''}});
+        assert.equal(direct.toString('latin1'), '3:1\r\n0:7\r\n42:3:7\r\n');
+        const debug = session(t, executable);
+        await debug.waitForStop();
+        assert.equal(await debug.inspectArray('Grid%'), null);
+
+        const stops = [
+            // The formal keeps the global array while two LOCAL bindings replace Grid%.
+            [30, globalBounds, null], [120, null, globalBounds], [130, [0], globalBounds],
+            [220, null, globalBounds], [230, [3, 1], globalBounds],
+            [140, [0], globalBounds], [40, globalBounds, null]
+        ];
+        debug.setBreakpoints(stops.map(([line]) => line), {lineKind: 'basic'});
+        for (const [line, bounds, aliasBounds] of stops) {
+            debug.continue();
+            assert.equal((await debug.waitForStop()).basicLine, line);
+            assert.deepEqual(await debug.inspectArray('Grid%'), bounds, `Grid% at ${line}`);
+            assert.deepEqual(await debug.inspectArray('alias%'), aliasBounds, `alias% at ${line}`);
+        }
+        assert.deepEqual(await debug.inspectArray('grid%'), [0]);
+        assert.deepEqual(await debug.inspectArray('deep%'), maxRankBounds);
+        assert.equal(await debug.inspectArray('GRID%'), null);
+        assert.deepEqual(await debug.inspectElement('Grid%', [1, 2, 0]), {kind: 'integer', value: '7'});
+        debug.continue();
+        const done = await debug.waitForExit();
+        assert.equal(done.exitCode, 0, done.stderr.toString());
+        assert.deepEqual(done.stdout, direct);
+        assert.equal(done.stderr.length, 0);
+    }
+});
+
+test('array watches preserve BASIC string descriptors during raw-memory updates', posix, async t => {
     const source = [
         '10 DIM a$(2)', '20 a$(0)="sample"', '30 a$(1)="neighbour"', '40 p%%=^a$(0)',
         '50 save%=!p%%', '60 !p%%=0', '70 t%=1', '80 !p%%=save%', '90 PRINT a$(0)', '100 END'
@@ -436,11 +491,13 @@ test('array element watches preserve BASIC string descriptors during raw-memory 
     debug.setBreakpoints([70, 90], {lineKind: 'basic'});
     debug.continue();
     assert.equal((await debug.waitForStop()).basicLine, 70);
+    assert.deepEqual(await debug.inspectArray('a$'), [2]);
     assert.equal(await debug.inspectElement('a$', [0]), null);
     assert.deepEqual(await debug.inspectElement('a$', [1]), {kind: 'string', value: 'neighbour'});
     assert.equal(await debug.inspectElement('a$', [0]), null);
     debug.continue();
     assert.equal((await debug.waitForStop()).basicLine, 90);
+    assert.deepEqual(await debug.inspectArray('a$'), [2]);
     assert.deepEqual(await debug.inspectElement('a$', [0]), {kind: 'string', value: 'sample'});
     debug.continue();
     const done = await debug.waitForExit();
@@ -543,6 +600,10 @@ test('compiled command parser refuses lookalikes, oversized and truncated JSON c
         '{"cmd":"setBasicBreakpoints","lines":[1e1]}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10],"kind":"basic"}\n',
         '{"cmd":"setBasicBreakpoints","lines":[10]',
+        '{"cmd":"inspectArray"}\n',
+        '{"cmd":"inspectArray","name":""}\n',
+        '{"cmd":"inspectArray","name":"a(0)"}\n',
+        '{"cmd":"inspectArray","name":"x%","indices":[0]}\n',
         '{"cmd":"inspectElement","name":"a%%","indices":[]}\n',
         '{"cmd":"inspectElement","name":"a%%","indices":[01]}\n',
         '{"cmd":"inspectElement","name":"a%%","indices":[-1]}\n',

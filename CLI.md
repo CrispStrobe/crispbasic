@@ -70,9 +70,11 @@ for an automated transcript. `--input FILE` supplies the BASIC program's
 input; stdin remains the debugger command channel. `--allow-file-io` retains
 the compiler's explicit native filesystem opt-in.
 
-At a stop, `print grid%(1,2)` reads one array element, and `watch grid%(1,2)`
-follows that element at later stops. Type suffixes and case select the BASIC
-binding. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
+At a stop, `dims grid%` shows the current array's inclusive upper bounds.
+For example, `DIM grid%(1,2)` means that indices run from 0 to 1 on the first
+axis and from 0 to 2 on the second. Use `print grid%(1,2)` to read that cell
+or `watch grid%(1,2)` to follow it at later stops. Type suffixes and case
+select the BASIC binding. The [debugger guide](docs/debug-protocol.md#command-line-debugger)
 describes scripting, exact values, resource limits and cleanup.
 
 ## Run and inspect

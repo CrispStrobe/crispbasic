@@ -8,7 +8,7 @@ export const MAX_DEBUG_LINE = 0x7fffffff;
 export const MAX_DEBUG_COMMAND_BYTES = 2048;
 export const DEBUG_COMMANDS = Object.freeze([
     'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints', 'pause',
-    'inspectElement'
+    'inspectElement', 'inspectArray'
 ]);
 
 export function validateBreakpoints(lines, options = {}) {
@@ -32,23 +32,31 @@ export function encodeDebugCommand(cmd, payload = {}) {
     if (!DEBUG_COMMANDS.includes(cmd)) throw new TypeError(`unknown debug command: ${cmd}`);
     if (!payload || typeof payload !== 'object' || Array.isArray(payload))
         throw new TypeError('unexpected debug command payload');
-    if (cmd === 'inspectElement') {
-        const {name, indices} = payload;
-        if (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'name') || !Object.hasOwn(payload, 'indices') ||
+    if (cmd === 'inspectArray' || cmd === 'inspectElement') {
+        const {name} = payload;
+        if (!Object.hasOwn(payload, 'name') ||
             typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES ||
             !/^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name))
-            throw new TypeError('expected an ordinary BASIC array name and indices');
-        const rank = Array.isArray(indices) ? indices.length : 0;
-        if (!Number.isInteger(rank) || rank < 1 || rank > 32)
-            throw new RangeError('array inspection requires 1 to 32 indices');
-        const subscripts = [];
-        for (let axis = 0; axis < rank; axis++) {
-            const index = indices[axis];
-            if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
-                throw new RangeError('array indices must be integers from 0 to 2147483647');
-            subscripts.push(index);
+            throw new TypeError('expected an ordinary BASIC array name');
+        const command = {cmd, name};
+        if (cmd === 'inspectElement') {
+            if (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'indices'))
+                throw new TypeError('expected an ordinary BASIC array name and indices');
+            const {indices} = payload;
+            const rank = Array.isArray(indices) ? indices.length : 0;
+            if (!Number.isInteger(rank) || rank < 1 || rank > 32)
+                throw new RangeError('array inspection requires 1 to 32 indices');
+            command.indices = [];
+            for (let axis = 0; axis < rank; axis++) {
+                const index = indices[axis];
+                if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
+                    throw new RangeError('array indices must be integers from 0 to 2147483647');
+                command.indices.push(index);
+            }
+        } else if (Object.keys(payload).length !== 1) {
+            throw new TypeError('array dimensions require only the array name');
         }
-        const wire = JSON.stringify({cmd, name, indices: subscripts}) + '\n';
+        const wire = JSON.stringify(command) + '\n';
         // The validated grammar is ASCII, so string length is also the wire byte count.
         if (wire.length >= MAX_DEBUG_COMMAND_BYTES) throw new RangeError('array inspection exceeds debug command limit');
         return wire;
@@ -88,6 +96,11 @@ export function parseDebugEvent(line) {
     } else if (valid && event.event === 'arrayElement') {
         valid = keys(event, ['event', 'value']) && (event.value === null ||
             (object(event.value) && keys(event.value, ['kind', 'value']) && validValue(event.value)));
+    } else if (valid && event.event === 'array') {
+        const bounds = event.upperBounds;
+        valid = keys(event, ['event', 'upperBounds']) && (bounds === null ||
+            (Array.isArray(bounds) && bounds.length >= 1 && bounds.length <= 32 &&
+                bounds.every(bound => integer(bound, 0) && bound <= 0x7ffffffe)));
     } else valid = false;
     if (!valid) throw new Error('Malformed or unsupported debug event');
     return event;
