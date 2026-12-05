@@ -11,8 +11,8 @@ import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
-import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, recoveryInput, recoveryRetry, recoverySetup,
-    tooltipMouse, uiInput, verifyFileMenuColours} from './sdlide-ui-probe.mjs';
+import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
+    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, tooltipMouse, uiInput, verifyFileMenuColours} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -54,21 +54,24 @@ const edit = recovery || chooser || process.env.CRISPBASIC_IDE_EDIT === '1';
 const newFile = !sdlide && process.env.CRISPBASIC_IDE_NEW_FILE === '1';
 const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
+const menuTiming = process.env.CRISPBASIC_IDE_MENU_TIMING === '1';
+if (menuTiming && !sdlide) throw new Error('Menu timing requires SDLIDE');
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
 const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.CRISPBASIC_IDE_EDIT === '1',
-    newFile, debug, ui, files];
+    newFile, debug, ui, files, menuTiming];
 if (scenarios.filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const savedFixture = reopen ? await readFile(values.reopen) : undefined;
 if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
-const addinReady = join(scratch, 'addin-ready');
+const inputReady = join(scratch, 'input-ready');
+const unbufferedOutput = addin || menuTiming ? {NSUnbufferedIO: 'YES'} : {};
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput(addinReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -170,14 +173,19 @@ async function runEditor(executable, commandArgs, cwd, env) {
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
     let stdout = '', stderr = '', recoveryDiagnostic, addinRendered = false, reopenedEditVisible = false;
+    let fixtureReady = false;
     child.stdout.on('data', chunk => {
         stdout = (stdout + chunk.toString('latin1')).slice(-16000);
         if (reopen && stdout.includes('IDE e2e runs headless-check')) reopenedEditVisible = true;
+        if (menuTiming && !fixtureReady && stdout.includes('IDE e2e runs')) {
+            fixtureReady = true;
+            writeFileSync(inputReady, '');
+        }
         if (recovery && stdout.includes('Cannot run the SDLIDE child interpreter'))
             recoveryDiagnostic = 'Cannot run the SDLIDE child interpreter';
         if (addin && !addinRendered && stdout.includes('Examining line') && stdout.includes('Main program')) {
             addinRendered = true;
-            writeFileSync(addinReady, '');
+            writeFileSync(inputReady, '');
         }
     });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
@@ -220,6 +228,7 @@ try {
         instrumented = instrumented.replace('\nPROCbridge\n', '\ntapPolls%=0:tapY%=0\nPROCbridge\n')
             .replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tapPointer);
     }
+    if (menuTiming) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + menuTimingSetup + '\nPROCbridge\n');
     if (files) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + filesSetup + '\nPROCbridge\n')
             .replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', filesPointer) + filesProcedures;
@@ -266,11 +275,11 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
-            ...process.env, ...(addin ? {NSUnbufferedIO: 'YES'} : {}),
+            ...process.env, ...unbufferedOutput,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
-        const env = {...process.env, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
+        const env = {...process.env, ...unbufferedOutput, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
             SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
         if (sdlide) env.CRISPBASIC_IN_PROCESS_DOCUMENT = join(directory, 'hello.bbc');
@@ -318,6 +327,12 @@ PROCrespond`) + profiling;
         await copyFile(join(directory, 'addin-quit.bmp'), join(result, 'addin-quit.bmp'));
         const summary = {name, exitCode, addin: 'crossref.bbc', renderedTree: 'Main program', quit: 'File > Exit',
             addinSha256: createHash('sha256').update(addinBytes).digest('hex')};
+        await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+        console.log(JSON.stringify(summary));
+    } else if (menuTiming) {
+        const menus = summarizeMenuTimes(await readFile(join(directory, 'menu-timing.csv'), 'latin1'));
+        const summary = {name, exitCode, menus};
+        await mkdir(result);
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));
     } else if (ui) {

@@ -55,6 +55,52 @@ WHEN 7:
 IF a%(0)=0 THEN PROCprobeEvent(&100,0,0,""):probeStage%=8
 ENDCASE`;
 
+const sdlideMenus = [['File', 17], ['Edit', 62], ['Utilities', 121], ['Options', 193], ['Run', 251], ['Help', 302]];
+const menuTrials = 5;
+
+export const menuTimingSetup = `DIM menuX%(${sdlideMenus.length - 1})
+menuX%()=${sdlideMenus.map(([, x]) => x).join(',')}
+menuTimingFile%=OPENOUT("menu-timing.csv")`;
+
+export const menuTimingInput = readyFile => `CASE probeStage% OF
+WHEN 0:
+IF a%(0)=0 THEN
+IF probeSample%=0 THEN
+SYS "access","${readyFile}",0 TO probeFile%
+IF probeFile% THEN ENDPROC
+ENDIF
+PROCprobeEvent(&401,menuX%(probeSample% MOD ${sdlideMenus.length}),9,"")
+probeStage%=1
+ENDIF
+WHEN 1:
+IF a%(0)=4 THEN
+SYS "SDL_GetPerformanceCounter" TO probeStop%%
+SYS "SDL_GetPerformanceFrequency" TO probeFrequency%%
+BPUT#menuTimingFile%,STR$(1000*(probeStop%%-probeStart%%)/probeFrequency%%)+CHR$10;
+probeSample%+=1
+PROCprobeEvent(&300,27,0,"")
+probeStage%=2
+ENDIF
+WHEN 2:
+IF a%(0)=0 THEN
+IF probeSample%<${sdlideMenus.length * menuTrials} THEN probeStage%=0:ENDPROC
+CLOSE#menuTimingFile%
+PROCprobeEvent(&100,0,0,"")
+probeStage%=3
+ENDIF
+ENDCASE`;
+
+export function summarizeMenuTimes(csv) {
+    const samples = csv.trim().split('\n').map(Number);
+    assert.equal(samples.length, sdlideMenus.length * menuTrials, 'Expected one timing per menu on each pass');
+    assert.ok(samples.every(ms => Number.isFinite(ms) && ms > 0), 'Expected positive menu timings');
+    return Object.fromEntries(sdlideMenus.map(([name], index) => {
+        const timesMs = samples.filter((_, n) => n % sdlideMenus.length === index);
+        const sorted = timesMs.toSorted((a, b) => a - b);
+        return [name, {timesMs, medianMs: sorted[Math.floor(sorted.length / 2)], maxMs: sorted.at(-1)}];
+    }));
+}
+
 // SDL's dummy driver has no hardware pointer. Keep it over PRINT on the
 // second line of the standard fixture using SDLIDE's graphics coordinates.
 export const tooltipMouse = `WHEN 5:

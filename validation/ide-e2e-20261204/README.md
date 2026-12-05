@@ -267,6 +267,17 @@ and Run captures also matched the readable-menu build pixel for pixel.
 The final macOS app build measured 14–16 ms across three headless Run-menu
 trials with readable menus enabled.
 
+To time the six menus in the packaged SDLIDE, run the verifier with
+`CRISPBASIC_IDE_MENU_TIMING=1`. It waits for the fixture listing to render
+before sending the first click. It records five samples per menu from
+click injection to the first input poll after drawing, with the median and
+maximum in `summary.json`. These timings use SDL’s dummy video driver.
+
+```sh
+CRISPBASIC_IDE_MENU_TIMING=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_MENU_TIMING_RESULTS
+```
+
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
 compiled and 0.41 s interpreted. Timing starts at process launch and ends at

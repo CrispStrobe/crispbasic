@@ -74,6 +74,8 @@ jobs:
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-addin-exit"
           CRISPBASIC_IDE_UI=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menus"
+          CRISPBASIC_IDE_MENU_TIMING=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menu-timing"
           CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed TouchIDE/CrispBASIC TouchIDE In Process.app" "$results/touchide-tap"
       - name: Retain host, build and interaction receipts
