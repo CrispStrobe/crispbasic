@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {patchWasmUpstream} from '../wasm/patch-upstream.mjs';
 import {WASM_LOCAL_INPUTS, WASM_UPSTREAM_INPUTS} from '../wasm/build-inputs.mjs';
 import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
+import {gcdBuildInputs, gcdNotices} from '../src/crisplib-json-package.mjs';
 import {base64BuildInputs, base64Notices} from '../src/crisplib-json-package.mjs';
 import {iniBuildInputs, iniNotices, jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
@@ -21,8 +22,10 @@ const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).
 const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
 const emcc = process.env.EMCC || 'emcc';
 const q8Root = process.env.CRISPLIB_Q8_ROOT ? resolve(process.env.CRISPLIB_Q8_ROOT) : null;
+const gcdRoot = process.env.CRISPLIB_GCD_ROOT ? resolve(process.env.CRISPLIB_GCD_ROOT) : null;
 const base64Root = process.env.CRISPLIB_BASE64_ROOT ? resolve(process.env.CRISPLIB_BASE64_ROOT) : null;
 const q8Inputs = q8Root ? q8BuildInputs(q8Root) : [];
+const gcdInputs = gcdRoot ? gcdBuildInputs(gcdRoot) : [];
 const base64Inputs = base64Root ? base64BuildInputs(base64Root) : [];
 const iniRoot = process.env.CRISPLIB_INI_ROOT ? resolve(process.env.CRISPLIB_INI_ROOT) : null;
 const iniInputs = iniRoot ? iniBuildInputs(iniRoot) : [];
@@ -88,6 +91,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
 // this flag it changes overlapping memmove calls into memcpy (string corruption).
 const memoryFlags = ['-fno-delete-null-pointer-checks'];
 if (q8Root) includes.push('-DCRISPLIB_Q8=1', '-I', q8Root, '-I', join(q8Root, 'include'));
+if (gcdRoot) includes.push('-DCRISPLIB_GCD=1', '-I', gcdRoot, '-I', join(gcdRoot, 'include'));
 if (base64Root) includes.push('-DCRISPLIB_BASE64=1', '-I', base64Root, '-I', join(base64Root, 'include'));
 if (iniRoot) includes.push('-DCRISPLIB_INI=1', '-I', iniRoot, '-I', join(iniRoot, 'include'));
 if (jsonRoot) includes.push('-DCRISPLIB_JSON=1', '-I', jsonRoot, '-I', join(jsonRoot, 'include'));
@@ -106,6 +110,11 @@ for (const name of ['crispbasic', 'emscripten-host']) {
 if (q8Root) {
     const object = join(work, 'crisplib-q8.o');
     runCompiler(['-O2', ...includes, '-c', join(q8Root, 'c/core/q8.c'), '-o', object]);
+    objects.push(object);
+}
+if (gcdRoot) {
+    const object = join(work, 'crisplib-gcd.o');
+    runCompiler(['-O2', ...includes, '-c', join(gcdRoot, 'c/core/gcd.c'), '-o', object]);
     objects.push(object);
 }
 if (base64Root) {
@@ -133,6 +142,7 @@ const settings = [
     '-sASSERTIONS=1', '-sSTACK_OVERFLOW_CHECK=2', '-sABORTING_MALLOC=0',
     '-sEXPORTED_FUNCTIONS=' + JSON.stringify(['_crisp_run', '_crisp_simulation_abi', '_malloc', '_free',
         ...(q8Root ? ['_crisp_q8_abi'] : []),
+        ...(gcdRoot ? ['_crisp_gcd_abi'] : []),
         ...(base64Root ? ['_crisp_base64_abi'] : []),
         ...(iniRoot ? ['_crisp_ini_abi'] : []),
         ...(jsonRoot ? ['_crisp_json_abi'] : [])]),
@@ -167,6 +177,11 @@ if (q8Root) {
     for (const [name, path] of Object.entries(q8Notices))
         writeFileSync(join(work, 'licenses', name), readFileSync(join(q8Root, path)));
 }
+if (gcdRoot) {
+    gcdBuildInputs(gcdRoot);
+    for (const [name, path] of Object.entries(gcdNotices))
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(gcdRoot, path)));
+}
 if (base64Root) {
     base64BuildInputs(base64Root);
     for (const [name, path] of Object.entries(base64Notices))
@@ -192,6 +207,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     compiler, compilerCommand, settings, memoryFlags, sourceInputs: verified, toolchain, imports,
     localSourceInputs, ...(iniRoot ? {crisplibIniInputs: iniInputs} : {}),
     ...(q8Root ? {crisplibQ8Inputs: q8Inputs} : {}),
+    ...(gcdRoot ? {crisplibGcdInputs: gcdInputs} : {}),
     ...(base64Root ? {crisplibBase64Inputs: base64Inputs} : {}),
     ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
     moduleSha256: createHash('sha256').update(readFileSync(output)).digest('hex'),
