@@ -60,3 +60,24 @@ The Z80 in [bw-board at b63701e5](https://github.com/CrispStrobe/bw-board/tree/b
 ```sh
 SDCC=sdcc node "$V/spectrum.mjs" "$SDK" "$BW_BOARD"
 ```
+
+## CRC, signed search and signed sort in one Spectrum ROM
+
+At CrispBASIC `c33afd21df4d8c6181526f6393bfd52568909d56`, the Spectrum CLI emitted one compact program using all three opt-ins. SDCC 4.2.0 #13081 built three separate Z80 objects from the [CrispLib source used by PR #95](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530). The regular Spectrum ROM builder linked and verified a 16,384-byte image, SHA-256 `6f88f51a72c3ec05d90443e28b6f810d70e05dbd1376fe9f8be2f9a84859723b`.
+
+The pinned Z80 booted from reset and halted after printing these three rows:
+
+```text
+10673 0
+-32768 -3 -3 32767
+11 30
+```
+
+The first row contains the CRC of the ASCII bytes for `123456789` and the successful sort status. The second row is the signed ascending order of the input `32767, -3, -32768, -3`. In the third row, the first pair gives index 1 and found flag 1 for the duplicate −3. The second pair gives insertion index 3 and found flag 0 for 20. The replay constructs its expected screen from these fixed results and glyphs, then compares all 6,144 bitmap bytes and all 768 attributes. The earlier two-provider replay also reproduced its original ROM hash and output using its own pinned SDK.
+
+With the same pinned emulator checkout as above and a separate SDK checkout for sort:
+
+```sh
+git -C "$SORT_SDK" checkout --detach 08c26a51778de3a2a2a24c6f5822eb4b8474a530
+SDCC=sdcc node "$V/spectrum.mjs" "$SORT_SDK" "$BW_BOARD" --sort
+```
