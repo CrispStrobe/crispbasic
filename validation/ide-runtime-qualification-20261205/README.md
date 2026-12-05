@@ -1,6 +1,6 @@
 # Compiled IDE and runtime qualification, 5 December 2026
 
-[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) combines the existing compiled IDE, Priority 14 and later ARMv7 histories. Its merge of [PR #91](https://github.com/CrispStrobe/crispbasic/pull/91) resolves the incoming numeric DATA change in the IDE compiler's mode-aware scanner. The branch began on the Calliope main at `607e95d` and includes the merged KIM-1 main at `6801263`. Both compact continuation tests and the KIM-1 workflow remain enabled. The integration includes the later ARM binary64 overflow audit, macOS application build instructions and headless defaults, and the x86-64 TouchIDE build at `1bf1bfe`. The separate Linux-IDE and ARMv7 diagnostic workflows retain their experimental triggers. The Spectrum/micro:bit target work (#90) and CrispLib CRC-16 (#92) remain in their own PRs. After KIM-1 merged, a merge preview identified four target catalog, documentation and test conflicts with #90, and a compiler conflict with #92.
+[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) combines the existing compiled IDE, Priority 14 and later ARMv7 histories. Its merge of [PR #91](https://github.com/CrispStrobe/crispbasic/pull/91) resolves the incoming numeric DATA change in the IDE compiler's mode-aware scanner. The branch began on the Calliope main at `607e95d` and includes the merged KIM-1 main at `6801263`. Both compact continuation tests and the KIM-1 workflow remain enabled. The integration includes the later ARM binary64 overflow audit, macOS application build instructions and headless defaults, and the x86-64 TouchIDE build at `1bf1bfe`. The separate Linux-IDE and ARMv7 diagnostic workflows retain their experimental triggers. The Spectrum/micro:bit target work (#90) and CrispLib consumer changes (#92 and the stacked #93) remain in their own PRs. The updated Spectrum branch at `d24aa29` merged cleanly in a preview after its author reconciled KIM-1. The two CrispLib branches overlap the tokenizer changes in `src/compiler/index.mjs` and need reconciliation when they are integrated.
 
 ## Unchanged IDEs and Linux editor interaction
 
@@ -33,3 +33,16 @@ With this change, [TouchIDE edited and saved the file](linux-touchide-edit.json)
 On Linux x64, Cortex-A7 ARMv7 and Cortex-A53 AArch64, the unmodified headless interpreter host could exit with SIGSEGV during the locked library test. It had mapped only the initial BASIC workspace. BBCSDL loads modules above HIMEM. The repaired host reserves the larger address range while preserving the initial 32 MiB HIMEM on a normal allocation. A constrained reservation produces BASIC error 512, `No room`, at the calling BASIC line. The file-CALL check also covers the return record that BBCSDL appends after loading a module.
 
 The unchanged library fixture passed on all three CPUs. The [sortlib comparison](../ide-rest-20261204/linux-x64-sortlib.json) records the 161 bytes produced by both Linux interpreter front ends, the compiled runtime's machine-code boundary and the working compiled table-sort control. The Linux x64 native runtime passed all 89 tests and the library differential passed 10. Both QEMU runtime sweeps then passed 87 tests with one platform skip and one CLI readiness timeout. An isolated replay with the emulator-specific deadline passed the complete pipe cleanup assertions on each CPU. Native x64 retains its original test deadline.
+
+## Completed local suites
+
+| Suite | Passed | Skipped | Execution |
+| --- | ---: | ---: | --- |
+| [Compiler](compiler.log.gz) | 3,317 | 33 | Frozen compiler tree `27dd4590` from `f92d4b5`. Node 24.22.3, GCC 14.2 and Emscripten 4.0.23, with the pinned Wasm interpreter built using 3.1.64. |
+| [Linux x64 native differential](native-differential.log.gz) | 1,905 | 0 | Includes the time-string suite, the restored sortlib comparison and the rebuilt native host from `51f7aca`. |
+| [Wasm differential](wasm-differential.log.gz) | 1,716 | 0 | Full rerun after the inline FN parser fix at `05180fa`. Later numeric, memory and wide-integer changes also have focused replays. |
+| Standard source suite | 470 | 1 | One platform-specific skip. |
+| GitHub workflow tests | 116 | 0 | All workflow definitions, including the KIM-1 and compiled Linux editor gates. |
+| Expanded KIM-1 | 2 | 0 | cc65 V2.19 and pinned bw-board `b63701e5`. The monitor executed the compiled program twice and returned from a division-by-zero error. |
+
+All listed suites finished with zero failures. The 33 compiler skips cover platform-specific cross-compilers, CPU emulators and one Windows check. The traced Linux environment requires `ASAN_OPTIONS=detect_leaks=0` for this run. AddressSanitizer and UndefinedBehaviorSanitizer remained enabled in the tests that use them. The corpus rerun prepared 107 programs, performed 156 interpreter and 170 compiled executions, completed 154 exact comparisons and recorded zero failures. Subsequent hosted results are tracked on PR #89.
