@@ -312,8 +312,8 @@ export const dataSyntaxCases = [
     {
         "id": "point-arithmetic",
         "name": "numeric DATA bare point in expressions and adjacent fields",
-        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 FOR i%=1 TO 8:READ n:PRINT ;n:NEXT\n30 END\n100 DATA .,+.,. + 2,.+.5,2*.,.E-2+8,.E+,1.+.\n",
-        "output": "0\r\n0\r\n2\r\n0.5\r\n0\r\n8\r\n0\r\n1\r\n"
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 FOR i%=1 TO 10:READ n:PRINT ;n:NEXT\n30 END\n100 DATA .,+.,. + 2,.+.5,2*.,.E-2+8,.E+,1.+.,.5E+,.5E-\n",
+        "output": "0\r\n0\r\n2\r\n0.5\r\n0\r\n8\r\n0\r\n1\r\n0.5\r\n0.5\r\n"
     },
     {
         "id": "point-double",
