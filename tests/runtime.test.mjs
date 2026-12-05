@@ -61,18 +61,26 @@ test('native reports No room when a limited reservation cannot fit a module',
         // HIMEM, so the first INSTALL cannot fit even the list terminator.
         const session = sessionFor(t, {runner: {executable: '/bin/sh',
             args: ['-c', 'ulimit -v 49152 && exec "$@"', 'limited-native']}});
+        const cwd = await mkdtemp(path.join(tmpdir(), 'crispbasic-module-test-'));
+        t.after(() => rm(cwd, {recursive: true, force: true}));
+        // A single zero is a complete empty tokenised module. Its CALL record
+        // and file fit in 12 bytes, but its appended return needs 15 in total.
+        await writeFile(path.join(cwd, 'mini.bbc'), Buffer.from([0]));
         for (const lines of [
             ['INSTALL @lib$+"stringlib"'],
             ['HIMEM=HIMEM-8', 'INSTALL @lib$+"stringlib"'],
-            ['HIMEM=HIMEM-8', 'CALL @lib$+"stringlib"']
+            ['HIMEM=HIMEM-12', 'CALL "mini"']
         ]) {
-            const result = await session.run([...lines, 'PRINT "loaded"', 'END'].join('\n'));
+            const result = await session.run([...lines, 'PRINT "loaded"', 'END'].join('\n'), {cwd});
             assert.equal(result.status, 'error');
             assert.equal(result.error.code, 512);
             assert.equal(result.error.message, 'No room');
             assert.equal(result.error.line, lines.length);
             assert.equal(result.text, '');
         }
+        const result = await session.run('HIMEM=HIMEM-16\nCALL "mini"\nPRINT "returned"\nEND', {cwd});
+        assert.equal(result.status, 'completed', JSON.stringify(result.error));
+        assert.equal(result.text, 'returned\r\n');
     });
 
 test('the real core executes structured BASIC, procedures, functions, arrays and strings', async t => {
