@@ -19,6 +19,7 @@ import {fastSDLIDEMenus, loadSDLIDEKeywords, readableSDLIDEMenus} from '../../sr
 import {compileSource} from '../../src/compiler/index.mjs';
 import {loadLockedLibraries} from '../../src/library-lock.mjs';
 import {validateIDEResourceLock} from '../../src/ide-resources.mjs';
+import {touchIDEDirectorySort} from './touchide-directory-sort.mjs';
 import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -85,6 +86,10 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
+        if (process.platform === 'linux' && process.arch === 'x64') {
+            adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256);
+            sourceAdjustments.push('Linux x64 TouchIDE directory type/name sort via the bounded compiled @fn%(14)');
+        }
     } else {
         const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%';
         if (source.split(timer).length !== 2) throw new Error('Locked SDLIDE timer handler no longer matches');
