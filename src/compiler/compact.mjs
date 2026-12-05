@@ -334,10 +334,11 @@ class CompactGenerator {
         } else if (node.kind === 'prng-next') {
             const state = this.expression(node.args[0]);
             value = `(cb_int)cl_basic_prng_next(${state})`;
-        } else if (node.kind === 'q8-mul' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
+        } else if (node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
             const args = node.args.map(arg => this.expression(arg));
             const name = node.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
                 node.kind === 'ini-call' ? 'cl_front_ini_' + node.name.slice('FNclini'.length) :
+                node.kind === 'base64-call' ? 'cl_front_base64_' + node.name.slice('FNclb64'.length) :
                 node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
                 node.kind === 'hex-pair' ? 'cl_basic_hex_pair' : node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                 node.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
@@ -356,7 +357,7 @@ class CompactGenerator {
                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'q8-mul' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
+        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next') && this.parser.hasContinuations)
             this.emit(`cb_line = ${node.endLine}UL;`);
         this.emit(`${output} = ${value};`);
         return output;
@@ -596,6 +597,7 @@ class CompactGenerator {
             prelude(this.target, this.prepared.lines.at(-1)?.line ?? 1) + compactPlatform(this.target) + runtime +
             (this.parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-arguments.h"\n' : '') +
             (this.parser.hasCrispLibIni ? '\n#include "bindings/shared/ini-stage.h"\n' : '') +
+            (this.parser.hasCrispLibBase64 ? '\n#include "bindings/shared/base64-stage.h"\n' : '') +
             (this.parser.hasCrispLibJson ? '\n#include "bindings/shared/json-stage.h"\n' : '') +
             (this.parser.hasCrispLibHex ? '\n#include "bindings/basic/hex-arguments.h"\n' : '') +
             (this.parser.hasCrispLibPrng ? '\n#include "bindings/basic/prng-arguments.h"\n' : '') +

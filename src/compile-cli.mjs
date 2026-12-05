@@ -18,6 +18,7 @@ By default write program.c and build a native executable with GCC.
   --emit-project      Export an Arduino SDK project ZIP without building firmware
   --allow-crisplib-q8  Enable raw Q8.8 multiplication with --emit-c and CrispLib
   --allow-crisplib-ini  Enable bounded INI lookups with --emit-c and CrispLib
+  --allow-crisplib-base64  Enable bounded Base64 decoding with --emit-c and CrispLib
   --allow-crisplib-json  Enable byte staging and token counts with --emit-c and CrispLib
   --allow-crisplib-hex   Enable FNclhexpair with --emit-c and the CrispLib decoder
   --allow-crisplib-prng  Enable FNclprngnext with --emit-c and the CrispLib provider
@@ -78,6 +79,7 @@ export async function runCompileCli(
                 'allow-file-io': {type: 'boolean'},
                 'allow-crisplib-q8': {type: 'boolean'},
                 'allow-crisplib-ini': {type: 'boolean'},
+                'allow-crisplib-base64': {type: 'boolean'},
                 'allow-crisplib-json': {type: 'boolean'},
                 'allow-crisplib-hex': {type: 'boolean'},
                 'allow-crisplib-prng': {type: 'boolean'},
@@ -104,7 +106,7 @@ export async function runCompileCli(
             return;
         }
         const crispLibFlags = ['allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-sort',
-            'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8'];
+            'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64'];
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
             for (const flag of ['allow-file-io', 'allow-native-graphics', ...crispLibFlags]) {
@@ -160,6 +162,7 @@ export async function runCompileCli(
         const compiled = compileSource(source, {
             allowCrispLibQ8: values['allow-crisplib-q8'] ?? false,
             allowCrispLibIni: values['allow-crisplib-ini'] ?? false,
+            allowCrispLibBase64: values['allow-crisplib-base64'] ?? false,
             allowCrispLibJson: values['allow-crisplib-json'] ?? false,
             allowCrispLibHex: values['allow-crisplib-hex'] ?? false,
             allowCrispLibPrng: values['allow-crisplib-prng'] ?? false,
