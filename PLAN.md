@@ -5,6 +5,16 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## CrispLib lowercase hexadecimal encoding
+
+The [compiler reference](COMPILER.md#lowercase-hexadecimal-encoding) documents
+the opt-in encoder for native SYS, the restricted interpreter, and the rich
+and compact compilers. The [shared replay](https://github.com/CrispStrobe/CrispLib/blob/fa315a87b0fbc9b9bf22ec019b73e8a5fa84a62f/tools/test-hex_encode-basic-logo.py)
+exercises the 63-byte staging limit, retry after short capacity, all 16 digits
+and the round trip through the existing decoder. Source CI runs both generated
+C dialects. Compiler-tier CI also checks the native interpreter, standalone
+WASI application and packaged Chromium worker.
+
 ## CrispLib CRC-8/SMBUS
 
 The [compiler reference](COMPILER.md#crc-8smbus) documents `FNclcrc8` for
