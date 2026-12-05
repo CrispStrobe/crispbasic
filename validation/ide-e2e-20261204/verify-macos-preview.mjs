@@ -3,9 +3,9 @@
 import assert from 'node:assert/strict';
 import {execFile, spawn} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {lstat, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {basename, join, resolve} from 'node:path';
+import {basename, dirname, join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {promisify} from 'node:util';
 
@@ -43,7 +43,7 @@ for (const path of paths) {
             });
         });
 
-        let elapsed, result;
+        let elapsed, result, rendererPid, rendererDirectory;
         try {
             elapsed = await Promise.race([
                 rendered,
@@ -53,6 +53,13 @@ for (const path of paths) {
             assert.notEqual(elapsed, null, name + ' did not render within 60 seconds. ' + stderr);
             const workspace = join(state, name + ' In Process', 'Workspace');
             assert.deepEqual(await readFile(join(workspace, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
+            const {stdout: children} = await run('/usr/bin/pgrep', ['-P', String(child.pid)]);
+            assert.match(children.trim(), /^\d+$/, 'Expected exactly one renderer child');
+            rendererPid = Number(children.trim());
+            const {stdout: renderer} = await run('/bin/ps', ['-ww', '-p', String(rendererPid), '-o', 'command=']);
+            const rendererPath = renderer.trim();
+            assert.match(rendererPath, /^\/(?:private\/)?tmp\/crispbasic-ide-[^/]+\/bbcsdl$/);
+            rendererDirectory = dirname(rendererPath);
         } finally {
             if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
             result = await Promise.race([closed, delay(12000, null, {ref: false})]);
@@ -62,6 +69,8 @@ for (const path of paths) {
             }
         }
         assert.deepEqual(result, [0, null], name + ' did not shut down cleanly. ' + stderr);
+        assert.throws(() => process.kill(rendererPid, 0), {code: 'ESRCH'}, 'Renderer remains alive after shutdown');
+        await assert.rejects(lstat(rendererDirectory), {code: 'ENOENT'}, 'The private runtime remains after shutdown');
         console.log(name + ' rendered after relocation with a valid signature (' + (elapsed / 1000).toFixed(2) + ' s)');
     } finally {
         await rm(directory, {recursive: true, force: true});

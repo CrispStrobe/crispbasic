@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: BSD-3-Clause
-// Package the two compiled IDE preview apps with their SDL pack and standalone Node.
+// Package the two compiled IDE preview apps with their SDL runtime.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {chmod, copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
@@ -9,12 +9,13 @@ import {validateSDLAssetPath} from '../../src/bundle-sdl.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 
-const [buildPath, runtimePath, nodePath, outputPath, only] = process.argv.slice(2);
-if (process.platform !== 'darwin' || !buildPath || !runtimePath || !nodePath || !outputPath)
-    throw new Error('Usage on macOS: bundle-macos.mjs BUILD_DIR RUNTIME_PACK NODE_DISTRIBUTION OUTPUT_DIR [SDLIDE|touchide]');
+const [buildPath, runtimePath, launcherOption, outputPath, only] = process.argv.slice(2);
+if (process.platform !== 'darwin' || !buildPath || !runtimePath || !launcherOption || !outputPath)
+    throw new Error('Usage on macOS: bundle-macos.mjs BUILD_DIR RUNTIME_PACK --output OUTPUT_DIR [SDLIDE|touchide]\n' +
+        'Pipe-renderer previews use NODE_DISTRIBUTION in place of --output.');
 const root = resolve(import.meta.dirname, '../..');
 const digest = value => createHash('sha256').update(value).digest('hex');
-const output = resolve(outputPath), node = join(resolve(nodePath), 'bin/node');
+const output = resolve(outputPath);
 const build = JSON.parse(await readFile(join(buildPath, 'build.json')));
 const runtime = JSON.parse(await readFile(join(runtimePath, 'runtime.json')));
 const architecture = process.arch;
@@ -29,11 +30,17 @@ if (inProcess) {
             throw new Error('Rebuild and restage the macOS SDL runtime for the in-process IDE. Runtime source differs: ' + file);
     }
 }
-const dependencies = execFileSync('/usr/bin/otool', ['-L', node], {encoding: 'utf8'}).split('\n').slice(1).filter(Boolean);
-if (!dependencies.length || dependencies.some(line => !/^\s*(\/usr\/lib\/|\/System\/Library\/)/.test(line)))
-    throw new Error('Use a standalone macOS Node distribution with system-only dependencies');
-const nodeVersion = execFileSync(node, ['--version'], {encoding: 'utf8'}).trim();
-if (Number(nodeVersion.match(/^v(\d+)/)?.[1]) < 22) throw new Error('The preview requires Node.js 22 or later');
+let nodePath, node, nodeVersion;
+if (!inProcess) {
+    if (launcherOption === '--output') throw new Error('Pipe-renderer previews need a standalone Node distribution');
+    nodePath = resolve(launcherOption);
+    node = join(nodePath, 'bin/node');
+    const dependencies = execFileSync('/usr/bin/otool', ['-L', node], {encoding: 'utf8'}).split('\n').slice(1).filter(Boolean);
+    if (!dependencies.length || dependencies.some(line => !/^\s*(\/usr\/lib\/|\/System\/Library\/)/.test(line)))
+        throw new Error('Use a standalone macOS Node distribution with system-only dependencies');
+    nodeVersion = execFileSync(node, ['--version'], {encoding: 'utf8'}).trim();
+    if (Number(nodeVersion.match(/^v(\d+)/)?.[1]) < 22) throw new Error('The preview requires Node.js 22 or later');
+}
 
 await mkdir(output, {recursive: true});
 const existing = new Set(await readdir(output));
@@ -50,9 +57,8 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
     try {
         const app = join(scratch, title + '.app'), contents = join(app, 'Contents');
         const macos = join(contents, 'MacOS'), resources = join(contents, 'Resources');
-        const program = join(resources, 'program'), driver = join(resources, 'driver');
-        const helpers = join(contents, 'Helpers'), embeddedNode = join(helpers, 'node');
-        await Promise.all([macos, program, driver, helpers].map(path => mkdir(path, {recursive: true})));
+        const program = join(resources, 'program'), launcher = join(macos, 'launch');
+        await Promise.all([macos, program].map(path => mkdir(path, {recursive: true})));
         const executables = inProcess ? entry.files : [{path: name, sha256: entry.binarySha256}];
         if (inProcess && (executables?.length !== 2 ||
             !executables.some(({path}) => path === 'editor.dylib') || !executables.some(({path}) => path === 'dispatcher.bas')))
@@ -65,13 +71,8 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             await writeFile(join(program, file.path), bytes, {mode: file.path === name ? 0o755 : 0o644});
         }
         await Promise.all([
-            copyFile(node, embeddedNode),
-            copyFile(join(nodePath, 'LICENSE'), join(resources, 'Node-LICENSE.txt')),
             copyFile(join(root, 'LICENSE'), join(resources, 'CrispBASIC-LICENSE.txt')),
-            copyFile(join(import.meta.dirname, 'launch-macos.mjs'), join(driver, 'launch.mjs')),
             copyFile(join(import.meta.dirname, 'fixtures/hello.bbc.bin'), join(resources, 'hello.bbc')),
-            cp(join(root, 'src'), join(driver, 'src'), {recursive: true}),
-            cp(join(root, 'scripts'), join(driver, 'scripts'), {recursive: true}),
             cp(runtimePath, join(resources, 'runtime'), {recursive: true})
         ]);
         if (inProcess) {
@@ -93,13 +94,29 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             previewAdjustments: [{path: 'lib/sdldebug.bbc', description: 'Map Apple silicon debugger callbacks read-execute'}]};
             await writeFile(join(resources, 'runtime/runtime.json'), JSON.stringify(receipt, null, 2) + '\n');
         }
-        await mkdir(join(driver, 'sdl'));
-        await copyFile(join(root, 'sdl/upstream.lock.json'), join(driver, 'sdl/upstream.lock.json'));
-        await chmod(embeddedNode, 0o755);
         await writeFile(join(resources, 'program.json'), JSON.stringify({name, nodeVersion, contrast, inProcess}));
-        await writeFile(join(macos, 'launch'), '#!/bin/sh\n' +
-            'contents=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 1\n' +
-            'exec "$contents/Helpers/node" "$contents/Resources/driver/launch.mjs"\n', {mode: 0o755});
+        if (inProcess) {
+            const compiler = process.env.CC || 'cc', cache = process.env.CMAKE_C_COMPILER_LAUNCHER;
+            const flags = ['-Wall', '-Wextra', '-fobjc-arc', '-Os', '-arch', architecture === 'x64' ? 'x86_64' : 'arm64',
+                '-framework', 'Foundation', join(import.meta.dirname, 'launch-in-process.m'), '-o', launcher];
+            execFileSync(cache || compiler, cache ? [compiler, ...flags] : flags, {stdio: 'inherit'});
+        } else {
+            const driver = join(resources, 'driver'), helpers = join(contents, 'Helpers');
+            const embeddedNode = join(helpers, 'node');
+            await Promise.all([mkdir(join(driver, 'sdl'), {recursive: true}), mkdir(helpers)]);
+            await Promise.all([
+                copyFile(node, embeddedNode),
+                copyFile(join(nodePath, 'LICENSE'), join(resources, 'Node-LICENSE.txt')),
+                copyFile(join(import.meta.dirname, 'launch-macos.mjs'), join(driver, 'launch.mjs')),
+                copyFile(join(root, 'sdl/upstream.lock.json'), join(driver, 'sdl/upstream.lock.json')),
+                cp(join(root, 'src'), join(driver, 'src'), {recursive: true}),
+                cp(join(root, 'scripts'), join(driver, 'scripts'), {recursive: true})
+            ]);
+            await chmod(embeddedNode, 0o755);
+            await writeFile(launcher, '#!/bin/sh\n' +
+                'contents=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd) || exit 1\n' +
+                'exec "$contents/Helpers/node" "$contents/Resources/driver/launch.mjs"\n', {mode: 0o755});
+        }
         await writeFile(join(contents, 'Info.plist'), '<?xml version="1.0" encoding="UTF-8"?>\n' +
             '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
             '<plist version="1.0"><dict><key>CFBundleExecutable</key><string>launch</string>' +
