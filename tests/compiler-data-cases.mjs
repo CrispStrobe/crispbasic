@@ -61,15 +61,18 @@ export function registerCompilerData({name, createSession, numericProfile}) {
     }));
     // String READ consumes the same bytes that numeric READ evaluates after RESTORE.
     // Use the outer and inner lookup order to distinguish errors 26 and 14.
-    for (const [setup, error] of [
-        ['DIM x(0)', '26:100:No such variable'],
-        ['DIM arr(0)', '26:100:No such variable'],
-        ['DIM arr(0),x(0)', '14:100:Bad use of array']
+    for (const [setup, field, error] of [
+        ['DIM x(0)', 'arr(x()', '26:100:No such variable'],
+        ['DIM arr(0)', 'arr(x()', '26:100:No such variable'],
+        ['DIM arr(0),x(0)', 'arr(x()', '14:100:Bad use of array'],
+        ['DIM arr(0),x(0)', 'x()+arr(0', '14:100:Bad use of array'],
+        ['DIM arr(0)', 'x()+arr(0', '26:100:No such variable'],
+        ['DIM arr(0),x(0)', '1/0+x()+arr(0', '18:100:Division by zero']
     ]) arrayDataCases.push({
-        name: 'unclosed DATA array with a whole-array subscript: ' + setup,
+        name: 'whole array in unclosed DATA field: ' + field + ' with ' + setup,
         source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 ' + setup +
-            '\n30 READ s$:PRINT s$:RESTORE:READ n\n40 END\n100 DATA arr(x()\n',
-        output: 'arr(x()\r\n' + error + '\r\n'
+            '\n30 READ s$:PRINT s$:RESTORE:READ n\n40 END\n100 DATA ' + field + '\n',
+        output: field + '\r\n' + error + '\r\n'
     });
     fixtures.push({
         name: 'unclosed DATA stays literal for string READ before numeric RESTORE',

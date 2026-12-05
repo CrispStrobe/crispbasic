@@ -787,6 +787,7 @@ class Parser {
         // joins. Entering one directly makes the reference join forward.
         this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
         this.dataExpression = dataExpression;
+        this.hasUnclosedDataArray = false;
         this.recover = dataExpression ? null : recoverySink;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -2000,8 +2001,9 @@ class Parser {
                 const indices = hasArgs ? this.listItems(')', () => this.expression()) : null;
                 // Numeric READ resolves the array and checks each subscript before
                 // it expects a close, including when another token follows the index.
-                return {kind: 'variable', name: t.value, indices, indexStartLine,
-                    dataMissingClose: hasArgs && !this.take(')'), t};
+                const dataMissingClose = hasArgs && !this.take(')');
+                if (dataMissingClose) this.hasUnclosedDataArray = true;
+                return {kind: 'variable', name: t.value, indices, indexStartLine, dataMissingClose, t};
             }
             const isCall = t.value.startsWith('FN');
             const args = hasArgs ? this.list(')', () => isCall ? this.callArgument() : this.expression()) : [];
@@ -3511,31 +3513,31 @@ const variableKind = (name) =>
 // A deferred DATA parse error has no result. Preserve earlier evaluation,
 // releasing each finished value before the inevitable error instead of
 // retaining a string in an abandoned C expression frame.
-function dataErrorOrder(node, insideUnclosedArray = false) {
+function dataErrorOrder(node, hasUnclosedArray) {
     if (node.kind === 'data-error') {
         const before = [];
         for (const expression of node.before) {
-            const value = dataErrorOrder(expression, insideUnclosedArray);
+            const value = dataErrorOrder(expression, hasUnclosedArray);
             if (value.kind === 'data-error') return {...value, before: [...before, ...value.before]};
             before.push(value);
         }
         return {...node, before};
     }
     if (node.kind === 'variable' && node.indices) {
-        // An empty subscript inside an already malformed DATA operand can
-        // only fail when evaluated. A string READ still takes the literal.
-        if (insideUnclosedArray && !node.indices.length)
+        // Anywhere in a malformed field, a whole array fails only if READ
+        // reaches it as a scalar. String READ still takes the literal.
+        if (hasUnclosedArray && !node.indices.length)
             return {kind: 'data-error', arrayLookup: node, before: [], message: 'Bad use of array', t: node.t};
-        return {...node, indices: node.indices.map(index => dataErrorOrder(index, insideUnclosedArray || node.dataMissingClose))};
+        return {...node, indices: node.indices.map(index => dataErrorOrder(index, hasUnclosedArray))};
     }
     if (node.kind === 'unary') {
-        const value = dataErrorOrder(node.value, insideUnclosedArray);
+        const value = dataErrorOrder(node.value, hasUnclosedArray);
         return value.kind === 'data-error' ? value : {...node, value};
     }
     if (node.kind === 'binary') {
-        const left = dataErrorOrder(node.left, insideUnclosedArray);
+        const left = dataErrorOrder(node.left, hasUnclosedArray);
         if (left.kind === 'data-error') return left;
-        const right = dataErrorOrder(node.right, insideUnclosedArray);
+        const right = dataErrorOrder(node.right, hasUnclosedArray);
         if (right.kind === 'data-error') return {...right, before: [left, ...right.before]};
         return {...node, left, right};
     }
@@ -3611,7 +3613,8 @@ function dataStates(parser) {
             }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead, lowercase});
             let expression = null, numericNext;
             try {
-                expression = dataErrorOrder(expressionParser.expression());
+                const parsed = expressionParser.expression();
+                expression = dataErrorOrder(parsed, expressionParser.hasUnclosedDataArray);
                 numericNext = after(state.record, expressionParser.token.column - record.column);
             } catch (error) {
                 if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
