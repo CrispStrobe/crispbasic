@@ -46,6 +46,13 @@ export const base64Inputs = Object.freeze({
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
 export const base64Notices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
+export const base64EncodeInputs = Object.freeze({
+    "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
+    "include/crisp/base64_encode.h": "c7cbde44046354f54acc7713c187a64757b8fdc51799034d2e832206820c5ba5",
+    "c/core/base64_encode.c": "c721fe46fd2a38e7dad34710e18750e81fb677ab85a473c25ad5a8caf6c9f8d0",
+    "bindings/shared/base64_encode-stage.h": "ee66332d2961cf85d7dea0a2ab4412317e9c8b3327b14b6a4829dfdafdc90b84",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function buildInputs(directory, qualified, label) {
@@ -57,6 +64,8 @@ function buildInputs(directory, qualified, label) {
 }
 
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
+export const base64EncodeNotices = base64Notices;
+export const base64EncodeBuildInputs = directory => buildInputs(directory, base64EncodeInputs, 'Base64 encoder');
 export const base64BuildInputs = directory => buildInputs(directory, base64Inputs, 'Base64');
 export const q8BuildInputs = directory => buildInputs(directory, q8Inputs, 'Q8.8');
 export const iniBuildInputs = directory => buildInputs(directory, iniInputs, 'INI');
@@ -85,6 +94,8 @@ function runtimeNotices(exports, inputs, directory, qualified, notices, symbol, 
 export function crisplibRuntimeNotices(wasm, receipt, directory) {
     const exports = WebAssembly.Module.exports(new WebAssembly.Module(wasm));
     const notices = [
+        ...runtimeNotices(exports, receipt?.crisplibBase64EncodeInputs, directory,
+            base64EncodeInputs, base64EncodeNotices, 'crisp_base64_encode_abi', 'Base64 encoder'),
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
             base64Inputs, base64Notices, 'crisp_base64_abi', 'Base64'),
         ...runtimeNotices(exports, receipt?.crisplibQ8Inputs, directory,

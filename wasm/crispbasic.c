@@ -259,6 +259,44 @@ static int crisp_base64_function(VAR *result)
     return 1;
 }
 #endif
+#ifdef CRISPLIB_BASE64_ENCODE
+#include "bindings/shared/base64_encode-stage.h"
+
+int crisp_base64_encode_abi(void) { return 1; }
+
+static long crisp_base64_encode_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0)
+        return value.i.n >= -1 && value.i.n <= 255 ? (long)value.i.n : -2;
+    if (!(value.f >= -1 && value.f <= 255) || trunc(value.f) != value.f) return -2;
+    return (long)value.f;
+}
+
+/* Recognize the opted-in reporters. Only checked scalar values cross
+ * this boundary. Each interpreter instance has its own byte staging area. */
+static int crisp_base64_encode_function(VAR *result)
+{
+    int operation;
+    size_t n;
+    if (strncmp((const char *)esi, "clb64eput", 9) == 0) {
+        operation = 1; n = 9;
+    } else if (strncmp((const char *)esi, "clb64eread", 10) == 0) {
+        operation = 0; n = 10;
+    } else return 0;
+    if (esi[n] != '(' && esi[n] != ' ') return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    long a = crisp_base64_encode_arg(expr());
+    comma();
+    long b = crisp_base64_encode_arg(expr());
+    braket();
+    result->i.n = operation ? cl_front_base64_encode_put(a, b) : cl_front_base64_encode_read(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
 
 #ifdef CRISPLIB_JSON
 #include "bindings/shared/json-stage.h"
@@ -316,6 +354,9 @@ int crisp_simulation_function(VAR *result)
 #endif
 #ifdef CRISPLIB_BASE64
     if (crisp_base64_function(result)) return 1;
+#endif
+#ifdef CRISPLIB_BASE64_ENCODE
+    if (crisp_base64_encode_function(result)) return 1;
 #endif
 #ifdef CRISPLIB_JSON
     if (crisp_json_function(result)) return 1;
@@ -580,6 +621,9 @@ void crisp_clear_library_state(void)
 #endif
 #ifdef CRISPLIB_BASE64
     cl_front_base64_reset();
+#endif
+#ifdef CRISPLIB_BASE64_ENCODE
+    cl_front_base64_encode_reset();
 #endif
 #ifdef CRISPLIB_JSON
     CL_FRONT_JSON_RESET();

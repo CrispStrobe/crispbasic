@@ -361,3 +361,16 @@ test('CrispLib Base64 decoding emits checked calls only for opted-in application
         assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*base64/);
     }
 });
+test('CrispLib Base64 encoding emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibBase64Encode: true};
+        for (const fn of ['FNclb64eput', 'FNclb64eread']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/base64_encode-stage|basic\/base64_encode-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*base64_encode/);
+    }
+});
