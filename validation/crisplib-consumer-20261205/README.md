@@ -63,7 +63,7 @@ SDCC=sdcc node "$V/spectrum.mjs" "$SDK" "$BW_BOARD"
 
 ## CRC, signed search and signed sort in one Spectrum ROM
 
-At CrispBASIC `c33afd21df4d8c6181526f6393bfd52568909d56`, the Spectrum CLI emitted one compact program using all three opt-ins. SDCC 4.2.0 #13081 built three separate Z80 objects from the [CrispLib source used by PR #95](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530). The regular Spectrum ROM builder linked and verified a 16,384-byte image, SHA-256 `6f88f51a72c3ec05d90443e28b6f810d70e05dbd1376fe9f8be2f9a84859723b`.
+At [CrispBASIC checkpoint `7d0eea8`](https://github.com/CrispStrobe/crispbasic/commit/7d0eea84a552304b7e711b925b8332baacbcf595), the Spectrum CLI emitted one compact program using all three opt-ins. SDCC 4.2.0 #13081 built three separate Z80 objects from the [CrispLib source used by PR #95](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530). The regular Spectrum ROM builder linked and verified a 16,384-byte image, SHA-256 `6f88f51a72c3ec05d90443e28b6f810d70e05dbd1376fe9f8be2f9a84859723b`.
 
 The pinned Z80 booted from reset and halted after printing these three rows:
 
