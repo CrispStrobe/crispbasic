@@ -246,6 +246,9 @@ export function createCompiledDebugSession(executable, {
         inspect() {
             return requestInspection('inspect', 'variables', 'variables');
         },
+        listArrays() {
+            return requestInspection('listArrays', 'arrays', 'names');
+        },
         inspectElement(name, indices) {
             return requestInspection('inspectElement', 'arrayElement', 'value', {name, indices});
         },

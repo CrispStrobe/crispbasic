@@ -50,9 +50,23 @@ test('array dimension requests and events validate names, rank and inclusive bou
     assert.throws(() => parseDebugEvent('{"event":"array","upperBounds":[0],"extra":true}'), /Malformed/);
 });
 
+test('array discovery requires unique ordinary names in ASCII order', () => {
+    assert.equal(encodeDebugCommand('listArrays'), '{"cmd":"listArrays"}\n');
+    assert.throws(() => encodeDebugCommand('listArrays', {name: 'a'}));
+    const parse = names => parseDebugEvent(JSON.stringify({event: 'arrays', names})).names;
+    const longName = 'z'.repeat(2050);
+    for (const names of [[], ['A', '_a', '`ticks', 'a#', 'a$', 'a%', 'a%%', 'a&', longName]])
+        assert.deepEqual(parse(names), names);
+    for (const names of [null, 'x', {}, [null], [''], ['1x'], ['a()'], ['a.b'], ['a\n'], ['ä'],
+        ['a', 'a'], ['a', 'A']])
+        assert.throws(() => parse(names), /Malformed/);
+    assert.throws(() => parseDebugEvent('{"event":"arrays","names":[],"extra":1}'), /Malformed/);
+});
+
 test('each inspection requires its own response type, even while paused', posix, async t => {
     const inspections = [
         [session => session.inspect(), {event: 'variables', variables: []}],
+        [session => session.listArrays(), {event: 'arrays', names: []}],
         [session => session.inspectElement('a', [0]), {event: 'arrayElement', value: null}],
         [session => session.inspectArray('a'), {event: 'array', upperBounds: null}]
     ];
@@ -101,11 +115,13 @@ test('debug host handles fragmented events and rejects concurrent control reques
     const session = fake(t, `const fs=require('node:fs');const text=${JSON.stringify(entry)};
         fs.writeSync(3,text.slice(0,7));setTimeout(()=>fs.writeSync(3,text.slice(7)),10);setInterval(()=>{},1000);`);
     assert.throws(() => session.continue(), /stopped/);
+    assert.throws(() => session.listArrays(), /stopped/);
     const stopped = await session.waitForStop();
     assert.equal(stopped.basicLine, 10);
     const inspection = session.inspectArray('a');
     const rejected = assert.rejects(inspection, error => error.name === 'AbortError');
     assert.throws(() => session.inspect(), /already pending/);
+    assert.throws(() => session.listArrays(), /already pending/);
     assert.throws(() => session.inspectElement('a', [0]), /already pending/);
     assert.throws(() => session.inspectArrayPage('a'), /already pending/);
     assert.throws(() => session.continue(), /already pending/);
@@ -202,7 +218,7 @@ test('a partially read page holds the stopped session until completion or cancel
             }
             await delay(5);
         }
-        for (const command of [() => session.inspect(), () => session.inspectArray('a'),
+        for (const command of [() => session.inspect(), () => session.listArrays(), () => session.inspectArray('a'),
             () => session.inspectElement('a', [0]), () => session.inspectArrayPage('a'),
             () => session.setBreakpoints([1]), () => session.continue(), () => session.step(),
             () => session.next(), () => session.stepOut()])

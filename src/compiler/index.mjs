@@ -6310,7 +6310,7 @@ class Generator {
         );
         if (this.debug) {
             const entries = [...this.variables].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
-            const arrayEntries = [...this.arrays].map(([name, c]) => `    {${cstring(name)}, &${c}},`);
+            const arrayEntries = [...this.arrays.keys()].sort().map(name => `    {${cstring(name)}, &${this.arrays.get(name)}},`);
             declarations.push('static const cb_debug_entry cb_debug_vars[] = {', ...entries, '    {NULL, NULL}', '};',
                 'static const cb_debug_array_entry cb_debug_arrays[] = {', ...arrayEntries, '    {NULL, NULL}', '};');
         }

@@ -3061,6 +3061,18 @@ static const cb_array *cb_dbg_lookup_array(const char *name, size_t length) {
             return entry->array->dimensions ? entry->array : NULL;
     return NULL;
 }
+static void cb_dbg_list_arrays(void) {
+    const cb_debug_array_entry *entry;
+    int first = 1;
+    cb_dbg_write_cstr("{\"event\":\"arrays\",\"names\":[");
+    for (entry = cb_dbg_arrays; entry->name; entry++) {
+        if (!entry->array->dimensions) continue;
+        if (!first) cb_dbg_write_str(",", 1);
+        cb_dbg_write_json_str((const unsigned char *)entry->name, strlen(entry->name));
+        first = 0;
+    }
+    cb_dbg_write_cstr("]}\n");
+}
 static const cb_var *cb_dbg_lookup_element(const cb_array *array, const size_t *indices, size_t rank) {
     size_t axis, index = 0;
     if (!array || array->dimensions != rank) return NULL;
@@ -3167,13 +3179,14 @@ static int cb_dbg_parse_indices(const char **cursor, cb_dbg_selection *selection
 }
 static int cb_dbg_command(const char *line, cb_dbg_selection *selection) {
     const char *p = line;
-    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\"", "\"pause\"", "\"inspectElement\"", "\"inspectArray\""};
+    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\"", "\"pause\"", "\"inspectElement\"", "\"inspectArray\"", "\"listArrays\""};
+    const int command_count = (int)(sizeof names / sizeof names[0]);
     unsigned long pending[64];
     size_t count = 0;
     int command;
     if (!cb_dbg_token(&p, "{") || !cb_dbg_token(&p, "\"cmd\"") || !cb_dbg_token(&p, ":")) return 0;
-    for (command = 1; command <= 11; command++) if (cb_dbg_token(&p, names[command - 1])) break;
-    if (command > 11) return 0;
+    for (command = 1; command <= command_count; command++) if (cb_dbg_token(&p, names[command - 1])) break;
+    if (command > command_count) return 0;
     if ((command == 10 || command == 11) && !cb_dbg_parse_array_name(&p, selection)) return 0;
     if (command == 10 && !cb_dbg_parse_indices(&p, selection)) return 0;
     if (command == 1 || command == 8) {
@@ -3276,6 +3289,7 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
             case 7: cb_dbg_finish(0); break;
             case 10: cb_dbg_emit_element(selection.element); break;
             case 11: cb_dbg_emit_array(selection.array); break;
+            case 12: cb_dbg_list_arrays(); break;
         }
     }
 }

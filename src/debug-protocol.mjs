@@ -8,7 +8,7 @@ export const MAX_DEBUG_LINE = 0x7fffffff;
 export const MAX_DEBUG_COMMAND_BYTES = 2048;
 export const DEBUG_COMMANDS = Object.freeze([
     'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints', 'pause',
-    'inspectElement', 'inspectArray'
+    'inspectElement', 'inspectArray', 'listArrays'
 ]);
 
 export function validateBreakpoints(lines, options = {}) {
@@ -26,6 +26,10 @@ export function validateBreakpoints(lines, options = {}) {
         if (!Number.isSafeInteger(line) || line < 1 || line > max)
             throw new TypeError(`invalid breakpoint line: ${line}`);
     return [...new Set(lines)];
+}
+
+function isOrdinaryArrayName(name) {
+    return typeof name === 'string' && /^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name);
 }
 
 export function validateDebugArrayIndices(indices) {
@@ -49,8 +53,7 @@ export function encodeDebugCommand(cmd, payload = {}) {
     if (cmd === 'inspectArray' || cmd === 'inspectElement') {
         const {name} = payload;
         if (!Object.hasOwn(payload, 'name') ||
-            typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES ||
-            !/^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name))
+            !isOrdinaryArrayName(name) || name.length >= MAX_DEBUG_COMMAND_BYTES)
             throw new TypeError('expected an ordinary BASIC array name');
         const command = {cmd, name};
         if (cmd === 'inspectElement') {
@@ -97,6 +100,10 @@ export function parseDebugEvent(line) {
             event.variables.every(variable => object(variable) && keys(variable, ['name', 'kind', 'value']) &&
                 typeof variable.name === 'string' && variable.name.length > 0 &&
                 validValue(variable));
+    } else if (valid && event.event === 'arrays') {
+        const names = event.names;
+        valid = keys(event, ['event', 'names']) && Array.isArray(names) &&
+            names.every((name, index) => isOrdinaryArrayName(name) && (index === 0 || names[index - 1] < name));
     } else if (valid && event.event === 'arrayElement') {
         valid = keys(event, ['event', 'value']) && (event.value === null ||
             (object(event.value) && keys(event.value, ['kind', 'value']) && validValue(event.value)));
