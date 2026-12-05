@@ -58,9 +58,10 @@ const corpus = [
 ];
 const machineCode = {
     'x64': 'mov eax,42\nret',
-    'armv7': 'mov r0,#42\nbx lr',
+    'arm': 'mov r0,#42\nbx lr',
     'arm64': 'mov w0,#42\nret'
 }[configuration.architecture];
+assert.ok(machineCode, 'Missing assembler fixture for ' + configuration.architecture);
 // macOS arm64 may allocate the BASIC heap without execute permission.
 // Assemble in a dedicated writable page and make it executable before USR.
 const assemblySetup = configuration.platform === 'darwin' ? [
@@ -80,17 +81,10 @@ const assemblyExecute = configuration.platform === 'darwin' ? [
     'SYS "sys_icache_invalidate",machine%%,64',
     'PRINT USR machine%%',
     'SYS "munmap",machine%%,size%'
-] : configuration.architecture === 'armv7' ? [
-    // Keep diagnostics visible when QEMU cannot return from generated code.
-    'IF !machine%%<>&E3A0002A OR machine%%!4<>&E12FFF1E THEN ERROR 254,"Unexpected ARM instructions"',
-    'PRINT "ARM code assembled":SYS "fflush",0',
-    'PRINT USR machine%%'
 ] : ['PRINT USR machine%%'];
 corpus.push({name: target + ' inline assembly and USR execution',
-    source: [...(configuration.architecture === 'armv7' ?
-        ['ON ERROR PRINT REPORT$:SYS "fflush",0:QUIT 1', 'PRINT "ARM assembly started":SYS "fflush",0'] : []),
-        ...assemblySetup, '[OPT 2', machineCode, ']', ...assemblyExecute, 'END'].join('\n'),
-    expected: /42\r\n/, headless: true});
+    source: [...assemblySetup, '[OPT 2', machineCode, ']', ...assemblyExecute, 'END'].join('\n'),
+    expected: /^ *42\r\n/m, headless: true});
 for (const entry of corpus) test('full SDL source/bundle bytes: ' + entry.name, async t => {
     const directory = await fixture(t), filename = join(directory, 'main.bas'), output = join(directory, 'relocated-app');
     await writeFile(filename, prepareSource(entry.source).numberedSource, 'latin1');
