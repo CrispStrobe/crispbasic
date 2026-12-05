@@ -11,6 +11,8 @@ export function registerCompilerData({name, createSession, numericProfile}) {
     const fixtures = [
         {name:'DATA preserves unquoted spaces, trailing spaces, empty items and quoted commas', source:
             'READ a$,b$,c$,d$,e$,f$,g$\nPRINT "[";a$;"][";b$;"][";c$;"][";d$;"][";e$;"][";f$;"][";g$;"]"\nEND\nDATA hello world, trailing  ,, "quoted, ""quote""",42,1E2,\n'},
+        {name:'numeric DATA bare point keeps profile-specific signed zero and exponent range', source:
+            '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 READ a:PRINT ;a\n30 READ b:PRINT ;b\n40 END\n100 DATA -.,.E512\n'},
         {name:'DATA numeric literals use the qualified decimal and radix paths', source:
             'READ a,b,c,d,e\nPRINT a;b;c;d;e\nEND\nDATA &FF,%101,-3.5,1E-3,12345\n'},
         {name:'READ type chooses text or numeric interpretation and RESTORE resets the cursor', source:
