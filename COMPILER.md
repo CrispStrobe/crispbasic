@@ -1844,6 +1844,37 @@ restricted browser interpreter, set `CRISPLIB_CRC8_ROOT` to the supplier
 checkout and run `node scripts/build-wasm.mjs`. The flat runtime and offline
 HTML bundler verify the provider hashes and include the CrispLib MIT notice.
 
+## Lowercase hexadecimal encoding
+
+Enable `--allow-crisplib-hex-encode` with `compile --emit-c`, or set
+`allowCrispLibHexEncode: true` in the compiler API. The rich C99 and portable
+C89 programs link with `c/core/hex_encode.c` from CrispLib. Give the C
+compiler both the supplier checkout and its `include` directory as include
+paths. The separate `--allow-crisplib-hex` option enables the decoder.
+
+```basic
+10 r%=FNclhexeput(0,175)
+20 FOR i%=0 TO FNclhexeread(2,-1)-1
+30 PRINT CHR$(FNclhexeread(2,i%));
+40 NEXT:PRINT
+```
+
+This prints `af`. Stage up to 63 bytes in consecutive positions starting at
+zero. Position zero starts a new input, and `FNclhexeput(-1,0)` starts an
+empty one. `FNclhexeread(capacity,-1)` reports the encoded length. For a
+nonnegative field it returns the ASCII byte at that zero-based position.
+Capacity ranges from 0 to 126. The frontend returns −1 for an invalid byte,
+−2 for insufficient capacity, −3 for a field past the result within the
+allowed field range, and −4 for invalid staging order or argument ranges.
+Retry a short read with more capacity to encode the previously staged bytes.
+
+For native BBCSDL, append CrispLib's `bindings/basic/hex_encode-interpreter.bas`
+and load the accompanying SYS shim linked to the provider. Its BASIC definitions
+use lines 54000–54170 and the per-program flag `clhexestarted%`. For the
+restricted interpreter, build with `CRISPLIB_HEX_ENCODE_ROOT=/path/to/CrispLib`
+and `npm run build:wasm`. CLEAR resets the staged bytes. The browser package and
+offline bundler verify the input hashes and include the CrispLib MIT notice.
+
 ## Gregorian month lengths
 
 Use `FNcldaysinmonth(year,month)` to obtain the number of days in a

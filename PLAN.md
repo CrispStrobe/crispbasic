@@ -5,6 +5,16 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## CrispLib lowercase hexadecimal encoding
+
+The [compiler reference](COMPILER.md#lowercase-hexadecimal-encoding) documents
+the opt-in encoder for native SYS, the restricted interpreter, and the rich
+and compact compilers. The [shared replay](https://github.com/CrispStrobe/CrispLib/blob/fa315a87b0fbc9b9bf22ec019b73e8a5fa84a62f/tools/test-hex_encode-basic-logo.py)
+exercises the 63-byte staging limit, retry after short capacity, all 16 digits
+and the round trip through the existing decoder. Source CI runs both generated
+C dialects. Compiler-tier CI also checks the native interpreter, standalone
+WASI application and packaged Chromium worker.
+
 ## CrispLib CRC-8/SMBUS
 
 The [compiler reference](COMPILER.md#crc-8smbus) documents `FNclcrc8` for
@@ -1784,7 +1794,13 @@ continues to apply.
   The [native session regressions](tests/compiler-debug-session.test.mjs)
   exercise both numeric profiles, 32 dimensions, exact integers above 2^53,
   signed zero, infinity, all 256 byte values and restoration after `LOCAL`.
-  Whole-array browsing, structure fields and editor adoption remain open.
+  The native session also exposes inclusive upper bounds through
+  `inspectArray('grid%%')` and CLI `dims grid%%`. A one-element array returns
+  `[0]`, and an undimensioned binding returns `null`. Regressions follow a
+  three-dimensional array through two nested `LOCAL` bindings and a formal
+  parameter in both native numeric profiles. The next array-browsing tasks
+  are discovering names in scope and reading a bounded page of cells.
+  Structure fields and editor adoption also remain open.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.

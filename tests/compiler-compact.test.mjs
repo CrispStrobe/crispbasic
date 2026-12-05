@@ -387,6 +387,20 @@ test('CrispLib Base64 encoding emits checked calls only for opted-in application
     }
 });
 
+test('CrispLib lowercase hexadecimal encoding emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibHexEncode: true};
+        for (const fn of ['FNclhexeput', 'FNclhexeread']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/hex_encode-stage|basic\/hex_encode-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*hex_encode/);
+    }
+});
+
 test('Gregorian month lengths reserve the API only when selected', () => {
     const source = 'PRINT FNcldaysinmonth(2000,2)\n';
     const definition = 'DEF FNcldaysinmonth(y,m)=99\n';

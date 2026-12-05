@@ -298,7 +298,15 @@ static int crisp_base64_function(VAR *result)
 
 int crisp_base64_encode_abi(void) { return 1; }
 
-static long crisp_base64_encode_arg(VAR value)
+#endif
+#ifdef CRISPLIB_HEX_ENCODE
+#include "bindings/shared/hex_encode-stage.h"
+
+int crisp_hex_encode_abi(void) { return 1; }
+#endif
+
+#if defined(CRISPLIB_BASE64_ENCODE) || defined(CRISPLIB_HEX_ENCODE)
+static long crisp_encoder_arg(VAR value)
 {
     if (value.s.t == -1) error(6, NULL);
     if (value.i.t == 0)
@@ -307,26 +315,18 @@ static long crisp_base64_encode_arg(VAR value)
     return (long)value.f;
 }
 
-/* Recognize the opted-in reporters. Only checked scalar values cross
- * this boundary. Each interpreter instance has its own byte staging area. */
-static int crisp_base64_encode_function(VAR *result)
+static int crisp_encoder_function(VAR *result, const char *name, size_t length,
+                                  int (*operation)(long, long))
 {
-    int operation;
-    size_t n;
-    if (strncmp((const char *)esi, "clb64eput", 9) == 0) {
-        operation = 1; n = 9;
-    } else if (strncmp((const char *)esi, "clb64eread", 10) == 0) {
-        operation = 0; n = 10;
-    } else return 0;
-    if (esi[n] != '(' && esi[n] != ' ') return 0;
-    esi += n;
+    if (strncmp((const char *)esi, name, length) != 0 || (esi[length] != '(' && esi[length] != ' ')) return 0;
+    esi += length;
     if (nxt() != '(') error(16, NULL);
     esi++;
-    long a = crisp_base64_encode_arg(expr());
+    long a = crisp_encoder_arg(expr());
     comma();
-    long b = crisp_base64_encode_arg(expr());
+    long b = crisp_encoder_arg(expr());
     braket();
-    result->i.n = operation ? cl_front_base64_encode_put(a, b) : cl_front_base64_encode_read(a, b);
+    result->i.n = operation(a, b);
     result->i.t = 0;
     return 1;
 }
@@ -471,7 +471,12 @@ int crisp_simulation_function(VAR *result)
     if (crisp_base64_function(result)) return 1;
 #endif
 #ifdef CRISPLIB_BASE64_ENCODE
-    if (crisp_base64_encode_function(result)) return 1;
+    if (crisp_encoder_function(result, "clb64eput", sizeof("clb64eput") - 1, cl_front_base64_encode_put) ||
+        crisp_encoder_function(result, "clb64eread", sizeof("clb64eread") - 1, cl_front_base64_encode_read)) return 1;
+#endif
+#ifdef CRISPLIB_HEX_ENCODE
+    if (crisp_encoder_function(result, "clhexeput", sizeof("clhexeput") - 1, cl_front_hex_encode_put) ||
+        crisp_encoder_function(result, "clhexeread", sizeof("clhexeread") - 1, cl_front_hex_encode_read)) return 1;
 #endif
 #ifdef CRISPLIB_JSON
     if (crisp_json_function(result)) return 1;
@@ -739,6 +744,9 @@ void crisp_clear_library_state(void)
 #endif
 #ifdef CRISPLIB_BASE64_ENCODE
     cl_front_base64_encode_reset();
+#endif
+#ifdef CRISPLIB_HEX_ENCODE
+    cl_front_hex_encode_reset();
 #endif
 #ifdef CRISPLIB_JSON
     CL_FRONT_JSON_RESET();

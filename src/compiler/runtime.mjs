@@ -3054,28 +3054,44 @@ static void cb_dbg_emit_vars(void) {
     }
     cb_dbg_write_cstr("]}\n");
 }
-static const cb_var *cb_dbg_lookup_element(const char *name, size_t length, const size_t *indices, size_t rank) {
+static const cb_array *cb_dbg_lookup_array(const char *name, size_t length) {
     const cb_debug_array_entry *entry;
-    for (entry = cb_dbg_arrays; entry->name; entry++) {
-        const cb_array *array = entry->array;
-        size_t axis, index = 0;
-        if (strlen(entry->name) != length || memcmp(entry->name, name, length)) continue;
-        if (!array->items || array->dimensions != rank) return NULL;
-        for (axis = 0; axis < rank; axis++) {
-            if (indices[axis] >= array->bounds[axis]) return NULL;
-            index = index * array->bounds[axis] + indices[axis];
-        }
-#ifdef CB_HAS_RAW_MEMORY
-        /* A partially written descriptor or numeric image retains its old C
-         * value until repaired. Reading it through BASIC would raise an error. */
-        if (cb_raw_pending) {
-            cb_raw_image *image = cb_raw_find_items(array->items);
-            if (image && image->valid[index] == 2) return NULL;
-        }
-#endif
-        return &array->items[index];
-    }
+    for (entry = cb_dbg_arrays; entry->name; entry++)
+        if (strlen(entry->name) == length && !memcmp(entry->name, name, length))
+            return entry->array->dimensions ? entry->array : NULL;
     return NULL;
+}
+static const cb_var *cb_dbg_lookup_element(const cb_array *array, const size_t *indices, size_t rank) {
+    size_t axis, index = 0;
+    if (!array || array->dimensions != rank) return NULL;
+    for (axis = 0; axis < rank; axis++) {
+        if (indices[axis] >= array->bounds[axis]) return NULL;
+        index = index * array->bounds[axis] + indices[axis];
+    }
+#ifdef CB_HAS_RAW_MEMORY
+    /* A partially written descriptor or numeric image retains its old C
+     * value until repaired. Reading it through BASIC would raise an error. */
+    if (cb_raw_pending) {
+        cb_raw_image *image = cb_raw_find_items(array->items);
+        if (image && image->valid[index] == 2) return NULL;
+    }
+#endif
+    return &array->items[index];
+}
+static void cb_dbg_emit_array(const cb_array *array) {
+    size_t axis;
+    cb_dbg_write_cstr("{\"event\":\"array\",\"upperBounds\":");
+    if (array) {
+        cb_dbg_write_str("[", 1);
+        for (axis = 0; axis < array->dimensions; axis++) {
+            char bound[32];
+            int n = snprintf(bound, sizeof bound, "%s%zu", axis ? "," : "", array->bounds[axis] - 1);
+            if (n <= 0 || (size_t)n >= sizeof bound) cb_dbg_fail("invalid array bound");
+            cb_dbg_write_str(bound, (size_t)n);
+        }
+        cb_dbg_write_str("]", 1);
+    } else cb_dbg_write_cstr("null");
+    cb_dbg_write_cstr("}\n");
 }
 static void cb_dbg_emit_element(const cb_var *element) {
     cb_dbg_write_cstr("{\"event\":\"arrayElement\",\"value\":");
@@ -3115,17 +3131,24 @@ static int cb_dbg_token(const char **p, const char *token) {
     *p = start + n;
     return 1;
 }
-static int cb_dbg_parse_element(const char **cursor, const cb_var **element) {
+typedef struct { const cb_array *array; const cb_var *element; } cb_dbg_selection;
+static int cb_dbg_parse_array_name(const char **cursor, cb_dbg_selection *selection) {
     const char *p = *cursor, *name;
-    size_t length, indices[32], rank = 0;
     if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"name\"") || !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "\"")) return 0;
     name = p;
     p += strspn(p, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_\x60");
     if (p == name || (*name >= '0' && *name <= '9')) return 0;
     if (*p == '%') { p++; if (*p == '%') p++; }
     else if (*p == '$' || *p == '#' || *p == '&') p++;
-    length = (size_t)(p - name);
-    if (*p++ != '"' || !cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"indices\"") ||
+    if (*p != '"') return 0;
+    if (selection) selection->array = cb_dbg_lookup_array(name, (size_t)(p - name));
+    *cursor = p + 1;
+    return 1;
+}
+static int cb_dbg_parse_indices(const char **cursor, cb_dbg_selection *selection) {
+    const char *p = *cursor;
+    size_t indices[32], rank = 0;
+    if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"indices\"") ||
         !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "[")) return 0;
     do {
         char *end;
@@ -3138,20 +3161,21 @@ static int cb_dbg_parse_element(const char **cursor, const cb_var **element) {
         p = end;
     } while (cb_dbg_token(&p, ","));
     if (!cb_dbg_token(&p, "]")) return 0;
-    if (element) *element = cb_dbg_lookup_element(name, length, indices, rank);
+    if (selection) selection->element = cb_dbg_lookup_element(selection->array, indices, rank);
     *cursor = p;
     return 1;
 }
-static int cb_dbg_command(const char *line, const cb_var **element) {
+static int cb_dbg_command(const char *line, cb_dbg_selection *selection) {
     const char *p = line;
-    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\"", "\"pause\"", "\"inspectElement\""};
+    static const char *names[] = {"\"setBreakpoints\"", "\"continue\"", "\"step\"", "\"next\"", "\"stepOut\"", "\"inspect\"", "\"terminate\"", "\"setBasicBreakpoints\"", "\"pause\"", "\"inspectElement\"", "\"inspectArray\""};
     unsigned long pending[64];
     size_t count = 0;
     int command;
     if (!cb_dbg_token(&p, "{") || !cb_dbg_token(&p, "\"cmd\"") || !cb_dbg_token(&p, ":")) return 0;
-    for (command = 1; command <= 10; command++) if (cb_dbg_token(&p, names[command - 1])) break;
-    if (command > 10) return 0;
-    if (command == 10 && !cb_dbg_parse_element(&p, element)) return 0;
+    for (command = 1; command <= 11; command++) if (cb_dbg_token(&p, names[command - 1])) break;
+    if (command > 11) return 0;
+    if ((command == 10 || command == 11) && !cb_dbg_parse_array_name(&p, selection)) return 0;
+    if (command == 10 && !cb_dbg_parse_indices(&p, selection)) return 0;
     if (command == 1 || command == 8) {
         if (!cb_dbg_token(&p, ",") || !cb_dbg_token(&p, "\"lines\"") ||
             !cb_dbg_token(&p, ":") || !cb_dbg_token(&p, "[")) return 0;
@@ -3179,12 +3203,12 @@ static int cb_dbg_command(const char *line, const cb_var **element) {
     }
     return command;
 }
-static int cb_dbg_read_command(const cb_var **element) {
+static int cb_dbg_read_command(cb_dbg_selection *selection) {
     char line[2048];
     int result = cb_dbg_read_line(line, sizeof line), command;
     if (result == 0) cb_dbg_finish(0);
     if (result < 0) cb_dbg_fail("invalid, oversized or truncated command");
-    command = cb_dbg_command(line, element);
+    command = cb_dbg_command(line, selection);
     if (!command) cb_dbg_fail("invalid command");
     return command;
 }
@@ -3238,8 +3262,8 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
         if (n > 0) cb_dbg_write_str(evt, (size_t)n);
     }
     for (;;) {
-        const cb_var *element = NULL;
-        switch (cb_dbg_read_command(&element)) {
+        cb_dbg_selection selection = {NULL, NULL};
+        switch (cb_dbg_read_command(&selection)) {
             case 1: break;
             case 8: break;
             /* A pause can race the stop event. The existing stop satisfies it. */
@@ -3250,7 +3274,8 @@ static void cb_debug_hook(unsigned long line, int32_t basic_line, int frame_dept
             case 5: cb_dbg_mode = 3; cb_dbg_target_depth = cb_debug_depth; return;
             case 6: cb_dbg_emit_vars(); break;
             case 7: cb_dbg_finish(0); break;
-            case 10: cb_dbg_emit_element(element); break;
+            case 10: cb_dbg_emit_element(selection.element); break;
+            case 11: cb_dbg_emit_array(selection.array); break;
         }
     }
 }

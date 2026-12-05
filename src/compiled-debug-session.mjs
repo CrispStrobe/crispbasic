@@ -91,12 +91,12 @@ export function createCompiledDebugSession(executable, {
         if (state !== 'stopped' || terminated) throw new Error('Debug command requires a stopped session');
         if (inspectionWaiter) throw new Error('A debug inspection is already pending');
     }
-    function requestInspection(cmd, eventType, payload) {
+    function requestInspection(cmd, eventType, resultKey, payload) {
         stopped();
         const command = encodeDebugCommand(cmd, payload);
         return new Promise((resolve, reject) => {
             writeCommand(cmd, command);
-            inspectionWaiter = {resolve, reject, eventType};
+            inspectionWaiter = {resolve, reject, eventType, resultKey};
         });
     }
     function waitForStop() {
@@ -129,7 +129,7 @@ export function createCompiledDebugSession(executable, {
             if (event.event !== inspectionWaiter.eventType) throw new Error('Unexpected debug inspection response');
             const waiter = inspectionWaiter;
             inspectionWaiter = null;
-            waiter.resolve(event.event === 'variables' ? event.variables : event.value);
+            waiter.resolve(event[waiter.resultKey]);
         }
     }
     function collect(chunk, chunks) {
@@ -201,10 +201,13 @@ export function createCompiledDebugSession(executable, {
             }
         },
         inspect() {
-            return requestInspection('inspect', 'variables');
+            return requestInspection('inspect', 'variables', 'variables');
         },
         inspectElement(name, indices) {
-            return requestInspection('inspectElement', 'arrayElement', {name, indices});
+            return requestInspection('inspectElement', 'arrayElement', 'value', {name, indices});
+        },
+        inspectArray(name) {
+            return requestInspection('inspectArray', 'array', 'upperBounds', {name});
         },
         terminate() {
             if (!closed && !terminated && !failure) {
