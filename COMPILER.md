@@ -1888,3 +1888,19 @@ The native BBCSDL route uses `bindings/basic/gcd-interpreter.bas` and the
 matching C SYS shim. Setting `CRISPLIB_GCD_ROOT` to the supplier checkout
 when building the restricted Wasm interpreter links the same provider and
 packages the CrispLib MIT notice with the runtime.
+
+## Counting set bits
+
+`FNclpopcount16(high,low)` counts the set bits in a 16-bit word supplied as two
+octets, most significant first. For example, `PRINT ;FNclpopcount16(128,1)`
+prints `2`, and `PRINT ;FNclpopcount16(255,255)` prints `16`. A fraction or
+a number outside 0 through 255 returns −1. A string raises a numeric type error.
+
+For compiled programs select `--allow-crisplib-popcount16 --emit-c` or
+`allowCrispLibPopcount16: true`. Include the CrispLib root and its `include`
+directory and link `c/core/popcount16.c`. This works with rich C99 and compact
+portable-integer C89 output. Native BBCSDL programs append the supplier's
+`bindings/basic/popcount16-interpreter.bas` and load its matching C SYS shim.
+For the restricted Wasm interpreter set `CRISPLIB_POPCOUNT16_ROOT` to the
+supplier checkout when running `node scripts/build-wasm.mjs`. Its release
+receipt verifies the provider inputs and carries the MIT notice.

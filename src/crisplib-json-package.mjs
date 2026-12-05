@@ -72,6 +72,12 @@ export const gcdInputs = Object.freeze({
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
 export const gcdNotices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
+export const popcount16Inputs = Object.freeze({
+    "include/crisp/popcount16.h": "b6d9c3befef8a183d4f3857a7ef581fd1bafe11402dce2d1ecf32a033251c79b",
+    "c/core/popcount16.c": "7e739e62d159052ab522d7b79fb333c13c5f4dcbde4d5de2413eadf7d5a6a763",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const popcount16Notices = gcdNotices;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function buildInputs(directory, qualified, label) {
@@ -84,6 +90,7 @@ function buildInputs(directory, qualified, label) {
 
 export const calendarBuildInputs = directory => buildInputs(directory, calendarInputs, 'calendar');
 export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
+export const popcount16BuildInputs = directory => buildInputs(directory, popcount16Inputs, 'popcount16');
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
 export const base64EncodeNotices = base64Notices;
 export const base64EncodeBuildInputs = directory => buildInputs(directory, base64EncodeInputs, 'Base64 encoder');
@@ -120,6 +127,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
             base64EncodeInputs, base64EncodeNotices, 'crisp_base64_encode_abi', 'Base64 encoder'),
         ...runtimeNotices(exports, receipt?.crisplibCalendarInputs, directory,
             calendarInputs, calendarNotices, 'crisp_calendar_abi', 'calendar'),
+        ...runtimeNotices(exports, receipt?.crisplibPopcount16Inputs, directory,
+            popcount16Inputs, popcount16Notices, 'crisp_popcount16_abi', 'popcount16'),
         ...runtimeNotices(exports, receipt?.crisplibGcdInputs, directory,
             gcdInputs, gcdNotices, 'crisp_gcd_abi', 'gcd'),
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,

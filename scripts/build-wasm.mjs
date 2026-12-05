@@ -12,6 +12,7 @@ import {crc8BuildInputs, crc8Notices} from '../src/crisplib-json-package.mjs';
 import {q8BuildInputs, q8Notices} from '../src/crisplib-json-package.mjs';
 import {calendarBuildInputs, calendarNotices} from '../src/crisplib-json-package.mjs';
 import {gcdBuildInputs, gcdNotices} from '../src/crisplib-json-package.mjs';
+import {popcount16BuildInputs, popcount16Notices} from '../src/crisplib-json-package.mjs';
 import {base64BuildInputs, base64Notices} from '../src/crisplib-json-package.mjs';
 import {base64EncodeBuildInputs, base64EncodeNotices} from '../src/crisplib-json-package.mjs';
 import {iniBuildInputs, iniNotices, jsonBuildInputs, jsonNotices} from '../src/crisplib-json-package.mjs';
@@ -28,12 +29,14 @@ const crc8Root = process.env.CRISPLIB_CRC8_ROOT ? resolve(process.env.CRISPLIB_C
 const q8Root = process.env.CRISPLIB_Q8_ROOT ? resolve(process.env.CRISPLIB_Q8_ROOT) : null;
 const calendarRoot = process.env.CRISPLIB_CALENDAR_ROOT ? resolve(process.env.CRISPLIB_CALENDAR_ROOT) : null;
 const gcdRoot = process.env.CRISPLIB_GCD_ROOT ? resolve(process.env.CRISPLIB_GCD_ROOT) : null;
+const popcount16Root = process.env.CRISPLIB_POPCOUNT16_ROOT ? resolve(process.env.CRISPLIB_POPCOUNT16_ROOT) : null;
 const base64Root = process.env.CRISPLIB_BASE64_ROOT ? resolve(process.env.CRISPLIB_BASE64_ROOT) : null;
 const base64EncodeRoot = process.env.CRISPLIB_BASE64_ENCODE_ROOT ? resolve(process.env.CRISPLIB_BASE64_ENCODE_ROOT) : null;
 const crc8Inputs = crc8Root ? crc8BuildInputs(crc8Root) : [];
 const q8Inputs = q8Root ? q8BuildInputs(q8Root) : [];
 const calendarInputs = calendarRoot ? calendarBuildInputs(calendarRoot) : [];
 const gcdInputs = gcdRoot ? gcdBuildInputs(gcdRoot) : [];
+const popcount16Inputs = popcount16Root ? popcount16BuildInputs(popcount16Root) : [];
 const base64Inputs = base64Root ? base64BuildInputs(base64Root) : [];
 const base64EncodeInputs = base64EncodeRoot ? base64EncodeBuildInputs(base64EncodeRoot) : [];
 const iniRoot = process.env.CRISPLIB_INI_ROOT ? resolve(process.env.CRISPLIB_INI_ROOT) : null;
@@ -103,6 +106,7 @@ if (crc8Root) includes.push('-DCRISPLIB_CRC8=1', '-I', crc8Root, '-I', join(crc8
 if (q8Root) includes.push('-DCRISPLIB_Q8=1', '-I', q8Root, '-I', join(q8Root, 'include'));
 if (calendarRoot) includes.push('-DCRISPLIB_CALENDAR=1', '-I', calendarRoot, '-I', join(calendarRoot, 'include'));
 if (gcdRoot) includes.push('-DCRISPLIB_GCD=1', '-I', gcdRoot, '-I', join(gcdRoot, 'include'));
+if (popcount16Root) includes.push('-DCRISPLIB_POPCOUNT16=1', '-I', popcount16Root, '-I', join(popcount16Root, 'include'));
 if (base64Root) includes.push('-DCRISPLIB_BASE64=1', '-I', base64Root, '-I', join(base64Root, 'include'));
 if (base64EncodeRoot) includes.push('-DCRISPLIB_BASE64_ENCODE=1', '-I', base64EncodeRoot, '-I', join(base64EncodeRoot, 'include'));
 if (iniRoot) includes.push('-DCRISPLIB_INI=1', '-I', iniRoot, '-I', join(iniRoot, 'include'));
@@ -139,6 +143,11 @@ if (gcdRoot) {
     runCompiler(['-O2', ...includes, '-c', join(gcdRoot, 'c/core/gcd.c'), '-o', object]);
     objects.push(object);
 }
+if (popcount16Root) {
+    const object = join(work, 'crisplib-popcount16.o');
+    runCompiler(['-O2', ...includes, '-c', join(popcount16Root, 'c/core/popcount16.c'), '-o', object]);
+    objects.push(object);
+}
 if (base64Root) {
     const object = join(work, 'crisplib-base64.o');
     runCompiler(['-O2', ...includes, '-c', join(base64Root, 'c/core/base64.c'), '-o', object]);
@@ -172,6 +181,7 @@ const settings = [
         ...(q8Root ? ['_crisp_q8_abi'] : []),
         ...(calendarRoot ? ['_crisp_calendar_abi'] : []),
         ...(gcdRoot ? ['_crisp_gcd_abi'] : []),
+        ...(popcount16Root ? ['_crisp_popcount16_abi'] : []),
         ...(base64Root ? ['_crisp_base64_abi'] : []),
         ...(base64EncodeRoot ? ['_crisp_base64_encode_abi'] : []),
         ...(iniRoot ? ['_crisp_ini_abi'] : []),
@@ -222,6 +232,11 @@ if (gcdRoot) {
     for (const [name, path] of Object.entries(gcdNotices))
         writeFileSync(join(work, 'licenses', name), readFileSync(join(gcdRoot, path)));
 }
+if (popcount16Root) {
+    popcount16BuildInputs(popcount16Root);
+    for (const [name, path] of Object.entries(popcount16Notices))
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(popcount16Root, path)));
+}
 if (base64Root) {
     base64BuildInputs(base64Root);
     for (const [name, path] of Object.entries(base64Notices))
@@ -255,6 +270,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     ...(q8Root ? {crisplibQ8Inputs: q8Inputs} : {}),
     ...(calendarRoot ? {crisplibCalendarInputs: calendarInputs} : {}),
     ...(gcdRoot ? {crisplibGcdInputs: gcdInputs} : {}),
+    ...(popcount16Root ? {crisplibPopcount16Inputs: popcount16Inputs} : {}),
     ...(base64Root ? {crisplibBase64Inputs: base64Inputs} : {}),
     ...(base64EncodeRoot ? {crisplibBase64EncodeInputs: base64EncodeInputs} : {}),
     ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
