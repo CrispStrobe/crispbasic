@@ -20,13 +20,13 @@ const expected = new Map([
     ['interpreter:empty source']
 ]);
 
-export async function discoverEm44Corpus() {
+export async function discoverEmCorpus(target) {
     const programs = [], refusals = [];
     for (const {id, source, filename, sourcePath, text, exitCode} of await discoverCorpus()) {
         const {sourceMap} = prepareSource(source, {filename});
         let emitted;
         try {
-            emitted = compileSource(source, {filename, target: 'em44'});
+            emitted = compileSource(source, {filename, target});
         } catch (error) {
             if (!(error instanceof CompileError) || expected.has(id)) throw error;
             const diagnostic = error.diagnostics[0];

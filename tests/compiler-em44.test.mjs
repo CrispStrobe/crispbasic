@@ -11,7 +11,7 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {stageEm44Package, verifyEm44Package} from '../src/ack-em44-package.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
-import {discoverEm44Corpus} from './fixtures/em44-repository-corpus.mjs';
+import {discoverEmCorpus} from './fixtures/em-repository-corpus.mjs';
 import {em44Corpus} from './fixtures/em44-corpus.mjs';
 import {compactPlatform, isCompactTarget} from '../src/compiler/compact-platforms.mjs';
 import {buildCompactC, resolveCompactCompilerTarget, validateCompactArtifact, validateExportedEm}
@@ -174,7 +174,7 @@ async function providerIdentity(work, provider) {
 }
 
 test('the EM44 repository admissions have fixed anchors and the refusals have source positions', async () => {
-    await discoverEm44Corpus();
+    await discoverEmCorpus('em44');
 });
 
 test('live: EM44 repository corpus and boundary programs match fixed bytes and status', {skip: liveSkip}, async t => {
@@ -188,7 +188,7 @@ test('live: EM44 repository corpus and boundary programs match fixed bytes and s
     });
     process.env.ACKDIR = ackRoot;
     delete process.env.ACKFE;
-    const {programs, refusals} = await discoverEm44Corpus();
+    const {programs, refusals} = await discoverEmCorpus('em44');
     const selected = [...programs, ...pilotPrograms, ...em44Corpus];
     const parent = path.resolve('.build/em44-tests');
     await mkdir(parent, {recursive: true});
