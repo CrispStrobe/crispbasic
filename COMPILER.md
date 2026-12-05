@@ -1310,3 +1310,15 @@ Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
 to your caller, then link the generated C with `c/core/search.c`. See
 [CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
 for the array contract and a runnable example.
+
+## Bounded signed-16 sort
+
+Use `--allow-crisplib-sort` with `--emit-c` (or `allowCrispLibSort: true`
+through the compiler API). The SDK routine sorts the zero-based, half-open
+range `[clfirst%, cllimit%)` of `cldata%()` in place, after checking all
+`cln%` signed elements. It writes zero to `clstatus%` on success, one on
+invalid input. Append the SDK's `bindings/basic/sort.bas` and
+`bindings/basic/sort-compiled.bas` after the caller. The rich and compact
+builds both link `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
+
+[Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).

@@ -234,3 +234,17 @@ test('indexed CrispLib search requires an explicit numeric binding', () => {
         assert.throws(() => compileSource('PRINT FNclsearchstep(1,2)\n', options), /expects 4 arguments/);
     }
 });
+
+test('CrispLib sort validates opt-in, scalar arity and duplicate definitions', () => {
+    const source = 'PRINT FNclsortafter(32767,-32768)\n';
+    for (const [target, header] of [['native', 'sort-rich'], ['compact-host', 'sort-arguments']]) {
+        const options = {target, allowCrispLibSort: true};
+        assert.throws(() => compileSource(source, {target}), /undefined FNclsortafter|outside the compact/);
+        const emitted = compileSource(source, options).c;
+        assert.ok(emitted.includes(`#include "bindings/basic/${header}.h"`));
+        assert.ok(emitted.includes('cl_basic_sort_after('));
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
+        assert.throws(() => compileSource('PRINT FNclsortafter(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\nDEF FNclsortafter(a,b)=a>b\n', options), /supplied by CrispLib/);
+    }
+});
