@@ -65,8 +65,8 @@ for (const item of inlineIfContinuationCases.filter(candidate => candidate.compa
     });
 }
 
-test('all 36 catalog targets emit continued inline selection, outer skips and marker-only joins', () => {
-    assert.equal(targets.length, 36);
+test('all 37 catalog targets emit continued inline selection, outer skips and marker-only joins', () => {
+    assert.equal(targets.length, 37);
     for (const target of targets) {
         for (const id of ['simple-bare-0-noelse', 'simple-then-1-else', 'many-body-0',
             'continued-outer-0', 'continued-outer-1', 'marker-only-0', 'marker-only-1', 'loop']) {

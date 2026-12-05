@@ -118,7 +118,7 @@ job is not target-execution evidence.
   packaging, Linux and WASM execution, and the generic RV32IMAC loader image
   with two executions in the pinned 4 MiB console machine.
 - [`compact-targets.yml`](workflows/compact-targets.yml): actual direct C89
-  builds and independent CPU execution for all fifteen compact targets.
+  builds and independent CPU execution for all sixteen compact targets.
 - [`sdl-bundles.yml`](workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
   ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
   isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
