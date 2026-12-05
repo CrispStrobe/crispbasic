@@ -92,8 +92,8 @@ test('portable-integer: the rest of a matched WHEN list is evaluated', async t =
     assert.equal(result.stdout.toString(), 'BASIC line 2: division by zero\r\n');
 });
 
-test('all 37 catalog targets emit ELSE-tail and WHEN-list joins', () => {
-    assert.equal(targets.length, 37);
+test('all 38 catalog targets emit ELSE-tail and WHEN-list joins', () => {
+    assert.equal(targets.length, 38);
     for (const target of targets) for (const item of elseTailCases.filter(candidate => candidate.compact)) {
         const result = compileSource(item.source, {target: target.id});
         assert.equal(result.metadata.target, target.id);
