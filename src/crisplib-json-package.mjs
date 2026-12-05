@@ -30,6 +30,12 @@ export const iniNotices = Object.freeze({
     'INIH-LICENSE.txt': 'vendor/inih/LICENSE.txt',
     'CRISPLIB-LICENSE.txt': 'LICENSE'
 });
+export const crc8Inputs = Object.freeze({
+    "include/crisp/crc8.h": "6fb235c646dd8b4bf1fc63fc09b204667d62bf81f67ca2044788d0e9605d84bc",
+    "c/core/crc8.c": "71504e0a77976c5e64bd075998ebb7cc791a4771bf5d98679367da77ccbdb9a1",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const crc8Notices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
 export const q8Inputs = Object.freeze({
     "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
     "include/crisp/search.h": "634046ab0b2fc7865e645d76d0c6d8139b24f3164fcb62e56d177ccce6f1da06",
@@ -58,6 +64,7 @@ function buildInputs(directory, qualified, label) {
 
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
 export const base64BuildInputs = directory => buildInputs(directory, base64Inputs, 'Base64');
+export const crc8BuildInputs = directory => buildInputs(directory, crc8Inputs, 'CRC-8/SMBUS');
 export const q8BuildInputs = directory => buildInputs(directory, q8Inputs, 'Q8.8');
 export const iniBuildInputs = directory => buildInputs(directory, iniInputs, 'INI');
 
@@ -87,6 +94,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
     const notices = [
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
             base64Inputs, base64Notices, 'crisp_base64_abi', 'Base64'),
+        ...runtimeNotices(exports, receipt?.crisplibCRC8Inputs, directory,
+            crc8Inputs, crc8Notices, 'crisp_crc8_abi', 'CRC-8/SMBUS'),
         ...runtimeNotices(exports, receipt?.crisplibQ8Inputs, directory,
             q8Inputs, q8Notices, 'crisp_q8_abi', 'Q8.8'),
         ...runtimeNotices(exports, receipt?.crisplibJsonInputs, directory,

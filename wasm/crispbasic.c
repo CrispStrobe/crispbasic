@@ -148,6 +148,40 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
     return (int)value.f;
 }
 
+#ifdef CRISPLIB_CRC8
+#include <crisp/crc8.h>
+
+int crisp_crc8_abi(void) { return 1; }
+
+static int crisp_crc8_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0) {
+        if (value.i.n >= 0 && value.i.n <= 255) return (int)value.i.n;
+    } else if (value.f >= 0 && value.f <= 255 && trunc(value.f) == value.f) {
+        return (int)value.f;
+    }
+    return -1;
+}
+
+static int crisp_crc8_function(VAR *result)
+{
+    static const char name[] = "clcrc8";
+    const size_t n = sizeof(name) - 1;
+    if (strncmp((const char *)esi, name, n) || (esi[n] != '(' && esi[n] != ' ')) return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    int a = crisp_crc8_arg(expr());
+    comma();
+    int b = crisp_crc8_arg(expr());
+    braket();
+    result->i.n = crisp_crc8_update(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 #ifdef CRISPLIB_Q8
 #include <crisp/q8.h>
 
@@ -308,6 +342,9 @@ static int crisp_json_function(VAR *result)
  * and stack behavior for every other function name. */
 int crisp_simulation_function(VAR *result)
 {
+#ifdef CRISPLIB_CRC8
+    if (crisp_crc8_function(result)) return 1;
+#endif
 #ifdef CRISPLIB_Q8
     if (crisp_q8_function(result)) return 1;
 #endif
