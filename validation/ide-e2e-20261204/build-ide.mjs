@@ -59,6 +59,28 @@ function touchIDEStarter(source, bytes) {
     }
     return {source: source.replace(original, writes.join('\n')), starter};
 }
+function touchIDEX64Sort(source) {
+    const initialize = 'Sort%% = FN_sortinit(0,0)';
+    const sortFiles = 'C% = N%\nCALL Sort%%, type&(1), name$(1)';
+    if (source.split(initialize).length !== 2 || source.split(sortFiles).length !== 2)
+        throw new Error('Locked TouchIDE sort call no longer matches the compiled build');
+    // The x86-64 sortlib compares string bytes as unsigned. Shift each byte's
+    // sign bit so the compiled sort has the same order with signed x86 chars.
+    return source.replace(initialize, () => 'Sort%% = @fn%(14)').replace(sortFiles, () => [
+        'IF N%>1 THEN',
+        'LOCAL SortKey$(), SortName$, SortI%, SortJ%',
+        'DIM SortKey$(N%)',
+        'FOR SortI%=1 TO N%',
+        'SortName$=name$(SortI%)',
+        'FOR SortJ%=1 TO LEN(SortName$)',
+        'SortKey$(SortI%)+=CHR$(ASC(MID$(SortName$,SortJ%,1)) EOR &80)',
+        'NEXT',
+        'NEXT',
+        'C%=N%',
+        'CALL Sort%%, type&(1), SortKey$(1), name$(1)',
+        'ENDIF'
+    ].join('\n'));
+}
 function stageSDLIDECompanions(file) {
     const resourceLock = validateIDEResourceLock(JSON.parse(readFileSync(join(root, 'ide/resources.lock.json'))));
     if (resourceLock.bbcSDL.commit !== lock.commit || resourceLock.entryPoint !== file.path)
@@ -85,6 +107,10 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
+        if (process.arch === 'x64') {
+            adjusted = touchIDEX64Sort(adjusted);
+            sourceAdjustments.push('use the compiled sorter with x86-64 sortlib filename ordering');
+        }
     } else {
         const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%';
         if (source.split(timer).length !== 2) throw new Error('Locked SDLIDE timer handler no longer matches');
