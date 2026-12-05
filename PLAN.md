@@ -12,14 +12,20 @@ continues beyond #84 on `ci/ide-qualification-20261204` (`500691d`). Its
 compiled SDLIDE and TouchIDE results supersede the older IDE refusal counts
 below for that branch. #86 owns the Calliope mini simulator source target.
 
-Two independent runtime cases remain from the Priority 14 investigation:
+[PR #87](https://github.com/CrispStrobe/crispbasic/pull/87) addresses two
+independent cases from the [preserved Priority 14 inputs](https://github.com/CrispStrobe/crispbasic/tree/86822e0d2be32dda74daab8378a2682adf82d3da/validation/consuming-value-followthrough-20261203/residuals).
 
-- Replay `COLOUR STRING$(128,"x")` under a caught error. Compare live
-  allocations after one and 25 failures, preserve the error and source line,
-  and check valid colours and string aliases in both numeric profiles.
-- Replay decimal `VAL` at the extended and binary64 limits against each
-  pinned interpreter. Record which inputs return a value, which raise an
-  error, and the exact `ERR`, `ERL` and `REPORT$` observed in the handler.
+- `COLOUR STRING$(128,"x")` previously retained 2 and 26 live allocations
+  after one and 25 caught errors. Generated code now releases the rejected
+  argument, leaving 1 and 1 in both numeric profiles with no pending records.
+  Native and Wasm interpreter comparisons cover valid control bytes, argument
+  order, retained string aliases, and error 6 at the original BASIC line.
+- The unchanged 6,000-digit `VAL` program completes its loop on Linux x64.
+  The Wasm interpreter catches error 20 (`Number too big`) before continuing.
+  Both generated C profiles now reproduce their own reference output.
+  Boundary tests cover finite results, printable infinity, and caught errors
+  at the numbered evaluation line. The [numeric profiles](COMPILER.md#numeric-profiles)
+  document the decimal limits and the x64 extended unary-minus restriction.
 
 ## Current Status — 2026-12-03
 
@@ -291,7 +297,7 @@ tests pass. Those previous-head successes do not qualify the new composition.
 The initial local browser replay reached engine launch but the installed
 Chromium wrapper had no binary; it is recorded as a failed local attempt.
 
-The next bounded ownership item is the preserved `COLOUR STRING$(128,"x")`
+At the time of #74 the next bounded ownership item was `COLOUR STRING$(128,"x")`
 statement conversion: baseline and candidate both retain 2/26 allocations.
 The independently observed native/WASM `VAL` overflow difference also remains
 explicit. Keep those controls and the existing DATA/null-array residuals when
@@ -1642,7 +1648,7 @@ continues to apply.
   actual compiled-WASM cases preserve aliases, completed copybacks, nested
   recovery and source records. Complete current-head/current-main hosted
   qualification remains required.
-- **Preserved next ownership and parity residuals**: statement-level numeric
+- **Historical ownership and parity residuals (addressed in #87 above)**: statement-level numeric
   conversion such as `COLOUR STRING$(128,"x")` still retains 2/26 allocations
   on both baseline and candidate, in both profiles. Both references complete
   its unchanged caught-error loop. Separately, `VAL(STRING$(6000,"9"))` does

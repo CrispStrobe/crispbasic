@@ -1167,6 +1167,26 @@ rounding and overflow boundaries. These cases, integer-returning functions,
 64-bit shift intermediates and typed `FOR` bounds have differential fixtures
 for both profiles.
 
+For a string made entirely of repeated `9` digits, `VAL` has two distinct
+boundaries. An unsuffixed numeric variable can retain positive infinity
+after the floating-point range is exceeded. The decimal scaling operation
+itself can also raise BASIC error 20 (`Number too big`).
+
+| Reference representation | Last finite digit count | Digit counts returning positive infinity | First digit count raising error 20 |
+| --- | ---: | ---: | ---: |
+| Binary64 (Wasm) | 308 | 309–530 | 531 |
+| Extended (Linux x64) | 4,932 | 4,933–8,210 | 8,211 |
+
+These counts apply to this digit pattern. Leading zeroes, a decimal fraction,
+and an explicit exponent follow their own conversion steps. For example, on
+binary64, `VAL(STRING$(309,"9"))` prints `INF` with the default format.
+Appending `"E0"` or prefixing `"-"` raises error 20 at the evaluation line.
+Printing a stored infinity in fixed format produces `inf`. Comparisons,
+`SGN`, `ABS`, `INT` and checked arithmetic retain their own BASIC semantics.
+Binary64 can negate a stored infinity and print `-INF`. On x64 extended
+precision the interpreter can misinterpret the result as a string. Compiled
+unary minus on this value raises a source-line range error (20).
+
 For Pico, the build selects the compiler's full double and `printf`
 implementations instead of the SDK's compact alternatives. For Uno, an original
 binary64 decimal formatter and GCC libf7 packing adapter preserve subnormals

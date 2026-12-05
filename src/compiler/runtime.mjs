@@ -438,7 +438,7 @@ static void cb_set(cb_var *variable, cb_value value) {
         else if(variable->kind==4)value=cb_integer_value(cb_as_int64(value));
         else if(variable->kind==3) {
             double stored=(double)value.number;uint64_t encoding;
-            if(isinf(stored))cb_fail("number too big for double assignment");
+            if(isinf(stored))cb_fail("number too big");
             memcpy(&encoding,&stored,sizeof encoding);
             /* BBC eight-byte storage reserves a zero high word for integer
              * zero. Tiny positive doubles canonicalize; negative zero and
@@ -836,7 +836,7 @@ static cb_value cb_unary(const char *operation,cb_value value) {
 #else
         /* The x87 reference mistakes negative infinity for a string
          * descriptor. Refuse that value at the numeric boundary. */
-        cb_fail("number too big for unary minus");
+        cb_fail("number too big");
 #endif
     }
     if(!strcmp(operation,"-"))n=-n;
@@ -868,7 +868,7 @@ static cb_value cb_multiply(cb_value a,cb_value b) {
     if(a.integer&&b.integer&&cb_integer_math('*',a.whole,b.whole,&integral)) {
         cb_release(a);cb_release(b);return cb_integer_value(integral);
     }
-    if(isinf(x)||isinf(y))cb_fail("number too big for multiplication");
+    if(isinf(x)||isinf(y))cb_fail("number too big");
     cb_release(a);cb_release(b);return cb_arithmetic_value(x*y);
 }
 #ifdef CB_NATIVE_ARMV7
@@ -981,7 +981,7 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     if(!isfinite(n)&&(isinf(x)||isinf(y))) {
         if(operation[0]=='/')cb_fail("division by zero");
         if(operation[0]=='^')cb_fail("Logarithm range");
-        cb_fail("number too big for arithmetic");
+        cb_fail("number too big");
     }
     cb_release(a);cb_release(b);return cb_arithmetic_value(n);
 }
@@ -1575,7 +1575,7 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
             if(!strcmp(name,"ABS")||!strcmp(name,"INT"))result=cb_real_value(n);
             else if(!strcmp(name,"EXP"))cb_fail("Exponent range");
             else if(!strcmp(name,"LN")||!strcmp(name,"LOG"))cb_fail("Logarithm range");
-            else cb_fail("number too big for numeric function");
+            else cb_fail("number too big");
         }
         else if(!strcmp(name,"SGN"))result=cb_integer_value((int64_t)n);
         else if(!strcmp(name,"ABS")&&a.integer&&a.whole!=INT64_MIN)
