@@ -21,6 +21,7 @@ test('debug CLI --help prints usage and interactive commands', () => {
     assert.match(result.stdout, /--commands LIST/);
     assert.match(result.stdout, /--line-kind KIND/);
     assert.match(result.stdout, /physical \(default\) or basic/);
+    assert.match(result.stdout, /arrays +List dimensioned ordinary arrays/);
     assert.match(result.stdout, /dims NAME .*inclusive upper bound/);
     assert.match(result.stdout, /page NAME \[COUNT\].*default 16, maximum 64/);
 });
@@ -309,16 +310,18 @@ test('interactive array watches survive an invalid selector and display the upda
         assert.match(result.stdout, /--- Program Output ---\n255\r\n/);
     });
 
-test('debug CLI dims snapshots expose inclusive bounds at the requested stop', {skip: isWindows}, async t => {
+test('debug CLI discovers dimensioned arrays and inspects their bounds at the requested stop', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-dims-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
-    await writeFile(join(dir, 'bounds.bas'), 'grid%%=7\nDIM grid%%(0,3),row$(0)\nPRINT ;grid%%\nEND\n');
+    await writeFile(join(dir, 'bounds.bas'), 'grid%%=7\nDIM row$(0),grid%%(0,3)\nPRINT ;grid%%\nEND\n');
     const result = run(['bounds.bas', '--commands',
-        'step;dims grid%%;step;dims grid%%;dims row$;dims Grid%%;print grid%%;continue', '--json'], dir);
+        'step;arrays;dims grid%%;step;arrays;dims grid%%;dims row$;dims Grid%%;print grid%%;continue', '--json'], dir);
     assert.equal(result.status, 0, result.stderr || result.stdout);
     const receipt = JSON.parse(result.stdout);
     assert.deepEqual(receipt.snapshots, [
+        {line: 2, depth: 0, arrays: []},
         {line: 2, depth: 0, name: 'grid%%', upperBounds: null},
+        {line: 3, depth: 0, arrays: ['grid%%', 'row$']},
         {line: 3, depth: 0, name: 'grid%%', upperBounds: [0, 3]},
         {line: 3, depth: 0, name: 'row$', upperBounds: [0]},
         {line: 3, depth: 0, name: 'Grid%%', upperBounds: null},
@@ -373,17 +376,20 @@ test('debug CLI pages return a reusable cursor and preserve integer and byte str
     for (const snapshot of [missing, rank, bounds]) assert.equal(snapshot.page, null);
 });
 
-test('interactive page keeps the program paused after invalid input and prints a continuation command',
+test('interactive arrays and page keep the program paused after invalid input and print a continuation command',
     {skip: isWindows}, async t => {
         const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-pages-prompt-'));
         t.after(() => rm(dir, {recursive: true, force: true}));
-        await writeFile(join(dir, 'row.bas'), 'DIM row%(1)\nrow%(1)=42\nPRINT ;row%(1)\nEND\n');
+        await writeFile(join(dir, 'row.bas'), 'DIM row%(1),aux&(0)\nrow%(1)=42\nPRINT ;row%(1)\nEND\n');
         const result = spawnSync(process.execPath, [cli, 'debug', 'row.bas', '--break', '3'], {
             cwd: dir, encoding: 'utf8', timeout: 30000,
-            input: 'page row%\ncontinue\npage row% 65\npage row% 1\npage row%(1) 1\ncontinue\n'
+            input: 'arrays\npage row%\ncontinue\narrays row%\narrays\npage row% 65\npage row% 1\npage row%(1) 1\ncontinue\n'
         });
         assert.equal(result.status, 0, result.stderr || result.stdout);
+        assert.match(result.stderr, /Invalid arguments for debug command "arrays"/);
         assert.match(result.stderr, /Page count must be an integer from 1 to 64/);
+        assert.match(result.stdout, /\(no dimensioned arrays\)/);
+        assert.match(result.stdout, /  aux&\n  row%\n/);
         assert.match(result.stdout, /  row% = \(unavailable\)/);
         assert.match(result.stdout, /  DIM row%\(1\)\n  row%\(0\) = "0" \(integer\)\n  Continue with page row%\(1\) 1/);
         assert.match(result.stdout, /  row%\(1\) = "42" \(integer\)\n  End of array/);
@@ -439,7 +445,7 @@ test('debug CLI refuses mistyped and malformed scripts before opening the source
     for (const commands of [
         'continuu;continue', 'break zero;continue', 'continue unexpected', 'watch',
         'watch a(FNside)', 'print a(1+1)', 'unwatch a(-1)', 'print a()', 'print a%(0,)',
-        'dims', 'dims a b', 'dims grid()', 'dims fields.x', 'dims 8',
+        'arrays a', 'dims', 'dims a b', 'dims grid()', 'dims fields.x', 'dims 8',
         'page', 'page a 0', 'page a 65', 'page a 1.5', 'page a 0x10', 'page a 1 2',
         'page a(FNside) 2', 'page a(0,) 2', 'page a(2147483648) 2', 'page fields.x',
         `page ${'a'.repeat(2010)}`,

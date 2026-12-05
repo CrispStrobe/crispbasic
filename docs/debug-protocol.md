@@ -47,6 +47,7 @@ BASIC numbers through the compiler's source map.
 | `break LINE`, `clear [LINE]` | Add a breakpoint in the selected line namespace; remove one or all. |
 | `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
 | `vars` | List all defined scalars in the current scope. |
+| `arrays` | List the names of dimensioned ordinary arrays visible at this stop. |
 | `dims NAME` | Show the inclusive upper bound of each axis in the currently bound ordinary array. |
 | `page NAME [COUNT]`, `page NAME(i,j) [COUNT]` | Read consecutive cells starting at zero or the supplied indices. The prompt shows how to continue. |
 | `print NAME`, `print grid%(1,2)` | Read one scalar or one ordinary array element at this stop. |
@@ -65,12 +66,13 @@ Array selectors take literal, nonnegative decimal indices. Names are case-sensit
 `grid%` has its own watch.
 
 The repository example below stops after the array initializers. At line 6,
-`dims spans` reports `[2]`, so indices 0 through 2 are valid. The watch
-reports integer `2`, the print command reads `"string"`, and the program resumes.
+`arrays` lists `spans` and `words$`. Then `dims spans` reports `[2]`, so indices
+0 through 2 are valid. The watch reports integer `2`, the print command reads
+`"string"`, and the program resumes.
 
 ```sh
 node bin/crispbasic.mjs debug examples/compiler/arrays.bas --break 6 \
-  --commands 'watch spans(1); continue; dims spans; print words$(0); continue' --json
+  --commands 'watch spans(1); continue; arrays; dims spans; print words$(0); continue' --json
 ```
 
 At the same stop, `page spans 2` reads `spans(0)` and `spans(1)` and prints
@@ -101,13 +103,20 @@ failure and exceptions all dispose the debug session and temporary files.
 ## Session API and state
 
 Await `session.waitForStop()` for the initial `entry` event before issuing
-paused commands. `setBreakpoints(lines, options)`, `inspect()`, `inspectArray(name)`,
+paused commands. `setBreakpoints(lines, options)`, `inspect()`, `listArrays()`, `inspectArray(name)`,
 `inspectElement(name, indices)`, `inspectArrayPage(name, startIndices, limit)`, `step()`, `next()`,
 `stepOut()` and `continue()` require a stopped session. A pending inspection
 must finish before another control command; duplicate inspections and duplicate
 stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
 `continue` resumes immediately; await `waitForStop` for a breakpoint or
 `waitForExit` for completion. An event wait rejects when the process exits.
+
+`await session.listArrays()` returns a fresh list of ordinary array names in
+case-sensitive ASCII order, including their type suffixes. Before the first
+`DIM`, the list is empty. An undimensioned `LOCAL` hides an outer array of the
+same name until the local array is dimensioned or the caller's binding is
+restored. A procedure's array parameter appears under its formal name.
+Discovery reads the current descriptors and does not inspect any cells.
 
 `await session.inspectArray('grid%%')` returns one inclusive upper bound per
 axis in declaration order. For `DIM grid%%(0,3)`, the result is `[0,3]`.
@@ -239,6 +248,7 @@ strings escaped as needed. The controller validates every event before delivery.
 | `stepOut` | — | Stops at a shallower `PROC`/`FN` depth or a breakpoint. |
 | `pause` | — | Requests a stop at a running statement hook. A request reaching the runtime at an existing stop is consumed there. |
 | `inspect` | — | Reads currently defined scalar bindings without changing program state. |
+| `listArrays` | — | Returns the names of dimensioned ordinary array bindings at the stop. |
 | `inspectArray` | `name: string` | Reads the upper bounds of the currently bound ordinary array. |
 | `inspectElement` | `name: string`, `indices: number[]` | Reads one currently bound ordinary array cell. |
 | `terminate` | — | Requests cooperative termination; the controller supplies a bounded force-kill fallback. |
@@ -253,10 +263,9 @@ Both selectors compare the coordinates reported by these existing statement
 hooks; they do not add hooks, change stepping granularity or alter program
 control flow. A continued expression alone has no separate hook; a statement
 starting after a colon on a continuation record uses that record's BASIC
-number. Array-name discovery, structure fields and caller-frame inspection
-remain open.
+number. Structure fields and caller-frame inspection remain open.
 
-`setBasicBreakpoints`, `pause`, `inspectElement` and `inspectArray` are additive v1 commands. Use a controller
+`setBasicBreakpoints`, `pause`, `inspectElement`, `inspectArray` and `listArrays` are additive v1 commands. Use a controller
 and debug executable that both support the command being sent. Earlier
 executables reject commands they do not recognize. Paging uses the existing
 `inspectArray` and `inspectElement` commands.
@@ -282,6 +291,17 @@ encoded as `"inf"` or `"-inf"`.
 
 ```json
 {"event":"variables","variables":[{"name":"n%%","kind":"integer","value":"9007199254740993"},{"name":"label$","kind":"string","value":"run"}]}
+```
+
+An array-list request returns one `arrays` event. Each name appears once.
+Scalar bindings, structure arrays and array-valued structure fields have
+separate namespaces and are excluded. The complete event must fit
+`maxEventBytes`. A legal source name can appear in this event even when
+it is too long to fit in a subsequent dimension or element command. CLI
+JSON records `{line, depth, arrays}` in the transcript's `snapshots` list.
+
+```json
+{"event":"arrays","names":["Grid%%","alias%","words$"]}
 ```
 
 A single-element request returns an `arrayElement` event.

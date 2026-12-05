@@ -260,7 +260,8 @@ using PROC/FN depth. The depth is restored after scoped error unwinding.
 Scalar snapshots and single array-element reads preserve BASIC byte strings,
 exact integers and the active real profile's precision. The debugger resolves
 the current array binding and checks every subscript before reading its cell.
-An editor can request the current inclusive upper bounds with `inspectArray(name)`
+An editor can discover dimensioned ordinary array names with `listArrays()`,
+request the current inclusive upper bounds with `inspectArray(name)`,
 and select a cell with `inspectElement(name, indices)`. The session also offers
 `inspectArrayPage(name, startIndices, limit)`. It holds the same stop across a
 shape query and a bounded sequence of single-cell reads, advancing the last
