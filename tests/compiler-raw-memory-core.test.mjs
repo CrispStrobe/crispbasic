@@ -70,7 +70,7 @@ test('forms the compiled contract cannot model are refused at their source line'
 
 // Probe cases replayed against the recorded reference. Host-independent ones
 // run everywhere; the rest only where the reference record matches the host.
-const hostDependent = new Set(['variant-images', 'qword-store']);
+const hostDependent = new Set(['variant-images', 'double-images', 'array-write-through', 'write-through', 'qword-store']);
 const replayed = ['integer-images', 'double-images', 'string-descriptor', 'write-through', 'static-variables', 'static-fields',
     'dlglib-page-idiom', 'low-address-errors', 'block-strings', 'float40', 'word-store-range', 'byte-store-range', 'type-mismatch',
     'ptr-missing', 'dim-errors', 'dim-space', 'compound', 'ptr-lower-upper', 'ptr-copy-semantics', 'ptr-utf8', 'ptr-element',
@@ -78,16 +78,43 @@ const replayed = ['integer-images', 'double-images', 'string-descriptor', 'write
     'byte-array-string', 'local-indirection', 'local-string-indirection', 'dim-local', 'dim-local-errors', 'dim-local-in-loop',
     'himem-after-dim', 'variant-images', 'qword-store'];
 const recorded = file => existsSync(new URL(file, oracles)) ? JSON.parse(readFileSync(new URL(file, oracles), 'utf8')) : null;
-const native = recorded(`reference-crisp-${platform()}-${arch()}.json`);
-const reference = native ?? recorded('reference-crisp-darwin-arm64.json');
-const byId = new Map((reference?.results ?? []).map(r => [r.id, r]));
+const host = `${platform()}-${arch()}`;
+const native = recorded(`reference-crisp-${host}.json`);
+const numeric = recorded(`reference-numeric-crisp-${host}.json`);
+const nativeCases = new Map([...(native?.results ?? []), ...(numeric?.results ?? [])].map(r => [r.id, r]));
+const fallback = new Map(recorded('reference-crisp-darwin-arm64.json').results.map(r => [r.id, r]));
 const sanitizers = ['undefined', 'address,undefined'];
+const unnormalLines = new Map();
+if (host === 'linux-x64') {
+    replayed.push('x87-bytewise-repair', 'x87-array-unnormal');
+    unnormalLines.set('write-through', 4);
+    unnormalLines.set('x87-array-unnormal', 3);
+}
 
 for (const id of replayed) {
-    const r = byId.get(id);
-    const skip = !r ? 'reference record missing' : !native && hostDependent.has(id) ? 'recorded on another host' : false;
+    const r = nativeCases.get(id) ?? (hostDependent.has(id) ? null : fallback.get(id));
+    const skip = !r && host !== 'linux-x64' && host !== 'darwin-arm64' && 'reference record missing for this host';
+    if (unnormalLines.has(id)) {
+        test(`raw memory refuses numeric use of the pinned x87 unnormal: ${id}`, async t => {
+            assert.ok(r, `missing oracle for ${id} on ${host}`);
+            assert.equal(r.status, 'completed');
+            assert.equal(r.exitCode, 0);
+            assert.equal(r.compare, false);
+            const nan = r.output.indexOf('       NAN\n');
+            assert.notEqual(nan, -1);
+            const c = await run(t, r.source);
+            assert.equal(c.stdout, r.output.slice(0, nan));
+            assert.equal(c.status, 1);
+            const reason = 'numeric use of an x87 variant with a nonzero exponent and a clear integer bit';
+            assert.match(c.stderr, new RegExp(`^BASIC line ${unnormalLines.get(id)}: unsupported-memory-access: ${reason} \\(address &[1-9A-F][0-9A-F]*\\)\n$`));
+        });
+        continue;
+    }
     test(`raw memory matches the reference: ${id}`, {skip}, async t => {
-        for (const sanitize of id.startsWith('descriptor') || id.startsWith('ptr') || id === 'block-strings' ? sanitizers : ['undefined']) {
+        assert.ok(r, `missing oracle for ${id} on ${host}`);
+        assert.equal(r.compare, true);
+        const checkAddress = id.startsWith('descriptor') || id.startsWith('ptr') || id === 'block-strings' || id === 'x87-bytewise-repair';
+        for (const sanitize of checkAddress ? sanitizers : ['undefined']) {
             const c = await run(t, r.source, {sanitize});
             assert.equal(c.stdout, r.output, `${sanitize}: ${c.stderr}`);
             if (r.basicError) {

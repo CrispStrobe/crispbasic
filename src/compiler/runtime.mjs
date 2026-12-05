@@ -830,6 +830,7 @@ static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
         if(!r->address){free(r);continue;}
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+        if(!r->array && cb_raw_pending)cb_raw_pending_var(r->address,1);
 #endif
         if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS
@@ -870,6 +871,7 @@ static void cb_restore(cb_scope_record **scope) {
     while(*scope){cb_scope_record *r=*scope;*scope=r->next;
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
+        if(!r->array && cb_raw_pending)cb_raw_pending_var(r->address,1);
 #endif
         if(r->array==7){*(size_t *)r->address=r->saved.vector.count;free(r);continue;}
 #ifdef CB_PRIVATE_BINDINGS

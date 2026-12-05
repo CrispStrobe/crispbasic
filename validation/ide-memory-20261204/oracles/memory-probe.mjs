@@ -10,7 +10,7 @@
 // compiled side uses the crisp-host profile constants
 // (-DCB_MEMORY_PAGE_OFFSET=&11300 -DCB_MEMORY_MAXIMUM_RAM=&2011300).
 //
-// Usage: node memory-probe.mjs reference
+// Usage: node memory-probe.mjs reference [--numeric]
 //        node memory-probe.mjs compiled [--asan]
 //        node memory-probe.mjs compare
 import {spawnSync} from 'node:child_process';
@@ -25,6 +25,7 @@ const add = (id, lines) => cases.push({id, lines, compare: true});
 // Declared divergences: both sides are recorded, equality is not expected.
 const diverge = (id, lines) => cases.push({id, lines, compare: false});
 const trap = 'ON ERROR PRINT "error ";ERR;" ";REPORT$;" at ";ERL : END';
+const linuxX87 = platform() === 'linux' && arch() === 'x64';
 const bytes = v => `PRINT ~!^${v}, ~!(^${v}+4), ~?(^${v}+8), ~?(^${v}+9)`;
 
 // Variable byte images (bbeval.c loadn, bbexec.c storen).
@@ -37,8 +38,22 @@ add('double-images', ['d# = 2.5 : PRINT ~!^d#, ~!(^d#+4)', 'd# = 3 : PRINT ~!^d#
 add('string-descriptor', ['a$ = "hello" : p%% = ^a$ : PRINT p%%!4, PTR(a$) - (PAGE - !340) - !p%%',
     'a$ = "" : PRINT p%%!4']);
 // Writes through an image decode into the variable.
-add('write-through', ['x% = 5 : !^x% = 1234567 : PRINT x%', '?(^x%+1) = 0 : PRINT x%', 'v = 1.5 : !^v = 9 : ?(^v+8) = 0 : ?(^v+9) = 0 : PRINT v',
+(linuxX87 ? diverge : add)('write-through', ['x% = 5 : !^x% = 1234567 : PRINT x%', '?(^x%+1) = 0 : PRINT x%', 'v = 1.5 : !^v = 9 : ?(^v+8) = 0 : ?(^v+9) = 0 : PRINT v',
     'v = 0 : !(^v+4) = &3FF80000 : !^v = 0 : ?(^v+8) = 1 : PRINT v', 'z%% = 0 : ]^z%% = -5 : PRINT z%%', 'q& = 0 : ?^q& = 255 : PRINT q&']);
+// x87 writes through an unsupported intermediate representation, followed by
+// raw reads, raw copies, repairs in both write orders and typed overwrites.
+if (linuxX87) {
+    add('x87-bytewise-repair', ['DIM a(2) : v = 0 : a(0) = 7 : a(2) = 9',
+        '?(^v+8) = 1 : PRINT ~?(^v+8), ~?(^v+7)',
+        'FOR i% = 0 TO 9 : ?(^a(1)+i%) = ?(^v+i%) : NEXT : PRINT ~?(^a(1)+8), a(0), a(2)',
+        'seed = 1.5 : FOR i% = 9 TO 0 STEP -1 : ?(^v+i%) = ?(^seed+i%) : NEXT : PRINT v',
+        'seed = -1.5 : FOR i% = 0 TO 9 : ?(^a(1)+i%) = ?(^seed+i%) : NEXT : PRINT a(1)',
+        '?(^v+7) = 0 : v = 12 : ?(^a(1)+7) = 0 : a(1) = 8 : PRINT v, !^v, a(1), !^a(1), SUM(a())',
+        'PROCtemp : PRINT v, !^v, ?(^v+8) : END',
+        'DEF PROCtemp : LOCAL v : ?(^v+8) = 1 : ENDPROC']);
+    diverge('x87-array-unnormal', ['DIM a(1) : a(0) = 7 : ?(^a(1)+8) = 1',
+        'PRINT a(0), ~?(^a(1)+8)', 'PRINT a(1)', 'PRINT "after"']);
+}
 // Static block: @%, A%..Z% and the modelled interpreter fields.
 add('static-variables', ['A% = 7 : PRINT !4, ^B% - ^A%, ^Z% - ^A%', '!8 = 42 : PRINT B%', 'C% = 4 : PRINT C%!0, C%?0',
     'FOR p%% = ^A% TO ^Z% STEP 4 : !p%% = 0 : NEXT : PRINT A%, B%, C%, Z%', '!0 = &20209 : PRINT 1/3 : @% = &90A : PRINT !0']);
@@ -136,7 +151,10 @@ const [mode, option] = process.argv.slice(2);
 if (mode === 'reference') {
     const {createNativeSession} = await import('../../../index.mjs');
     const results = [];
-    for (const c of cases) {
+    const numeric = option === '--numeric';
+    const numericIds = new Set(['double-images', 'variant-images', 'write-through', 'array-write-through', 'qword-store',
+        'x87-bytewise-repair', 'x87-array-unnormal']);
+    for (const c of numeric ? cases.filter(row => numericIds.has(row.id)) : cases) {
         const text = source(c);
         const session = createNativeSession({timeoutMs: 10000});
         let r;
@@ -148,7 +166,7 @@ if (mode === 'reference') {
             ...(r.error?.kind === 'basic' ? {basicError: {code: r.error.code, message: r.error.message, line: r.error.line}}
                 : r.error ? {error: r.error} : {})});
     }
-    writeFileSync(out(`reference-crisp-${platform()}-${arch()}`), JSON.stringify({host: {platform: platform(), arch: arch()}, results}, null, 1) + '\n');
+    writeFileSync(out(`reference-${numeric ? 'numeric-' : ''}crisp-${platform()}-${arch()}`), JSON.stringify({host: {platform: platform(), arch: arch()}, results}, null, 1) + '\n');
     console.log(JSON.stringify({reference: 'crisp', cases: results.length, basicErrors: results.filter(r => r.basicError).length}));
 } else if (mode === 'compiled') {
     const asan = option === '--asan';
