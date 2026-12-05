@@ -1,0 +1,61 @@
+{
+  "compilerCheckpoint": "2944753c1ee05b071c96293fc1b077a3ac0dfecf",
+  "reference": {
+    "repository": "https://github.com/rtrussell/BBCSDL.git",
+    "commit": "6c302988ee2a08c5f9a65fa3eb8e76bcacc6079f"
+  },
+  "audit": {
+    "programs": 2,
+    "routesPerProgram": 37,
+    "attempts": 74,
+    "emittedC": 2,
+    "refused": 72
+  },
+  "linkHost": {
+    "platform": "linux",
+    "architecture": "x64",
+    "node": "v24.22.3"
+  },
+  "linkFlags": [
+    "-std=c99",
+    "-O0",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-Wl,--gc-sections",
+    "-lm"
+  ],
+  "programs": [
+    {
+      "sourceSha256": "9544c4d7e03d287c3c01914ec1b1404bff39eb5bdafdfc9892cddf92ddcb56dc",
+      "cSha256": "af7bfe33ab424a588d17adc65791a0a5d06d527601498bac0844f0376603cabf",
+      "source": "examples/tools/SDLIDE.bbc",
+      "cBytes": 11117468,
+      "binaryBytes": 6946016,
+      "sha256": "4e76a3b7cc6ed97f86253309c0ed04fb5751e3fb8b1720993114a20cc3afa8a4",
+      "abi": {
+        "format": "elf64",
+        "architecture": "x64",
+        "machine": 62,
+        "byteOrder": "LE",
+        "elfType": 3,
+        "entryPoint": "0x84d0"
+      }
+    },
+    {
+      "sourceSha256": "f9b65fb3e93d5fb468de7a7ac5d872de9a1d39ffbce1dbdfd3fba1f74c065fa3",
+      "cSha256": "dc1ad499862118c2ec73f386966e2a66fffb24494f50b5af35950afdbe14f11a",
+      "source": "examples/tools/touchide.bbc",
+      "cBytes": 4098071,
+      "binaryBytes": 2401792,
+      "sha256": "7cfebf48f44ca221310fc38088168c656327689519f81dbd017154fa136d955a",
+      "abi": {
+        "format": "elf64",
+        "architecture": "x64",
+        "machine": 62,
+        "byteOrder": "LE",
+        "elfType": 3,
+        "entryPoint": "0x54d0"
+      }
+    }
+  ]
+}

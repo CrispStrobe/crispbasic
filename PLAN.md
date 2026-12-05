@@ -5,6 +5,10 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## Compiled IDE and runtime integration — 2026-12-05
+
+[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) preserves the compiled IDE, [Priority 14](https://github.com/CrispStrobe/crispbasic/pull/87), ARMv7 and [numeric DATA](https://github.com/CrispStrobe/crispbasic/pull/91) histories. On Linux x64 both unchanged IDEs emit C and link. The adjusted SDLIDE also edits, saves, runs its child and quits with a matching bitmap. The initial TouchIDE Linux run identified its directory sorter at record 327 as the first runtime blocker. The [qualification record](validation/ide-runtime-qualification-20261205/README.md) distinguishes those executions from the hosted current-head gates. KIM-1 (#88) and Spectrum (#90) continue on their own target branches.
+
 ## Priority 14 continuation — 2026-12-05
 
 The starting revision is `80d53fa` (main after #79 and #85). The IDE work

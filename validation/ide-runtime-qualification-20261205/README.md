@@ -1,0 +1,20 @@
+# Compiled IDE and runtime qualification, 5 December 2026
+
+[PR #89](https://github.com/CrispStrobe/crispbasic/pull/89) combines the existing compiled IDE, Priority 14 and later ARMv7 histories. Its merge of [PR #91](https://github.com/CrispStrobe/crispbasic/pull/91) resolves the incoming numeric DATA change in the IDE compiler's mode-aware scanner. All new work is based on the Calliope main, `607e95d`. The KIM-1 target (#88) and Spectrum ROM target (#90) have independent catalogs and qualification. The Linux-IDE and ARMv7 diagnostic branches replace workflows for individual experiments.
+
+## Unchanged IDEs and Linux SDLIDE interaction
+
+The audit verified both original tokenized editors, their hashes and the pinned libraries. It emitted native C for each editor and recorded a diagnostic for each of the 72 remaining attempts. GCC 14.2 linked both unchanged sources as Linux x86-64 ELF applications. The [link record](linux-unchanged-links.json) identifies the source, generated C and binary for each. The emitted C at `2944753` matched the linked C from `b29778a` byte for byte.
+
+The separate interaction test used the existing editor adjustments from `build-ide.mjs`. On Linux x64 SDLIDE opened a tokenized file, accepted the injected edit, saved the bytes, ran the program from its Run menu and handled close. The [execution receipt](linux-sdlide.json) records exit 0 and the child bitmap hash shared with the interpreter. This run used the Linux x64 renderer from [artifact 15918134086](https://github.com/CrispStrobe/crispbasic/actions/runs/47485227690/artifacts/15918134086), ZIP SHA-256 `777cf22004fbbc059cf5ec1e9adf5b295b48717c902cd960419e7ef6833ec1b8`, staged with the locked reference fonts and IDE resources. The font layer was used only for local qualification.
+
+On the same runtime, TouchIDE reached `FNdirscan` but stopped before its first input event. At BASIC record 327 it called the sorter that the locked x86-64 sort library had placed in a DIM block. The compiled runtime refused that call with `unsupported-memory-access` at `&10032000`. This failure was observed in the new-file scenario.
+
+## Compiler and workflow checks
+
+- The [numeric DATA application record](data-dot-wasm.json) contains source, expected bytes and binary hashes for six standalone Wasm applications at `ac0909c`. Each matched the pinned Wasm interpreter on independent Node/WASI execution and on two fresh runs each in the direct and worker hosts.
+- At `2944753` the combined numeric scanner passed 35 focused tests covering decimal values, cursor advance, errors, structure and matrix boundaries, and lowercase mode.
+- The SDL interaction workflow checks 13 named cases for each of the two Wasm targets. All 115 workflow tests passed, including missing, duplicate, failed and old-count receipts. The [WebKit offline qualification](webkit.md) covers all 15 cases on a newly built SDL web pack.
+- The [old ARMv7 fixture timed out](https://github.com/CrispStrobe/crispbasic/actions/runs/47483126020/job/145558478602). The [repaired Cortex-A7 run](https://github.com/CrispStrobe/crispbasic/actions/runs/47485227690/job/145565215918) at `ea29aa5` printed 42 from both the direct program and the relocated bundle. On the combined branch the production bundler produced the same repaired BASIC source, SHA-256 `8c0b2c95ed83c60bf8027a3aa8a9969d324dfbbdc0612c22392307df1e7e5669`.
+- The full repository corpus at `b29778a` prepared 107 programs, ran 156 interpreter and 170 compiled executions, made 154 exact comparisons and recorded zero failures. Historical counts specific to earlier revisions remain in their own records.
+- A slow worker could exhaust the simulation test's 300 ms timeout before calling its host. The test then waited indefinitely for entry. A 650 ms worker-start delay reproduced the stall. Advancing the test clock after actual host entry exercises production timeout and disposal on the same input. All 84 bridge tests passed. The standard source suite at `eec4819` passed 470 tests with one platform-specific skip.
