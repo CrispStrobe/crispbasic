@@ -40,6 +40,25 @@ export function registerCompilerData({name, createSession, numericProfile}) {
         {name:'RESTORE evaluates an absolute expression and retains line-number wrapping', source:
             '10 n=80:RESTORE (n+10)\n20 READ a:PRINT a\n30 RESTORE 65626\n40 READ a:PRINT a\n50 END\n90 DATA 9\n'}
     ];
+    // These companions deliberately use the live interpreter rather than
+    // assuming the closing-delimiter precedence of a dimensioned array.
+    for (const [label, setup, item] of [
+        ['valid subscript', 'DIM arr(1):arr(0)=7', 'arr(0'],
+        ['division before close', 'DIM arr(1)', 'arr(1/0'],
+        ['out-of-range subscript', 'DIM arr(1)', 'arr(2'],
+        ['too few dimensions', 'DIM arr(1,1)', 'arr(0'],
+        ['too many dimensions', 'DIM arr(1)', 'arr(0,0'],
+        ['nested malformed subscript', 'DIM arr(1)', 'arr(missing(0']
+    ]) fixtures.push({
+        name: 'unclosed numeric DATA array: ' + label,
+        source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 ' + setup +
+            '\n30 READ a:PRINT ;a\n40 END\n100 DATA ' + item + '\n'
+    });
+    fixtures.push({
+        name: 'unclosed DATA stays literal for string READ before numeric RESTORE',
+        source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 READ s$:PRINT s$\n' +
+            '30 RESTORE:READ a\n40 END\n100 DATA missing(1/0\n'
+    });
     if (numericProfile !== 'binary64') fixtures.push({name:'DATA preserves exact integers above two to the power of53', source:
         'READ a%%\nPRINT ;a%%=9007199254740993;",";a%%-9007199254740992\nEND\nDATA 9007199254740993\n'});
     registerCompilerParity({name, createSession, numericProfile, fixtures});
