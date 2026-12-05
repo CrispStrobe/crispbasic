@@ -46,6 +46,16 @@ jobs:
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode packed BCD with the rich and compact compilers
+        run: python3 checkouts/bcd-decode/tools/test-bcd_decode-basic.py --basic .
+
       - name: Check out the bounded ceiling division provider and BASIC replay
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -340,6 +350,23 @@ jobs:
             --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
             --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
           "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/ceildiv/tools/test-ceildiv-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode all packed bytes through BBCSDL, WASI and the staged browser worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_BCD_DECODE_ROOT: ${{ github.workspace }}/checkouts/bcd-decode
+        run: |
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/bcd-decode/tools/test-bcd_decode-basic.py \
             --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
             --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
