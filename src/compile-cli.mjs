@@ -38,6 +38,7 @@ By default write program.c and build a native executable with GCC.
   --library-dir PATH  Link INSTALL @lib$ + "<name>" statically from this lib folder;
                       every file must match ide/libraries.lock.json byte for byte
   --cc PATH           Target C compiler executable (passed without a shell)
+  --ack-em-package DIR  Build em44 with a verified Linux x86-64 ACK package
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT
   --wasm-ld PATH      WebAssembly linker; also accepts WASM_LD
@@ -101,6 +102,7 @@ export async function runCompileCli(
                 'allow-crisplib-popcount16': {type: 'boolean'},
                 'allow-crisplib-crc16': {type: 'boolean'},
                 cc: {type: 'string'},
+                'ack-em-package': {type: 'string'},
                 'numeric-profile': {type: 'string'},
                 'allow-native-graphics': {type: 'boolean'},
                 'library-dir': {type: 'string'},
@@ -123,7 +125,7 @@ export async function runCompileCli(
             'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64', 'allow-crisplib-base64-encode', 'allow-crisplib-hex-encode'];
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
-            for (const flag of ['allow-file-io', 'allow-native-graphics', ...crispLibFlags]) {
+            for (const flag of ['ack-em-package', 'allow-file-io', 'allow-native-graphics', ...crispLibFlags]) {
                 if (values[flag]) throw new Error(`--${flag} requires compilation of a source file`);
             }
             const result = {schemaVersion: 1, targets: listCompilerTargets()};
@@ -143,6 +145,12 @@ export async function runCompileCli(
             typeof targetRecord === 'string'
                 ? targetRecord
                 : targetRecord.id || targetRecord.name || targetRecord.target;
+        if (values['ack-em-package'] !== undefined) {
+            if (!values['ack-em-package'] || target !== 'em44')
+                throw new Error('--ack-em-package requires an EM44 package directory and a build with --target em44');
+            if (values['emit-c']) throw new Error('--ack-em-package cannot be combined with --emit-c');
+            if (values.cc !== undefined) throw new Error('--ack-em-package and --cc select different providers; choose one');
+        }
         if (values['allow-file-io'] && (target !== 'native' || values['numeric-profile'] === 'portable-integer'))
             throw new Error('--allow-file-io requires --target native with a C99 numeric profile');
         if (values['allow-native-graphics'] && (target !== 'native' || values['numeric-profile'] === 'portable-integer'))
@@ -213,6 +221,7 @@ export async function runCompileCli(
                 target,
                 output,
                 cc: values.cc,
+                ackEmPackage: values['ack-em-package'],
                 picoSdkPath: values['pico-sdk'],
                 wasiSysroot: values['wasi-sysroot'],
                 wasmLd: values['wasm-ld'],

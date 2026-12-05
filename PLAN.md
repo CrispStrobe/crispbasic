@@ -1,11 +1,10 @@
 # CrispBASIC work plan
 
-Start with **EM44 provider verification** or **the first desktop package**. These can proceed independently.
+Start with **independent EM22 qualification** or **the first desktop package**. These can proceed independently.
 For debugger work, start with **native structure fields**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Compact EM and compiler compatibility
 
-- [ ] **Verify the packaged EM44 provider (EM03).** From a relocated Linux x86-64 installation, check the ACK driver, EM tools and C runtime against the package manifest before invoking them. Substitute one wrong helper and confirm the build reports the mismatch and preserves both previous outputs. Re-run the corpus with the verified tools. [Corpus tests](tests/compiler-em44.test.mjs) · [EM03 acceptance](docs/ack-em-roadmap.md#em03)
 - [ ] **Qualify EM22 independently.** Repeat the corpus on its 16-bit model. Exercise stack and address limits, wrong-model images and a failed build with pre-existing output. Record each model’s results separately. [EM22 tests](tests/compiler-em22.test.mjs) · [Output checks](tests/compiler-em22-output.test.mjs)
 - [ ] **Resolve the first error in an unclosed array operand (P14).** Replay `missing(0` and `missing(1/0` from the [original DATA probes](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/components/data-syntax/README.md). Compare evaluation order, error and BASIC line in both pinned interpreters. Add the reproducible case to the rich compiler tests and check the compact diagnostic.
 - [ ] **Run the micro:bit V2 fixtures on hardware.** Flash the numeric-output and `RETURN` images in the [board record](validation/board-integration-20261205/README.md). Record the board, image hashes and serial output against the expected output.
@@ -13,7 +12,7 @@ For debugger work, start with **native structure fields**. See [HISTORY.md](HIST
 ## Desktop packages and release
 
 - [ ] **Prove the first clean installation (P19).** Start on Linux x86-64. Stage the compiler, declared dependencies, SDL runtime and sample app. Move the installation to a path with spaces, compile and run a source file, then run the packaged sample without the checkout. Record hashes, licenses and OS/libc floor. Repeat on Linux ARM64, macOS ARM64/x86-64 and Windows x86-64/ARM64. [Six-host acceptance](docs/ack-em-roadmap.md#six-desktop-cells-and-two-delivery-tracks)
-- [ ] **Ship the compact EM tools per host.** From a relocated installation, reproduce the EM44 and EM22 results using the packaged assembler, linker, libraries and runner. Check missing helpers, corrupt assets and wrong architectures. Document each dependency’s production, optional or reference role. [Dependency policy](docs/ack-em-roadmap.md#sc05)
+- [ ] **Ship the compact EM tools per host.** Stage the EM22 provider on Linux x86-64, then qualify both models on the remaining desktop hosts with their packaged assembler, linker, libraries and runner. Check missing helpers, corrupt assets and wrong architectures. Document each dependency’s production, optional or reference role. [Dependency policy](docs/ack-em-roadmap.md#sc05)
 - [ ] **Stage the release candidate (P11/P12).** Set the selected version (target `0.2.0`) and changelog. For 0.2.0, run `npm run verify:release -- --version 0.2.0 --require-changelog --require-clean-git`. Replay the [native file-record tests](tests/compiler-file-record-native.test.mjs) in both write/read directions, including mixed byte/record I/O. Run the release dry run and verify staged assets, hashes and notices. [Release procedure](.github/README.md#cutting-a-release)
 - [ ] **Qualify macOS distribution.** Sign with Developer ID, notarize and staple the release app. Download and relocate the archive, verify its signature and launch it on the declared macOS/CPU combinations. [Signing procedure](docs/ide-build-status.md#macos-signing-and-distribution)
 - [ ] **Publish and test the download (SC07).** After the required hosted checks pass on the candidate, tag that commit. Verify the published checksums and repeat the clean-install test using downloaded assets. Record the exact packages and host results in [platform support](PLATFORM-SUPPORT.md).

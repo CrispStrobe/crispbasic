@@ -261,8 +261,9 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
   neutral byte-console adapter rather than relabel a CP/M or DOS image.
 - First use EM44, with its declared word/pointer/long widths and selected ACK
   C implementation. The repository corpus runs through the pinned ACK tools.
-  Provider authentication, relocated packages and hosted qualification remain
-  separate gates. [Local execution receipt](../validation/em44-corpus-20261205/em44.json)
+  The Linux x86-64 package verifies the driver, helpers, runtime and runner
+  after relocation. Qualify each additional host and the published release
+  separately. [Linux x86-64 package receipt](../validation/em44-package-20261205/em44.json)
 - Deliver separately identified stages: generated C; textual or compact EM
   object as defined by EM01; linked executable image; actual runner result.
   An emitted `.e` file does not establish a runnable package.
@@ -280,8 +281,9 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
 
 ### Completion and negative controls
 
-- [ ] Real ACK C, assembler and linker produce authenticated EM44 artifacts;
-      the full supported ACK runner executes the unchanged compact corpus.
+- [x] On Linux x86-64, verify the packaged ACK C driver, assembler, linker
+      and runtime against the installation manifest. Execute the corpus on the
+      packaged interpreter and reproduce each linked image from its exported EM.
 - [x] Exact stdout/stderr/exit results for the default repository corpus and
       its boundary fixtures agree with independent anchors and the
       existing host-C compact implementation. Include signed minima,
