@@ -354,6 +354,7 @@ test('array element watches read exact values and current LOCAL bindings without
             '20 Grid%%=41:Grid%%(0,2)=7:Grid%%(1,0)=11:Grid%%(1,2)=9007199254740993:grid%%(1)=-13',
             '30 FOR b%=0 TO 255:bytes$(0)+=CHR$(b%):NEXT:real#(0)=1.25:real#(1)=-1E-400',
             `40 wide(0)=VAL(STRING$(${binary64 ? 309 : 4933},"9")):edges%(${zeroAxes.join(',')})=79`,
+            '45 DIM `ticks&(0):`ticks&(0)=255',
             '50 PROCshadow',
             '60 PRINT ;Grid%%;":";Grid%%(1,2)=9007199254740993;":";LEN(bytes$(0));":";real#(1);":";wide(0)',
             '70 END',
@@ -378,7 +379,7 @@ test('array element watches read exact values and current LOCAL bindings without
         for (const [name, indices, kind, value] of [
             ['Grid%%', [0, 0], 'integer', '0'], ['Grid%%', [0, 2], 'integer', '7'],
             ['Grid%%', [1, 0], 'integer', '11'], ['Grid%%', [1, 2], 'integer', '9007199254740993'],
-            ['grid%%', [1], 'integer', '-13'], ['edges%', zeroAxes, 'integer', '79'],
+            ['grid%%', [1], 'integer', '-13'], ['edges%', zeroAxes, 'integer', '79'], ['`ticks&', [0], 'integer', '255'],
             ['bytes$', [0], 'string', bytes], ['bytes$', [1], 'string', ''],
             ['real#', [0], 'real', '1.25'], ['real#', [1], 'real', '-0'], ['wide', [0], 'real', 'inf']
         ]) {
@@ -422,6 +423,30 @@ test('array element watches read exact values and current LOCAL bindings without
         assert.equal(done.stdout.toString('latin1'), '-1\r\n41:-1:256:-0:INF\r\n');
         assert.equal(done.stderr.length, 0);
     }
+});
+
+test('array element watches preserve BASIC string descriptors during raw-memory updates', posix, async t => {
+    const source = [
+        '10 DIM a$(2)', '20 a$(0)="sample"', '30 a$(1)="neighbour"', '40 p%%=^a$(0)',
+        '50 save%=!p%%', '60 !p%%=0', '70 t%=1', '80 !p%%=save%', '90 PRINT a$(0)', '100 END'
+    ].join('\n') + '\n';
+    const {executable} = await build(t, source);
+    const debug = session(t, executable);
+    await debug.waitForStop();
+    debug.setBreakpoints([70, 90], {lineKind: 'basic'});
+    debug.continue();
+    assert.equal((await debug.waitForStop()).basicLine, 70);
+    assert.equal(await debug.inspectElement('a$', [0]), null);
+    assert.deepEqual(await debug.inspectElement('a$', [1]), {kind: 'string', value: 'neighbour'});
+    assert.equal(await debug.inspectElement('a$', [0]), null);
+    debug.continue();
+    assert.equal((await debug.waitForStop()).basicLine, 90);
+    assert.deepEqual(await debug.inspectElement('a$', [0]), {kind: 'string', value: 'sample'});
+    debug.continue();
+    const done = await debug.waitForExit();
+    assert.equal(done.exitCode, 0, done.stderr.toString());
+    assert.equal(done.stdout.toString('latin1'), 'sample\r\n');
+    assert.equal(done.stderr.length, 0);
 });
 
 test('terminate cancels running code and empty loops, while dispose absorbs pipe closure', {...posix, timeout: 8000}, async t => {

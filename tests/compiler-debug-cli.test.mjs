@@ -291,6 +291,22 @@ test('debug CLI prints and watches individual array elements alongside a scalar 
         ]);
     });
 
+test('interactive array watches survive an invalid selector and display the updated element',
+    {skip: isWindows}, async t => {
+        const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-element-prompt-'));
+        t.after(() => rm(dir, {recursive: true, force: true}));
+        await writeFile(join(dir, 'bytes.bas'), 'DIM bytes&(0)\nbytes&(0)=255\nPRINT ;bytes&(0)\nEND\n');
+        const result = spawnSync(process.execPath, [cli, 'debug', 'bytes.bas'], {
+            cwd: dir, encoding: 'utf8', timeout: 30000,
+            input: 'watch bytes&(0)\nunwatch bytes&(FNside)\nbreak 3\ncontinue\nprint bytes&(0)\ncontinue\n'
+        });
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        assert.match(result.stderr, /literal decimal indices/);
+        assert.match(result.stdout, /  watch bytes&\(0\) = "255" \(integer\)/);
+        assert.match(result.stdout, /  bytes&\(0\) = "255" \(integer\)/);
+        assert.match(result.stdout, /--- Program Output ---\n255\r\n/);
+    });
+
 test('debug CLI supports clean mid-session quit termination', {skip: isWindows}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'crisp-debug-cli-quit-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
