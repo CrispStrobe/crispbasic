@@ -422,8 +422,8 @@ binding. Empty and undefined caller strings remain valid duplicates. Numeric
 and whole-array bindings are unchanged during this string-staging phase.
 A trapped entry failure retains the partial cleared-string state and active
 declaration; it does not install cached values or restore abandoned snapshots.
-The [recorded correction](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility)
-preserves both original counterexamples and independent native/WASM evidence.
+The [six-route execution record](https://github.com/CrispStrobe/crispbasic/blob/754c38edf618bb18e51674ab2edde5167883368d/validation/debug-release-followthrough-20261202/duplicate-private-baseline.json)
+preserves the nonempty duplicate-string counterexample and both interpreter results.
 
 As in the pinned interpreter, declaring PRIVATE directly in an active FOR,
 WHILE or REPEAT frame produces a source-line runtime error. A nested procedure
@@ -853,9 +853,10 @@ evaluating later operands or changing the destination. This covers bindings
 created by failed declaration/write, PRIVATE and RETURN destinations. A bare
 LOCAL marker has different reference behavior and is outside this correction;
 native crashes and WASM disagreements for LOCAL or right-null dot operands
-remain diagnostic evidence, not successful parity anchors. Exact
-counterexamples, qualification scope and remaining DATA parser limits are in
-[PLAN Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
+remain diagnostic evidence, not successful parity anchors. The
+[null-binding execution record](https://github.com/CrispStrobe/crispbasic/blob/c55cf4ad776716d9080c9fde05b91674d08aab99/validation/null-array-bindings-20261203/README.md#reviewed-integration-checkpoint)
+identifies the six original programs, the 39 fixed regression programs and the
+separate LOCAL-marker and right-null observations.
 
 Error transfer discards saved LOCAL and parameter bindings beyond the selected
 handler checkpoint; it retains their current values. It does not perform the
@@ -996,8 +997,9 @@ structure or structure-array call. String READ behavior and later cursor restora
 separate. A numeric READ consumes a bare decimal point as real zero. For
 example, `DATA .,.E-2+8` supplies zero and eight. A second point in `..5`
 leaves an invalid separator for the next READ. A string READ preserves the
-literal spelling. The remaining numeric DATA differences are recorded in
-[the plan](PLAN.md).
+literal spelling. The [numeric DATA compatibility record](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md#L1900-L1912)
+traces the decimal-point and incomplete-exponent changes and identifies
+unclosed array operands with differing first errors.
 
 Relative `RESTORE +n`, `LOCAL DATA` and `RESTORE DATA` are not supported. Put
 fractional/exponent expressions or expressions beginning with literal zero in
