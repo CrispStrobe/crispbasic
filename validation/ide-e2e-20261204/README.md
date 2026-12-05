@@ -336,7 +336,11 @@ Add `--zip-dir` to produce shareable snapshots of the ad-hoc signed
 previews. The verifier expands each ZIP into a fresh path with spaces,
 checks the app signature and launches it with only macOS system directories
 on its executable search path. It publishes each ZIP after that app passes
-and prints its SHA-256 digest.
+and prints its SHA-256 digest. The Apple silicon previews verified on
+5 December 2026 declare macOS 26.0 in the launcher, SDL runtime and
+compiled editor library. Those archives were exercised on macOS 26.2.
+Use the Mach-O deployment minimum of all three components when checking
+whether another build can launch on an earlier macOS version.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
