@@ -1874,13 +1874,16 @@ class Parser {
             this.hasCrispLibCRC8 = true;
             return {kind: 'crc8-byte', args, endLine: this.tokens[this.i - 1].line, t};
         }
-        if (t.kind === 'name' && this.allowCrispLibCalendar && !this.dataExpression && t.value === 'FNcldaysinmonth') {
+        if (t.kind === 'name' && this.allowCrispLibCalendar && !this.dataExpression &&
+            (t.value === 'FNcldaysinmonth' || t.value === 'FNcldatevalid')) {
             this.i++;
             this.expect('(');
             const args = this.list(')', () => this.expression());
-            if (args.length !== 2) this.error('FNcldaysinmonth expects two arguments', t, 'arity');
+            const validate = t.value === 'FNcldatevalid';
+            if (args.length !== (validate ? 3 : 2))
+                this.error(t.value + (validate ? ' expects three arguments' : ' expects two arguments'), t, 'arity');
             this.hasCrispLibCalendar = true;
-            return {kind: 'calendar-days', args, endLine: this.tokens[this.i - 1].line, t};
+            return {kind: 'calendar-days', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name' && this.allowCrispLibGcd && !this.dataExpression && t.value === 'FNclgcd') {
             this.i++;
@@ -4272,7 +4275,7 @@ class Generator {
                     e.kind === 'base64_encode-call' ? 'cl_front_base64_encode_' + e.name.slice('FNclb64e'.length) :
                     e.kind === 'hex_encode-call' ? 'cl_front_hex_encode_' + e.name.slice('FNclhexe'.length) :
                     e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
-                    e.kind === 'calendar-days' ? 'cl_basic_days_in_month' :
+                    e.kind === 'calendar-days' ? (e.name === 'FNcldatevalid' ? 'cl_basic_date_valid' : 'cl_basic_days_in_month') :
                     e.kind === 'gcd-call' ? 'cl_basic_gcd' :
                     e.kind === 'popcount16-call' ? 'cl_basic_popcount16' :
                     e.kind === 'hex-pair' ? 'cl_basic_hex_pair' : e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
@@ -6381,7 +6384,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
                 (allowCrispLibCRC16 && def.name === 'FNclcrc16') ||
                 (allowCrispLibPrng && def.name === 'FNclprngnext') ||
                 (allowCrispLibCRC8 && def.name === 'FNclcrc8') ||
-                (allowCrispLibCalendar && def.name === 'FNcldaysinmonth') ||
+                (allowCrispLibCalendar && ['FNcldaysinmonth', 'FNcldatevalid'].includes(def.name)) ||
                 (allowCrispLibGcd && def.name === 'FNclgcd') ||
                 (allowCrispLibIsqrt && def.name === 'FNclisqrt') ||
                 (allowCrispLibPopcount16 && def.name === 'FNclpopcount16') ||

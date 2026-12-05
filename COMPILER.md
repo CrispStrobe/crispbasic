@@ -1879,6 +1879,10 @@ offline bundler verify the input hashes and include the CrispLib MIT notice.
 
 ## Gregorian month lengths
 
+Use `FNcldatevalid(year,month,day)` with the same calendar option to test a full date.
+It returns the integer `1` for a valid date and `0` for invalid numeric inputs.
+For instance, `FNcldatevalid(2000,2,29)` returns `1` and `FNcldatevalid(1900,2,29)` returns `0`.
+
 Use `FNcldaysinmonth(year,month)` to obtain the number of days in a
 proleptic Gregorian calendar month. Years 1 through 9999 and months 1
 through 12 are accepted. February 1900 has 28 days, February 2000 has
