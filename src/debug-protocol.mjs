@@ -7,7 +7,8 @@ export const MAX_DEBUG_BREAKPOINTS = 64;
 export const MAX_DEBUG_LINE = 0x7fffffff;
 export const MAX_DEBUG_COMMAND_BYTES = 2048;
 export const DEBUG_COMMANDS = Object.freeze([
-    'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints', 'pause'
+    'setBreakpoints', 'continue', 'step', 'next', 'stepOut', 'inspect', 'terminate', 'setBasicBreakpoints', 'pause',
+    'inspectElement'
 ]);
 
 export function validateBreakpoints(lines, options = {}) {
@@ -29,9 +30,27 @@ export function validateBreakpoints(lines, options = {}) {
 
 export function encodeDebugCommand(cmd, payload = {}) {
     if (!DEBUG_COMMANDS.includes(cmd)) throw new TypeError(`unknown debug command: ${cmd}`);
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload))
+        throw new TypeError('unexpected debug command payload');
+    if (cmd === 'inspectElement') {
+        const {name, indices} = payload;
+        if (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'name') || !Object.hasOwn(payload, 'indices') ||
+            typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES ||
+            !/^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name))
+            throw new TypeError('expected an ordinary BASIC array name and indices');
+        if (!Array.isArray(indices) || indices.length < 1 || indices.length > 32)
+            throw new RangeError('array inspection requires 1 to 32 indices');
+        const subscripts = [...indices];
+        for (const index of subscripts)
+            if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
+                throw new RangeError('array indices must be integers from 0 to 2147483647');
+        const wire = JSON.stringify({cmd, name, indices: subscripts}) + '\n';
+        // The validated grammar is ASCII, so string length is also the wire byte count.
+        if (wire.length >= MAX_DEBUG_COMMAND_BYTES) throw new RangeError('array inspection exceeds debug command limit');
+        return wire;
+    }
     const breakpoints = cmd === 'setBreakpoints' || cmd === 'setBasicBreakpoints';
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
-        Object.keys(payload).some(key => !breakpoints || key !== 'lines'))
+    if (Object.keys(payload).some(key => !breakpoints || key !== 'lines'))
         throw new TypeError('unexpected debug command payload');
     const command = breakpoints ? {cmd, lines: validateBreakpoints(payload.lines,
         {lineKind: cmd === 'setBasicBreakpoints' ? 'basic' : 'physical'})} : {cmd};
@@ -44,6 +63,14 @@ export function parseDebugEvent(line) {
     const keys = (value, expected) => Object.keys(value).length === expected.length &&
         expected.every(key => Object.hasOwn(value, key));
     const integer = (value, min = 1) => Number.isSafeInteger(value) && value >= min && value <= MAX_DEBUG_LINE;
+    function validValue({kind, value}) {
+        if (typeof value !== 'string') return false;
+        if (kind === 'string') return !/[^\u0000-\u00ff]/u.test(value);
+        if (kind === 'integer') return value.length <= 20 && /^(?:0|-?[1-9]\d*)$/.test(value) &&
+            BigInt(value) >= -(1n << 63n) && BigInt(value) < (1n << 63n);
+        return kind === 'real' && value.length <= 128 &&
+            /^-?(?:inf|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)$/.test(value);
+    }
     let valid = object(event);
     if (valid && event.event === 'stopped') {
         valid = keys(event, ['event', 'reason', 'line', 'basicLine', 'depth']) &&
@@ -53,13 +80,10 @@ export function parseDebugEvent(line) {
         valid = keys(event, ['event', 'variables']) && Array.isArray(event.variables) &&
             event.variables.every(variable => object(variable) && keys(variable, ['name', 'kind', 'value']) &&
                 typeof variable.name === 'string' && variable.name.length > 0 &&
-                ['string', 'integer', 'real'].includes(variable.kind) && typeof variable.value === 'string' &&
-                (variable.kind !== 'string' || !/[^\u0000-\u00ff]/u.test(variable.value)) &&
-                (variable.kind !== 'integer' || (variable.value.length <= 20 &&
-                    /^(?:0|-[1-9]\d*|[1-9]\d*)$/.test(variable.value) &&
-                    BigInt(variable.value) >= -(1n << 63n) && BigInt(variable.value) < (1n << 63n))) &&
-                (variable.kind !== 'real' || (variable.value.length <= 128 &&
-                    /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(variable.value))));
+                validValue(variable));
+    } else if (valid && event.event === 'arrayElement') {
+        valid = keys(event, ['event', 'value']) && (event.value === null ||
+            (object(event.value) && keys(event.value, ['kind', 'value']) && validValue(event.value)));
     } else valid = false;
     if (!valid) throw new Error('Malformed or unsupported debug event');
     return event;

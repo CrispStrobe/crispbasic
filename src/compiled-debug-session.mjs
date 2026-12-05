@@ -41,7 +41,7 @@ export function createCompiledDebugSession(executable, {
     const stdoutChunks = [], stderrChunks = [];
     let outputBytes = 0, eventBuffer = Buffer.alloc(0), commandWrites = 0;
     let state = 'starting', failure = null, closed = false, terminated = false;
-    let pendingStop = null, stopWaiter = null, variableWaiter = null, killTimer;
+    let pendingStop = null, stopWaiter = null, inspectionWaiter = null, killTimer;
     let pauseRequested = false;
     let resolveExit, rejectExit;
     const exitPromise = new Promise((resolve, reject) => { resolveExit = resolve; rejectExit = reject; });
@@ -51,7 +51,7 @@ export function createCompiledDebugSession(executable, {
 
     function rejectWaiters(error) {
         stopWaiter?.reject(error); stopWaiter = null;
-        variableWaiter?.reject(error); variableWaiter = null;
+        inspectionWaiter?.reject(error); inspectionWaiter = null;
         pendingStop = null;
     }
     function killOwnedGroup() {
@@ -73,9 +73,8 @@ export function createCompiledDebugSession(executable, {
     function commandPipeClosed(error) {
         return ['EPIPE', 'ECONNRESET', 'ERR_STREAM_DESTROYED'].includes(error.code);
     }
-    function send(cmd, payload) {
+    function writeCommand(cmd, command) {
         if (closed || failure) throw failure || new Error('Debug session already exited');
-        const command = encodeDebugCommand(cmd, payload);
         if (Buffer.byteLength(command) >= MAX_DEBUG_COMMAND_BYTES || commandWrites >= 64)
             throw new RangeError('Debug command queue limit exceeded');
         commandWrites++;
@@ -84,10 +83,21 @@ export function createCompiledDebugSession(executable, {
             if (error && !terminated && !closed && !(cmd === 'pause' && commandPipeClosed(error))) fail(error);
         });
     }
+    function send(cmd, payload) {
+        writeCommand(cmd, encodeDebugCommand(cmd, payload));
+    }
     function stopped() {
         if (closed || failure) throw failure || new Error('Debug session already exited');
         if (state !== 'stopped' || terminated) throw new Error('Debug command requires a stopped session');
-        if (variableWaiter) throw new Error('A debug inspection is already pending');
+        if (inspectionWaiter) throw new Error('A debug inspection is already pending');
+    }
+    function requestInspection(cmd, eventType, payload) {
+        stopped();
+        const command = encodeDebugCommand(cmd, payload);
+        return new Promise((resolve, reject) => {
+            writeCommand(cmd, command);
+            inspectionWaiter = {resolve, reject, eventType};
+        });
     }
     function waitForStop() {
         if (failure || terminated || closed)
@@ -115,8 +125,11 @@ export function createCompiledDebugSession(executable, {
             if (stopWaiter) { const waiter = stopWaiter; stopWaiter = null; waiter.resolve(event); }
             else pendingStop = event;
         } else {
-            if (state !== 'stopped' || !variableWaiter) throw new Error('Unsolicited debug variable snapshot');
-            const waiter = variableWaiter; variableWaiter = null; waiter.resolve(event.variables);
+            if (state !== 'stopped' || !inspectionWaiter) throw new Error('Unsolicited debug variable snapshot');
+            if (event.event !== inspectionWaiter.eventType) throw new Error('Unexpected debug inspection response');
+            const waiter = inspectionWaiter;
+            inspectionWaiter = null;
+            waiter.resolve(event.event === 'variables' ? event.variables : event.value);
         }
     }
     function collect(chunk, chunks) {
@@ -188,10 +201,10 @@ export function createCompiledDebugSession(executable, {
             }
         },
         inspect() {
-            stopped();
-            const promise = new Promise((resolve, reject) => { variableWaiter = {resolve, reject}; });
-            try { send('inspect'); } catch (error) { variableWaiter.reject(error); variableWaiter = null; }
-            return promise;
+            return requestInspection('inspect', 'variables');
+        },
+        inspectElement(name, indices) {
+            return requestInspection('inspectElement', 'arrayElement', {name, indices});
         },
         terminate() {
             if (!closed && !terminated && !failure) {
