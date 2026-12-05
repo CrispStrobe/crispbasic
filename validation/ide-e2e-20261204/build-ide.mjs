@@ -99,6 +99,14 @@ for (const file of lock.files) {
         // this timer while its own handler runs; ENDPROC restores the trap.
         adjusted = source.replace(timer, () => timer + '\nON TIME LOCAL OFF');
         sourceAdjustments.push('suspend SDLIDE timer while its handler is running');
+        const execute = /DEF PROCexecute\(bbcfile\$, flag\$\)\nON ERROR LOCAL IF FALSE THEN\n([\s\S]*?)\nENDIF : RESTORE ERROR\nENDPROC/g;
+        if ([...adjusted.matchAll(execute)].length !== 1)
+            throw new Error('Locked SDLIDE child launch procedure no longer matches');
+        adjusted = adjusted.replace(execute, (_, body) =>
+            'DEF PROCexecute(bbcfile$, flag$)\n' +
+            'ON ERROR LOCAL PROCmessagebox("SDLIDE", REPORT$, &30) : RESTORE ERROR : ENDPROC\n' +
+            body + '\nRESTORE ERROR\nENDPROC');
+        sourceAdjustments.push('show child launch errors in the SDLIDE dialog');
         adjusted = fastSDLIDEMenus(adjusted);
         sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
         adjusted = loadSDLIDEKeywords(adjusted);
