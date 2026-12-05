@@ -42,7 +42,7 @@ export function readableSDLIDEMenus(source) {
     return source.slice(0, start) + adjusted + source.slice(end);
 }
 
-export function fastSDLIDEMenus(source) {
+export function fastSDLIDEMenus(source, {resumeAutomaticRefresh = false} = {}) {
     const start = source.indexOf('DEF FNmenu(D%, m$(), m%(), X%, Y%)');
     const end = source.indexOf('\nDEF ', start + 1);
     if (start < 0 || end < 0) throw new Error('Locked SDLIDE menu procedure not found');
@@ -55,6 +55,9 @@ export function fastSDLIDEMenus(source) {
     if (menu.split(font).length !== 2 || menu.split(width).length !== 6 ||
         menu.split(draw).length !== 2 || menu.split(drawEnd).length !== 2 || menu.split(foreground).length !== 2)
         throw new Error('Locked SDLIDE menu measurement no longer matches');
+    // Automatic refresh presents the completed menu on the next frame while
+    // SDLIDE starts accepting input. Bare *REFRESH waits for that frame.
+    const refresh = resumeAutomaticRefresh ? '*REFRESH ON' : '*REFRESH';
     const adjusted = menu.replace(font, `${font}
 LOCAL crispWidths%%, crispFast%, crispDrawn%
 DIM crispWidths%% LOCAL 379
@@ -64,7 +67,7 @@ IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_adv
 VDU 5`).replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
         .replace(draw, draw.replace('REPEAT\n', 'REPEAT\nIF S%<>crispDrawn% OR Resized% THEN\ncrispDrawn%=S%\n'))
         .replace(foreground, foreground + '\nGCOL COL_GUITEXT')
-        .replace(drawEnd, drawEnd.replace('*REFRESH\n', '*REFRESH\nENDIF\n'));
+        .replace(drawEnd, drawEnd.replace('*REFRESH\n', refresh + '\nENDIF\n'));
     const measure = `
 DEF FN_crisp_menuwidth(widths%%, fast%, text$)
 LOCAL j%, ch%, total%

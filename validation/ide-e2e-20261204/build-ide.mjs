@@ -107,8 +107,10 @@ for (const file of lock.files) {
             'ON ERROR LOCAL PROCmessagebox("SDLIDE", REPORT$, &30) : RESTORE ERROR : ENDPROC\n' +
             body + '\nRESTORE ERROR\nENDPROC');
         sourceAdjustments.push('show child launch errors in the SDLIDE dialog');
-        adjusted = fastSDLIDEMenus(adjusted);
+        const resumeAutomaticRefresh = process.platform === 'darwin';
+        adjusted = fastSDLIDEMenus(adjusted, {resumeAutomaticRefresh});
         sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
+        if (resumeAutomaticRefresh) sourceAdjustments.push('resume automatic refresh after painting each menu frame');
         adjusted = loadSDLIDEKeywords(adjusted);
         sourceAdjustments.push('read the original LF-delimited keyword database');
         adjusted = writeSDLIDEColourSwatches(adjusted);
