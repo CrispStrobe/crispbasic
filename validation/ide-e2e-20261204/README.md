@@ -370,6 +370,17 @@ CRISPBASIC_IDE_CHOOSER=1 node validation/ide-e2e-20261204/verify-in-process-ide.
   --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_CHOOSER_RESULTS
 ```
 
+For the packaged SDLIDE Cross Reference add-in, set `CRISPBASIC_IDE_ADDIN=1`
+with `--app`. The verifier selects Cross Reference from Utilities, waits
+for the child to scan the program and draw its results, then cancels the
+preview through its native launcher. The result includes the Utilities
+menu image and the digest of the add-in shipped in the app.
+
+```sh
+CRISPBASIC_IDE_ADDIN=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_ADDIN_RESULTS
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the

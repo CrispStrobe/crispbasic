@@ -9,7 +9,7 @@ import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
-import {chooserFilename, chooserInput, chooserRemark, chooserSetup, recoveryInput, recoveryRetry, recoverySetup,
+import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, recoveryInput, recoveryRetry, recoverySetup,
     tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures} from './touchide-files-probe.mjs';
@@ -40,12 +40,14 @@ const recovery = process.env.CRISPBASIC_IDE_RECOVERY === '1';
 if (recovery && (!packaged || !sdlide)) throw new Error('Recovery requires --app with the SDLIDE preview');
 const chooser = process.env.CRISPBASIC_IDE_CHOOSER === '1';
 if (chooser && (!packaged || !sdlide)) throw new Error('Chooser requires --app with the SDLIDE preview');
+const addin = process.env.CRISPBASIC_IDE_ADDIN === '1';
+if (addin && (!packaged || !sdlide)) throw new Error('Add-in requires --app with the SDLIDE preview');
 const edit = recovery || chooser || process.env.CRISPBASIC_IDE_EDIT === '1';
 const newFile = !sdlide && process.env.CRISPBASIC_IDE_NEW_FILE === '1';
 const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
-if ([recovery, chooser, process.env.CRISPBASIC_IDE_EDIT === '1', newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
+if ([recovery, chooser, addin, process.env.CRISPBASIC_IDE_EDIT === '1', newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
@@ -53,7 +55,7 @@ const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = debug ? debugInput : ui ? uiInput : files ? filesInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -151,11 +153,15 @@ async function runEditor(executable, commandArgs, cwd, env) {
         try { process.kill(-child.pid, signal); }
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
-    let stdout = '', stderr = '', recoveryDiagnostic;
+    let stdout = '', stderr = '', recoveryDiagnostic, addinRendered = false;
     child.stdout.on('data', chunk => {
         stdout = (stdout + chunk.toString('latin1')).slice(-16000);
         if (recovery && stdout.includes('Cannot run the SDLIDE child interpreter'))
             recoveryDiagnostic = 'Cannot run the SDLIDE child interpreter';
+        if (addin && !addinRendered && stdout.includes('Examining line') && stdout.includes('Main program')) {
+            addinRendered = true;
+            killGroup('SIGTERM');
+        }
     });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
     let timedOut = false, killTimer;
@@ -169,7 +175,7 @@ async function runEditor(executable, commandArgs, cwd, env) {
             child.once('error', reject);
             child.once('close', (code, signal) => resolveStatus(code ?? signal));
         });
-        return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic};
+        return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic, addinRendered};
     } finally {
         clearTimeout(watchdog);
         clearTimeout(killTimer);
@@ -238,7 +244,7 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
-            ...process.env,
+            ...process.env, ...(addin ? {NSUnbufferedIO: 'YES'} : {}),
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
@@ -280,6 +286,17 @@ PROCrespond`) + profiling;
         await writeFile(join(result, 'summary.json'), JSON.stringify({name, exitCode, rename: true, copy: true,
             delete: true, paste: true, newFolder: true}) + '\n');
         console.log('TouchIDE rename, copy, delete, paste and new folder verified');
+    } else if (addin) {
+        assert.ok(run.addinRendered, 'Cross Reference did not render its results. ' + run.stderr);
+        const addinBytes = await readFile(join(resources, 'program', 'crossref.bbc'));
+        assert.deepEqual(await readFile(join(directory, 'crossref.bbc')), addinBytes);
+        assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
+        await mkdir(result);
+        await copyFile(join(directory, 'utilities.bmp'), join(result, 'utilities.bmp'));
+        const summary = {name, exitCode, addin: 'crossref.bbc', renderedTree: 'Main program',
+            addinSha256: createHash('sha256').update(addinBytes).digest('hex')};
+        await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
+        console.log(JSON.stringify(summary));
     } else if (ui) {
         const printable = run.stdout.match(/[ -~]{10,}/g) ?? [];
         assert.ok(run.stdout.includes('A statement to evaluate and print a list of expressions'), printable.slice(-30).join('\n'));
