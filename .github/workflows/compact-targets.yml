@@ -43,13 +43,22 @@ jobs:
           bash scripts/build-dos-emulator.sh "$GITHUB_WORKSPACE/.build/dos-emulator"
           npm run build:native
           echo "CRISPBASIC_UCSIM51=$(command -v ucsim_51 || command -v s51)" >> "$GITHUB_ENV"
-      - name: Require actual compilation and CPU execution on all fifteen compact targets
+      - name: Check out Brickwright’s KIM-1 CPU and monitor
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/bw-board
+          ref: b63701e58f47b949503a0779eb8453bab3262c91
+          path: .build/bw-board
+          sparse-checkout: src
+          persist-credentials: false
+      - name: Require actual compilation and CPU execution on all sixteen compact targets
         env:
           ACK: ${{ github.workspace }}/.build/toolchains/ack/bin/ack
           ACK_ROOT: ${{ github.workspace }}/.build/toolchains/ack
           ACK_EM_ROOT: ${{ github.workspace }}/.build/toolchains/ack-em
           FUZIX_CC: ${{ github.workspace }}/.build/toolchains/fcc/bin/fcc
           CRISPBASIC_REQUIRE_COMPACT_CROSS: '1'
+          CRISPBASIC_KIM1_BOARD: ${{ github.workspace }}/.build/bw-board
           CRISPBASIC_COMPACT_EMULATORS: ${{ github.workspace }}/.build/compact-emulators
           CRISPBASIC_COMPACT_REPORT: ${{ github.workspace }}/.build/compact-proof/compact.json
           CRISP_BASIC_REQUIRE_LEGACY_TOOLCHAINS: '1'
@@ -61,7 +70,7 @@ jobs:
         run: |
           mkdir -p .build/compact-proof
           set -o pipefail
-          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs tests/compiler-em44.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22.test.mjs tests/compiler-em22-output.test.mjs | tee .build/compact-proof/tests.tap
+          node --test --test-reporter=tap tests/compiler-target-coverage.test.mjs tests/compiler-continuation-core.test.mjs tests/compiler-array-initializer-core.test.mjs tests/compiler-array-query-core.test.mjs tests/compiler-array-parameter-compact.test.mjs tests/compiler-compact.test.mjs tests/compiler-compact-cross.test.mjs tests/compiler-kim1.test.mjs tests/compiler-legacy-targets.test.mjs tests/compiler-dos.test.mjs tests/compiler-em44.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22.test.mjs tests/compiler-em22-output.test.mjs | tee .build/compact-proof/tests.tap
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
