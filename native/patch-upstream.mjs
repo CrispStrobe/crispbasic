@@ -1,7 +1,7 @@
 // CrispBASIC modifications to pinned BBCSDL sources. Original files remain
 // hash-verified in the checkout; only generated build copies are modified.
 // Exact-match checks make upstream drift fail rather than silently mispatch.
-export function patchUpstream(path, original, {platform = 'linux'} = {}) {
+export function patchUpstream(path, original, {platform = 'linux', nativeModuleBounds = true} = {}) {
     if (platform !== 'linux' && platform !== 'darwin') throw new Error('Unsupported native platform ' + platform);
     let source = original;
     const replace = (before, after, expected = 1) => {
@@ -39,7 +39,7 @@ export function patchUpstream(path, original, {platform = 'linux'} = {}) {
         source = source.replace(/_([a-z]*)/g, '$1');
         // On darwin (console/macm1) the file is assembled unmodified: Mach-O
         // C symbols carry the leading underscore it already has.
-    } else if (path === 'src/bbexec.c') {
+    } else if (path === 'src/bbexec.c' && nativeModuleBounds) {
         // The POSIX reservation is already mapped. Verify each INSTALL/CALL
         // write against it before forming an end pointer or narrowing a size.
         replace('heapptr oshwm (void *, int) ;', 'int crisp_room_above_himem(const void *, uint64_t);\nheapptr oshwm (void *, int) ;');

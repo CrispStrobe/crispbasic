@@ -5,7 +5,7 @@
 import {patchUpstream} from '../native/patch-upstream.mjs';
 
 export function patchWasmUpstream(path, original) {
-    let source = patchUpstream(path, original);
+    let source = patchUpstream(path, original, {nativeModuleBounds: false});
     const replace = (before, after, expected = 1) => {
         const count = source.split(before).length - 1;
         if (count !== expected) {
