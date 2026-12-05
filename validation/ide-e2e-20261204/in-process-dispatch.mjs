@@ -19,9 +19,23 @@ export function inProcessDispatchSource() {
 IF reqpos%%=0 THEN
 REM No request arrived during the bounded wait`);
     replace('m%=FNword(f%)', `IF reqpos%%<0 THEN QUIT -reqpos%%-1
-f%=TRUE:reqend%%=reqpos%%+16+reqpos%%!12
+f%=TRUE:reqend%%=reqpos%%+20+reqpos%%!12
 m%=FNword(f%)`);
-    replace('IF n%<0 OR n%>65536 OR EXT#f%<>16+n%', 'IF n%<0 OR n%>65536');
+    replace('m%<>&31474243', 'm%<>&32474243');
+    replace('IF n%<0 OR n%>65536 OR EXT#f%<>16+n%', 'vdun%=FNword(f%)\nIF n%<0 OR n%>65536 OR vdun%<0 OR vdun%>65536');
+    replace('IF op%=0 THEN\nphase%=4\nWHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE\nELSE', 'IF op%<>0 THEN');
+    replace('CLOSE#f%:f%=0\nphase%=3', `f%=0
+IF vdun% THEN
+phase%=4
+SYS bridgevdu%%
+syncPending%=TRUE
+ENDIF
+phase%=3`);
+    replace('IF phase%=4 THEN\nIF f%<>0 THEN\nWHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE\nCLOSE#f%:f%=0\nENDIF\nrc%=0:phase%=2\nENDIF', `IF phase%=4 THEN
+SYS bridgevdu%%
+syncPending%=TRUE
+IF op%>0 THEN phase%=5 ELSE rc%=0:phase%=2
+ENDIF`);
     replace('IF PTR#f%<>EXT#f%', 'IF reqpos%%<>reqend%%');
     replace('SYS "getcsr",0,0\nCASE op% OF', 'PROCsync\nCASE op% OF');
     replace('text$=STRING$(n%,CHR$0)\nIF n%>0 THEN\nFOR i%=1 TO n%\nMID$(text$,i%,1)=CHR$(BGET#f%)\nNEXT\nENDIF',
@@ -43,8 +57,6 @@ FOR j%=0 TO 7`);
         'IF n%<1 OR n%>64 THEN ERROR 254,"Invalid memory read"\nSYS bridgezero%%,^r%(0),0,64\nSYS bridgemem%%,^r%(0),m%%,n%');
     replace('FOR j%=9 TO LEN(t$):?(m%%+j%-9)=ASC(MID$(t$,j%,1)):NEXT',
         'SYS bridgemem%%,m%%,PTR(t$)+8,LEN(t$)-8');
-    source = source.replaceAll('WHILE PTR#f%<EXT#f%:VDU BGET#f%:ENDWHILE',
-        'SYS bridgevdu%%,reqpos%%,n%:syncPending%=TRUE');
     source = source.replaceAll('CLOSE#f%:f%=0', 'f%=0').replaceAll('BGET#f%', 'FNbyte(f%)');
     replace('CLOSE#0\nPROCrespond', 'PRINT message$\nPROCrespond');
 
