@@ -297,6 +297,31 @@ static void set_dir_from_env(char *dest, const char *env_name)
     strcpy(dest, "./");
 }
 
+/* BBCSDL puts installed modules above the initial HIMEM, inside the same
+ * virtual reservation. Keep that initial BASIC workspace size independent
+ * of the total address space the host managed to reserve. */
+static void *map_basic_memory(size_t bytes)
+{
+#ifdef __APPLE__
+    /* Apple silicon may refuse RWX without MAP_JIT. */
+    void *memory = mmap(NULL, bytes, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (memory == MAP_FAILED)
+        memory = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    return memory;
+#else
+    void *base = crisp_find_mapping(bytes);
+    return base ? mmap(base, bytes, PROT_READ | PROT_WRITE | PROT_EXEC,
+                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE | MAP_NORESERVE, -1, 0) : MAP_FAILED;
+#endif
+}
+
+int crisp_room_above_himem(const void *start, uint64_t bytes)
+{
+    uintptr_t base = (uintptr_t)userRAM, address = (uintptr_t)start;
+    if (address < base || address - base > (uintptr_t)MaximumRAM) return 0;
+    return bytes <= (uintptr_t)MaximumRAM - (address - base);
+}
+
 int main(int argc, char **argv)
 {
     char *embedded_source = NULL, *bundle_metadata = NULL;
@@ -322,27 +347,17 @@ int main(int argc, char **argv)
     setvbuf(stdin, NULL, _IONBF, 0);
     /* Isolated local native backend, including upstream's native SYS/CALL.
      * A future WASM backend will use a separate restricted host implementation. */
-    MaximumRAM = DEFAULT_RAM;
-#ifdef __APPLE__
-    /* As upstream console/macm1: 64-bit heap pointers are offsets from userRAM,
-     * so any address works. Apple silicon refuses RWX without MAP_JIT; upstream
-     * then falls back to RW, so machine code placed in BASIC memory cannot run. */
-    userRAM = mmap(NULL, (size_t)MaximumRAM, PROT_READ | PROT_WRITE | PROT_EXEC,
-                   MAP_PRIVATE | MAP_ANON, -1, 0);
-    if (userRAM == MAP_FAILED)
-        userRAM = mmap(NULL, (size_t)MaximumRAM, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
-#else
-    void *base = crisp_find_mapping((uintptr_t)MaximumRAM);
-    userRAM = base ? mmap(base, (size_t)MaximumRAM, PROT_READ | PROT_WRITE | PROT_EXEC,
-                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) : MAP_FAILED;
-#endif
+    for (MaximumRAM = MAXIMUM_RAM; MaximumRAM >= (MINIMUM_RAM); MaximumRAM /= 2) {
+        userRAM = map_basic_memory((size_t)MaximumRAM);
+        if (userRAM != MAP_FAILED) break;
+    }
     if (userRAM == MAP_FAILED) {
         userRAM = NULL;
         source_error(0, "Cannot allocate interpreter memory", 0);
         result_event();
         return 1;
     }
-    userTOP = (char *)userRAM + MaximumRAM;
+    userTOP = (char *)userRAM + (MaximumRAM < (DEFAULT_RAM) ? MaximumRAM : (DEFAULT_RAM));
     progRAM = (char *)userRAM + PAGE_OFFSET;
     szCmdLine = (char *)progRAM - 0x100;
     szTempDir = szCmdLine - 0x100;

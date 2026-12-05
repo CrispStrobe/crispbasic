@@ -7,7 +7,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {createNativeSession} from '../index.mjs';
 import {verifyNativeBinary} from '../scripts/native-targets.mjs';
-import {executable, target, receiptPath, nativeOptions} from './native-test-target.mjs';
+import {executable, target, receiptPath, runner, nativeOptions} from './native-test-target.mjs';
 
 const textLines = text => text.replace(/\r\n/g, '\n');
 
@@ -41,6 +41,39 @@ test('native artifact and build receipt match the selected CPU target', async ()
     try { assert.ok(session.capabilities.platforms.includes(receipt.target)); }
     finally { await session.dispose(); }
 });
+
+test('native keeps its 32 MiB workspace and installs distinct module records above HIMEM', async t => {
+    const session = sessionFor(t);
+    const result = await session.run([
+        'PRINT ;HIMEM-PAGE',
+        'INSTALL @lib$+"stringlib"',
+        'INSTALL @lib$+"stringlib.bbc"',
+        'PRINT FN_trim(" installed ")',
+        'END'
+    ].join('\n'));
+    assert.equal(result.status, 'completed', JSON.stringify(result.error));
+    assert.equal(result.text, '33554432\r\ninstalled\r\n');
+});
+
+test('native reports No room when a limited reservation cannot fit a module',
+    {skip: process.platform !== 'linux' || !!runner}, async t => {
+        // Limit only the native child. Its 32 MiB mapping ends at its initial
+        // HIMEM, so the first INSTALL cannot fit even the list terminator.
+        const session = sessionFor(t, {runner: {executable: '/bin/sh',
+            args: ['-c', 'ulimit -v 49152 && exec "$@"', 'limited-native']}});
+        for (const lines of [
+            ['INSTALL @lib$+"stringlib"'],
+            ['HIMEM=HIMEM-8', 'INSTALL @lib$+"stringlib"'],
+            ['HIMEM=HIMEM-8', 'CALL @lib$+"stringlib"']
+        ]) {
+            const result = await session.run([...lines, 'PRINT "loaded"', 'END'].join('\n'));
+            assert.equal(result.status, 'error');
+            assert.equal(result.error.code, 512);
+            assert.equal(result.error.message, 'No room');
+            assert.equal(result.error.line, lines.length);
+            assert.equal(result.text, '');
+        }
+    });
 
 test('the real core executes structured BASIC, procedures, functions, arrays and strings', async t => {
     const session = sessionFor(t);
