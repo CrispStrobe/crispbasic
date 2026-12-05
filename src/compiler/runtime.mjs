@@ -991,6 +991,9 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
     if(!strcmp(operation,"+"))n=x+y;
     else if(!strcmp(operation,"-"))n=x-y;
     else if(!strcmp(operation,"/")){if(y==0)cb_fail("division by zero");n=x/y;}
+#if !defined(__AVR__) || defined(CB_PROGRAM_USES_POWER)
+    /* Avoid linking the general power routine on small AVR images when
+     * the source emits no scalar or whole-array exponentiation. */
     else if(!strcmp(operation,"^")) {
         if(b.integer&&b.whole>=INT32_MIN&&b.whole<=INT32_MAX) {
             uint32_t exponent=(uint32_t)(b.whole<0?-b.whole:b.whole),bit=1;
@@ -1012,6 +1015,7 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
         }
         n=powl(x,y);
     }
+#endif
     else if(!strcmp(operation,"DIV")||!strcmp(operation,"MOD")) {
         int64_t ix=cb_as_int64(a),iy=cb_as_int64(b),answer;
         if(!iy)cb_fail("division by zero");

@@ -3451,6 +3451,7 @@ class Generator {
         this.arrays = new Map();
         this.structs = new Map();
         this.structArrays = new Map();
+        this.usesPower = false;
         this.privateSites = [];
         this.serial = 0;
         this.lines = [];
@@ -3474,6 +3475,10 @@ class Generator {
         if (this.parser.hasLibraries)
             line = line.replace(/\bcb_line = (\d+);/g, (match, number) => Number(number) >= LIBRARY_LINE_BASE ? 'cb_line = 0;' : match);
         this.lines.push('    '.repeat(this.indent) + line);
+    }
+    binaryOperator(op) {
+        if (op === '^') this.usesPower = true;
+        return cstring(op);
     }
     sourceLine(line, condition = null) {
         const prefix = condition === null ? '' : `if (${condition}) `;
@@ -4058,7 +4063,7 @@ class Generator {
                         this.emit(`if (${left}.string && (${left}.text->length + ${right}.text->length < ${left}.text->length || ${left}.text->length + ${right}.text->length > SIZE_MAX - sizeof(cb_string) - 1)) { cb_release(${left}); cb_release(${right}); cb_fail("string too long"); }`);
                     }
                 }
-                const result = this.temp(`cb_binary(${cstring(e.op)}, ${left}, ${right})`);
+                const result = this.temp(`cb_binary(${this.binaryOperator(e.op)}, ${left}, ${right})`);
                 // cb_binary consumes both inputs on success. Its catchable
                 // failures occur before releasing a string input, so the
                 // pending record also owns rejected type/length operands.
@@ -4893,7 +4898,7 @@ class Generator {
                     this.stageExpressionValue(operands, 0, value);
                     const old = this.temp(time ? 'cb_time_get()' : `cb_get(${p})`);
                     this.stageExpressionValue(operands, 1, old);
-                    value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    value = this.temp(`cb_binary(${this.binaryOperator(s.op.slice(0, -1))}, ${old}, ${value})`);
                     this.consumedExpressionValues(operands);
                 }
                 // cb_set also receives staged call/RETURN values, whose
@@ -4949,10 +4954,10 @@ class Generator {
                         const name = this.arrayExpressionOperand(operation.array, array, values);
                         this.emit(`cb_array ${rhs} = cb_array_snapshot(&${name});`);
                         if (this.parser.hasContinuations) this.sourceLine(operation.endLine);
-                        this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${cstring(operation.op)});`);
+                        this.emit(`cb_array_expression_array(&${array}, ${values}, &${rhs}, ${this.binaryOperator(operation.op)});`);
                     } else {
                         const value = this.expression(operation.value);
-                        this.emit(`cb_array_expression_scalar(&${array}, ${values}, ${value}, ${cstring(operation.op)}, ${operation.firstOnly ? 1 : 0});`);
+                        this.emit(`cb_array_expression_scalar(&${array}, ${values}, ${value}, ${this.binaryOperator(operation.op)}, ${operation.firstOnly ? 1 : 0});`);
                     }
                 }
                 s.values.forEach((value, index) => {
@@ -4962,7 +4967,7 @@ class Generator {
                     this.indent--;
                     this.emit('}');
                 });
-                this.emit(`cb_array_expression_finish(&${array}, ${values}, ${s.commas.length ? `${s.values.length + 1}u` : `${array}.count`}, ${cstring(s.op.slice(0, -1) || '=')});`);
+                this.emit(`cb_array_expression_finish(&${array}, ${values}, ${s.commas.length ? `${s.values.length + 1}u` : `${array}.count`}, ${this.binaryOperator(s.op.slice(0, -1) || '=')});`);
                 if (s.commas.length) {
                     this.emit(`if (${array}.count < ${s.values.length + 1}u) {`);
                     this.indent++;
@@ -6255,6 +6260,7 @@ typedef long double cb_real;
         c:
             prelude +
             numeric +
+            (generator.usesPower ? '#define CB_PROGRAM_USES_POWER 1\n' : '') +
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +

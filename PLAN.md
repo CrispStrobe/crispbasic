@@ -31,6 +31,36 @@ independent cases from the [preserved Priority 14 inputs](https://github.com/Cri
   Independent executions also cover native ARM integer conversions in
   QEMU Cortex-A53 and Cortex-A7 guests (41 transcript rows per target).
 
+AVR qualification caught a Nano flash regression. With the new numeric
+runtime, `examples/compiler/arrays.bas` grew from 28,196 to 31,024 bytes,
+past the 30,720-byte limit. AVR linker relaxation brings it to 30,306
+bytes with 906 bytes of static SRAM. The canonical Uno RETURN fixture
+also exceeded physical flash on the intake revision. Omitting the general
+power routine for AVR programs that never use exponentiation brings that
+image to 28,232 flash bytes on the primary Priority 14 branch. The combined
+IDE and Priority 14 build uses 28,250 flash bytes for the same Uno program.
+Both use 1,036 bytes of static SRAM and retain binary64 precision. All ten
+Uno firmware fixtures passed the pinned simulator on two cold boots each
+on both branches, including UART and GPIO checks.
+The [AVR qualification record](validation/priority14-runtime-20261205/avr-qualification.json)
+contains the toolchain IDs, size and hash of each linked image, and reproduction commands.
+
+At implementation checkpoint `50942c8`, the [standalone Wasm record](validation/priority14-runtime-20261205/wasm-qualification.json)
+identifies all 42 applications by their manifest. It records 168 direct and
+worker executions in Node, 24 independent Node-WASI comparisons, and 44
+passing checks in each of Chromium, Firefox and WebKit. The repository
+corpus audit passed all 97 programs with 154 exact output comparisons.
+
+**Hexadecimal literals wider than eight digits.** Both native ARM
+references print `0` for `PRINT ;&100000000` and `-1` for
+`PRINT ;&7FFFFFFFFFFFFFFF`. The intake revision differed on both.
+The IDE compiler applies the default low-32-bit rule. All eight saved
+cases on the combined tree matched the pinned ARM64 and ARMv7 references.
+The [hexadecimal and binary literal tests](tests/compiler-hex-literal.test.mjs)
+also cover longer inputs and signed results. Bringing the implementation
+onto main remains open. Keep the independent decimal endpoint checks and
+the compact targets' existing refusals.
+
 ## Current Status — 2026-12-04
 
 ### Chained IF and early ENDPROC in SDLIDE
