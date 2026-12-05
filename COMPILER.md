@@ -1345,3 +1345,31 @@ and returns a byte, or −1 for an invalid pair. The SDK's
 `bindings/basic/hex.bas` uses this reporter to validate the complete input
 before writing any output to the caller's array. See the SDK's hex guide for
 the array interface, reserved line numbers and interpreter providers.
+
+## Bounded JSON tokenization
+
+Use `--allow-crisplib-json --emit-c` with the CrispLib SDK, add its root and
+`include` to the C include path, and link `c/core/json.c`. The same three
+reporters run in the rich C99 and compact integer C89 profiles.
+
+```basic
+10 r%=FNcljsonput(0,91):r%=FNcljsonput(1,55):r%=FNcljsonput(2,93)
+20 PRINT ;FNcljsontokens(3,2)
+30 PRINT ;FNcljsonfield(1,1):PRINT ;FNcljsonfield(1,2)
+40 END
+```
+
+This stages `[7]`, prints two tokens and the inner value's byte offsets 1 and
+2. Stage up to 127 bytes in consecutive positions beginning at zero. Pass the
+length and token capacity (0–12) to `FNcljsontokens`. After success,
+`FNcljsonfield(index,field)` reads kind (0), start (1), end-exclusive (2)
+or child count (3). A new put or count invalidates the previous inspection.
+The CrispLib JSON guide documents tokenizer results and accepted syntax.
+
+For the native BBCSDL interpreter, append the SDK's numbered
+`bindings/basic/json-interpreter.bas` and load its native JSON adapter.
+For the restricted browser interpreter, build with
+`CRISPLIB_JSON_ROOT=/path/to/CrispLib node scripts/build-wasm.mjs`. This
+links the parser into the worker, records the supplier input hashes and places
+both MIT notices in the runtime's `licenses` folder. Ship those notices with
+applications that use the provider.

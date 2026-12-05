@@ -336,7 +336,7 @@ class CompactGenerator {
             value = `(cb_int)cl_basic_prng_next(${state})`;
         } else if (node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
             const args = node.args.map(arg => this.expression(arg));
-            const name = node.kind === 'json-call' ? (node.name === 'FNcljsonput' ? 'cl_front_json_put' : 'cl_front_json_tokens') :
+            const name = node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
                 node.kind === 'hex-pair' ? 'cl_basic_hex_pair' : node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                 node.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
             value = `(cb_int)${name}(${args.join(', ')})`;

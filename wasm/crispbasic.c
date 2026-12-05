@@ -148,12 +148,55 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
     return (int)value.f;
 }
 
+#ifdef CRISPLIB_JSON
+#include "bindings/shared/json-stage.h"
+
+static long crisp_json_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0)
+        return value.i.n >= 0 && value.i.n <= 255 ? (long)value.i.n : -1;
+    if (!(value.f >= 0 && value.f <= 255) || trunc(value.f) != value.f) return -1;
+    return (long)value.f;
+}
+
+/* Recognize the opted-in reporters. Only checked scalar values cross
+ * this boundary. Each interpreter instance has its own byte staging area. */
+static int crisp_json_function(VAR *result)
+{
+    int operation;
+    size_t n;
+    if (strncmp((const char *)esi, "cljsonput", 9) == 0) {
+        operation = 1; n = 9;
+    } else if (strncmp((const char *)esi, "cljsontokens", 12) == 0) {
+        operation = 0; n = 12;
+    } else if (strncmp((const char *)esi, "cljsonfield", 11) == 0) {
+        operation = 2; n = 11;
+    } else return 0;
+    if (esi[n] != '(' && esi[n] != ' ') return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    long a = crisp_json_arg(expr());
+    comma();
+    long b = crisp_json_arg(expr());
+    braket();
+    result->i.n = operation == 1 ? cl_front_json_put(a, b) :
+                  operation == 2 ? cl_front_json_field(a, b) : cl_front_json_tokens(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 /* Narrow intrinsic used by the ordinary library above. This is not a new
  * keyword, generic host-call facility or address lookup. The evaluator calls
  * it only at a normal FN expression boundary, preserving its original parser
  * and stack behavior for every other function name. */
 int crisp_simulation_function(VAR *result)
 {
+#ifdef CRISPLIB_JSON
+    if (crisp_json_function(result)) return 1;
+#endif
     static const char name[] = "_crispSimulation";
     const size_t length = sizeof(name) - 1;
     if (!simulation_enabled || strncmp((const char *)esi, name, length) != 0 ||

@@ -17,6 +17,11 @@ const checkout = process.env.CRISP_BASIC_UPSTREAM ? resolve(process.env.CRISP_BA
 const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')).bbcSDL;
 const toolchain = JSON.parse(readFileSync(join(root, 'wasm/toolchain.lock.json'), 'utf8')).emscripten;
 const emcc = process.env.EMCC || 'emcc';
+const jsonRoot = process.env.CRISPLIB_JSON_ROOT ? resolve(process.env.CRISPLIB_JSON_ROOT) : null;
+const jsonFiles = ['include/crisp/types.h', 'include/crisp/json.h', 'c/core/json.c',
+    'bindings/shared/json-stage.h', 'vendor/jsmn/jsmn.h', 'vendor/jsmn/LICENSE', 'LICENSE'];
+const digest = (directory, path) => createHash('sha256').update(readFileSync(join(directory, path))).digest('hex');
+const jsonInputs = jsonRoot ? jsonFiles.map(path => ({path, sha256: digest(jsonRoot, path)})) : [];
 const selected = new Set(WASM_UPSTREAM_INPUTS);
 const localSourceInputs = WASM_LOCAL_INPUTS.map(path => ({path,
     sha256: createHash('sha256').update(readFileSync(join(root, path))).digest('hex')}));
@@ -76,6 +81,7 @@ const includes = ['-I', join(work, 'include'), '-I', join(root, 'wasm')];
 // LLVM that these pointers may alias ordinary linear-memory pointers: without
 // this flag it changes overlapping memmove calls into memcpy (string corruption).
 const memoryFlags = ['-fno-delete-null-pointer-checks'];
+if (jsonRoot) includes.push('-DCRISPLIB_JSON=1', '-I', jsonRoot, '-I', join(jsonRoot, 'include'));
 for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
     const object = join(work, name + '.o');
     // Keep default math semantics: WASM uses binary64 while native x86-64 uses
@@ -86,6 +92,11 @@ for (const name of ['bbmain', 'bbexec', 'bbeval', 'bbdata_wasm32']) {
 for (const name of ['crispbasic', 'emscripten-host']) {
     const object = join(work, name + '.o');
     runCompiler(['-O2', '-Wall', '-Wextra', ...memoryFlags, ...includes, '-c', join(root, 'wasm', name + '.c'), '-o', object]);
+    objects.push(object);
+}
+if (jsonRoot) {
+    const object = join(work, 'crisplib-json.o');
+    runCompiler(['-O2', ...includes, '-c', join(jsonRoot, 'c/core/json.c'), '-o', object]);
     objects.push(object);
 }
 const output = join(work, 'crispbasic.mjs');
@@ -123,6 +134,14 @@ mkdirSync(join(work, 'licenses'), {recursive: true});
 for (const notice of toolchain.notices) {
     writeFileSync(join(work, 'licenses', notice.path.split('/').at(-1)), readFileSync(join(root, notice.path)));
 }
+if (jsonRoot) {
+    for (const input of jsonInputs) {
+        if (digest(jsonRoot, input.path) !== input.sha256)
+            throw new Error('CrispLib input changed during compilation: ' + input.path);
+    }
+    for (const [path, name] of [['vendor/jsmn/LICENSE', 'JSMN-LICENSE.txt'], ['LICENSE', 'CRISPLIB-LICENSE.txt']])
+        writeFileSync(join(work, 'licenses', name), readFileSync(join(jsonRoot, path)));
+}
 for (const input of localSourceInputs) {
     if (createHash('sha256').update(readFileSync(join(root, input.path))).digest('hex') !== input.sha256) {
         throw new Error('Local WASM build input changed during compilation: ' + input.path);
@@ -131,7 +150,7 @@ for (const input of localSourceInputs) {
 writeFileSync(join(work, 'build.json'), JSON.stringify({
     schemaVersion: 1, backend: 'bbcsdl-wasm', upstreamCommit: lock.commit,
     compiler, compilerCommand, settings, memoryFlags, sourceInputs: verified, toolchain, imports,
-    localSourceInputs,
+    localSourceInputs, ...(jsonRoot ? {crisplibJsonInputs: jsonInputs} : {}),
     moduleSha256: createHash('sha256').update(readFileSync(output)).digest('hex'),
     wasmSha256: createHash('sha256').update(binary).digest('hex')
 }, null, 2) + '\n');

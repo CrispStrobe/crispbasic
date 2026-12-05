@@ -276,7 +276,7 @@ test('CrispLib hex pair is opt-in and checks the two digit codes', () => {
 test('CrispLib tokenization emits checked calls only for opted-in applications', () => {
     for (const target of ['native', 'compact-host']) {
         const options = {target, allowCrispLibJson: true};
-        for (const fn of ['FNcljsonput', 'FNcljsontokens']) {
+        for (const fn of ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield']) {
             const source = 'PRINT ' + fn + '(0,12)\n';
             assert.throws(() => compileSource(source, {target}));
             assert.match(compileSource(source, options).c, /bindings\/(shared\/json-stage|basic\/json-rich)\.h/);

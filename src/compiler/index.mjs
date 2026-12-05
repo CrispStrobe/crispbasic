@@ -911,7 +911,7 @@ class Parser {
             return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name' && this.allowCrispLibJson && !this.dataExpression &&
-            (t.value === 'FNcljsonput' || t.value === 'FNcljsontokens')) {
+            (['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(t.value))) {
             this.i++;
             this.expect('(');
             const args = this.list(')', () => this.expression());
@@ -2488,7 +2488,7 @@ class Generator {
                     return checked;
                 });
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
-                const name = e.kind === 'json-call' ? (e.name === 'FNcljsonput' ? 'cl_front_json_put' : 'cl_front_json_tokens') :
+                const name = e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
                     e.kind === 'hex-pair' ? 'cl_basic_hex_pair' : e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                     e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
                 return this.temp(`cb_integer_value(${name}(${args.join(', ')}))`);
@@ -3957,7 +3957,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         if (duplicate) discovery.error('FNclcrc16 is supplied by CrispLib', duplicate.t, 'duplicate-definition');
     }
     if (allowCrispLibJson) {
-        const duplicate = discovery.definitions.find(d => d.name === 'FNcljsonput' || d.name === 'FNcljsontokens');
+        const duplicate = discovery.definitions.find(d => ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(d.name));
         if (duplicate) discovery.error(duplicate.name + ' is supplied by CrispLib', duplicate.t, 'duplicate-definition');
     }
     if (allowCrispLibHex) {
