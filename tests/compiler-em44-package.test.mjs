@@ -77,7 +77,7 @@ test('packaged EM rejects conflicting CLI options before opening a provider', as
     await writeFile(join(directory, 'sample.bas'), 'PRINT 42\nEND\n');
     for (const [target, options, flag] of [
         ['em44', ['--cc', 'other-ack'], /--cc/], ['em44', ['--emit-c'], /--emit-c/],
-        ['em22', ['--cc', 'other-ack'], /--cc/], ['em22', ['--emit-c'], /--emit-c/], ['compact-host', [], /em44/i]
+        ['em22', ['--cc', 'other-ack'], /--cc/], ['em22', ['--emit-c'], /--emit-c/], ['native', [], /em44/i]
     ]) assert.match(compile(directory, missing, target, options).message, flag);
 });
 
