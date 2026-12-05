@@ -346,3 +346,18 @@ test('raw Q8 multiplication is opt-in and consumes two arguments', () => {
         assert.doesNotMatch(compileSource('END\n', options).c, /q8/);
     }
 });
+
+
+test('CrispLib Base64 decoding emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibBase64: true};
+        for (const fn of ['FNclb64put', 'FNclb64read']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/base64-stage|basic\/base64-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*base64/);
+    }
+});
