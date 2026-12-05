@@ -914,14 +914,15 @@ class Parser {
             }
         }
     }
-    list(end, parse) {
+    list(end, parse, missingEnd = null) {
         const out = [];
         if (!this.is(end)) {
             do {
                 out.push(parse());
             } while (this.take(','));
         }
-        this.expect(end);
+        if (missingEnd && this.token.kind === 'eol') missingEnd();
+        else this.expect(end);
         return out;
     }
     wholeArrayOperand() {
@@ -1990,13 +1991,17 @@ class Parser {
                     this.error('whole structure-array values require a parameter or DIM query', t, 'forbidden-feature');
                 return node;
             }
+            let dataMissingClose = false;
             const hasArgs = !!this.take('('),
                 indexStartLine = hasArgs ? this.token.line : undefined,
                 args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
-                    ? this.callArgument() : this.expression()) : [];
+                    ? this.callArgument() : this.expression(), this.dataExpression ? () => { dataMissingClose = true; } : null) : [];
             if (!this.dataExpression && t.value.startsWith('FN'))
                 return {kind: 'call', name: t.value, paren: hasArgs, args, endLine: this.tokens[this.i - 1].line, t};
             const variable = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
+            // Keep an unclosed DATA array as a lookup, not a generic parse
+            // failure. The interpreter resolves the binding before its indices.
+            if (dataMissingClose) variable.dataMissingClose = true;
             return this.dataExpression ? variable : parseRawInfix(this, variable);
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
@@ -3529,7 +3534,7 @@ function dataErrorOrder(node) {
 
 function hasDeferredDataError(node) {
     if (!node || typeof node !== 'object') return false;
-    if (node.kind === 'data-error') return true;
+    if (node.kind === 'data-error' || node.dataMissingClose) return true;
     return Object.entries(node).some(([key, value]) => key !== 't' && hasDeferredDataError(value));
 }
 
@@ -3952,6 +3957,9 @@ class Generator {
             const value = this.expression(expression);
             this.emit(`${index} = cb_index(&${arr}, ${dimension}, ${index}, ${value});`);
         });
+        // Only numeric DATA may carry a deferred closing delimiter. Name,
+        // null binding and subscript failures precede the missing close.
+        if (variable.dataMissingClose) this.emit('cb_fail("Missing )");');
         const p = this.fresh('element');
         this.emit(`cb_var *${p} = cb_element(&${arr}, ${variable.indices.length}, ${index});`);
         return p;
