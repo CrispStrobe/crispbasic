@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   armv7:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 12
     steps:
       - name: Install runtime dependencies
