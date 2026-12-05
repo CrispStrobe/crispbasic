@@ -39,14 +39,17 @@ export const wideIntegerCases = [
     {id: 'arithmetic', name: 'int64 arithmetic stays exact and promotes overflow to binary64', source: source(
         '@%=&1414', 'a%%=9223372036854775807:b%%=-9223372036854775807-1',
         'PRINT a%%-1;" ";a%% DIV 3;" ";a%% MOD 1000;" ";a%%*2;" ";a%%+1',
-        'PRINT -b%%;" ";ABS(b%%);" ";b%%-1;" ";b%% DIV 2;" ";b%% MOD 3;" ";b%% MOD -1',
+        'PRINT -b%%;" ";ABS(b%%);" ";b%%-1;" ";b%% DIV 2;" ";b%% MOD 3',
         'c%%=2147483647:PRINT c%%+1;" ";c%%*2;" ";c%%*c%%',
         'd%%=-7:PRINT d%% DIV 2;d%% MOD 2;d%%/2', 'x%%=3:PRINT x%%^2;" ";SQR(x%%);" ";x%%*0.5',
         'PRINT 9223372036854775807=9223372036854775806+1;" ";SGN(b%%)', 'END'),
         output: ' 9223372036854775806 3074457345618258602 807 18446744073709551616 9223372036854775808\r\n' +
-            ' 9223372036854775808 9223372036854775808 -9223372036854775808 -4611686018427387904 -2 0\r\n' +
+            ' 9223372036854775808 9223372036854775808 -9223372036854775808 -4611686018427387904 -2\r\n' +
             '          2147483648 4294967294 4611686014132420609\r\n                  -3-1-3.5\r\n' +
             '                   9 1.7320508075688771932 1.5\r\n                  -1 -1\r\n'},
+    {id: 'minimum-mod-negative-one', name: 'INT64_MIN MOD -1 has zero remainder', source: source(
+        'b%%=-9223372036854775807-1', 'PRINT "remainder=";b%% MOD -1', 'END'),
+        output: 'remainder=0\r\n'},
     {id: 'bitwise', name: 'bitwise operators and shifts use the int64 operand', source: source(
         '@%=&1414', 'a%%=9223372036854775807:x%%=5',
         'PRINT a%% AND &FFFF;" ";a%% >> 4;" ";a%% << 1;" ";a%% EOR 1;" ";a%% OR 1;" ";NOT a%%',
