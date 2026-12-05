@@ -48,7 +48,11 @@ export function registerCompilerData({name, createSession, numericProfile}) {
         ['extra dimension', 'arr(0,0', '27:100:Missing )'],
         ['extra dimension before division', 'arr(0,1/0', '27:100:Missing )'],
         ['nested unknown array', 'arr(missing(0', '26:100:No such variable'],
-        ['string subscript', 'arr("x"', '6:100:Type mismatch']
+        ['string subscript', 'arr("x"', '6:100:Type mismatch'],
+        ['colon after unknown array', 'missing(1/0:REM comment', '26:100:No such variable'],
+        ['colon after valid index', 'arr(0:REM comment', '27:100:Missing )'],
+        ['unexpected token after bad index', 'arr(2 trailing', '15:100:Bad subscript'],
+        ['unexpected token after division', 'arr(1/0 trailing', '18:100:Division by zero']
     ].map(([label, operand, output]) => ({
         name: 'numeric DATA array: ' + label,
         source: '10 ON ERROR PRINT ;ERR;":";ERL;":";REPORT$:END\n20 DIM arr(1):arr(0)=7\n' +

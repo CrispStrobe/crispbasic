@@ -914,15 +914,18 @@ class Parser {
             }
         }
     }
-    list(end, parse, missingEnd = null) {
+    listItems(end, parse) {
         const out = [];
         if (!this.is(end)) {
             do {
                 out.push(parse());
             } while (this.take(','));
         }
-        if (missingEnd && this.token.kind === 'eol') missingEnd();
-        else this.expect(end);
+        return out;
+    }
+    list(end, parse) {
+        const out = this.listItems(end, parse);
+        this.expect(end);
         return out;
     }
     wholeArrayOperand() {
@@ -1991,18 +1994,20 @@ class Parser {
                     this.error('whole structure-array values require a parameter or DIM query', t, 'forbidden-feature');
                 return node;
             }
-            let dataMissingClose = false;
-            const hasArgs = !!this.take('('),
-                indexStartLine = hasArgs ? this.token.line : undefined,
-                args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
-                    ? this.callArgument() : this.expression(), this.dataExpression ? () => { dataMissingClose = true; } : null) : [];
-            if (!this.dataExpression && t.value.startsWith('FN'))
+            const hasArgs = !!this.take('(');
+            const indexStartLine = hasArgs ? this.token.line : undefined;
+            if (this.dataExpression) {
+                const indices = hasArgs ? this.listItems(')', () => this.expression()) : null;
+                // Numeric READ resolves the array and checks each subscript before
+                // it expects a close, including when another token follows the index.
+                return {kind: 'variable', name: t.value, indices, indexStartLine,
+                    dataMissingClose: hasArgs && !this.take(')'), t};
+            }
+            const isCall = t.value.startsWith('FN');
+            const args = hasArgs ? this.list(')', () => isCall ? this.callArgument() : this.expression()) : [];
+            if (isCall)
                 return {kind: 'call', name: t.value, paren: hasArgs, args, endLine: this.tokens[this.i - 1].line, t};
-            const variable = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
-            // Keep an unclosed DATA array as a lookup, not a generic parse
-            // failure. The interpreter resolves the binding before its indices.
-            if (dataMissingClose) variable.dataMissingClose = true;
-            return this.dataExpression ? variable : parseRawInfix(this, variable);
+            return parseRawInfix(this, {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t});
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
         // malformed primary in the expression so earlier reads/arithmetic
