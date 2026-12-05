@@ -51,6 +51,15 @@ jobs:
           npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/ide-package-stage
           npm run bundle:ide -- --runtime-pack .build/ide-package-stage --output .build/CrispBASIC-IDE-linux-x64
           node scripts/verify-ide-linux.mjs --runtime-pack .build/ide-package-stage --bundle .build/CrispBASIC-IDE-linux-x64 --sdl-include /usr/include/SDL2 --output .build/ide-gui
+      - name: Exercise both compiled Linux x64 editors with the SDL dummy display
+        if: matrix.target == 'linux-x64'
+        run: |
+          npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/linux-ide-fonts
+          npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/linux-ide-fonts --output .build/linux-ide-runtime
+          node validation/ide-e2e-20261204/build-ide.mjs .build/linux-compiled-ides --readable-menus
+          node validation/ide-e2e-20261204/headless.mjs SDLIDE .build/linux-compiled-ides/SDLIDE .build/linux-ide-runtime .build/linux-sdlide-check
+          node validation/ide-e2e-20261204/headless.mjs touchide .build/linux-compiled-ides/touchide .build/linux-ide-runtime .build/linux-touchide-check
+          node validation/ide-e2e-20261204/headless.mjs touchide .build/linux-compiled-ides/touchide .build/linux-ide-runtime .build/linux-touchide-new --new-file
       - name: Exercise the default CLI profile
         run: |
           node --test tests/bundle.test.mjs tests/serve-bundle.test.mjs
@@ -78,6 +87,10 @@ jobs:
             .build/ide-package-stage/
             .build/CrispBASIC-IDE-linux-x64
             .build/ide-gui/
+            .build/linux-compiled-ides/build.json
+            .build/linux-sdlide-check/summary.json
+            .build/linux-touchide-check/summary.json
+            .build/linux-touchide-new/summary.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
