@@ -1695,6 +1695,11 @@ includes the provider checks and the standalone Spectrum replay.
 
 ## Explicit PRNG state
 
+The combined SDK revision contains CRC, search, sort, PRNG, hexadecimal,
+JSON and INI. Use it to link the providers together or to build the browser
+runtime with JSON and INI enabled. The browser build verifies its JSON and INI
+inputs by hash. [Combined CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/702c575b323bb39591df61fe881b87081c4c1ce2).
+
 Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
 or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
 with the supplier's `c/core/prng.c` and `-I"$SDK" -I"$SDK/include"`.
@@ -1762,12 +1767,12 @@ in total. An empty section selects global assignments.
 10 REM Stage the global key x and the document x=7.
 20 r%=FNcliniput(0,10):r%=FNcliniput(1,120):r%=FNcliniput(2,10)
 30 r%=FNcliniput(3,120):r%=FNcliniput(4,61):r%=FNcliniput(5,55)
-40 PRINT ;FNclinifield(1,-1):PRINT ;CHR$(FNclinifield(1,0))
+40 PRINT ;FNclinifield(1,-1):PRINT ;FNclinifield(1,0)
 50 END
 ```
 
-The program prints the length 1 and the character 7. Supply indices in order
-from zero and check each put status. Repeated field lookups reuse the staged
+The program prints the length 1 and the ASCII code 55 for the character 7.
+Supply indices in order from zero and check each put status. Repeated field lookups reuse the staged
 request. Use field −1 for length and fields from 0 for individual bytes.
 Capacity counts value bytes. A malformed request returns −1, a missing key −2,
 an insufficient capacity −3, and an invalid argument or field −4. A failed
