@@ -42,6 +42,7 @@ jobs:
         if: matrix.target == 'linux-x64'
         run: |
           node scripts/package-linux-x64.mjs --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/desktop-sdk/crispbasic-linux-x64.tar.gz
+          node --test tests/linux-x64-install-integrity.test.mjs
           cp scripts/verify-linux-x64-install.mjs .build/desktop-sdk/
           cd .build/desktop-sdk
           sha256sum crispbasic-linux-x64.tar.gz > crispbasic-linux-x64.tar.gz.sha256

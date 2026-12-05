@@ -7,7 +7,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {patchSDLSource} from '../sdl/patch-upstream.mjs';
 import {hostNativeTarget, nativeTarget, verifyNativeBinary} from './native-targets.mjs';
-import {hostSDLTarget, linuxSDLDependencies, linuxSDLSourceNotices, sdlNativeTarget} from './sdl-native-targets.mjs';
+import {hostSDLTarget, linuxSDLBuildInputs, linuxSDLDependencies, linuxSDLSourceNotices, sdlNativeTarget} from './sdl-native-targets.mjs';
 const selectedTarget = sdlNativeTarget(process.env.CRISP_BASIC_TARGET || hostSDLTarget());
 if (selectedTarget.platform !== 'linux' || process.platform !== 'linux') {
     if (process.platform === 'linux' && selectedTarget.platform === 'win32' && !process.env.CC) {
@@ -90,6 +90,7 @@ for (const {package: packageName} of linuxSDLDependencies) {
 for (const path of linuxSDLSourceNotices) add('notices/upstream/' + path, git(['show', `${lock.commit}:${path}`]));
 const receipt = {
     schemaVersion: 1, format: 'crispbasic-sdl-runtime', target: target.name, upstreamCommit: lock.commit,
+    localInputs: Object.fromEntries(linuxSDLBuildInputs.map(path => [path, digest(readFileSync(join(root, path)))])),
     profile: 'bbcsdl-full-native', architecture: target.architecture, compiler: run(cc, ['--version'], {stdio: 'pipe'}).toString().split('\n')[0],
     cpuRequirement: target.name === 'linux-armv7' ? 'ARMv7-A with NEON and hard-float ABI (upstream SDL audio mixer)' : target.architecture,
     crossCompiled: cross, launcher: {path: 'launcher', sha256: digest(readFileSync(join(output, 'launcher'))),

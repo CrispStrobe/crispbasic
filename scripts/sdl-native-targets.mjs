@@ -3,7 +3,12 @@
 import {nativeTarget, verifyNativeBinary} from './native-targets.mjs';
 import {verifyMachONativeExecutable, verifyPeNativeExecutable} from '../src/compiler-native-artifacts.mjs';
 
-// The dynamic Linux pack carries these shared libraries and their complete notices.
+// Inputs to the native Linux builder, shared with desktop SDK staging.
+export const linuxSDLBuildInputs = [
+    'scripts/build-sdl-native.mjs', 'scripts/native-targets.mjs', 'scripts/sdl-native-targets.mjs',
+    'sdl/upstream.lock.json', 'sdl/patch-upstream.mjs', 'sdl/source-loader.h', 'sdl/launcher.c', 'sdl/launch-entry.h'
+];
+
 export const linuxSDLDependencies = [
     {library: 'libSDL2-2.0.so.0', package: 'libsdl2-dev'},
     {library: 'libSDL2_ttf-2.0.so.0', package: 'libsdl2-ttf-dev'},

@@ -37,11 +37,12 @@ async function digest(path) {
     return hash.digest('hex');
 }
 
-function run(executable, args, cwd, env, status = 0) {
+function run(executable, args, cwd, env, {status = 0, quiet = false} = {}) {
     const result = spawnSync(executable, args, {cwd, env, timeout: 120000, maxBuffer: 16 << 20});
     if (result.error) throw result.error;
     assert.equal(result.status, status,
         `${executable} ${args.join(' ')}: ${result.signal ?? result.status}\n${result.stderr}\n${result.stdout}`);
+    if (quiet) assert.equal(result.stderr.length, 0, result.stderr.toString());
     return result.stdout;
 }
 
@@ -123,16 +124,16 @@ async function verify(temp) {
     assert.equal(build.status, 'built');
     const compiledHash = await digest(app);
     assert.equal(build.artifacts[0].sha256, compiledHash);
-    assert.deepEqual(run(app, [], work, env), editedOutput);
-    const failure = JSON.parse(run(cli, compile(join(work, 'absent-cc')), work, env, 1));
+    assert.deepEqual(run(app, [], work, env, {quiet: true}), editedOutput);
+    const failure = JSON.parse(run(cli, compile(join(work, 'absent-cc')), work, env, {status: 1}));
     assert.equal(failure.error.code, 'toolchain-unavailable');
     assert.equal(await digest(app), compiledHash, 'A failed rebuild changed the previous executable');
     run(cli, ['bundle', fresh, '--target', 'linux-x64', '-o', bundle], work, env);
-    const sdlEnv = {...env, PATH: '', SDL_VIDEODRIVER: 'offscreen', SDL_RENDER_DRIVER: 'software',
+    const sdlEnv = {...env, PATH: '', SDL_VIDEODRIVER: 'dummy', SDL_RENDER_DRIVER: 'software',
         SDL_AUDIODRIVER: 'dummy', CRISP_BASIC_VDU_STDOUT: '1', CRISP_BASIC_BATCH: '1'};
     const sample = join(install, 'examples/hello-sdl');
-    assert.deepEqual(run(sample, [], work, sdlEnv), helloOutput);
-    assert.deepEqual(run(bundle, [], work, sdlEnv), editedOutput);
+    assert.deepEqual(run(sample, [], work, sdlEnv, {quiet: true}), helloOutput);
+    assert.deepEqual(run(bundle, [], work, sdlEnv, {quiet: true}), editedOutput);
     assert.deepEqual(readdirSync(env.TMPDIR), [], 'Temporary compiler/bundle files remained after execution');
 
     const pack = '.build/sdl/native/linux-x64/runtime';
@@ -161,8 +162,8 @@ async function verify(temp) {
         sdk: {sourceCommit: sdk.sourceCommit, sourceTree: sdk.sourceTree, version: sdk.version, sha256: await digest(join(install, 'SDK.json'))},
         verifierSha256: await digest(fileURLToPath(import.meta.url)), tools: toolIdentities,
         installDirectory: basename(install), packageMaxGlibcSymbolVersion: packageFloor, elfs,
-        samples: {packaged: {sourceSha256: await digest(join(install, 'examples/hello.bas')), stdout: helloOutput.toString()},
-            edited: {source, sourceSha256: await digest(fresh), generatedCSha256: await digest(build.c), stdout: editedOutput.toString()}},
+        samples: {packaged: {sourceSha256: await digest(join(install, 'examples/hello.bas')), stdout: helloOutput.toString(), stderr: '', exitCode: 0},
+            edited: {source, sourceSha256: await digest(fresh), generatedCSha256: await digest(build.c), stdout: editedOutput.toString(), stderr: '', exitCode: 0}},
         missingCompiler: {code: failure.error.code, preservedExecutableSha256: compiledHash}};
 }
 

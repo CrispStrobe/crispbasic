@@ -8,7 +8,7 @@ import {chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
-import {linuxSDLDependencies, linuxSDLSourceNotices} from './sdl-native-targets.mjs';
+import {linuxSDLBuildInputs, linuxSDLDependencies, linuxSDLSourceNotices} from './sdl-native-targets.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const git = (...args) => execFileSync('git', args, {cwd: repo, maxBuffer: 32 << 20});
@@ -20,7 +20,7 @@ const sourceFiles = ['bin', 'src', 'index.mjs', 'browser.mjs', 'package.json', '
     'sdl/upstream.lock.json', 'ide/libraries.lock.json', 'ide/upstream.lock.json',
     'examples/hello.bas', 'docs/linux-x64-install.md'];
 
-function stageRuntime(from, sdk) {
+function stageRuntime(from, sdk, sourceCommit) {
     const pack = realpathSync(from);
     const read = name => {
         const path = join(pack, name);
@@ -34,6 +34,9 @@ function stageRuntime(from, sdk) {
     assert.equal(receipt.target, target);
     assert.equal(receipt.architecture, 'x64');
     assert.equal(receipt.upstreamCommit, lock.commit, 'runtime must use the SDK’s pinned BBCSDL source');
+    const expectedInputs = Object.fromEntries(linuxSDLBuildInputs.map(path =>
+        [path, hash(git('show', sourceCommit + ':' + path))]));
+    assert.deepEqual(receipt.localInputs, expectedInputs, 'runtime build inputs differ; rebuild the base Linux SDL pack');
     assert.equal(receipt.launcher?.path, 'launcher');
     const required = ['bbcsdl', 'libstb.so', 'notices/BBCSDL-LICENSE.txt', 'notices/CrispBASIC-LICENSE.txt',
         ...linuxSDLDependencies.flatMap(dep => [dep.library, 'notices/' + dep.package + '.txt']),
@@ -78,6 +81,7 @@ function packageSDK(runtimePack, output) {
     assert.ok(process.platform === 'linux' && process.arch === 'x64', 'requires a Linux x86-64 packaging host');
     const sourceCommit = git('rev-parse', 'HEAD').toString().trim();
     const sourceTree = git('rev-parse', sourceCommit + '^{tree}').toString().trim();
+    if (!output.endsWith('.tar.gz')) throw new Error('SDK output must be a .tar.gz archive');
     mkdirSync(dirname(output), {recursive: true});
     const stage = mkdtempSync(join(dirname(output), '.sdk-'));
     try {
@@ -89,7 +93,7 @@ function packageSDK(runtimePack, output) {
         copyFileSync(join(sdk, 'bin/crispbasic.mjs'), cli);
         chmodSync(cli, 0o755);
         const pkg = JSON.parse(readFileSync(join(sdk, 'package.json')));
-        const runtimePackInfo = stageRuntime(runtimePack, sdk);
+        const runtimePackInfo = stageRuntime(runtimePack, sdk, sourceCommit);
         // Exercise the staged CLI and its default pack discovery before sealing the SDK.
         execFileSync(process.execPath, [cli, 'bundle', 'examples/hello.bas', '--target', target,
             '-o', 'examples/hello-sdl'], {cwd: sdk});
