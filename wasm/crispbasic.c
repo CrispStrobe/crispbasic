@@ -148,6 +148,45 @@ static int simulation_integer(VAR value, int minimum, int maximum, int code, hea
     return (int)value.f;
 }
 
+#ifdef CRISPLIB_INI
+#include "bindings/shared/ini-stage.h"
+
+int crisp_ini_abi(void) { return 1; }
+
+static long crisp_ini_arg(VAR value)
+{
+    if (value.s.t == -1) error(6, NULL);
+    if (value.i.t == 0)
+        return value.i.n >= -1 && value.i.n <= 255 ? (long)value.i.n : -2;
+    if (!(value.f >= -1 && value.f <= 255) || trunc(value.f) != value.f) return -2;
+    return (long)value.f;
+}
+
+/* Recognize the opted-in reporters. Only checked scalar values cross
+ * this boundary. Each interpreter instance has its own byte staging area. */
+static int crisp_ini_function(VAR *result)
+{
+    int operation;
+    size_t n;
+    if (strncmp((const char *)esi, "cliniput", 8) == 0) {
+        operation = 1; n = 8;
+    } else if (strncmp((const char *)esi, "clinifield", 10) == 0) {
+        operation = 0; n = 10;
+    } else return 0;
+    if (esi[n] != '(' && esi[n] != ' ') return 0;
+    esi += n;
+    if (nxt() != '(') error(16, NULL);
+    esi++;
+    long a = crisp_ini_arg(expr());
+    comma();
+    long b = crisp_ini_arg(expr());
+    braket();
+    result->i.n = operation ? cl_front_ini_put(a, b) : cl_front_ini_field(a, b);
+    result->i.t = 0;
+    return 1;
+}
+#endif
+
 #ifdef CRISPLIB_JSON
 #include "bindings/shared/json-stage.h"
 
@@ -196,6 +235,9 @@ static int crisp_json_function(VAR *result)
  * and stack behavior for every other function name. */
 int crisp_simulation_function(VAR *result)
 {
+#ifdef CRISPLIB_INI
+    if (crisp_ini_function(result)) return 1;
+#endif
 #ifdef CRISPLIB_JSON
     if (crisp_json_function(result)) return 1;
 #endif
@@ -459,6 +501,9 @@ int crisp_run(const unsigned char *source, unsigned int length, int enable_simul
         return 1;
     }
     started = 1;
+#ifdef CRISPLIB_INI
+    cl_front_ini_used = 0;
+#endif
 #ifdef CRISPLIB_JSON
     CL_FRONT_JSON_RESET();
 #endif

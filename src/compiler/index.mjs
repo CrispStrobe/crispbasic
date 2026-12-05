@@ -412,7 +412,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'json-call', 'hex-pair', 'sort-scalar', 'prng-next', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'ini-call', 'json-call', 'hex-pair', 'sort-scalar', 'prng-next', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -480,7 +480,7 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
@@ -489,6 +489,7 @@ class Parser {
         this.allowCrispLibCRC16 = allowCrispLibCRC16;
         this.allowCrispLibSearch = allowCrispLibSearch;
         this.allowCrispLibSort = allowCrispLibSort;
+        this.allowCrispLibIni = allowCrispLibIni;
         this.allowCrispLibJson = allowCrispLibJson;
         this.allowCrispLibHex = allowCrispLibHex;
         this.allowCrispLibPrng = allowCrispLibPrng;
@@ -909,6 +910,15 @@ class Parser {
             if (this.take('(')) args = this.list(')', () => this.expression());
             else if (t.value !== 'RND') args = [this.primary()];
             return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibIni && !this.dataExpression &&
+            (['FNcliniput', 'FNclinifield'].includes(t.value))) {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error(t.value + ' expects two arguments', t, 'arity');
+            this.hasCrispLibIni = true;
+            return {kind: 'ini-call', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name' && this.allowCrispLibJson && !this.dataExpression &&
             (['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(t.value))) {
@@ -2476,11 +2486,12 @@ class Generator {
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
                 return this.temp(`cb_integer_value(cl_basic_prng_value(${state}))`);
             }
+            case 'ini-call':
             case 'json-call':
             case 'hex-pair':
             case 'sort-scalar':
             case 'search-scalar': {
-                const module = e.kind === 'json-call' ? 'json' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
+                const module = e.kind === 'ini-call' ? 'ini' : e.kind === 'json-call' ? 'json' : e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
                 const args = e.args.map(argument => {
                     const value = this.expression(argument);
                     const checked = this.fresh(module + '_argument');
@@ -2488,7 +2499,8 @@ class Generator {
                     return checked;
                 });
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
-                const name = e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
+                const name = e.kind === 'ini-call' ? 'cl_front_ini_' + e.name.slice('FNclini'.length) :
+                    e.kind === 'json-call' ? 'cl_front_json_' + e.name.slice('FNcljson'.length) :
                     e.kind === 'hex-pair' ? 'cl_basic_hex_pair' : e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
                     e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
                 return this.temp(`cb_integer_value(${name}(${args.join(', ')}))`);
@@ -3940,21 +3952,26 @@ class Generator {
 }
 
 /** Parse once for CrispBASIC's independent target code generators. */
-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false} = {}) {
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
     if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
+    if (typeof allowCrispLibIni !== 'boolean') throw new TypeError('allowCrispLibIni must be a boolean');
     if (typeof allowCrispLibJson !== 'boolean') throw new TypeError('allowCrispLibJson must be a boolean');
     if (typeof allowCrispLibHex !== 'boolean') throw new TypeError('allowCrispLibHex must be a boolean');
     if (typeof allowCrispLibPrng !== 'boolean') throw new TypeError('allowCrispLibPrng must be a boolean');
     if (typeof allowCrispLibSort !== 'boolean') throw new TypeError('allowCrispLibSort must be a boolean');
     if (typeof allowCrispLibSearch !== 'boolean') throw new TypeError('allowCrispLibSearch must be a boolean');
-    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson});
+    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
     if (allowCrispLibCRC16) {
         const duplicate = discovery.definitions.find(d => d.name === 'FNclcrc16');
         if (duplicate) discovery.error('FNclcrc16 is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    if (allowCrispLibIni) {
+        const duplicate = discovery.definitions.find(d => ['FNcliniput', 'FNclinifield'].includes(d.name));
+        if (duplicate) discovery.error(duplicate.name + ' is supplied by CrispLib', duplicate.t, 'duplicate-definition');
     }
     if (allowCrispLibJson) {
         const duplicate = discovery.definitions.find(d => ['FNcljsonput', 'FNcljsontokens', 'FNcljsonfield'].includes(d.name));
@@ -3976,7 +3993,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         const duplicate = discovery.definitions.find(d => d.name === 'FNclsearchmid' || d.name === 'FNclsearchstep');
         if (duplicate) discovery.error(`${duplicate.name} is supplied by CrispLib`, duplicate.t, 'duplicate-definition');
     }
-    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson}),
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -4006,6 +4023,7 @@ export function compileSource(
         allowCrispLibCRC16 = false,
         allowCrispLibSearch = false,
         allowCrispLibSort = false,
+        allowCrispLibIni = false,
         allowCrispLibJson = false,
         allowCrispLibHex = false,
         allowCrispLibPrng = false,
@@ -4027,7 +4045,7 @@ export function compileSource(
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson});
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -4039,7 +4057,7 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson});
+    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni});
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
@@ -4089,6 +4107,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
+            (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
             (parser.hasCrispLibJson ? '\n#include "bindings/basic/json-rich.h"\n' : '') +
             (parser.hasCrispLibHex ? '\n#include "bindings/basic/hex-rich.h"\n' : '') +
             (parser.hasCrispLibPrng ? '\n#include "bindings/basic/prng-rich.h"\n' : '') +

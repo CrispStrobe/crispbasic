@@ -320,3 +320,17 @@ test('SDCC links a Spectrum reset ROM for compact BASIC',
         assert.equal(result.bytes, 0x4000);
         assert.equal(result.loadAddress, 0);
     });
+
+test('CrispLib INI lookup emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibIni: true};
+        for (const fn of ['FNcliniput', 'FNclinifield']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/ini-stage|basic\/ini-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*ini/);
+    }
+});
