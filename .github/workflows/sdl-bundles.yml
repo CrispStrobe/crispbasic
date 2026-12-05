@@ -285,8 +285,8 @@ jobs:
             const interaction = JSON.parse(await readFile(`.build/sdl-interaction-${engine}.json`, 'utf8'));
             assert.equal(interaction.engine, engine);
             assert.equal(interaction.passed, true);
-            assert.equal(interaction.expectedTests, 14);
-            assert.equal(interaction.tests.length, 14);
+            assert.equal(interaction.expectedTests, 26);
+            assert.equal(interaction.tests.length, 26);
             assert.ok(interaction.tests.every(test => test.status === 'passed'));
             for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
               const readback = interaction.tests.find(test => test.name === `${target} readback matches actual full SDL source`);
