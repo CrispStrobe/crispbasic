@@ -62,7 +62,7 @@ jobs:
           done
           node "$scripts/verify-macos-preview.mjs" --zip-dir .build/preview-zips .build/preview-apps/*.app \
             | tee .build/macos-ide-results/archives.txt
-      - name: Save and run through relocated apps
+      - name: Exercise relocated apps
         run: |
           scripts=validation/ide-e2e-20261204
           results=.build/macos-ide-results
@@ -70,6 +70,8 @@ jobs:
           /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC TouchIDE In Process.app.zip" ".build/Installed TouchIDE"
           CRISPBASIC_IDE_RECOVERY=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-recovery"
+          CRISPBASIC_IDE_ADDIN=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-addin-exit"
           CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed TouchIDE/CrispBASIC TouchIDE In Process.app" "$results/touchide-tap"
       - name: Retain host, build and interaction receipts

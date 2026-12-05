@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {writeFileSync} from 'node:fs';
 import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -60,12 +61,13 @@ const savedFixture = reopen ? await readFile(values.reopen) : undefined;
 if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
+const addinReady = join(scratch, 'addin-ready');
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : files ? filesInput : addin ? addinInput(addinReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -174,7 +176,7 @@ async function runEditor(executable, commandArgs, cwd, env) {
             recoveryDiagnostic = 'Cannot run the SDLIDE child interpreter';
         if (addin && !addinRendered && stdout.includes('Examining line') && stdout.includes('Main program')) {
             addinRendered = true;
-            killGroup('SIGTERM');
+            writeFileSync(addinReady, '');
         }
     });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
@@ -312,7 +314,8 @@ PROCrespond`) + profiling;
         assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
         await mkdir(result);
         await copyFile(join(directory, 'utilities.bmp'), join(result, 'utilities.bmp'));
-        const summary = {name, exitCode, addin: 'crossref.bbc', renderedTree: 'Main program',
+        await copyFile(join(directory, 'addin-quit.bmp'), join(result, 'addin-quit.bmp'));
+        const summary = {name, exitCode, addin: 'crossref.bbc', renderedTree: 'Main program', quit: 'File > Exit',
             addinSha256: createHash('sha256').update(addinBytes).digest('hex')};
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));

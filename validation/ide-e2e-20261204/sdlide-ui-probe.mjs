@@ -82,12 +82,22 @@ ENDPROC
 ENDCASE`;
 
 // Open Utilities and invoke its first add-in by its menu accelerator.
-export const addinInput = `CASE probeStage% OF
+export const addinInput = readyFile => `CASE probeStage% OF
 WHEN 0:
 IF a%(0)=0 THEN PROCprobeEvent(&401,121,9,""):probeStage%=1
 WHEN 1:
 IF a%(0)=4 THEN
 OSCLI "SCREENSAVE utilities.bmp"
 PROCprobeEvent(&303,0,0,"1"):probeStage%=2
+ENDIF
+WHEN 2:
+IF a%(0)=0 THEN
+SYS "access","${readyFile}",0 TO probeFile%
+IF probeFile%=0 THEN PROCprobeEvent(&401,17,9,""):probeStage%=3
+ENDIF
+WHEN 3:
+IF a%(0)=4 THEN
+OSCLI "SCREENSAVE addin-quit.bmp"
+PROCprobeEvent(&303,0,0,"x"):probeStage%=4
 ENDIF
 ENDCASE`;

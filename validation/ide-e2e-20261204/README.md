@@ -352,8 +352,9 @@ declared 15.0 in the launcher, SDL runtime, editor library and app metadata.
 Both sets of archives ran on macOS 26.2. The manually dispatched
 [macOS 15 preview workflow](../../.github/workflows/ide-macos-preview.yml)
 rebuilds the previews on an Apple silicon macOS 15 runner, verifies the
-ZIPs after relocation, and runs the SDLIDE recovery and TouchIDE tap checks
-headlessly. It retains the runner version, build receipts and test results.
+ZIPs after relocation, and runs the SDLIDE recovery, SDLIDE add-in exit and
+TouchIDE tap checks headlessly. It retains the runner version, build receipts
+and test results.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
@@ -400,9 +401,9 @@ CRISPBASIC_IDE_CHOOSER=1 node validation/ide-e2e-20261204/verify-in-process-ide.
 
 For the packaged SDLIDE Cross Reference add-in, set `CRISPBASIC_IDE_ADDIN=1`
 with `--app`. The verifier selects Cross Reference from Utilities, waits
-for the child to scan the program and draw its results, then cancels the
-preview through its native launcher. The result includes the Utilities
-menu image and the digest of the add-in shipped in the app.
+for the child to scan the program and draw its results, then quits SDLIDE
+through File → Exit with the add-in still open. The result includes images
+of both menus and the digest of the add-in shipped in the app.
 
 ```sh
 CRISPBASIC_IDE_ADDIN=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
