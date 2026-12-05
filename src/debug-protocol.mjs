@@ -2,6 +2,8 @@
 // Shared, bounded protocol for compiled POSIX debug sessions.
 import {SOURCE_LIMITS} from './source.mjs';
 
+const ordinaryArrayName = /^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/;
+
 export const DEBUG_PROTOCOL_VERSION = 1;
 export const MAX_DEBUG_BREAKPOINTS = 64;
 export const MAX_DEBUG_LINE = 0x7fffffff;
@@ -28,10 +30,6 @@ export function validateBreakpoints(lines, options = {}) {
     return [...new Set(lines)];
 }
 
-function isOrdinaryArrayName(name) {
-    return typeof name === 'string' && /^[A-Za-z_`][A-Za-z0-9_`]*(?:%%|[%$#&])?$/.test(name);
-}
-
 export function validateDebugArrayIndices(indices) {
     const rank = Array.isArray(indices) ? indices.length : 0;
     if (!Number.isInteger(rank) || rank < 1 || rank > 32)
@@ -53,7 +51,7 @@ export function encodeDebugCommand(cmd, payload = {}) {
     if (cmd === 'inspectArray' || cmd === 'inspectElement') {
         const {name} = payload;
         if (!Object.hasOwn(payload, 'name') ||
-            !isOrdinaryArrayName(name) || name.length >= MAX_DEBUG_COMMAND_BYTES)
+            typeof name !== 'string' || name.length >= MAX_DEBUG_COMMAND_BYTES || !ordinaryArrayName.test(name))
             throw new TypeError('expected an ordinary BASIC array name');
         const command = {cmd, name};
         if (cmd === 'inspectElement') {
@@ -103,7 +101,8 @@ export function parseDebugEvent(line) {
     } else if (valid && event.event === 'arrays') {
         const names = event.names;
         valid = keys(event, ['event', 'names']) && Array.isArray(names) &&
-            names.every((name, index) => isOrdinaryArrayName(name) && (index === 0 || names[index - 1] < name));
+            names.every((name, index) => typeof name === 'string' && ordinaryArrayName.test(name) &&
+                (index === 0 || names[index - 1] < name));
     } else if (valid && event.event === 'arrayElement') {
         valid = keys(event, ['event', 'value']) && (event.value === null ||
             (object(event.value) && keys(event.value, ['kind', 'value']) && validValue(event.value)));
