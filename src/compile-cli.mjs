@@ -18,7 +18,7 @@ By default write program.c and build a native executable with GCC.
   --emit-project      Export an Arduino SDK project ZIP without building firmware
   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
   --allow-crisplib-crc16  Enable FNclcrc16 with --emit-c and a separately linked CrispLib provider
-  --allow-file-io     Enable managed file byte streams for the native C99 target
+  --allow-file-io     Enable byte streams and binary file records for native C99
   --numeric-profile NAME  native-bbcsdl, binary64, extended, or portable-integer
   --allow-native-graphics Opt in to the native pipe graphics host ABI on native C99
   --library-dir PATH  Link INSTALL @lib$ + "<name>" statically from this lib folder;
@@ -33,10 +33,10 @@ By default write program.c and build a native executable with GCC.
   --json              Machine-readable result and source diagnostics
   --help              Show this help
 
-EVAL, inline assembler, indirection, dynamic variables and OS calls are refused
-at their source line. Generated code does not embed the BBCSDL interpreter.
-File I/O is refused by default. --allow-file-io enables native regular-file byte
-streams; PRINT#/INPUT# records and all WASM/cross-target file I/O remain refused.
+Generated C runs independently of the BBCSDL interpreter. Host capabilities such
+as EVAL, indirection and SYS depend on the target and numeric profile.
+File I/O is refused by default. --allow-file-io enables regular-file byte streams
+and BBCSDL PRINT#/INPUT# records on native C99.
 Native graphics require --allow-native-graphics and a separate connected host.
 The compiled native pipe runner currently supports Linux and macOS.
 Firmware results are build-only until an actual simulator or hardware run.
@@ -93,13 +93,18 @@ export async function runCompileCli(
         }
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
-            if (values['allow-file-io']) throw new Error('--allow-file-io requires compilation of a source file');
-            if (values['allow-native-graphics']) throw new Error('--allow-native-graphics requires compilation of a source file');
+            for (const flag of ['allow-file-io', 'allow-native-graphics', 'allow-crisplib-crc16', 'allow-crisplib-search']) {
+                if (values[flag]) throw new Error(`--${flag} requires compilation of a source file`);
+            }
             const result = {schemaVersion: 1, targets: listCompilerTargets()};
             writeOut(json ? `${JSON.stringify(result)}\n` : result.targets.map(t => `${t.id}\t${t.numericProfile}\t${t.toolchain}`).join('\n') + '\n');
             return result;
         }
         if (positionals.length !== 1) throw new Error('Expected one .bas source file. Use compile --help.');
+        for (const flag of ['allow-crisplib-crc16', 'allow-crisplib-search']) {
+            if (values[flag] && !values['emit-c'])
+                throw new Error(`--${flag} requires --emit-c so the application can link its CrispLib provider`);
+        }
         const filename = resolve(positionals[0]);
         const targetRecord = resolveCompilerTarget(values.target || 'native');
         if (values['emit-c'] && values['emit-project']) throw new Error('--emit-c and --emit-project are mutually exclusive');
@@ -138,10 +143,6 @@ export async function runCompileCli(
                 'invalid-source-type'
             );
         }
-        if (values['allow-crisplib-search'] && !values['emit-c'])
-            throw new Error('--allow-crisplib-search requires --emit-c to link the CrispLib provider');
-        if (values['allow-crisplib-crc16'] && !values['emit-c'])
-            throw new Error('--allow-crisplib-crc16 requires --emit-c so the application can link its CrispLib provider');
         const compiled = compileSource(source, {
             allowCrispLibSearch: values['allow-crisplib-search'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,

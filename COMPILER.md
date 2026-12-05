@@ -1645,13 +1645,16 @@ profiles and recorded execution evidence define the current contract.
 
 ## Optional CrispLib CRC-16 library
 
-With a [CrispLib SDK checkout](https://github.com/CrispStrobe/CrispLib), the
+With the [tested CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/942ab904cd0d10dc0ec537fba107e38b28bbd953), the
 rich and compact code generators can call the same C89 checksum routine.
 Use `FNclcrc16(state,octet)` with an initial state of 65535 and one integer byte
 per call. The result is the next unsigned CRC-16/CCITT-FALSE state. Numeric
 inputs outside the state (0…65535) or byte (0…255) range return −1.
 
 ```sh
+git clone https://github.com/CrispStrobe/CrispLib.git crisplib-sdk
+git -C crisplib-sdk checkout --detach 942ab904cd0d10dc0ec537fba107e38b28bbd953
+SDK="$(cd crisplib-sdk && pwd)"
 node bin/crispbasic.mjs compile example.bas --allow-crisplib-crc16 --emit-c -o example.c
 clang -std=c99 -I"$SDK" -I"$SDK/include" example.c "$SDK/c/core/crc16.c" -lm -o example
 ```
@@ -1670,5 +1673,5 @@ The SDK's numbered BASIC routine checks the actual array dimension, searches
 a sorted signed-16 prefix, and returns its lower bound and found flag.
 Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
 to your caller, then link the generated C with `c/core/search.c`. See
-[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
+[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/942ab904cd0d10dc0ec537fba107e38b28bbd953/docs/search-basic-logo.md)
 for the array contract and a runnable example.
