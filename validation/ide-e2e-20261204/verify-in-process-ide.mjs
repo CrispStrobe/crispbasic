@@ -18,7 +18,7 @@ import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from 
 import {makeHello} from './make-hello.mjs';
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {
-    app: {type: 'string'}, reopen: {type: 'string'}
+    app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}
 }});
 const packaged = values.app !== undefined;
 const bundle = packaged ? resolve(values.app) : undefined;
@@ -26,7 +26,7 @@ const resources = packaged ? join(bundle, 'Contents', 'Resources') : undefined;
 if ((packaged && (process.platform !== 'darwin' || positionals.length !== 1 || !bundle.endsWith('.app'))) ||
     (!packaged && (positionals.length !== 4 || !['SDLIDE', 'touchide'].includes(positionals[0]) || values.reopen !== undefined)))
     throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
-        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR [--reopen SAVED.bbc]');
+        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
@@ -56,6 +56,9 @@ const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const menuTiming = process.env.CRISPBASIC_IDE_MENU_TIMING === '1';
 if (menuTiming && !sdlide) throw new Error('Menu timing requires SDLIDE');
+const hiddenCocoa = values['hidden-cocoa'] === true;
+if (hiddenCocoa && (!menuTiming || process.platform !== 'darwin'))
+    throw new Error('--hidden-cocoa requires the macOS SDLIDE menu timing scenario');
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
 const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.CRISPBASIC_IDE_EDIT === '1',
     newFile, debug, ui, files, menuTiming];
@@ -71,7 +74,7 @@ const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenCocoa, profile) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -157,10 +160,11 @@ SYS "SDL_PushEvent",eb%%
 ENDPROC
 `;
 const profiling = `DEF PROCprobeReport
-LOCAL file%, operation%
+LOCAL file%, operation%, frequency%%
+SYS "SDL_GetPerformanceFrequency" TO frequency%%
 file%=OPENOUT("menu-profile.csv")
 FOR operation%=0 TO 80
-IF probeCalls%(operation%) THEN PRINT #file%,STR$(operation%)+","+STR$(probeCalls%(operation%))+","+STR$(1000*probeElapsed%%(operation%)/probeFrequency%%)
+IF probeCalls%(operation%) THEN PRINT #file%,STR$(operation%)+","+STR$(probeCalls%(operation%))+","+STR$(1000*probeElapsed%%(operation%)/frequency%%)
 NEXT
 CLOSE#file%
 ENDPROC
@@ -248,7 +252,7 @@ rc%=3`);
     if (profile) {
         instrumented = instrumented.replace('\nPROCbridge\n',
             '\nDIM probeCalls%(80),probeElapsed%%(80):probeClock%%=SYS("SDL_GetPerformanceCounter")\nPROCbridge\n')
-            .replace('n%=FNword(f%)\n', 'n%=FNword(f%)\nIF probeStage%=1 THEN SYS probeClock%% TO probeOperationStart%%\n')
+            .replace('n%=FNword(f%)\n', 'n%=FNword(f%)\nprobeOperationStart%%=0\nIF probeStage%=1 THEN SYS probeClock%% TO probeOperationStart%%\n')
             .replace('ENDCASE\nphase%=2\nPROCrespond', `ENDCASE
 IF probeStage%=1 AND op%>=0 AND op%<=80 THEN
 SYS probeClock%% TO probeOperationEnd%%
@@ -276,12 +280,17 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
             ...process.env, ...unbufferedOutput,
-            CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
+            CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
+            CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
         const env = {...process.env, ...unbufferedOutput, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
             SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
+        if (hiddenCocoa) {
+            env.SDL_VIDEODRIVER = 'cocoa';
+            delete env.SDL_RENDER_DRIVER;
+        }
         if (sdlide) env.CRISPBASIC_IN_PROCESS_DOCUMENT = join(directory, 'hello.bbc');
         let runtime = resolve(pack);
         if (debug && process.platform === 'darwin' && process.arch === 'arm64') {
@@ -331,8 +340,9 @@ PROCrespond`) + profiling;
         console.log(JSON.stringify(summary));
     } else if (menuTiming) {
         const menus = summarizeMenuTimes(await readFile(join(directory, 'menu-timing.csv'), 'latin1'));
-        const summary = {name, exitCode, menus};
+        const summary = {name, exitCode, videoDriver: hiddenCocoa ? 'cocoa' : 'dummy', menus};
         await mkdir(result);
+        if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));
     } else if (ui) {

@@ -56,7 +56,7 @@ static int observeSignals(void) {
     return queue;
 }
 
-static int spawnRenderer(NSString *executable, NSString *work, pid_t *pid) {
+static int spawnRenderer(NSString *executable, NSString *work, BOOL hidden, pid_t *pid) {
     if (chdir(work.fileSystemRepresentation) < 0) return errno;
     sigset_t defaults, mask;
     if (sigprocmask(SIG_SETMASK, NULL, &mask) < 0) return errno;
@@ -75,7 +75,7 @@ static int spawnRenderer(NSString *executable, NSString *work, pid_t *pid) {
         !(error = posix_spawnattr_setsigmask(&attributes, &mask)) &&
         !(error = posix_spawnattr_setpgroup(&attributes, 0)) &&
         !(error = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK))) {
-        char *const argv[] = {(char *)executable.fileSystemRepresentation, NULL};
+        char *const argv[] = {(char *)executable.fileSystemRepresentation, hidden ? "-hidden" : NULL, NULL};
         error = posix_spawn(pid, argv[0], NULL, &attributes, argv, environ);
     }
     posix_spawnattr_destroy(&attributes);
@@ -114,7 +114,7 @@ static BOOL waitForRenderer(int queue, pid_t pid, NSString *state) {
 }
 
 static BOOL configureRenderer(NSString *program, NSString *work, NSString *user, NSString *temporary,
-        NSString *name, NSString *demo, BOOL headless) {
+        NSString *name, NSString *demo, BOOL headless, BOOL hiddenCocoa) {
     if (setenv("CRISP_BASIC_SOURCE", [program stringByAppendingPathComponent:@"dispatcher.bas"].fileSystemRepresentation, 1) ||
         setenv("CRISP_BASIC_PROGRAM_PATH", [work stringByAppendingPathComponent:@"dispatcher.bas"].fileSystemRepresentation, 1) ||
         setenv("CRISP_BASIC_CWD", work.fileSystemRepresentation, 1) ||
@@ -123,15 +123,16 @@ static BOOL configureRenderer(NSString *program, NSString *work, NSString *user,
         setenv("CFFIXED_USER_HOME", user.fileSystemRepresentation, 1) ||
         setenv("TMPDIR", temporary.fileSystemRepresentation, 1) ||
         setenv("CRISPBASIC_SDL_TEMP_DIR", temporary.fileSystemRepresentation, 1) ||
-        setenv("SDL_VIDEODRIVER", headless ? "dummy" : "cocoa", 1)) return NO;
-    if (headless && (setenv("SDL_RENDER_DRIVER", "software", 1) || setenv("SDL_AUDIODRIVER", "dummy", 1) ||
-        setenv("SDL_MAC_BACKGROUND_APP", "1", 1))) return NO;
+        setenv("SDL_VIDEODRIVER", headless && !hiddenCocoa ? "dummy" : "cocoa", 1)) return NO;
+    if (headless && (setenv("SDL_AUDIODRIVER", "dummy", 1) || setenv("SDL_MAC_BACKGROUND_APP", "1", 1))) return NO;
+    if (headless && !hiddenCocoa && setenv("SDL_RENDER_DRIVER", "software", 1)) return NO;
+    if (hiddenCocoa && unsetenv("SDL_RENDER_DRIVER")) return NO;
     if ([name isEqualToString:@"SDLIDE"])
         return setenv("CRISPBASIC_IN_PROCESS_DOCUMENT", demo.fileSystemRepresentation, 1) == 0;
     return unsetenv("CRISPBASIC_IN_PROCESS_DOCUMENT") == 0;
 }
 
-static BOOL launch(NSString *resources, NSString *state, NSString *name, NSString *temporary, BOOL headless, int queue) {
+static BOOL launch(NSString *resources, NSString *state, NSString *name, NSString *temporary, BOOL headless, BOOL hiddenCocoa, int queue) {
     NSFileManager *files = NSFileManager.defaultManager;
     NSError *error = nil;
     NSString *work = [state stringByAppendingPathComponent:@"Workspace"];
@@ -156,11 +157,11 @@ static BOOL launch(NSString *resources, NSString *state, NSString *name, NSStrin
                    withDestinationPath:[runtime stringByAppendingPathComponent:@"lib"] error:&error])
         return reportFailure(state, error.localizedDescription);
     if (chmod(executable.fileSystemRepresentation, 0700) ||
-        !configureRenderer(program, work, user, temporary, name, demo, headless))
+        !configureRenderer(program, work, user, temporary, name, demo, headless, hiddenCocoa))
         return reportFailure(state, @(strerror(errno)));
 
     pid_t pid;
-    const int status = spawnRenderer(executable, work, &pid);
+    const int status = spawnRenderer(executable, work, hiddenCocoa, &pid);
     if (status) return reportFailure(state, @(strerror(status)));
     return waitForRenderer(queue, pid, state);
 }
@@ -181,6 +182,7 @@ int main(void) {
         if (!base.isAbsolutePath) base = [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:base];
         NSString *state = [[base stringByAppendingPathComponent:[name stringByAppendingString:@" In Process"]] stringByStandardizingPath];
         const BOOL headless = [env[@"CRISPBASIC_IDE_PREVIEW_HEADLESS"] isEqualToString:@"1"];
+        const BOOL hiddenCocoa = headless && [env[@"CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA"] isEqualToString:@"1"];
         const int queue = observeSignals();
         if (queue < 0) {
             reportFailure(state, @(strerror(errno)));
@@ -190,7 +192,7 @@ int main(void) {
         // Keep the path short enough for BASIC's 255-byte *RUN command.
         char scratch[] = "/tmp/crispbasic-ide-XXXXXX";
         NSString *temporary = mkdtemp(scratch) ? @(scratch) : nil;
-        BOOL success = temporary ? launch(resources, state, name, temporary, headless, queue) :
+        BOOL success = temporary ? launch(resources, state, name, temporary, headless, hiddenCocoa, queue) :
             reportFailure(state, @(strerror(errno)));
         if (temporary) [NSFileManager.defaultManager removeItemAtPath:temporary error:NULL];
         close(queue);

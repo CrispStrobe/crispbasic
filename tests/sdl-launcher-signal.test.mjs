@@ -141,7 +141,12 @@ test('the macOS IDE launcher preserves a saved fixture and stops a TERM-resistan
     await writeFile(saved, 'Saved program');
     await writeFile(join(resources, 'runtime', 'bbcsdl'), `#!/bin/sh
 trap '' HUP INT TERM
-[ "$SDL_VIDEODRIVER" = dummy ] || exit 90
+if [ "$CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA" = 1 ]; then
+    [ "$SDL_VIDEODRIVER" = cocoa ] && [ "$#" = 1 ] && [ "$1" = -hidden ] || exit 90
+    [ "$SDL_MAC_BACKGROUND_APP" = 1 ] && [ "$SDL_AUDIODRIVER" = dummy ] || exit 93
+else
+    [ "$SDL_VIDEODRIVER" = dummy ] && [ "$#" = 0 ] || exit 90
+fi
 [ "$CRISPBASIC_IN_PROCESS_DOCUMENT" -ef hello.bbc ] || exit 91
 [ -L "$TMPDIR/lib" ] || exit 92
 /bin/sleep 120 &
@@ -150,11 +155,16 @@ if [ -n "$CRISPBASIC_TEST_RENDERER_EXIT" ]; then exit "$CRISPBASIC_TEST_RENDERER
 wait
 `, {mode: 0o700});
 
-    for (const [label, rendererExit, status] of [['cancellation', '', 0], ['normal quit', '0', 0], ['renderer error', '7', 1]]) {
+    for (const [label, rendererExit, status, hiddenCocoa] of [
+        ['cancellation', '', 0, '0'],
+        ['normal quit', '0', 0, '0'],
+        ['renderer error', '7', 1, '0'],
+        ['hidden Cocoa quit', '0', 0, '1'],
+    ]) {
         await t.test(label, async () => {
             const preview = spawn(entry, [], {cwd: directory, stdio: ['ignore', 'pipe', 'pipe'],
                 env: {...process.env, CRISPBASIC_IDE_PREVIEW_HOME: state, CRISPBASIC_IDE_PREVIEW_HEADLESS: '1',
-                    CRISPBASIC_TEST_RENDERER_EXIT: rendererExit}});
+                    CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa, CRISPBASIC_TEST_RENDERER_EXIT: rendererExit}});
             const closed = once(preview, 'close');
             let ready, stderr = '', stdout = '', group;
             preview.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });

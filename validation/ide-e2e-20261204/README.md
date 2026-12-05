@@ -278,6 +278,13 @@ CRISPBASIC_IDE_MENU_TIMING=1 node validation/ide-e2e-20261204/verify-in-process-
   --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_MENU_TIMING_RESULTS
 ```
 
+On macOS, add `--hidden-cocoa` to use the Cocoa driver for the timing run.
+The preview starts in the background with SDL's hidden-window flag. The
+verifier checks the actual driver and window flags before clicking the
+menus. The measurement ends at SDLIDE's first input poll after drawing,
+with the window hidden throughout.
+Add `CRISPBASIC_IDE_PROFILE=1` to record time spent by renderer operation.
+
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
 compiled and 0.41 s interpreted. Timing starts at process launch and ends at
