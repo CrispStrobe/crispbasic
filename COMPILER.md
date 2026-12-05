@@ -1786,3 +1786,27 @@ per-program state. To build the restricted browser interpreter, set
 The release and offline HTML bundler verify the provider receipt and include
 the CrispLib MIT and inih BSD-3-Clause notices. The JSON module has a separate
 build switch and may be enabled alongside INI.
+
+## Signed Q8.8 multiplication
+
+Use `FNclq8mul(a,b)` with raw signed integers in the range −32768 through
+32767. One unit represents 1/256. For example, `PRINT ;FNclq8mul(384,384)`
+prints 576, representing 1.5 × 1.5 = 2.25. Exact half steps round away from
+zero and products saturate at either endpoint. Both operands must be integral
+and in range. The operation has no persistent state.
+
+For generated rich C99 or compact C89, pass `--allow-crisplib-q8 --emit-c`,
+include the SDK root and its `include` directory, and link `c/core/q8.c`.
+Native BBCSDL programs append the SDK's `bindings/basic/q8-interpreter.bas`
+(lines 57200–57270) and load the matching `q8-interpreter.c` SYS adapter
+linked with the provider. For the browser interpreter, set
+`CRISPLIB_Q8_ROOT=/path/to/CrispLib` when running `node scripts/build-wasm.mjs`.
+The worker, flat release and offline HTML carry the provider's MIT notice.
+
+## Bounded Base64 decoding
+
+The optional `--allow-crisplib-base64` flag enables two integer functions in rich C99 and compact C89 output. Link the generated C with `c/core/base64.c` and add the matching CrispLib root and its `include` directory to the include path. For the native interpreter load the SDK's `bindings/basic/base64-interpreter.c` SYS shim and append `bindings/basic/base64-interpreter.bas`. To build the browser interpreter, set `CRISPLIB_BASE64_ROOT` to the same SDK and run `node scripts/build-wasm.mjs`.
+
+`FNclb64put(index,byte)` stages ASCII codes in order, up to 124 bytes. Index zero starts a request. Use `FNclb64put(-1,0)` for empty input. `FNclb64read(capacity,-1)` returns the decoded length, and a zero-based field returns a decoded byte. The capacity is 0 through 93. For example, staging 81, 81, 61, 61 (`QQ==`) returns byte 65 at field zero. The first successful read finalizes the request in place. Every new program starts empty.
+
+The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/work/base64-consumers/docs/base64-basic-logo.md).
