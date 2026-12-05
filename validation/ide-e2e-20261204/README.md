@@ -282,7 +282,7 @@ node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
 node validation/ide-e2e-20261204/verify-in-process-ide.mjs SDLIDE \
   IN_PROCESS/SDLIDE .build/sdl/native/macos-arm64/runtime-ide NEW_RUN_DIR
 node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
-  .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS
+  .build/sdl/native/macos-arm64/runtime-ide --output APPS
 ```
 
 The verifier uses the dummy video driver. Set `CRISPBASIC_IDE_EDIT=1` to
@@ -302,8 +302,8 @@ private BASIC temporary directory with each IDE's child interpreters.
 
 ## Finder previews on macOS
 
-Bundle the compiled executables, locked resources and a standalone macOS
-Node.js distribution. The output contains two ad-hoc signed `.app` bundles.
+Bundle the compiled editors and locked resources into two ad-hoc signed
+`.app` bundles. The packager builds a macOS launcher linked to Foundation.
 The apps start their own SDL renderer and use separate workspaces under
 `~/Library/Application Support/CrispBASIC IDE Preview`. SDLIDE opens a copy of
 `hello.bbc`; TouchIDE starts in its workspace file list.
@@ -312,7 +312,7 @@ The apps start their own SDL renderer and use separate workspaces under
 node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus
 node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
 node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
-  .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS
+  .build/sdl/native/macos-arm64/runtime-ide --output APPS
 open "APPS/CrispBASIC SDLIDE In Process.app"
 open "APPS/CrispBASIC TouchIDE In Process.app"
 ```
@@ -331,7 +331,8 @@ node validation/ide-e2e-20261204/verify-macos-preview.mjs \
   "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
 ```
 
-For comparing colours, the optional contrast preview draws active and
+The optional contrast preview uses the pipe renderer and embeds standalone
+macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
 adjustment in its build receipt and keeps a separate preview workspace.
 
