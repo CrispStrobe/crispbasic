@@ -69,6 +69,8 @@ const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resol
 const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
 const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbufferedIO: 'YES'} : {};
+// An invisible Cocoa OpenGL drawable may never receive a sync tick.
+const hiddenWindowTiming = hiddenCocoa ? {SDL_RENDER_VSYNC: '0'} : {};
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
@@ -288,12 +290,12 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
-            ...process.env, ...unbufferedOutput,
+            ...process.env, ...unbufferedOutput, ...hiddenWindowTiming,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
             CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
-        const env = {...process.env, ...unbufferedOutput, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
+        const env = {...process.env, ...unbufferedOutput, ...hiddenWindowTiming, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
             SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
         if (hiddenCocoa) {
@@ -349,7 +351,8 @@ PROCrespond`) + profiling;
         console.log(JSON.stringify(summary));
     } else if (menuTiming) {
         const menus = summarizeMenuTimes(await readFile(join(directory, 'menu-timing.csv'), 'latin1'));
-        const summary = {name, exitCode, videoDriver: hiddenCocoa ? 'cocoa' : 'dummy', menus};
+        const summary = {name, exitCode, videoDriver: hiddenCocoa ? 'cocoa' : 'dummy',
+            ...(hiddenCocoa ? {vsync: false} : {}), menus};
         await mkdir(result);
         if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
