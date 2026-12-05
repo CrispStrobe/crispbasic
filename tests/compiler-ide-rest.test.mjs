@@ -11,7 +11,7 @@ import {readFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {createNativeSession} from '../src/native-session.mjs';
 import {loadLockedLibraries} from '../src/library-lock.mjs';
-import {executable, nativeOptions} from './native-test-target.mjs';
+import {executable, nativeOptions, target} from './native-test-target.mjs';
 import {restCases, restLibrary, restLibraryCases, restRuntimeRefusals, restSortlibSource} from './compiler-ide-rest-cases.mjs';
 import {compiledRun} from './compiler-indirect-call-runner.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
@@ -54,7 +54,7 @@ test('ide rest / BBCSDL native: the locked sortlib selects and executes the host
 
     assert.equal(selection, '         0         0        48');
     assert.equal(result.status, 1);
-    if (process.arch === 'arm' || process.arch === 'ia32') {
+    if (target.architecture === 'arm') {
         // The 32-bit machine-code branch reaches its unsupported NOP in the library.
         assert.equal(result.stdout.toString('latin1'), 'one\r\n');
         assert.match(result.stderr.toString(), /^BASIC line 0: unsupported-memory-access: the inline assembler is compiled for AArch64 and x86-64 hosts only \(address &[0-9A-Fa-f]+\)\n$/);
