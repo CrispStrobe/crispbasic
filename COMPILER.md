@@ -1280,3 +1280,68 @@ Passing a corpus is evidence about the tested behavior, not a claim that every
 possible BBC BASIC program or every resource-constrained board program has
 been proven equivalent. The supported syntax, explicit refusals, target
 profiles and recorded execution evidence define the current contract.
+
+## Optional CrispLib CRC-16 library
+
+With a [CrispLib SDK checkout](https://github.com/CrispStrobe/CrispLib), the
+rich and compact code generators can call the same C89 checksum routine.
+Use `FNclcrc16(state,octet)` with an initial state of 65535 and one integer byte
+per call. The result is the next unsigned CRC-16/CCITT-FALSE state. Numeric
+inputs outside the state (0…65535) or byte (0…255) range return −1.
+
+```sh
+node bin/crispbasic.mjs compile example.bas --allow-crisplib-crc16 --emit-c -o example.c
+clang -std=c99 -I"$SDK" -I"$SDK/include" example.c "$SDK/c/core/crc16.c" -lm -o example
+```
+
+For compact host C89 add `--numeric-profile portable-integer` and use
+`-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
+`compileSource`. The supplied function name is reserved only with this option.
+The SDK includes the native BBCSDL adapter and executable cross-target fixtures.
+
+## Indexed signed-16 search
+
+Enable the two search reporters with `--allow-crisplib-search --emit-c` or
+`allowCrispLibSearch: true`. Both the rich and portable-integer generators
+include the matching SDK binding when a program uses either reporter.
+The SDK's numbered BASIC routine checks the actual array dimension, searches
+a sorted signed-16 prefix, and returns its lower bound and found flag.
+Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
+to your caller, then link the generated C with `c/core/search.c`. See
+[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/work/i16-search-consumers/docs/search-basic-logo.md)
+for the array contract and a runnable example.
+
+## Bounded signed-16 sort
+
+Use `--allow-crisplib-sort` with `--emit-c` (or `allowCrispLibSort: true`
+through the compiler API). The SDK routine sorts the zero-based, half-open
+range `[clfirst%, cllimit%)` of `cldata%()` in place, after checking all
+`cln%` signed elements. It writes zero to `clstatus%` on success, one on
+invalid input. Append the SDK's `bindings/basic/sort.bas` and
+`bindings/basic/sort-compiled.bas` after the caller. The rich and compact
+builds both link `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
+
+[Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
+
+## Explicit PRNG state
+
+Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
+or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
+with the supplier's `c/core/prng.c` and `-I"$SDK" -I"$SDK/include"`.
+The result is 171. Keep the return value as the state for the next call.
+The generator accepts integer states 1 through 30268. Out-of-range
+states return 0, as do fractional numbers in the rich profile.
+Native BBCSDL and restricted browser BBCSDL can append the supplier's
+`prng-interpreter.bas` (with the native SYS shim) or `prng-standalone.bas`
+respectively.
+
+[Supplier adapters](https://github.com/CrispStrobe/CrispLib/tree/f7b42383265c24af9b7f8d49d561cd743e910f9f/bindings/basic)
+
+## Bounded hexadecimal decoding
+
+Enable `--allow-crisplib-hex --emit-c` and link `c/core/hex.c` from the
+corresponding CrispLib SDK. `FNclhexpair(high,low)` accepts two ASCII codes
+and returns a byte, or −1 for an invalid pair. The SDK's
+`bindings/basic/hex.bas` uses this reporter to validate the complete input
+before writing any output to the caller's array. See the SDK's hex guide for
+the array interface, reserved line numbers and interpreter providers.

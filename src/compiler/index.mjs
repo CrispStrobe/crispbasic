@@ -412,7 +412,7 @@ const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
+    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'search-scalar', 'hex-pair', 'sort-scalar', 'prng-next', 'graphics-width', 'file-open', 'file-query'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
@@ -480,12 +480,17 @@ const relops = {
 };
 
 class Parser {
-    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false} = {}) {
+    constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false} = {}) {
         this.tokens = tokenize(prepared, {dataExpression});
         this.hasContinuations = this.tokens.some(t => t.continued);
         this.dataExpression = dataExpression;
         this.functionTypes = functionTypes;
         this.allowFileIO = allowFileIO;
+        this.allowCrispLibCRC16 = allowCrispLibCRC16;
+        this.allowCrispLibSearch = allowCrispLibSearch;
+        this.allowCrispLibSort = allowCrispLibSort;
+        this.allowCrispLibHex = allowCrispLibHex;
+        this.allowCrispLibPrng = allowCrispLibPrng;
         this.prepared = prepared;
         this.i = 0;
         this.filename = prepared.filename;
@@ -903,6 +908,48 @@ class Parser {
             if (this.take('(')) args = this.list(')', () => this.expression());
             else if (t.value !== 'RND') args = [this.primary()];
             return {kind: 'builtin', name: t.value, args, hex, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibHex && !this.dataExpression && t.value === 'FNclhexpair') {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error('FNclhexpair expects two arguments', t, 'arity');
+            this.hasCrispLibHex = true;
+            return {kind: 'hex-pair', args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibPrng && !this.dataExpression && t.value === 'FNclprngnext') {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 1) this.error('FNclprngnext expects one argument', t, 'arity');
+            this.hasCrispLibPrng = true;
+            return {kind: 'prng-next', args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibSort && !this.dataExpression && t.value === 'FNclsortafter') {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error('FNclsortafter expects two arguments', t, 'arity');
+            this.hasCrispLibSort = true;
+            return {kind: 'sort-scalar', args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && this.allowCrispLibSearch && !this.dataExpression &&
+            (t.value === 'FNclsearchmid' || t.value === 'FNclsearchstep')) {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            const arity = t.value === 'FNclsearchmid' ? 2 : 4;
+            if (args.length !== arity) this.error(`${t.value} expects ${arity} arguments`, t, 'arity');
+            this.hasCrispLibSearch = true;
+            return {kind: 'search-scalar', name: t.value, args, endLine: this.tokens[this.i - 1].line, t};
+        }
+        if (t.kind === 'name' && t.value === 'FNclcrc16' && this.allowCrispLibCRC16 && !this.dataExpression) {
+            this.i++;
+            this.expect('(');
+            const args = this.list(')', () => this.expression());
+            if (args.length !== 2) this.error('FNclcrc16 expects state and octet', t, 'arity');
+            this.hasCrispLibCRC16 = true;
+            return {kind: 'crc16-byte', args, endLine: this.tokens[this.i - 1].line, t};
         }
         if (t.kind === 'name') {
             this.i++;
@@ -2414,6 +2461,36 @@ class Generator {
                 this.consumedExpressionValues(expressionOwner);
                 return result;
             }
+            case 'prng-next': {
+                const state = this.expression(e.args[0]);
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cl_basic_prng_value(${state}))`);
+            }
+            case 'hex-pair':
+            case 'sort-scalar':
+            case 'search-scalar': {
+                const module = e.kind === 'hex-pair' ? 'hex' : e.kind === 'sort-scalar' ? 'sort' : 'search';
+                const args = e.args.map(argument => {
+                    const value = this.expression(argument);
+                    const checked = this.fresh(module + '_argument');
+                    this.emit(`long ${checked} = cl_basic_${module}_integer(${value});`);
+                    return checked;
+                });
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                const name = e.kind === 'hex-pair' ? 'cl_basic_hex_pair' : e.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
+                    e.name === 'FNclsearchmid' ? 'cl_basic_search_mid' : 'cl_basic_search_step';
+                return this.temp(`cb_integer_value(${name}(${args.join(', ')}))`);
+            }
+            case 'crc16-byte': {
+                const args = e.args.map((argument, index) => {
+                    const value = this.expression(argument);
+                    const checked = this.fresh('crc16_argument');
+                    this.emit(`long ${checked} = cl_basic_argument(${value}, ${index === 0 ? '65535L' : '255L'});`);
+                    return checked;
+                });
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cl_basic_crc16(${args.join(', ')}))`);
+            }
             case 'builtin': {
                 const arities = {
                     LEFT$: [1, 2],
@@ -3851,13 +3928,38 @@ class Generator {
 }
 
 /** Parse once for CrispBASIC's independent target code generators. */
-export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false} = {}) {
+export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibSearch = false, allowCrispLibSort = false, allowCrispLibPrng = false, allowCrispLibHex = false} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const prepared = prepareSource(source, {filename});
-    const discovery = new Parser(prepared, {allowFileIO});
+    if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
+    if (typeof allowCrispLibHex !== 'boolean') throw new TypeError('allowCrispLibHex must be a boolean');
+    if (typeof allowCrispLibPrng !== 'boolean') throw new TypeError('allowCrispLibPrng must be a boolean');
+    if (typeof allowCrispLibSort !== 'boolean') throw new TypeError('allowCrispLibSort must be a boolean');
+    if (typeof allowCrispLibSearch !== 'boolean') throw new TypeError('allowCrispLibSearch must be a boolean');
+    const discovery = new Parser(prepared, {allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex});
     discovery.sequence();
     const functionTypes = inferFunctionTypes(discovery.definitions);
-    const parser = new Parser(prepared, {functionTypes, allowFileIO}),
+    if (allowCrispLibCRC16) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclcrc16');
+        if (duplicate) discovery.error('FNclcrc16 is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    if (allowCrispLibHex) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclhexpair');
+        if (duplicate) discovery.error('FNclhexpair is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    if (allowCrispLibPrng) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclprngnext');
+        if (duplicate) discovery.error('FNclprngnext is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    if (allowCrispLibSort) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclsortafter');
+        if (duplicate) discovery.error('FNclsortafter is supplied by CrispLib', duplicate.t, 'duplicate-definition');
+    }
+    if (allowCrispLibSearch) {
+        const duplicate = discovery.definitions.find(d => d.name === 'FNclsearchmid' || d.name === 'FNclsearchstep');
+        if (duplicate) discovery.error(`${duplicate.name} is supplied by CrispLib`, duplicate.t, 'duplicate-definition');
+    }
+    const parser = new Parser(prepared, {functionTypes, allowFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex}),
         main = parser.sequence();
     if (parser.pendingNext?.length)
         parser.error(
@@ -3884,6 +3986,11 @@ export function compileSource(
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
         allowFileIO = false,
         allowNativeGraphics = false,
+        allowCrispLibCRC16 = false,
+        allowCrispLibSearch = false,
+        allowCrispLibSort = false,
+        allowCrispLibHex = false,
+        allowCrispLibPrng = false,
         debug = false
     } = {}
 ) {
@@ -3902,7 +4009,7 @@ export function compileSource(
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
     if (numericProfile === 'portable-integer') {
-        const parsed = parseCompilerSource(source, {filename, allowFileIO: false});
+        const parsed = parseCompilerSource(source, {filename, allowFileIO: false, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex});
         if (parsed.parser.graphicsToken)
             parsed.parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
                 parsed.parser.graphicsToken, 'unsupported-graphics-target');
@@ -3914,7 +4021,7 @@ export function compileSource(
         throw new TypeError(`unknown numeric profile ${numericProfile}`);
     if (target !== 'native' && numericProfile !== 'binary64')
         throw new TypeError('board targets require the binary64 numeric profile');
-    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO});
+    const {prepared, parser, main} = parseCompilerSource(source, {filename, allowFileIO: enableFileIO, allowCrispLibCRC16, allowCrispLibSearch, allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex});
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
@@ -3964,6 +4071,11 @@ typedef long double cb_real;
             platform +
             '\n' +
             runtime.replace(/\blong double\b/g, 'cb_real') +
+            (parser.hasCrispLibHex ? '\n#include "bindings/basic/hex-rich.h"\n' : '') +
+            (parser.hasCrispLibPrng ? '\n#include "bindings/basic/prng-rich.h"\n' : '') +
+            (parser.hasCrispLibSort ? '\n#include "bindings/basic/sort-rich.h"\n' : '') +
+            (parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-rich.h"\n' : '') +
+            (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
