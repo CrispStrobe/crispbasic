@@ -38,9 +38,15 @@ PROCprobeEvent(&401,251,9,""):probeStage%=51
 ENDIF
 ENDPROC
 WHEN 51:
-IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52:recoveryDue%=TIME+60
+IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52:recoveryDue%=TIME+25
 ENDPROC
 WHEN 52:
+IF TIME>=recoveryDue% THEN
+OSCLI "SCREENSAVE first-run-alert.bmp"
+PROCprobeEvent(&300,13,0,""):probeStage%=53:recoveryDue%=TIME+20
+ENDIF
+ENDPROC
+WHEN 53:
 IF a%(0)=0 AND TIME>=recoveryDue% THEN probeStage%=0
 ENDPROC
 ENDCASE`;

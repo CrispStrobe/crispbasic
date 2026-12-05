@@ -349,10 +349,11 @@ CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs
 
 For SDLIDE recovery, set `CRISPBASIC_IDE_RECOVERY=1` with `--app`. The
 verifier temporarily removes execute permission from the disposable copy's
-child interpreter. It expects a permission error in the shell's stderr,
-then saves an edit, restores execute permission and retries Run through the
-menu. The result records the diagnostic and the saved program and child
-bitmap hashes.
+child interpreter. It captures the SDLIDE error dialog, dismisses it, saves
+an edit, restores execute permission and retries Run through the menu. The
+result records the diagnostic and the saved program and child bitmap hashes.
+The preview checks that the interpreter is executable before starting the
+asynchronous child.
 
 ```sh
 CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \

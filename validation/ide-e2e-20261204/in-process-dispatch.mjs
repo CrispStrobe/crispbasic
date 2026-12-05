@@ -41,6 +41,15 @@ ENDIF`);
     replace('text$=STRING$(n%,CHR$0)\nIF n%>0 THEN\nFOR i%=1 TO n%\nMID$(text$,i%,1)=CHR$(BGET#f%)\nNEXT\nENDIF',
         'text$=STRING$(n%,CHR$0)\nIF n% THEN SYS bridgemem%%,PTR(text$),reqpos%%,n%');
     replace('WHEN 40:PROCoscli(text$):rc%=1', 'WHEN 40:PROCoscli(text$):syncPending%=TRUE:rc%=1');
+    replace('oserr$="":r%(0)=0\nIF osdir$', `oserr$="":r%(0)=0
+LOCAL previewRunner$, previewPrefix$, previewAccess%
+previewRunner$=@lib$+"../bbcsdl"
+previewPrefix$="RUN "+CHR$34+previewRunner$+CHR$34+" "
+IF LEFT$(c$,LEN(previewPrefix$))=previewPrefix$ THEN
+SYS "access",previewRunner$,1 TO previewAccess%
+IF previewAccess% THEN r%(0)=254:oserr$="Cannot run the SDLIDE child interpreter":ENDPROC
+ENDIF
+IF osdir$`);
     replace('WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3',
         'WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3\nWHEN 54:PROChosttext(a%(0),a%(1)):rc%=16');
     replace('r%(0)=LEN(t$):r%(1)=0:r%(2)=0\nFOR j%=0 TO 7', `r%(0)=LEN(t$):r%(1)=0:r%(2)=0

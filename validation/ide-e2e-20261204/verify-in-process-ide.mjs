@@ -148,8 +148,12 @@ async function runEditor(executable, commandArgs, cwd, env) {
         try { process.kill(-child.pid, signal); }
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
-    let stdout = '', stderr = '';
-    child.stdout.on('data', chunk => { stdout = (stdout + chunk.toString('latin1')).slice(-16000); });
+    let stdout = '', stderr = '', recoveryDiagnostic;
+    child.stdout.on('data', chunk => {
+        stdout = (stdout + chunk.toString('latin1')).slice(-16000);
+        if (recovery && stdout.includes('Cannot run the SDLIDE child interpreter'))
+            recoveryDiagnostic = 'Cannot run the SDLIDE child interpreter';
+    });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
     let timedOut = false, killTimer;
     const watchdog = setTimeout(() => {
@@ -162,7 +166,7 @@ async function runEditor(executable, commandArgs, cwd, env) {
             child.once('error', reject);
             child.once('close', (code, signal) => resolveStatus(code ?? signal));
         });
-        return {code: timedOut ? 'timeout' : code, stdout, stderr};
+        return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic};
     } finally {
         clearTimeout(watchdog);
         clearTimeout(killTimer);
@@ -226,7 +230,7 @@ PROCrespond`) + profiling;
         runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
         runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
         run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
-            ...process.env, ...(recovery ? {LC_ALL: 'C'} : {}),
+            ...process.env,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
@@ -258,9 +262,7 @@ PROCrespond`) + profiling;
         JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
     if (packaged && launchesProgram) assert.match(run.stderr, /exited with status 7/);
-    const recoveryDiagnostic = recovery ? run.stderr.split('\n').find(line =>
-        line.includes('/bbcsdl') && line.includes('Permission denied')) : undefined;
-    if (recovery) assert.ok(recoveryDiagnostic, 'Expected a child launch failure before retrying: ' + run.stderr);
+    if (recovery) assert.ok(run.recoveryDiagnostic, 'Expected the SDLIDE child launch diagnostic in the editor display');
     if (files) {
         const original = await readFile(join(packaged ? resources : app, 'hello.bbc'));
         assert.deepEqual(await readFile(join(directory, 'renamed.bbc')), original);
@@ -294,7 +296,10 @@ PROCrespond`) + profiling;
             summary.savedBytes = saved.length;
             summary.savedSha256 = createHash('sha256').update(saved).digest('hex');
         }
-        if (recovery) summary.firstRunDiagnostic = recoveryDiagnostic;
+        if (recovery) {
+            summary.firstRunDiagnostic = run.recoveryDiagnostic;
+            await copyFile(join(directory, 'first-run-alert.bmp'), join(result, 'first-run-alert.bmp'));
+        }
         if (debug) {
             assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
             summary.debugEvents = debugEvents.split('\n');
