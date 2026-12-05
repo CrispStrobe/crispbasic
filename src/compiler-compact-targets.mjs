@@ -476,7 +476,9 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
                 options.env = {ACKDIR: './ack-sdk', TMPDIR: '.'};
                 provider = {manifestSha256: verified.manifestSha256};
             }
-            await run(ack, [model, '-ansi', '-O', '-c.e', cfile, '-o', exported], options, commands);
+            // The input spelling appears in the exported EM's source records.
+            const sourceArgument = provider ? 'program.c' : cfile;
+            await run(ack, [model, '-ansi', '-O', '-c.e', sourceArgument, '-o', exported], options, commands);
             companions.push([exported, '.e', validateExportedEm(await readFile(exported), {word: size, pointer: size})]);
             await run(ack, [model, '-.c', exported, '-o', binary], options, commands);
         } else if (target.id === 'fuzix6303') {

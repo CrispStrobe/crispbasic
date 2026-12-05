@@ -5,9 +5,11 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {stageEm44Package, verifyEm44Package} from '../src/ack-em44-package.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
 import {discoverEm44Corpus} from './fixtures/em44-repository-corpus.mjs';
 import {em44Corpus} from './fixtures/em44-corpus.mjs';
@@ -87,15 +89,15 @@ const hostCc = process.env.CRISP_BASIC_C99_CC || 'gcc';
 const reportFile = process.env.CRISPBASIC_EM44_REPORT || (process.env.CRISPBASIC_COMPACT_REPORT &&
     path.join(path.dirname(process.env.CRISPBASIC_COMPACT_REPORT), 'em44.json'));
 
-function runChecked(command, args, cwd, timeout = 30000) {
-    const result = spawnSync(command, args, {cwd, timeout});
+function runChecked(command, args, cwd, timeout = 30000, env = process.env) {
+    const result = spawnSync(command, args, {cwd, timeout, env});
     assert.ifError(result.error);
     assert.equal(result.signal, null, result.stderr.toString());
     return result;
 }
 
-function runSuccessfully(command, args, cwd) {
-    const result = runChecked(command, args, cwd, 60000);
+function runSuccessfully(command, args, cwd, env) {
+    const result = runChecked(command, args, cwd, 60000, env);
     assert.equal(result.status, 0, result.stderr.toString());
     return result.stdout.toString();
 }
@@ -104,7 +106,7 @@ function execution(result) {
     return {stdoutHex: result.stdout.toString('hex'), stderrHex: result.stderr.toString('hex'), status: result.status};
 }
 
-async function qualify(program, filename, work) {
+async function qualify(program, filename, work, provider) {
     const profile = {filename, numericProfile: 'portable-integer'};
     const emitted = compileSource(program.source, {...profile, target: 'em44'});
     const host = compileSource(program.source, {...profile, target: 'compact-host'});
@@ -113,16 +115,24 @@ async function qualify(program, filename, work) {
     const cfile = path.join(work, 'program.c'), image = path.join(work, 'program.em');
     const exported = path.join(work, 'program.e');
     await writeFile(cfile, emitted.c);
-    const built = await buildCompactC({sourcePath: cfile, target: 'em44', output: image, cc: ack});
+    const built = await buildCompactC({sourcePath: cfile, target: 'em44', output: image,
+        ...(provider ? {ackEmPackage: provider.root} : {cc: ack})});
     assert.deepEqual(built.artifacts.map(item => [item.path, item.format]),
         [[image, 'em-load'], [exported, 'em-text']]);
     assert.deepEqual(built.commands.map(item => item.args.slice(0, 2)),
         [['-mem44', '-ansi'], ['-mem44', '-.c']]);
+    const driver = provider ? provider.driver : ack;
+    assert.deepEqual(built.commands.map(item => item.executable), [driver, driver]);
+    if (provider) assert.equal(built.provider.manifestSha256, provider.manifestSha256);
 
     // Feed the published companion back to ACK after the build directory has been removed.
     const relinked = path.join(work, 'relinked.em');
-    runSuccessfully(ack, ['-mem44', '-.c', exported, '-o', relinked], work);
-    assert.deepEqual(await readFile(relinked), await readFile(image), 'published .e must reproduce the .em');
+    // ACK expands descriptor arguments itself and splits a space-containing ACKDIR.
+    if (provider) await symlink(provider.root, path.join(work, 'ack-sdk'), 'dir');
+    runSuccessfully(driver, ['-mem44', '-.c', 'program.e', '-o', 'relinked.em'], work,
+        {...process.env, ACKDIR: provider ? './ack-sdk' : ackRoot, ACKFE: 'fe'});
+    const relinkedBytes = await readFile(relinked);
+    assert.deepEqual(relinkedBytes, await readFile(image), 'published .e must reproduce the .em');
     await writeFile(path.join(work, 'host.c'), host.c);
     const hostBinary = path.join(work, 'host');
     runSuccessfully(hostCc, ['-std=c89', '-pedantic-errors', '-O2', 'host.c', '-o', hostBinary], work);
@@ -131,20 +141,21 @@ async function qualify(program, filename, work) {
         stderrHex: Buffer.from(program.stderr, 'latin1').toString('hex'), status: program.status};
     const runs = {
         hostC: execution(runChecked(hostBinary, [], work)),
-        em44: execution(runChecked(interpreter, [relinked], work))
+        em44: execution(runChecked(provider ? provider.interpreter : interpreter, [relinked], work))
     };
     if (hasLinux386) {
         const native = path.join(work, 'program.386');
-        runSuccessfully(ack, ['-mlinux386', '-.c', exported, '-o', native], work);
+        runSuccessfully(ack, ['-mlinux386', '-.c', 'program.e', '-o', 'program.386'], work,
+            {...process.env, ACKDIR: ackRoot, ACKFE: 'fe'});
         runs.linux386 = execution(runChecked(qemu, [native], work));
     }
     for (const [engine, observed] of Object.entries(runs)) assert.deepEqual(observed, expected, engine);
     return {id: program.name, filename, sourcePath: program.sourcePath ?? 'tests/fixtures/em44-corpus.mjs', sourceSha256: digest(program.source),
-        sourceMap: emitted.sourceMap, cSha256: digest(emitted.c), artifacts: built.artifacts.map(
+        sourceMap: emitted.sourceMap, cSha256: digest(emitted.c), relinkedSha256: digest(relinkedBytes), artifacts: built.artifacts.map(
             ({format, bytes, sha256}) => ({format, bytes, sha256})), expected, runs};
 }
 
-async function providerIdentity(work) {
+async function providerIdentity(work, provider) {
     const files = ['bin/ack', 'share/ack/descr/fe', 'share/ack/descr/em44', 'lib/ack/cpp.ansi', 'lib/ack/em_cemcom.ansi', 'lib/ack/em_opt',
         'lib/ack/em_decode', 'lib/ack/em_encode', 'lib/ack/em_ass', 'lib/ack/em_int',
         ...['c-ansi.m', 'libc.a', 'libsys.a', 'libend.a'].map(name => 'share/ack/em44/' + name)];
@@ -154,7 +165,10 @@ async function providerIdentity(work) {
     const hashes = {};
     for (const file of files) hashes[file] = digest(await readFile(path.join(ackRoot, file)));
     const provenance = path.join(ackRoot, 'toolchain-provenance.json');
-    return {provenance: existsSync(provenance) ? JSON.parse(await readFile(provenance, 'utf8')) : null, sha256: hashes,
+    return {
+        sourceInstallation: {provenance: existsSync(provenance) ? JSON.parse(await readFile(provenance, 'utf8')) : null,
+            sha256: hashes},
+        em44Package: provider ? {relocated: true, manifestSha256: provider.manifestSha256, manifest: provider.manifest} : null,
         hostCompiler: runSuccessfully(hostCc, ['--version'], work).split('\n')[0],
         linux386Runner: hasLinux386 ? runSuccessfully(qemu, ['--version'], work).split('\n')[0] : null};
 }
@@ -166,7 +180,7 @@ test('the EM44 repository admissions have fixed anchors and the refusals have so
 test('live: EM44 repository corpus and boundary programs match fixed bytes and status', {skip: liveSkip}, async t => {
     assert.ok(hasEm44, 'ACK_EM_ROOT must provide em44 libraries and lib/ack/em_int');
     if (required) assert.ok(hasLinux386, 'ACK linux386 and qemu-i386 are required for the native comparison');
-    // The ACK driver honors inherited SDK/frontend overrides even when invoked by absolute path.
+    // Raw ACK builds use their installation. Packaged builds must override conflicting defaults.
     const {ACKDIR, ACKFE} = process.env;
     t.after(() => {
         if (ACKDIR === undefined) delete process.env.ACKDIR; else process.env.ACKDIR = ACKDIR;
@@ -180,19 +194,45 @@ test('live: EM44 repository corpus and boundary programs match fixed bytes and s
     await mkdir(parent, {recursive: true});
     const work = await mkdtemp(path.join(parent, 'run-'));
     t.after(() => rm(work, {recursive: true, force: true}));
+    let provider;
+    if (process.platform === 'linux' && process.arch === 'x64') {
+        const staging = path.join(work, 'staged');
+        const relocated = path.join(work, 'relocated EM44 provider');
+        await stageEm44Package(ackRoot, staging);
+        await rename(staging, relocated);
+        provider = await verifyEm44Package(relocated);
+        process.env.ACKDIR = staging; // This path disappeared in the move.
+        process.env.ACKFE = 'missing-inherited-frontend';
+    }
     const results = [];
     for (const [index, program] of selected.entries()) {
         await t.test(program.name, async () => {
             const subdir = path.join(work, String(index));
             await mkdir(subdir);
-            results.push(await qualify(program, program.filename ?? 'boundary-' + index + '.bas', subdir));
+            results.push(await qualify(program, program.filename ?? 'boundary-' + index + '.bas', subdir, provider));
         });
     }
+    if (provider) await t.test('the CLI reproduces both EM44 outputs in a second build directory', async () => {
+        const sample = 'examples/compiler/targets/compact.bas';
+        const original = selected.findIndex(program => program.filename === sample);
+        assert.notEqual(original, -1, 'expected the compact target sample in the qualified corpus');
+        const repeat = path.join(work, 'CLI repeat build');
+        await mkdir(repeat);
+        const cli = fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url));
+        const run = runChecked(process.execPath, [cli, 'compile', path.resolve(sample), '--target', 'em44',
+            '--ack-em-package', provider.root, '--output', 'program.em', '--json'], repeat);
+        assert.equal(run.status, 0, run.stderr.toString() || run.stdout.toString());
+        const built = JSON.parse(run.stdout);
+        assert.equal(built.provider.manifestSha256, provider.manifestSha256);
+        for (const name of ['program.e', 'program.em']) {
+            assert.deepEqual(await readFile(path.join(repeat, name)), await readFile(path.join(work, String(original), name)), name);
+        }
+    });
     if (reportFile) {
         const revision = runSuccessfully('git', ['rev-parse', 'HEAD'], parent).trim();
         const changes = runSuccessfully('git', ['status', '--porcelain', '--untracked-files=no'], parent).trim();
-        const report = {schemaVersion: 1, sourceCommit: revision, trackedChanges: Boolean(changes), target: 'em44',
-            numericProfile: 'portable-integer', provider: await providerIdentity(work),
+        const report = {schemaVersion: 2, sourceCommit: revision, trackedChanges: Boolean(changes), target: 'em44',
+            numericProfile: 'portable-integer', provider: await providerIdentity(work, provider),
             repositoryAdmitted: programs.length, repositoryRefused: refusals.length,
             selected: selected.length, passed: results.length, results, refusals};
         await mkdir(path.dirname(reportFile), {recursive: true});
