@@ -1784,7 +1784,13 @@ continues to apply.
   The [native session regressions](tests/compiler-debug-session.test.mjs)
   exercise both numeric profiles, 32 dimensions, exact integers above 2^53,
   signed zero, infinity, all 256 byte values and restoration after `LOCAL`.
-  Whole-array browsing, structure fields and editor adoption remain open.
+  The native session also exposes inclusive upper bounds through
+  `inspectArray('grid%%')` and CLI `dims grid%%`. A one-element array returns
+  `[0]`, and an undimensioned binding returns `null`. Regressions follow a
+  three-dimensional array through two nested `LOCAL` bindings and a formal
+  parameter in both native numeric profiles. The next array-browsing tasks
+  are discovering names in scope and reading a bounded page of cells.
+  Structure fields and editor adoption also remain open.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.

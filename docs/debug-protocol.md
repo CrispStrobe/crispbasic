@@ -47,6 +47,7 @@ BASIC numbers through the compiler's source map.
 | `break LINE`, `clear [LINE]` | Add a breakpoint in the selected line namespace; remove one or all. |
 | `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
 | `vars` | List all defined scalars in the current scope. |
+| `dims NAME` | Show the inclusive upper bound of each axis in the currently bound ordinary array. |
 | `print NAME`, `print grid%(1,2)` | Read one scalar or one ordinary array element at this stop. |
 | `watch grid%(1,2)`, `unwatch [NAME]` | Display a scalar or element at subsequent stops. Remove one watch by its selector or clear them all. |
 | `where`, `list` | Show the current source location or nearby physical source lines. |
@@ -62,12 +63,13 @@ Array selectors take literal, nonnegative decimal indices. Names are case-sensit
 `watch grid%(01, 2)` and `unwatch grid%(1,2)` address the same watch. A scalar
 `grid%` has its own watch. Each array read returns just the selected element.
 
-The repository example below stops after the array initializers. The watch
-reports `2`, the print command reads `"string"`, and the program resumes.
+The repository example below stops after the array initializers. At line 6,
+`dims spans` reports `[2]`, so indices 0 through 2 are valid. The watch
+reports integer `2`, the print command reads `"string"`, and the program resumes.
 
 ```sh
 node bin/crispbasic.mjs debug examples/compiler/arrays.bas --break 6 \
-  --commands 'watch spans(1); continue; print words$(0); continue' --json
+  --commands 'watch spans(1); continue; dims spans; print words$(0); continue' --json
 ```
 
 Without `--commands`, stdin carries debugger commands; `--input FILE` supplies
@@ -95,12 +97,22 @@ failure and exceptions all dispose the debug session and temporary files.
 ## Session API and state
 
 Await `session.waitForStop()` for the initial `entry` event before issuing
-paused commands. `setBreakpoints(lines, options)`, `inspect()`, `inspectElement(name, indices)`, `step()`, `next()`,
+paused commands. `setBreakpoints(lines, options)`, `inspect()`, `inspectArray(name)`,
+`inspectElement(name, indices)`, `step()`, `next()`,
 `stepOut()` and `continue()` require a stopped session. A pending inspection
 must finish before another control command; duplicate inspections and duplicate
 stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
 `continue` resumes immediately; await `waitForStop` for a breakpoint or
 `waitForExit` for completion. An event wait rejects when the process exits.
+
+`await session.inspectArray('grid%%')` returns one inclusive upper bound per
+axis in declaration order. For `DIM grid%%(0,3)`, the result is `[0,3]`.
+The first subscript can only be 0 and the second ranges from 0 through 3.
+The array's rank is the length of the returned list. An unknown name, a
+scalar-only name or an undimensioned array returns `null`. The name is
+case-sensitive and includes any type suffix. The query reads shape metadata
+from the current dynamic binding, even while an individual cell's raw bytes
+are incomplete. It requires no scan of the elements.
 
 `await session.inspectElement('grid%%', [1, 2])` returns a single
 `{kind, value}` object or `null`. Supply the ordinary array name with its
@@ -173,8 +185,8 @@ Incomplete or invalid descriptor configuration is an error. Stdout remains
 program output; debug events never share it.
 
 Commands use the canonical JSON shape produced by `encodeDebugCommand`, with
-`cmd` first, followed by `lines` for breakpoints or `name` and `indices` for
-an array element. Optional spaces/tabs around tokens
+`cmd` first, followed by `lines` for breakpoints, `name` for array dimensions,
+or `name` and `indices` for an array element. Optional spaces/tabs around tokens
 are accepted, but unknown fields, reordered keys and escaped command names are
 outside v1. A command ends with LF and is shorter than 2,048 bytes. A partial
 command at EOF is rejected. Events are ASCII JSON lines, with BASIC byte
@@ -192,6 +204,7 @@ strings escaped as needed. The controller validates every event before delivery.
 | `stepOut` | — | Stops at a shallower `PROC`/`FN` depth or a breakpoint. |
 | `pause` | — | Requests a stop at a running statement hook. A request reaching the runtime at an existing stop is consumed there. |
 | `inspect` | — | Reads currently defined scalar bindings without changing program state. |
+| `inspectArray` | `name: string` | Reads the upper bounds of the currently bound ordinary array. |
 | `inspectElement` | `name: string`, `indices: number[]` | Reads one currently bound ordinary array cell. |
 | `terminate` | — | Requests cooperative termination; the controller supplies a bounded force-kill fallback. |
 
@@ -205,9 +218,10 @@ Both selectors compare the coordinates reported by these existing statement
 hooks; they do not add hooks, change stepping granularity or alter program
 control flow. A continued expression alone has no separate hook; a statement
 starting after a colon on a continuation record uses that record's BASIC
-number. Whole-array browsing, structures and caller-frame inspection remain open.
+number. Browsing array names and pages of cells, structures and caller-frame
+inspection remain open.
 
-`setBasicBreakpoints`, `pause` and `inspectElement` are additive v1 commands. Use a controller
+`setBasicBreakpoints`, `pause`, `inspectElement` and `inspectArray` are additive v1 commands. Use a controller
 and debug executable that both support the command being sent. Earlier
 executables reject commands they do not recognize.
 
@@ -241,6 +255,15 @@ A single-element request returns an `arrayElement` event.
 ```
 
 An unavailable element yields `{"event":"arrayElement","value":null}`.
+
+An array-dimensions request returns an `array` event with 1 to 32 JSON integer
+upper bounds in `0..2147483646`. An unavailable array has `"upperBounds":null`.
+In CLI JSON output, a `dims` snapshot records the physical line, call depth,
+requested name and the same `upperBounds`.
+
+```json
+{"event":"array","upperBounds":[1,2]}
+```
 
 The `kind` is `integer`, `real` or `string`, and `value` is always a string.
 String code points 0–255 preserve BASIC bytes, including NUL and non-ASCII

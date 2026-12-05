@@ -260,8 +260,10 @@ using PROC/FN depth. The depth is restored after scoped error unwinding.
 Scalar snapshots and single array-element reads preserve BASIC byte strings,
 exact integers and the active real profile's precision. The debugger resolves
 the current array binding and checks every subscript before reading its cell.
-An editor can inspect an element without evaluating BASIC code or serializing
-the entire array.
+An editor can request the current inclusive upper bounds with `inspectArray(name)`
+and select a cell with `inspectElement(name, indices)`. The bounds come from the
+current binding's shape metadata. The debugger reads cell data only for a
+single-element request.
 Physical lines remain the default. The session's `lineKind` selector replaces
 one bounded breakpoint set in either coordinate system; it does not change
 statement hooks or the source map. The CLI exposes the same choice through
