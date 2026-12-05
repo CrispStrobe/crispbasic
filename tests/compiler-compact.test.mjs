@@ -272,3 +272,17 @@ test('CrispLib hex pair is opt-in and checks the two digit codes', () => {
         assert.throws(() => compileSource('END\nDEF FNclhexpair(a,b)=0\n', options), /supplied by CrispLib/);
     }
 });
+
+test('CrispLib tokenization emits checked calls only for opted-in applications', () => {
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibJson: true};
+        for (const fn of ['FNcljsonput', 'FNcljsontokens']) {
+            const source = 'PRINT ' + fn + '(0,12)\n';
+            assert.throws(() => compileSource(source, {target}));
+            assert.match(compileSource(source, options).c, /bindings\/(shared\/json-stage|basic\/json-rich)\.h/);
+            assert.throws(() => compileSource('PRINT ' + fn + '(0)\n', options), /expects two arguments/);
+            assert.throws(() => compileSource('END\nDEF ' + fn + '(a,b)=0\n', options), /supplied by CrispLib/);
+        }
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/.*json/);
+    }
+});

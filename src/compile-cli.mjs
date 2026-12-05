@@ -16,6 +16,7 @@ By default write program.c and build a native executable with GCC.
   -o, --output PATH    Executable/firmware path; with --emit-c, the C file path
   --emit-c            Write target C without invoking a toolchain
   --emit-project      Export an Arduino SDK project ZIP without building firmware
+  --allow-crisplib-json  Enable byte staging and token counts with --emit-c and CrispLib
   --allow-crisplib-hex   Enable FNclhexpair with --emit-c and the CrispLib decoder
   --allow-crisplib-prng  Enable FNclprngnext with --emit-c and the CrispLib provider
   --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
@@ -71,6 +72,7 @@ export async function runCompileCli(
                 'emit-c': {type: 'boolean'},
                 'emit-project': {type: 'boolean'},
                 'allow-file-io': {type: 'boolean'},
+                'allow-crisplib-json': {type: 'boolean'},
                 'allow-crisplib-hex': {type: 'boolean'},
                 'allow-crisplib-prng': {type: 'boolean'},
                 'allow-crisplib-sort': {type: 'boolean'},
@@ -141,6 +143,8 @@ export async function runCompileCli(
                 'invalid-source-type'
             );
         }
+        if (values['allow-crisplib-json'] && !values['emit-c'])
+            throw new Error('--allow-crisplib-json requires --emit-c to link the CrispLib provider');
         if (values['allow-crisplib-hex'] && !values['emit-c'])
             throw new Error('--allow-crisplib-hex requires --emit-c to link the CrispLib provider');
         if (values['allow-crisplib-prng'] && !values['emit-c'])
@@ -152,6 +156,7 @@ export async function runCompileCli(
         if (values['allow-crisplib-crc16'] && !values['emit-c'])
             throw new Error('--allow-crisplib-crc16 requires --emit-c so the application can link its CrispLib provider');
         const compiled = compileSource(source, {
+            allowCrispLibJson: values['allow-crisplib-json'] ?? false,
             allowCrispLibHex: values['allow-crisplib-hex'] ?? false,
             allowCrispLibPrng: values['allow-crisplib-prng'] ?? false,
             allowCrispLibSort: values['allow-crisplib-sort'] ?? false,
