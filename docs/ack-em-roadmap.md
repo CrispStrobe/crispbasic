@@ -542,6 +542,11 @@ CrispBASIC build/runtime maintainers. Priority: P0 inventory, P2 replacement.**
 **Source debugger and stepper protocol — joint suppliers; CrispBASIC owns its
 hooks, Brickwright owns the Code-tab UI. Priority: P2 onwards.**
 
+The [native C99 session](debug-protocol.md#session-api-and-state) implements
+cooperative pause at statement hooks, including during step-over and step-out.
+Brickwright can consume the returned physical line, BASIC line and call depth.
+Editor adoption, reset, and the EM, WASM and interpreter adapters remain open.
+
 - [ ] Build on the implemented POSIX native C99 debugger and preserve its
       physical/BASIC line selection, step/next/out, scalar inspection,
       cancellation and unchanged non-debug output.
