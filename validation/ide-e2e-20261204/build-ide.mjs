@@ -86,9 +86,11 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
-        if (process.platform === 'linux' && process.arch === 'x64') {
-            adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256);
-            sourceAdjustments.push('Linux x64 TouchIDE directory type/name sort via the bounded compiled @fn%(14)');
+        if (process.arch === 'x64') {
+            const keepInitializer = process.platform === 'linux';
+            adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256, {keepInitializer});
+            sourceAdjustments.push(keepInitializer ? 'Linux x64 TouchIDE directory type/name sort via the bounded compiled @fn%(14)' :
+                'use the compiled TouchIDE sorter on x86-64');
         }
     } else {
         const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%';
