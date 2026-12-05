@@ -424,8 +424,8 @@ test('compiled SDL interaction requires every engine and physical Escape regress
     assert.match(web, /node --test tests\/sdl-graphics-cancellation\.test\.mjs/);
     assert.match(web, /CRISPBASIC_BROWSER=firefox CRISPBASIC_BROWSER_HEADLESS=0 xvfb-run -a node scripts\/test-sdl-interaction-browser\.mjs/);
     assert.match(web, /CRISPBASIC_BROWSER=webkit node scripts\/test-sdl-interaction-browser\.mjs/);
-    assert.match(web, /assert\.equal\(interaction\.expectedTests, 14\)/);
-    assert.match(web, /assert\.equal\(interaction\.tests\.length, 14\)/);
+    assert.match(web, /assert\.equal\(interaction\.expectedTests, 26\)/);
+    assert.match(web, /assert\.equal\(interaction\.tests\.length, 26\)/);
     assert.match(web, /interaction\.tests\.every\(test => test\.status === 'passed'\)/);
     assert.match(web, /assert\.equal\(readback\.compiledTextQueries\.queryCount, 44\)/);
     assert.match(web, /assert\.equal\(readback\.hostTextQueries\.queryCount, 44\)/);
