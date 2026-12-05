@@ -3177,9 +3177,16 @@ static void cb_memory_reserve(void) {
 #ifdef MAP_NORESERVE
         flags |= MAP_NORESERVE;
 #endif
-        /* The SDL interpreter asks for this address on macOS; elsewhere it
-         * prefers low addresses too. It is only a hint here. */
-        range = mmap((void *)(uintptr_t)0x10000000u, (size_t)size, PROT_NONE, flags, -1, 0);
+        /* Intel macOS can place both Mach-O images and a reservation with a
+         * low hint in the same part of their separate address spaces.
+         * Give the compiled graphics program a different arena. The
+         * renderer still checks the ranges before admitting raw memory. */
+#if defined(__APPLE__) && defined(__x86_64__) && defined(CB_HAS_REMOTE_MEMORY)
+        const uintptr_t hint = UINT64_C(0x10000000000);
+#else
+        const uintptr_t hint = 0x10000000u;
+#endif
+        range = mmap((void *)hint, (size_t)size, PROT_NONE, flags, -1, 0);
         if (range == MAP_FAILED) range = NULL;
 #endif
         if (range) {

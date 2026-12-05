@@ -18,9 +18,10 @@ import {parseKeyCommand} from '../src/compiler/os-command.mjs';
 import {nativeSDLGraphicsSource} from '../src/native-sdl-graphics.mjs';
 import {runCompiledNativeSDL} from '../src/run-compiled-native-sdl.mjs';
 import {hostSDLTarget} from '../scripts/sdl-native-targets.mjs';
-import {executable as consoleExecutable} from './native-test-target.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const consoleExecutable = resolve(process.env.CRISP_BASIC_TEST_NATIVE_EXECUTABLE ||
+    join(root, '.build/crispbasic-native'));
 const supported = process.platform === 'linux' || process.platform === 'darwin';
 const pack = resolve(process.env.CRISP_BASIC_SDL_RUNTIME_PACK || join(root, '.build/sdl/native', hostSDLTarget(), 'runtime'));
 const required = process.env.CRISPBASIC_REQUIRE_NATIVE_SDL === '1';

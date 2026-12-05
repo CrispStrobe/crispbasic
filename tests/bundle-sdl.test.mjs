@@ -28,7 +28,12 @@ function run(binary, args, options) {
     const result = spawnSync(runner?.executable || binary, runner ? [...(runner.args || []), binary, ...args] : args, {
         timeout: 60000, maxBuffer: 4 << 20, ...options, env: {...(options?.env || process.env), ...runnerEnv}
     });
-    assert.equal(result.error, undefined, result.error?.message);
+    if (result.error) {
+        const stdout = result.stdout?.toString('latin1') || '';
+        const stderr = result.stderr?.toString('latin1') || '';
+        throw new Error(`${result.error.message}; stdout=${JSON.stringify(stdout)}; stderr=${JSON.stringify(stderr)}`,
+            {cause: result.error});
+    }
     assert.equal(result.signal, null, `SDL process signal: ${result.signal}; stderr: ${result.stderr}`);
     return result;
 }
@@ -75,15 +80,23 @@ const assemblyExecute = configuration.platform === 'darwin' ? [
     'SYS "sys_icache_invalidate",machine%%,64',
     'PRINT USR machine%%',
     'SYS "munmap",machine%%,size%'
+] : configuration.architecture === 'armv7' ? [
+    // Keep diagnostics visible when QEMU cannot return from generated code.
+    'IF !machine%%<>&E3A0002A OR machine%%!4<>&E12FFF1E THEN ERROR 254,"Unexpected ARM instructions"',
+    'PRINT "ARM code assembled":SYS "fflush",0',
+    'PRINT USR machine%%'
 ] : ['PRINT USR machine%%'];
 corpus.push({name: target + ' inline assembly and USR execution',
-    source: [...assemblySetup, '[OPT 2', machineCode, ']', ...assemblyExecute, 'END'].join('\n'),
-    expected: /42\r\n/});
+    source: [...(configuration.architecture === 'armv7' ?
+        ['ON ERROR PRINT REPORT$:SYS "fflush",0:QUIT 1', 'PRINT "ARM assembly started":SYS "fflush",0'] : []),
+        ...assemblySetup, '[OPT 2', machineCode, ']', ...assemblyExecute, 'END'].join('\n'),
+    expected: /42\r\n/, headless: true});
 for (const entry of corpus) test('full SDL source/bundle bytes: ' + entry.name, async t => {
     const directory = await fixture(t), filename = join(directory, 'main.bas'), output = join(directory, 'relocated-app');
     await writeFile(filename, prepareSource(entry.source).numberedSource, 'latin1');
     const bundled = await bundleSDL(entry.source, {filename, output, target, runtimePack});
-    const processEnv = {...env, TMPDIR: join(directory, 'extract')};
+    const processEnv = {...env, TMPDIR: join(directory, 'extract'),
+        ...(entry.headless ? {SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'} : {})};
     const direct = run(join(runtimePack, configuration.runtime), [filename], {
         cwd: join(directory, 'caller'), env: {...processEnv, CRISP_BASIC_SOURCE: filename, CRISP_BASIC_CWD: join(directory, 'caller'), LD_LIBRARY_PATH: runtimePack}
     });
