@@ -1843,3 +1843,27 @@ append `bindings/basic/crc8-interpreter.bas` (lines 55400–55460) and load the
 restricted browser interpreter, set `CRISPLIB_CRC8_ROOT` to the supplier
 checkout and run `node scripts/build-wasm.mjs`. The flat runtime and offline
 HTML bundler verify the provider hashes and include the CrispLib MIT notice.
+
+## Gregorian month lengths
+
+Use `FNcldaysinmonth(year,month)` to obtain the number of days in a
+proleptic Gregorian calendar month. Years 1 through 9999 and months 1
+through 12 are accepted. February 1900 has 28 days, February 2000 has
+29, and October 1582 has 31 under this calendar. An out-of-range or
+fractional numeric argument returns zero. A string raises a type error.
+
+```basic
+10 PRINT ;FNcldaysinmonth(1900,2)
+20 PRINT ;FNcldaysinmonth(2000,2)
+30 END
+```
+
+For rich C99 or compact C89 output, select `--allow-crisplib-calendar
+--emit-c`. Add the CrispLib checkout and its `include` directory to the
+C include path and link `c/core/calendar.c`. Compact targets use the
+existing portable-integer profile. The native BBCSDL interpreter uses
+`bindings/basic/calendar-interpreter.bas` and its matching SYS shim.
+Set `CRISPLIB_CALENDAR_ROOT` when building the restricted Wasm interpreter
+to include the provider in the offline runtime and its MIT notice in the
+staged release. The default interpreter and compiled applications without a
+calendar call carry no calendar provider.
