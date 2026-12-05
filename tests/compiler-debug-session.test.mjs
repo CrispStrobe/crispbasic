@@ -467,9 +467,19 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
             assert.equal((await debug.waitForStop()).basicLine, line);
             assert.deepEqual(await debug.inspectArray('Grid%'), bounds, `Grid% at ${line}`);
             assert.deepEqual(await debug.inspectArray('alias%'), aliasBounds, `alias% at ${line}`);
+            const tail = await debug.inspectArrayPage('Grid%', [1, 2, 0], 1);
+            if (bounds === globalBounds) {
+                assert.deepEqual(tail.cells, [{indices: [1, 2, 0], value: {kind: 'integer', value: '7'}}]);
+                assert.equal(tail.nextIndices, null);
+            } else {
+                assert.equal(tail, null, `the outer cursor must not read through a LOCAL at ${line}`);
+            }
         }
         assert.deepEqual(await debug.inspectArray('grid%'), [0]);
         assert.deepEqual(await debug.inspectArray('deep%'), maxRankBounds);
+        const deepPage = await debug.inspectArrayPage('deep%', [...Array(31).fill(0), 1], 1);
+        assert.deepEqual(deepPage.nextIndices, maxRankBounds);
+        assert.equal((await debug.inspectArrayPage('deep%', deepPage.nextIndices, 1)).nextIndices, null);
         assert.equal(await debug.inspectArray('GRID%'), null);
         assert.deepEqual(await debug.inspectElement('Grid%', [1, 2, 0]), {kind: 'integer', value: '7'});
         debug.continue();
@@ -477,6 +487,65 @@ test('array inspection reports inclusive DIM bounds through nested LOCAL and for
         assert.equal(done.exitCode, 0, done.stderr.toString());
         assert.deepEqual(done.stdout, direct);
         assert.equal(done.stderr.length, 0);
+    }
+});
+
+test('array pages traverse BASIC subscripts at one stop and resume at the first unread cell', posix, async t => {
+    const source = [
+        '10 DIM grid%%(1,0,2),line%(64)',
+        '20 FOR i%=0 TO 1:FOR j%=0 TO 2:grid%%(i%,0,j%)=10*i%+j%:NEXT:NEXT',
+        '30 grid%%(1,0,1)=9007199254740993',
+        '40 PRINT ;grid%%(1,0,1)=9007199254740993',
+        '50 END'
+    ].join('\n') + '\n';
+    const cell = (indices, value) => ({indices, value: {kind: 'integer', value}});
+    for (const numericProfile of ['native-bbcsdl', 'binary64']) {
+        const {executable} = await build(t, source, {numericProfile});
+        const debug = session(t, executable);
+        await debug.waitForStop();
+        assert.equal(await debug.inspectArrayPage('grid%%'), null);
+        debug.setBreakpoints([40], {lineKind: 'basic'});
+        debug.continue();
+        assert.equal((await debug.waitForStop()).basicLine, 40);
+
+        for (const invalid of [0, -1, 65, 1.5, '2'])
+            await assert.rejects(async () => debug.inspectArrayPage('grid%%', null, invalid));
+        for (const invalid of [[], [-1], [1.5], [0x80000000], Array(33).fill(0)])
+            await assert.rejects(async () => debug.inspectArrayPage('grid%%', invalid));
+        for (const cursor of [[0, 0], [0, 1, 0], [0, 0, 3]])
+            assert.equal(await debug.inspectArrayPage('grid%%', cursor), null);
+        assert.equal(await debug.inspectArrayPage('i%'), null);
+
+        const pending = debug.inspectArrayPage('grid%%', null, 4);
+        assert.throws(() => debug.continue(), /pending/);
+        await assert.rejects(async () => debug.inspectArrayPage('line%'), /pending/);
+        const first = await pending;
+        assert.deepEqual(first, {
+            upperBounds: [1, 0, 2],
+            cells: [cell([0, 0, 0], '0'), cell([0, 0, 1], '1'), cell([0, 0, 2], '2'), cell([1, 0, 0], '10')],
+            nextIndices: [1, 0, 1]
+        });
+        const cursor = [...first.nextIndices];
+        const pendingLast = debug.inspectArrayPage('grid%%', cursor);
+        cursor.fill(0);
+        const last = await pendingLast;
+        assert.deepEqual(last, {
+            upperBounds: [1, 0, 2],
+            cells: [cell([1, 0, 1], '9007199254740993'), cell([1, 0, 2], '12')],
+            nextIndices: null
+        });
+        assert.deepEqual(first.nextIndices, [1, 0, 1]);
+
+        const defaultPage = await debug.inspectArrayPage('line%');
+        assert.equal(defaultPage.cells.length, 16);
+        assert.deepEqual(defaultPage.nextIndices, [16]);
+        const fullPage = await debug.inspectArrayPage('line%', [1], 64);
+        assert.deepEqual(fullPage.cells.map(entry => entry.indices[0]), Array.from({length: 64}, (_, i) => i + 1));
+        assert.equal(fullPage.nextIndices, null);
+        debug.continue();
+        const done = await debug.waitForExit();
+        assert.equal(done.exitCode, 0, done.stderr.toString());
+        assert.equal(done.stdout.toString('latin1'), '-1\r\n');
     }
 });
 
@@ -495,6 +564,15 @@ test('array watches preserve BASIC string descriptors during raw-memory updates'
     assert.equal(await debug.inspectElement('a$', [0]), null);
     assert.deepEqual(await debug.inspectElement('a$', [1]), {kind: 'string', value: 'neighbour'});
     assert.equal(await debug.inspectElement('a$', [0]), null);
+    assert.deepEqual(await debug.inspectArrayPage('a$'), {
+        upperBounds: [2],
+        cells: [
+            {indices: [0], value: null},
+            {indices: [1], value: {kind: 'string', value: 'neighbour'}},
+            {indices: [2], value: {kind: 'string', value: ''}}
+        ],
+        nextIndices: null
+    });
     debug.continue();
     assert.equal((await debug.waitForStop()).basicLine, 90);
     assert.deepEqual(await debug.inspectArray('a$'), [2]);
