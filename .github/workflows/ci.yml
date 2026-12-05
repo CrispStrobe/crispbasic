@@ -34,15 +34,20 @@ jobs:
       - run: node --test .github/tests/*.test.mjs
       - run: node .github/scripts/check-vendor-export.mjs
 
-      - name: Check out the qualified Base64 provider and vectors
+      - name: Check out the qualified CrispLib providers and vectors
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
-          ref: 984a363143b37ca5b3e2d7c8deb73117e5cd98b2
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
           path: checkouts/crisplib
           persist-credentials: false
       - name: Run Base64 vectors through the installed crispbasic frontend
         run: python3 checkouts/crisplib/tools/test-base64-basic-logo.py --installed --basic .
+
+      - name: Run CRC-8/SMBUS vectors and the combined ten-module BASIC program
+        run: |
+          python3 checkouts/crisplib/tools/test-crc8-basic-logo.py --basic .
+          python3 checkouts/crisplib/tools/test-crc8-basic-logo.py --basic . --combined
 
   native:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
@@ -180,6 +185,24 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+
+      - name: Check out CRC-8/SMBUS sources and independent vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
+          path: checkouts/crisplib
+          persist-credentials: false
+      - name: Verify the CRC-8/SMBUS native SYS adapter, WASI program and packaged worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CRC8_ROOT: ${{ github.workspace }}/checkouts/crisplib
+        run: |
+          python3 checkouts/crisplib/tools/test-crc8-basic-logo.py --basic . --basic-native .build/crispbasic-native --emcc "$EMCC"
+          npm run build:wasm
+          python3 -m venv "$RUNNER_TEMP/crc8-browser"
+          "$RUNNER_TEMP/crc8-browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/crisplib/tools/test-crc8-basic-logo.py --basic . --browser --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}

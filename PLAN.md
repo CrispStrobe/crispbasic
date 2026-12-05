@@ -5,6 +5,15 @@ packaging, and consumer-integration work items for CrispBASIC. Each item is
 self-contained so an agent or contributor can pick it up directly from a clean
 checkout of this repository without prior session context.
 
+## CrispLib CRC-8/SMBUS
+
+The [compiler reference](COMPILER.md#crc-8smbus) documents `FNclcrc8` for
+native SYS, the restricted WebAssembly interpreter and both generated-C
+profiles. The source CI runs the supplier vectors and a ten-module program
+that passes a decoded Base64 byte into CRC-8. Compiler-tier CI also runs the
+native interpreter, a compiled WASI application and the packaged Chromium
+worker against the [pinned replay](https://github.com/CrispStrobe/CrispLib/blob/6853a00c06262bc176011669f12f6dbfca8ca506/tools/test-crc8-basic-logo.py).
+
 ## Compiler, board and CrispLib integration — 2026-12-05
 
 [PR #94](https://github.com/CrispStrobe/crispbasic/pull/94) brings the compiled IDE/runtime (#89), Spectrum and micro:bit V2 (#90), and opt-in CrispLib CRC, search and sort reporters (#92/#93/#95) together on the KIM-1 main revision `6801263`. It also incorporates the subsequent #84 head `6147458`. The target fixture independently enumerates the 38 compiler targets, including 17 compact targets. An IDE audit also tries native binary64, giving 39 routes per editor.
