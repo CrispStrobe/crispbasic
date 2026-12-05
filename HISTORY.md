@@ -27,6 +27,8 @@ On 5 December the default EM44 profile admitted 8 of 109 repository fixtures. Th
 
 The Linux x86-64 EM44 package now verifies its 21 files before building. After relocation, all 22 linked images matched the preceding corpus run byte for byte. The CLI and API also produced identical readable EM for the same BASIC program in different build directories. Substituting a helper or removing the runtime preserved the previous output pair. [Package receipt](validation/em44-package-20261205/em44.json) · [Failure controls](tests/compiler-em44-package.test.mjs)
 
+On 5 December the pinned ACK 16-bit interpreter and host C89 agreed with the fixed output bytes and exit status for all 8 admitted repository fixtures and 14 boundary programs. All 22 exported EM22 modules relinked to byte-identical images. The other 101 fixtures retained positioned diagnostics. A separate program filled the 32,768-byte BASIC static-data budget and ran with a 1,024-byte VM stack. A real unresolved-symbol rebuild preserved both working files. [EM22 execution receipt](validation/em22-corpus-20261205/em22.json) · [Capacity, stack and rebuild tests](tests/compiler-em22.test.mjs)
+
 ## IDE compilation and packaging
 
 On 3 December the P20 work pinned the unchanged upstream SDLIDE and TouchIDE sources, inventoried their compiler refusals, and packaged the original tokenized SDLIDE. A relocated Linux x64 executable successfully edited and saved a document, ran its child, returned to the editor and reopened the saved program. The package retained its resources until the child exited. [Packaging and interaction receipts](validation/ide-packaging-20261203/README.md)

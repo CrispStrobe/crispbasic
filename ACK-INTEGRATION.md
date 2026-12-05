@@ -467,8 +467,34 @@ across the 16-bit boundaries, signed-32 overflow at both ends, minimum
 `DIV -1`, and a subscript whose low 16 bits would be valid. The same
 [`scripts/install-ack-em.sh`](scripts/install-ack-em.sh) pin builds `em22`.
 ACK's `cpm` destination for EM22 is not a separate CrispBASIC route here;
-`cpm8080` remains the direct ACK CP/M route. No 16-bit capacity or stack
-qualification beyond these programs is claimed.
+`cpm8080` remains the direct ACK CP/M route.
+
+The independent Linux x86-64 EM22 run admitted 8 of 109 repository fixtures.
+Those eight and 14 boundary programs matched fixed stdout, stderr and exit
+status on host C89 and ACK `em_int`. Each published `.e` relinked to the
+original EM22 image byte for byte. The receipt includes all 101 refusals with
+their source positions and the SHA-256 of the installed ACK tools and libraries.
+[EM22 execution receipt](validation/em22-corpus-20261205/em22.json)
+
+A separate fixture exercised exactly 32,768 bytes of BASIC static storage.
+One additional byte produced `target-capacity` at BASIC line 120. With fixed
+guest arguments and an empty environment, the full-size fixture ran with a
+1,024-byte VM stack and trapped with a 128-byte stack. The validators refused
+actual EM22 and EM44 outputs when given the other model. After a real ACK
+unresolved-symbol link failure, both previously published files retained
+their bytes and the original image ran again. [Boundary tests](tests/compiler-em22.test.mjs)
+
+To replay with the pinned installation, run from the checkout root.
+
+```sh
+sh scripts/install-ack-em.sh "$PWD/.build/toolchains/ack-em"
+ACK_EM_ROOT="$PWD/.build/toolchains/ack-em" CRISPBASIC_REQUIRE_COMPACT_CROSS=1 \
+  CRISPBASIC_EM22_REPORT="$PWD/.build/compact-proof/em22.json" \
+  node --test tests/compiler-em22.test.mjs tests/compiler-em22-corpus.test.mjs tests/compiler-em22-output.test.mjs
+```
+
+The compact CI artifact carries a separate receipt for each model.
+Staging and relocating a distributable EM22 provider is the next packaging task.
 
 `em_int` is useful as an EM execution reference before native-backend effects;
 the same exported module can then run through a selected ACK native backend.
@@ -485,7 +511,7 @@ remain explicitly scoped in SC02/SC06.
 | Stage | Owner / prerequisites | Completion boundary |
 | --- | --- | --- |
 | [EM01](docs/ack-em-roadmap.md#ownership-and-the-shared-task-ids) | ACK owns external EM/object, word/pointer, runtime and host contracts | Versioned producer/consumer rules and validators are agreed before enabling new output |
-| [EM03](docs/ack-em-roadmap.md#em03): compact bridge | CrispBASIC, using the existing parser and C89 runtime | Real EM44 emission, assembly/linking and execution; EM22 follows with separate capacity/stack checks |
+| [EM03](docs/ack-em-roadmap.md#em03): compact bridge | CrispBASIC, using the existing parser and C89 runtime | Both models execute independently on pinned ACK. EM22 has separate capacity and stack checks. |
 | [EM04](docs/ack-em-roadmap.md#em04): rich direct EM | CrispBASIC, with ACK helper/runtime support | Shared semantic lowering and an executed BBC-compatible runtime for strings, arrays, scope, errors, exact integers and binary64 |
 | [EM05](docs/ack-em-roadmap.md#em05): browser delivery | ACK stages/package, CrispBASIC adapter, Brickwright consumer | Every necessary stage ships and executes in actual workers; a browser frontend alone is not the toolchain |
 | [EM06](docs/ack-em-roadmap.md#em06): native/foreign calls | ACK backends plus each language/runtime owner | Target-specific startup/ABI and bidirectional fixed-width/buffer-wrapper execution, with explicit ownership |

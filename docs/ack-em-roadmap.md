@@ -294,8 +294,11 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
       word/pointer profile leaves the previous output intact.
 - [x] The local EM44 receipt distinguishes emission, linking and execution and binds
       the actual source, toolchain, runtime libraries and runner identities.
-- [ ] EM22 repeats those gates with independent capacity, stack and
-      cross-model refusals; EM44 success alone cannot close this checkbox.
+- [x] EM22 independently replays the repository and boundary programs on the
+      installed ACK tools. The capacity, stack, cross-model and failed-rebuild
+      controls run against actual EM22 images. [EM22 receipt](../validation/em22-corpus-20261205/em22.json) · [Boundary tests](../tests/compiler-em22.test.mjs)
+- [ ] Stage and relocate the Linux x86-64 EM22 provider. Verify its helpers and
+      runtime libraries, then repeat the corpus and failure controls from the package.
 - [ ] Any compact-EMVM route is separately admitted against its actual opcode,
       integer, float, monitor-call and memory support. Full `em_int`
       qualification does not qualify the compact VM.
