@@ -74,7 +74,7 @@ test('packaged EM44 rejects conflicting CLI options before opening a provider', 
     const directory = await workspace(t), missing = join(directory, 'absent package');
     await writeFile(join(directory, 'sample.bas'), 'PRINT 42\nEND\n');
     for (const [target, options, flag] of [
-        ['em44', ['--cc', 'other-ack'], /--cc/], ['em44', ['--emit-c'], /--emit-c/], ['em22', [], /em44/i]
+        ['em44', ['--cc', 'other-ack'], /--cc/], ['em44', ['--emit-c'], /--emit-c/], ['compact-host', [], /em44/i]
     ]) assert.match(compile(directory, missing, target, options).message, flag);
 });
 
