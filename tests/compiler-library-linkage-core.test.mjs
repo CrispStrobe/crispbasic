@@ -166,6 +166,23 @@ test('library collisions, line jumps and refusals inside linked code name the li
     assert.deepEqual(diagnostics.map(d => [d.filename, d.line]), [['main.bas', 3], ['lib/liba.bbc', 19]]);
 });
 
+test('linked BASIC libraries resolve opt-in CrispLib reporters in both parser passes', () => {
+    const source = lines('INSTALL @lib$+"provider"', 'PRINT FNfromlib(7)', 'END');
+    const wrapper = 'DEF FNfromlib(n)=FNclcrc16(65535,FNclsearchmid(0,n))';
+    const options = {
+        allowCrispLibCRC16: true, allowCrispLibSearch: true,
+        libraries: {'@lib$/provider.bbc': library('provider', [wrapper])}
+    };
+    const {c, metadata} = compileSource(source, options);
+    assert.deepEqual(metadata.libraries[0].definitions, ['FNfromlib(']);
+    assert.ok(c.includes('cl_basic_crc16('));
+    assert.ok(c.includes('cl_basic_search_mid('));
+
+    options.libraries['@lib$/provider.bbc'] = library('provider', [wrapper, 'DEF FNclsearchmid(a,b)=a']);
+    assert.throws(() => compileSource(source, options), error =>
+        error.code === 'duplicate-definition' && error.filename === 'lib/provider.bbc' && error.line === 2);
+});
+
 test('linkage is opt-in: without a library table INSTALL keeps its refusal and @ names are one name', () => {
     refusal(lines('INSTALL @lib$+"liba"'), 'unsupported-install', {libraries: undefined});
     const {metadata} = compileSource(lines('PRINT FNx@y(1)', 'END', 'DEF FNx@y(a) = a'));

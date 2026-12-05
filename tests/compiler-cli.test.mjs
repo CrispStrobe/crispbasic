@@ -173,7 +173,7 @@ test('CrispLib CLI flags require source emission and compose in native and compa
         assert.ok(JSON.parse(build.stdout).error.message.includes(`${flag} requires --emit-c`));
     }
     assert.deepEqual(await readdir(dir), ['program.bas']);
-    for (const [target, crc, search] of [['native', 'rich', 'search-rich'], ['compact-host', 'arguments', 'search-arguments']]) {
+    for (const [target, crc, search] of [['native', 'rich', 'search-rich'], ['zx-spectrum-rom', 'arguments', 'search-arguments']]) {
         const result = run(['program.bas', '--target', target, ...flags, '--emit-c', '--json'], dir);
         assert.equal(result.status, 0, result.stderr || result.stdout);
         const output = await readFile(JSON.parse(result.stdout).c, 'utf8');

@@ -1085,13 +1085,12 @@ type to an explicitly typed variable before the expression, or use the
 interpreter. Bare `PRINT FNmixed(0)`, explicit PRINT separators, and expressions
 whose successful result type is unambiguous remain supported.
 
-Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
-indirection (`!`, `?`, `$` and related forms), raw-memory `DIM`, dynamic program
-or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, star OS commands other
-than the graphics-hosted `*ESC`, `*SYS` and `*KEY`, or `PAGE`/`HIMEM` outside hosted
-memory profile 1. It
-does not replace these with no-ops or interpreter calls. The full source is
-checked, including unreachable statements.
+The hosted compiler implements a subset of [run-time EVAL](validation/ide-eval-20261204/README.md),
+[raw memory](validation/ide-memory-20261204/README.md), [SYS calls](validation/ide-sys-20261204/README.md),
+[OS commands](validation/ide-oscmd-20261204/README.md) and [CHAIN/RUN](validation/ide-chain-20261204/README.md).
+Each linked contract identifies the required target, options and supported operations.
+Unsupported syntax, including inline assembler, receives a source-positioned diagnostic.
+The compiler also checks unreachable statements in the main program.
 
 File I/O is refused by default on every compiler target with the
 `unsupported-file-io` diagnostic at its original source line. This includes
