@@ -14,7 +14,7 @@ import {join} from 'node:path';
 import test from 'node:test';
 import {compileSource} from '../src/compiler/index.mjs';
 import {createNativeSession} from '../src/native-session.mjs';
-import {executable as consoleExecutable, nativeOptions} from './native-test-target.mjs';
+import {executable as consoleExecutable, nativeOptions, target} from './native-test-target.mjs';
 
 const available = {skip: !existsSync(consoleExecutable) && 'native console interpreter not built (npm run build:native)', timeout: 240000};
 const trap = 'ON ERROR PRINT ERR;":";REPORT$:END\n';
@@ -180,8 +180,8 @@ test('native host values follow the reference start-up for a bundled program', a
     const run = spawnSync(binary, ['a b', '-quit', 'c'], {cwd: home, env: {TMPDIR: '/var/tmp/', HOME: home}, encoding: 'latin1', timeout: 30000});
     assert.equal(run.status, 0, run.stderr);
     const [platform, lib, dir, tmp, usr, cmd] = run.stdout.split('\r\n');
-    const expectedPlatform = (process.platform === 'linux' ? 1 : process.platform === 'darwin' ? 2 : NaN) |
-        (['x64', 'arm64'].includes(process.arch) ? 0x40 : 0);
+    const expectedPlatform = (target.platform === 'linux' ? 1 : 2) |
+        (target.architecture === 'arm' ? 0 : 0x40);
     assert.equal(parseInt(platform, 16), expectedPlatform);
     const realRoot = spawnSync('pwd', ['-P'], {cwd: root, encoding: 'utf8'}).stdout.trim();
     assert.ok(lib === `${root}/lib/` || lib === `${realRoot}/lib/`, lib);

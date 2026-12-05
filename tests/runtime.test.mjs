@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {access, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {constants} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -53,6 +53,21 @@ test('native keeps its 32 MiB workspace and installs distinct module records abo
     ].join('\n'));
     assert.equal(result.status, 'completed', JSON.stringify(result.error));
     assert.equal(result.text, '33554432\r\ninstalled\r\n');
+});
+
+test('a relocated native interpreter loads the libraries beside its executable', async t => {
+    const directory = await mkdtemp(path.join(tmpdir(), 'crispbasic-native-layout-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+    const relocated = path.join(directory, 'crispbasic-native');
+    const libraries = path.join(directory, 'lib');
+    await mkdir(libraries);
+    await copyFile(executable, relocated);
+    await copyFile(path.join(path.dirname(executable), 'lib', 'stringlib.bbc'), path.join(libraries, 'stringlib.bbc'));
+    const session = createNativeSession({executable: relocated, runner});
+    t.after(() => session.dispose());
+    const result = await session.run('PRINT @lib$\nINSTALL @lib$+"stringlib"\nPRINT FN_trim(" local ")\nEND');
+    assert.equal(result.status, 'completed', JSON.stringify(result.error));
+    assert.equal(textLines(result.text), libraries + '/\nlocal\n');
 });
 
 test('native reports No room when a limited reservation cannot fit a module',
