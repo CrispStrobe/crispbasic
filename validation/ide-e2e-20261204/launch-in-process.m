@@ -95,16 +95,15 @@ static BOOL waitForRenderer(int queue, pid_t pid, NSString *state) {
             const struct timespec grace = {0, 500000000};
             do { count = kevent(queue, NULL, 0, &event, 1, &grace); }
             while (count < 0 && errno == EINTR);
-            // Keep the leader unreaped until its process group has been cleaned up.
-            kill(-pid, SIGKILL);
         } else if (count < 0 || (count > 0 && (event.flags & EV_ERROR))) {
             failed = YES;
-            kill(-pid, SIGKILL);
         }
     } else if (errno != ESRCH) {
         failed = YES;
-        kill(-pid, SIGKILL);
     }
+    // A renderer exit can leave a Run or add-in child using the private runtime.
+    // Stop the group before reaping its leader, while its PID is still reserved.
+    kill(-pid, SIGKILL);
     int status;
     pid_t waited;
     do { waited = waitpid(pid, &status, 0); } while (waited < 0 && errno == EINTR);
