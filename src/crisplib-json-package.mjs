@@ -59,6 +59,13 @@ export const base64EncodeInputs = Object.freeze({
     "bindings/shared/base64_encode-stage.h": "ee66332d2961cf85d7dea0a2ab4412317e9c8b3327b14b6a4829dfdafdc90b84",
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
+export const hexEncodeInputs = Object.freeze({
+    "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
+    "include/crisp/hex_encode.h": "47ea53bc1fa5db7c99008c770a1b0f45733cb82cc33c04305d5afc1080ea2516",
+    "c/core/hex_encode.c": "5f013ee4d84069eb8360bbfc01ee0d98d7f481251cc8cecc23613de60e84db88",
+    "bindings/shared/hex_encode-stage.h": "cd81cc398f8b94a33691613d52935c9349c2f47d2cbfcd11ad4bce86df83bcf0",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
 export const calendarInputs = Object.freeze({
     "include/crisp/types.h": "63918b3702b0502f695aa34b589bc672fec4f49d86cc4d09120a5a2f1947e214",
     "include/crisp/calendar.h": "e9fe3ef79137768e58226b66c5aa616c7a649942164ed7b1a2ac65335af0a993",
@@ -86,7 +93,9 @@ export const calendarBuildInputs = directory => buildInputs(directory, calendarI
 export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
 export const jsonBuildInputs = directory => buildInputs(directory, jsonInputs, 'JSON');
 export const base64EncodeNotices = base64Notices;
+export const hexEncodeNotices = base64Notices;
 export const base64EncodeBuildInputs = directory => buildInputs(directory, base64EncodeInputs, 'Base64 encoder');
+export const hexEncodeBuildInputs = directory => buildInputs(directory, hexEncodeInputs, 'hexadecimal encoder');
 export const base64BuildInputs = directory => buildInputs(directory, base64Inputs, 'Base64');
 export const crc8BuildInputs = directory => buildInputs(directory, crc8Inputs, 'CRC-8/SMBUS');
 export const q8BuildInputs = directory => buildInputs(directory, q8Inputs, 'Q8.8');
@@ -118,6 +127,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
     const notices = [
         ...runtimeNotices(exports, receipt?.crisplibBase64EncodeInputs, directory,
             base64EncodeInputs, base64EncodeNotices, 'crisp_base64_encode_abi', 'Base64 encoder'),
+        ...runtimeNotices(exports, receipt?.crisplibHexEncodeInputs, directory,
+            hexEncodeInputs, hexEncodeNotices, 'crisp_hex_encode_abi', 'hexadecimal encoder'),
         ...runtimeNotices(exports, receipt?.crisplibCalendarInputs, directory,
             calendarInputs, calendarNotices, 'crisp_calendar_abi', 'calendar'),
         ...runtimeNotices(exports, receipt?.crisplibGcdInputs, directory,
