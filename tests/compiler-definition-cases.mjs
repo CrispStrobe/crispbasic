@@ -21,7 +21,12 @@ export const definitionCases = [
         source: 'PRINT "before"\nERROR 200,"stopped"\nDEF PROCunused\nPRINT "never"\nENDPROC\n',
         output: 'before\r\n', line: 2, code: 200},
     {id: 'error-fn', name: 'an ERROR message can call a multiline FN defined after it',
-        source: 'ERROR 201,FNmessage$\nDEF FNmessage$\n="from fn"\n', output: '', line: 1, code: 201}
+        source: 'ERROR 201,FNmessage$\nDEF FNmessage$\n="from fn"\n', output: '', line: 1, code: 201},
+    {id: 'inline-guard-shared-tail', name: 'a final ELSE IF can fall through to the next FN shared records',
+        source: ['FOR k%=0 TO 2:PRINT ;FNpick(k%):NEXT', 'PRINT ;FNnext(4)', 'END',
+            'DEF FNpick(n%) IF n%=1 THEN =11 ELSE IF n%=2 THEN =22',
+            'DEF FNnext(n%): n%+=100', '=n%+7', ''].join('\n'),
+        output: '7\r\n11\r\n22\r\n111\r\n'}
 ];
 
 export function registerCompilerDefinitions({name, createSession, numericProfile}) {

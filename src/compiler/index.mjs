@@ -753,6 +753,16 @@ const relops = {
     '>>>': '>>>'
 };
 
+// A failed inline IF guard enters the next ELSE clause. On the last
+// clause it can leave the entire record, even when its last statement returns.
+function endsInlineStatement(statement, terminalKinds) {
+    if (!statement) return false;
+    if (terminalKinds.includes(statement.kind)) return true;
+    if (statement.kind !== 'inline-if' || statement.clauses.length < 2) return false;
+    return !statement.clauses.at(-1).some(s => s.kind === 'inline-if-guard') &&
+        statement.clauses.every(clause => endsInlineStatement(clause.findLast(s => s.kind !== 'noop'), terminalKinds));
+}
+
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
@@ -1218,16 +1228,7 @@ class Parser {
             }
         };
         walk(body);
-        const terminates = list => {
-            const last = list.filter(s => s.kind !== 'noop').at(-1);
-            if (!last) return false;
-            if (['event-return', 'quit', 'end', 'error'].includes(last.kind)) return true;
-            if (last.kind !== 'inline-if' || last.clauses.length < 2) return false;
-            // Every guard failure continues with the next clause; the last
-            // clause must not have its own guard.
-            return last.clauses.every(terminates) && !last.clauses.at(-1).some(s => s.kind === 'inline-if-guard');
-        };
-        if (!terminates(body))
+        if (!endsInlineStatement(body.findLast(s => s.kind !== 'noop'), ['event-return', 'quit', 'end', 'error']))
             this.error(`an ON ${event.value} handler path can continue past its line; end every path with RETURN, QUIT, END or ERROR`,
                 event, 'unsupported-event-handler');
     }
@@ -2103,11 +2104,11 @@ class Parser {
                 }
             } else {
                 def.body = this.sequence(['DEF']);
-                // An FN body without a top-level result statement runs into
-                // the next DEF line, which the reference skips (case TDEF),
-                // and continues with that routine's records (dlglib
-                // FN_getproc into FN_setproc).
+                // Reaching the next DEF skips its header and shares the later
+                // records (e.g. dlglib FN_getproc). An exhaustive inline IF
+                // at the end of this body already returns on every path.
                 if (this.is('DEF') && !def.body.some(statement => statement.kind === 'return') &&
+                    !endsInlineStatement(def.body.at(-1), ['return']) &&
                     this.tokens[this.i + 1]?.kind === 'name' && this.tokens[this.i + 1].value.startsWith('FN')) {
                     this.fallIntoDefinition(def);
                 }
