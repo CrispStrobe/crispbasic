@@ -46,6 +46,16 @@ jobs:
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
+      - name: Check out the bounded ceiling division provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: d5c90cdcff5355a69f3b9c2fd8bc149874656f22
+          path: checkouts/ceildiv
+          persist-credentials: false
+      - name: Run ceiling division through rich C99 and portable C89
+        run: python3 checkouts/ceildiv/tools/test-ceildiv-basic.py --basic .
+
       - name: Check out integer square root and its BASIC fixtures
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -304,6 +314,13 @@ jobs:
             --basic . --basic-native .build/crispbasic-native --basic-wasm .build/wasm --emcc "$EMCC" \
             --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
+      - name: Check out the bounded ceiling division provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: d5c90cdcff5355a69f3b9c2fd8bc149874656f22
+          path: checkouts/ceildiv
+          persist-credentials: false
       - name: Check out integer square root and its BASIC fixtures
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -311,14 +328,18 @@ jobs:
           ref: a279b2f86c4a05dee4a5251c2d9fde16ddc32c91
           path: checkouts/isqrt
           persist-credentials: false
-      - name: Run integer square roots through BBCSDL, WASI and the staged browser worker
+      - name: Run square roots and ceiling division through BBCSDL, WASI and the staged browser worker
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CEILDIV_ROOT: ${{ github.workspace }}/checkouts/ceildiv
           CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}/checkouts/isqrt
           CRISPLIB_GCD_ROOT: ${{ github.workspace }}/checkouts/isqrt
         run: |
           npm run build:wasm
           "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/isqrt/tools/test-isqrt-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/ceildiv/tools/test-ceildiv-basic.py \
             --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
             --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 

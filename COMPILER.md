@@ -1905,6 +1905,29 @@ to include the provider in the offline runtime and its MIT notice in the
 staged release. The default interpreter and compiled applications without a
 calendar call carry no calendar provider.
 
+## Ceiling division
+
+`FNclceildiv(n,d)` returns the number of whole blocks of size `d` needed
+for `n` units. The numerator accepts integers from 0 to 32767 and the
+denominator from 1 to 32767. Fractions and numbers outside these ranges
+return −1. A string raises a numeric type error.
+
+```basic
+10 blocks%=FNclceildiv(32767,128)
+20 PRINT ;blocks%
+30 PRINT ;FNclceildiv(blocks%,16)
+40 END
+```
+
+This prints `256` blocks and `16` batches. For rich C99 or portable-integer
+C89 select `--allow-crisplib-ceildiv --emit-c` or `allowCrispLibCeildiv: true`.
+Add the CrispLib checkout and its `include` directory to the C include path
+and link `c/core/ceildiv.c`. Native BBCSDL programs append
+`bindings/basic/ceildiv-interpreter.bas` and load its matching C SYS shim.
+For the restricted Wasm interpreter, set `CRISPLIB_CEILDIV_ROOT` to that
+checkout during the build. Staging verifies the inputs and includes the MIT
+notice.
+
 ## Greatest common divisor
 
 `FNclgcd(a,b)` computes the greatest common divisor of integers from 0 through

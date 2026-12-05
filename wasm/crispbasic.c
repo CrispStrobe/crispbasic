@@ -420,7 +420,7 @@ static int crisp_calendar_function(VAR *result)
 }
 #endif
 
-#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16) || defined(CRISPLIB_ISQRT)
+#if defined(CRISPLIB_CEILDIV) || defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16) || defined(CRISPLIB_ISQRT)
 static int crisp_bounded_arg(VAR value, int maximum)
 {
     if (value.s.t == -1) error(6, NULL);
@@ -441,7 +441,7 @@ static int crisp_begin_bounded_function(const char *name)
 }
 #endif
 
-#if defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16)
+#if defined(CRISPLIB_CEILDIV) || defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16)
 static int crisp_binary_function(VAR *result, const char *name, int maximum,
                                  int (*operation)(int, int))
 {
@@ -456,6 +456,10 @@ static int crisp_binary_function(VAR *result, const char *name, int maximum,
 }
 #endif
 
+#ifdef CRISPLIB_CEILDIV
+#include <crisp/ceildiv.h>
+int crisp_ceildiv_abi(void) { return 1; }
+#endif
 #ifdef CRISPLIB_GCD
 #include <crisp/gcd.h>
 int crisp_gcd_abi(void) { return 1; }
@@ -490,6 +494,9 @@ int crisp_simulation_function(VAR *result)
         result->i.t = 0;
         return 1;
     }
+#endif
+#ifdef CRISPLIB_CEILDIV
+    if (crisp_binary_function(result, "clceildiv", 32767, cl_ceildiv)) return 1;
 #endif
 #ifdef CRISPLIB_GCD
     if (crisp_binary_function(result, "clgcd", 32767, crisp_gcd)) return 1;

@@ -429,6 +429,21 @@ test('calendar date validation checks all three inputs and respects user-defined
     }
 });
 
+test('ceiling division is intrinsic only for opted-in programs that call it', () => {
+    const source = 'PRINT FNclceildiv(84,30)\n';
+    const definition = 'DEF FNclceildiv(a,b)=99\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibCeildiv: true};
+        assert.throws(() => compileSource(source, {target}), /FNclceildiv/);
+        assert.match(compileSource(source, options).c, /cl_basic_ceildiv/);
+        assert.throws(() => compileSource('PRINT FNclceildiv(1)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('PRINT FNclceildiv(1,2,3)\n', options), /expects two arguments/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic\/ceildiv/);
+    }
+    assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_ceildiv/);
+});
+
 test('GCD is intrinsic only for opted-in programs that call it', () => {
     const source = 'PRINT FNclgcd(84,30)\n';
     const definition = 'DEF FNclgcd(a,b)=99\n';

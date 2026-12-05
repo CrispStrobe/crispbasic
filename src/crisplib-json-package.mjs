@@ -87,6 +87,12 @@ export const gcdInputs = Object.freeze({
     "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
 });
 export const gcdNotices = Object.freeze({'CRISPLIB-LICENSE.txt': 'LICENSE'});
+export const ceildivInputs = Object.freeze({
+    "include/crisp/ceildiv.h": "e82d13ae1b9e0af3048e261a07c3dcced14649bd7ca461a4983c072dfd854dad",
+    "c/core/ceildiv.c": "486808e75225777b2378adb770fe222d10a87322398aff6cb2e81a1a6624165e",
+    "LICENSE": "bddd7c54c915cd4bf69a13658cc866ae8c913178ce2d807acb53fa1538835e14"
+});
+export const ceildivNotices = gcdNotices;
 export const popcount16Inputs = Object.freeze({
     "include/crisp/popcount16.h": "b6d9c3befef8a183d4f3857a7ef581fd1bafe11402dce2d1ecf32a033251c79b",
     "c/core/popcount16.c": "7e739e62d159052ab522d7b79fb333c13c5f4dcbde4d5de2413eadf7d5a6a763",
@@ -114,6 +120,7 @@ export function calendarBuildInputs(directory) {
     const qualified = header === dateValidationInputs[calendarHeader] ? dateValidationInputs : calendarInputs;
     return buildInputs(directory, qualified, 'calendar');
 }
+export const ceildivBuildInputs = directory => buildInputs(directory, ceildivInputs, 'ceildiv');
 export const gcdBuildInputs = directory => buildInputs(directory, gcdInputs, 'gcd');
 export const popcount16BuildInputs = directory => buildInputs(directory, popcount16Inputs, 'popcount16');
 export const isqrtBuildInputs = directory => buildInputs(directory, isqrtInputs, 'isqrt');
@@ -163,6 +170,8 @@ export function crisplibRuntimeNotices(wasm, receipt, directory) {
             popcount16Inputs, popcount16Notices, 'crisp_popcount16_abi', 'popcount16'),
         ...runtimeNotices(exports, receipt?.crisplibIsqrtInputs, directory,
             isqrtInputs, isqrtNotices, 'crisp_isqrt_abi', 'isqrt'),
+        ...runtimeNotices(exports, receipt?.crisplibCeildivInputs, directory,
+            ceildivInputs, ceildivNotices, 'crisp_ceildiv_abi', 'ceildiv'),
         ...runtimeNotices(exports, receipt?.crisplibGcdInputs, directory,
             gcdInputs, gcdNotices, 'crisp_gcd_abi', 'gcd'),
         ...runtimeNotices(exports, receipt?.crisplibBase64Inputs, directory,
