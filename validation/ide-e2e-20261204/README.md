@@ -264,6 +264,8 @@ edit-and-run trials on the same Mac measured a median of 21 ms for the full
 Run menu, down from 142 ms for the prior in-process editor. The first menu
 frame matched the reference build pixel for pixel. The hidden-Cocoa File
 and Run captures also matched the readable-menu build pixel for pixel.
+The final macOS app build measured 14–16 ms across three headless Run-menu
+trials with readable menus enabled.
 
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
@@ -307,10 +309,12 @@ The apps start their own SDL renderer and use separate workspaces under
 `hello.bbc`; TouchIDE starts in its workspace file list.
 
 ```sh
-node validation/ide-e2e-20261204/bundle-macos.mjs OUT \
+node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus
+node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
+node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
   .build/sdl/native/macos-arm64/runtime-ide NODE_DISTRIBUTION APPS
-open "APPS/CrispBASIC SDLIDE.app"
-open "APPS/CrispBASIC TouchIDE.app"
+open "APPS/CrispBASIC SDLIDE In Process.app"
+open "APPS/CrispBASIC TouchIDE In Process.app"
 ```
 
 For comparing colours, the optional contrast preview draws active and

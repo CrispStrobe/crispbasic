@@ -115,7 +115,10 @@ export function compileFixture(fixture, profile) {
 
 function expectedOutcome(fixture, backend) {
     if (fixture.id === 'file:examples/runtime-error.bas') return {status: 'error', code: 18, line: 4};
-    if (fixture.id === 'file:examples/compiler/overflow.bas' && backend === 'binary64')
+    // Both the native BBCSDL interpreter and the native C99 profile use binary64 on ARM.
+    const usesBinary64 = backend === 'binary64' || (backend === 'native' &&
+        (process.arch === 'arm' || process.arch === 'arm64'));
+    if (fixture.id === 'file:examples/compiler/overflow.bas' && usesBinary64)
         return {status: 'error', code: 20, line: 3};
     if (fixture.id === 'file:examples/cad-robot/source.bas')
         return {status: 'error', simulationCode: 'floating-input', line: 21};
