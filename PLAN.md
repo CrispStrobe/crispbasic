@@ -1,11 +1,10 @@
 # CrispBASIC work plan
 
-Start with **independent EM22 qualification** or **the first desktop package**. These can proceed independently.
+Start with **the Linux x86-64 clean installation** or **the Linux x86-64 EM22 provider package**.
 For debugger work, start with **source stepping on a second host**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Compact EM and compiler compatibility
 
-- [ ] **Qualify EM22 independently.** Repeat the corpus on its 16-bit model. Exercise stack and address limits, wrong-model images and a failed build with pre-existing output. Record each model’s results separately. [EM22 tests](tests/compiler-em22.test.mjs) · [Output checks](tests/compiler-em22-output.test.mjs)
 - [ ] **Resolve the first error in an unclosed array operand (P14).** Replay `missing(0` and `missing(1/0` from the [original DATA probes](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/components/data-syntax/README.md). Compare evaluation order, error and BASIC line in both pinned interpreters. Add the reproducible case to the rich compiler tests and check the compact diagnostic.
 - [ ] **Run the micro:bit V2 fixtures on hardware.** Flash the numeric-output and `RETURN` images in the [board record](validation/board-integration-20261205/README.md). Record the board, image hashes and serial output against the expected output.
 
