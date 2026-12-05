@@ -1798,9 +1798,13 @@ continues to apply.
   `inspectArray('grid%%')` and CLI `dims grid%%`. A one-element array returns
   `[0]`, and an undimensioned binding returns `null`. Regressions follow a
   three-dimensional array through two nested `LOCAL` bindings and a formal
-  parameter in both native numeric profiles. The next array-browsing tasks
-  are discovering names in scope and reading a bounded page of cells.
-  Structure fields and editor adoption also remain open.
+  parameter in both native numeric profiles.
+- **Native array pages** in [#111](https://github.com/CrispStrobe/crispbasic/pull/111)
+  let an editor or CLI user read consecutive cells at one stop. The page returns
+  the first unread BASIC coordinate and retains exact values across row boundaries.
+  The [debugger guide](docs/debug-protocol.md#array-pages) describes the cell and
+  byte limits. Discovering array names in scope, inspecting structure fields and
+  connecting these operations to the editor remain open.
 - **DoD**:
   - [x] Document the native protocol, public API and exact capability limits in
         `ARCHITECTURE.md` and `docs/debug-protocol.md`.

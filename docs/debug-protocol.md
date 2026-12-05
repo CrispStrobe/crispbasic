@@ -48,6 +48,7 @@ BASIC numbers through the compiler's source map.
 | `continue`, `step`, `next`, `out` | Resume; enter a call; step over a call; leave the current call. |
 | `vars` | List all defined scalars in the current scope. |
 | `dims NAME` | Show the inclusive upper bound of each axis in the currently bound ordinary array. |
+| `page NAME [COUNT]`, `page NAME(i,j) [COUNT]` | Read consecutive cells starting at zero or the supplied indices. The prompt shows how to continue. |
 | `print NAME`, `print grid%(1,2)` | Read one scalar or one ordinary array element at this stop. |
 | `watch grid%(1,2)`, `unwatch [NAME]` | Display a scalar or element at subsequent stops. Remove one watch by its selector or clear them all. |
 | `where`, `list` | Show the current source location or nearby physical source lines. |
@@ -61,7 +62,7 @@ Repeating an existing entry uses the same slot. When a script runs out of
 commands, execution continues.
 Array selectors take literal, nonnegative decimal indices. Names are case-sensitive.
 `watch grid%(01, 2)` and `unwatch grid%(1,2)` address the same watch. A scalar
-`grid%` has its own watch. Each array read returns just the selected element.
+`grid%` has its own watch.
 
 The repository example below stops after the array initializers. At line 6,
 `dims spans` reports `[2]`, so indices 0 through 2 are valid. The watch
@@ -71,6 +72,9 @@ reports integer `2`, the print command reads `"string"`, and the program resumes
 node bin/crispbasic.mjs debug examples/compiler/arrays.bas --break 6 \
   --commands 'watch spans(1); continue; dims spans; print words$(0); continue' --json
 ```
+
+At the same stop, `page spans 2` reads `spans(0)` and `spans(1)` and prints
+`page spans(2) 2` as the continuation. That command reads the final cell.
 
 Without `--commands`, stdin carries debugger commands; `--input FILE` supplies
 the BASIC program's input separately. End-of-input cancels the paused program.
@@ -98,7 +102,7 @@ failure and exceptions all dispose the debug session and temporary files.
 
 Await `session.waitForStop()` for the initial `entry` event before issuing
 paused commands. `setBreakpoints(lines, options)`, `inspect()`, `inspectArray(name)`,
-`inspectElement(name, indices)`, `step()`, `next()`,
+`inspectElement(name, indices)`, `inspectArrayPage(name, startIndices, limit)`, `step()`, `next()`,
 `stepOut()` and `continue()` require a stopped session. A pending inspection
 must finish before another control command; duplicate inspections and duplicate
 stop waiters are rejected. `step`, `next` and `stepOut` return the next stop.
@@ -176,6 +180,37 @@ limit is bounded by 64 MiB; input is bounded by 16 MiB. Pending command writes
 are bounded independently. Malformed, duplicate, unsolicited, oversized or
 truncated event packets fail the session and trigger cleanup.
 
+### Array pages
+
+`session.inspectArrayPage(name, startIndices = null, limit = 16)` reads a page
+of ordinary array cells from the current binding. A null start begins at zero
+on every axis. Supply a previous page's `nextIndices` to resume at its first
+unreturned cell. The rightmost subscript advances fastest. A null `nextIndices`
+means the page reached the end. For example, after `DIM grid%(1,2)`:
+
+```js
+const first = await session.inspectArrayPage('grid%', [0, 2], 2);
+// first.upperBounds is [1, 2]. The cell indices are [0, 2] and [1, 0].
+const last = await session.inspectArrayPage('grid%', first.nextIndices, 2);
+// The remaining cells are [1, 1] and [1, 2]. last.nextIndices is null.
+```
+
+Each entry in `cells` has `indices` and a `value` in the single-element format.
+A cell with an incomplete raw representation appears with `value: null` and
+occupies its place in the page. The whole result is `null` for an unavailable
+array, a cursor of the wrong rank or a cursor outside the current bounds.
+Malformed indices or a cell limit outside the integer range 1–64 raise an error.
+A cursor is a set of subscripts. Using it after the program resumes addresses
+the binding at the new stop.
+
+The session holds its inspection lock across the shape and cell requests.
+Termination and disposal can interrupt the read. Each page is also bounded by
+`maxEventBytes` (1 MiB by default), measured as the sum of the UTF-8 byte lengths
+of the JSON-encoded cell values. Coordinates and page metadata are bounded by
+the 32-axis and 64-cell limits. If the next value would exceed the aggregate
+budget, the session returns a shorter page with that cell as the continuation.
+An individual wire event still has to fit the configured event limit.
+
 ## Transport
 
 The host supplies separate pipes via `CRISPBASIC_DBG_EVT_FD` (events, fd 3)
@@ -218,12 +253,13 @@ Both selectors compare the coordinates reported by these existing statement
 hooks; they do not add hooks, change stepping granularity or alter program
 control flow. A continued expression alone has no separate hook; a statement
 starting after a colon on a continuation record uses that record's BASIC
-number. Browsing array names and pages of cells, structures and caller-frame
-inspection remain open.
+number. Array-name discovery, structure fields and caller-frame inspection
+remain open.
 
 `setBasicBreakpoints`, `pause`, `inspectElement` and `inspectArray` are additive v1 commands. Use a controller
 and debug executable that both support the command being sent. Earlier
-executables reject commands they do not recognize.
+executables reject commands they do not recognize. Paging uses the existing
+`inspectArray` and `inspectElement` commands.
 
 ## Events and exact values
 
