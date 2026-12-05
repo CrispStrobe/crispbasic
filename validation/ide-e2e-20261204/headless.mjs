@@ -10,6 +10,8 @@ import {createNativeSDLGraphics} from '../../src/native-sdl-graphics.mjs';
 import {runCompiledNativeGraphics} from '../../src/compiled-native-graphics-host.mjs';
 import {SYS_RESOLVE, SYS_CALL, SYS_ARG_INTEGER} from '../../src/compiler/sys-call.mjs';
 
+import {makeHello} from './make-hello.mjs';
+
 const [name, executable, pack, output, scenario] = process.argv.slice(2);
 const newFile = scenario === '--new-file';
 if (!['SDLIDE', 'touchide'].includes(name) || !executable || !pack || !output ||
@@ -191,7 +193,9 @@ try {
     await renderer.close();
     assert.equal(result.exitCode, 0, result.stderr.toString());
     assert.equal(renderer.chained?.exitCode ?? null, name === 'SDLIDE' ? null : 7);
-    assert.ok((await readFile(file)).includes('headless-check'), 'IDE saved the edited remark');
+    const saved = await readFile(file);
+    assert.deepEqual(saved, makeHello(' headless-check'), 'IDE saved the complete edited tokenized program');
+    const savedFile = {bytes: saved.length, sha256: digest(saved)};
     if (name === 'SDLIDE') {
         assert.ok(didRun && closed, 'SDLIDE ran the program from its menu and handled close');
         assert.ok(macroState, 'SDLIDE read the native keyboard macro state');
@@ -201,7 +205,7 @@ try {
     const bmpSha256 = digest(await readFile(screenshot));
     assert.equal(bmpSha256, 'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd',
         'child program screenshot matches the pinned interpreter');
-    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, bmpSha256, menuMs};
+    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, savedFile, bmpSha256, menuMs};
     await writeFile(join(directory, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary));
 } catch (error) {
