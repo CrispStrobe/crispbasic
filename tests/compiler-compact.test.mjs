@@ -248,3 +248,15 @@ test('CrispLib sort validates opt-in, scalar arity and duplicate definitions', (
         assert.throws(() => compileSource('END\nDEF FNclsortafter(a,b)=a>b\n', options), /supplied by CrispLib/);
     }
 });
+
+test('CrispLib PRNG is opt-in and accepts one explicit state', () => {
+    for (const [target, header] of [['native', 'rich'], ['compact-host', 'arguments']]) {
+        const options = {target, allowCrispLibPrng: true};
+        const program = 'PRINT FNclprngnext(FNclprngnext(1))\n';
+        assert.throws(() => compileSource(program, {target}), /undefined FNclprngnext|outside the compact/);
+        assert.ok(compileSource(program, options).c.includes(`bindings/basic/prng-${header}.h`));
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic/);
+        assert.throws(() => compileSource('PRINT FNclprngnext(1,2)\n', options), /expects one argument/);
+        assert.throws(() => compileSource('END\nDEF FNclprngnext(a)=a\n', options), /supplied by CrispLib/);
+    }
+});

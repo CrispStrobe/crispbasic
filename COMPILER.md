@@ -1322,3 +1322,17 @@ invalid input. Append the SDK's `bindings/basic/sort.bas` and
 builds both link `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
 
 [Supplier revision](https://github.com/CrispStrobe/CrispLib/tree/08c26a51778de3a2a2a24c6f5822eb4b8474a530).
+
+## Explicit PRNG state
+
+Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
+or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
+with the supplier's `c/core/prng.c` and `-I"$SDK" -I"$SDK/include"`.
+The result is 171. Keep the return value as the state for the next call.
+The generator accepts integer states 1 through 30268. Out-of-range
+states return 0, as do fractional numbers in the rich profile.
+Native BBCSDL and restricted browser BBCSDL can append the supplier's
+`prng-interpreter.bas` (with the native SYS shim) or `prng-standalone.bas`
+respectively.
+
+[Supplier adapters](https://github.com/CrispStrobe/CrispLib/tree/f7b42383265c24af9b7f8d49d561cd743e910f9f/bindings/basic)
