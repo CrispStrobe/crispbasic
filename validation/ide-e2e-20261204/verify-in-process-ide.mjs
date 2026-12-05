@@ -12,6 +12,7 @@ import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs'
 import {tooltipMouse, uiInput} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures} from './touchide-files-probe.mjs';
+import {makeHello} from './make-hello.mjs';
 
 const args = process.argv.slice(2);
 const packaged = args[0] === '--app';
@@ -278,9 +279,15 @@ PROCrespond`) + profiling;
         const hash = createHash('sha256').update(await readFile(join(directory, artifact))).digest('hex');
         assert.equal(hash, newFile ? '900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca' :
             'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd');
-        if (edit) assert.ok((await readFile(join(directory, 'hello.bbc'))).includes('headless-check'), 'IDE saved the edited remark');
         await mkdir(result);
-        const summary = {name, exitCode, ...(newFile ? {starterSha256: hash} : {bmpSha256: hash}), ...(edit ? {savedEdit: true} : {})};
+        const summary = {name, exitCode, ...(newFile ? {starterSha256: hash} : {bmpSha256: hash})};
+        if (edit) {
+            const saved = await readFile(join(directory, 'hello.bbc'));
+            assert.deepEqual(saved, makeHello(' headless-check'), 'IDE saved the complete edited tokenized program');
+            summary.savedEdit = true;
+            summary.savedBytes = saved.length;
+            summary.savedSha256 = createHash('sha256').update(saved).digest('hex');
+        }
         if (debug) {
             assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
             summary.debugEvents = debugEvents.split('\n');

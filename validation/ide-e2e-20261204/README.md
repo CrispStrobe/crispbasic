@@ -286,7 +286,8 @@ node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
 ```
 
 The verifier uses the dummy video driver. Set `CRISPBASIC_IDE_EDIT=1` to
-edit and save the fixture before launching it. Set `CRISPBASIC_IDE_NEW_FILE=1`
+edit and save the fixture before launching it. The verifier compares every
+byte of the saved tokenized program. Set `CRISPBASIC_IDE_NEW_FILE=1`
 for the TouchIDE starter-file scenario. `CRISPBASIC_IDE_FILES=1` checks
 rename, copy, delete, paste and new folder on a disposable TouchIDE fixture.
 `CRISPBASIC_IDE_UI=1` captures SDLIDE dark mode and a populated keyword
