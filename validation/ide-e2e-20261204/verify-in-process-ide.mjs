@@ -5,6 +5,7 @@ import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
+import {parseArgs} from 'node:util';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
@@ -15,19 +16,20 @@ import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
 
-const args = process.argv.slice(2);
-const packaged = args[0] === '--app';
-const bundle = packaged ? resolve(args[1] ?? '') : undefined;
-const contents = packaged ? join(bundle, 'Contents') : undefined;
-const resources = packaged ? join(contents, 'Resources') : undefined;
-if ((packaged && (process.platform !== 'darwin' || args.length !== 3 || !bundle.endsWith('.app'))) ||
-    (!packaged && (args.length !== 4 || !['SDLIDE', 'touchide'].includes(args[0]))))
+const {values, positionals} = parseArgs({allowPositionals: true, options: {
+    app: {type: 'string'}, reopen: {type: 'string'}
+}});
+const packaged = values.app !== undefined;
+const bundle = packaged ? resolve(values.app) : undefined;
+const resources = packaged ? join(bundle, 'Contents', 'Resources') : undefined;
+if ((packaged && (process.platform !== 'darwin' || positionals.length !== 1 || !bundle.endsWith('.app'))) ||
+    (!packaged && (positionals.length !== 4 || !['SDLIDE', 'touchide'].includes(positionals[0]) || values.reopen !== undefined)))
     throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
-        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR');
+        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR [--reopen SAVED.bbc]');
 
-const [, app, pack] = args;
-const output = args.at(-1);
-let name = args[0];
+const [, app, pack] = positionals;
+const output = positionals.at(-1);
+let name = positionals[0];
 if (packaged) {
     runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
@@ -35,8 +37,10 @@ if (packaged) {
     name = metadata.name;
 }
 const sdlide = name === 'SDLIDE';
-const tap = process.env.CRISPBASIC_IDE_TAP === '1';
-if (tap && (!packaged || sdlide)) throw new Error('Tap requires --app with the TouchIDE preview');
+const reopen = values.reopen !== undefined;
+const requestedTap = process.env.CRISPBASIC_IDE_TAP === '1';
+if (requestedTap && (!packaged || sdlide)) throw new Error('Tap requires --app with the TouchIDE preview');
+const tap = requestedTap || (reopen && !sdlide);
 const profile = sdlide && process.env.CRISPBASIC_IDE_PROFILE === '1';
 const recovery = process.env.CRISPBASIC_IDE_RECOVERY === '1';
 if (recovery && (!packaged || !sdlide)) throw new Error('Recovery requires --app with the SDLIDE preview');
@@ -49,7 +53,11 @@ const newFile = !sdlide && process.env.CRISPBASIC_IDE_NEW_FILE === '1';
 const debug = sdlide && process.env.CRISPBASIC_IDE_DEBUG === '1';
 const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
-if ([recovery, chooser, addin, tap, process.env.CRISPBASIC_IDE_EDIT === '1', newFile, debug, ui, files].filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
+const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.CRISPBASIC_IDE_EDIT === '1',
+    newFile, debug, ui, files];
+if (scenarios.filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
+const savedFixture = reopen ? await readFile(values.reopen) : undefined;
+if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
@@ -65,7 +73,10 @@ IF probeSample%=24 THEN PROCprobeEvent(&300,115,&C0,"")
 IF probeSample%<38 THEN ENDPROC
 ENDIF` : ''}
 IF a%(0)=0 AND probeStage%=0 THEN
-${recovery ? recoveryRetry : ''}probeStage%=1
+${reopen ? `IF probeSample%=0 THEN probeSample%=TIME+35
+IF TIME<probeSample% THEN ENDPROC
+OSCLI "SCREENSAVE reopened-editor.bmp"
+` : ''}${recovery ? recoveryRetry : ''}probeStage%=1
 PROCprobeEvent(&401,251,9,"")
 ENDPROC
 ENDIF
@@ -155,9 +166,10 @@ async function runEditor(executable, commandArgs, cwd, env) {
         try { process.kill(-child.pid, signal); }
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
-    let stdout = '', stderr = '', recoveryDiagnostic, addinRendered = false;
+    let stdout = '', stderr = '', recoveryDiagnostic, addinRendered = false, reopenedEditVisible = false;
     child.stdout.on('data', chunk => {
         stdout = (stdout + chunk.toString('latin1')).slice(-16000);
+        if (reopen && stdout.includes('IDE e2e runs headless-check')) reopenedEditVisible = true;
         if (recovery && stdout.includes('Cannot run the SDLIDE child interpreter'))
             recoveryDiagnostic = 'Cannot run the SDLIDE child interpreter';
         if (addin && !addinRendered && stdout.includes('Examining line') && stdout.includes('Main program')) {
@@ -177,7 +189,7 @@ async function runEditor(executable, commandArgs, cwd, env) {
             child.once('error', reject);
             child.once('close', (code, signal) => resolveStatus(code ?? signal));
         });
-        return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic, addinRendered};
+        return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic, addinRendered, reopenedEditVisible};
     } finally {
         clearTimeout(watchdog);
         clearTimeout(killTimer);
@@ -237,9 +249,10 @@ PROCrespond`) + profiling;
     await writeFile(program, prepareSource(instrumented, {filename: program}).numberedSource, 'latin1');
     let run;
     if (packaged) {
-        if (chooser) {
+        if (reopen || chooser) {
             await mkdir(directory, {recursive: true});
-            await writeFile(join(directory, chooserFilename), makeHello(chooserRemark));
+            if (reopen) await writeFile(join(directory, 'hello.bbc'), savedFixture);
+            else await writeFile(join(directory, chooserFilename), makeHello(chooserRemark));
         }
         const dispatcher = join(resources, 'program', 'dispatcher.bas');
         const expected = prepareSource(source, {filename: dispatcher}).numberedSource;
@@ -327,9 +340,18 @@ PROCrespond`) + profiling;
             summary.savedEdit = true;
             summary.savedBytes = saved.length;
             summary.savedSha256 = createHash('sha256').update(saved).digest('hex');
+            await writeFile(join(result, 'saved.bbc'), saved);
+        }
+        if (reopen) {
+            if (sdlide) {
+                assert.ok(run.reopenedEditVisible, 'The reopened edit did not appear in SDLIDE');
+                await copyFile(join(directory, 'reopened-editor.bmp'), join(result, 'reopened-editor.bmp'));
+            }
+            assert.deepEqual(await readFile(join(directory, 'hello.bbc')), savedFixture);
+            summary.reopenedSha256 = createHash('sha256').update(savedFixture).digest('hex');
         }
         if (tap) {
-            assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
+            if (!reopen) assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
             summary.tappedFilename = 'hello.bbc';
             await copyFile(join(directory, 'tap-target.bmp'), join(result, 'tap-target.bmp'));
         }

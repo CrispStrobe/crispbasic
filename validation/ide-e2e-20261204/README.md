@@ -393,6 +393,21 @@ CRISPBASIC_IDE_TAP=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs 
   --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_TAP_RESULTS
 ```
 
+The edit scenario exports the checked tokenized program as `saved.bbc`.
+Pass that file to `--reopen` in a second invocation to put the saved bytes
+in a fresh preview workspace. SDLIDE displays the restored remark before
+Run. TouchIDE launches the restored file through its file list. Both
+checks compare the resulting bitmap and confirm that the saved file bytes
+survive the run.
+
+```sh
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_SAVE_RESULTS
+node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_REOPEN_RESULTS \
+  --reopen SDLIDE_SAVE_RESULTS/saved.bbc
+```
+
 The optional contrast preview uses the pipe renderer and embeds standalone
 macOS Node.js. For comparing colours, this preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
