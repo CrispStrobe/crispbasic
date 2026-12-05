@@ -25,6 +25,8 @@ The P15/EM03 pilot in #73 exported readable EM44 `.e` and linked that module wit
 
 On 5 December the default EM44 profile admitted 8 of 109 repository fixtures. Those eight and 14 arithmetic, byte-output and control-flow cases matched fixed stdout, stderr and exit status on host C89, ACK `em_int` and ACK Linux i386 under QEMU. Relinking each published `.e` reproduced its `.em` byte for byte. The census retained all 101 positioned refusals. The compact frontend now reports unsupported numeric `INPUT` at its authored statement. [Execution receipt](validation/em44-corpus-20261205/em44.json) · [CLI and output regressions](tests/compiler-em44-output.test.mjs)
 
+The Linux x86-64 EM44 package now verifies its 21 files before building. After relocation, all 22 linked images matched the preceding corpus run byte for byte. The CLI and API also produced identical readable EM for the same BASIC program in different build directories. Substituting a helper or removing the runtime preserved the previous output pair. [Package receipt](validation/em44-package-20261205/em44.json) · [Failure controls](tests/compiler-em44-package.test.mjs)
+
 ## IDE compilation and packaging
 
 On 3 December the P20 work pinned the unchanged upstream SDLIDE and TouchIDE sources, inventoried their compiler refusals, and packaged the original tokenized SDLIDE. A relocated Linux x64 executable successfully edited and saved a document, ran its child, returned to the editor and reopened the saved program. The package retained its resources until the child exited. [Packaging and interaction receipts](validation/ide-packaging-20261203/README.md)

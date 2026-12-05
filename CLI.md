@@ -34,6 +34,7 @@ crispbasic serve program.html
 crispbasic bundle program.bas --profile headless --target web -o console.html
 crispbasic compile program.bas -o program
 crispbasic compile program.bas --emit-c -o program.c
+crispbasic compile program.bas --target em44 --ack-em-package "/opt/ACK EM44" -o program.em
 crispbasic compile program.bas --target arduino-uno -o program.hex
 crispbasic compile program.bas --target pico --pico-sdk /path/to/pico-sdk -o program.uf2
 ```
@@ -60,6 +61,10 @@ simulation or hardware test has actually run. Unsupported BASIC is rejected
 before output is written. See [COMPILER.md](COMPILER.md) and
 [COMPILING-BOARDS.md](COMPILING-BOARDS.md) for the subset, numeric profiles and
 board toolchain requirements.
+
+On Linux x86-64, `--ack-em-package DIR` selects the packaged EM44 build.
+The result includes the manifest SHA-256 and the hashes of the linked `.em`
+and readable `.e` files. [Stage and relocate the provider](ACK-INTEGRATION.md#verified-em44-package-on-linux-x86-64)
 
 ## Debug compiled native programs
 

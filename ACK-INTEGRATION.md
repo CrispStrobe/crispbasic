@@ -421,6 +421,36 @@ integer arithmetic, so the richer binary64/x64 runtimes (exact wide
 intermediates, dynamic strings, PROC/FN, error handlers) are not ported. A
 direct CrispBASIC EM emitter and browser EM ingestion are future work.
 
+### Verified EM44 package on Linux x86-64
+
+Start with the installation built by `scripts/install-ack-em.sh` above. From the
+CrispBASIC checkout, stage the provider in a new directory and move it before building.
+
+```sh
+node scripts/package-ack-em44.mjs .build/toolchains/ack-em .build/em44-staging
+mv .build/em44-staging ".build/ACK EM44"
+node scripts/package-ack-em44.mjs --verify ".build/ACK EM44"
+node bin/crispbasic.mjs compile tests/fixtures/compact-cross.bas --target em44 \
+  --ack-em-package ".build/ACK EM44" -o .build/compact.em --json
+(cd .build && "./ACK EM44/lib/ack/em_int" compact.em)
+```
+
+Staging records 21 assets from the selected installation and the bundled notices.
+The manifest identifies the ACK source revision, target, host, role, byte length
+and SHA-256 of each file. Every packaged build verifies the inventory and uses
+the selected driver and descriptors in a private working directory. A wrong
+helper, missing archive or extra header stops the build before ACK runs. The
+JSON result includes `provider.manifestSha256`. Staging assumes a trusted ACK
+installation. For a distributed package, verify the manifest digest against the
+one supplied by its publisher.
+
+The [local package receipt](validation/em44-package-20261205/em44.json) records
+the verified manifest, the three engines' byte output and exit status, and each
+relinked image's digest. The [corpus test](tests/compiler-em44.test.mjs) also
+compares the CLI's output pair with the API's in a second directory. Host GCC
+and QEMU belong to the independent comparison. The Linux x86-64 tools in this
+run executed with glibc 2.41.
+
 ## EM22: the same route on ACK's 16-bit EM model
 
 `em22` uses the identical recipe with `-mem22` (2-byte words and pointers,
