@@ -108,7 +108,10 @@ versioned release installed by another user are separate states. The records
 above preserve their original tested revisions; a later source change does
 not inherit that qualification automatically. The
 [desktop release plan](PLAN.md#desktop-packages-and-release) lists the
-remaining packaging and installation checks.
+remaining packaging and installation checks. A local macOS ARM64 run
+installed the private development tarball offline, relocated it, and used
+it to compile a native program and bundle a signed SDL sample.
+[macOS ARM64 installation receipt](validation/macos-arm64-install-20261205/README.md)
 
 The next [desktop delivery milestone](docs/ack-em-roadmap.md#em44-and-desktop-delivery-milestone)
 covers all six OS/architecture cells. It requires durable SDK/tool/runtime
