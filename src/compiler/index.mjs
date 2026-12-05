@@ -273,7 +273,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
     const result = [], delimiters = [];
     // In DATA, READ evaluates the text with con(), which takes the exponent
     // letter and its sign even without digits (1E is 1.0).
-    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
+    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
     let pendingContinuation = null;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
