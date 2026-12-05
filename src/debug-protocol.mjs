@@ -28,6 +28,20 @@ export function validateBreakpoints(lines, options = {}) {
     return [...new Set(lines)];
 }
 
+export function validateDebugArrayIndices(indices) {
+    const rank = Array.isArray(indices) ? indices.length : 0;
+    if (!Number.isInteger(rank) || rank < 1 || rank > 32)
+        throw new RangeError('array inspection requires 1 to 32 indices');
+    const result = [];
+    for (let axis = 0; axis < rank; axis++) {
+        const index = indices[axis];
+        if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
+            throw new RangeError('array indices must be integers from 0 to 2147483647');
+        result.push(index);
+    }
+    return result;
+}
+
 export function encodeDebugCommand(cmd, payload = {}) {
     if (!DEBUG_COMMANDS.includes(cmd)) throw new TypeError(`unknown debug command: ${cmd}`);
     if (!payload || typeof payload !== 'object' || Array.isArray(payload))
@@ -42,17 +56,7 @@ export function encodeDebugCommand(cmd, payload = {}) {
         if (cmd === 'inspectElement') {
             if (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'indices'))
                 throw new TypeError('expected an ordinary BASIC array name and indices');
-            const {indices} = payload;
-            const rank = Array.isArray(indices) ? indices.length : 0;
-            if (!Number.isInteger(rank) || rank < 1 || rank > 32)
-                throw new RangeError('array inspection requires 1 to 32 indices');
-            command.indices = [];
-            for (let axis = 0; axis < rank; axis++) {
-                const index = indices[axis];
-                if (!Number.isSafeInteger(index) || index < 0 || index > MAX_DEBUG_LINE)
-                    throw new RangeError('array indices must be integers from 0 to 2147483647');
-                command.indices.push(index);
-            }
+            command.indices = validateDebugArrayIndices(payload.indices);
         } else if (Object.keys(payload).length !== 1) {
             throw new TypeError('array dimensions require only the array name');
         }
