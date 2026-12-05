@@ -1696,9 +1696,9 @@ includes the provider checks and the standalone Spectrum replay.
 ## Explicit PRNG state
 
 The combined SDK revision contains CRC, search, sort, PRNG, hexadecimal,
-JSON, INI, Q8.8 and Base64. Use it to link the providers together or to build
-the browser runtime with JSON, INI, Q8.8 and Base64 enabled. The browser build
-verifies the selected provider inputs by hash. [Combined CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/984a363143b37ca5b3e2d7c8deb73117e5cd98b2).
+JSON, INI, Q8.8, and both Base64 providers. Use it to link the providers together
+or to build the browser runtime with JSON, INI, Q8.8 and both Base64 providers enabled. The browser build
+verifies the selected provider inputs by hash. [Combined CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/f133c3a42a11b3b842c02f140a96178932be84e6).
 
 Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
 or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
@@ -1802,6 +1802,12 @@ Native BBCSDL programs append the SDK's `bindings/basic/q8-interpreter.bas`
 linked with the provider. For the browser interpreter, set
 `CRISPLIB_Q8_ROOT=/path/to/CrispLib` when running `node scripts/build-wasm.mjs`.
 The worker, flat release and offline HTML carry the provider's MIT notice.
+
+## Bounded Base64 encoding
+
+The `--allow-crisplib-base64-encode` option enables `FNclb64eput(index,byte)` and `FNclb64eread(capacity,field)` in rich C99 and compact C89 output. Link with `c/core/base64_encode.c` and include both the CrispLib root and its `include` directory. The native interpreter uses `bindings/basic/base64_encode-interpreter.bas` and the matching C SYS shim. The optional browser build selects this provider with `CRISPLIB_BASE64_ENCODE_ROOT`.
+
+Stage 0–93 binary bytes in order. Index zero starts a fresh request. Use `FNclb64eput(-1,0)` for empty input. Read with capacity 0–124 and field −1 for the encoded length. A zero-based field returns an ASCII code. A short capacity returns −2 and permits a retry. For example, staging the byte 255 yields four output bytes, 47, 119, 61, 61 (`/w==`). The decoder has a separate buffer, so a program can feed the encoder output directly to it.
 
 ## Bounded Base64 decoding
 
