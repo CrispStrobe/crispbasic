@@ -2105,11 +2105,9 @@ class Parser {
             } else {
                 def.body = this.sequence(['DEF']);
                 // Reaching the next DEF skips its header and shares the later
-                // records (e.g. dlglib FN_getproc). An exhaustive inline IF
-                // at the end of this body already returns on every path.
-                if (this.is('DEF') && !def.body.some(statement => statement.kind === 'return') &&
-                    !endsInlineStatement(def.body.at(-1), ['return']) &&
-                    this.tokens[this.i + 1]?.kind === 'name' && this.tokens[this.i + 1].value.startsWith('FN')) {
+                // records (e.g. dlglib FN_getproc).
+                if (this.is('DEF') && this.tokens[this.i + 1]?.kind === 'name' &&
+                    this.tokens[this.i + 1].value.startsWith('FN') && !this.fnReturnsBeforeDefinition(def)) {
                     this.fallIntoDefinition(def);
                 }
             }
@@ -2146,6 +2144,16 @@ class Parser {
             body.push(...this.sequence(['ENDPROC', 'DEF']));
         }
         return body;
+    }
+    fnReturnsBeforeDefinition(def) {
+        const result = def.body.findLast(statement => endsInlineStatement(statement, ['return']));
+        if (!result) return false;
+        if (!def.jumpLines) return true;
+        // A numbered record after the result remains enterable by a jump,
+        // including a blank or REM that simply falls into the shared body.
+        // A computed destination can name any such record.
+        return !this.prepared.lines.some(({line, basicLine}) => line > result.t.line && line < this.token.line &&
+            (def.jumpLines.has(null) || def.jumpLines.has(basicLine)));
     }
     fallIntoDefinition(def) {
         // A PROC body without ENDPROC runs into the next DEF line, which the
@@ -2205,6 +2213,16 @@ class Parser {
         const start = this.i, context = this.context, blockIfDepth = this.blockIfDepth;
         try {
             const node = this.parseStatement();
+            // Preserve possible side entries into records after an FN result.
+            // Use the same signed BASIC line conversion as frame validation.
+            if (context?.name.startsWith('FN') && (node.kind === 'on-jump' ||
+                (node.target && ['goto', 'gosub', 'gosub-return'].includes(node.kind)))) {
+                context.jumpLines ??= new Set();
+                for (const target of node.targets ?? [node.target]) {
+                    const literal = literalInteger(target);
+                    context.jumpLines.add(literal === null ? null : Number(BigInt.asIntN(32, literal)));
+                }
+            }
             if (this.linkUnit !== null && libraryRefusedStatements.has(node.kind))
                 this.error('line-number jumps in library code are outside the compiled library subset ' +
                     '(the reference resolves line numbers in the program, not the library)', this.tokens[start], 'unsupported-library-form');
