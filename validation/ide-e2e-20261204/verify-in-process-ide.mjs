@@ -68,12 +68,13 @@ if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen
 const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
-const unbufferedOutput = addin || menuTiming ? {NSUnbufferedIO: 'YES'} : {};
+const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbufferedIO: 'YES'} : {};
 const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
+const runProgram = {x: 290, y: 39};
 const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenCocoa, profile) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
@@ -101,13 +102,12 @@ probeStage%=2
 ENDPROC
 ENDIF
 IF a%(0)=4 AND probeStage%=2 THEN
-probeStage%=3
-PROCprobeEvent(&300,&40000051,0,"")
+probeStage%=3${reopen ? '' : '\nPROCprobeEvent(&300,&40000051,0,"")'}
 ENDPROC
 ENDIF
 IF a%(0)=4 AND probeStage%=3 THEN
 probeStage%=4
-PROCprobeEvent(&300,13,0,"")
+${reopen ? `PROCprobeEvent(&401,${runProgram.x},${runProgram.y},"")` : 'PROCprobeEvent(&300,13,0,"")'}
 ENDPROC
 ENDIF
 IF a%(0)=0 AND probeStage%=4 THEN
@@ -227,6 +227,15 @@ try {
     if (debug) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + debugSetup + '\nPROCbridge\n') + debugProcedures;
     }
+    // A pushed button event does not update the dummy driver's pointer.
+    // Move onto Run Program one menu poll before clicking its row.
+    if (reopen && sdlide) instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', `WHEN 5:
+IF probeStage%=3 OR probeStage%=4 THEN
+r%(0)=2*${runProgram.x}:r%(1)=2*(@vdu%!212-${runProgram.y}):r%(2)=0
+ELSE
+MOUSE r%(0),r%(1),r%(2)
+ENDIF
+rc%=3`);
     if (ui) instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tooltipMouse);
     if (tap) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\ntapPolls%=0:tapY%=0\nPROCbridge\n')
