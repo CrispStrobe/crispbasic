@@ -105,6 +105,7 @@ export const restCases = [
     },
     {
         name: 'OPT and NOP assemble at P% (Q% the high half); liston is LOCAL and reset by ]',
+        armv7Refusal: {line: 7, prefix: '         0\r\n'},
         source: lines('DIM p%% 100 : p%% = (p%% + 7) AND -8 : PROCa', 'PRINT ?419', 'END',
             'DEF PROCa', 'LOCAL P%, Q%, ?419', 'PRINT ?419', ']^P% = p%% + 1 : [OPT 0:nop:nop:]',
             'PRINT ?419, (P% AND &FFF) = ((p%% + 12) AND &FFF), Q% = (p%% >> 32), ~!p%%, ~p%%!4, ~p%%!8', 'ENDPROC')

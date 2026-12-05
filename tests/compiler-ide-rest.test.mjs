@@ -24,6 +24,16 @@ for (const fixture of restCases)
         t.after(() => session.dispose());
         const reference = await session.run(fixture.source, {filename: 'rest.bas'});
         const result = await compiledRun(t, fixture.source, {libraries});
+        if (target.architecture === 'arm' && fixture.armv7Refusal) {
+            const {line, prefix} = fixture.armv7Refusal;
+            assert.equal(reference.status, 'completed', JSON.stringify(reference.error));
+            assert.ok(reference.text.startsWith(prefix), JSON.stringify(reference.text));
+            assert.equal(result.stdout.toString('latin1'), prefix);
+            assert.equal(result.status, 1, result.stderr.toString());
+            assert.match(result.stderr.toString(), new RegExp(
+                `^BASIC line ${line}: unsupported-memory-access: the inline assembler is compiled for AArch64 and x86-64 hosts only \\(address &[0-9A-Fa-f]+\\)\\n$`));
+            return;
+        }
         assert.deepEqual(result.stdout, Buffer.from(reference.output),
             `compiled=${JSON.stringify(result.stdout.toString('latin1'))}\nBBCSDL=${JSON.stringify(reference.text)}`);
         if (reference.status === 'completed') {
