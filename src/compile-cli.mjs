@@ -28,6 +28,7 @@ By default write program.c and build a native executable with GCC.
   --allow-crisplib-sort  Enable the signed ordering helper with --emit-c and the CrispLib provider
   --allow-crisplib-search  Enable indexed lower-bound helpers with --emit-c and the CrispLib provider
   --allow-crisplib-calendar  Enable Gregorian month lengths and date validation with --emit-c and CrispLib
+  --allow-crisplib-ceildiv  Enable bounded ceiling division with --emit-c and CrispLib
   --allow-crisplib-gcd  Enable the greatest common divisor with --emit-c and CrispLib
   --allow-crisplib-isqrt  Enable bounded integer square root with --emit-c and CrispLib
   --allow-crisplib-popcount16  Enable a population count of two octets with --emit-c and CrispLib
@@ -97,6 +98,7 @@ export async function runCompileCli(
                 'allow-crisplib-sort': {type: 'boolean'},
                 'allow-crisplib-search': {type: 'boolean'},
                 'allow-crisplib-calendar': {type: 'boolean'},
+                'allow-crisplib-ceildiv': {type: 'boolean'},
                 'allow-crisplib-gcd': {type: 'boolean'},
                 'allow-crisplib-isqrt': {type: 'boolean'},
                 'allow-crisplib-popcount16': {type: 'boolean'},
@@ -121,7 +123,7 @@ export async function runCompileCli(
             writeOut(HELP);
             return;
         }
-        const crispLibFlags = ['allow-crisplib-crc8', 'allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-calendar', 'allow-crisplib-gcd', 'allow-crisplib-isqrt', 'allow-crisplib-popcount16', 'allow-crisplib-sort',
+        const crispLibFlags = ['allow-crisplib-crc8', 'allow-crisplib-crc16', 'allow-crisplib-search', 'allow-crisplib-calendar', 'allow-crisplib-ceildiv', 'allow-crisplib-gcd', 'allow-crisplib-isqrt', 'allow-crisplib-popcount16', 'allow-crisplib-sort',
             'allow-crisplib-prng', 'allow-crisplib-hex', 'allow-crisplib-json', 'allow-crisplib-ini', 'allow-crisplib-q8', 'allow-crisplib-base64', 'allow-crisplib-base64-encode', 'allow-crisplib-hex-encode'];
         if (values['list-targets']) {
             if (positionals.length) throw new Error('--list-targets does not accept a source file');
@@ -194,6 +196,7 @@ export async function runCompileCli(
             allowCrispLibSort: values['allow-crisplib-sort'] ?? false,
             allowCrispLibSearch: values['allow-crisplib-search'] ?? false,
             allowCrispLibCalendar: values['allow-crisplib-calendar'] ?? false,
+            allowCrispLibCeildiv: values['allow-crisplib-ceildiv'] ?? false,
             allowCrispLibGcd: values['allow-crisplib-gcd'] ?? false,
             allowCrispLibIsqrt: values['allow-crisplib-isqrt'] ?? false,
             allowCrispLibPopcount16: values['allow-crisplib-popcount16'] ?? false,

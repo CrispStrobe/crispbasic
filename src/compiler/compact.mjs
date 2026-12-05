@@ -338,7 +338,7 @@ class CompactGenerator {
         } else if (node.kind === 'prng-next') {
             const state = this.expression(node.args[0]);
             value = `(cb_int)cl_basic_prng_next(${state})`;
-        } else if (node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
+        } else if (node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'ceildiv-call' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar') {
             const args = node.args.map(arg => this.expression(arg));
             const name = node.kind === 'crc8-byte' ? 'cl_basic_crc8' : node.kind === 'q8-mul' ? 'cl_basic_q8_mul' :
                 node.kind === 'ini-call' ? 'cl_front_ini_' + node.name.slice('FNclini'.length) :
@@ -347,6 +347,7 @@ class CompactGenerator {
                 node.kind === 'hex_encode-call' ? 'cl_front_hex_encode_' + node.name.slice('FNclhexe'.length) :
                 node.kind === 'json-call' ? 'cl_front_json_' + node.name.slice('FNcljson'.length) :
                 node.kind === 'calendar-days' ? (node.name === 'FNcldatevalid' ? 'cl_basic_date_valid' : 'cl_basic_days_in_month') :
+                node.kind === 'ceildiv-call' ? 'cl_basic_ceildiv' :
                 node.kind === 'gcd-call' ? 'cl_basic_gcd' :
                 node.kind === 'popcount16-call' ? 'cl_basic_popcount16' :
                 node.kind === 'hex-pair' ? 'cl_basic_hex_pair' : node.kind === 'sort-scalar' ? 'cl_basic_sort_after' :
@@ -366,7 +367,7 @@ class CompactGenerator {
                     node.name === 'SGN' ? `(${argument} < 0 ? (cb_int)-1 : ${argument} > 0 ? (cb_int)1 : (cb_int)0)` : argument;
             } else this.error(`function ${node.name} is outside the compact integer subset`, node);
         } else this.error(`${node.name || node.value || node.kind} is outside the compact integer subset`, node);
-        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next' || node.kind === 'isqrt-call') && this.parser.hasContinuations)
+        if ((node.kind === 'builtin' || node.kind === 'crc16-byte' || node.kind === 'crc8-byte' || node.kind === 'q8-mul' || node.kind === 'base64-call' || node.kind === 'base64_encode-call' || node.kind === 'hex_encode-call' || node.kind === 'ini-call' || node.kind === 'json-call' || node.kind === 'hex-pair' || node.kind === 'calendar-days' || node.kind === 'ceildiv-call' || node.kind === 'gcd-call' || node.kind === 'popcount16-call' || node.kind === 'search-scalar' || node.kind === 'sort-scalar' || node.kind === 'prng-next' || node.kind === 'isqrt-call') && this.parser.hasContinuations)
             this.emit(`cb_line = ${node.endLine}UL;`);
         this.emit(`${output} = ${value};`);
         return output;
@@ -616,6 +617,7 @@ class CompactGenerator {
             (this.parser.hasCrispLibSort ? '\n#include "bindings/basic/sort-arguments.h"\n' : '') +
             (this.parser.hasCrispLibSearch ? '\n#include "bindings/basic/search-arguments.h"\n' : '') +
             (this.parser.hasCrispLibCalendar ? '\n#include "bindings/basic/calendar-arguments.h"\n' : '') +
+            (this.parser.hasCrispLibCeildiv ? '\n#include "bindings/basic/ceildiv-arguments.h"\n' : '') +
             (this.parser.hasCrispLibGcd ? '\n#include "bindings/basic/gcd-arguments.h"\n' : '') +
             (this.parser.hasCrispLibIsqrt ? '\n#include "bindings/basic/isqrt-arguments.h"\n' : '') +
             (this.parser.hasCrispLibPopcount16 ? '\n#include "bindings/basic/popcount16-arguments.h"\n' : '') +
