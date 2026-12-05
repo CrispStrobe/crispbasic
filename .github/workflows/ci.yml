@@ -35,10 +35,10 @@ jobs:
       - run: node .github/scripts/check-vendor-export.mjs
 
       - name: Check out the qualified Base64 provider and vectors
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
-          ref: 9eb8111a7a8173adcbbf8cb10f37995d3da757e1
+          ref: 984a363143b37ca5b3e2d7c8deb73117e5cd98b2
           path: checkouts/crisplib
           persist-credentials: false
       - name: Run Base64 vectors through the installed crispbasic frontend

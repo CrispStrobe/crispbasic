@@ -1696,9 +1696,9 @@ includes the provider checks and the standalone Spectrum replay.
 ## Explicit PRNG state
 
 The combined SDK revision contains CRC, search, sort, PRNG, hexadecimal,
-JSON and INI. Use it to link the providers together or to build the browser
-runtime with JSON and INI enabled. The browser build verifies its JSON and INI
-inputs by hash. [Combined CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/702c575b323bb39591df61fe881b87081c4c1ce2).
+JSON, INI, Q8.8 and Base64. Use it to link the providers together or to build
+the browser runtime with JSON, INI, Q8.8 and Base64 enabled. The browser build
+verifies the selected provider inputs by hash. [Combined CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/984a363143b37ca5b3e2d7c8deb73117e5cd98b2).
 
 Compile `PRINT FNclprngnext(1)` with `--emit-c --allow-crisplib-prng`
 or set `allowCrispLibPrng: true` in the compiler API. Link the emitted C
@@ -1809,4 +1809,4 @@ The optional `--allow-crisplib-base64` flag enables two integer functions in ric
 
 `FNclb64put(index,byte)` stages ASCII codes in order, up to 124 bytes. Index zero starts a request. Use `FNclb64put(-1,0)` for empty input. `FNclb64read(capacity,-1)` returns the decoded length, and a zero-based field returns a decoded byte. The capacity is 0 through 93. For example, staging 81, 81, 61, 61 (`QQ==`) returns byte 65 at field zero. The first successful read finalizes the request in place. Every new program starts empty.
 
-The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/work/base64-consumers/docs/base64-basic-logo.md).
+The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/984a363143b37ca5b3e2d7c8deb73117e5cd98b2/docs/base64-basic-logo.md).
