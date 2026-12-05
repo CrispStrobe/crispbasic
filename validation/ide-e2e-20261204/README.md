@@ -317,6 +317,11 @@ open "APPS/CrispBASIC SDLIDE In Process.app"
 open "APPS/CrispBASIC TouchIDE In Process.app"
 ```
 
+Build and stage the runtime from the same checkout as the preview. The
+packager checks the SDL host patch and launcher source recorded in the
+runtime receipt. An older host can start the editor and still hang when
+its debugger launches a child.
+
 For comparing colours, the optional contrast preview draws active and
 disabled glyphs directly with distinct palette colours. It records the
 adjustment in its build receipt and keeps a separate preview workspace.
