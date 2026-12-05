@@ -76,12 +76,12 @@ const inlineIfApplications = new Map([...inlineIfFixtures].flatMap(([name, refer
 const requiredFixtureIds = [
     ...['portable', 'return-parameters', 'binary-vdu', 'binary-input', 'nonzero-exit',
         ...numericFixtures.keys(), ...blockIfFixtures.keys(), ...inlineIfFixtures.keys(),
-        ...(options.errorTrapping ? ['error-trapping',
+        ...(options.errorTrapping ? ['error-trapping', 'val-decimal-overflow',
             ...consumingValueCases.filter(fixture => fixture.compiledWasmId).map(fixture => fixture.compiledWasmId)] : [])].flatMap(name =>
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 64 : 44,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 68 : 44,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');

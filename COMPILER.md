@@ -771,9 +771,11 @@ Potentially owning single-argument builtin values and ordinary assignment
 results use that chain until consumption as well. Compound stores protect both
 operands; rejected unary values are released by the consuming runtime helper.
 The existing SQR cleanup and non-owning numeric inspectors keep their own
-contracts, preserving staged calls and RETURN copyback. Statement-level
-numeric consumers such as COLOUR retain a separately documented ownership
-limitation under [Priority 14](PLAN.md#priority-14-deferred-ack-c89-profile--next-wave-corpus-compatibility).
+contracts, preserving staged calls and RETURN copyback. `COLOUR` and `COLOR`
+release a rejected string argument when BASIC catches the type error. A handler
+can still read the original string variable. Earlier arguments keep their
+side effects, later arguments are skipped, and the command emits its VDU
+bytes only after every argument has converted successfully.
 
 Whole-array actuals in scalar RETURN positions, expression or parenthesized
 actuals, `TIME` destinations, and duplicate formal names remain explicit refusals. Argument functions that
@@ -1494,6 +1496,34 @@ and exponent conversion. Substituting a host's `strtod` would change observable
 rounding and overflow boundaries. These cases, integer-returning functions,
 64-bit shift intermediates and typed `FOR` bounds have differential fixtures
 for both profiles.
+
+For a string made entirely of repeated `9` digits, `VAL` has two distinct
+boundaries. An unsuffixed numeric variable can retain positive infinity
+after the floating-point range is exceeded. The decimal scaling operation
+itself can also raise BASIC error 20 (`Number too big`).
+
+| Reference representation | Last finite digit count | Digit counts returning positive infinity | First digit count raising error 20 |
+| --- | ---: | ---: | ---: |
+| Binary64 (Wasm) | 308 | 309–530 | 531 |
+| Extended (Linux x64) | 4,932 | 4,933–8,210 | 8,211 |
+
+These counts apply to this digit pattern. Leading zeroes, a decimal fraction,
+and an explicit exponent follow their own conversion steps. For example, on
+binary64, `VAL(STRING$(309,"9"))` prints `INF` with the default format.
+Appending `"E0"` or prefixing `"-"` raises error 20 at the evaluation line.
+Printing a stored infinity in fixed format produces `inf`. Comparisons,
+`SGN`, `ABS`, `INT` and checked arithmetic retain their own BASIC semantics.
+Binary64 can negate a stored infinity and print `-INF`. On x64 extended
+precision the interpreter can misinterpret the result as a string. Compiled
+unary minus on this value raises a source-line range error (20).
+
+Native ARM targets share the binary64 decimal limits above. Their subsequent
+integer conversions differ. On ARM64, `INT` and integer expression operands
+saturate to the signed 64-bit endpoints for positive and negative infinity.
+Explicit `%`, `%%`, `&` and `#` stores reject either with error 20. On
+ARMv7 a direct store of positive infinity produces `-1` in a `%` variable
+and `255` in an `&` variable. A store of negative infinity produces `1` in
+both. `%%` and `#` stores reject both signs on ARMv7.
 
 For Pico, the build selects the compiler's full double and `printf`
 implementations instead of the SDK's compact alternatives. For Uno, an original
