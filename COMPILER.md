@@ -1937,3 +1937,18 @@ portable-integer C89 output. Native BBCSDL programs append the supplier's
 For the restricted Wasm interpreter set `CRISPLIB_POPCOUNT16_ROOT` to the
 supplier checkout when running `node scripts/build-wasm.mjs`. Its release
 receipt verifies the provider inputs and carries the MIT notice.
+
+## Integer square root
+
+`FNclisqrt(n)` returns the floor of the square root of an integer from 0
+through 32767. For example, `FNclisqrt(32760)` returns 180 and
+`FNclisqrt(32761)` returns 181. Negative numbers, fractions and numbers above
+32767 return −1. A string raises a numeric type error.
+
+For rich C99 or portable-integer C89 output, select `--allow-crisplib-isqrt
+--emit-c` or set `allowCrispLibIsqrt: true`. Include the CrispLib root and its
+`include` directory and link `c/core/isqrt.c`. Native BBCSDL programs append
+`bindings/basic/isqrt-interpreter.bas` and load the corresponding C SYS shim.
+Build the restricted Wasm interpreter with `CRISPLIB_ISQRT_ROOT` pointing to
+the supplier checkout. The build verifies its header, core and MIT notice and
+records their hashes for release staging.

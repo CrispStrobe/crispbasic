@@ -441,3 +441,17 @@ test('16-bit population count is intrinsic only for opted-in programs that call 
     }
     assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_popcount16/);
 });
+
+test('integer square root reserves only the opted-in function and requires one argument', () => {
+    const source = 'PRINT FNclisqrt(81)\n';
+    const definition = 'DEF FNclisqrt(n)=99\n';
+    for (const target of ['native', 'compact-host']) {
+        const options = {target, allowCrispLibIsqrt: true};
+        assert.throws(() => compileSource(source, {target}), /FNclisqrt/);
+        assert.match(compileSource(source, options).c, /cl_basic_isqrt/);
+        assert.throws(() => compileSource('PRINT FNclisqrt(81,9)\n', options), /expects one argument/);
+        assert.throws(() => compileSource('END\n' + definition, options), /supplied by CrispLib/);
+        assert.doesNotMatch(compileSource('END\n', options).c, /bindings\/basic\/isqrt/);
+    }
+    assert.doesNotMatch(compileSource(source + 'END\n' + definition).c, /cl_basic_isqrt/);
+});

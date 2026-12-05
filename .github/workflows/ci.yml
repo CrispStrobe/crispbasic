@@ -46,6 +46,16 @@ jobs:
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
+      - name: Check out integer square root and its BASIC fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: a279b2f86c4a05dee4a5251c2d9fde16ddc32c91
+          path: checkouts/isqrt
+          persist-credentials: false
+      - name: Replay integer square root through the rich and compact compilers
+        run: python3 checkouts/isqrt/tools/test-isqrt-basic.py --basic .
+
       - name: Check out the population-count provider and BASIC replay
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
