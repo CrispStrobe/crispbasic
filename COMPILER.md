@@ -1085,13 +1085,12 @@ type to an explicitly typed variable before the expression, or use the
 interpreter. Bare `PRINT FNmixed(0)`, explicit PRINT separators, and expressions
 whose successful result type is unambiguous remain supported.
 
-Compilation fails before emitting C when it encounters `EVAL`, inline assembly,
-indirection (`!`, `?`, `$` and related forms), raw-memory `DIM`, dynamic program
-or library loading, native `CALL`/`USR`, `SYS`, `OSCLI`, star OS commands other
-than the graphics-hosted `*ESC`, `*SYS` and `*KEY`, or `PAGE`/`HIMEM` outside hosted
-memory profile 1. It
-does not replace these with no-ops or interpreter calls. The full source is
-checked, including unreachable statements.
+The hosted compiler implements a subset of [run-time EVAL](validation/ide-eval-20261204/README.md),
+[raw memory](validation/ide-memory-20261204/README.md), [SYS calls](validation/ide-sys-20261204/README.md),
+[OS commands](validation/ide-oscmd-20261204/README.md) and [CHAIN/RUN](validation/ide-chain-20261204/README.md).
+Each linked contract identifies the required target, options and supported operations.
+Unsupported syntax, including inline assembler, receives a source-positioned diagnostic.
+The compiler also checks unreachable statements in the main program.
 
 File I/O is refused by default on every compiler target with the
 `unsupported-file-io` diagnostic at its original source line. This includes
@@ -1642,3 +1641,52 @@ Passing a corpus is evidence about the tested behavior, not a claim that every
 possible BBC BASIC program or every resource-constrained board program has
 been proven equivalent. The supported syntax, explicit refusals, target
 profiles and recorded execution evidence define the current contract.
+
+## Optional CrispLib CRC-16 library
+
+With the [tested CrispLib SDK revision](https://github.com/CrispStrobe/CrispLib/tree/259574574bd57690ec3708d1b2c6b89390844daf), the
+rich and compact code generators can call the same C89 checksum routine.
+Use `FNclcrc16(state,octet)` with an initial state of 65535 and one integer byte
+per call. The result is the next unsigned CRC-16/CCITT-FALSE state. Numeric
+inputs outside the state (0…65535) or byte (0…255) range return −1.
+
+```sh
+git clone https://github.com/CrispStrobe/CrispLib.git crisplib-sdk
+git -C crisplib-sdk checkout --detach 259574574bd57690ec3708d1b2c6b89390844daf
+SDK="$(cd crisplib-sdk && pwd)"
+node bin/crispbasic.mjs compile example.bas --allow-crisplib-crc16 --emit-c -o example.c
+clang -std=c99 -I"$SDK" -I"$SDK/include" example.c "$SDK/c/core/crc16.c" -lm -o example
+```
+
+For compact host C89 add `--numeric-profile portable-integer` and use
+`-std=c89`. JavaScript consumers pass `allowCrispLibCRC16: true` to
+`compileSource`. The supplied function name is reserved only with this option.
+The SDK includes the native BBCSDL adapter and executable cross-target fixtures.
+
+## Indexed signed-16 search
+
+Enable the two search reporters with `--allow-crisplib-search --emit-c` or
+`allowCrispLibSearch: true`. Both the rich and portable-integer generators
+include the matching SDK binding when a program uses either reporter.
+The SDK's numbered BASIC routine checks the actual array dimension, searches
+a sorted signed-16 prefix, and returns its lower bound and found flag.
+Append the SDK's `bindings/basic/search.bas` and `search-compiled.bas`
+to your caller, then link the generated C with `c/core/search.c`. See
+[CrispLib's BASIC and Logo search guide](https://github.com/CrispStrobe/CrispLib/blob/259574574bd57690ec3708d1b2c6b89390844daf/docs/search-basic-logo.md)
+for the array contract and a runnable example.
+
+## Bounded signed-16 sort
+
+Use `--allow-crisplib-sort` with `--emit-c` (or `allowCrispLibSort: true`
+through the compiler API). The SDK routine sorts the zero-based, half-open
+range `[clfirst%, cllimit%)` of `cldata%()` in place, after checking all
+`cln%` signed elements. It writes zero to `clstatus%` on success, one on
+invalid input. Append the SDK's `bindings/basic/sort.bas` and
+`bindings/basic/sort-compiled.bas` after the caller. The rich and compact
+builds both link `c/core/sort.c` with `-I"$SDK" -I"$SDK/include"`.
+
+The SDK checkout in the CRC example contains all three modules. To combine them,
+pass all three `--allow-crisplib-*` options with `--emit-c` and link
+`c/core/crc16.c`, `c/core/search.c` and `c/core/sort.c`. The search and sort
+routines each need their BASIC binding files. The [qualification record](validation/crisplib-consumer-20261205/README.md)
+includes the provider checks and the standalone Spectrum replay.

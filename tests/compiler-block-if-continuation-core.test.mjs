@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
+import {CANONICAL_COMPILER_TARGETS} from './fixtures/compiler-target-cases.mjs';
 import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 import {blockIfContinuationCases, blockIfContinuationOracleRefusals} from './compiler-block-if-continuation-cases.mjs';
@@ -54,7 +55,7 @@ for (const fixture of blockIfContinuationCases.filter(item => item.compact)) {
 
 test('all catalog targets preserve integer block conditions and nested physical skips', () => {
     const targets = listCompilerTargets();
-    assert.equal(targets.length, 38);
+    assert.equal(targets.length, CANONICAL_COMPILER_TARGETS.length);
     for (const target of targets) {
         for (const id of ['nested-0-0', 'continued-outer-1-1', 'loops']) {
             const fixture = blockIfContinuationCases.find(item => item.id === id);

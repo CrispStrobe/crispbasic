@@ -14,6 +14,18 @@ The Linux x64 editor builder now redirects this one verified call site to the ex
 
 With this change, [TouchIDE edited and saved the file](linux-touchide-edit.json), ran the edited program through CHAIN, observed child exit 7 and produced the same bitmap as the reference. A separate run [created the 107-byte starter file](linux-touchide-new.json) with SHA-256 `900ea39045f81ed632a3447bb90b609d8c6fb22c2f56671723f5ad3445c1dfca`. A second local run exercised all three scenarios using the [normal optimized editor build](linux-editor-build.json). Both compiled without warnings. The build and interaction receipts include the x87 raw-memory repair. Re-emission after merging the two x86-64 sorter changes reproduced the Linux TouchIDE C hash exactly. The normal Linux x64 SDL job now runs all three compiled workflows, using the staging and headless driver from the [Linux diagnostic branch](https://github.com/CrispStrobe/crispbasic/commit/a3dbeeee7ac53342e398be17fcb891939c300f9f). It uploads the compiler logs and receipts. The reference-font stage stays local to the job.
 
+### Exact tokenized saves on Linux x64
+
+Both compiled editors saved the full 233-byte `hello.bbc` after appending
+` headless-check` to the first remark. The verifier builds the expected
+records from the authored fixture, including the longer first record,
+unchanged later lines and three-byte terminator. The [Linux replay](linux-editor-exact-save.json)
+identifies the staged renderer and the optimized binaries from the existing
+build receipt. Both child runs reproduced the reference bitmap. In two
+additional TouchIDE runs a test preload changed the final `FF` byte to `FE`
+after the editor finished and before verification. The old substring check
+accepted the damaged file. The byte comparison rejected it at offset 232.
+
 ## Compiler and workflow checks
 
 - The [numeric DATA application record](data-dot-wasm.json) contains source, expected bytes and binary hashes for six standalone Wasm applications at `ac0909c`. Each matched the pinned Wasm interpreter on independent Node/WASI execution and on two fresh runs each in the direct and worker hosts.

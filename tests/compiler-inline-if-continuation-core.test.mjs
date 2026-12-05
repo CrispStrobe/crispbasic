@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {CANONICAL_COMPILER_TARGETS} from './fixtures/compiler-target-cases.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {spawnSync} from 'node:child_process';
@@ -65,8 +66,8 @@ for (const item of inlineIfContinuationCases.filter(candidate => candidate.compa
     });
 }
 
-test('all 38 catalog targets emit continued inline selection, outer skips and marker-only joins', () => {
-    assert.equal(targets.length, 38);
+test('all catalog targets emit continued inline selection, outer skips and marker-only joins', () => {
+    assert.equal(targets.length, CANONICAL_COMPILER_TARGETS.length);
     for (const target of targets) {
         for (const id of ['simple-bare-0-noelse', 'simple-then-1-else', 'many-body-0',
             'continued-outer-0', 'continued-outer-1', 'marker-only-0', 'marker-only-1', 'loop']) {

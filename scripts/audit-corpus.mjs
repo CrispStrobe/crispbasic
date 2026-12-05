@@ -38,7 +38,14 @@ const graphicsFiles = new Map([
     ['escape-inkey', 2], ['escape-disabled', 1], ['system-flags', 2], ['function-key', 1], ['escape-trapped', 2],
     ['event-time', 2], ['event-mouse', 4], ['event-close', 2], ['event-move', 2], ['event-sys', 1]
 ].map(([name, line]) => [`examples/compiler/interactive-${name}.bas`, line]));
+// These source fixtures exercise an explicitly linked SDK. Without the
+// provider, the compiler and both reference interpreters stop at the first call.
+const sortProviderFixtures = new Set([
+    'file:validation/crisplib-sort-20261205/scalar.bas',
+    'file:validation/crisplib-sort-20261205/rich-errors.bas'
+]);
 const compilerRefusals = new Map([
+    ...[...sortProviderFixtures].map(id => [id, {code: 'undefined-procedure', line: 1, token: 'undefined FNclsortafter'}]),
     ['interpreter:fixed line input and byte input', {code: 'unsupported-graphics-target', line: 3, token: 'graphics host'}],
     ...[...graphicsFiles].map(([filename, line]) => [`file:${filename}`,
         {code: 'unsupported-graphics-target', line, token: 'graphics host'}]),
@@ -114,6 +121,7 @@ export function compileFixture(fixture, profile) {
 }
 
 function expectedOutcome(fixture, backend) {
+    if (sortProviderFixtures.has(fixture.id)) return {status: 'error', code: 29, line: 1};
     if (fixture.id === 'file:examples/runtime-error.bas') return {status: 'error', code: 18, line: 4};
     // Both the native BBCSDL interpreter and the native C99 profile use binary64 on ARM.
     const usesBinary64 = backend === 'binary64' || (backend === 'native' &&
