@@ -338,5 +338,18 @@ export const dataSyntaxCases = [
         "name": "numeric DATA bare point in an out-of-range exponent",
         "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ a:PRINT ;a\n30 READ b:PRINT ;b\n40 END\n100 DATA .E8192,7\n",
         "output": "20:100:Number too big\r\n"
+    },
+    // Original syntax-16 and syntax-19 from the 2026-12-03 pinned oracle receipt.
+    {
+        "id": "unclosed-unknown-array",
+        "name": "numeric DATA syntax: syntax-16 original unclosed array",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ a:PRINT ;a\n30 READ b:PRINT ;b\n40 END\n100 DATA missing(0\n",
+        "output": "26:100:No such variable\r\n"
+    },
+    {
+        "id": "unclosed-unknown-array-before-division",
+        "name": "numeric DATA syntax: syntax-19 original unclosed array",
+        "source": "10 ON ERROR PRINT ;ERR;\":\";ERL;\":\";REPORT$:END\n20 READ a:PRINT ;a\n30 READ b:PRINT ;b\n40 END\n100 DATA missing(1/0\n",
+        "output": "26:100:No such variable\r\n"
     }
 ];
