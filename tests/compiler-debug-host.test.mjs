@@ -142,6 +142,19 @@ test('array page arguments are checked before any command and its cursor is copi
     }});
     assert.throws(() => session.inspectArrayPage('a', reentrant), /already pending/);
     assert.deepEqual(await innerInspection, [2]);
+    // A page started while another command reads its arguments also owns the stop.
+    for (const outer of [args => session.inspectElement('other', args), args => session.setBreakpoints(args)]) {
+        let nestedPage;
+        const args = [1];
+        Object.defineProperty(args, 0, {get() {
+            nestedPage ??= session.inspectArrayPage('nested', [2], 1);
+            return 1;
+        }});
+        assert.throws(() => outer(args), /already pending/);
+        assert.deepEqual(await nestedPage, {
+            upperBounds: [2], cells: [{indices: [2], value: null}], nextIndices: null
+        });
+    }
     const cursor = [1];
     const result = session.inspectArrayPage('a', cursor, 1);
     cursor[0] = 2;
@@ -153,6 +166,8 @@ test('array page arguments are checked before any command and its cursor is copi
     const done = await session.waitForExit();
     assert.deepEqual(done.stdout.toString().trim().split('\n').map(line => JSON.parse(line)), [
         {cmd: 'inspectArray', name: 'inner'},
+        {cmd: 'inspectArray', name: 'nested'}, {cmd: 'inspectElement', name: 'nested', indices: [2]},
+        {cmd: 'inspectArray', name: 'nested'}, {cmd: 'inspectElement', name: 'nested', indices: [2]},
         {cmd: 'inspectArray', name: 'a'}, {cmd: 'inspectElement', name: 'a', indices: [1]}, {cmd: 'continue'}
     ]);
 });
