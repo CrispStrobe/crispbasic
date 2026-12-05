@@ -1810,3 +1810,24 @@ The optional `--allow-crisplib-base64` flag enables two integer functions in ric
 `FNclb64put(index,byte)` stages ASCII codes in order, up to 124 bytes. Index zero starts a request. Use `FNclb64put(-1,0)` for empty input. `FNclb64read(capacity,-1)` returns the decoded length, and a zero-based field returns a decoded byte. The capacity is 0 through 93. For example, staging 81, 81, 61, 61 (`QQ==`) returns byte 65 at field zero. The first successful read finalizes the request in place. Every new program starts empty.
 
 The function returns −1 for invalid input, −2 for insufficient capacity, −3 for a missing decoded byte and −4 for a staging or argument-range error. Retry a short capacity with a larger value, or start another input at index zero. See the [CrispLib frontend guide](https://github.com/CrispStrobe/CrispLib/blob/984a363143b37ca5b3e2d7c8deb73117e5cd98b2/docs/base64-basic-logo.md).
+
+## Greatest common divisor
+
+`FNclgcd(a,b)` computes the greatest common divisor of integers from 0 through
+32767. One zero argument returns the other argument. Two zeros return zero.
+An out-of-range or fractional numeric argument returns −1. A string raises
+the usual numeric type error. The compact profile accepts integer expressions.
+
+```basic
+10 PRINT ;FNclgcd(84,30)
+20 PRINT ;FNclgcd(0,32767)
+30 END
+```
+
+The example prints `6` and `32767`. Select `--allow-crisplib-gcd --emit-c`
+for rich C99 or portable-integer C89 output. Add the CrispLib checkout and
+its `include` directory to the C include path and link `c/core/gcd.c`.
+The native BBCSDL route uses `bindings/basic/gcd-interpreter.bas` and the
+matching C SYS shim. Setting `CRISPLIB_GCD_ROOT` to the supplier checkout
+when building the restricted Wasm interpreter links the same provider and
+packages the CrispLib MIT notice with the runtime.
