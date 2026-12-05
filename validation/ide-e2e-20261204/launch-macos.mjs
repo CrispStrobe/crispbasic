@@ -5,8 +5,6 @@ import {spawn} from 'node:child_process';
 import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
-import {createNativeSDLGraphics} from './src/native-sdl-graphics.mjs';
-import {runCompiledNativeGraphics} from './src/compiled-native-graphics-host.mjs';
 
 const resources = resolve(import.meta.dirname, '..');
 const {name, contrast, inProcess} = JSON.parse(await readFile(join(resources, 'program.json')));
@@ -74,6 +72,9 @@ try {
     catch (error) { if (error.code !== 'EEXIST') throw error; }
     if (inProcess) await runInProcess(demo);
     else {
+        const [{createNativeSDLGraphics}, {runCompiledNativeGraphics}] = await Promise.all([
+            import('./src/native-sdl-graphics.mjs'), import('./src/compiled-native-graphics-host.mjs')
+        ]);
         renderer = await createNativeSDLGraphics({
             runtimePack: join(resources, 'runtime'), signal: controller.signal, startupTimeoutMs: 60000,
             env: {SDL_VIDEODRIVER: headless ? 'dummy' : 'cocoa', SDL_RENDER_DRIVER: 'software',
