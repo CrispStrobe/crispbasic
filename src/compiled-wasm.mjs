@@ -206,7 +206,7 @@ function wasmDebugTransport(onDebug, guestBuffer) {
         }
     };
     return {imports, finish() {
-        if (length || pendingEvent || expected === 'inspect' || expected === 'entry')
+        if (length || pendingEvent || expected === 'inspect')
             fail('invalid-debug', 'Incomplete compiled WASM debugger exchange at exit');
     }};
 }
