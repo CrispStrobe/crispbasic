@@ -70,6 +70,9 @@ jobs:
           /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC TouchIDE In Process.app.zip" ".build/Installed TouchIDE"
           CRISPBASIC_IDE_RECOVERY=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-recovery"
+          node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-reopen" \
+            --reopen "$results/sdlide-recovery/saved.bbc"
           CRISPBASIC_IDE_ADDIN=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-addin-exit"
           CRISPBASIC_IDE_UI=1 node "$scripts/verify-in-process-ide.mjs" \

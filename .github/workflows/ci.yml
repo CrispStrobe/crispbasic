@@ -46,6 +46,16 @@ jobs:
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode packed BCD with the rich and compact compilers
+        run: python3 checkouts/bcd-decode/tools/test-bcd_decode-basic.py --basic .
+
       - name: Check out the bounded ceiling division provider and BASIC replay
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -155,7 +165,13 @@ jobs:
       - name: Verify the independent C99 compiler
         run: |
           npm run test:compiler
-          npm run test:compiler:parity
+          # The x64 parity reference deliberately raises SIGFPE on INT64_MIN MOD -1.
+          # Linux reserves a one-byte core limit to suppress piped crash collection.
+          if [ "${{ matrix.arch }}" = x64 ]; then
+            prlimit --core=1:1 -- npm run test:compiler:parity
+          else
+            npm run test:compiler:parity
+          fi
       - name: Run the standalone example
         run: node bin/crispbasic.mjs examples/structured.bas --json
 
@@ -195,6 +211,10 @@ jobs:
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run verify:compiled-wasm
+      - name: Step and inspect compiled BASIC in Node and all three browser workers
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: npm run test:compiled-wasm:debug
       - name: Retain the complete portable compiled application qualification
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -214,6 +234,21 @@ jobs:
             .build/wasm/build.json
             .build/wasm/BBCSDL-LICENSE.txt
             .build/wasm/licenses/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain the six locked compiler reference libraries for desktop parity
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: |
+            .build/lib/dlglib.bbc
+            .build/lib/fnusing.bbc
+            .build/lib/script.bbc
+            .build/lib/sortlib.bbc
+            .build/lib/stringlib.bbc
+            .build/lib/utf8lib.bbc
+            .build/lib/BBCSDL-LICENSE.txt
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -343,6 +378,23 @@ jobs:
             --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
             --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode all packed bytes through BBCSDL, WASI and the staged browser worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_BCD_DECODE_ROOT: ${{ github.workspace }}/checkouts/bcd-decode
+        run: |
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/bcd-decode/tools/test-bcd_decode-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # Consumes the WASM artifact built above; nothing is compiled on these
@@ -419,6 +471,11 @@ jobs:
         with:
           name: crispbasic-wasm-${{ github.sha }}
           path: .build/wasm
+      - name: Restore the locked library bytes for the independent WASM reference
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: .build/lib
       - name: Qualify native CLI linking and retain complete Mach-O output
         run: node .github/scripts/verify-macos-compiler.mjs
       - name: Verify compiler core and Darwin decimal and clock paths

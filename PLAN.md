@@ -1,17 +1,16 @@
 # CrispBASIC work plan
 
-Start with **the Linux x86-64 clean installation** or **the Linux x86-64 EM22 provider package**.
-For debugger work, start with **source stepping on a second host**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
+For desktop packaging, start with **the Linux ARM64 clean installation**. The [Linux x86-64 installation record](validation/linux-x64-install-20261205/README.md) provides the compiler and SDL checks.
+For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Compact EM and compiler compatibility
 
-- [ ] **Resolve the first error in an unclosed array operand (P14).** Replay `missing(0` and `missing(1/0` from the [original DATA probes](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/components/data-syntax/README.md). Compare evaluation order, error and BASIC line in both pinned interpreters. Add the reproducible case to the rich compiler tests and check the compact diagnostic.
 - [ ] **Run the micro:bit V2 fixtures on hardware.** Flash the numeric-output and `RETURN` images in the [board record](validation/board-integration-20261205/README.md). Record the board, image hashes and serial output against the expected output.
 
 ## Desktop packages and release
 
-- [ ] **Prove the first clean installation (P19).** Start on Linux x86-64. Stage the compiler, declared dependencies, SDL runtime and sample app. Move the installation to a path with spaces, compile and run a source file, then run the packaged sample without the checkout. Record hashes, licenses and OS/libc floor. Repeat on Linux ARM64, macOS ARM64/x86-64 and Windows x86-64/ARM64. [Six-host acceptance](docs/ack-em-roadmap.md#six-desktop-cells-and-two-delivery-tracks)
-- [ ] **Ship the compact EM tools per host.** Stage the EM22 provider on Linux x86-64, then qualify both models on the remaining desktop hosts with their packaged assembler, linker, libraries and runner. Check missing helpers, corrupt assets and wrong architectures. Document each dependency’s production, optional or reference role. [Dependency policy](docs/ack-em-roadmap.md#sc05)
+- [ ] **Qualify the Linux ARM64 installation (P19).** Adapt the Linux x86-64 packager and verifier to native AArch64. Transfer the archive to a clean ARM64 host, relocate under a path with spaces, compile edited BASIC and execute both SDL samples. Record hashes, notices and the tested OS/libc. Continue with macOS Intel and Windows x64/ARM64. Recheck the [macOS ARM64 pilot](validation/macos-arm64-install-20261205/README.md) against its release candidate. [Six-host acceptance](docs/ack-em-roadmap.md#six-desktop-cells-and-two-delivery-tracks)
+- [ ] **Ship the compact EM tools per host.** Qualify the relocated EM22 provider on Linux x86-64 using the staged package, corpus and failure controls, then qualify both models on the remaining desktop hosts with their packaged assembler, linker, libraries and runner. Check missing helpers, corrupt assets and wrong architectures. Document each dependency’s production, optional or reference role. [Dependency policy](docs/ack-em-roadmap.md#sc05)
 - [ ] **Stage the release candidate (P11/P12).** Set the selected version (target `0.2.0`) and changelog. For 0.2.0, run `npm run verify:release -- --version 0.2.0 --require-changelog --require-clean-git`. Replay the [native file-record tests](tests/compiler-file-record-native.test.mjs) in both write/read directions, including mixed byte/record I/O. Run the release dry run and verify staged assets, hashes and notices. [Release procedure](.github/README.md#cutting-a-release)
 - [ ] **Qualify macOS distribution.** Sign with Developer ID, notarize and staple the release app. Download and relocate the archive, verify its signature and launch it on the declared macOS/CPU combinations. [Signing procedure](docs/ide-build-status.md#macos-signing-and-distribution)
 - [ ] **Publish and test the download (SC07).** After the required hosted checks pass on the candidate, tag that commit. Verify the published checksums and repeat the clean-install test using downloaded assets. Record the exact packages and host results in [platform support](PLATFORM-SUPPORT.md).
@@ -25,7 +24,7 @@ For debugger work, start with **source stepping on a second host**. See [HISTORY
 
 ## Debugger and graphics
 
-- [ ] **Port source stepping to one host.** Start with a WASM or interpreter stop, inspect and resume. Test BASIC source positions across a call, cancellation and a fresh run. Qualify Windows and EM transports separately. In Brickwright, verify stepping and reset from the Code tab. [SC06](docs/ack-em-roadmap.md#sc06)
+- [ ] **Add breakpoints to the WASI worker.** Set and clear a BASIC-line breakpoint across a call, then verify cancellation and a fresh run. In Brickwright, adopt the [WASI source-step API](docs/debug-protocol.md#compiled-wasi-debugger) and verify stepping and reset from the Code tab. Qualify interpreter, Windows native and EM transports separately. [SC06](docs/ack-em-roadmap.md#sc06)
 - [ ] **Qualify Windows compiled graphics (SC02).** Exercise draw/readback, input, cancellation and child cleanup on the Windows transport. For combined graphics and debugging, pause a drawing program, inspect it and resume the same graphics stream. [Graphics contract](GRAPHICS.md)
 
 ## Consumer adoption and later backends
