@@ -118,6 +118,19 @@ for (const file of lock.files) {
             .replace(aboutButton, 'PROC_static(AboutBox%, "Compiled and packaged by CrispBASIC", 106, 4, 54, 142, 9, SS_CENTER)\n' +
                 'PROC_button(AboutBox%, "OK", 1, 58, 67, 34, 11, 0)');
         sourceAdjustments.push('credit CrispBASIC packaging in the SDLIDE About dialog');
+        if (architecture === 'x64') {
+            // The pinned sortlib supplies a machine-code address on desktop x64.
+            // Keep its initializer and use the bounded ascending sort at the two editor call sites.
+            const directorySort = 'C% = N%\nCALL Sort%%, type&(1), name$(1)';
+            const procedureSort = 'IF SortList% C% = N% : CALL Sort%%, d$(1), l%(1)';
+            if (libraries['@lib$/sortlib.bbc'].sha256 !== 'e45ca1d66650025559ad24be27d1f4191d4bdaff4bfe51ae4a67a8fccb7bb7e5' ||
+                !adjusted.includes('Sort%% = FN_sortinit(0,2)') || (adjusted.match(/Sort%%/gi) ?? []).length !== 3 ||
+                adjusted.split(directorySort).length !== 2 || adjusted.split(procedureSort).length !== 2)
+                throw new Error('Locked SDLIDE sort call sites no longer match');
+            adjusted = adjusted.replace(directorySort, 'C% = N%\nCALL @fn%(14), type&(1), name$(1)')
+                .replace(procedureSort, 'IF SortList% C% = N% : CALL @fn%(14), d$(1), l%(1)');
+            sourceAdjustments.push('use the compiled ascending sort for SDLIDE directory and procedure lists on x86-64');
+        }
         adjusted = fastSDLIDEMenus(adjusted);
         sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
         adjusted = loadSDLIDEKeywords(adjusted);

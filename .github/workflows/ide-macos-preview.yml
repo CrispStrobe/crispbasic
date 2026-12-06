@@ -84,6 +84,8 @@ jobs:
           node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-reopen" \
             --reopen "$results/sdlide-recovery/saved.bbc"
+          CRISPBASIC_IDE_CHOOSER=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-chooser"
           CRISPBASIC_IDE_ADDIN=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-addin-exit"
           CRISPBASIC_IDE_UI=1 node "$scripts/verify-in-process-ide.mjs" \
