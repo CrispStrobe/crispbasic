@@ -217,6 +217,21 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+      - name: Retain the six locked compiler reference libraries for desktop parity
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: |
+            .build/lib/dlglib.bbc
+            .build/lib/fnusing.bbc
+            .build/lib/script.bbc
+            .build/lib/sortlib.bbc
+            .build/lib/stringlib.bbc
+            .build/lib/utf8lib.bbc
+            .build/lib/BBCSDL-LICENSE.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify WASM lifecycle and restricted host operations
         run: npm run test:wasm
       - name: Compare both backends against fixed expected results
@@ -419,6 +434,11 @@ jobs:
         with:
           name: crispbasic-wasm-${{ github.sha }}
           path: .build/wasm
+      - name: Restore the locked library bytes for the independent WASM reference
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: .build/lib
       - name: Qualify native CLI linking and retain complete Mach-O output
         run: node .github/scripts/verify-macos-compiler.mjs
       - name: Verify compiler core and Darwin decimal and clock paths
