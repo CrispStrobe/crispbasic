@@ -1984,3 +1984,13 @@ For rich C99 or portable-integer C89 output, select `--allow-crisplib-isqrt
 Build the restricted Wasm interpreter with `CRISPLIB_ISQRT_ROOT` pointing to
 the supplier checkout. The build verifies its header, core and MIT notice and
 records their hashes for release staging.
+
+
+### Packed BCD bytes
+
+With `--emit-c --allow-crisplib-bcd-decode`, `FNclbcddecode(&42)` returns
+42. Each hexadecimal digit must be 0 through 9. Invalid digits, fractions
+and numbers outside 0 through 255 return −1. Strings raise a type error.
+Add the CrispLib root and its `include` directory to the C include path and
+link `c/core/bcd_decode.c`. For restricted interpreter packages, set
+`CRISPLIB_BCD_DECODE_ROOT` to the same supplier checkout at build time.
