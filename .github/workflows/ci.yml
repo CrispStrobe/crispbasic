@@ -34,6 +34,103 @@ jobs:
       - run: node --test .github/tests/*.test.mjs
       - run: node .github/scripts/check-vendor-export.mjs
 
+      - name: Check out the lowercase hexadecimal encoder and shared vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: fa315a87b0fbc9b9bf22ec019b73e8a5fa84a62f
+          path: checkouts/hex-encode
+          persist-credentials: false
+      - name: Run the hex encoder and decoder through rich C99 and portable C89
+        run: |
+          python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
+          python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
+
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode packed BCD with the rich and compact compilers
+        run: python3 checkouts/bcd-decode/tools/test-bcd_decode-basic.py --basic .
+
+      - name: Check out the bounded ceiling division provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: d5c90cdcff5355a69f3b9c2fd8bc149874656f22
+          path: checkouts/ceildiv
+          persist-credentials: false
+      - name: Run ceiling division through rich C99 and portable C89
+        run: python3 checkouts/ceildiv/tools/test-ceildiv-basic.py --basic .
+
+      - name: Check out integer square root and its BASIC fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: a279b2f86c4a05dee4a5251c2d9fde16ddc32c91
+          path: checkouts/isqrt
+          persist-credentials: false
+      - name: Replay integer square root through the rich and compact compilers
+        run: python3 checkouts/isqrt/tools/test-isqrt-basic.py --basic .
+
+      - name: Check out the population-count provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: c8331165322d19275afac4b724023c8f93025458
+          path: checkouts/popcount16
+          persist-credentials: false
+      - name: Exercise FNclpopcount16 in generated C99 and compact C89 programs
+        run: python3 checkouts/popcount16/tools/test-popcount16-basic.py --basic .
+
+      - name: Check out the qualified GCD provider and common vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 9e9bcab87e4a7ca9a92c338a29e652a5f1250fc9
+          path: checkouts/gcd
+          persist-credentials: false
+      - name: Execute GCD vectors in rich C99 and portable C89 programs
+        run: python3 checkouts/gcd/tools/test-gcd-basic.py --basic .
+
+      - name: Check out the Gregorian month-length provider and shared vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 13ed607e66e30c3e70f2c8bc98ae0201849d1754
+          path: checkouts/calendar
+          persist-credentials: false
+      - name: Execute Gregorian calendar vectors against both generated C dialects
+        run: python3 checkouts/calendar/tools/test-calendar-basic.py --basic .
+
+      - name: Check out the qualified Base64 encoder and decoder
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: f133c3a42a11b3b842c02f140a96178932be84e6
+          path: checkouts/crisplib
+          persist-credentials: false
+      - name: Run Base64 vectors through the installed crispbasic frontend
+        run: |
+          python3 checkouts/crisplib/tools/test-base64-basic-logo.py --installed --basic .
+          python3 checkouts/crisplib/tools/test-base64_encode-basic-logo.py --installed --basic .
+          python3 checkouts/crisplib/tools/test-base64_encode-basic-logo.py --combined --installed --basic .
+
+      - name: Check out the qualified CRC-8/SMBUS provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
+          path: checkouts/crisplib-crc8
+          persist-credentials: false
+      - name: Run CRC-8/SMBUS vectors and the combined ten-module BASIC program
+        run: |
+          python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --basic .
+          python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --basic . --combined
+
   native:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     name: Native ${{ matrix.arch }}
@@ -68,7 +165,13 @@ jobs:
       - name: Verify the independent C99 compiler
         run: |
           npm run test:compiler
-          npm run test:compiler:parity
+          # The x64 parity reference deliberately raises SIGFPE on INT64_MIN MOD -1.
+          # Linux reserves a one-byte core limit to suppress piped crash collection.
+          if [ "${{ matrix.arch }}" = x64 ]; then
+            prlimit --core=1:1 -- npm run test:compiler:parity
+          else
+            npm run test:compiler:parity
+          fi
       - name: Run the standalone example
         run: node bin/crispbasic.mjs examples/structured.bas --json
 
@@ -108,6 +211,10 @@ jobs:
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run verify:compiled-wasm
+      - name: Step and inspect compiled BASIC in Node and all three browser workers
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: npm run test:compiled-wasm:debug
       - name: Retain the complete portable compiled application qualification
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -127,6 +234,21 @@ jobs:
             .build/wasm/build.json
             .build/wasm/BBCSDL-LICENSE.txt
             .build/wasm/licenses/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain the six locked compiler reference libraries for desktop parity
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: |
+            .build/lib/dlglib.bbc
+            .build/lib/fnusing.bbc
+            .build/lib/script.bbc
+            .build/lib/sortlib.bbc
+            .build/lib/stringlib.bbc
+            .build/lib/utf8lib.bbc
+            .build/lib/BBCSDL-LICENSE.txt
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -170,6 +292,108 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+
+      - name: Check out CRC-8/SMBUS sources and independent vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
+          path: checkouts/crisplib
+          persist-credentials: false
+      - name: Verify the CRC-8/SMBUS native SYS adapter, WASI program and packaged worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CRC8_ROOT: ${{ github.workspace }}/checkouts/crisplib
+        run: |
+          python3 checkouts/crisplib/tools/test-crc8-basic-logo.py --basic . --basic-native .build/crispbasic-native --emcc "$EMCC"
+          npm run build:wasm
+          python3 -m venv "$RUNNER_TEMP/crc8-browser"
+          "$RUNNER_TEMP/crc8-browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/crisplib/tools/test-crc8-basic-logo.py --basic . --browser --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
+      - name: Check out the lowercase hexadecimal encoder and shared vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: fa315a87b0fbc9b9bf22ec019b73e8a5fa84a62f
+          path: checkouts/hex-encode
+          persist-credentials: false
+      - name: Run hex encoding through native SYS, WASI and the packaged worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}/checkouts/hex-encode
+        run: |
+          npm run build:wasm
+          for mode in standalone combined; do
+            flags=()
+            if [[ "$mode" == combined ]]; then flags+=(--combined); fi
+            python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --basic . "${flags[@]}" --basic-native .build/crispbasic-native --emcc "$EMCC"
+            "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --basic . "${flags[@]}" --browser --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+          done
+
+      - name: Check out Gregorian month and date validation vectors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 13ed607e66e30c3e70f2c8bc98ae0201849d1754
+          path: checkouts/calendar
+          persist-credentials: false
+      - name: Replay Gregorian dates in native BASIC, compiled WASI and the packaged worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CALENDAR_ROOT: ${{ github.workspace }}/checkouts/calendar
+        run: |
+          python3 scripts/test-crisplib-calendar-native.py --sdk checkouts/calendar --native .build/crispbasic-native
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/calendar/tools/test-calendar-basic.py \
+            --basic . --basic-native .build/crispbasic-native --basic-wasm .build/wasm --emcc "$EMCC" \
+            --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
+      - name: Check out the bounded ceiling division provider and BASIC replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: d5c90cdcff5355a69f3b9c2fd8bc149874656f22
+          path: checkouts/ceildiv
+          persist-credentials: false
+      - name: Check out integer square root and its BASIC fixtures
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: a279b2f86c4a05dee4a5251c2d9fde16ddc32c91
+          path: checkouts/isqrt
+          persist-credentials: false
+      - name: Run square roots and ceiling division through BBCSDL, WASI and the staged browser worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_CEILDIV_ROOT: ${{ github.workspace }}/checkouts/ceildiv
+          CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}/checkouts/isqrt
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}/checkouts/isqrt
+        run: |
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/isqrt/tools/test-isqrt-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/ceildiv/tools/test-ceildiv-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
+
+      - name: Check out the qualified packed BCD provider and replay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 504dbbd69b1f0a4dc94400414e5323ede0fb11c8
+          path: checkouts/bcd-decode
+          persist-credentials: false
+      - name: Decode all packed bytes through BBCSDL, WASI and the staged browser worker
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_BCD_DECODE_ROOT: ${{ github.workspace }}/checkouts/bcd-decode
+        run: |
+          npm run build:wasm
+          "$RUNNER_TEMP/crc8-browser/bin/python" checkouts/bcd-decode/tools/test-bcd_decode-basic.py \
+            --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
+            --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
@@ -232,7 +456,9 @@ jobs:
           - {runner: macos-15, arch: arm64}
           - {runner: macos-15-intel, arch: x64}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    # The complete core plus reference suites exceed the previous 20-minute
+    # Intel budget; retain every check and leave time to upload failure logs.
+    timeout-minutes: 40
     env:
       CC: clang
       CRISP_BASIC_C99_CC: clang
@@ -245,6 +471,11 @@ jobs:
         with:
           name: crispbasic-wasm-${{ github.sha }}
           path: .build/wasm
+      - name: Restore the locked library bytes for the independent WASM reference
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: crispbasic-compiler-libraries-${{ github.sha }}
+          path: .build/lib
       - name: Qualify native CLI linking and retain complete Mach-O output
         run: node .github/scripts/verify-macos-compiler.mjs
       - name: Verify compiler core and Darwin decimal and clock paths
@@ -272,7 +503,9 @@ jobs:
     name: Native compiled C on Windows x64
     needs: wasm
     runs-on: windows-2025
-    timeout-minutes: 15
+    # The growing exact-byte suite reached the former limit after execution,
+    # before its retained artifacts could be uploaded.
+    timeout-minutes: 30
     env:
       CC: gcc
     steps:
@@ -286,7 +519,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
@@ -319,7 +552,7 @@ jobs:
       - name: Build real PE applications and compare raw bytes with the independent interpreter
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
-        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+        run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence

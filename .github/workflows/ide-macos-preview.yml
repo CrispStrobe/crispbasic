@@ -1,0 +1,95 @@
+name: Compiled IDE previews on macOS 15
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-15-ide-previews-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+      CRISP_BASIC_TARGET: macos-arm64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Confirm the execution host and build tools
+        run: |
+          test "$(uname -m)" = arm64
+          version=$(sw_vers -productVersion)
+          test "${version%%.*}" = 15
+          command -v cmake >/dev/null || brew install cmake
+          command -v ninja >/dev/null || brew install ninja
+          mkdir -p .build/macos-ide-results
+          {
+            sw_vers
+            uname -m
+            node --version
+            clang --version
+            git rev-parse HEAD
+          } > .build/macos-ide-results/host.txt
+      - name: Build and stage the locked SDL runtime and IDE fonts
+        run: |
+          npm run build:sdl:native
+          runtime=.build/sdl/native/macos-arm64
+          node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL \
+            --runtime-pack "$runtime/runtime" --output "$runtime/runtime-fonts" \
+            > .build/macos-ide-results/fonts.json
+          node scripts/stage-ide.mjs --upstream .build/BBCSDL \
+            --runtime-pack "$runtime/runtime-fonts" --output "$runtime/runtime-ide" \
+            > .build/macos-ide-results/resources.json
+      - name: Compile and verify both signed previews after ZIP extraction
+        run: |
+          scripts=validation/ide-e2e-20261204
+          runtime=.build/sdl/native/macos-arm64/runtime-ide
+          node "$scripts/build-ide.mjs" .build/preview-c --readable-menus --emit-only
+          node "$scripts/build-in-process-ide.mjs" .build/preview-c .build/preview-native
+          node "$scripts/bundle-macos.mjs" .build/preview-native "$runtime" --output .build/preview-apps
+          for app in .build/preview-apps/*.app; do
+            test "$(/usr/bin/plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")" = 15.0
+          done
+          node "$scripts/verify-macos-preview.mjs" --zip-dir .build/preview-zips .build/preview-apps/*.app \
+            | tee .build/macos-ide-results/archives.txt
+      - name: Exercise relocated apps
+        run: |
+          scripts=validation/ide-e2e-20261204
+          results=.build/macos-ide-results
+          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC SDLIDE In Process.app.zip" ".build/Installed SDLIDE"
+          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC TouchIDE In Process.app.zip" ".build/Installed TouchIDE"
+          CRISPBASIC_IDE_RECOVERY=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-recovery"
+          node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-reopen" \
+            --reopen "$results/sdlide-recovery/saved.bbc"
+          CRISPBASIC_IDE_ADDIN=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-addin-exit"
+          CRISPBASIC_IDE_UI=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menus"
+          CRISPBASIC_IDE_MENU_TIMING=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menu-timing"
+          CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed TouchIDE/CrispBASIC TouchIDE In Process.app" "$results/touchide-tap"
+      - name: Retain host, build and interaction receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macos-15-ide-preview-results-${{ github.sha }}
+          path: |
+            .build/macos-ide-results/
+            .build/preview-c/build.json
+            .build/preview-native/build.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
