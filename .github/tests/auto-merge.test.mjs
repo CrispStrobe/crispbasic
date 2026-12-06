@@ -789,19 +789,21 @@ function selectedWorkflowJobs(path, labels) {
     const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     const chunks = text.slice(text.indexOf('\njobs:') + 6).split(/^  ([\w-]+):\s*$/m);
     const names = [];
+    const needs = {};
     for (let i = 1; i < chunks.length; i += 2) {
         const id = chunks[i], block = chunks[i + 1];
         const condition = block.match(/^    if: (.+)$/m);
         if (condition) {
             const expression = condition[1].replace(/^\$\{\{\s*|\s*\}\}$/g, '')
                 .replaceAll('github.event.pull_request.labels.*.name', 'labels');
-            const remainder = expression.replace(/github\.(?:event_name|ref_type|event\.(?:action|label\.name|pull_request\.draft))\b|inputs\.(?:suite|release_dry_run)\b|labels|contains|\b(?:true|false)\b|'[^']*'|[\s(),&|=!]/g, '');
+            const remainder = expression.replace(/needs\.native\.result|cancelled|github\.(?:event_name|ref_type|event\.(?:action|label\.name|pull_request\.draft))\b|inputs\.(?:suite|release_dry_run)\b|labels|contains|\b(?:true|false)\b|'[^']*'|[\s(),&|=!]/g, '');
             assert.equal(remainder, '', `${path}/${id}: supported selector grammar`);
-            const selected = runInNewContext(expression, {labels, contains: (a, v) => a.includes(v), inputs: {},
+            const selected = runInNewContext(expression, {labels, needs, cancelled: () => false, contains: (a, v) => a.includes(v), inputs: {},
                 github: {event_name: 'pull_request', ref_type: 'branch',
                     event: {action: 'synchronize', label: {}, pull_request: {draft: false}}}}, {timeout: 100});
-            if (!selected) continue;
+            if (!selected) { needs[id] = {result: 'skipped'}; continue; }
         }
+        needs[id] = {result: 'success'};
         const explicit = block.match(/^    name: (.+)$/m)?.[1];
         for (const row of matrixRows(block)) {
             const name = explicit ? explicit.replace(/\$\{\{ matrix\.(\w+) \}\}/g, (_, field) => {
@@ -818,7 +820,12 @@ test('qualification policy exactly matches real workflow selectors and expanded 
         .map(scope => [`ci:${scope}`]), ['ci:compiler', 'ci:hardware', 'ci:targets']];
     for (const labels of selections) {
         const actual = Object.values(workflows).flatMap(path => selectedWorkflowJobs(path, labels));
-        assert.deepEqual([...expectedJobs(labels)].sort(), actual.sort(), labels.join(', ') || 'baseline');
+        const expected = expectedJobs(labels);
+        // This job consumes the authenticated producer's artifact in a fresh
+        // container. Its result contributes to the required workflow conclusion.
+        if (expected.has(`${workflows.sdl}: Full SDL linux-x64`))
+            expected.add(`${workflows.sdl}: Relocated Linux x64 installation`);
+        assert.deepEqual([...expected].sort(), actual.sort(), labels.join(', ') || 'baseline');
     }
 });
 

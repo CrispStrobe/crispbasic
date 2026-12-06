@@ -419,6 +419,19 @@ test('native compiled SDL requires real Linux and macOS execution and retains it
     assert.match(desktop, /\.build\/native-sdl-qualification\//);
 });
 
+test('Linux x64 install consumes the packaged bytes on a separate runner without a checkout', () => {
+    const workflow = qualificationWorkflows['sdl-bundles.yml'];
+    const build = jobBlock(workflow, 'native');
+    const install = jobBlock(workflow, 'linux-x64-install');
+    const artifactName = 'name: crispbasic-linux-x64-install-${{ github.sha }}';
+    assert.ok(build.includes(artifactName) && install.includes(artifactName));
+    assert.match(build, /node scripts\/package-linux-x64\.mjs --runtime-pack \.build\/sdl\/native\/linux-x64\/runtime/);
+    assert.match(install, /^    needs: native$/m);
+    assert.match(install, /^    container: ubuntu:24\.04$/m);
+    assert.doesNotMatch(install, /actions\/checkout/);
+    assert.match(install, /node verify-linux-x64-install\.mjs --archive "\$filename" --sha256 "\$digest" --output/);
+});
+
 test('Linux x64 qualifies both compiled editors against the staged runtime and retains their receipts', () => {
     const linux = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'native');
     const step = linux.split('      - name: Exercise both compiled Linux x64 editors with the SDL dummy display')[1]?.split('      - name:')[0];
