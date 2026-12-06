@@ -67,7 +67,7 @@ test('bridge routes only the six scalar operations and acknowledges void methods
     assert.ok(context.signal instanceof AbortSignal);
     assert.equal(context.signal.aborted, true);
     assert.equal(Object.isFrozen(context), true);
-    assert.equal(session.capabilities.simulation.contractVersion, 2);
+    assert.equal(session.capabilities.simulation.contractVersion, 3);
     assert.equal(session.capabilities.simulation.digitalToggle, true);
 });
 
@@ -498,7 +498,7 @@ const moduleURL = new URL(`data:text/javascript,${encodeURIComponent(`
 export default async function ({crispHost}) {
     return {
         HEAPU8: new Uint8Array(8192),
-        _malloc: () => 1, _free() {}, _crisp_simulation_abi: () => 2,
+        _malloc: () => 1, _free() {}, _crisp_simulation_abi: () => 3,
         async ccall(name, resultType, argumentTypes, args) {
             if (name !== 'crisp_run' || args.length !== 3 || args[2] !== 1) throw new Error('Missing bridge enable flag');
             const value = await crispHost.simulationRequest(5, 0, 0);
@@ -519,7 +519,7 @@ test('the production worker carries a delayed host reply through its JavaScript 
 test('the production worker sends one atomic toggle request with a void acknowledgement', async t => {
     const toggleModule = new URL(`data:text/javascript,${encodeURIComponent(`
         export default async function ({crispHost}) {
-            return {_crisp_simulation_abi: () => 2, HEAPU8: new Uint8Array(8192),
+            return {_crisp_simulation_abi: () => 3, HEAPU8: new Uint8Array(8192),
                 _malloc: () => 1, _free() {}, async ccall() {
                     crispHost.output(await crispHost.simulationRequest(6, 42, 0));
                     return 0;
@@ -586,7 +586,7 @@ test('a malformed reply produces exactly one terminal record even as the pending
     const fixtureModule = new URL(`data:text/javascript,${encodeURIComponent(`
         import {parentPort} from 'node:worker_threads';
         export default async function ({crispHost}) {
-            return {_crisp_simulation_abi: () => 2, HEAPU8: new Uint8Array(8192), _malloc: () => 1,
+            return {_crisp_simulation_abi: () => 3, HEAPU8: new Uint8Array(8192), _malloc: () => 1,
                 async ccall() { await crispHost.simulationRequest(5, 0, 0); return 0; },
                 _free() { parentPort.postMessage({type: 'fixture-freed'}); }};
         }`)}`);
