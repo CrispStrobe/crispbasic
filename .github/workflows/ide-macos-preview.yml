@@ -36,6 +36,7 @@ jobs:
         run: |
           if [ "$CRISP_BASIC_TARGET" = macos-x64 ]; then
             test "$(uname -m)" = x86_64
+            command -v nasm >/dev/null || brew install nasm
           else
             test "$(uname -m)" = arm64
           fi
@@ -123,7 +124,7 @@ jobs:
       - name: Install Linux SDL build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
+          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
       - name: Build and stage the runtime and both editors
         run: |
           npm run build:sdl:native
