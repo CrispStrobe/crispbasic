@@ -18,7 +18,7 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const output = resolve(outputPath);
 const build = JSON.parse(await readFile(join(buildPath, 'build.json')));
 const runtime = JSON.parse(await readFile(join(runtimePath, 'runtime.json')));
-const architecture = process.arch;
+const architecture = build.arch;
 const machoArchitecture = architecture === 'x64' ? 'x86_64' : 'arm64';
 const inProcess = build.mode === 'in-process';
 
@@ -30,7 +30,7 @@ function deploymentMinimum(file) {
     const [major, minor, patch = 0] = minimum.split('.').map(Number);
     return {minimum, order: major * 65536 + minor * 256 + patch};
 }
-if (build.platform !== 'darwin' || build.arch !== architecture || runtime.target !== 'macos-' + architecture ||
+if (build.platform !== 'darwin' || !['arm64', 'x64'].includes(architecture) || runtime.target !== 'macos-' + architecture ||
     runtime.upstreamCommit !== build.commit || !runtime.ideResources || !runtime.referenceFonts)
     throw new Error('Use matching macOS IDE builds and a runtime staged with both reference fonts and IDE resources');
 if (inProcess) {

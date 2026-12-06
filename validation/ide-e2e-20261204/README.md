@@ -321,7 +321,7 @@ pinned debugger library before making the adjustment. The bundled runtime
 receipt records the adjusted library's digest. The preview launcher shares a
 private BASIC temporary directory with each IDE's child interpreters.
 
-## Portable previews on Linux x64
+## Portable previews on Linux
 
 The package includes the compiled editors, a matching SDL runtime and the
 Node executable from the build host. Use an official Node distribution with
@@ -339,7 +339,7 @@ node validation/ide-e2e-20261204/bundle-linux.mjs OUT RUNTIME_IDE APPS
 Keep both launchers beside `Resources` when moving the package. The launchers
 store each editor's workspace below `$XDG_DATA_HOME/CrispBASIC IDE Preview`,
 using `~/.local/share` when `XDG_DATA_HOME` is absent. The desktop preview
-workflow's `linux-x64` option tests the relocated archive and both launchers
+workflow's `linux-x64` and `linux-arm64` options test the relocated archive and both launchers
 with SDL's dummy video driver. Its artifact retains the compiled binaries and
 verification receipts.
 
@@ -361,6 +361,11 @@ node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
 open "APPS/CrispBASIC SDLIDE.app"
 open "APPS/CrispBASIC TouchIDE.app"
 ```
+
+On Apple silicon, pass `--arch x64` to `build-ide.mjs` and supply a staged
+`macos-x64` runtime to bundle an Intel preview. The in-process linker and
+packager use the architecture from the compiler receipt. Test Intel builds
+with the native Intel runner or Rosetta before handing them out.
 
 Build and stage the runtime from the same checkout as the preview. The
 packager checks the SDL host patch and launcher source recorded in the

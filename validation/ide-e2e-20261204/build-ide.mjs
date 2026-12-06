@@ -7,7 +7,7 @@
 // as in scripts/audit-ide.mjs. The C toolchain command is the one
 // buildCompiledC uses for the native target; it is run directly here so the
 // warnings, timing and source adjustments are recorded. Usage:
-//   node validation/ide-e2e-20261204/build-ide.mjs OUTPUT_DIR [--upstream CHECKOUT] [--cc CC] [--only NAME] [--readable-menus] [--emit-only]
+//   node validation/ide-e2e-20261204/build-ide.mjs OUTPUT_DIR [--upstream CHECKOUT] [--cc CC] [--only NAME] [--readable-menus] [--emit-only] [--arch arm64|x64]
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -25,8 +25,11 @@ import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const {values, positionals} = parseArgs({allowPositionals: true,
     options: {upstream: {type: 'string'}, cc: {type: 'string'}, only: {type: 'string'}, 'readable-menus': {type: 'boolean'},
-        'emit-only': {type: 'boolean'}}});
-if (positionals.length !== 1) throw new Error('Usage: build-ide.mjs OUTPUT_DIR [--upstream CHECKOUT] [--cc CC] [--only NAME] [--readable-menus] [--emit-only]');
+        'emit-only': {type: 'boolean'}, arch: {type: 'string'}}});
+if (positionals.length !== 1) throw new Error('Usage: build-ide.mjs OUTPUT_DIR [--upstream CHECKOUT] [--cc CC] [--only NAME] [--readable-menus] [--emit-only] [--arch arm64|x64]');
+const architecture = values.arch ?? process.arch;
+if (values.arch !== undefined && (process.platform !== 'darwin' || !['arm64', 'x64'].includes(architecture)))
+    throw new Error('--arch selects arm64 or x64 on macOS');
 const out = resolve(positionals[0]);
 mkdirSync(out, {recursive: true});
 const checkout = resolve(values.upstream || join(root, '.build/BBCSDL'));
@@ -35,7 +38,7 @@ const sha256 = value => createHash('sha256').update(value).digest('hex');
 const lock = JSON.parse(readFileSync(join(root, 'ide/upstream.lock.json'), 'utf8')).bbcSDL;
 const libraries = loadLockedLibraries({checkout});
 const ccVersion = execFileSync(cc, ['--version'], {encoding: 'utf8'}).split('\n')[0];
-const receipt = {commit: lock.commit, cc, ccVersion, platform: process.platform, arch: process.arch, programs: []};
+const receipt = {commit: lock.commit, cc, ccVersion, platform: process.platform, arch: architecture, programs: []};
 function touchIDEStarter(source, bytes) {
     // PTR(PROCinit)+1 in the interpreter points at the first record after
     // DEF PROCinit. The two PRINT# strings write those records including
@@ -86,7 +89,7 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
-        if (process.arch === 'x64') {
+        if (architecture === 'x64') {
             const keepInitializer = process.platform === 'linux';
             adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256, {keepInitializer});
             sourceAdjustments.push(keepInitializer ? 'Linux x64 TouchIDE directory type/name sort via the bounded compiled @fn%(14)' :
@@ -139,7 +142,8 @@ for (const file of lock.files) {
         continue;
     }
     const removeUnused = process.platform === 'darwin' ? '-Wl,-dead_strip' : '-Wl,--gc-sections';
-    const args = ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', cPath, removeUnused, '-lm', '-o', exe];
+    const archArgs = process.platform === 'darwin' ? ['-arch', architecture === 'x64' ? 'x86_64' : 'arm64'] : [];
+    const args = [...archArgs, '-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', cPath, removeUnused, '-lm', '-o', exe];
     started = process.hrtime.bigint();
     const build = spawnSync(cc, args, {encoding: 'utf8', maxBuffer: 64 << 20});
     const buildMs = Number(process.hrtime.bigint() - started) / 1e6;
@@ -158,7 +162,7 @@ for (const file of lock.files) {
         const binary = readFileSync(exe);
         entry.binaryBytes = binary.length;
         entry.binarySha256 = sha256(binary);
-        entry.abi = verifyNativeCompiledExecutable(binary);
+        entry.abi = verifyNativeCompiledExecutable(binary, {architecture});
         if (companions) entry.companions = companions;
     }
     receipt.programs.push(entry);

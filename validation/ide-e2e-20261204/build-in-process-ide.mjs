@@ -17,11 +17,13 @@ if (only && !names.includes(only)) throw new Error('IDE must be SDLIDE or touchi
 const directory = resolve(output), buildDirectory = resolve(build);
 const execute = promisify(execFile), cc = process.env.CC || 'cc';
 const cache = process.env.CMAKE_C_COMPILER_LAUNCHER;
-const architecture = process.arch === 'x64' ? 'x86_64' : 'arm64';
 const compile = args => cache ? execute(cache, [cc, ...args]) : execute(cc, args);
 const source = inProcessDispatchSource();
 const buildReceipt = JSON.parse(await readFile(join(buildDirectory, 'build.json')));
-const receipt = {commit: buildReceipt.commit, platform: process.platform, arch: process.arch, mode: 'in-process', programs: []};
+if (buildReceipt.platform !== 'darwin' || !['arm64', 'x64'].includes(buildReceipt.arch))
+    throw new Error('Use a macOS editor build receipt for arm64 or x64');
+const architecture = buildReceipt.arch === 'x64' ? 'x86_64' : 'arm64';
+const receipt = {commit: buildReceipt.commit, platform: process.platform, arch: buildReceipt.arch, mode: 'in-process', programs: []};
 const digest = value => createHash('sha256').update(value).digest('hex');
 await mkdir(directory);
 
