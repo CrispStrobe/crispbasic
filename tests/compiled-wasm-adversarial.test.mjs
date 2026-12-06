@@ -267,6 +267,13 @@ test('direct WASM debugger reassembles fragmented events and writes exact comman
     await assert.rejects(runCompiledWasm(wasm), {code: 'missing-debug'});
 });
 
+test('an application may exit before reaching its first debug hook', async () => {
+    const wasm = debugGuest([]);
+    const options = {onDebug: () => assert.fail('no statement executed')};
+    assert.equal((await runCompiledWasm(wasm, options)).exitCode, 0);
+    assert.equal((await runCompiledWasmInWorker(wasm, options)).exitCode, 0);
+});
+
 test('direct WASM debugger rejects malformed, unsolicited and unfinished exchanges', async () => {
     for (const [label, operations, reply] of [
         ['unread event', [entryStop], 'continue'],

@@ -32,6 +32,9 @@ button press inside the callback before returning a command.
 ```js
 import {createCompiledWasmSession} from '@crispstrobe/crispbasic/compiled-wasm/session';
 
+const response = await fetch('./program.wasm');
+if (!response.ok) throw new Error('Could not load program.wasm');
+const wasmBytes = await response.arrayBuffer();
 const session = createCompiledWasmSession({timeoutMs: 60000});
 try {
     const result = await session.run(wasmBytes, {
@@ -58,6 +61,7 @@ try {
 | `stepOut` | Stop in a caller after the current procedure or function returns. |
 | `continue` | Run to completion. Execution can also finish before a requested step finds another statement. |
 
+A program that reaches no statement hook can exit without a callback.
 The first executable statement reports `entry`. Subsequent stops report
 `step` with the physical line, BASIC line number and call depth. Each event
 accepts one reply. Paused time counts toward the session deadline.
