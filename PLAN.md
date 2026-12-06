@@ -1,7 +1,7 @@
 # CrispBASIC work plan
 
 For desktop packaging, start with **the Linux ARM64 clean installation**. The [Linux x86-64 installation record](validation/linux-x64-install-20261205/README.md) provides the compiler and SDL checks.
-For debugger work, start with **source stepping on a second host**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
+For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Compact EM and compiler compatibility
 
@@ -24,7 +24,7 @@ For debugger work, start with **source stepping on a second host**. See [HISTORY
 
 ## Debugger and graphics
 
-- [ ] **Port source stepping to one host.** Start with a WASM or interpreter stop, inspect and resume. Test BASIC source positions across a call, cancellation and a fresh run. Qualify Windows and EM transports separately. In Brickwright, verify stepping and reset from the Code tab. [SC06](docs/ack-em-roadmap.md#sc06)
+- [ ] **Add breakpoints to the WASI worker.** Set and clear a BASIC-line breakpoint across a call, then verify cancellation and a fresh run. In Brickwright, adopt the [WASI source-step API](docs/debug-protocol.md#compiled-wasi-debugger) and verify stepping and reset from the Code tab. Qualify interpreter, Windows native and EM transports separately. [SC06](docs/ack-em-roadmap.md#sc06)
 - [ ] **Qualify Windows compiled graphics (SC02).** Exercise draw/readback, input, cancellation and child cleanup on the Windows transport. For combined graphics and debugging, pause a drawing program, inspect it and resume the same graphics stream. [Graphics contract](GRAPHICS.md)
 
 ## Consumer adoption and later backends

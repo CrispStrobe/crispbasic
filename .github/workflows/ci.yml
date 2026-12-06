@@ -205,6 +205,10 @@ jobs:
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run verify:compiled-wasm
+      - name: Step and inspect compiled BASIC in Node and all three browser workers
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+        run: npm run test:compiled-wasm:debug
       - name: Retain the complete portable compiled application qualification
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

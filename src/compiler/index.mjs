@@ -6510,8 +6510,8 @@ function compileLinkedSource(
     if (allowNativeGraphics && (target !== 'native' || numericProfile === 'portable-integer'))
         throw new TypeError('allowNativeGraphics requires the native target with a C99 numeric profile');
     if (typeof debug !== 'boolean') throw new TypeError('debug must be a boolean');
-    if (debug && (target !== 'native' || numericProfile === 'portable-integer'))
-        throw new TypeError('debug requires the native target with a C99 numeric profile');
+    if (debug && (!['native', 'wasm32-wasi'].includes(target) || numericProfile === 'portable-integer'))
+        throw new TypeError('debug requires the native or wasm32-wasi target with a C99 numeric profile');
     if (debug && allowNativeGraphics)
         throw new TypeError('debug and native graphics require separate pipe hosts and cannot be combined');
     const enableNativeGraphics = allowNativeGraphics;
@@ -6547,6 +6547,8 @@ function compileLinkedSource(
     if (parser.graphicsToken && !['wasm32-wasi', 'wasm32-brickwright'].includes(target) && !enableNativeGraphics)
         parser.error('interactive graphics require a WASM application or an opted-in native C99 application and a graphics host',
             parser.graphicsToken, 'unsupported-graphics-target');
+    if (debug && target === 'wasm32-wasi' && parser.graphicsToken)
+        parser.error('the WASI debugger does not support interactive graphics', parser.graphicsToken, 'unsupported-graphics-target');
     const generator = new Generator(prepared, parser, target, numericProfile, {debug}),
         body = generator.build(main);
     // MinGW can default to UCRT stdio even with -std=c99. The profiles that
@@ -6621,7 +6623,7 @@ typedef long double cb_real;
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime : '') +
-            (debug ? '\n' + debugRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (debug ? '\n' + debugRuntime(target).replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
         sourceMap: prepared.sourceMap,

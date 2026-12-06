@@ -40,7 +40,7 @@ The 3–5 December compiler series added physical-record control flow, events, m
 
 The Apple silicon in-process previews gained a Foundation launcher, private workspaces, checked runtime receipts, cancellation cleanup and ad-hoc signed app bundles. The packaged interaction verifier at `ccaeacb` uses a copy of the supplied app and a disposable workspace for injected input. Its scenarios include edit/save/run, TouchIDE file operations and SDLIDE debugger controls. The edit scenario now compares every saved tokenized byte and records the file hash. [Preview builds, measurements and replay commands](validation/ide-e2e-20261204/README.md) · [Packaged verifier](https://github.com/CrispStrobe/crispbasic/commit/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e) · [Exact-save check](https://github.com/CrispStrobe/crispbasic/commit/7713875a11fb5adb19c020af9f1cde22c5671cbe)
 
-## Native debugger
+## Source debugger
 
 P13 established a read-only source debugger for opted-in native POSIX programs. #63 brought the controller and CLI together, #64 added BASIC-line breakpoints alongside physical lines, and #101 added cooperative pause at a running statement hook. The protocol preserves full-width integers, byte strings, call depth and the program's own exit status. [Debugger protocol and CLI](docs/debug-protocol.md)
 
@@ -50,6 +50,14 @@ The native debugger can now print and watch a direct scalar structure field
 such as `rec.count%%`. Tests cover local shadowing and restoration, procedure
 parameters, digit-leading members, exact 64-bit integers and byte strings.
 [Session tests](tests/compiler-debug-session.test.mjs) · [CLI tests](tests/compiler-debug-cli.test.mjs) · [API contract](docs/debug-protocol.md#session-api-and-state)
+
+On 6 December the compiled WASI worker stepped through a procedure call,
+inspected the exact local integer `9007199254740995`, and restored the
+caller’s integer `9007199254740993` on return. Cancelling a paused callback
+aborted its signal. The next run started with an empty scalar snapshot and
+printed the same six bytes. Node 24.22.3, Chromium 151.0.7922.34, Firefox
+153.0 and WebKit 26.5 ran the fixture built with Emscripten 4.0.23.
+[Reproducible qualification](tests/compiler-wasm-debug.test.mjs) · [WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger)
 
 ## CrispLib providers
 
