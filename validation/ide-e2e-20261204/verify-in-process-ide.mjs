@@ -11,7 +11,7 @@ import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
-import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
+import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
     recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
@@ -57,8 +57,8 @@ const ui = sdlide && process.env.CRISPBASIC_IDE_UI === '1';
 const menuTiming = process.env.CRISPBASIC_IDE_MENU_TIMING === '1';
 if (menuTiming && !sdlide) throw new Error('Menu timing requires SDLIDE');
 const hiddenCocoa = values['hidden-cocoa'] === true;
-if (hiddenCocoa && (!menuTiming || process.platform !== 'darwin'))
-    throw new Error('--hidden-cocoa requires the macOS SDLIDE menu timing scenario');
+if (hiddenCocoa && (!(menuTiming || (reopen && sdlide)) || process.platform !== 'darwin'))
+    throw new Error('--hidden-cocoa requires macOS SDLIDE menu timing or --reopen');
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
 const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.CRISPBASIC_IDE_EDIT === '1',
     newFile, debug, ui, files, menuTiming];
@@ -87,7 +87,7 @@ ENDIF` : ''}
 IF a%(0)=0 AND probeStage%=0 THEN
 ${reopen ? `IF probeSample%=0 THEN probeSample%=TIME+35
 IF TIME<probeSample% THEN ENDPROC
-OSCLI "SCREENSAVE reopened-editor.bmp"
+${hiddenCocoa ? checkHiddenCocoa : ''}OSCLI "SCREENSAVE reopened-editor.bmp"
 ` : ''}${recovery ? recoveryRetry : ''}probeStage%=1
 PROCprobeEvent(&401,251,9,"")
 ENDPROC
@@ -224,6 +224,13 @@ try {
     const program = join(packaged ? scratch : directory, 'dispatcher.bas');
     let instrumented = source.replace('\nPROCbridge\n', '\nprobeStage%=0:probeSample%=0:DIM probeEvent%% 55\nPROCbridge\n')
         .replace(anchor, 'IF op%=3 AND a%(0)>=0 THEN PROCprobeInput\n' + anchor) + driver;
+    if (hiddenCocoa && reopen) {
+        // Keep the Run interpreter headless while the editor uses Cocoa.
+        const checkChild = 'IF previewAccess% THEN r%(0)=254:oserr$="Cannot run the SDLIDE child interpreter":ENDPROC';
+        assert.equal(instrumented.split(checkChild).length, 2);
+        instrumented = instrumented.replace(checkChild, checkChild +
+            '\nc$="RUN /usr/bin/env SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software "+MID$(c$,5)');
+    }
     if (recovery) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + recoverySetup + '\nPROCbridge\n');
     if (chooser) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + chooserSetup + '\nPROCbridge\n');
     if (debug) {
@@ -401,6 +408,10 @@ PROCrespond`) + profiling;
             }
             assert.deepEqual(await readFile(join(directory, 'hello.bbc')), savedFixture);
             summary.reopenedSha256 = createHash('sha256').update(savedFixture).digest('hex');
+            if (hiddenCocoa) {
+                summary.videoDriver = 'cocoa';
+                summary.childVideoDriver = 'dummy';
+            }
         }
         if (tap) {
             if (!reopen) assert.deepEqual(await readFile(join(directory, 'hello.bbc')), await readFile(join(resources, 'hello.bbc')));
