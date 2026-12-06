@@ -12,7 +12,7 @@ import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
 import {addinInput, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
-    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, tooltipMouse, uiInput, verifyFileMenuColours} from './sdlide-ui-probe.mjs';
+    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -238,7 +238,7 @@ ELSE
 MOUSE r%(0),r%(1),r%(2)
 ENDIF
 rc%=3`);
-    if (ui) instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tooltipMouse);
+    if (ui) instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', uiMouse);
     if (tap) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\ntapPolls%=0:tapY%=0\nPROCbridge\n')
             .replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', tapPointer);
@@ -314,7 +314,8 @@ PROCrespond`) + profiling;
     }
     if (ui) {
         await mkdir(result);
-        for (const file of ['light-file-menu.bmp', 'dark-file-menu.bmp', 'dark-mode.bmp', 'keyword-tooltip.bmp']) {
+        for (const file of ['light-file-menu.bmp', 'dark-file-menu.bmp', 'dark-mode.bmp', 'keyword-tooltip.bmp',
+            'light-title-hover.bmp', 'dark-title-hover.bmp', 'light-row-hover.bmp', 'dark-row-hover.bmp']) {
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });
@@ -366,11 +367,15 @@ PROCrespond`) + profiling;
         const pixel = pixelOffset + (height - 1 - 400) * stride + 50 * 3;
         assert.deepEqual([...screenshot.subarray(pixel, pixel + 3)], [16, 16, 16], 'dark editor background');
         if (readableMenus) {
-            verifyFileMenuColours(await readFile(join(result, 'light-file-menu.bmp')), false);
-            verifyFileMenuColours(await readFile(join(result, 'dark-file-menu.bmp')), true);
+            for (const theme of ['light', 'dark']) {
+                const [menu, title, row] = await Promise.all(['file-menu', 'title-hover', 'row-hover']
+                    .map(state => readFile(join(result, `${theme}-${state}.bmp`))));
+                verifyFileMenuColours(menu, theme === 'dark');
+                verifyFileMenuHoverColours(title, row, theme === 'dark');
+            }
         }
         const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',
-            ...(readableMenus ? {fileMenuColours: ['light', 'dark']} : {})};
+            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true} : {})};
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary) + '\n');
         console.log(JSON.stringify(summary));
     } else {
