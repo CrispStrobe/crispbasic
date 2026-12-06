@@ -6,9 +6,13 @@ import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 
 const resources = resolve(import.meta.dirname, '..');
-const {name, contrast} = JSON.parse(await readFile(join(resources, 'program.json')));
-const base = resolve(process.env.CRISPBASIC_IDE_PREVIEW_HOME ??
-    join(homedir(), 'Library/Application Support/CrispBASIC IDE Preview'));
+const linux = process.platform === 'linux';
+const {name, contrast} = linux ? {name: process.argv[2], contrast: false}
+    : JSON.parse(await readFile(join(resources, 'program.json')));
+if (!['SDLIDE', 'touchide'].includes(name)) throw new Error('Unknown compiled IDE: ' + name);
+const defaultHome = linux ? join(process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'CrispBASIC IDE Preview')
+    : join(homedir(), 'Library/Application Support/CrispBASIC IDE Preview');
+const base = resolve(process.env.CRISPBASIC_IDE_PREVIEW_HOME ?? defaultHome);
 const state = join(base, contrast ? name + ' Contrast' : name);
 const work = join(state, 'Workspace'), user = join(state, 'Preferences');
 await Promise.all([mkdir(work, {recursive: true}), mkdir(user, {recursive: true})]);
@@ -24,8 +28,9 @@ const headless = process.env.CRISPBASIC_IDE_PREVIEW_HEADLESS === '1';
 
 let renderer;
 try {
-    for (const file of await readdir(join(resources, 'program'))) {
-        await copyFile(join(resources, 'program', file), join(work, file));
+    const program = linux ? join(resources, 'program', name) : join(resources, 'program');
+    for (const file of await readdir(program)) {
+        await copyFile(join(program, file), join(work, file));
     }
     const demo = join(work, 'hello.bbc');
     try { await copyFile(join(resources, 'hello.bbc'), demo, constants.COPYFILE_EXCL); }
@@ -35,7 +40,9 @@ try {
     ]);
     renderer = await createNativeSDLGraphics({
         runtimePack: join(resources, 'runtime'), signal: controller.signal, startupTimeoutMs: 60000,
-        env: {SDL_VIDEODRIVER: headless ? 'dummy' : 'cocoa', SDL_RENDER_DRIVER: 'software',
+        env: {SDL_RENDER_DRIVER: 'software',
+            ...(linux ? {} : {SDL_VIDEODRIVER: 'cocoa'}),
+            ...(headless ? {SDL_VIDEODRIVER: 'dummy'} : {}),
             ...(headless ? {SDL_AUDIODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'} : {})},
         maxRequests: 1000000, maxOutputBytes: 64 << 20
     });

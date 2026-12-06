@@ -17,6 +17,7 @@ if (only && !names.includes(only)) throw new Error('IDE must be SDLIDE or touchi
 const directory = resolve(output), buildDirectory = resolve(build);
 const execute = promisify(execFile), cc = process.env.CC || 'cc';
 const cache = process.env.CMAKE_C_COMPILER_LAUNCHER;
+const architecture = process.arch === 'x64' ? 'x86_64' : 'arm64';
 const compile = args => cache ? execute(cache, [cc, ...args]) : execute(cc, args);
 const source = inProcessDispatchSource();
 const buildReceipt = JSON.parse(await readFile(join(buildDirectory, 'build.json')));
@@ -33,9 +34,9 @@ for (const name of only ? [only] : names) {
     const object = join(app, 'editor.o');
     // Optimize the interpreter runtime calls without inlining them into
     // the large generated editor procedures.
-    await compile(['-std=c99', '-O1', '-fno-inline-functions', '-c', '-Dmain=crispbasic_sdl_editor',
+    await compile(['-arch', architecture, '-std=c99', '-O1', '-fno-inline-functions', '-c', '-Dmain=crispbasic_sdl_editor',
         '-Dexit=crispbasic_sdl_worker_exit', '-DCRISPBASIC_SDL_IN_PROCESS', join(buildDirectory, name + '.c'), '-o', object]);
-    await execute(cc, ['-std=c99', '-Os', '-Wall', '-Wextra', '-dynamiclib', '-undefined', 'dynamic_lookup',
+    await execute(cc, ['-arch', architecture, '-std=c99', '-Os', '-Wall', '-Wextra', '-dynamiclib', '-undefined', 'dynamic_lookup',
         object, join(import.meta.dirname, 'in-process-bridge.c'), '-lm', '-o', join(app, 'editor.dylib')]);
     const dispatcher = join(app, 'dispatcher.bas');
     await writeFile(dispatcher, prepareSource(source, {filename: dispatcher}).numberedSource, 'latin1');

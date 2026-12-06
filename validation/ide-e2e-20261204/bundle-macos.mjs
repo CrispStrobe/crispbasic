@@ -60,7 +60,9 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
     const entry = build.programs.find(entry => basename(entry.path, '.bbc') === name);
     if (entry?.status !== 0) throw new Error('Missing successful native build of ' + name);
     const contrast = entry.sourceAdjustments?.includes('explicit SDLIDE menu text colours') ?? false;
-    const title = inProcess ? label + ' In Process' : contrast ? label + ' Contrast' : label;
+    const title = !inProcess && contrast ? label + ' Contrast' : label;
+    const editorLabel = label.slice('CrispBASIC '.length);
+    const credit = `${editorLabel} by R. T. Russell. Compiled and packaged by CrispBASIC.`;
     const destination = join(output, title + '.app');
     if (existing.has(basename(destination))) throw new Error('App already exists: ' + destination);
     const scratch = await mkdtemp(join(output, '.ide-preview-'));
@@ -82,6 +84,8 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
         }
         await Promise.all([
             copyFile(join(root, 'LICENSE'), join(resources, 'CrispBASIC-LICENSE.txt')),
+            copyFile(join(root, 'THIRD-PARTY-NOTICES.md'), join(resources, 'THIRD-PARTY-NOTICES.md')),
+            writeFile(join(resources, 'About.txt'), `${title}\n${credit}\n`),
             copyFile(join(import.meta.dirname, 'fixtures/hello.bbc.bin'), join(resources, 'hello.bbc')),
             cp(runtimePath, join(resources, 'runtime'), {recursive: true})
         ]);
@@ -120,7 +124,7 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             await Promise.all([
                 copyFile(node, embeddedNode),
                 copyFile(join(nodePath, 'LICENSE'), join(resources, 'Node-LICENSE.txt')),
-                copyFile(join(import.meta.dirname, 'launch-macos.mjs'), join(driver, 'launch.mjs')),
+                copyFile(join(import.meta.dirname, 'launch-compiled-ide.mjs'), join(driver, 'launch.mjs')),
                 copyFile(join(root, 'sdl/upstream.lock.json'), join(driver, 'sdl/upstream.lock.json')),
                 cp(join(root, 'src'), join(driver, 'src'), {recursive: true}),
                 cp(join(root, 'scripts'), join(driver, 'scripts'), {recursive: true})
@@ -138,6 +142,8 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
             '<key>CFBundleIdentifier</key><string>org.crispbasic.ide.preview.' + name.toLowerCase() +
             (inProcess ? '.inprocess' : contrast ? '.contrast' : '') + '</string>' +
             '<key>CFBundleName</key><string>' + title + '</string>' +
+            '<key>CFBundleDisplayName</key><string>' + title + '</string>' +
+            '<key>NSHumanReadableCopyright</key><string>' + credit + '</string>' +
             '<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1</string>' +
             '<key>CFBundleShortVersionString</key><string>1.0</string><key>LSUIElement</key><true/>' +
             '<key>LSMinimumSystemVersion</key><string>' + minimumMacOS + '</string>' +

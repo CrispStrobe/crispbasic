@@ -107,6 +107,14 @@ for (const file of lock.files) {
             'ON ERROR LOCAL PROCmessagebox("SDLIDE", REPORT$, &30) : RESTORE ERROR : ENDPROC\n' +
             body + '\nRESTORE ERROR\nENDPROC');
         sourceAdjustments.push('show child launch errors in the SDLIDE dialog');
+        const about = 'AboutBox% = FN_newdialog("About SDLIDE", 150, 72)';
+        const aboutButton = 'PROC_button(AboutBox%, "OK", 1, 58, 56, 34, 11, 0)';
+        if (adjusted.split(about).length !== 2 || adjusted.split(aboutButton).length !== 2)
+            throw new Error('Locked SDLIDE About dialog no longer matches');
+        adjusted = adjusted.replace(about, 'AboutBox% = FN_newdialog("About SDLIDE", 150, 83)')
+            .replace(aboutButton, 'PROC_static(AboutBox%, "Compiled and packaged by CrispBASIC", 106, 4, 54, 142, 9, SS_CENTER)\n' +
+                'PROC_button(AboutBox%, "OK", 1, 58, 67, 34, 11, 0)');
+        sourceAdjustments.push('credit CrispBASIC packaging in the SDLIDE About dialog');
         adjusted = fastSDLIDEMenus(adjusted);
         sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
         adjusted = loadSDLIDEKeywords(adjusted);
