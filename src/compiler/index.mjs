@@ -787,6 +787,7 @@ class Parser {
         // joins. Entering one directly makes the reference join forward.
         this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
         this.dataExpression = dataExpression;
+        this.hasUnclosedDataArray = false;
         this.recover = dataExpression ? null : recoverySink;
         this.rejectDataStructures = rejectDataStructures;
         this.functionTypes = functionTypes;
@@ -914,13 +915,17 @@ class Parser {
             }
         }
     }
-    list(end, parse) {
+    listItems(end, parse) {
         const out = [];
         if (!this.is(end)) {
             do {
                 out.push(parse());
             } while (this.take(','));
         }
+        return out;
+    }
+    list(end, parse) {
+        const out = this.listItems(end, parse);
         this.expect(end);
         return out;
     }
@@ -1990,14 +1995,21 @@ class Parser {
                     this.error('whole structure-array values require a parameter or DIM query', t, 'forbidden-feature');
                 return node;
             }
-            const hasArgs = !!this.take('('),
-                indexStartLine = hasArgs ? this.token.line : undefined,
-                args = hasArgs ? this.list(')', () => !this.dataExpression && t.value.startsWith('FN')
-                    ? this.callArgument() : this.expression()) : [];
-            if (!this.dataExpression && t.value.startsWith('FN'))
+            const hasArgs = !!this.take('(');
+            const indexStartLine = hasArgs ? this.token.line : undefined;
+            if (this.dataExpression) {
+                const indices = hasArgs ? this.listItems(')', () => this.expression()) : null;
+                // Numeric READ resolves the array and checks each subscript before
+                // it expects a close, including when another token follows the index.
+                const dataMissingClose = hasArgs && !this.take(')');
+                if (dataMissingClose) this.hasUnclosedDataArray = true;
+                return {kind: 'variable', name: t.value, indices, indexStartLine, dataMissingClose, t};
+            }
+            const isCall = t.value.startsWith('FN');
+            const args = hasArgs ? this.list(')', () => isCall ? this.callArgument() : this.expression()) : [];
+            if (isCall)
                 return {kind: 'call', name: t.value, paren: hasArgs, args, endLine: this.tokens[this.i - 1].line, t};
-            const variable = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
-            return this.dataExpression ? variable : parseRawInfix(this, variable);
+            return parseRawInfix(this, {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t});
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
         // malformed primary in the expression so earlier reads/arithmetic
@@ -3501,26 +3513,31 @@ const variableKind = (name) =>
 // A deferred DATA parse error has no result. Preserve earlier evaluation,
 // releasing each finished value before the inevitable error instead of
 // retaining a string in an abandoned C expression frame.
-function dataErrorOrder(node) {
+function dataErrorOrder(node, hasUnclosedArray) {
     if (node.kind === 'data-error') {
         const before = [];
         for (const expression of node.before) {
-            const value = dataErrorOrder(expression);
+            const value = dataErrorOrder(expression, hasUnclosedArray);
             if (value.kind === 'data-error') return {...value, before: [...before, ...value.before]};
             before.push(value);
         }
         return {...node, before};
     }
-    if (node.kind === 'variable' && node.indices)
-        return {...node, indices: node.indices.map(dataErrorOrder)};
+    if (node.kind === 'variable' && node.indices) {
+        // Anywhere in a malformed field, a whole array fails only if READ
+        // reaches it as a scalar. String READ still takes the literal.
+        if (hasUnclosedArray && !node.indices.length)
+            return {kind: 'data-error', arrayLookup: node, before: [], message: 'Bad use of array', t: node.t};
+        return {...node, indices: node.indices.map(index => dataErrorOrder(index, hasUnclosedArray))};
+    }
     if (node.kind === 'unary') {
-        const value = dataErrorOrder(node.value);
+        const value = dataErrorOrder(node.value, hasUnclosedArray);
         return value.kind === 'data-error' ? value : {...node, value};
     }
     if (node.kind === 'binary') {
-        const left = dataErrorOrder(node.left);
+        const left = dataErrorOrder(node.left, hasUnclosedArray);
         if (left.kind === 'data-error') return left;
-        const right = dataErrorOrder(node.right);
+        const right = dataErrorOrder(node.right, hasUnclosedArray);
         if (right.kind === 'data-error') return {...right, before: [left, ...right.before]};
         return {...node, left, right};
     }
@@ -3529,7 +3546,7 @@ function dataErrorOrder(node) {
 
 function hasDeferredDataError(node) {
     if (!node || typeof node !== 'object') return false;
-    if (node.kind === 'data-error') return true;
+    if (node.kind === 'data-error' || node.dataMissingClose) return true;
     return Object.entries(node).some(([key, value]) => key !== 't' && hasDeferredDataError(value));
 }
 
@@ -3596,7 +3613,8 @@ function dataStates(parser) {
             }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead, lowercase});
             let expression = null, numericNext;
             try {
-                expression = dataErrorOrder(expressionParser.expression());
+                const parsed = expressionParser.expression();
+                expression = dataErrorOrder(parsed, expressionParser.hasUnclosedDataArray);
                 numericNext = after(state.record, expressionParser.token.column - record.column);
             } catch (error) {
                 if (!(error instanceof CompileError) || error.code === 'forbidden-feature') throw error;
@@ -3954,6 +3972,9 @@ class Generator {
         });
         const p = this.fresh('element');
         this.emit(`cb_var *${p} = cb_element(&${arr}, ${variable.indices.length}, ${index});`);
+        // The array must have every required subscript before numeric DATA
+        // can report a missing closing delimiter.
+        if (variable.dataMissingClose) this.emit('cb_fail("Missing )");');
         return p;
     }
     graphicsRequest(operation, args, resultCount, t, endLine = t.line) {
@@ -4008,6 +4029,7 @@ class Generator {
         switch (e.kind) {
             case 'data-error':
                 for (const expression of e.before) this.emit(`cb_release(${this.expression(expression)});`);
+                if (e.arrayLookup) this.checkArrayName(this.name(e.arrayLookup));
                 this.emit(`cb_fail(${cstring(e.message)});`);
                 return this.temp('cb_number_value(0)');
             case 'number': {

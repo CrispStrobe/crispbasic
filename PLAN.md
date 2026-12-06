@@ -5,7 +5,6 @@ For debugger work, start with **source stepping on a second host**. See [HISTORY
 
 ## Compact EM and compiler compatibility
 
-- [ ] **Resolve the first error in an unclosed array operand (P14).** Replay `missing(0` and `missing(1/0` from the [original DATA probes](https://github.com/CrispStrobe/crispbasic/blob/22f41d2157fd474398303acd7b9759ce752158ae/validation/array-data-errors-20261203/components/data-syntax/README.md). Compare evaluation order, error and BASIC line in both pinned interpreters. Add the reproducible case to the rich compiler tests and check the compact diagnostic.
 - [ ] **Run the micro:bit V2 fixtures on hardware.** Flash the numeric-output and `RETURN` images in the [board record](validation/board-integration-20261205/README.md). Record the board, image hashes and serial output against the expected output.
 
 ## Desktop packages and release
