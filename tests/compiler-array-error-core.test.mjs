@@ -9,8 +9,8 @@ import {listCompilerTargets} from '../src/compiler-targets.mjs';
 import {workspace} from './compiler-regression-helpers.mjs';
 import {arrayErrorCases} from './compiler-array-error-cases.mjs';
 
-// Allow extra time for sanitizer startup on hosted Intel Macs.
-const sanitizerRunTimeout = process.platform === 'darwin' && process.arch === 'x64' ? 20000 : 5000;
+// Allow extra time for sanitizer process startup on macOS.
+const sanitizerRunTimeout = process.platform === 'darwin' ? 20000 : 5000;
 
 async function sanitized(t, source, numericProfile, {preamble = '', harness = ''} = {}) {
     const directory = await workspace(t), cPath = join(directory, 'array-errors.c');
