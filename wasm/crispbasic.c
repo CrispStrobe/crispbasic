@@ -420,7 +420,7 @@ static int crisp_calendar_function(VAR *result)
 }
 #endif
 
-#if defined(CRISPLIB_CEILDIV) || defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16) || defined(CRISPLIB_ISQRT)
+#if defined(CRISPLIB_CEILDIV) || defined(CRISPLIB_GCD) || defined(CRISPLIB_POPCOUNT16) || defined(CRISPLIB_ISQRT) || defined(CRISPLIB_BCD_DECODE)
 static int crisp_bounded_arg(VAR value, int maximum)
 {
     if (value.s.t == -1) error(6, NULL);
@@ -473,6 +473,10 @@ int crisp_popcount16_abi(void) { return 1; }
 #include <crisp/isqrt.h>
 int crisp_isqrt_abi(void) { return 1; }
 #endif
+#ifdef CRISPLIB_BCD_DECODE
+#include <crisp/bcd_decode.h>
+int crisp_bcd_decode_abi(void) { return 1; }
+#endif
 
 /* Narrow intrinsic used by the ordinary library above. This is not a new
  * keyword, generic host-call facility or address lookup. The evaluator calls
@@ -491,6 +495,15 @@ int crisp_simulation_function(VAR *result)
         int value = crisp_bounded_arg(expr(), 32767);
         braket();
         result->i.n = cl_isqrt(value);
+        result->i.t = 0;
+        return 1;
+    }
+#endif
+#ifdef CRISPLIB_BCD_DECODE
+    if (crisp_begin_bounded_function("clbcddecode")) {
+        int value = crisp_bounded_arg(expr(), 255);
+        braket();
+        result->i.n = crisp_bcd_decode(value);
         result->i.t = 0;
         return 1;
     }
