@@ -1,4 +1,4 @@
-name: Compiled IDE previews on macOS 15
+name: Compiled desktop IDE previews
 
 on:
   workflow_dispatch:
@@ -6,24 +6,24 @@ on:
       platform:
         description: Desktop preview target
         type: choice
-        options: [macos-arm64, linux-x64]
+        options: [macos-arm64, linux-x64, macos-x64, linux-arm64]
         default: macos-arm64
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-15-ide-previews-${{ github.ref }}
+  group: desktop-ide-previews-${{ github.ref }}-${{ inputs.platform }}
   cancel-in-progress: false
 
 jobs:
   preview:
-    if: inputs.platform != 'linux-x64'
-    runs-on: macos-15
+    if: startsWith(inputs.platform, 'macos-')
+    runs-on: ${{ inputs.platform == 'macos-x64' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 30
     env:
       MACOSX_DEPLOYMENT_TARGET: '15.0'
-      CRISP_BASIC_TARGET: macos-arm64
+      CRISP_BASIC_TARGET: ${{ inputs.platform }}
     defaults:
       run:
         shell: bash
@@ -34,7 +34,11 @@ jobs:
           node-version: 22
       - name: Confirm the execution host and build tools
         run: |
-          test "$(uname -m)" = arm64
+          if [ "$CRISP_BASIC_TARGET" = macos-x64 ]; then
+            test "$(uname -m)" = x86_64
+          else
+            test "$(uname -m)" = arm64
+          fi
           version=$(sw_vers -productVersion)
           test "${version%%.*}" = 15
           command -v cmake >/dev/null || brew install cmake
@@ -50,7 +54,7 @@ jobs:
       - name: Build and stage the locked SDL runtime and IDE fonts
         run: |
           npm run build:sdl:native
-          runtime=.build/sdl/native/macos-arm64
+          runtime=.build/sdl/native/$CRISP_BASIC_TARGET
           node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL \
             --runtime-pack "$runtime/runtime" --output "$runtime/runtime-fonts" \
             > .build/macos-ide-results/fonts.json
@@ -60,7 +64,7 @@ jobs:
       - name: Compile and verify both signed previews after ZIP extraction
         run: |
           scripts=validation/ide-e2e-20261204
-          runtime=.build/sdl/native/macos-arm64/runtime-ide
+          runtime=.build/sdl/native/$CRISP_BASIC_TARGET/runtime-ide
           node "$scripts/build-ide.mjs" .build/preview-c --readable-menus --emit-only
           node "$scripts/build-in-process-ide.mjs" .build/preview-c .build/preview-native
           node "$scripts/bundle-macos.mjs" .build/preview-native "$runtime" --output .build/preview-apps
@@ -92,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: macos-15-ide-preview-results-${{ github.sha }}
+          name: ${{ inputs.platform }}-ide-preview-results-${{ github.sha }}
           path: |
             .build/macos-ide-results/
             .build/preview-c/build.json
@@ -101,13 +105,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  linux-x64:
-    if: inputs.platform == 'linux-x64'
-    name: Compiled Linux x64 IDE previews
-    runs-on: ubuntu-24.04
+  linux:
+    if: startsWith(inputs.platform, 'linux-')
+    name: Compiled ${{ inputs.platform }} IDE previews
+    runs-on: ${{ inputs.platform == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     env:
-      CRISP_BASIC_TARGET: linux-x64
+      CRISP_BASIC_TARGET: ${{ inputs.platform }}
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
     steps:
@@ -121,15 +125,15 @@ jobs:
       - name: Build and stage the runtime and both editors
         run: |
           npm run build:sdl:native
-          npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack .build/sdl/native/linux-x64/runtime --output .build/linux-ide-fonts
+          npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack ".build/sdl/native/$CRISP_BASIC_TARGET/runtime" --output .build/linux-ide-fonts
           npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/linux-ide-fonts --output .build/linux-ide-runtime
           node validation/ide-e2e-20261204/build-ide.mjs .build/linux-compiled-ides --readable-menus
           node validation/ide-e2e-20261204/bundle-linux.mjs .build/linux-compiled-ides .build/linux-ide-runtime '.build/CrispBASIC IDEs'
       - name: Verify the relocated archive and both launchers
         run: |
-          tar -czf .build/crispbasic-ides-linux-x64.tar.gz -C .build 'CrispBASIC IDEs'
+          tar -czf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C .build 'CrispBASIC IDEs'
           mkdir '.build/Relocated Preview'
-          tar -xzf .build/crispbasic-ides-linux-x64.tar.gz -C '.build/Relocated Preview'
+          tar -xzf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C '.build/Relocated Preview'
           app="$PWD/.build/Relocated Preview/CrispBASIC IDEs"
           export CRISPBASIC_IDE_PREVIEW_HEADLESS=1 CRISPBASIC_IDE_PREVIEW_HOME="$RUNNER_TEMP/ide-preview-state"
           "$app/CrispBASIC SDLIDE"
@@ -149,7 +153,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: linux-x64-compiled-ide-results-${{ github.sha }}
+          name: ${{ inputs.platform }}-compiled-ide-results-${{ github.sha }}
           path: |
             .build/linux-compiled-ides.tar.gz
             .build/linux-sdlide-check/summary.json
