@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
-import {runCompiledWasmInWorker} from '../src/compiled-wasm-session.mjs';
+import {createCompiledWasmSession, runCompiledWasmInWorker} from '../src/compiled-wasm-session.mjs';
 
 const I32 = 0x7f, I64 = 0x7e;
 const unsigned = value => {
@@ -319,4 +319,29 @@ test('direct WASM debugger accepts a fragmented 1 MiB event and rejects the next
     const options = {onDebug: () => 'continue'};
     assert.equal((await runCompiledWasm(paddedStop(0), options)).exitCode, 0);
     await assert.rejects(runCompiledWasm(paddedStop(1), options), {code: 'debug-limit'});
+});
+
+test('worker debugger reports callback rejection, aborts a timed-out stop and accepts a fresh run', {timeout: 30000}, async t => {
+    const session = createCompiledWasmSession({timeoutMs: 5000});
+    t.after(() => session.dispose());
+    const wasm = debugGuest([entryStop, {command: 'continue'}]);
+    await assert.rejects(session.run(wasm, {onDebug: async () => { throw Error('editor closed'); }}),
+        {code: 'debug-callback', message: /editor closed/});
+    assert.equal(session.state, 'idle');
+
+    let stoppedSignal;
+    await assert.rejects(session.run(wasm, {timeoutMs: 3000, onDebug(event, {signal}) {
+        assert.equal(event.reason, 'entry');
+        stoppedSignal = signal;
+        return new Promise(resolve => signal.addEventListener('abort', () => resolve('step'), {once: true}));
+    }}), {code: 'timeout'});
+    assert.ok(stoppedSignal?.aborted, 'the waiting callback observed the deadline');
+    assert.equal(session.state, 'idle');
+
+    const result = await session.run(wasm, {onDebug: async (event, {signal}) => {
+        assert.equal(event.reason, 'entry');
+        assert.equal(signal.aborted, false);
+        return 'continue';
+    }});
+    assert.equal(result.exitCode, 0);
 });
