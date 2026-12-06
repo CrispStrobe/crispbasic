@@ -137,7 +137,7 @@ for (const [name, step] of [
     ['future request ID', {record: {requestId: 2}}],
     ['fractional request ID', {record: {requestId: 1.5}}],
     ['string request ID', {record: {requestId: '1'}}],
-    ['unknown operation', {record: {operation: 9}}],
+    ['unknown operation', {record: {operation: 12}}],
     ['string operation', {record: {operation: '5'}}],
     ['missing arguments', {omit: ['args']}],
     ['too many arguments', {record: {args: [0, 0, 0]}}],
