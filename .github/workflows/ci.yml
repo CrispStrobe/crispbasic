@@ -164,7 +164,13 @@ jobs:
         run: npm run test:native
       - name: Verify the independent C99 compiler
         run: |
-          npm run test:compiler
+          # The x64 reference deliberately raises SIGFPE on INT64_MIN MOD -1.
+          # Linux reserves a one-byte core limit to suppress piped crash collection.
+          if [ "${{ matrix.arch }}" = x64 ]; then
+            prlimit --core=1:1 -- npm run test:compiler
+          else
+            npm run test:compiler
+          fi
           npm run test:compiler:parity
       - name: Run the standalone example
         run: node bin/crispbasic.mjs examples/structured.bas --json
