@@ -297,8 +297,18 @@ existing compact language contract. Priority: P1, followed by EM22 at P2.**
 - [x] EM22 independently replays the repository and boundary programs on the
       installed ACK tools. The capacity, stack, cross-model and failed-rebuild
       controls run against actual EM22 images. [EM22 receipt](../validation/em22-corpus-20261205/em22.json) · [Boundary tests](../tests/compiler-em22.test.mjs)
-- [ ] Stage and relocate the Linux x86-64 EM22 provider. Verify its helpers and
-      runtime libraries, then repeat the corpus and failure controls from the package.
+- [ ] Qualify the Linux x86-64 EM22 provider with the hosted corpus and failure
+      controls. Stage with `node scripts/package-ack-em22.mjs "$ACK_EM_ROOT" /absolute/staging/em22`,
+      relocate the directory, then run `node scripts/package-ack-em22.mjs --verify /absolute/relocated/em22`.
+      Compile with `crispbasic compile program.bas --target em22 --ack-em-package /absolute/relocated/em22 --output program.em`;
+      execute the image with the package's `lib/ack/em_int`. Keep `em22-package.json`
+      with the package, and retain the exact receipt from `CRISPBASIC_EM22_REPORT`.
+      The verifier shares the EM44 host-tool inventory but requires the EM22
+      descriptor, runtime archives and manifest model. A different model, missing
+      or altered helper, or extra header must be rejected before invoking ACK.
+      [Package failure tests](../tests/compiler-em44-package.test.mjs) · [Live corpus](../tests/compiler-em22-corpus.test.mjs).
+      The manifest checks integrity, not a publisher signature; release distribution
+      and further hosts remain separate.
 - [ ] Any compact-EMVM route is separately admitted against its actual opcode,
       integer, float, monitor-call and memory support. Full `em_int`
       qualification does not qualify the compact VM.

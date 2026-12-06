@@ -39,7 +39,7 @@ By default write program.c and build a native executable with GCC.
   --library-dir PATH  Link INSTALL @lib$ + "<name>" statically from this lib folder;
                       every file must match ide/libraries.lock.json byte for byte
   --cc PATH           Target C compiler executable (passed without a shell)
-  --ack-em-package DIR  Build em44 with a verified Linux x86-64 ACK package
+  --ack-em-package DIR  Build em44 or em22 with a verified Linux x86-64 ACK package
   --pico-sdk PATH     Pico SDK checkout; also accepts PICO_SDK_PATH
   --wasi-sysroot PATH WASI libc sysroot; also accepts WASI_SYSROOT
   --wasm-ld PATH      WebAssembly linker; also accepts WASM_LD
@@ -148,8 +148,8 @@ export async function runCompileCli(
                 ? targetRecord
                 : targetRecord.id || targetRecord.name || targetRecord.target;
         if (values['ack-em-package'] !== undefined) {
-            if (!values['ack-em-package'] || target !== 'em44')
-                throw new Error('--ack-em-package requires an EM44 package directory and a build with --target em44');
+            if (!values['ack-em-package'] || !['em44', 'em22'].includes(target))
+                throw new Error('--ack-em-package requires a matching EM44 or EM22 package directory and --target em44 or em22');
             if (values['emit-c']) throw new Error('--ack-em-package cannot be combined with --emit-c');
             if (values.cc !== undefined) throw new Error('--ack-em-package and --cc select different providers; choose one');
         }
