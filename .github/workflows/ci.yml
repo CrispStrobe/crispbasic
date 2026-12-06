@@ -195,7 +195,7 @@ jobs:
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run verify:compiled-wasm
-      - name: Step and inspect compiled BASIC in Node and Chromium workers
+      - name: Step and inspect compiled BASIC in Node and all three browser workers
         env:
           EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
         run: npm run test:compiled-wasm:debug

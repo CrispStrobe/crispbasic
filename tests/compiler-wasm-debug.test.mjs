@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// This qualification requires the WASM C toolchain, Playwright and Chromium.
+// This qualification requires the WASM C toolchain, the three Playwright browser engines.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
@@ -24,7 +24,7 @@ const expected = {
     freshText: '2\r\n0\r\n', state: 'idle'
 };
 
-test('compiled WASI debugger steps, inspects, cancels and restarts in Node and Chromium', {timeout: 120000}, async t => {
+test('compiled WASI debugger steps, inspects, cancels and restarts in Node and browser workers', {timeout: 120000}, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic wasm debug '));
     t.after(() => rm(directory, {recursive: true, force: true}));
     await writeFile(join(directory, 'call.bas'), source);
@@ -50,16 +50,25 @@ test('compiled WASI debugger steps, inspects, cancels and restarts in Node and C
     });
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
-    const {chromium} = await import(process.env.CRISP_BASIC_PLAYWRIGHT || 'playwright');
-    const browser = await chromium.launch({headless: true, executablePath: process.env.CRISP_BASIC_CHROMIUM});
-    t.after(() => browser.close());
-    const page = await browser.newPage();
-    await page.goto('http://127.0.0.1:' + server.address().port);
-    assert.equal(await page.evaluate(() => crossOriginIsolated), true);
-    const result = await page.evaluate(async ({fixture, bytes}) => {
-        const {exerciseDebugger} = await import(fixture);
-        return exerciseDebugger(Uint8Array.from(bytes));
-    }, {fixture, bytes: [...wasm]});
-    assert.deepEqual(result, expected);
-    t.diagnostic('Chromium ' + browser.version() + ', Node ' + process.version + ', ' + wasm.length + ' bytes of WASM');
+    const engines = await import(process.env.CRISP_BASIC_PLAYWRIGHT || 'playwright');
+    for (const name of ['chromium', 'firefox', 'webkit']) {
+        await t.test(name, async () => {
+            const browser = await engines[name].launch({headless: true,
+                executablePath: process.env['CRISP_BASIC_' + name.toUpperCase()]});
+            try {
+                const page = await browser.newPage();
+                await page.goto('http://127.0.0.1:' + server.address().port);
+                assert.equal(await page.evaluate(() => crossOriginIsolated), true);
+                const result = await page.evaluate(async ({fixture, bytes}) => {
+                    const {exerciseDebugger} = await import(fixture);
+                    return exerciseDebugger(Uint8Array.from(bytes));
+                }, {fixture, bytes: [...wasm]});
+                assert.deepEqual(result, expected);
+                t.diagnostic(name + ' ' + browser.version());
+            } finally {
+                await browser.close();
+            }
+        });
+    }
+    t.diagnostic('Node ' + process.version + ', ' + wasm.length + ' bytes of WASM');
 });
