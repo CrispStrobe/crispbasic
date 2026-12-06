@@ -134,6 +134,8 @@ function hasDebugTransport(imports) {
         fail('invalid-abi', 'Compiled WASM debugging requires both write and read_command exactly once');
     if (imports.some(item => item.module === 'crispbasic_graphics'))
         fail('invalid-abi', 'Combined compiled WASM graphics and debugging is unsupported');
+    if (imports.some(item => item.module === 'crispbasic'))
+        fail('invalid-abi', 'Compiled WASI debugging cannot use Brickwright simulation imports');
     return true;
 }
 
@@ -389,6 +391,7 @@ export async function runCompiledWasm(wasm, options = {}) {
         const imports = WebAssembly.Module.imports(module);
         for (const item of imports)
             if (!allowedImport(item)) fail('invalid-import', `Unsupported compiled WASM import ${item.module}.${item.name}`);
+        const usesDebug = hasDebugTransport(imports);
         const exports = WebAssembly.Module.exports(module);
         if (!exports.some(item => item.name === '_start' && item.kind === 'function') ||
             !exports.some(item => item.name === 'memory' && item.kind === 'memory'))
@@ -417,7 +420,7 @@ export async function runCompiledWasm(wasm, options = {}) {
         };
         const range = (pointer, length, view) => Number.isSafeInteger(length) && length >= 0 &&
             pointer <= view.byteLength && length <= view.byteLength - pointer;
-        const debug = hasDebugTransport(imports) ? wasmDebugTransport(onDebug, (pointer, size) => {
+        const debug = usesDebug ? wasmDebugTransport(onDebug, (pointer, size) => {
             const view = checkMemory(), address = asU32(pointer), length = asU32(size);
             if (!range(address, length, view)) fail('invalid-debug', 'Debugger buffer outside compiled WASM memory');
             return new Uint8Array(view.buffer, address, length);

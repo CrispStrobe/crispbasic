@@ -300,6 +300,16 @@ test('direct WASM debugger checks the full import set and exact argument and res
         [{...debugImports[0], signature: [[I32, I32], [I32]]}, debugImports[1]]]) {
         await assert.rejects(runCompiledWasm(probe({imports}), {onDebug: () => 'continue'}), {code: 'invalid-abi'});
     }
+    const millis = {module: 'crispbasic', name: 'millis', signature: [[], [I32]]};
+    const mixed = probe({imports: [...debugImports, millis], body: call => [...call('millis'), 0x1a]});
+    let calls = 0;
+    const simulationHost = {millis() { calls++; return 0; }};
+    for (const application of [mixed, await WebAssembly.compile(mixed)]) {
+        for (const options of [{}, {simulationHost}])
+            await assert.rejects(runCompiledWasm(application, {onDebug: () => 'continue', ...options}),
+                {code: 'invalid-abi', message: /Brickwright simulation imports/});
+    }
+    assert.equal(calls, 0);
 });
 
 test('direct WASM debugger accepts a fragmented 1 MiB event and rejects the next payload byte', async () => {
