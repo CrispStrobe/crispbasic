@@ -84,8 +84,19 @@ export function workspaceTransport(snapshot, memoryBytes) {
             if (!second) return 0;
             const end = position + second;
             if (end > file.bytes.length) {
-                const available = MAX_BYTES - capacity + file.bytes.length;
-                if (end > available) return -1;
+                let available = MAX_BYTES - capacity + file.bytes.length;
+                if (end > available) {
+                    const used = [...files.values()].reduce((sum, entry) => sum + entry.size, 0);
+                    if (end > MAX_BYTES - used + file.size) return -1;
+                    // Reclaim spare allocation before charging it against
+                    // another file's data allowance.
+                    for (const other of files.values()) {
+                        if (other === file || other.bytes.length === other.size) continue;
+                        capacity -= other.bytes.length - other.size;
+                        other.bytes = other.bytes.slice(0, other.size);
+                    }
+                    available = MAX_BYTES - capacity + file.bytes.length;
+                }
                 const grown = new Uint8Array(Math.min(available, Math.max(end, file.bytes.length * 2)));
                 grown.set(file.bytes);
                 capacity += grown.length - file.bytes.length;

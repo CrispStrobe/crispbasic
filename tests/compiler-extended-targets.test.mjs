@@ -11,6 +11,7 @@ import {isEmscriptenCommand, resolveToolCommand} from '../src/toolchain-command.
 import {extendedCompilerPlatform} from '../src/compiler/extended-platforms.mjs';
 import {buildExtendedCompiledC, listExtendedCompilerTargets, resolveExtendedCompilerTarget, verifyCompiledWasm} from '../src/compiler-extended-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
+import {copyWorkspace, workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
 
 const wasmCompiler = process.env.WASI_CC || (process.env.WASI_SDK_PATH && path.join(process.env.WASI_SDK_PATH, 'bin', 'clang')) || process.env.EMCC || 'emcc';
@@ -289,3 +290,26 @@ END
         assert.deepEqual(second.workspace, first.workspace);
     });
 }
+
+test('workspace capacity is available to file data across files', () => {
+    const mib = 1024 * 1024;
+    const initial = {'first.bin': new Uint8Array(6 * mib)};
+    const names = [Buffer.from('first.bin'), Buffer.from('second.bin')];
+    const {request, snapshot} = workspaceTransport(copyWorkspace(initial),
+        (pointer, length) => pointer < 2 ? names[pointer].subarray(0, length) : Uint8Array.of(42));
+    const first = request(0, 2, 0, names[0].length);
+    assert.ok(first > 0);
+    assert.equal(request(4, first, 7 * mib - 1, 0), 0);
+    assert.equal(request(3, first, 2, 1), 1);
+    const second = request(0, 1, 1, names[1].length);
+    assert.ok(second > 0);
+    assert.equal(request(4, second, 9 * mib - 1, 0), 0);
+    assert.equal(request(3, second, 2, 1), 1);
+    assert.equal(request(3, second, 2, 1), -1);
+    const files = snapshot();
+    assert.equal(files['first.bin'].length, 7 * mib);
+    assert.equal(files['second.bin'].length, 9 * mib);
+    assert.equal(files['first.bin'].at(-1), 42);
+    assert.equal(files['second.bin'].at(-1), 42);
+    assert.equal(initial['first.bin'].length, 6 * mib);
+});
