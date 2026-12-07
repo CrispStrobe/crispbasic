@@ -88,7 +88,8 @@ const source = inProcessDispatchSource({windows});
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
-const debugReplay = windows && process.arch === 'arm64' ? windowsArm64DebugInput : debugInput;
+const windowsArm64 = windows && process.arch === 'arm64';
+const debugReplay = windowsArm64 ? windowsArm64DebugInput : debugInput;
 const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
@@ -183,7 +184,7 @@ NEXT
 CLOSE#file%
 ENDPROC
 `;
-async function runEditor(executable, commandArgs, cwd, env) {
+async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
     const child = spawn(executable, commandArgs, {cwd, env, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
     const killGroup = signal => {
         if (!child.pid) return;
@@ -213,7 +214,7 @@ async function runEditor(executable, commandArgs, cwd, env) {
         timedOut = true;
         killGroup('SIGTERM');
         killTimer = setTimeout(() => killGroup('SIGKILL'), 5000);
-    }, 90000);
+    }, timeout);
     try {
         const code = await new Promise((resolveStatus, reject) => {
             child.once('error', reject);
@@ -225,6 +226,27 @@ async function runEditor(executable, commandArgs, cwd, env) {
         clearTimeout(killTimer);
         if (!packaged) killGroup('SIGKILL');
     }
+}
+async function diagnoseWindowsArm64Debugger() {
+    const moduleProbe = join(scratch, 'debugger-module.bas');
+    const moduleTemp = join(scratch, 'debugger-module-temp');
+    await mkdir(moduleTemp);
+    await writeFile(moduleProbe, prepareSource(`ON ERROR PRINT "Debugger module error ";ERR;" at line ";ERL;": ";REPORT$:QUIT 69
+PRINT "Starting the debugger module"
+P%=FALSE:CALL @lib$+"sdldebug"
+PRINT "Debugger module returned"
+WAIT 100:QUIT`, {filename: moduleProbe}).numberedSource, 'latin1');
+    const runtime = join(resources, 'runtime', 'bbcsdl.exe');
+    const receipt = await runEditor(runtime, [moduleProbe], directory, {
+        ...process.env, CRISP_BASIC_SOURCE: moduleProbe, CRISP_BASIC_PROGRAM_PATH: moduleProbe,
+        CRISP_BASIC_CWD: directory, CRISP_BASIC_BATCH: '1', CRISP_BASIC_VDU_STDOUT: '1',
+        TEMP: moduleTemp, TMP: moduleTemp, SDL_VIDEODRIVER: 'dummy', SDL_RENDER_DRIVER: 'software',
+        SDL_AUDIODRIVER: 'dummy'
+    }, 10000);
+    const diagnostic = {code: receipt.code, stdout: receipt.stdout, stderr: receipt.stderr,
+        debuggerFiles: await readdir(moduleTemp)};
+    await writeFile(join(result, 'debugger-module.json'), JSON.stringify(diagnostic, null, 2) + '\n');
+    console.log(JSON.stringify(diagnostic));
 }
 try {
     if (!packaged) {
@@ -387,7 +409,7 @@ PROCrespond`) + profiling;
             });
         }
         for (const folder of await readdir(temporary, {withFileTypes: true})) {
-            if (!folder.isDirectory() || !folder.name.startsWith('crispbasic-sdl-')) continue;
+            if (!folder.isDirectory() || !folder.name.startsWith('crispbasic-sdl')) continue;
             const path = join(temporary, folder.name);
             for (const file of ['sdldebug.dat', 'sdldebug.cmd', 'hello.bbc.tmp']) {
                 await copyFile(join(path, file), join(result, file)).catch(error => {
@@ -395,6 +417,7 @@ PROCrespond`) + profiling;
                 });
             }
         }
+        if (windowsArm64 && debug) await diagnoseWindowsArm64Debugger();
     }
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
