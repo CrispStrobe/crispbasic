@@ -390,8 +390,10 @@ static cb_value cb_eval_load(cb_var *variable) {
     return v.string ? cb_eval_string_item(v) : v;
 }
 static cb_value cb_eval_element(const cb_array *binding) {
-    cb_array array = cb_array_snapshot(binding);
+    cb_array array;
     size_t dimension = 0, index = 0;
+    if (!binding->dimensions) cb_fail("no such variable");
+    array = cb_array_snapshot(binding);
     if (cb_eval_nxt() == ')') cb_eval_refuse("array values are outside the EVAL subset");
     if (++cb_eval_depth > 256) cb_eval_refuse("subscripts nested more than 256 deep");
     for (;;) {

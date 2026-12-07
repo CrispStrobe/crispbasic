@@ -19,6 +19,22 @@ PRINT ;EVAL("ASC(words$(2))+LEN(words$(2))")
 END
 `,
         output: "49\r\nABBC\r\n2\r\n4\r\n69\r\n"},
+    {name: "builtin types and array subscript errors", profiles: ["native-bbcsdl","binary64"],
+        source: `DATA "ABS(""x"")","ASC(1)","a%(3,0)","a%(1)","a%(1,2,3)","known%(1)","a%(1.9,2)","CHR$(4294967361)"
+DIM a%(2,3)
+a%(1,2)=42
+FOR j%=1 TO 8
+READ s$
+PROCprobe(s$)
+NEXT
+END
+DIM known%(3)
+DEF PROCprobe(s$)
+ON ERROR LOCAL PRINT ;ERR;":";REPORT$:ENDPROC
+PRINT EVAL(s$)
+ENDPROC
+`,
+        output: "6:Type mismatch\r\n6:Type mismatch\r\n15:Bad subscript\r\n5:Missing ,\r\n27:Missing )\r\n26:No such variable\r\n        42\r\nA\r\n"},
     {name: "precedence, strings and statics", profiles: ["native-bbcsdl","binary64"],
         source: "PRINT EVAL(\"1+2*3\")\nA$=\"x\":PRINT EVAL(\"A$+\"\"y\"\"\")\nPRINT EVAL(\"\"\"a\"\" +\"\"b\"\"\")\nPRINT EVAL(\"2 3\")\nPRINT 0\nPRINT EVAL(\"&FFAND\")\nPRINT EVAL(\"Q%\")\nabc=5:PRINT EVAL(\"abc*2\"), EVAL(\"-abc^2\"), EVAL(\"NOT 3\"), EVAL(\"1<<33\"), EVAL(\"7 DIV 2 MOD 3\")\nPRINT EVAL(\"2=2\"), EVAL(\"\"\"a\"\"<\"\"b\"\"\"), EVAL(\"PI\"), EVAL(\"TRUE OR FALSE\")\nON ERROR PRINT ERR;\" \";REPORT$:END\nPRINT EVAL(\"\")\n",
         output: "         7\r\nxy\r\nab\r\n         2\r\n         0\r\n      4090\r\n         0\r\n        10        25        -4         0         0\r\n        -1        -13.14159265        -1\r\n        16 Syntax error\r\n"},

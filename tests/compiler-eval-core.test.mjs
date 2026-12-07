@@ -39,7 +39,7 @@ for (const profile of ['native-bbcsdl', 'binary64'])
         });
 
 test('EVAL under ASan and UBSan: the tokeniser and evaluator stay inside their buffers', posix, async t => {
-    for (const fixture of evalCasesFor('native-bbcsdl').filter(c => /tokeniser|operators/.test(c.name))) {
+    for (const fixture of evalCasesFor('native-bbcsdl').filter(c => /tokeniser|operators|subscript errors/.test(c.name))) {
         const result = await runEval(t, fixture.source, 'native-bbcsdl', ['-fsanitize=address,undefined', '-g']);
         assert.equal(result.stderr, '');
         assert.equal(result.stdout, fixture.output);
