@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // A fresh dedicated worker owns each compiled WASM application invocation.
+import {copyWorkspace} from './compiled-wasm-workspace.mjs';
 import {CompiledWasmError, WASM_DEBUG_COMMANDS, validateWasmDebugEvent} from './compiled-wasm.mjs';
 import {parseDebugEvent} from './debug-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArguments, graphicsReply} from './graphics-protocol.mjs';
@@ -45,7 +46,8 @@ function copyOptions(options) {
     // structuredClone preserves shared backing stores. Copy admitted byte
     // input explicitly so even a SharedArrayBuffer view is a finite snapshot.
     const snapshot = options.input instanceof Uint8Array ? {...options, input: Uint8Array.from(options.input)} : options;
-    try { return structuredClone(snapshot); }
+    const workspace = options.workspace === undefined ? {} : {workspace: copyWorkspace(options.workspace)};
+    try { return structuredClone({...snapshot, ...workspace}); }
     catch (error) {
         throw new TypeError('Compiled WASM worker options must be structured-cloneable data, without callbacks', {cause: error});
     }

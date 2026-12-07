@@ -158,7 +158,7 @@ Each request flushes previous output and receives its result before execution
 continues. `MOUSE` samples before assigning its destinations sequentially.
 Without a compatible target and explicit host, this syntax is diagnosed as
 `unsupported-graphics-target`. Native applications require a separate
-Linux/macOS pipe host; directly launching an opted-in graphics executable
+Linux, macOS or Windows pipe host; directly launching an opted-in graphics executable
 without one fails at its first graphics request. The
 [native SDL runner](GRAPHICS.md#live-native-compiled-applications) connects
 that executable to the pinned renderer, with ordered binary output and queries.
@@ -1108,18 +1108,18 @@ regular-file byte streams and default binary file records with
 `{target: 'native', allowFileIO: true}` in either
 the `native-bbcsdl` or `binary64` numeric profile. `allowFileIO` must be a boolean;
 strings such as `"false"` are rejected. The compile CLI exposes the same opt-in
-as a bare `--allow-file-io` flag for native C99 builds and C emission:
+as a bare `--allow-file-io` flag:
 
 ```sh
 crispbasic compile program.bas --allow-file-io
 crispbasic compile program.bas --allow-file-io --emit-c
+crispbasic compile program.bas --target wasm32-wasi --allow-file-io
 ```
 
-The CLI and API refuse file I/O by default. Runtime execution, bundling and
-target discovery do not accept this compile-only flag. Both WASM targets,
-all cross targets and the compact integer profile remain refused:
-their standard hosts have no qualified filesystem contract. Generating C is not
-evidence that a WASM filesystem or a cross-target file runtime exists.
+Both WASM targets can use the same managed BASIC file channels with
+`allowFileIO: true`. The caller supplies and receives file bytes through the
+[compiled WASM workspace](COMPILED-WASM.md#managed-file-workspace). Cross targets
+and the compact integer profile continue to reject compiled file operations.
 
 The opt-in native byte-stream surface is `OPENIN`, `OPENOUT`, `OPENUP`, `CLOSE#`,
 `BGET#`, `BPUT#`, `GET$#`, `PTR#` reads/assignments, `EXT#`, and `EOF#`. It uses

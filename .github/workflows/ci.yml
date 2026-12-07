@@ -560,6 +560,8 @@ jobs:
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
         run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+      - name: Exercise compiled native graphics transport without desktop windows
+        run: npm run test:compiler:graphics-native
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence
@@ -593,6 +595,8 @@ jobs:
         run: node .github/scripts/verify-windows-compiler.mjs
       - name: Require binary stream, host clock, PE identity and source preservation checks
         run: node --test tests/compiler-windows.test.mjs tests/compiler-native-artifacts.test.mjs tests/compiler-file-io.test.mjs tests/compiler-file-record-core.test.mjs tests/compiler-bbc-extensions-core.test.mjs tests/compiler-error-unwind.test.mjs tests/compiler-error-identity-portable.test.mjs tests/compiler-block-if-continuation-core.test.mjs tests/compiler-inline-if-continuation-core.test.mjs tests/compiler-em44-output.test.mjs tests/compiler-em22-output.test.mjs
+      - name: Exercise compiled native graphics transport without desktop windows
+        run: npm run test:compiler:graphics-native
       - name: Package verified web packs and raw VDU replay on the actual Windows filesystem
         run: node --test tests/bundle-sdl-web.test.mjs tests/vdu-replay.test.mjs
       - name: Retain complete Windows executables and qualification evidence

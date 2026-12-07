@@ -213,14 +213,26 @@ jobs:
         if: inputs.platform == 'windows-x64'
         shell: pwsh
         run: .github/scripts/install-windows-nasm.ps1
+      - name: Build the native Windows SDL runtime
+        env:
+          CRISP_BASIC_TARGET: ${{ inputs.platform }}
+        run: npm run build:sdl:native
+      - name: Exercise standalone compiled graphics and a busy timer without desktop windows
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
+        run: node --test --test-concurrency=1 tests/compiler-native-graphics-host.test.mjs tests/compiled-native-sdl.test.mjs
+      - name: Exercise Windows Escape during renderer reply publication
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
+        run: node --test --test-name-pattern=sequenced tests/native-sdl-escape-key.test.mjs
       - name: Build and package both native Windows IDEs
         id: windows-package
         shell: pwsh
         env:
           CRISP_BASIC_TARGET: ${{ inputs.platform }}
         run: |
-          npm run build:sdl:native
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $scripts = 'validation/ide-e2e-20261204'
           $runtime = ".build/sdl/native/$env:CRISP_BASIC_TARGET/runtime"
           node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL --runtime-pack $runtime --output .build/windows-ide-fonts
