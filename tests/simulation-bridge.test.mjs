@@ -170,7 +170,7 @@ for (const [name, step] of [
     ['unknown operation', {record: {operation: 12}}],
     ['out of range combined I2C bus', {record: {operation: 9, args: [16384, 0]}}],
     ['oversized SPI frame', {record: {operation: 10, args: [0, 0x1010000]}}],
-    ['out of range serial result', {record: {operation: 11, args: [8, 0]}}],
+    ['out of range serial result', {record: {operation: 11, args: [15, 0]}}],
     ['string operation', {record: {operation: '5'}}],
     ['missing arguments', {omit: ['args']}],
     ['too many arguments', {record: {args: [0, 0, 0]}}],
