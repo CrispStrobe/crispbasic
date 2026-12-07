@@ -252,9 +252,11 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,wchar_t *args,int show
         !SetEnvironmentVariableW(L"TEMP",temporary) || !SetEnvironmentVariableW(L"TMP",temporary) ||
         !SetEnvironmentVariableW(L"CRISPBASIC_IDE_PREFS",prefs))goto fail;
 #ifdef CRISPBASIC_EDITOR_SDLIDE
-    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",demo))goto fail;
+    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",demo) ||
+        !SetEnvironmentVariableW(L"CRISPBASIC_IDE_WORK",L""))goto fail;
 #else
-    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",L""))goto fail;
+    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",L"") ||
+        !SetEnvironmentVariableW(L"CRISPBASIC_IDE_WORK",work))goto fail;
 #endif
     wchar_t headless[2]={0},native_driver[2]={0};
     int hidden_windows=0;

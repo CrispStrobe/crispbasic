@@ -247,6 +247,16 @@ try {
     if (chooser) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + chooserSetup + '\nPROCbridge\n');
     if (debug) {
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + debugSetup + '\nPROCbridge\n') + debugProcedures;
+        if (windows) instrumented = instrumented.replace('DEF PROCprobeInput\nLOCAL probeFile%, probeStop%%, probeFrequency%%',
+            `DEF PROCprobeInput
+LOCAL probeFile%, probeStop%%, probeFrequency%%
+IF probeStage%<>debugStageRecorded% THEN
+debugStageRecorded%=probeStage%
+probeFile%=OPENOUT("debug-stage.txt")
+BPUT#probeFile%,STR$probeStage%+CHR$10;
+CLOSE#probeFile%
+OSCLI "SCREENSAVE debug-stage.bmp"
+ENDIF`);
     }
     // A pushed button event does not update the dummy driver's pointer.
     // Move onto Run Program one menu poll before clicking its row.
@@ -279,6 +289,18 @@ MOUSE r%(0),r%(1),r%(2)
 ENDIF
 rc%=3`);
     }
+    if (windows && (debug || menuTiming)) {
+        const pointer = menuTiming
+            ? 'r%(0)=2*menuX%(probeSample% MOD 6):r%(1)=2*(@vdu%!212-9):r%(2)=0'
+            : `IF (probeStage%>=2 AND probeStage%<=4) OR (probeStage%>=7 AND probeStage%<=10) THEN
+r%(0)=502:r%(1)=2*(@vdu%!212-9):r%(2)=0
+ELSE
+MOUSE r%(0),r%(1),r%(2)
+ENDIF`;
+        instrumented = instrumented.replace('WHEN 5:MOUSE r%(0),r%(1),r%(2):rc%=3', `WHEN 5:
+${pointer}
+rc%=3`);
+    }
     if (profile) {
         instrumented = instrumented.replace('\nPROCbridge\n',
             '\nDIM probeCalls%(80),probeElapsed%%(80):probeClock%%=SYS("SDL_GetPerformanceCounter")\nPROCbridge\n')
@@ -305,7 +327,7 @@ PROCrespond`) + profiling;
         assert.ok((await readFile(dispatcher, 'latin1')) === expected, 'Rebuild the preview with the current BASIC dispatcher');
         let launcher;
         if (windows) {
-            await mkdir(state, {recursive: true});
+            await Promise.all([state, temporary].map(path => mkdir(path, {recursive: true})));
             const copy = join(scratch, 'Relocated IDEs');
             await cp(dirname(bundle), copy, {recursive: true});
             await copyFile(program, join(copy, 'Resources', 'program', name, 'dispatcher.bas'));
@@ -322,6 +344,7 @@ PROCrespond`) + profiling;
             ...process.env, ...unbufferedOutput, ...hiddenWindowTiming,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
             CRISPBASIC_IDE_PREVIEW_HEADLESS_WINDOWS: hiddenWindows ? '1' : '0',
+            ...(windows ? {TMPDIR: temporary} : {}),
             CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
@@ -349,6 +372,23 @@ PROCrespond`) + profiling;
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });
+        }
+    }
+    if (windows && run.code === 'timeout') {
+        await mkdir(result, {recursive: true});
+        for (const file of ['menu-timing.csv', 'debug-probe.log', 'debug-stage.txt', 'debug-stage.bmp', 'tap-target.bmp', 'new-check.bbc']) {
+            await copyFile(join(directory, file), join(result, file)).catch(error => {
+                if (error.code !== 'ENOENT') throw error;
+            });
+        }
+        for (const folder of await readdir(temporary, {withFileTypes: true})) {
+            if (!folder.isDirectory() || !folder.name.startsWith('crispbasic-sdl-')) continue;
+            const path = join(temporary, folder.name);
+            for (const file of ['sdldebug.dat', 'sdldebug.cmd']) {
+                await copyFile(join(path, file), join(result, file)).catch(error => {
+                    if (error.code !== 'ENOENT') throw error;
+                });
+            }
         }
     }
     const exitCode = run.code;
@@ -401,7 +441,7 @@ PROCrespond`) + profiling;
                 const [menu, title, row] = await Promise.all(['file-menu', 'title-hover', 'row-hover']
                     .map(state => readFile(join(result, `${theme}-${state}.bmp`))));
                 verifyFileMenuColours(menu, theme === 'dark');
-                verifyFileMenuHoverColours(title, row, theme === 'dark');
+                verifyFileMenuHoverColours(title, row, theme === 'dark', {windows});
             }
         }
         const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',

@@ -170,17 +170,17 @@ static unsigned char cb_host_text_bytes[65536];
  * The in-process renderer's operation 54 fills its sixteen-word reply. */
 static size_t cb_host_text_read(int32_t selector) {
 #if defined(_WIN32) && defined(CRISPBASIC_SDL_IN_PROCESS)
-    if (selector == 3) {
-        /* The launcher's per-editor preferences directory is supplied in the
-         * Windows environment. Read it through the native UTF-16 API rather
-         * than using BASIC indirection on an SDL-owned environment pointer. */
-        wchar_t preferences[256];
-        DWORD length = GetEnvironmentVariableW(L"CRISPBASIC_IDE_PREFS", preferences, 256);
-        if (length >= 256) cb_fail("Windows IDE preferences directory is too long");
+    if (selector == 2 || selector == 3) {
+        /* TouchIDE's initial file list belongs in its writable workspace.
+         * Both editors keep preferences outside the installed resources. */
+        const wchar_t *variable = selector == 2 ? L"CRISPBASIC_IDE_WORK" : L"CRISPBASIC_IDE_PREFS";
+        wchar_t directory[256];
+        DWORD length = GetEnvironmentVariableW(variable, directory, 256);
+        if (length >= 256) cb_fail("Windows IDE directory is too long");
         if (length) {
-            int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, preferences, (int)length,
+            int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, directory, (int)length,
                 (char *)cb_host_text_bytes, 254, NULL, NULL);
-            if (!bytes) cb_fail("Windows IDE preferences directory exceeds the 255-byte BASIC limit");
+            if (!bytes) cb_fail("Windows IDE directory exceeds the 255-byte BASIC limit");
             cb_host_text_bytes[bytes] = '\\';
             return (size_t)bytes + 1;
         }
