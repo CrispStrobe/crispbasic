@@ -275,7 +275,7 @@ maximum in `summary.json`. These timings use SDL’s dummy video driver.
 
 ```sh
 CRISPBASIC_IDE_MENU_TIMING=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_MENU_TIMING_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_MENU_TIMING_RESULTS
 ```
 
 On macOS, add `--hidden-cocoa` to use the Cocoa driver for the timing run.
@@ -321,6 +321,28 @@ pinned debugger library before making the adjustment. The bundled runtime
 receipt records the adjusted library's digest. The preview launcher shares a
 private BASIC temporary directory with each IDE's child interpreters.
 
+## Portable previews on Linux
+
+The package includes the compiled editors, a matching SDL runtime and the
+Node executable from the build host. Use an official Node distribution with
+its `LICENSE` beside `bin/`, and install the SDL system libraries for your
+Linux distribution.
+
+```sh
+node validation/ide-e2e-20261204/build-ide.mjs OUT --readable-menus
+node validation/ide-e2e-20261204/bundle-linux.mjs OUT RUNTIME_IDE APPS
+"APPS/CrispBASIC SDLIDE"
+"APPS/CrispBASIC TouchIDE"
+```
+
+`RUNTIME_IDE` is a Linux SDL pack staged with `stage:sdl-fonts` and `stage:ide`.
+Keep both launchers beside `Resources` when moving the package. The launchers
+store each editor's workspace below `$XDG_DATA_HOME/CrispBASIC IDE Preview`,
+using `~/.local/share` when `XDG_DATA_HOME` is absent. The desktop preview
+workflow's `linux-x64` and `linux-arm64` options test the relocated archive and both launchers
+with SDL's dummy video driver. Its artifact retains the compiled binaries and
+verification receipts.
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed
@@ -336,9 +358,14 @@ node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus
 node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
 node validation/ide-e2e-20261204/bundle-macos.mjs IN_PROCESS \
   .build/sdl/native/macos-arm64/runtime-ide --output APPS
-open "APPS/CrispBASIC SDLIDE In Process.app"
-open "APPS/CrispBASIC TouchIDE In Process.app"
+open "APPS/CrispBASIC SDLIDE.app"
+open "APPS/CrispBASIC TouchIDE.app"
 ```
+
+On Apple silicon, pass `--arch x64` to `build-ide.mjs` and supply a staged
+`macos-x64` runtime to bundle an Intel preview. The in-process linker and
+packager use the architecture from the compiler receipt. Test Intel builds
+with the native Intel runner or Rosetta before handing them out.
 
 Build and stage the runtime from the same checkout as the preview. The
 packager checks the SDL host patch and launcher source recorded in the
@@ -359,7 +386,7 @@ workspace fixture, and verifies a clean shutdown.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs \
-  "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
+  "APPS/CrispBASIC SDLIDE.app" "APPS/CrispBASIC TouchIDE.app"
 ```
 
 Add `--zip-dir` to produce shareable snapshots of the ad-hoc signed
@@ -378,7 +405,7 @@ and test results.
 
 ```sh
 node validation/ide-e2e-20261204/verify-macos-preview.mjs --zip-dir DOWNLOADS \
-  "APPS/CrispBASIC SDLIDE In Process.app" "APPS/CrispBASIC TouchIDE In Process.app"
+  "APPS/CrispBASIC SDLIDE.app" "APPS/CrispBASIC TouchIDE.app"
 ```
 
 Use the same headless interaction scenarios against a packaged app with
@@ -389,11 +416,11 @@ editor and runtime come from the supplied app.
 
 ```sh
 CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_SAVE_RUN_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_SAVE_RUN_RESULTS
 CRISPBASIC_IDE_DEBUG=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_DEBUG_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_DEBUG_RESULTS
 CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_SAVE_RUN_RESULTS
+  --app "APPS/CrispBASIC TouchIDE.app" TOUCHIDE_SAVE_RUN_RESULTS
 ```
 
 For SDLIDE recovery, set `CRISPBASIC_IDE_RECOVERY=1` with `--app`. The
@@ -406,7 +433,7 @@ asynchronous child.
 
 ```sh
 CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_RECOVERY_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_RECOVERY_RESULTS
 ```
 
 For the SDLIDE Load File dialog, set `CRISPBASIC_IDE_CHOOSER=1` with
@@ -416,7 +443,7 @@ and runs it. It compares every saved byte, verifies that the startup file
 
 ```sh
 CRISPBASIC_IDE_CHOOSER=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_CHOOSER_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_CHOOSER_RESULTS
 ```
 
 For the packaged SDLIDE Cross Reference add-in, set `CRISPBASIC_IDE_ADDIN=1`
@@ -427,7 +454,7 @@ of both menus and the digest of the add-in shipped in the app.
 
 ```sh
 CRISPBASIC_IDE_ADDIN=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_ADDIN_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_ADDIN_RESULTS
 ```
 
 For a TouchIDE file-list tap, set `CRISPBASIC_IDE_TAP=1` with `--app`.
@@ -439,7 +466,7 @@ check.
 
 ```sh
 CRISPBASIC_IDE_TAP=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC TouchIDE In Process.app" TOUCHIDE_TAP_RESULTS
+  --app "APPS/CrispBASIC TouchIDE.app" TOUCHIDE_TAP_RESULTS
 ```
 
 The edit scenario exports the checked tokenized program as `saved.bbc`.
@@ -453,9 +480,9 @@ SDL's dummy video driver to keep its window off the desktop.
 
 ```sh
 CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_SAVE_RESULTS
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_SAVE_RESULTS
 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
-  --app "APPS/CrispBASIC SDLIDE In Process.app" SDLIDE_REOPEN_RESULTS \
+  --app "APPS/CrispBASIC SDLIDE.app" SDLIDE_REOPEN_RESULTS \
   --reopen SDLIDE_SAVE_RESULTS/saved.bbc
 ```
 
@@ -527,3 +554,22 @@ including equal names, a high-byte name and both slice endpoints. Its command
 requires a staged SDL runtime containing the locked `lib/sortlib.bbc`.
 `node --test tests/compiler-ide-rest-core.test.mjs` replays those bytes on
 the compiled route and checks that altered hashes or call sites are refused.
+
+## Windows previews
+
+Dispatch the compiled desktop IDE workflow with `windows-x64` or
+`windows-arm64`. Each job first executes a small CrispBASIC-generated DLL
+through the native Windows bridge. It then builds the pinned SDL runtime and
+both editor DLLs with the toolchain for that runner. The editor and renderer
+share the SDL process, with display operations still handled by BBCSDL.
+
+The ZIP contains `CrispBASIC SDLIDE.exe`, `CrispBASIC TouchIDE.exe` and a shared
+`Resources` directory. Extract the whole ZIP. Each launcher creates its
+workspace and preferences under `%LOCALAPPDATA%/CrispBASIC IDE Preview` and runs
+BBCSDL and launched BASIC programs in an owned Windows Job Object. The previews
+ship the DejaVu fonts and their notices. The optional reference font layer is
+available separately through the existing staging command.
+
+The workflow archives a ZIP after the relocated applications pass the dummy SDL
+replays. It also measures SDLIDE menus in a hidden window using the Windows SDL
+driver. The separate results artifact contains the timings and build receipts.

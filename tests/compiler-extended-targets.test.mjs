@@ -65,7 +65,7 @@ test('Mega maps every admitted header pin to the correct hardware port, bit and 
     const mapping = platform.slice(platform.indexOf('static void cb_platform_pin('), platform.indexOf('static void cb_platform_putchar('));
     const ports = [...'ABCDEFGHJKL'];
     const prelude = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <assert.h>\n' +
-        'static void cb_fail(const char *message) { fputs(message,stderr); exit(1); }\n' +
+        'static void cb_fail_literal(const char *message) { fputs(message,stderr); exit(1); }\n' +
         ports.map(letter => `static volatile uint8_t registers_${letter}[3];\n#define PORT${letter} registers_${letter}[2]\n`).join('');
     await writeFile(sourcePath, prelude + mapping + '\nint main(int argc, char **argv) {\n' +
         'if(argc>1) {cb_platform_pin(atoi(argv[1])); return 0;}\n' +

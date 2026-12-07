@@ -1,22 +1,35 @@
-name: Compiled IDE previews on macOS 15
+name: Compiled desktop IDE previews
 
 on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Desktop preview target
+        type: string
+        required: true
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Desktop preview target
+        type: choice
+        options: [macos-arm64, linux-x64, macos-x64, linux-arm64, windows-x64, windows-arm64]
+        default: macos-arm64
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-15-ide-previews-${{ github.ref }}
+  group: desktop-ide-previews-${{ github.ref }}-${{ inputs.platform }}
   cancel-in-progress: false
 
 jobs:
   preview:
-    runs-on: macos-15
+    if: startsWith(inputs.platform, 'macos-')
+    runs-on: ${{ inputs.platform == 'macos-x64' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 30
     env:
       MACOSX_DEPLOYMENT_TARGET: '15.0'
-      CRISP_BASIC_TARGET: macos-arm64
+      CRISP_BASIC_TARGET: ${{ inputs.platform }}
     defaults:
       run:
         shell: bash
@@ -27,7 +40,12 @@ jobs:
           node-version: 22
       - name: Confirm the execution host and build tools
         run: |
-          test "$(uname -m)" = arm64
+          if [ "$CRISP_BASIC_TARGET" = macos-x64 ]; then
+            test "$(uname -m)" = x86_64
+            command -v nasm >/dev/null || brew install nasm
+          else
+            test "$(uname -m)" = arm64
+          fi
           version=$(sw_vers -productVersion)
           test "${version%%.*}" = 15
           command -v cmake >/dev/null || brew install cmake
@@ -43,7 +61,7 @@ jobs:
       - name: Build and stage the locked SDL runtime and IDE fonts
         run: |
           npm run build:sdl:native
-          runtime=.build/sdl/native/macos-arm64
+          runtime=.build/sdl/native/$CRISP_BASIC_TARGET
           node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL \
             --runtime-pack "$runtime/runtime" --output "$runtime/runtime-fonts" \
             > .build/macos-ide-results/fonts.json
@@ -53,7 +71,7 @@ jobs:
       - name: Compile and verify both signed previews after ZIP extraction
         run: |
           scripts=validation/ide-e2e-20261204
-          runtime=.build/sdl/native/macos-arm64/runtime-ide
+          runtime=.build/sdl/native/$CRISP_BASIC_TARGET/runtime-ide
           node "$scripts/build-ide.mjs" .build/preview-c --readable-menus --emit-only
           node "$scripts/build-in-process-ide.mjs" .build/preview-c .build/preview-native
           node "$scripts/bundle-macos.mjs" .build/preview-native "$runtime" --output .build/preview-apps
@@ -66,30 +84,208 @@ jobs:
         run: |
           scripts=validation/ide-e2e-20261204
           results=.build/macos-ide-results
-          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC SDLIDE In Process.app.zip" ".build/Installed SDLIDE"
-          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC TouchIDE In Process.app.zip" ".build/Installed TouchIDE"
+          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC SDLIDE.app.zip" ".build/Installed SDLIDE"
+          /usr/bin/ditto -x -k ".build/preview-zips/CrispBASIC TouchIDE.app.zip" ".build/Installed TouchIDE"
           CRISPBASIC_IDE_RECOVERY=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-recovery"
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-recovery"
           node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-reopen" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-reopen" \
             --reopen "$results/sdlide-recovery/saved.bbc"
+          CRISPBASIC_IDE_CHOOSER=1 node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-chooser"
           CRISPBASIC_IDE_ADDIN=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-addin-exit"
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-addin-exit"
           CRISPBASIC_IDE_UI=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menus"
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-menus"
           CRISPBASIC_IDE_MENU_TIMING=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE In Process.app" "$results/sdlide-menu-timing"
+            --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-menu-timing"
           CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed TouchIDE/CrispBASIC TouchIDE In Process.app" "$results/touchide-tap"
+            --app ".build/Installed TouchIDE/CrispBASIC TouchIDE.app" "$results/touchide-tap"
+      - name: Retain qualified macOS packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: .build/preview-zips/*.app.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain host, build and interaction receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: macos-15-ide-preview-results-${{ github.sha }}
+          name: ${{ inputs.platform }}-ide-preview-results-${{ github.sha }}
           path: |
             .build/macos-ide-results/
             .build/preview-c/build.json
             .build/preview-native/build.json
           include-hidden-files: true
           if-no-files-found: warn
+          retention-days: 14
+
+  linux:
+    if: startsWith(inputs.platform, 'linux-')
+    name: Compiled ${{ inputs.platform }} IDE previews
+    runs-on: ${{ inputs.platform == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    env:
+      CRISP_BASIC_TARGET: ${{ inputs.platform }}
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22}
+      - name: Install Linux SDL build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
+      - name: Build and stage the runtime and both editors
+        run: |
+          npm run build:sdl:native
+          npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack ".build/sdl/native/$CRISP_BASIC_TARGET/runtime" --output .build/linux-ide-fonts
+          npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/linux-ide-fonts --output .build/linux-ide-runtime
+          node validation/ide-e2e-20261204/build-ide.mjs .build/linux-compiled-ides --readable-menus
+          node validation/ide-e2e-20261204/bundle-linux.mjs .build/linux-compiled-ides .build/linux-ide-runtime '.build/CrispBASIC IDEs'
+      - name: Verify the relocated archive and both launchers
+        run: |
+          tar -czf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C .build 'CrispBASIC IDEs'
+          mkdir '.build/Relocated Preview'
+          tar -xzf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C '.build/Relocated Preview'
+          app="$PWD/.build/Relocated Preview/CrispBASIC IDEs"
+          export CRISPBASIC_IDE_PREVIEW_HEADLESS=1 CRISPBASIC_IDE_PREVIEW_HOME="$RUNNER_TEMP/ide-preview-state"
+          "$app/CrispBASIC SDLIDE"
+          "$app/CrispBASIC TouchIDE"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; for (const name of ["SDLIDE", "touchide"]) assert.ok(readFileSync(`${process.env.CRISPBASIC_IDE_PREVIEW_HOME}/${name}/launch.log`, "utf8").includes(`ready ${name} renderer=`));'
+          probe=validation/ide-e2e-20261204/headless.mjs
+          node "$probe" SDLIDE "$app/Resources/program/SDLIDE/SDLIDE" "$app/Resources/runtime" .build/linux-sdlide-check
+          node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-check
+          node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-new --new-file
+      - name: Retain qualified Linux package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: .build/crispbasic-ides-${{ inputs.platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+      - name: Archive the compiled editor files with their permissions
+        if: always()
+        run: |
+          if [ -f .build/linux-compiled-ides/build.json ]; then
+            tar -czf .build/linux-compiled-ides.tar.gz -C .build/linux-compiled-ides .
+          fi
+      - name: Save compiled editors and qualification results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-results-${{ github.sha }}
+          path: |
+            .build/linux-compiled-ides.tar.gz
+            .build/linux-sdlide-check/summary.json
+            .build/linux-touchide-check/summary.json
+            .build/linux-touchide-new/summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    if: startsWith(inputs.platform, 'windows-')
+    name: Compiled ${{ inputs.platform }} IDE previews
+    runs-on: ${{ inputs.platform == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22}
+      - name: Install native Windows ARM64 compiler
+        if: inputs.platform == 'windows-arm64'
+        shell: pwsh
+        run: .github/scripts/install-windows-arm64-compiler.ps1
+      - name: Execute the compiled Windows bridge
+        run: node validation/ide-e2e-20261204/verify-windows-bridge.mjs ".build/Windows bridge probe"
+      - name: Install native Windows x64 assembler
+        if: inputs.platform == 'windows-x64'
+        shell: pwsh
+        run: .github/scripts/install-windows-nasm.ps1
+      - name: Build and package both native Windows IDEs
+        id: windows-package
+        shell: pwsh
+        env:
+          CRISP_BASIC_TARGET: ${{ inputs.platform }}
+        run: |
+          npm run build:sdl:native
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $scripts = 'validation/ide-e2e-20261204'
+          $runtime = ".build/sdl/native/$env:CRISP_BASIC_TARGET/runtime"
+          node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL --runtime-pack $runtime --output .build/windows-ide-fonts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/stage-ide.mjs --upstream .build/BBCSDL --runtime-pack .build/windows-ide-fonts --output .build/windows-ide-runtime
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/build-ide.mjs" .build/windows-ide-c --emit-only --readable-menus
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/build-in-process-ide.mjs" .build/windows-ide-c .build/windows-ide-native
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/bundle-windows.mjs" .build/windows-ide-native .build/windows-ide-runtime '.build/CrispBASIC IDEs'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $archive = ".build/crispbasic-ides-$env:CRISP_BASIC_TARGET.zip"
+          Compress-Archive -LiteralPath '.build/CrispBASIC IDEs' -DestinationPath $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath '.build/Relocated Preview'
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path -Leaf $archive)" | Set-Content -Encoding ascii '.build/SHA256SUMS'
+      - name: Exercise relocated Windows previews with the SDL dummy display
+        shell: pwsh
+        run: |
+          $probe = 'validation/ide-e2e-20261204/verify-in-process-ide.mjs'
+          $sdlide = '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC SDLIDE.exe'
+          $touchide = '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC TouchIDE.exe'
+          $results = '.build/windows-ide-results'
+          New-Item -ItemType Directory -Path $results | Out-Null
+          $scenarios = @(
+            @{ Flag = 'CHOOSER'; App = $sdlide; Result = 'sdlide-save-run' }
+            @{ Flag = 'UI'; App = $sdlide; Result = 'sdlide-menu-colours' }
+            @{ Flag = 'MENU_TIMING'; App = $sdlide; Result = 'sdlide-menu-timing' }
+            @{ Flag = 'DEBUG'; App = $sdlide; Result = 'sdlide-debugger' }
+            @{ Flag = 'TAP'; App = $touchide; Result = 'touchide-tap-run' }
+            @{ Flag = 'NEW_FILE'; App = $touchide; Result = 'touchide-new-file' }
+          )
+          $failed = 0
+          foreach ($case in $scenarios) {
+            $flag = "CRISPBASIC_IDE_$($case.Flag)"
+            Set-Item "Env:$flag" '1'
+            Write-Host "Running $($case.Result)"
+            node $probe --app $case.App "$results/$($case.Result)"
+            if ($LASTEXITCODE) { $failed++ }
+            Remove-Item "Env:$flag"
+          }
+          if ($failed) {
+            Start-Sleep -Seconds 2
+            Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000; StartTime=(Get-Date).AddMinutes(-20)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'bbcsdl|CrispBASIC' } |
+              Select-Object TimeCreated, Message | Format-List | Out-String |
+              Set-Content "$results/windows-crashes.txt"
+            Get-Content "$results/windows-crashes.txt" -ErrorAction SilentlyContinue
+            throw "$failed Windows IDE checks failed"
+          }
+      - name: Retain successful Windows packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: |
+            .build/crispbasic-ides-${{ inputs.platform }}.zip
+            .build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+      - name: Measure menus using a hidden Windows SDL window
+        if: ${{ !cancelled() && steps.windows-package.outcome == 'success' }}
+        shell: pwsh
+        env:
+          CRISPBASIC_IDE_MENU_TIMING: '1'
+        run: |
+          node validation/ide-e2e-20261204/verify-in-process-ide.mjs --hidden-windows --app '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC SDLIDE.exe' .build/windows-ide-results/sdlide-native-window-timing
+      - name: Retain Windows bridge results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-bridge-results-${{ github.sha }}
+          path: |
+            .build/Windows bridge probe/summary.json
+            .build/windows-ide-results
+            .build/windows-ide-native/build.json
           retention-days: 14

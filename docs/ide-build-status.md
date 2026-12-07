@@ -1,7 +1,5 @@
 # Building and running the IDE
 
-Status as of 5 December 2026.
-
 CrispBASIC supports an interpreter-backed SDLIDE package and a separate
 native compiled route for SDLIDE and TouchIDE. Choose the interpreter
 package to run the original SDLIDE program, or the compiled build to run
@@ -12,7 +10,15 @@ the editors as native code against the pinned BBCSDL SDL host.
 | Interpreter-backed SDLIDE | Linux x64 recorded 13 directory and 16 relocated-package checks, including open, edit, exact save, Run, return, quit and uninstrumented reopen/run. [PR #79](https://github.com/CrispStrobe/crispbasic/pull/79) |
 | Compiled SDLIDE and TouchIDE on Linux x64 | Both editors edited, saved and ran the fixture headlessly. The saves matched the expected 233 bytes and TouchIDE created the 107-byte starter file. [Linux replay](../validation/ide-runtime-qualification-20261205/linux-combined-replay.json) |
 | Compiled SDLIDE and TouchIDE on macOS arm64 | Both editors build as ad-hoc signed Finder previews with the opt-in reference fonts. Local headless checks cover edit, save and Run in both editors, SDLIDE breakpoints and stepping, readable menus in light and dark mode, the PRINT tooltip and TouchIDE file operations. [Build and verification](../validation/ide-e2e-20261204/README.md#finder-previews-on-macos) |
-| Web and other native targets | The SDL host has separate packaging and runtime checks. Full compiled IDE execution on web and Windows remains a separate qualification goal. |
+| Compiled SDLIDE and TouchIDE on Windows x64 and ARM64 | Both editors build as portable GUI executables. Relocated packages pass SDLIDE chooser, save, Run, light and dark menu rendering, PRINT tooltip, breakpoint and stepping checks, plus TouchIDE tap-to-Run and new-file creation. The six SDLIDE menu medians for the hidden native Windows SDL driver were about 8–10 ms. [x64 CI](https://github.com/CrispStrobe/crispbasic/actions/runs/47789620894) · [ARM64 CI](https://github.com/CrispStrobe/crispbasic/actions/runs/47803372282) |
+| Web | The SDL web host has its own runtime and packaging tests. Full compiled SDLIDE and TouchIDE execution in a browser is still open. |
+
+Versioned releases build and check packages for macOS, Linux and Windows on
+x64 and ARM64. macOS previews are ad-hoc signed and target macOS 15.
+Linux and Windows archives contain both launchers and shared resources.
+Windows creates a separate workspace and preferences directory per editor
+under `%LOCALAPPDATA%/CrispBASIC IDE Preview`. The preview ZIPs do not include
+Windows Authenticode signatures or Apple notarization.
 
 For the macOS compiled previews, follow the linked build sequence with
 `--readable-menus`. The two native SDL test commands default to the dummy
@@ -25,12 +31,12 @@ of those two source files, **not an IDE distribution manifest**. Brickwright's
 Code editor is a separate consumer; its build and packaging belong to
 [Brickwright](../BRICKWRIGHT.md).
 
-## Platforms
+## Native host and interpreter-backed package formats
 
 The [SDL target catalog](../scripts/sdl-native-targets.mjs) and
 [platform guide](../PLATFORM-SUPPORT.md) define these routes. The package formats
-describe the application bundler; a complete IDE package has not been qualified
-for each cell.
+describe the generic SDL application bundler. The compiled IDE preview checks
+listed above cover a separate build and packaging route.
 
 | Target | Graphical host and application format | IDE-specific evidence or next gate |
 | --- | --- | --- |
