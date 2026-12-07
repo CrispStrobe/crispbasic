@@ -8,15 +8,15 @@ import test from 'node:test';
 import {CompileError, compileSource} from '../src/compiler/index.mjs';
 import {runCompiledNativeGraphics} from '../src/compiled-native-graphics-host.mjs';
 
-const posix = {skip: process.platform === 'win32' && 'Native graphics pipes require POSIX; Windows CRT descriptor inheritance is not qualified'};
-const cc = process.env.CC || 'gcc';
+const posix = {skip: process.platform === 'win32' && 'Fixture uses POSIX descriptors or process groups'};
+const cc = process.env.CRISP_BASIC_C99_CC || process.env.CC || 'gcc';
 async function directory(t) {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-native-gfx-'));
     t.after(() => rm(dir, {recursive: true, force: true}));
     return dir;
 }
 async function compile(t, source, flags = []) {
-    const dir = await directory(t), cPath = path.join(dir, 'program.c'), exe = path.join(dir, 'program');
+    const dir = await directory(t), cPath = path.join(dir, 'program.c'), exe = path.join(dir, process.platform === 'win32' ? 'program.exe' : 'program');
     await writeFile(cPath, compileSource(source, {filename: 'native-gfx.bas', target: 'native', allowNativeGraphics: true}).c);
     execFileSync(cc, ['-std=c99', '-O1', ...flags, cPath, '-lm', '-o', exe], {stdio: 'pipe'});
     return {dir, exe};
@@ -89,12 +89,12 @@ async function exerciseSurface(t, flags = []) {
     assert.deepEqual(result.stdout, Buffer.concat(output), 'final asynchronous output drains and callback edits cannot alter evidence');
     assert.ok(result.stdout.toString('latin1').endsWith('7|1122867|65|66|120,240,4|4,9|88|42\r\n'));
 }
-test('generated native code executes every graphics operation with exact bytes and async output ordering', posix, exerciseSurface);
+test('generated native code executes every graphics operation with exact bytes and async output ordering', exerciseSurface);
 test('generated graphics code executes all operations under ASan/UBSan', {
     skip: process.platform !== 'linux' && 'Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host'
 }, t => exerciseSurface(t, ['-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-fno-pie', '-no-pie']));
 
-test('generated binary fails closed without a host and preserves explicit provider error status', posix, async t => {
+test('generated binary fails closed without a host and preserves explicit provider error status', async t => {
     const {exe} = await compile(t, '10 PRINT POINT(0,0)\n20 END\n');
     assert.throws(() => execFileSync(exe, {stdio:'pipe', env:{...process.env, CRISPBASIC_GFX_REQ_FD:'', CRISPBASIC_GFX_RES_FD:''}}),
         error => error.status === 1 && /native graphics host pipe is not connected/.test(error.stderr.toString()));
@@ -103,7 +103,7 @@ test('generated binary fails closed without a host and preserves explicit provid
     assert.match(result.stderr.toString(), /BASIC line 1: graphics host request failed/);
 });
 
-test('native pipe status 17 is error 17 under ON ERROR and report mode follows the handler', posix, async t => {
+test('native pipe status 17 is error 17 under ON ERROR and report mode follows the handler', async t => {
     const {exe} = await compile(t, `PRINT "start"
 PROCtry
 k%=GET

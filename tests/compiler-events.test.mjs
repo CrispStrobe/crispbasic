@@ -345,3 +345,16 @@ test('RESTORE LOCAL matches the native console interpreter', consoleOptions, asy
         t.diagnostic(JSON.stringify(reference.text));
     }
 });
+
+test('a busy timer coalesces ticks and yields to the main program on both WASM routes', options, async t => {
+    const {bytes} = await compile(t, lines('n%=0',
+        'ON TIME n%+=1 : p%=POINT(0,0) : p%=POINT(0,0) : RETURN',
+        'WAIT 1', 'PRINT "main reached"', 'ON TIME OFF', 'PRINT ;n%'));
+    const run = await both(bytes, (operation, args, host) => {
+        if (operation === 6 || (operation === 1 && host.fired++ < 10)) host.fire(1, WM_TIMER);
+    });
+    assert.equal(run.exitCode, 0, run.stderr);
+    assert.equal(run.stdout, 'main reached\n1\n');
+    assert.equal(run.requests.filter(([o]) => o === 1).length, 2);
+    assert.ok(run.requests.filter(([o]) => o === 24).length <= 6);
+});

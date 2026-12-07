@@ -252,3 +252,40 @@ test('AVR companion artifacts cannot overwrite the generated source even with a 
     await assert.rejects(buildExtendedCompiledC({sourcePath, target: 'arduino-mega', output: path.join(directory, 'program.hex'), buildDirectory: directory}), /must not replace/);
     assert.equal(await readFile(sourcePath, 'utf8'), 'int main(void) { return 0; }\n');
 });
+
+for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+    test(`managed ${target} files persist between isolated worker runs`, wasmOptions, async t => {
+        assert.equal(wasmAvailable, true, 'A WASI compiler is required');
+        const directory = await workspace(t), sourcePath = path.join(directory, 'files.c'), output = path.join(directory, 'files.wasm');
+        const source = `f%=OPENUP("docs/data.bin")
+IF f%=0 THEN f%=OPENOUT("docs/data.bin")
+PRINT ;EXT#f%
+IF EXT#f%=0 THEN BPUT#f%,65:BPUT#f%,66
+PTR#f%=1
+PRINT ;BGET#f%
+PTR#f%=3
+BPUT#f%,67
+CLOSE#f%
+PRINT ;OPENIN("../data.bin");":";OPENOUT("/absolute.bin")
+END
+`;
+        await writeFile(sourcePath, compileSource(source, {target, allowFileIO: true}).c);
+        await buildExtendedCompiledC({sourcePath, target, output, cc: wasmCompiler});
+        const application = await readFile(output);
+        await assert.rejects(runCompiledWasm(application), {code: 'missing-workspace'});
+        await assert.rejects(runCompiledWasm(application, {workspace: {'../data.bin': new Uint8Array()}}),
+            {code: 'invalid-workspace'});
+        const input = {};
+        const first = await runCompiledWasm(application, {workspace: input});
+        assert.equal(first.exitCode, 0, first.text);
+        assert.equal(first.text, '0\r\n66\r\n0:0\r\n');
+        assert.deepEqual(input, {});
+        assert.deepEqual(first.workspace, {'docs/data.bin': Uint8Array.of(65, 66, 0, 67)});
+        const session = createCompiledWasmSession({timeoutMs: 10000});
+        t.after(() => session.dispose());
+        const second = await session.run(application, {workspace: first.workspace});
+        assert.equal(second.exitCode, 0, second.text);
+        assert.equal(second.text, '4\r\n66\r\n0:0\r\n');
+        assert.deepEqual(second.workspace, first.workspace);
+    });
+}

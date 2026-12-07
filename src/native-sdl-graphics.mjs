@@ -34,7 +34,7 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * publishes complete requests and monotonically increasing identities prevent
  * an old response from satisfying a new operation.
  */
-export function nativeSDLGraphicsSource({eventNotification = false} = {}) {
+export function nativeSDLGraphicsSource({eventNotification = false, windows = false} = {}) {
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:evp%%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
@@ -308,15 +308,23 @@ evq%(evw%,0)=evh%(evk%):evq%(evw%,1)=@msg%:evq%(evw%,2)=@wparam%:evq%(evw%,3)=@l
 evw%=(evw%+1) MOD 32
 IF evp%%<>0 THEN ?evp%%=1
 ENDPROC
-REM mmap shares one byte with the compiled process. Operation 24 still
-REM carries the event itself and preserves the request's output watermark.
+REM Share one byte with the compiled process. Operation 24 still carries the
+REM event itself and preserves the request's output watermark.
 DEF PROCeventmap
-LOCAL fd%
+${windows ? `LOCAL fd%%,map%%
+SYS "CreateFileA","event-pending.bin",&C0000000,7,0,3,&80,0 TO fd%%
+IF fd%%=-1 THEN ERROR 254,"Cannot open event notification"
+SYS "CreateFileMappingA",fd%%,0,4,0,0,0 TO map%%
+SYS "CloseHandle",fd%%
+IF map%%=0 THEN ERROR 254,"Cannot map event notification"
+SYS "MapViewOfFile",map%%,2,0,0,1 TO evp%%
+SYS "CloseHandle",map%%
+IF evp%%=0 THEN ERROR 254,"Cannot map event notification"` : `LOCAL fd%
 SYS "open","event-pending.bin",2 TO fd%
 IF fd%<0 THEN ERROR 254,"Cannot open event notification"
 SYS "mmap",0,1,3,1,fd%,0 TO evp%%
 SYS "close",fd%
-IF evp%%=-1 THEN evp%%=0:ERROR 254,"Cannot map event notification"
+IF evp%%=-1 THEN evp%%=0:ERROR 254,"Cannot map event notification"`}
 ENDPROC
 DEF PROCeventflag
 IF evp%%=0 THEN ENDPROC
@@ -413,10 +421,10 @@ DEF FNle(t$,o%)
 =ASC(MID$(t$,o%,1))+(ASC(MID$(t$,o%+1,1))<<8)+(ASC(MID$(t$,o%+2,1))<<16)+(ASC(MID$(t$,o%+3,1))<<24)
 DEF FNenter(d$)
 LOCAL e%
-SYS "chdir",d$ TO e%
+SYS "${windows ? '_chdir' : 'chdir'}",d$ TO e%
 =e%
 DEF FNcwd
-SYS "getcwd",cwd%%,4096
+SYS "${windows ? '_getcwd' : 'getcwd'}",cwd%%,4096
 =$$cwd%%
 DEF PROChosttext(s%,o%)
 LOCAL t$,j%,c%
@@ -557,7 +565,7 @@ function validSignal(signal) {
 /** Start one pinned full native SDL renderer for a compiled application's VDU
  * bytes and ABI requests. The existing bundler validates all runtime hashes and
  * native binary identities; its private snapshot is what actually executes.
- * Linux and macOS only. Native Windows descriptor transport is not qualified.
+ * Starts a renderer for the host’s own desktop platform and architecture.
  * startupTimeoutMs bounds renderer readiness and archive extraction. Runtime
  * verification/packaging and local ad-hoc macOS signing precede that wait.
  */
@@ -566,8 +574,9 @@ export async function createNativeSDLGraphics(options = {}) {
     for (const name of Object.keys(options)) if (!optionNames.has(name)) throw new TypeError(`Unknown native SDL graphics option: ${name}`);
     const {runtimePack, target = hostSDLTarget(), env = {}, signal} = options;
     const configuration = sdlNativeTarget(target);
-    if (!['linux', 'darwin'].includes(process.platform) || target !== hostSDLTarget())
-        throw error('unsupported-host', 'Native SDL graphics requires a matching Linux or macOS runtime');
+    if (target !== hostSDLTarget())
+        throw error('unsupported-host', 'Native SDL graphics requires a matching desktop runtime');
+    const windows = configuration.platform === 'win32';
     if (!env || typeof env !== 'object' || Array.isArray(env) || Object.entries(env).some(([key, value]) =>
         !key || key.includes('=') || key.includes('\0') || typeof value !== 'string' || value.includes('\0')))
         throw new TypeError('env must contain string environment values without NUL');
@@ -595,6 +604,7 @@ export async function createNativeSDLGraphics(options = {}) {
     let exitPromise;
     const kill = signalName => {
         if (!child?.pid || exitResult) return;
+        if (windows) { child.kill(signalName); return; }
         try { process.kill(-child.pid, signalName); }
         catch (cause) { if (cause.code !== 'ESRCH') child.kill(signalName); }
     };
@@ -691,9 +701,9 @@ export async function createNativeSDLGraphics(options = {}) {
         await mkdir(join(directory, 'extract'));
         const eventPendingPath = join(directory, 'event-pending.bin');
         await writeFile(eventPendingPath, Buffer.alloc(1), {flag: 'wx', mode: 0o600});
-        const source = nativeSDLGraphicsSource({eventNotification: true});
+        const source = nativeSDLGraphicsSource({eventNotification: true, windows});
         const bundled = await bundleSDL(source, {filename: join(directory, 'renderer.bas'),
-            output: join(directory, configuration.platform === 'darwin' ? 'renderer.app.zip' : 'renderer'),
+            output: join(directory, configuration.platform === 'darwin' ? 'renderer.app.zip' : windows ? 'renderer.exe' : 'renderer'),
             runtimePack: pack, target, title: 'CrispBASIC compiled graphics',
             // Running a private renderer must never inherit optional public
             // distribution signing/notarization from the caller's environment.
@@ -714,7 +724,7 @@ export async function createNativeSDLGraphics(options = {}) {
         // A caller's cross-target testing override must not replace the
         // hash-verified native renderer or silently insert another program.
         for (const key of Object.keys(childEnv)) if (key.startsWith('CRISP_BASIC_SDL_RUNNER')) delete childEnv[key];
-        child = spawn(executable, [], {cwd: directory, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
+        child = spawn(executable, [], {cwd: directory, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: !windows, windowsHide: true});
         exitPromise = new Promise(resolveExit => {
             child.once('error', cause => { fail(cause); });
             // 'exit', not only 'close': a background command started by *RUN

@@ -14,7 +14,7 @@ WASM can also request keyboard/mouse state, timing, sound and synchronous
 preceding display commands before returning results to the producer.
 
 Native C99 applications can opt into the same sixteen graphics operations on
-Linux and macOS. A separate, verified native SDL process renders their VDU
+Linux, macOS and Windows. A separate, verified native SDL process renders their VDU
 output and answers queries. The application executable contains only generated
 C and CrispBASIC's independent support code. See the native route below for
 the explicit opt-in, lifetime, resource limits and qualification boundary.
