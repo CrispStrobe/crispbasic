@@ -34,10 +34,11 @@ export function verifyFileMenuColours(bitmap, dark) {
     }
 }
 
-export function verifyFileMenuHoverColours(title, row, dark) {
+export function verifyFileMenuHoverColours(title, row, dark, {windows = false} = {}) {
     const theme = dark ? 'dark' : 'light';
     const foreground = dark ? 0xffffff : 0x001f3f;
-    const background = dark ? 0x407f7f : 0x80ffff;
+    // The pinned SDL software renderer uses a different XOR blend on Windows.
+    const background = windows ? (dark ? 0x40bfbf : 0x78f1ff) : (dark ? 0x407f7f : 0x80ffff);
     verifyMenuColours(title, {label: `${theme} hovered File title`, bounds: [4, 5, 39, 23],
         foreground, background, minimumBackground: 300});
     verifyMenuColours(row, {label: `${theme} highlighted New row`, bounds: [34, 32, 90, 50],
@@ -93,7 +94,7 @@ const menuTrials = 5;
 
 export const menuTimingSetup = `DIM menuX%(${sdlideMenus.length - 1})
 menuX%()=${sdlideMenus.map(([, x]) => x).join(',')}
-menuTimingFile%=OPENOUT("menu-timing.csv")`;
+menuTimingFile%=OPENOUT("menu-timing.csv"):probeWarmup%=0`;
 
 export const checkHiddenSDL = driver => `LOCAL probeDriver%%, probeFlags%
 SYS "SDL_GetCurrentVideoDriver" TO probeDriver%%
@@ -109,10 +110,8 @@ export const menuTimingInput = (readyFile, hiddenDriver, profile, windows = fals
 WHEN 0:
 IF a%(0)=0 THEN
 IF probeSample%=0 THEN
-${windows ? `SYS "fflush",0
-probeFile%=OPENIN("${readyFile}")
-IF probeFile%=0 THEN ENDPROC
-CLOSE#probeFile%` : `SYS "access","${readyFile}",0 TO probeFile%
+${windows ? `probeWarmup%+=1
+IF probeWarmup%<20 THEN ENDPROC` : `SYS "access","${readyFile}",0 TO probeFile%
 IF probeFile% THEN ENDPROC`}
 ENDIF
 ${hiddenDriver ? checkHiddenSDL(hiddenDriver) : ''}PROCprobeEvent(&401,menuX%(probeSample% MOD ${sdlideMenus.length}),9,"")
