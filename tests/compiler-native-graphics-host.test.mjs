@@ -91,7 +91,7 @@ async function exerciseSurface(t, flags = []) {
 }
 test('generated native code executes every graphics operation with exact bytes and async output ordering', exerciseSurface);
 test('generated graphics code executes all operations under ASan/UBSan', {
-    skip: process.platform !== 'linux' && 'Sanitizer execution is qualified on Linux; ordinary native execution runs on every POSIX host'
+    skip: process.platform !== 'linux' && 'Sanitizer execution is qualified on Linux; ordinary native execution runs on desktop hosts'
 }, t => exerciseSurface(t, ['-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-fno-pie', '-no-pie']));
 
 test('generated binary fails closed without a host and preserves explicit provider error status', async t => {
@@ -311,16 +311,14 @@ test('normal fast exit after a zero-result reply is not an unfinished query', po
     assert.equal(result.requests.length,1);
     assert.equal(result.requests[0].operation,9);
 });
-test('spawn failures settle cleanly', posix, async () => {
-    await assert.rejects(runCompiledNativeGraphics('/nonexistent-crispbasic-native-graphics-executable',{provider:{request:()=>[1]}}), /ENOENT/);
+test('spawn failures settle cleanly', async t => {
+    const executable = path.join(await directory(t), 'missing.exe');
+    await assert.rejects(runCompiledNativeGraphics(executable, {provider: {request: () => [1]}}), /ENOENT/);
 });
-test('host options fail before spawning', posix, async () => {
+test('host options fail before spawning', async () => {
     for(const options of [{timeoutMs:0},{timeoutMs:Infinity},{maxOutputBytes:-1},{maxOutputBytes:67108865},
         {maxGraphicsBytes:0},{maxGraphicsBytes:Infinity},{maxGraphicsBytes:67108865},
         {maxGraphicsRequests:0},{input:'\u0100'},{input:{}},{signal:{}},{provider:{request:()=>[1],onOutput:3}}])
         await assert.rejects(fixture('process.exit(99);',options), /must|input|contains|exceeds/);
     const signal=AbortSignal.abort();await assert.rejects(fixture('process.exit(99);',{signal}),error=>error.name==='AbortError');
-});
-test('Windows reports its unqualified native descriptor boundary before spawn', {skip:process.platform!=='win32' && 'Windows-only boundary'}, async () => {
-    await assert.rejects(runCompiledNativeGraphics('never-spawn',{provider:{request:()=>[1]}}),/POSIX host/);
 });
