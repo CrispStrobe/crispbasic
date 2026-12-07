@@ -9,6 +9,8 @@ All standalone shell commands below and in the linked manuals are relative to th
 | I want to… | Read |
 | --- | --- |
 | Run, package, compile or debug a BASIC program | [Workflow recipes](workflows.md) |
+| Download SDLIDE or TouchIDE for macOS, Linux or Windows | [Desktop IDE downloads](../README.md#desktop-ide-downloads), [package and validation details](ide-build-status.md) |
+| Use CrispLib from the WASM interpreter or compiled BASIC | [Provider guide](workflows.md#use-crisplib-providers), [provider reference](../COMPILER.md#optional-crisplib-crc-16-library) |
 | Run a program or embed a native/worker session | [Getting started](../README.md#try-it), [CLI](../CLI.md), [native host](../native/README.md), [restricted WASM host](../wasm/README.md) |
 | Render captured graphics or compare architecture support | [Shared SDL graphics](../GRAPHICS.md), [platform support matrix](../PLATFORM-SUPPORT.md) |
 | Write programs that compile independently of BBCSDL | [Compiler language and API](../COMPILER.md) |

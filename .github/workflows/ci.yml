@@ -395,6 +395,46 @@ jobs:
             --basic . --basic-native .build/crispbasic-native --emcc "$EMCC" \
             --basic-wasm .build/wasm --chromium "$(node -p 'require("playwright").chromium.executablePath()')"
 
+      - name: Check out the combined CrispLib release providers
+        if: github.ref_type == 'tag' || inputs.release_dry_run
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: fe67c5b903ae572f524f0f71b8ee42f812ff6f75
+          path: checkouts/release-crisplib
+          persist-credentials: false
+      - name: Build and verify the combined CrispLib WASM runtime
+        if: github.ref_type == 'tag' || inputs.release_dry_run
+        env:
+          EMCC: ${{ github.workspace }}/.build/emsdk/upstream/emscripten/emcc
+          CRISPLIB_BASE64_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_BASE64_ENCODE_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_BCD_DECODE_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_CALENDAR_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_CEILDIV_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_CRC8_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_GCD_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_HEX_ENCODE_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_INI_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_ISQRT_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_JSON_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_POPCOUNT16_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+          CRISPLIB_Q8_ROOT: ${{ github.workspace }}/checkouts/release-crisplib
+        run: |
+          npm run build:wasm
+          npm run test:wasm
+          node scripts/stage-release.mjs --from .build/wasm --out "$RUNNER_TEMP/wasm-crisplib"
+          (cd "$RUNNER_TEMP/wasm-crisplib" && sha256sum --check --strict SHA256SUMS)
+          tar -czf "$RUNNER_TEMP/crispbasic-wasm-crisplib.tar.gz" -C "$RUNNER_TEMP/wasm-crisplib" .
+      - name: Retain the combined CrispLib WASM runtime
+        if: github.ref_type == 'tag' || inputs.release_dry_run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-wasm-crisplib-${{ github.sha }}
+          path: ${{ runner.temp }}/crispbasic-wasm-crisplib.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
   portable-cli:
     if: ${{ github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || (github.event_name == 'pull_request' && !github.event.pull_request.draft && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     # Consumes the WASM artifact built above; nothing is compiled on these
@@ -717,15 +757,21 @@ jobs:
       - name: The committed catalog equals the pinned supplier source
         run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
 
-  release:
-    # A v* tag push publishes the qualified WASM runtime as flat release assets with
-    # SHA256SUMS, so a consumer can pin each file by content hash instead of
-    # installing Emscripten. workflow_dispatch with release_dry_run stages and
-    # verifies exactly the same assets and keeps them as an Actions artifact,
-    # without creating a release, even when dispatched against a tag. Ordinary
-    # branch pushes and dispatches without the dry-run input skip this job.
+  release-desktop:
     if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
-    needs: [native, wasm, portable-cli, board-targets]
+    name: Release IDEs (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-arm64, macos-x64, linux-arm64, linux-x64, windows-arm64, windows-x64]
+    uses: ./.github/workflows/ide-macos-preview.yml
+    with:
+      platform: ${{ matrix.platform }}
+
+  release:
+    # A tag publishes the same assets a release dry run stages and checks.
+    if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
+    needs: [source, native, wasm, portable-cli, board-targets, release-desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -740,13 +786,42 @@ jobs:
         with:
           name: crispbasic-wasm-${{ github.sha }}
           path: ${{ runner.temp }}/wasm
+      - name: Restore the combined CrispLib WASM archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: crispbasic-wasm-crisplib-${{ github.sha }}
+          path: ${{ runner.temp }}/crisplib
+      - name: Restore all qualified desktop packages for this commit
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: '*-compiled-ide-package-${{ github.sha }}'
+          path: ${{ runner.temp }}/desktops
       - name: Stage and authenticate the release assets
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           set -euo pipefail
-          node scripts/stage-release.mjs --from "$RUNNER_TEMP/wasm" --out "$RUNNER_TEMP/assets" ${TAG:+--tag "$TAG"}
-          (cd "$RUNNER_TEMP/assets" && sha256sum --check --strict SHA256SUMS && ls -l)
+          assets="$RUNNER_TEMP/assets"
+          node scripts/stage-release.mjs --from "$RUNNER_TEMP/wasm" --out "$assets" ${TAG:+--tag "$TAG"}
+          install -m 644 "$RUNNER_TEMP/crisplib/crispbasic-wasm-crisplib.tar.gz" "$assets/"
+          for target in macos-arm64 macos-x64 linux-arm64 linux-x64 windows-arm64 windows-x64; do
+            package="$RUNNER_TEMP/desktops/$target-compiled-ide-package-$GITHUB_SHA"
+            case "$target" in
+              macos-*)
+                install -m 644 "$package/CrispBASIC SDLIDE.app.zip" "$assets/crispbasic-sdlide-$target.app.zip"
+                install -m 644 "$package/CrispBASIC TouchIDE.app.zip" "$assets/crispbasic-touchide-$target.app.zip"
+                ;;
+              linux-*)
+                install -m 644 "$package/crispbasic-ides-$target.tar.gz" "$assets/"
+                ;;
+              windows-*)
+                (cd "$package" && tr -d '\r' < SHA256SUMS | sha256sum --check --strict)
+                install -m 644 "$package/crispbasic-ides-$target.zip" "$assets/"
+                ;;
+            esac
+          done
+          (cd "$assets" && sha256sum --check --strict SHA256SUMS)
+          (cd "$assets" && sha256sum -- *.tar.gz *.zip >> SHA256SUMS && sha256sum --check --strict SHA256SUMS)
       - name: Retain the staged assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -760,6 +835,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          options=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          CrispBASIC $GITHUB_REF_NAME includes native SDLIDE and TouchIDE previews
+          for macOS, Linux and Windows on x64 and ARM64.
+
+          The flat WASM files provide the restricted interpreter.
+          The separate crispbasic-wasm-crisplib.tar.gz archive includes the
+          qualified optional CrispLib providers and their notices.
+
+          SHA256SUMS covers every published asset. The WASM build.json files
+          record the pinned BBCSDL commit, toolchain and input digests.
+          GitHub Actions built and qualified these assets from $GITHUB_SHA.
+          EOF
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/assets/* --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "CrispBASIC $GITHUB_REF_NAME" \
-            --notes "Restricted WASM runtime built by CI from ${GITHUB_SHA}. Pin each file by its SHA256SUMS line. build.json records the pinned BBCSDL commit, toolchain and input digests. Licences: BSD-3-Clause (CrispBASIC); zlib (BBCSDL, modified host integration; BBCSDL-LICENSE.txt); Emscripten, musl and compiler-rt notices included."
+            --notes-file "$RUNNER_TEMP/release-notes.md" "${options[@]}"

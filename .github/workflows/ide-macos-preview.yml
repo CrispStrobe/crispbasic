@@ -1,6 +1,12 @@
 name: Compiled desktop IDE previews
 
 on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Desktop preview target
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       platform:
@@ -95,6 +101,13 @@ jobs:
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-menu-timing"
           CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed TouchIDE/CrispBASIC TouchIDE.app" "$results/touchide-tap"
+      - name: Retain qualified macOS packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: .build/preview-zips/*.app.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain host, build and interaction receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -146,6 +159,13 @@ jobs:
           node "$probe" SDLIDE "$app/Resources/program/SDLIDE/SDLIDE" "$app/Resources/runtime" .build/linux-sdlide-check
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-check
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-new --new-file
+      - name: Retain qualified Linux package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: .build/crispbasic-ides-${{ inputs.platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 14
       - name: Archive the compiled editor files with their permissions
         if: always()
         run: |

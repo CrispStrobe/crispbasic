@@ -5,6 +5,22 @@ standalone programs. It includes a command-line runner, embeddable runtimes,
 an SDL application bundler and a compiler for desktop systems, guest machines
 and microcontrollers.
 
+## Desktop IDE downloads
+
+The [GitHub Releases page](https://github.com/CrispStrobe/crispbasic/releases)
+contains CrispBASIC-compiled SDLIDE and TouchIDE previews for x64 and ARM64.
+Choose the archive for your operating system and CPU.
+
+| Operating system | Archive |
+| --- | --- |
+| macOS 15 | One `.app.zip` per editor. Extract the ZIP and open the app in Finder. |
+| Linux | One `.tar.gz` for both editors. Extract it and run either launcher from the extracted directory. |
+| Windows 11 | One `.zip` for both editors. Extract the whole ZIP and keep the launchers beside `Resources`. |
+
+The editors retain Richard Russell's original attribution. See the
+[IDE guide](docs/ide-build-status.md) for signing, platform requirements, and
+the scope of the installation checks.
+
 ## Try it
 
 For the native interpreter CLI, use Node.js 22 or later, Git, and GCC/binutils
@@ -28,7 +44,7 @@ the [Wasm host setup](wasm/README.md).
 | I want to | Command or guide |
 | --- | --- |
 | Run a BASIC source file or inspect CLI options | [Command-line reference](CLI.md) |
-| Edit and run interactively in SDLIDE | [SDLIDE setup](docs/workflows.md#build-and-run-sdlide) |
+| Edit and run interactively in SDLIDE or TouchIDE | [Desktop IDE downloads](#desktop-ide-downloads) and [build from source](docs/workflows.md#build-and-run-sdlide) |
 | Package a program with its interpreter and SDL runtime | [Native and web bundling](docs/workflows.md#bundle-a-standalone-application) |
 | Generate C, a native executable, or microcontroller firmware | [Compilation workflows](docs/workflows.md#compile-to-c-and-native-code) and [target contracts](COMPILATION-TARGETS.md) |
 | Set breakpoints and inspect compiled program state | [Debugging workflow](docs/workflows.md#debug-a-compiled-program) |
@@ -39,6 +55,15 @@ bundle or compiler routes are available on your host. Use the
 [compiler language reference](COMPILER.md) to check language support before
 compiling. The [documentation index](docs/README.md) covers SDK requirements,
 architecture and validation.
+
+## CrispLib
+
+[CrispLib](https://github.com/CrispStrobe/CrispLib) supplies optional routines
+for data conversion, checksums, parsing, arithmetic and more. The release
+provides a separate CrispLib-enabled WASM archive with the linked providers,
+input hashes and licence notices. See the
+[provider guide](docs/workflows.md#use-crisplib-providers) to choose between
+the WASM runtime and linking a provider into compiled BASIC.
 
 ## Provenance and license
 

@@ -29,6 +29,7 @@ function condition(block, indent) {
 
 const stage = condition(release, 4);
 const publishRelease = condition(publish, 8);
+const desktops = condition(jobBlock(workflow, 'release-desktop'), 4);
 const cases = [
     {name: 'branch push', event: 'push', ref: 'branch', staged: false, published: false},
     {name: 'release tag push', event: 'push', ref: 'tag', staged: true, published: true},
@@ -46,9 +47,26 @@ for (const item of cases) {
         const context = {github: {event_name: item.event, ref_type: item.ref},
             inputs: item.dry === undefined ? {} : {release_dry_run: item.dry}};
         assert.equal(stage(context), item.staged, 'release job selection');
+        assert.equal(desktops(context), item.staged, 'desktop release build selection');
         assert.equal(publishRelease(context), item.published, 'publication step selection');
     });
 }
+
+test('one tagged commit supplies all desktop packages and both WASM variants', () => {
+    const desktop = jobBlock(workflow, 'release-desktop');
+    const preview = readFileSync(new URL('../workflows/ide-macos-preview.yml', import.meta.url), 'utf8');
+    const platforms = ['macos-arm64', 'macos-x64', 'linux-arm64', 'linux-x64', 'windows-arm64', 'windows-x64'];
+    assert.ok(desktop.includes('platform: [' + platforms.join(', ') + ']'));
+    assert.ok(desktop.includes('uses: ./.github/workflows/ide-macos-preview.yml'));
+    assert.ok(release.includes('needs: [source, native, wasm, portable-cli, board-targets, release-desktop]'));
+    assert.ok(release.includes('for target in ' + platforms.join(' ') + '; do'));
+    const desktopArtifact = 'name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}';
+    for (const name of ['preview', 'linux', 'windows']) assert.ok(jobBlock(preview, name).includes(desktopArtifact));
+    const providerArtifact = 'name: crispbasic-wasm-crisplib-${{ github.sha }}';
+    assert.ok(jobBlock(workflow, 'wasm').includes(providerArtifact));
+    assert.ok(release.includes(providerArtifact));
+    assert.ok(release.includes('sha256sum -- *.tar.gz *.zip >> SHA256SUMS'));
+});
 
 // Evaluate the actual workflow expressions. Unknown expression syntax must fail
 // rather than silently selecting the wrong qualification tier.

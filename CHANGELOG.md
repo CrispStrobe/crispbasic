@@ -9,6 +9,18 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+## [0.1.0-dev.8] - 2026-12-07
+
+### Desktop previews and release assets
+
+- Publish CrispBASIC-compiled SDLIDE and TouchIDE for macOS, Linux and Windows
+  on x64 and ARM64, with a SHA-256 manifest covering the release assets.
+- Verify Windows file selection, exact saves, Run, debugger stepping, menu
+  contrast and keyword tooltips, and TouchIDE tap-to-Run and new-file creation.
+  The ARM64 debugger now has enough assembly space for Windows paths.
+- Publish a separate restricted WASM archive with the 13 optional CrispLib
+  providers, with pinned input digests and the corresponding licence notices.
+
 ### Native SDLIDE package continuation
 
 - **Verified IDE packages**: `bundle:ide` consumes the exact locked resource

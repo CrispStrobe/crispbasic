@@ -106,9 +106,10 @@ job is not target-execution evidence.
   applications on both macOS CPUs and PE applications on Windows x64. It also
   verifies the extracted baseline remains in history, and checks the generated
   board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag push
-  it publishes the qualified WASM runtime as release assets with a `SHA256SUMS`
-  file; `workflow_dispatch` with `release_dry_run` stages the same assets as an
-  Actions artifact without publishing, including when dispatched against a tag.
+  it publishes the qualified WASM runtime, a separate CrispLib-enabled WASM
+  archive, and the IDE packages for macOS, Linux and Windows on x64 and ARM64.
+  `SHA256SUMS` covers the complete release. The `release_dry_run` dispatch
+  stages the same assets as an Actions artifact without publishing.
   The independent compiler runs against native and binary64 interpreter
   references. Board jobs require ten firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
@@ -222,13 +223,15 @@ staging below remain required for a release cut.
    on `main`, and let CI pass.
 2. Dry run: `gh workflow run ci.yml --ref main -f release_dry_run=true`. Check
    that the `release` job is green and that the `crispbasic-release-<sha>`
-   artifact holds the expected files and `SHA256SUMS`.
+   artifact holds the desktop packages for all six targets, the flat WASM
+   files, `crispbasic-wasm-crisplib.tar.gz` and `SHA256SUMS`.
    Dispatching against an existing version tag also only stages assets; manual
    dispatch never publishes, and omitting `release_dry_run` skips release staging.
 3. Tag that same commit and push the tag:
    `git tag -a v0.1.0 -m "CrispBASIC 0.1.0" <sha> && git push origin v0.1.0`.
    The tag run rebuilds, qualifies and publishes the release. It refuses a tag
-   that differs from `v` + `package.json` `version`.
+   that differs from `v` + `package.json` `version`. Versions with a SemVer
+   prerelease suffix are published as GitHub prereleases.
 4. Consumers pin each asset by its `SHA256SUMS` line.
 
 
