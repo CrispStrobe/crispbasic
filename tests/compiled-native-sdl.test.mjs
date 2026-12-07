@@ -68,8 +68,11 @@ test('a slow renderer-backed timer leaves the main loop responsive', execution, 
     assert.ok(available, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-timer-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
-    const source = `ON TIME ticks%+=1 : WAIT 14 : p%=POINT(0,0) : RETURN
-WAIT 15
+    const source = `ticks%=0
+ON TIME ticks%+=1 : WAIT 35 : p%=POINT(0,0) : RETURN
+REPEAT
+WAIT 5
+UNTIL ticks%>0 OR TIME>=300
 FOR i%=1 TO 3
 PRINT ;i%
 NEXT
@@ -87,7 +90,7 @@ END
     assert.equal(result.exitCode, 0, result.stderr.toString());
     assert.match(result.stdout.toString('latin1'), /1\r\n2\r\n3\r\n/);
     const eventPolls = result.requests.filter(({operation}) => operation === 24);
-    assert.ok(eventPolls.some(({results}) => results[0] !== 0), 'the real renderer delivered a timer');
+    assert.ok(eventPolls.length >= 2, 'the real timer fired again during the slow handler');
     assert.ok(eventPolls.every(({results}) => results[0] !== 0), 'the renderer was never polled with no event pending');
     assert.ok(eventPolls.length <= 30, `received ${eventPolls.length} polls for three main-loop iterations`);
     t.diagnostic(`Timer stress completed with ${eventPolls.length} event polls and ${result.requests.length} requests`);

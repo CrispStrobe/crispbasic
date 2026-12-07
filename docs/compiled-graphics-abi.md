@@ -107,7 +107,7 @@ transport.
 
 ## Native pipe transport version 2
 
-`runCompiledNativeGraphics` uses two POSIX pipes: fd 3 for requests and fd 4 for
+`runCompiledNativeGraphics` uses two binary pipes. It uses fd 3 for requests and fd 4 for
 replies, identified by `CRISPBASIC_GFX_REQ_FD` and `CRISPBASIC_GFX_RES_FD`.
 The request header is exactly 28 bytes. Every field is little-endian:
 

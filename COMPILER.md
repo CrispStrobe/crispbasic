@@ -158,7 +158,7 @@ Each request flushes previous output and receives its result before execution
 continues. `MOUSE` samples before assigning its destinations sequentially.
 Without a compatible target and explicit host, this syntax is diagnosed as
 `unsupported-graphics-target`. Native applications require a separate
-Linux/macOS pipe host; directly launching an opted-in graphics executable
+Linux, macOS or Windows pipe host; directly launching an opted-in graphics executable
 without one fails at its first graphics request. The
 [native SDL runner](GRAPHICS.md#live-native-compiled-applications) connects
 that executable to the pinned renderer, with ordered binary output and queries.

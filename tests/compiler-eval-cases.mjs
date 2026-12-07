@@ -13,7 +13,8 @@ a%=7: index%=2
 PRINT ;EVAL("a%(1,index%)+a%")
 PRINT EVAL("CHR$(65)+words$(index%)")
 PRINT ;EVAL("ABS -3 + INT(-1.5) + SGN(9)")
-PRINT ;EVAL("SIN(0)+COS(0)+TAN(0)+SQR(9)")
+expression$="SIN(0)+COS(0)+TAN(0)+SQR(9)"
+PRINT ;EVAL(expression$)
 PRINT ;EVAL("ASC(words$(2))+LEN(words$(2))")
 END
 `,

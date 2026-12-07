@@ -92,7 +92,7 @@ packaging. The normal bundle receipt and license notices remain embedded.
 | Independent C99 compiler | Emits VDU for its documented graphics subset; both WASM targets additionally support the typed interactive graphics ABI |
 | `render` / `bundleVDU` | Replays captured bytes through a full SDL host; Linux x64/ARM64/ARMv7, macOS ARM64/x64, Windows x64 or offline web |
 | `createSDLStream` | Live, byte-preserving output into the full SDL web renderer, plus ordered requests for readback, input, timing and sound; asynchronous browser backpressure |
-| `runCompiledNativeSDL` | Opted-in native C99 application connected to a separate pinned SDL process on Linux/macOS, with ordered requests and explicit process cleanup |
+| `runCompiledNativeSDL` | Opted-in native C99 application connected to a separate pinned SDL process on Linux, macOS and Windows, with ordered requests and explicit process cleanup |
 | Restricted interpreter sessions | Emit raw bytes; consumers can capture them for replay or supply their own display |
 | Brickwright canvas preview | A separate partial renderer, with the limits in [PORTABILITY.md](PORTABILITY.md); this change does not replace that consumer |
 | Compact C89 and small-device targets | Their documented console/device contracts; the availability of a desktop viewer does not install SDL or graphics hardware on a target |
@@ -179,21 +179,18 @@ trusted executables; these process controls are not a security sandbox.
 `startupTimeoutMs` bounds extraction/readiness waits; runtime hashing,
 packaging and local macOS ad-hoc signing occur before the readiness deadline.
 
-The native pipe transport is explicitly unavailable on Windows. The existing
-Windows full SDL interpreter/bundler and both WASM graphics targets retain
-their own contracts. This provider uses a file mailbox between the host and
-SDL, with one acknowledged operation at a time; it prioritizes exact behavior
-over high-frame-rate performance. Its source does not change interpreter
-locks or embed interpreter code in generated executables.
+The Node host exchanges binary requests and replies with the compiled
+Windows executable. The verified SDL launcher owns the renderer process
+and its children. The SDL provider uses a file mailbox with one acknowledged
+operation at a time. A shared event notification skips requests while the
+renderer event queue is empty.
 
 `npm run test:compiler:graphics-native` exercises actual generated programs
 and adversarial pipe peers. `npm run test:compiler:sdl-native` uses an actual
 pinned full SDL runtime and compares rendered queries with direct BASIC
-execution. Linux x64/ARM64 and macOS x64/ARM64 SDL jobs run the latter with
-missing-runtime refusal enabled. Adding these jobs does not establish a pass;
-consult the retained qualification record for executed hosts. Software
-rendering and dummy audio do not establish physical display, keyboard, mouse
-or speaker behavior.
+execution. Linux and macOS SDL jobs run the latter on x64 and ARM64.
+Windows preview CI runs the standalone compiled graphics and timer tests on
+x64 and ARM64 with the SDL dummy video driver.
 
 ## Live compiled output in a browser
 
