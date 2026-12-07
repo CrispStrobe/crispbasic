@@ -169,6 +169,23 @@ static unsigned char cb_host_text_bytes[65536];
 /* The pipe renderer returns two words of text per operation 41.
  * The in-process renderer's operation 54 fills its sixteen-word reply. */
 static size_t cb_host_text_read(int32_t selector) {
+#if defined(_WIN32) && defined(CRISPBASIC_SDL_IN_PROCESS)
+    if (selector == 3) {
+        /* The launcher's per-editor preferences directory is supplied in the
+         * Windows environment. Read it through the native UTF-16 API rather
+         * than using BASIC indirection on an SDL-owned environment pointer. */
+        wchar_t preferences[256];
+        DWORD length = GetEnvironmentVariableW(L"CRISPBASIC_IDE_PREFS", preferences, 256);
+        if (length >= 256) cb_fail("Windows IDE preferences directory is too long");
+        if (length) {
+            int bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, preferences, (int)length,
+                (char *)cb_host_text_bytes, 254, NULL, NULL);
+            if (!bytes) cb_fail("Windows IDE preferences directory exceeds the 255-byte BASIC limit");
+            cb_host_text_bytes[bytes] = '\\';
+            return (size_t)bytes + 1;
+        }
+    }
+#endif
 #if defined(CRISPBASIC_SDL_IN_PROCESS)
     enum { operation = 54, result_words = 16 };
 #else
@@ -556,6 +573,7 @@ static void cb_host_values_init(void) {
 #endif
 #if defined(CB_OS_NATIVE)
 static cb_value cb_host_local_string(int32_t selector) {
+#if !defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS)
     if (selector == 5) {
         /* @cmd$: arguments joined by spaces, after the reference removes the
          * first -quit/-load/-help option argument. */
@@ -595,7 +613,9 @@ static cb_value cb_host_local_string(int32_t selector) {
         free(joined);
         return result;
     }
+#endif
 #if defined(_WIN32)
+    (void)selector;
     cb_os_refuse("host directory values", " are defined only for POSIX native hosts (Linux, macOS)");
     return cb_string_value((const unsigned char *)"", 0);
 #else

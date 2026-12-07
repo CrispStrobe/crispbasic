@@ -228,11 +228,20 @@ jobs:
           foreach ($case in $scenarios) {
             $flag = "CRISPBASIC_IDE_$($case.Flag)"
             Set-Item "Env:$flag" '1'
+            Write-Host "Running $($case.Result)"
             node $probe --app $case.App "$results/$($case.Result)"
             if ($LASTEXITCODE) { $failed++ }
             Remove-Item "Env:$flag"
           }
-          if ($failed) { throw "$failed Windows IDE checks failed" }
+          if ($failed) {
+            Start-Sleep -Seconds 2
+            Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000; StartTime=(Get-Date).AddMinutes(-20)} -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match 'bbcsdl|CrispBASIC' } |
+              Select-Object TimeCreated, Message | Format-List | Out-String |
+              Set-Content "$results/windows-crashes.txt"
+            Get-Content "$results/windows-crashes.txt" -ErrorAction SilentlyContinue
+            throw "$failed Windows IDE checks failed"
+          }
       - name: Retain successful Windows packages
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

@@ -71,10 +71,6 @@ FOR j%=0 TO 7`);
 
     if (windows) {
         replace('SYS "chdir",d$ TO e%', 'SYS "_chdir",d$ TO e%');
-        replace('WHEN 3:t$=@usr$', `WHEN 3:
-SYS "SDL_getenv","CRISPBASIC_IDE_PREFS" TO prefs%%
-IF prefs%% THEN t$=$$prefs%%+CHR$92 ELSE t$=@usr$`);
-
         replace('SYS "getcwd",cwd%%,4096', 'SYS "_getcwd",cwd%%,4096 TO cwdResult%%\nIF cwdResult%%=0 THEN ERROR 254,"Cannot resolve the Windows working directory"');
     }
     const library = windows ? 'editor.dll' : 'editor.dylib';
