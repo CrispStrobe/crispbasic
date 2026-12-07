@@ -94,7 +94,7 @@ const menuTrials = 5;
 
 export const menuTimingSetup = `DIM menuX%(${sdlideMenus.length - 1})
 menuX%()=${sdlideMenus.map(([, x]) => x).join(',')}
-menuTimingFile%=OPENOUT("menu-timing.csv"):probeWarmup%=0`;
+menuTimingFile%=OPENOUT("menu-timing.csv"):CLOSE#menuTimingFile%:probeWarmup%=0`;
 
 export const checkHiddenSDL = driver => `LOCAL probeDriver%%, probeFlags%
 SYS "SDL_GetCurrentVideoDriver" TO probeDriver%%
@@ -121,7 +121,11 @@ WHEN 1:
 IF a%(0)=4 THEN
 SYS "SDL_GetPerformanceCounter" TO probeStop%%
 SYS "SDL_GetPerformanceFrequency" TO probeFrequency%%
+REM Commit each sample before seeking another menu, so timeouts retain evidence.
+menuTimingFile%=OPENUP("menu-timing.csv")
+PTR#menuTimingFile%=EXT#menuTimingFile%
 BPUT#menuTimingFile%,STR$(1000*(probeStop%%-probeStart%%)/probeFrequency%%)+CHR$10;
+CLOSE#menuTimingFile%
 probeSample%+=1
 PROCprobeEvent(&300,27,0,"")
 probeStage%=2
@@ -129,7 +133,6 @@ ENDIF
 WHEN 2:
 IF a%(0)=0 THEN
 IF probeSample%<${sdlideMenus.length * menuTrials} THEN probeStage%=0:ENDPROC
-CLOSE#menuTimingFile%
 ${profile ? 'PROCprobeReport\n' : ''}PROCprobeEvent(&100,0,0,"")
 probeStage%=3
 ENDIF

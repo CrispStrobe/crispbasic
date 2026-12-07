@@ -403,6 +403,12 @@ PROCrespond`) + profiling;
             });
         }
     }
+    if (!windows && menuTiming && run.code === 'timeout') {
+        await mkdir(result, {recursive: true});
+        await copyFile(join(directory, 'menu-timing.csv'), join(result, 'menu-timing.csv')).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+        });
+    }
     if (windows && (run.code === 'timeout' || (tap && run.code !== 7) || (debug && run.code !== 0))) {
         await mkdir(result, {recursive: true});
         for (const file of ['menu-timing.csv', 'debug-probe.log', 'debug-stage.txt', 'debug-stage.bmp', 'tap-target.bmp',
