@@ -554,3 +554,22 @@ including equal names, a high-byte name and both slice endpoints. Its command
 requires a staged SDL runtime containing the locked `lib/sortlib.bbc`.
 `node --test tests/compiler-ide-rest-core.test.mjs` replays those bytes on
 the compiled route and checks that altered hashes or call sites are refused.
+
+## Windows previews
+
+Dispatch the compiled desktop IDE workflow with `windows-x64` or
+`windows-arm64`. Each job first executes a small CrispBASIC-generated DLL
+through the native Windows bridge. It then builds the pinned SDL runtime and
+both editor DLLs with the toolchain for that runner. The editor and renderer
+share the SDL process, with display operations still handled by BBCSDL.
+
+The ZIP contains `CrispBASIC SDLIDE.exe`, `CrispBASIC TouchIDE.exe` and a shared
+`Resources` directory. Extract the whole ZIP. Each launcher creates its
+workspace and preferences under `%LOCALAPPDATA%/CrispBASIC IDE Preview` and runs
+BBCSDL and launched BASIC programs in an owned Windows Job Object. The previews
+ship the DejaVu fonts and their notices. The optional reference font layer is
+available separately through the existing staging command.
+
+The workflow archives a ZIP after the relocated applications pass the dummy SDL
+replays. It also measures SDLIDE menus in a hidden window using the Windows SDL
+driver. The separate results artifact contains the timings and build receipts.

@@ -242,6 +242,12 @@ jobs:
             .build/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+      - name: Measure menus using a hidden Windows SDL window
+        shell: pwsh
+        env:
+          CRISPBASIC_IDE_MENU_TIMING: '1'
+        run: |
+          node validation/ide-e2e-20261204/verify-in-process-ide.mjs --hidden-windows --app '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC SDLIDE.exe' .build/windows-ide-results/sdlide-native-window-timing
       - name: Retain Windows bridge results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

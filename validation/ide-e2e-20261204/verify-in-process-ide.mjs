@@ -19,7 +19,7 @@ import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from 
 import {makeHello} from './make-hello.mjs';
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {
-    app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}
+    app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}, 'hidden-windows': {type: 'boolean'}
 }});
 const packaged = values.app !== undefined;
 const windows = process.platform === 'win32';
@@ -66,6 +66,10 @@ if (menuTiming && !sdlide) throw new Error('Menu timing requires SDLIDE');
 const hiddenCocoa = values['hidden-cocoa'] === true;
 if (hiddenCocoa && (!(menuTiming || (reopen && sdlide)) || process.platform !== 'darwin'))
     throw new Error('--hidden-cocoa requires macOS SDLIDE menu timing or --reopen');
+const hiddenWindows = values['hidden-windows'] === true;
+if (hiddenWindows && !(windows && packaged && menuTiming))
+    throw new Error('--hidden-windows requires a packaged Windows SDLIDE menu timing run');
+const hiddenDriver = hiddenWindows ? 'windows' : hiddenCocoa ? 'cocoa' : undefined;
 const files = !sdlide && process.env.CRISPBASIC_IDE_FILES === '1';
 const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.CRISPBASIC_IDE_EDIT === '1',
     newFile, debug, ui, files, menuTiming];
@@ -77,14 +81,14 @@ const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
 const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbufferedIO: 'YES'} : {};
 // An invisible Cocoa OpenGL drawable may never receive a sync tick.
-const hiddenWindowTiming = hiddenCocoa ? {SDL_RENDER_VSYNC: '0'} : {};
+const hiddenWindowTiming = hiddenDriver ? {SDL_RENDER_VSYNC: '0'} : {};
 const directory = packaged ? join(state, windows ? name : name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource({windows});
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenCocoa, profile) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -317,6 +321,7 @@ PROCrespond`) + profiling;
         run = await runEditor(launcher, [], scratch, {
             ...process.env, ...unbufferedOutput, ...hiddenWindowTiming,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
+            CRISPBASIC_IDE_PREVIEW_HEADLESS_WINDOWS: hiddenWindows ? '1' : '0',
             CRISPBASIC_IDE_PREVIEW_HOME: state
         });
     } else {
@@ -377,8 +382,8 @@ PROCrespond`) + profiling;
         console.log(JSON.stringify(summary));
     } else if (menuTiming) {
         const menus = summarizeMenuTimes(await readFile(join(directory, 'menu-timing.csv'), 'latin1'));
-        const summary = {name, exitCode, videoDriver: hiddenCocoa ? 'cocoa' : 'dummy',
-            ...(hiddenCocoa ? {vsync: false} : {}), menus};
+        const summary = {name, exitCode, videoDriver: hiddenDriver ?? 'dummy',
+            ...(hiddenDriver ? {vsync: false} : {}), menus};
         await mkdir(result);
         if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');

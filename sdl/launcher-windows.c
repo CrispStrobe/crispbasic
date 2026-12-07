@@ -254,17 +254,21 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,wchar_t *args,int show
 #ifdef CRISPBASIC_EDITOR_SDLIDE
     if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",demo))goto fail;
 #else
-    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",NULL))goto fail;
+    if(!SetEnvironmentVariableW(L"CRISPBASIC_IN_PROCESS_DOCUMENT",L""))goto fail;
 #endif
-    wchar_t headless[2]={0};
+    wchar_t headless[2]={0},native_driver[2]={0};
+    int hidden_windows=0;
     if(GetEnvironmentVariableW(L"CRISPBASIC_IDE_PREVIEW_HEADLESS",headless,2)==1 && headless[0]==L'1') {
-        if(!SetEnvironmentVariableW(L"SDL_VIDEODRIVER",L"dummy") ||
+        hidden_windows=GetEnvironmentVariableW(L"CRISPBASIC_IDE_PREVIEW_HEADLESS_WINDOWS",native_driver,2)==1 &&
+            native_driver[0]==L'1';
+        if(!SetEnvironmentVariableW(L"SDL_VIDEODRIVER",hidden_windows?L"windows":L"dummy") ||
             !SetEnvironmentVariableW(L"SDL_RENDER_DRIVER",L"software") ||
             !SetEnvironmentVariableW(L"SDL_AUDIODRIVER",L"dummy"))goto fail;
     }
     command[0]=0;
     size_t used=0;
     if(!argument(command,&used,runtime) || !argument(command,&used,dispatcher) ||
+        (hidden_windows && !argument(command,&used,L"-hidden")) ||
         !launch_owned(runtime,command,CREATE_NO_WINDOW,TRUE,&status))goto fail;
     remove_tree(temporary);
     return status;

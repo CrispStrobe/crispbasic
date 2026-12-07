@@ -95,22 +95,27 @@ export const menuTimingSetup = `DIM menuX%(${sdlideMenus.length - 1})
 menuX%()=${sdlideMenus.map(([, x]) => x).join(',')}
 menuTimingFile%=OPENOUT("menu-timing.csv")`;
 
-export const checkHiddenCocoa = `LOCAL probeDriver%%, probeFlags%
+export const checkHiddenSDL = driver => `LOCAL probeDriver%%, probeFlags%
 SYS "SDL_GetCurrentVideoDriver" TO probeDriver%%
 IF probeDriver%%=0 THEN ERROR 254,"Missing SDL video driver"
-IF $$probeDriver%%<>"cocoa" THEN ERROR 254,"Expected the Cocoa SDL video driver"
+IF $$probeDriver%%<>"${driver}" THEN ERROR 254,"Unexpected SDL video driver"
 SYS "SDL_GetWindowFlags",@hwnd% TO probeFlags%
 IF (probeFlags% AND &C)<>&8 THEN ERROR 254,"Expected a hidden SDL window"
 `;
 
-export const menuTimingInput = (readyFile, hiddenCocoa, profile) => `CASE probeStage% OF
+export const checkHiddenCocoa = checkHiddenSDL('cocoa');
+
+export const menuTimingInput = (readyFile, hiddenDriver, profile, windows = false) => `CASE probeStage% OF
 WHEN 0:
 IF a%(0)=0 THEN
 IF probeSample%=0 THEN
-SYS "access","${readyFile}",0 TO probeFile%
-IF probeFile% THEN ENDPROC
+${windows ? `SYS "fflush",0
+probeFile%=OPENIN("${readyFile}")
+IF probeFile%=0 THEN ENDPROC
+CLOSE#probeFile%` : `SYS "access","${readyFile}",0 TO probeFile%
+IF probeFile% THEN ENDPROC`}
 ENDIF
-${hiddenCocoa ? checkHiddenCocoa : ''}PROCprobeEvent(&401,menuX%(probeSample% MOD ${sdlideMenus.length}),9,"")
+${hiddenDriver ? checkHiddenSDL(hiddenDriver) : ''}PROCprobeEvent(&401,menuX%(probeSample% MOD ${sdlideMenus.length}),9,"")
 probeStage%=1
 ENDIF
 WHEN 1:
