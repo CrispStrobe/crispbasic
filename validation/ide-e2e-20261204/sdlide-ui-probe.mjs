@@ -7,7 +7,7 @@ function verifyMenuColours(bitmap, {label, bounds, foreground, background, minim
     const height = bitmap.readInt32LE(22);
     const [left, top, right, bottom] = bounds;
     assert.ok(width >= right && height >= bottom && bitmap.readUInt16LE(28) === 24,
-        'Expected a 24-bit File menu screenshot');
+        'Expected a 24-bit menu screenshot');
     const stride = (width * 3 + 3) & ~3;
     let foregroundPixels = 0, backgroundPixels = 0;
     for (let y = top; y < bottom; y++) {
@@ -32,6 +32,15 @@ export function verifyFileMenuColours(bitmap, dark) {
         verifyMenuColours(bitmap, {label: `${theme} File menu ${label}`, bounds: [34, top, 90, bottom],
             foreground, background: dark ? 0x404040 : 0xf0f0f0, minimumBackground: 450});
     }
+}
+
+export function verifyRunMenuColours(bitmap, dark) {
+    const theme = dark ? 'dark' : 'light';
+    const background = dark ? 0x404040 : 0xf0f0f0;
+    verifyMenuColours(bitmap, {label: `${theme} Run Program`, bounds: [267, 32, 378, 49],
+        foreground: dark ? 0xffffff : 0x000000, background, minimumBackground: 1000});
+    verifyMenuColours(bitmap, {label: `${theme} disabled Stop`, bounds: [267, 89, 320, 105],
+        foreground: dark ? 0xb8b8b8 : 0x686868, background, minimumBackground: 500});
 }
 
 export function verifyFileMenuHoverColours(title, row, dark, {windows = false} = {}) {
@@ -61,32 +70,40 @@ IF probeSample%=1 THEN OSCLI "SCREENSAVE light-file-menu.bmp"
 IF probeSample%=8 THEN OSCLI "SCREENSAVE light-row-hover.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=2
 ENDIF
 WHEN 2:
-IF a%(0)=0 THEN PROCprobeEvent(&401,193,9,""):probeStage%=3
+IF a%(0)=0 THEN PROCprobeEvent(&401,251,9,""):probeStage%=3
 WHEN 3:
-IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"d"):probeStage%=4:probeSample%=0
+IF a%(0)=4 THEN OSCLI "SCREENSAVE light-run-menu.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=4
 WHEN 4:
+IF a%(0)=0 THEN PROCprobeEvent(&401,193,9,""):probeStage%=5
+WHEN 5:
+IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"d"):probeStage%=6:probeSample%=0
+WHEN 6:
 IF a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN OSCLI "SCREENSAVE dark-mode.bmp"
 IF probeSample%=20 THEN
 OSCLI "SCREENSAVE dark-title-hover.bmp"
-PROCprobeEvent(&401,17,9,""):probeStage%=5:probeSample%=0
+PROCprobeEvent(&401,17,9,""):probeStage%=7:probeSample%=0
 ENDIF
 ENDIF
-WHEN 5:
+WHEN 7:
 IF a%(0)=4 THEN
 probeSample%+=1
 IF probeSample%=1 THEN OSCLI "SCREENSAVE dark-file-menu.bmp"
-IF probeSample%=8 THEN OSCLI "SCREENSAVE dark-row-hover.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=6
+IF probeSample%=8 THEN OSCLI "SCREENSAVE dark-row-hover.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=8
 ENDIF
-WHEN 6:
+WHEN 8:
+IF a%(0)=0 THEN PROCprobeEvent(&401,251,9,""):probeStage%=9
+WHEN 9:
+IF a%(0)=4 THEN OSCLI "SCREENSAVE dark-run-menu.bmp":PROCprobeEvent(&300,27,0,""):probeStage%=10
+WHEN 10:
 IF a%(0)=1 THEN
 OSCLI "SCREENSAVE keyword-tooltip.bmp"
 PROCprobeEvent(&300,&4000004F,0,"")
-probeStage%=7
+probeStage%=11
 ENDIF
-WHEN 7:
-IF a%(0)=0 THEN PROCprobeEvent(&100,0,0,""):probeStage%=8
+WHEN 11:
+IF a%(0)=0 THEN PROCprobeEvent(&100,0,0,""):probeStage%=12
 ENDCASE`;
 
 const sdlideMenus = [['File', 17], ['Edit', 62], ['Utilities', 121], ['Options', 193], ['Run', 251], ['Help', 302]];
@@ -149,14 +166,15 @@ export function summarizeMenuTimes(csv) {
     }));
 }
 
-// Provide the pointer position for the File title, its first row and the
+// Provide the pointer position for the File and Run menus and the
 // PRINT tooltip. The dummy driver has no hardware pointer to query.
 export const uiMouse = `WHEN 5:
 CASE probeStage% OF
-WHEN 0,4: r%(0)=34:r%(1)=2*(@vdu%!212-9):r%(2)=0
-WHEN 1,5:
+WHEN 0,6: r%(0)=34:r%(1)=2*(@vdu%!212-9):r%(2)=0
+WHEN 1,7:
 IF probeSample%>1 THEN r%(0)=80:r%(1)=2*(@vdu%!212-39):r%(2)=0 ELSE r%(0)=34:r%(1)=2*(@vdu%!212-9):r%(2)=0
-WHEN 6: r%(0)=170:r%(1)=1012:r%(2)=0
+WHEN 2,3,8,9: r%(0)=502:r%(1)=2*(@vdu%!212-9):r%(2)=0
+WHEN 10: r%(0)=170:r%(1)=1012:r%(2)=0
 OTHERWISE: MOUSE r%(0),r%(1),r%(2)
 ENDCASE
 rc%=3`;

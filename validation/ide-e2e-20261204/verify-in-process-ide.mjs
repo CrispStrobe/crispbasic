@@ -13,7 +13,8 @@ import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
-    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
+    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours,
+    verifyFileMenuHoverColours, verifyRunMenuColours} from './sdlide-ui-probe.mjs';
 import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -397,7 +398,8 @@ PROCrespond`) + profiling;
     if (ui) {
         await mkdir(result);
         for (const file of ['light-file-menu.bmp', 'dark-file-menu.bmp', 'dark-mode.bmp', 'keyword-tooltip.bmp',
-            'light-title-hover.bmp', 'dark-title-hover.bmp', 'light-row-hover.bmp', 'dark-row-hover.bmp']) {
+            'light-title-hover.bmp', 'dark-title-hover.bmp', 'light-row-hover.bmp', 'dark-row-hover.bmp',
+            'light-run-menu.bmp', 'dark-run-menu.bmp']) {
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });
@@ -475,14 +477,15 @@ PROCrespond`) + profiling;
         assert.deepEqual([...screenshot.subarray(pixel, pixel + 3)], [16, 16, 16], 'dark editor background');
         if (readableMenus) {
             for (const theme of ['light', 'dark']) {
-                const [menu, title, row] = await Promise.all(['file-menu', 'title-hover', 'row-hover']
+                const [menu, title, row, runMenu] = await Promise.all(['file-menu', 'title-hover', 'row-hover', 'run-menu']
                     .map(state => readFile(join(result, `${theme}-${state}.bmp`))));
                 verifyFileMenuColours(menu, theme === 'dark');
                 verifyFileMenuHoverColours(title, row, theme === 'dark', {windows});
+                verifyRunMenuColours(runMenu, theme === 'dark');
             }
         }
         const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',
-            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true} : {})};
+            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true, runMenuColours: ['light', 'dark']} : {})};
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary) + '\n');
         console.log(JSON.stringify(summary));
     } else {

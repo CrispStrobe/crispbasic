@@ -309,9 +309,10 @@ edit and save the fixture before launching it. The verifier compares every
 byte of the saved tokenized program. Set `CRISPBASIC_IDE_NEW_FILE=1`
 for the TouchIDE starter-file scenario. `CRISPBASIC_IDE_FILES=1` checks
 rename, copy, delete, paste and new folder on a disposable TouchIDE fixture.
-`CRISPBASIC_IDE_UI=1` captures SDLIDE’s File menu in light and dark mode and
-a populated keyword tooltip. For an app built with `--readable-menus`, it
-checks the rendered text colours of active New and disabled Save in both menus. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
+`CRISPBASIC_IDE_UI=1` captures SDLIDE’s File and Run menus in light and dark
+mode and a populated keyword tooltip. For an app built with `--readable-menus`,
+it checks the text colours of active New and Run Program and disabled Save
+and Stop. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
 commands, Stop and Run after debugging. `CRISPBASIC_IDE_PROFILE=1` records
 SDLIDE menu timing by renderer operation.
 
