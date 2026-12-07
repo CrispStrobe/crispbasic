@@ -13,7 +13,7 @@ mkdirSync(output, {recursive: true});
 const cc = process.env.CC || 'gcc';
 const root = import.meta.dirname;
 const build = (args) => execFileSync(cc, args, {cwd: output, stdio: 'inherit'});
-const {c} = compileSource('PRINT "WINDOWS BRIDGE"\nIF INKEY(0)<>65 THEN QUIT 9\nQUIT 7\n',
+const {c} = compileSource('PRINT "WINDOWS BRIDGE"\nPRINT @usr$\nIF INKEY(0)<>65 THEN QUIT 9\nQUIT 7\n',
     {target: 'native', allowNativeGraphics: true, filename: 'bridge-probe.bas'});
 writeFileSync(join(output, 'worker.c'), c);
 build(['-std=c99', '-O1', '-Dmain=crispbasic_sdl_editor', '-DCRISPBASIC_SDL_IN_PROCESS',
@@ -22,4 +22,4 @@ build(['-std=c99', '-shared', '-static-libgcc', 'worker.o', join(root, 'in-proce
 build(['-std=c99', '-municode', '-static-libgcc', join(root, 'windows-bridge-probe.c'), '-o', 'probe.exe']);
 const host = verifyNativeCompiledExecutable(readFileSync(join(output, 'probe.exe')));
 execFileSync(join(output, 'probe.exe'), [join(output, 'editor.dll')], {stdio: 'inherit', timeout: 15000});
-writeFileSync(join(output, 'summary.json'), JSON.stringify({host, vdu: true, input: true, exitCode: 7}, null, 2) + '\n');
+writeFileSync(join(output, 'summary.json'), JSON.stringify({host, vdu: true, preferencesPath: true, input: true, exitCode: 7}, null, 2) + '\n');

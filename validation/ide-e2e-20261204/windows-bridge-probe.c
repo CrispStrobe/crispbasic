@@ -20,17 +20,19 @@ int wmain(int argc, wchar_t **argv) {
     void (*flush)(void) = (void *)GetProcAddress(library, "crispbasic_sdl_flush");
     void (*reply)(int32_t, int32_t, const int32_t *, const char *, int32_t) =
         (void *)GetProcAddress(library, "crispbasic_sdl_reply");
-    if (!start || !wait_request || !flush || !reply || start("", output_byte)) return 3;
+    if (!start || !wait_request || !flush || !reply ||
+        !SetEnvironmentVariableW(L"CRISPBASIC_IDE_PREFS", L"C:\\CI Profile\\Preferences") ||
+        start("", output_byte)) return 3;
     int saw_input = 0;
     const ULONGLONG deadline = GetTickCount64() + 10000;
     while (GetTickCount64() < deadline) {
         const intptr_t address = wait_request();
         if (!address) continue;
         if (address < 0) {
-            const char expected[] = "WINDOWS BRIDGE";
+            const char expected[] = "WINDOWS BRIDGE\r\nC:\\CI Profile\\Preferences\\";
             if (address != -8 || !saw_input || used < sizeof expected - 1 ||
                 memcmp(vdu, expected, sizeof expected - 1)) return 4;
-            puts("Compiled PE editor DLL transferred VDU bytes, handled input and returned BASIC status 7");
+            puts("Compiled PE editor DLL transferred VDU bytes and the preferences path, handled input and returned BASIC status 7");
             return 0;
         }
         const int32_t *request = (const int32_t *)address;
