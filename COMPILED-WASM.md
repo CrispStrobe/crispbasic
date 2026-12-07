@@ -251,10 +251,11 @@ rejected. BASIC's default `.bbc` extension still applies. Up to 256 files,
 Each run starts with a copy. A zero exit status returns a fresh
 `result.workspace` snapshot, and buffered writes follow the BASIC rules for
 `CLOSE#` and `END`. Pass the snapshot into another invocation to reopen files
-or store it with IndexedDB to keep it across page loads. Nonzero exits, traps,
-cancellation and timeouts provide no new snapshot. The closed WASI standard
-streams and the browser's host filesystem permissions are independent of
-the workspace.
+or store it with IndexedDB to keep it across page loads. The browser suite
+checks that a fresh worker can reopen a snapshot saved before a page reload.
+Nonzero exits, traps, cancellation and timeouts provide no new snapshot.
+The WASI standard streams and browser filesystem permissions are independent
+of the workspace.
 
 ## Logical board execution
 
