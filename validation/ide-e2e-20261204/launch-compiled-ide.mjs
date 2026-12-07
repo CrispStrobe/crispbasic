@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Entry point of the compiled IDE preview with a separate pipe renderer.
 import {constants} from 'node:fs';
-import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
+import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -35,8 +35,14 @@ let renderer;
 try {
     const program = linux ? join(resources, 'program', name) : join(resources, 'program');
     const executable = join(work, name);
-    // The compiled editor uses the executable directory for @dir$.
-    await copyFile(join(program, name), executable);
+    // Keep @dir$ in the workspace and publish the executable on the same
+    // filesystem. A running editor keeps its original executable open.
+    const staging = await mkdtemp(join(work, '.editor-'));
+    try {
+        const staged = join(staging, name);
+        await copyFile(join(program, name), staged);
+        await rename(staged, executable);
+    } finally { await rm(staging, {recursive: true, force: true}); }
     for (const file of await readdir(program)) {
         if (file !== name) await seedWorkspaceFile(join(program, file), join(work, file));
     }
