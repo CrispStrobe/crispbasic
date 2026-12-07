@@ -2,7 +2,7 @@
 
 This guide covers builds, qualification, integration and releases. Start with
 the [package README](../README.md) for running, compiling and distributing
-BASIC, and the [documentation index](../docs/README.md) for detailed contracts.
+BASIC, and the [documentation index](README.md) for detailed contracts.
 CrispBASIC owns its interpreter adapters, independent C99/compact-C89 compiler,
 bundlers and host interfaces; Brickwright adopts a pinned package revision.
 
@@ -27,9 +27,9 @@ are separate capabilities; this workflow guide does not duplicate their inventor
 | Full SDL native/offline web and headless bundles | [Native SDL](../SDL-BUNDLING.md), [offline HTML](../SDL-WEB.md), [headless](../BUNDLING.md), [platform matrix](../PLATFORM-SUPPORT.md) |
 | Compiled WASM application host and shared SDL graphics | [Compiled WASM](../COMPILED-WASM.md), [graphics](../GRAPHICS.md) |
 | Simulation and Brickwright integration | [Simulation](../SIMULATION.md), [logical boards](../BOARD-TARGETS.md), [Brickwright](../BRICKWRIGHT.md) |
-| PicoBB interpreter on RP2040 | [PicoBB firmware/library route](../docs/picobb.md) |
+| PicoBB interpreter on RP2040 | [PicoBB firmware/library route](picobb.md) |
 
-The [active plan](../PLAN.md) and [shared roadmap](../docs/ack-em-roadmap.md)
+The [active plan](../PLAN.md) and [shared roadmap](ack-em-roadmap.md)
 scope future EM and 64-bit work. Those planned routes do not change the
 qualification and integration policy below.
 
@@ -95,11 +95,11 @@ adding documentation or another tier cannot cancel active qualification. A
 newer run can replace an older run in the same group. An older label-triggered
 run may finish after a new commit; integration must require the actual current
 candidate's executed jobs. The label is a scheduling request, never evidence.
-The [workflow policy regressions](tests/release-workflow.test.mjs) exercise these
+The [workflow policy regressions](../.github/tests/release-workflow.test.mjs) exercise these
 selection, dependency and cancellation contracts. A source-only run or skipped
 job is not target-execution evidence.
 
-- [`ci.yml`](workflows/ci.yml): native x64 and ARM64 builds and tests, the
+- [`ci.yml`](../.github/workflows/ci.yml): native x64 and ARM64 builds and tests, the
   Emscripten WASM build with WASM, parity and Chromium tests, and portable CLI
   qualification of the built WASM on Linux ARM64, macOS ARM64/x64 and Windows
   x64/ARM64. Separate native compiler jobs build and execute real Mach-O
@@ -113,15 +113,15 @@ job is not target-execution evidence.
   The independent compiler runs against native and binary64 interpreter
   references. Board jobs require ten firmware fixtures, each run from two
   cold boots in the real Brickwright AVR/RP2040 adapters, with GPIO/UART checks.
-- [`cpu-emulation.yml`](workflows/cpu-emulation.yml): ARMv7 and AArch64
+- [`cpu-emulation.yml`](../.github/workflows/cpu-emulation.yml): ARMv7 and AArch64
   cross-builds whose real native test suite runs under QEMU.
-- [`direct-targets.yml`](workflows/direct-targets.yml): complete SDK firmware
+- [`direct-targets.yml`](../.github/workflows/direct-targets.yml): complete SDK firmware
   packaging, Linux and WASM execution, and the generic RV32IMAC loader image
   with two executions in the pinned 4 MiB console machine.
-- [`compact-targets.yml`](workflows/compact-targets.yml): actual direct C89
+- [`compact-targets.yml`](../.github/workflows/compact-targets.yml): actual direct C89
   builds and independent CPU execution for the compact targets, including the
   expanded KIM-1 monitor and the standalone ZX Spectrum ROM.
-- [`sdl-bundles.yml`](workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
+- [`sdl-bundles.yml`](../.github/workflows/sdl-bundles.yml): full SDL native x64/ARM64 and
   ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
   isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
   matching runtime packs and single-file sample applications.
@@ -132,9 +132,9 @@ editor build.
 
 ### Automatic integration
 
-[`auto-merge.yml`](workflows/auto-merge.yml) reacts to completion of the six
+[`auto-merge.yml`](../.github/workflows/auto-merge.yml) reacts to completion of the six
 automatic qualification workflows. It runs the
-[merge policy](scripts/auto-merge.mjs) from the trusted default-branch revision,
+[merge policy](../.github/scripts/auto-merge.mjs) from the trusted default-branch revision,
 with no candidate checkout or artifact execution. GitHub does not trigger a
 workflow from an Actions-created `check_suite` completion, so this uses
 [`workflow_run`](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
@@ -194,7 +194,7 @@ external merge but cannot eliminate it. Repository merge queues or enforced
 branch protections would be needed for that additional guarantee. This workflow
 does not change repository protections, dispatch qualification, or publish a
 release. Its behavior and workflow-matrix inventory are covered by
-[mock API tests](tests/auto-merge.test.mjs).
+[mock API tests](../.github/tests/auto-merge.test.mjs).
 
 ## Verify the source package before a release
 
