@@ -150,7 +150,7 @@ for (const file of lock.files) {
             sourceAdjustments.push('use the compiled ascending sort for SDLIDE directory and procedure lists on x86-64');
         }
         adjusted = fastSDLIDEMenus(adjusted);
-        sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
+        sourceAdjustments.push('measure menu labels and row height with the SDL graphics font and reuse unchanged menu frames');
         adjusted = loadSDLIDEKeywords(adjusted);
         sourceAdjustments.push('read the original LF-delimited keyword database');
         adjusted = writeSDLIDEColourSwatches(adjusted);
