@@ -31,6 +31,21 @@ test('direct and worker workspaces accept Latin-1 paths and reject supplementary
     }
 });
 
+test('worker snapshots aliased workspace views and returns independent writable files', async () => {
+    const backing = Uint8Array.of(0, 0x80, 0xa5, 0);
+    const bytes = backing.subarray(1, 3);
+    const pending = runCompiledWasmInWorker(compiledSessionFixture('workspace'), {
+        workspace: {[SESSION_WORKSPACE_FILE]: bytes, 'copy.bbc': bytes}
+    });
+    backing.fill(13);
+    const result = await pending;
+    assert.equal(result.exitCode, 0);
+    assert.deepEqual(result.workspace[SESSION_WORKSPACE_FILE], Uint8Array.of(0x80, 0xa5, 0xff));
+    result.workspace[SESSION_WORKSPACE_FILE][0] = 9;
+    assert.deepEqual(result.workspace['copy.bbc'], Uint8Array.of(0x80, 0xa5));
+    assert.deepEqual(backing, Uint8Array.of(13, 13, 13, 13));
+});
+
 test('worker copies application views and binary input before any asynchronous boundary', async () => {
     const source = compiledSessionFixture('echo');
     const backing = new Uint8Array(source.length + 10);

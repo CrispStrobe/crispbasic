@@ -7,9 +7,9 @@ const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node)
 const port = isNode ? (await import('node:worker_threads')).parentPort : null;
 let started = false;
 
-function send(message) {
-    if (port) port.postMessage(message);
-    else postMessage(message);
+function send(message, transfer) {
+    if (port) port.postMessage(message, transfer);
+    else postMessage(message, transfer);
 }
 
 function failure(error) {
@@ -99,7 +99,10 @@ async function execute(message) {
             ...message.options, ...streamingCallbacks(message.outputChannel, envelope),
             ...graphicsCallbacks(message.graphicsChannel, envelope), ...debugCallbacks(message.debugChannel, envelope)
         });
-        send({...envelope, type: 'result', result});
+        // The result workspace owns its byte arrays, so the parent can take
+        // them directly before this worker exits.
+        const transfer = Object.values(result.workspace ?? {}).map(bytes => bytes.buffer);
+        send({...envelope, type: 'result', result}, transfer);
     } catch (error) {
         send({...envelope, type: 'error', error: failure(error)});
     } finally {

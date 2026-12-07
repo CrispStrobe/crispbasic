@@ -45,9 +45,14 @@ function copyOptions(options) {
     if (inputLength > 16 * 1024 * 1024) throw new RangeError('compiled WASM input exceeds 16 MiB');
     // structuredClone preserves shared backing stores. Copy admitted byte
     // input explicitly so even a SharedArrayBuffer view is a finite snapshot.
-    const snapshot = options.input instanceof Uint8Array ? {...options, input: Uint8Array.from(options.input)} : options;
-    const workspace = options.workspace === undefined ? {} : {workspace: copyWorkspace(options.workspace)};
-    try { return structuredClone({...snapshot, ...workspace}); }
+    const {workspace, ...values} = options;
+    const snapshot = values.input instanceof Uint8Array ? {...values, input: Uint8Array.from(values.input)} : values;
+    const files = workspace === undefined ? undefined : copyWorkspace(workspace);
+    try {
+        const copy = structuredClone(snapshot);
+        if (files !== undefined) copy.workspace = files;
+        return copy;
+    }
     catch (error) {
         throw new TypeError('Compiled WASM worker options must be structured-cloneable data, without callbacks', {cause: error});
     }
@@ -268,7 +273,7 @@ async function createWorker(url) {
         const {Worker} = await import('node:worker_threads');
         const worker = new Worker(new URL(url), {type: 'module', execArgv: []});
         return {
-            post: message => worker.postMessage(message),
+            post: (message, transfer) => worker.postMessage(message, transfer),
             terminate: () => worker.terminate(),
             listen(message, error, exit) {
                 worker.on('message', message);
@@ -287,7 +292,7 @@ async function createWorker(url) {
     if (typeof Worker !== 'function') throw new Error('This environment does not provide module Workers');
     const worker = new Worker(url, {type: 'module', name: 'CrispBASIC compiled application'});
     return {
-        post: message => worker.postMessage(message),
+        post: (message, transfer) => worker.postMessage(message, transfer),
         terminate: () => worker.terminate(),
         listen(message, error) {
             const onMessage = event => message(event.data);
@@ -446,10 +451,12 @@ export class CompiledWasmSession {
                 }, error => active.settle('error', sessionError('worker-error', messageOf(error))),
                 code => active.settle('error', sessionError('worker-exit', `Compiled WASM worker exited before reporting a result (${code})`)));
                 if (!active.settled) {
+                    // copyOptions owns every file buffer in this transferable snapshot.
+                    const transfer = Object.values(options.workspace ?? {}).map(bytes => bytes.buffer);
                     try { worker.post({version: 1, type: 'run', runId: active.id, wasm, options,
                         ...(active.stream ? {outputChannel: active.stream.acknowledgement.buffer} : {}),
                         ...(active.graphics ? {graphicsChannel: active.graphics.reply.buffer} : {}),
-                        ...(active.debug ? {debugChannel: active.debug.reply.buffer} : {})}); }
+                        ...(active.debug ? {debugChannel: active.debug.reply.buffer} : {})}, transfer); }
                     catch (error) { active.settle('error', sessionError('worker-message', messageOf(error))); }
                 }
             }
