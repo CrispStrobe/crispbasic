@@ -75,7 +75,9 @@ const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.C
     newFile, debug, ui, files, menuTiming];
 if (scenarios.filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const savedFixture = reopen ? await readFile(values.reopen) : undefined;
-if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
+const savedRemark = reopen ? ['', chooserRemark].map(remark => remark + ' headless-check')
+    .find(remark => savedFixture.equals(makeHello(remark))) : undefined;
+if (reopen) assert.ok(savedRemark, 'Reopen requires an exact saved IDE edit fixture');
 const scratch = await mkdtemp(windows ? join(tmpdir(), 'cbide-') : '/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
@@ -197,7 +199,7 @@ async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
     let fixtureReady = false;
     child.stdout.on('data', chunk => {
         stdout = (stdout + chunk.toString('latin1')).slice(-16000);
-        if (reopen && stdout.includes('IDE e2e runs headless-check')) reopenedEditVisible = true;
+        if (reopen && stdout.includes('IDE e2e runs' + savedRemark)) reopenedEditVisible = true;
         if (menuTiming && !fixtureReady && stdout.includes('IDE e2e runs')) {
             fixtureReady = true;
             writeFileSync(inputReady, '');
