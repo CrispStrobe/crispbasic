@@ -339,7 +339,8 @@ node validation/ide-e2e-20261204/bundle-linux.mjs OUT RUNTIME_IDE APPS
 `RUNTIME_IDE` is a Linux SDL pack staged with `stage:sdl-fonts` and `stage:ide`.
 Keep both launchers beside `Resources` when moving the package. The launchers
 store each editor's workspace below `$XDG_DATA_HOME/CrispBASIC IDE Preview`,
-using `~/.local/share` when `XDG_DATA_HOME` is absent. The desktop preview
+using `~/.local/share` when `XDG_DATA_HOME` is absent. They seed missing
+companion files from the package and preserve local edits. The desktop preview
 workflow's `linux-x64` and `linux-arm64` options test the relocated archive and both launchers
 with SDL's dummy video driver. Its artifact retains the compiled binaries and
 verification receipts.
