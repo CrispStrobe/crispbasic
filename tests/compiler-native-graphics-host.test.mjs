@@ -42,7 +42,7 @@ int main(void) {
     return basic_main();
 }
 ` : c);
-    execFileSync(cc, ['-std=c99', '-O1', ...flags, cPath, '-lm', '-o', exe], {stdio: 'pipe'});
+    execFileSync(cc, ['-std=c99', '-O1', ...flags, cPath, '-lm', '-o', exe], {stdio: 'pipe', windowsHide: true});
     return {dir, exe};
 }
 
@@ -120,7 +120,7 @@ test('generated graphics code executes all operations under ASan/UBSan', {
 
 test('generated binary fails closed without a host and preserves explicit provider error status', async t => {
     const {exe} = await compile(t, '10 PRINT POINT(0,0)\n20 END\n');
-    assert.throws(() => execFileSync(exe, {stdio:'pipe', env:{...process.env, CRISPBASIC_GFX_REQ_FD:'', CRISPBASIC_GFX_RES_FD:''}}),
+    assert.throws(() => execFileSync(exe, {stdio:'pipe', windowsHide:true, env:{...process.env, CRISPBASIC_GFX_REQ_FD:'', CRISPBASIC_GFX_RES_FD:''}}),
         error => error.status === 1 && /native graphics host pipe is not connected/.test(error.stderr.toString()));
     const result = await runCompiledNativeGraphics(exe, {provider:{request:()=>({status:2,results:[]})}});
     assert.equal(result.exitCode, 1);
@@ -186,13 +186,23 @@ test('request watermark cannot regress or hide already delivered bytes', posix, 
     await assert.rejects(fixture("process.stdout.write('abc',()=>{fs.writeSync(3,packet({watermark:2n}));reply();});"), /watermark/);
 });
 
-for (const [name,reply] of [
-    ['missing result', undefined], ['empty result', []], ['fraction', [0.5]], ['NaN', [NaN]],
-    ['out-of-range result', [2147483648]], ['string result', ['1']], ['implicit zero object', {}],
-    ['missing object results', {status:0}], ['coerced status', {status:'0',results:[1]}],
-    ['nonzero status with result payload', {status:1,results:[1]}]
-]) test(`native provider rejects ${name}`, posix, async () => {
-    await assert.rejects(fixture('fs.writeSync(3,packet());reply();', {provider:{request:()=>reply}}), /graphics|results/);
+test('native provider rejects invalid responses to compiled graphics', async t => {
+    const {exe} = await compile(t, 'PRINT POINT(0,0)\nEND\n');
+    for (const [name, reply] of [
+        ['missing result', undefined], ['empty result', []], ['fraction', [0.5]], ['NaN', [NaN]],
+        ['out-of-range result', [2147483648]], ['string result', ['1']], ['implicit zero object', {}],
+        ['missing object results', {status:0}], ['coerced status', {status:'0',results:[1]}],
+        ['nonzero status with result payload', {status:1,results:[1]}]
+    ]) await t.test(name, async () => {
+        let calls = 0;
+        const run = runCompiledNativeGraphics(exe, {provider: {request() { calls++; return reply; }}});
+        await assert.rejects(run, error => {
+            assert.match(error.message, /graphics|results/);
+            assert.deepEqual(error.requests, [], 'invalid replies are excluded from the completed request trace');
+            return true;
+        });
+        assert.equal(calls, 1, 'the compiled program reached the provider');
+    });
 });
 
 test('native graphics host reaps the compiled program when a request fails', async t => {
@@ -242,7 +252,7 @@ test('native graphics host reaps the compiled program when a request fails', asy
         wasReaped(await readFile(pidFile, 'utf8'));
     });
 });
-test('asynchronous output errors reject even after normal child exit', posix, async () => {
+test('asynchronous output errors reject even after normal child exit', async () => {
     let calls=0;
     await assert.rejects(fixture("process.stdout.write('tail');", {provider:{request(){calls++;return[1];},
         async onOutput(){await new Promise(resolve=>setImmediate(resolve));throw new Error('output failed');}
@@ -306,17 +316,21 @@ test('cancellation kills inherited-pipe helpers while a provider ignores its sig
     assert.match(await readFile(helperPidFile,'utf8'),/^\d+$/,'the helper actually started');
     wasReaped(await readFile(pidFile,'utf8'));
 });
-test('stdout and stderr share a hard output budget and requests have a separate finite budget', posix, async () => {
-    for(const fd of [1,2]) await assert.rejects(fixture(`fs.writeSync(${fd},Buffer.alloc(5));`,{maxOutputBytes:4}), /output exceeded/);
-    await assert.rejects(fixture('fs.writeSync(3,packet());reply();fs.writeSync(3,packet());reply();', {maxGraphicsRequests:1}), /exceeded 1 requests/);
+test('stdout and stderr share a hard output budget', async () => {
+    const script = 'fs.writeSync(1,Buffer.alloc(2));fs.writeSync(2,Buffer.alloc(3));';
+    const exact = await fixture(script, {maxOutputBytes: 5});
+    assert.equal(exact.exitCode, 0);
+    assert.equal(exact.stdout.length, 2);
+    assert.equal(exact.stderr.length, 3);
+    await assert.rejects(fixture(script, {maxOutputBytes: 4}), /output exceeded 4 bytes/);
 });
-test('retained request bytes bound repeated WIDTH payloads before provider effects', posix, async () => {
-    const script = 'for(let i=0;i<2;i++){fs.writeSync(3,packet({op:16,argc:65,payload:Buffer.alloc(65,65)}));reply();}';
-    const exact = await fixture(script, {maxGraphicsBytes: 2 * (28 + 65)});
+test('retained request bytes bound repeated WIDTH payloads before provider effects', async t => {
+    const {exe} = await compile(t, 'FOR i%=1 TO 2\nw%=WIDTH(STRING$(65,"A"))\nNEXT\nEND\n');
+    const exact = await runCompiledNativeGraphics(exe, {maxGraphicsBytes: 2 * (28 + 65), provider: {request: () => [1]}});
     assert.equal(exact.exitCode, 0);
     assert.equal(exact.requests.length, 2);
     let calls = 0;
-    await assert.rejects(fixture(script, {maxGraphicsBytes: 2 * (28 + 65) - 1,
+    await assert.rejects(runCompiledNativeGraphics(exe, {maxGraphicsBytes: 2 * (28 + 65) - 1,
         provider: {request(op, args) { calls++; args.fill(0); return [1]; }}
     }), cause => {
         assert.match(cause.message, /exceeded 185 graphics request bytes/);
@@ -326,16 +340,22 @@ test('retained request bytes bound repeated WIDTH payloads before provider effec
     });
     assert.equal(calls, 1, 'the second request is refused before renderer effects');
 });
-test('retained request bytes also charge headers for empty argument payloads', posix, async () => {
-    let calls = 0;
-    await assert.rejects(fixture('for(let i=0;i<3;i++){fs.writeSync(3,packet());reply();}', {
-        maxGraphicsBytes: 56, provider: {request() { calls++; return [1]; }}
-    }), cause => {
-        assert.match(cause.message, /exceeded 56 graphics request bytes/);
-        assert.equal(cause.requests.length, 2);
-        return true;
-    });
-    assert.equal(calls, 2);
+test('request count and retained bytes independently bound empty argument packets', async t => {
+    const {exe} = await compile(t, 'FOR i%=1 TO 3\np%=POS\nNEXT\nEND\n');
+    for (const [options, message] of [
+        [{maxGraphicsBytes: 56}, /exceeded 56 graphics request bytes/],
+        [{maxGraphicsRequests: 2}, /exceeded 2 requests/]
+    ]) {
+        let calls = 0;
+        const run = runCompiledNativeGraphics(exe, {...options, provider: {request() { calls++; return [1]; }}});
+        await assert.rejects(run, cause => {
+            assert.match(cause.message, message);
+            assert.equal(cause.requests.length, 2);
+            assert.deepEqual(cause.requests.map(({args}) => args.length), [0, 0]);
+            return true;
+        });
+        assert.equal(calls, 2);
+    }
 });
 test('multiple requests cannot be pipelined before the first response', posix, async () => {
     await assert.rejects(fixture('fs.writeSync(3,Buffer.concat([packet(),packet()]));reply();'), /Overlapping/);
