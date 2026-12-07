@@ -89,6 +89,14 @@ for (const file of lock.files) {
     if (touch) {
         adjusted = touch.source;
         sourceAdjustments.push('TouchIDE starter records from the locked binary');
+        if (process.platform === 'win32') {
+            for (const [original, replacement] of [['FreeSans,16', 'DejaVuSans,16'], ['FreeMono,16', 'DejaVuSansMono,16']]) {
+                if (adjusted.split(original).length !== 2)
+                    throw new Error('Locked TouchIDE Windows default font no longer matches: ' + original);
+                adjusted = adjusted.replace(original, replacement);
+            }
+            sourceAdjustments.push('use the packaged DejaVu defaults for Windows TouchIDE');
+        }
         if (architecture === 'x64') {
             const keepInitializer = process.platform === 'linux';
             adjusted = touchIDEDirectorySort(adjusted, file.sha256, libraries['@lib$/sortlib.bbc'].sha256, {keepInitializer});

@@ -180,10 +180,75 @@ jobs:
         run: .github/scripts/install-windows-arm64-compiler.ps1
       - name: Execute the compiled Windows bridge
         run: node validation/ide-e2e-20261204/verify-windows-bridge.mjs ".build/Windows bridge probe"
+      - name: Install native Windows x64 assembler
+        if: inputs.platform == 'windows-x64'
+        shell: pwsh
+        run: .github/scripts/install-windows-nasm.ps1
+      - name: Build and package both native Windows IDEs
+        shell: pwsh
+        env:
+          CRISP_BASIC_TARGET: ${{ inputs.platform }}
+        run: |
+          npm run build:sdl:native
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $scripts = 'validation/ide-e2e-20261204'
+          $runtime = ".build/sdl/native/$env:CRISP_BASIC_TARGET/runtime"
+          node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL --runtime-pack $runtime --output .build/windows-ide-fonts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/stage-ide.mjs --upstream .build/BBCSDL --runtime-pack .build/windows-ide-fonts --output .build/windows-ide-runtime
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/build-ide.mjs" .build/windows-ide-c --emit-only --readable-menus
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/build-in-process-ide.mjs" .build/windows-ide-c .build/windows-ide-native
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node "$scripts/bundle-windows.mjs" .build/windows-ide-native .build/windows-ide-runtime '.build/CrispBASIC IDEs'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $archive = ".build/crispbasic-ides-$env:CRISP_BASIC_TARGET.zip"
+          Compress-Archive -LiteralPath '.build/CrispBASIC IDEs' -DestinationPath $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath '.build/Relocated Preview'
+          $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $(Split-Path -Leaf $archive)" | Set-Content -Encoding ascii '.build/SHA256SUMS'
+      - name: Exercise relocated Windows previews with the SDL dummy display
+        shell: pwsh
+        run: |
+          $probe = 'validation/ide-e2e-20261204/verify-in-process-ide.mjs'
+          $sdlide = '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC SDLIDE.exe'
+          $touchide = '.build/Relocated Preview/CrispBASIC IDEs/CrispBASIC TouchIDE.exe'
+          $results = '.build/windows-ide-results'
+          New-Item -ItemType Directory -Path $results | Out-Null
+          $scenarios = @(
+            @{ Flag = 'CHOOSER'; App = $sdlide; Result = 'sdlide-save-run' }
+            @{ Flag = 'UI'; App = $sdlide; Result = 'sdlide-menu-colours' }
+            @{ Flag = 'MENU_TIMING'; App = $sdlide; Result = 'sdlide-menu-timing' }
+            @{ Flag = 'DEBUG'; App = $sdlide; Result = 'sdlide-debugger' }
+            @{ Flag = 'TAP'; App = $touchide; Result = 'touchide-tap-run' }
+            @{ Flag = 'NEW_FILE'; App = $touchide; Result = 'touchide-new-file' }
+          )
+          $failed = 0
+          foreach ($case in $scenarios) {
+            $flag = "CRISPBASIC_IDE_$($case.Flag)"
+            Set-Item "Env:$flag" '1'
+            node $probe --app $case.App "$results/$($case.Result)"
+            if ($LASTEXITCODE) { $failed++ }
+            Remove-Item "Env:$flag"
+          }
+          if ($failed) { throw "$failed Windows IDE checks failed" }
+      - name: Retain successful Windows packages
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
+          path: |
+            .build/crispbasic-ides-${{ inputs.platform }}.zip
+            .build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
       - name: Retain Windows bridge results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ inputs.platform }}-bridge-results-${{ github.sha }}
-          path: .build/Windows bridge probe/summary.json
+          path: |
+            .build/Windows bridge probe/summary.json
+            .build/windows-ide-results
+            .build/windows-ide-native/build.json
           retention-days: 14

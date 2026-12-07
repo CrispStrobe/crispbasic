@@ -395,7 +395,7 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         }
         }
         if (failed) { cb_os_error(254, "Bad command"); }
-#elif defined(CB_GRAPHICS_HOST) && !defined(CB_OS_NATIVE)
+#elif defined(CB_GRAPHICS_HOST) && (!defined(CB_OS_NATIVE) || defined(CRISPBASIC_SDL_IN_PROCESS))
         /* The graphics host's filesystem is this program's only filesystem.
          * *CD without a name prints the host's directory through this
          * program's own output, so COUNT and the stream order stay exact. */
@@ -415,6 +415,8 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
     case CB_OS_DIR:
 #if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
         cb_os_dir(p);
+#elif defined(CB_GRAPHICS_HOST) && defined(CRISPBASIC_SDL_IN_PROCESS)
+        cb_os_host(text, end);
 #else
         cb_os_unsupported(index, " prints a listing laid out by the interpreter's own COUNT and WIDTH; it needs hosted file I/O on a POSIX native host");
 #endif
@@ -554,13 +556,6 @@ static void cb_host_values_init(void) {
 #endif
 #if defined(CB_OS_NATIVE)
 static cb_value cb_host_local_string(int32_t selector) {
-#if defined(_WIN32)
-    (void)selector;
-    cb_os_refuse("host directory values", " are defined only for POSIX native hosts (Linux, macOS)");
-    return cb_string_value((const unsigned char *)"", 0);
-#else
-    const char *value = NULL;
-    int ok = 0;
     if (selector == 5) {
         /* @cmd$: arguments joined by spaces, after the reference removes the
          * first -quit/-load/-help option argument. */
@@ -600,6 +595,12 @@ static cb_value cb_host_local_string(int32_t selector) {
         free(joined);
         return result;
     }
+#if defined(_WIN32)
+    cb_os_refuse("host directory values", " are defined only for POSIX native hosts (Linux, macOS)");
+    return cb_string_value((const unsigned char *)"", 0);
+#else
+    const char *value = NULL;
+    int ok = 0;
     cb_host_values_init();
     switch (selector) {
     case 1: value = cb_host_lib; ok = cb_host_lib_ok; break;

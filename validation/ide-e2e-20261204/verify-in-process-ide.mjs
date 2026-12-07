@@ -5,7 +5,8 @@ import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {basename, dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
@@ -21,17 +22,23 @@ const {values, positionals} = parseArgs({allowPositionals: true, options: {
     app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}
 }});
 const packaged = values.app !== undefined;
+const windows = process.platform === 'win32';
 const bundle = packaged ? resolve(values.app) : undefined;
-const resources = packaged ? join(bundle, 'Contents', 'Resources') : undefined;
-if ((packaged && (process.platform !== 'darwin' || positionals.length !== 1 || !bundle.endsWith('.app'))) ||
+const resources = packaged ? (windows ? join(dirname(bundle), 'Resources') : join(bundle, 'Contents', 'Resources')) : undefined;
+if ((packaged && (!(windows || process.platform === 'darwin') || positionals.length !== 1 || !bundle.endsWith(windows ? '.exe' : '.app'))) ||
     (!packaged && (positionals.length !== 4 || !['SDLIDE', 'touchide'].includes(positionals[0]) || values.reopen !== undefined)))
     throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
-        'On macOS: verify-in-process-ide.mjs --app PREVIEW.app NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
+        'For a relocated desktop preview: verify-in-process-ide.mjs --app PREVIEW.app|PREVIEW.exe NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
 let name = positionals[0], readableMenus = false;
-if (packaged) {
+if (packaged && windows) {
+    const labels = new Map([['CrispBASIC SDLIDE.exe', 'SDLIDE'], ['CrispBASIC TouchIDE.exe', 'touchide']]);
+    name = labels.get(basename(bundle));
+    assert.ok(name, 'Expected a compiled CrispBASIC Windows editor');
+    readableMenus = true;
+} else if (packaged) {
     runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
     assert.ok(metadata.inProcess && ['SDLIDE', 'touchide'].includes(metadata.name), 'Expected a compiled in-process IDE preview');
@@ -65,15 +72,15 @@ const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.C
 if (scenarios.filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const savedFixture = reopen ? await readFile(values.reopen) : undefined;
 if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
-const scratch = await mkdtemp('/tmp/crispbasic-ide-in-process-'), result = resolve(output);
+const scratch = await mkdtemp(windows ? join(tmpdir(), 'cbide-') : '/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
 const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbufferedIO: 'YES'} : {};
 // An invisible Cocoa OpenGL drawable may never receive a sync tick.
 const hiddenWindowTiming = hiddenCocoa ? {SDL_RENDER_VSYNC: '0'} : {};
-const directory = packaged ? join(state, name + ' In Process', 'Workspace') : join(scratch, 'work');
+const directory = packaged ? join(state, windows ? name : name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
-const source = inProcessDispatchSource();
+const source = inProcessDispatchSource({windows});
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
@@ -172,9 +179,10 @@ CLOSE#file%
 ENDPROC
 `;
 async function runEditor(executable, commandArgs, cwd, env) {
-    const child = spawn(executable, commandArgs, {cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe']});
+    const child = spawn(executable, commandArgs, {cwd, env, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
     const killGroup = signal => {
         if (!child.pid) return;
+        if (windows) { child.kill(signal); return; }
         try { process.kill(-child.pid, signal); }
         catch (error) { if (error.code !== 'ESRCH') throw error; }
     };
@@ -288,15 +296,25 @@ PROCrespond`) + profiling;
             if (reopen) await writeFile(join(directory, 'hello.bbc'), savedFixture);
             else await writeFile(join(directory, chooserFilename), makeHello(chooserRemark));
         }
-        const dispatcher = join(resources, 'program', 'dispatcher.bas');
+        const dispatcher = windows ? join(resources, 'program', name, 'dispatcher.bas') : join(resources, 'program', 'dispatcher.bas');
         const expected = prepareSource(source, {filename: dispatcher}).numberedSource;
         assert.ok((await readFile(dispatcher, 'latin1')) === expected, 'Rebuild the preview with the current BASIC dispatcher');
-        const copy = join(scratch, 'Relocated ' + name + '.app');
-        execFileSync('/usr/bin/ditto', [bundle, copy]);
-        await copyFile(program, join(copy, 'Contents/Resources/program/dispatcher.bas'));
-        runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
-        runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
-        run = await runEditor(join(copy, 'Contents/MacOS/launch'), [], scratch, {
+        let launcher;
+        if (windows) {
+            await mkdir(state, {recursive: true});
+            const copy = join(scratch, 'Relocated IDEs');
+            await cp(dirname(bundle), copy, {recursive: true});
+            await copyFile(program, join(copy, 'Resources', 'program', name, 'dispatcher.bas'));
+            launcher = join(copy, basename(bundle));
+        } else {
+            const copy = join(scratch, 'Relocated ' + name + '.app');
+            execFileSync('/usr/bin/ditto', [bundle, copy]);
+            await copyFile(program, join(copy, 'Contents/Resources/program/dispatcher.bas'));
+            runMacOSSigningTool('/usr/bin/codesign', ['--force', '--sign', '-', '--timestamp=none', copy]);
+            runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', copy]);
+            launcher = join(copy, 'Contents/MacOS/launch');
+        }
+        run = await runEditor(launcher, [], scratch, {
             ...process.env, ...unbufferedOutput, ...hiddenWindowTiming,
             CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
             CRISPBASIC_IDE_PREVIEW_HOME: state
@@ -331,10 +349,10 @@ PROCrespond`) + profiling;
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
     const launchesProgram = !sdlide && !newFile && !files;
-    assert.equal(exitCode, launchesProgram ? (packaged ? 1 : 7) : 0,
+    assert.equal(exitCode, launchesProgram ? (packaged && !windows ? 1 : 7) : 0,
         JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
-    if (packaged && launchesProgram) assert.match(run.stderr, /exited with status 7/);
+    if (packaged && !windows && launchesProgram) assert.match(run.stderr, /exited with status 7/);
     if (recovery) assert.ok(run.recoveryDiagnostic, 'Expected the SDLIDE child launch diagnostic in the editor display');
     if (files) {
         const original = await readFile(join(packaged ? resources : app, 'hello.bbc'));
