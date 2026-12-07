@@ -203,11 +203,12 @@ npm run verify:release -- --json --require-clean-git
 npm run verify:release -- --version 0.2.0 --require-changelog --require-clean-git
 ```
 
-The verifier checks package metadata, legal documents and every advertised
-entry point against npm's actual dry-run file inventory. It refuses omitted
-exports/documents, empty required files, invalid SemVer and leaked build/cache
-or environment files. An explicit `--version` requires that version in the
-changelog when present; `--require-changelog` also requires the document.
+The verifier checks package metadata, legal documents, every advertised
+entry point, and the shared runtime version module against npm's dry-run file
+inventory. It refuses omitted exports or documents, empty required files,
+invalid SemVer, and leaked build, cache, or environment files. An explicit
+`--version` requires a matching heading when the changelog exists.
+`--require-changelog` also requires the document.
 `Unreleased` does not satisfy a requested version heading.
 
 The inventory runs with lifecycle scripts disabled and a temporary npm cache.
