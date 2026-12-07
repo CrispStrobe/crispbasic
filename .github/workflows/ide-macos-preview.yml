@@ -185,6 +185,7 @@ jobs:
         shell: pwsh
         run: .github/scripts/install-windows-nasm.ps1
       - name: Build and package both native Windows IDEs
+        id: windows-package
         shell: pwsh
         env:
           CRISP_BASIC_TARGET: ${{ inputs.platform }}
@@ -252,6 +253,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Measure menus using a hidden Windows SDL window
+        if: ${{ !cancelled() && steps.windows-package.outcome == 'success' }}
         shell: pwsh
         env:
           CRISPBASIC_IDE_MENU_TIMING: '1'

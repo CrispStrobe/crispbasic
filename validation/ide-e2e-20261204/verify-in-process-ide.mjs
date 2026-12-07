@@ -11,7 +11,7 @@ import {parseArgs} from 'node:util';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
-import {debugInput, debugProcedures, debugSetup} from './sdlide-debug-probe.mjs';
+import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
     recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
 import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
@@ -88,7 +88,8 @@ const source = inProcessDispatchSource({windows});
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugInput : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const debugReplay = windows && process.arch === 'arm64' ? windowsArm64DebugInput : debugInput;
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -246,15 +247,17 @@ try {
     if (recovery) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + recoverySetup + '\nPROCbridge\n');
     if (chooser) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + chooserSetup + '\nPROCbridge\n');
     if (debug) {
-        const setup = windows ? debugSetup + '\ndebugStageRecorded%=0' : debugSetup;
+        const setup = windows ? debugSetup + '\ndebugStageRecorded%=0:debugFrameDue%=0' : debugSetup;
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + setup + '\nPROCbridge\n') + debugProcedures;
         if (windows) instrumented = instrumented.replace('DEF PROCprobeInput\nLOCAL probeFile%, probeStop%%, probeFrequency%%',
             `DEF PROCprobeInput
 LOCAL probeFile%, probeStop%%, probeFrequency%%
-IF probeStage%<>debugStageRecorded% THEN
+IF probeStage%<>debugStageRecorded% OR (debugFrameDue%>0 AND TIME>=debugFrameDue%) THEN
+IF probeStage%=debugStageRecorded% THEN debugFrameDue%=0 ELSE debugFrameDue%=TIME+100
 debugStageRecorded%=probeStage%
 probeFile%=OPENOUT("debug-stage.txt")
 BPUT#probeFile%,STR$probeStage%+CHR$10;
+BPUT#probeFile%,@tmp$+CHR$10;
 CLOSE#probeFile%
 OSCLI "SCREENSAVE debug-stage.bmp"
 ENDIF`);
@@ -293,7 +296,7 @@ rc%=3`);
     if (windows && (debug || menuTiming)) {
         const pointer = menuTiming
             ? 'r%(0)=2*menuX%(probeSample% MOD 6):r%(1)=2*(@vdu%!212-9):r%(2)=0'
-            : `IF (probeStage%>=2 AND probeStage%<=4) OR (probeStage%>=7 AND probeStage%<=10) THEN
+            : `IF (probeStage%>=2 AND probeStage%<=4) OR (probeStage%>=7 AND probeStage%<=10) OR probeStage%=31 OR probeStage%=32 THEN
 r%(0)=502:r%(1)=2*(@vdu%!212-9):r%(2)=0
 ELSE
 MOUSE r%(0),r%(1),r%(2)
@@ -386,7 +389,7 @@ PROCrespond`) + profiling;
         for (const folder of await readdir(temporary, {withFileTypes: true})) {
             if (!folder.isDirectory() || !folder.name.startsWith('crispbasic-sdl-')) continue;
             const path = join(temporary, folder.name);
-            for (const file of ['sdldebug.dat', 'sdldebug.cmd']) {
+            for (const file of ['sdldebug.dat', 'sdldebug.cmd', 'hello.bbc.tmp']) {
                 await copyFile(join(path, file), join(result, file)).catch(error => {
                     if (error.code !== 'ENOENT') throw error;
                 });
