@@ -9,7 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
-## [0.1.0-dev.8] - 2026-12-07
+## [0.1.0-dev.9] - 2026-12-07
 
 ### Desktop previews and release assets
 
@@ -18,6 +18,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Verify Windows file selection, exact saves, Run, debugger stepping, menu
   contrast and keyword tooltips, and TouchIDE tap-to-Run and new-file creation.
   The ARM64 debugger now has enough assembly space for Windows paths.
+- Guard caret queries during SDL font transitions, which fixes an Intel macOS
+  crash during the SDLIDE Run recovery check.
+- Update the Arduino Mega pin-map regression fixture to use the compiler's
+  current error helper.
 - Publish a separate restricted WASM archive with the 13 optional CrispLib
   providers, with pinned input digests and the corresponding licence notices.
 
