@@ -8,7 +8,7 @@ const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5;
 
 function validName(name) {
     return name.length > 0 && name.length <= 255 &&
-        !/[\x00-\x1f\x7f\\:"\u0100-\uffff]/u.test(name) &&
+        !/[^\x20-\xff]|[\x7f\\:"]/u.test(name) &&
         name.split('/').every(part => part && part !== '.' && part !== '..');
 }
 

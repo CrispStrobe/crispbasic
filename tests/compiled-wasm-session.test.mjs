@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
-import {CompiledWasmError} from '../src/compiled-wasm.mjs';
+import {CompiledWasmError, runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {CompiledWasmSession, createCompiledWasmSession, runCompiledWasmInWorker} from '../src/compiled-wasm-session.mjs';
-import {compiledSessionFixture, SESSION_BYTES} from './fixtures/compiled-wasm-session-fixtures.mjs';
+import {compiledSessionFixture, SESSION_BYTES, SESSION_WORKSPACE_FILE} from './fixtures/compiled-wasm-session-fixtures.mjs';
 
 test('worker returns actual WASI raw bytes and nonzero process exit unchanged', async () => {
     const result = await runCompiledWasmInWorker(compiledSessionFixture('exit'));
@@ -13,6 +13,22 @@ test('worker returns actual WASI raw bytes and nonzero process exit unchanged', 
     assert.deepEqual(result.stderr, new Uint8Array());
     assert.deepEqual([...result.text].map(char => char.charCodeAt(0)), [...SESSION_BYTES]);
     assert.equal(result.memoryBytes, 65536);
+});
+
+test('direct and worker workspaces accept Latin-1 paths and reject supplementary Unicode', async () => {
+    const application = compiledSessionFixture('workspace');
+    const name = 'caf\u00e9/\u00e9tude.bbc';
+    const bytes = Uint8Array.of(0, 0x80, 0xff);
+    const workspace = {[SESSION_WORKSPACE_FILE]: Uint8Array.of(0x80), [name]: bytes};
+    for (const [run, error] of [
+        [runCompiledWasm, {code: 'invalid-workspace'}],
+        [runCompiledWasmInWorker, {name: 'TypeError', message: /Latin-1/}]
+    ]) {
+        await assert.rejects(run(application, {workspace: {...workspace, 'notes-\u{1f4a1}.bbc': bytes}}), error);
+        const result = await run(application, {workspace});
+        assert.equal(result.exitCode, 0);
+        assert.deepEqual(result.workspace[name], bytes);
+    }
 });
 
 test('worker copies application views and binary input before any asynchronous boundary', async () => {
