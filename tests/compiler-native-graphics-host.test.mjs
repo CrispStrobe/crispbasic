@@ -15,9 +15,33 @@ async function directory(t) {
     t.after(() => rm(dir, {recursive: true, force: true}));
     return dir;
 }
-async function compile(t, source, flags = []) {
+async function compile(t, source, {flags = [], recordPid = false} = {}) {
     const dir = await directory(t), cPath = path.join(dir, 'program.c'), exe = path.join(dir, process.platform === 'win32' ? 'program.exe' : 'program');
-    await writeFile(cPath, compileSource(source, {filename: 'native-gfx.bas', target: 'native', allowNativeGraphics: true}).c);
+    const {c} = compileSource(source, {filename: 'native-gfx.bas', target: 'native', allowNativeGraphics: true});
+    // Record the PID before entering BASIC so teardown can be checked even
+    // when the host closes the child's output pipes during cancellation.
+    await writeFile(cPath, recordPid ? '#define main basic_main\n' + c + String.raw`
+#undef main
+#include <stdio.h>
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
+
+int main(void) {
+#ifdef _WIN32
+    unsigned long pid = (unsigned long)_getpid();
+#else
+    unsigned long pid = (unsigned long)getpid();
+#endif
+    FILE *file = fopen("pid", "w");
+    if (!file) return 2;
+    int written = fprintf(file, "%lu\n", pid);
+    if (fclose(file) != 0 || written < 0) return 2;
+    return basic_main();
+}
+` : c);
     execFileSync(cc, ['-std=c99', '-O1', ...flags, cPath, '-lm', '-o', exe], {stdio: 'pipe'});
     return {dir, exe};
 }
@@ -67,7 +91,7 @@ const expectedArgs = [[10,20], [10,20], [5], [], [], [1], [1,-15,100,10],
     Uint8Array.from([72,101,108,108,111,0,255])];
 const answers = [[7], [0x112233], [65], [66], [120,240,4], [], [], [], [], [], [], [], [4], [9], [88], [42]];
 async function exerciseSurface(t, flags = []) {
-    const {exe} = await compile(t, surface, flags), output = [];
+    const {exe} = await compile(t, surface, {flags}), output = [];
     let next = 1;
     // LSan requires ptrace facilities unavailable in some execution hosts.
     // These flags qualify ASan/UBSan, not leak detection.
@@ -171,14 +195,52 @@ for (const [name,reply] of [
     await assert.rejects(fixture('fs.writeSync(3,packet());reply();', {provider:{request:()=>reply}}), /graphics|results/);
 });
 
-test('provider request errors abort callbacks and reap the process before rejection', posix, async t => {
-    const dir=await directory(t), pidFile=path.join(dir,'pid'); let requestSignal;
-    const problem=Object.freeze(new Error('renderer failed'));
-    await assert.rejects(fixture('fs.writeSync(3,packet());reply();', {env:{GFX_TEST_PID:pidFile}, provider:{
-        async request(op,args,{signal}) {requestSignal=signal;throw problem;}
-    }}), error=>error.cause===problem && error.message==='renderer failed');
-    assert.equal(requestSignal.aborted,true);
-    wasReaped(await readFile(pidFile,'utf8'));
+test('native graphics host reaps the compiled program when a request fails', async t => {
+    const {dir, exe} = await compile(t, 'PRINT POINT(0,0)\nEND\n', {recordPid: true});
+    const pidFile = path.join(dir, 'pid');
+    await t.test('provider rejection aborts callbacks', async () => {
+        let requestSignal;
+        const problem = Object.freeze(new Error('renderer failed'));
+        const run = runCompiledNativeGraphics(exe, {cwd: dir, provider: {
+            async request(op, args, {signal}) {
+                requestSignal = signal;
+                throw problem;
+            }
+        }});
+        await assert.rejects(run, error => error.cause === problem && error.message === 'renderer failed');
+        assert.equal(requestSignal?.aborted, true);
+        wasReaped(await readFile(pidFile, 'utf8'));
+    });
+    await t.test('cancellation interrupts an uncooperative provider', async () => {
+        const controller = new AbortController();
+        let notify, requestSignal;
+        const entered = new Promise(resolve => { notify = resolve; });
+        const run = runCompiledNativeGraphics(exe, {cwd: dir, signal: controller.signal, provider: {
+            request(op, args, {signal}) {
+                requestSignal = signal;
+                notify();
+                return new Promise(() => {});
+            }
+        }});
+        await Promise.race([entered, run]);
+        assert.ok(requestSignal, 'the program sent a graphics request');
+        controller.abort();
+        await assert.rejects(run, {name: 'AbortError'});
+        assert.equal(requestSignal.aborted, true);
+        wasReaped(await readFile(pidFile, 'utf8'));
+    });
+    await t.test('the deadline interrupts an uncooperative provider', async () => {
+        let requestSignal;
+        const run = runCompiledNativeGraphics(exe, {cwd: dir, timeoutMs: 1500, provider: {
+            request(op, args, {signal}) {
+                requestSignal = signal;
+                return new Promise(() => {});
+            }
+        }});
+        await assert.rejects(run, /timed out/);
+        assert.equal(requestSignal?.aborted, true);
+        wasReaped(await readFile(pidFile, 'utf8'));
+    });
 });
 test('asynchronous output errors reject even after normal child exit', posix, async () => {
     let calls=0;
@@ -186,21 +248,6 @@ test('asynchronous output errors reject even after normal child exit', posix, as
         async onOutput(){await new Promise(resolve=>setImmediate(resolve));throw new Error('output failed');}
     }}), /output failed/);
     assert.equal(calls,0);
-});
-test('cancellation interrupts an uncooperative provider and reaps its child', posix, async t => {
-    const dir=await directory(t), pidFile=path.join(dir,'pid'), controller=new AbortController(); let notify, requestSignal;
-    const entered=new Promise(resolve=>{notify=resolve;});
-    const run=fixture('fs.writeSync(3,packet());reply();', {env:{GFX_TEST_PID:pidFile}, signal:controller.signal,
-        provider:{request(op,args,{signal}){requestSignal=signal;notify();return new Promise(()=>{});}}});
-    await entered;controller.abort();
-    await assert.rejects(run, error=>error.name==='AbortError');
-    assert.equal(requestSignal.aborted,true);wasReaped(await readFile(pidFile,'utf8'));
-});
-test('deadline interrupts an uncooperative provider and reaps its child', posix, async t => {
-    const dir=await directory(t), pidFile=path.join(dir,'pid');let requestSignal;
-    await assert.rejects(fixture('fs.writeSync(3,packet());reply();', {env:{GFX_TEST_PID:pidFile}, timeoutMs:500,
-        provider:{request(op,args,{signal}){requestSignal=signal;return new Promise(()=>{});}}}), /timed out/);
-    assert.equal(requestSignal.aborted,true);wasReaped(await readFile(pidFile,'utf8'));
 });
 
 // Every helper retains the transport pipes for five seconds and never closes
