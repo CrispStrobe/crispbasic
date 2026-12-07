@@ -12,20 +12,28 @@ function validName(name) {
         name.split('/').every(part => part && part !== '.' && part !== '..');
 }
 
-export function copyWorkspace(workspace) {
+function workspaceEntries(workspace, copyBytes) {
     if (!workspace || ![Object.prototype, null].includes(Object.getPrototypeOf(workspace)))
         throw new TypeError('workspace must be a record of relative file names and Uint8Array values');
     const names = Object.keys(workspace);
     if (names.length > MAX_FILES) throw new RangeError('workspace exceeds 256 files');
     let total = 0;
-    return Object.fromEntries(names.map(name => {
+    return names.map(name => {
         const bytes = workspace[name];
         if (!validName(name) || !(bytes instanceof Uint8Array))
             throw new TypeError('workspace requires relative Latin-1 file names and Uint8Array values');
         total += bytes.byteLength;
         if (total > MAX_BYTES) throw new RangeError('workspace exceeds 16 MiB');
-        return [name, Uint8Array.from(bytes)];
-    }));
+        return [name, copyBytes ? Uint8Array.from(bytes) : bytes];
+    });
+}
+
+export function copyWorkspace(workspace) {
+    return Object.fromEntries(workspaceEntries(workspace, true));
+}
+
+export function validateWorkspace(workspace) {
+    workspaceEntries(workspace, false);
 }
 
 export function workspaceTransport(snapshot, memoryBytes) {

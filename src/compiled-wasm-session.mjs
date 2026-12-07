@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // A fresh dedicated worker owns each compiled WASM application invocation.
-import {copyWorkspace} from './compiled-wasm-workspace.mjs';
+import {copyWorkspace, validateWorkspace} from './compiled-wasm-workspace.mjs';
 import {CompiledWasmError, WASM_DEBUG_COMMANDS, validateWasmDebugEvent} from './compiled-wasm.mjs';
 import {parseDebugEvent} from './debug-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArguments, graphicsReply} from './graphics-protocol.mjs';
@@ -259,11 +259,17 @@ function remoteError(value) {
     return new CompiledWasmError(value.code, value.message.slice(0, 4096), details);
 }
 
-function validResult(value) {
-    return value && typeof value === 'object' && Number.isSafeInteger(value.exitCode) &&
+function validResult(value, expectsWorkspace) {
+    if (!(value && typeof value === 'object' && Number.isSafeInteger(value.exitCode) &&
         value.exitCode >= 0 && value.exitCode <= 0xffffffff &&
         value.stdout instanceof Uint8Array && value.stderr instanceof Uint8Array &&
-        typeof value.text === 'string' && Number.isSafeInteger(value.memoryBytes) && value.memoryBytes >= 0;
+        typeof value.text === 'string' && Number.isSafeInteger(value.memoryBytes) && value.memoryBytes >= 0)) return false;
+    const hasWorkspace = Object.hasOwn(value, 'workspace');
+    if (!expectsWorkspace || value.exitCode !== 0) return !hasWorkspace;
+    if (!hasWorkspace) return false;
+    try { validateWorkspace(value.workspace); }
+    catch { return false; }
+    return true;
 }
 
 async function createWorker(url) {
@@ -435,7 +441,7 @@ export class CompiledWasmSession {
                         receiveDebug(active, message);
                     } else if (message.type === 'result' && !active.graphics?.pending && !active.graphics?.error &&
                         !active.debug?.pending && !active.debug?.error && active.debug?.expected !== 'inspect' &&
-                        validResult(message.result) && matchesStream(active.stream, message.result)) {
+                        validResult(message.result, options.workspace !== undefined) && matchesStream(active.stream, message.result)) {
                         active.settle('result', message.result);
                     } else if (message.type === 'error' && !active.stream?.pending && !active.graphics?.pending && !active.debug?.pending) {
                         const error = remoteError(message.error);

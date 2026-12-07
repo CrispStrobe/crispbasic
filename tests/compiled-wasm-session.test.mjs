@@ -7,12 +7,13 @@ import {CompiledWasmSession, createCompiledWasmSession, runCompiledWasmInWorker}
 import {compiledSessionFixture, SESSION_BYTES, SESSION_WORKSPACE_FILE} from './fixtures/compiled-wasm-session-fixtures.mjs';
 
 test('worker returns actual WASI raw bytes and nonzero process exit unchanged', async () => {
-    const result = await runCompiledWasmInWorker(compiledSessionFixture('exit'));
+    const result = await runCompiledWasmInWorker(compiledSessionFixture('exit'), {workspace: {}});
     assert.equal(result.exitCode, 23);
     assert.deepEqual(result.stdout, SESSION_BYTES);
     assert.deepEqual(result.stderr, new Uint8Array());
     assert.deepEqual([...result.text].map(char => char.charCodeAt(0)), [...SESSION_BYTES]);
     assert.equal(result.memoryBytes, 65536);
+    assert.equal(Object.hasOwn(result, 'workspace'), false);
 });
 
 test('direct and worker workspaces accept Latin-1 paths and reject supplementary Unicode', async () => {
@@ -83,6 +84,21 @@ test('a run started during workspace snapshotting keeps ownership of the session
     assert.equal(session.cancel(), true);
     await cancelled;
     assert.equal(session.state, 'idle');
+});
+
+test('worker admits only valid workspace results from successful workspace runs', async t => {
+    const workerURL = new URL('./fixtures/compiled-wasm-workspace-protocol.mjs', import.meta.url);
+    const session = new CompiledWasmSession({workerURL});
+    t.after(() => session.dispose());
+    const application = compiledSessionFixture('empty');
+    for (const probe of ['missing', 'bad-name', 'bad-data', 'too-large', 'failed']) {
+        await assert.rejects(session.run(application, {workspace: {}, env: {PROBE: probe}}),
+            {code: 'worker-protocol'}, probe);
+        assert.equal(session.state, 'idle');
+    }
+    await assert.rejects(session.run(application, {env: {PROBE: 'unexpected'}}), {code: 'worker-protocol'});
+    const result = await session.run(application, {workspace: {}, env: {PROBE: 'valid'}});
+    assert.deepEqual(result.workspace, {'file.bbc': Uint8Array.of(42)});
 });
 
 test('worker copies application views and binary input before any asynchronous boundary', async () => {
