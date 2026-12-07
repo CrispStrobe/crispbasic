@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
+import {runInNewContext} from 'node:vm';
 import {CompiledWasmError, runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {CompiledWasmSession, createCompiledWasmSession, runCompiledWasmInWorker} from '../src/compiled-wasm-session.mjs';
 import {compiledSessionFixture, SESSION_BYTES, SESSION_WORKSPACE_FILE} from './fixtures/compiled-wasm-session-fixtures.mjs';
@@ -29,6 +30,23 @@ test('direct and worker workspaces accept Latin-1 paths and reject supplementary
         const result = await run(application, {workspace});
         assert.equal(result.exitCode, 0);
         assert.deepEqual(result.workspace[name], bytes);
+    }
+});
+
+test('workspaces accept plain records and Uint8Array views from another JavaScript realm', async () => {
+    const application = compiledSessionFixture('workspace');
+    const workspace = runInNewContext('({[filename]: Uint8Array.of(0, 0x80, 0xa5, 0).subarray(1, 3)})',
+        {filename: SESSION_WORKSPACE_FILE});
+    const clamped = runInNewContext('new Uint8ClampedArray(1)');
+    const customRecord = runInNewContext('new (class { file = new Uint8Array(1) })');
+    for (const [run, error] of [
+        [runCompiledWasm, {code: 'invalid-workspace'}],
+        [runCompiledWasmInWorker, {name: 'TypeError'}]
+    ]) {
+        const result = await run(application, {workspace});
+        assert.deepEqual(result.workspace[SESSION_WORKSPACE_FILE], Uint8Array.of(0x80, 0xa5, 0xff));
+        await assert.rejects(run(application, {workspace: {'clamped.bbc': clamped}}), error);
+        await assert.rejects(run(application, {workspace: customRecord}), error);
     }
 });
 

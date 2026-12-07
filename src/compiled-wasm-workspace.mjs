@@ -5,7 +5,21 @@ const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 256;
 const MAX_CHANNELS = 8;
 const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5;
-const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength');
+const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
+const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength');
+const {get: typedArrayName} = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag);
+const objectConstructorSource = Function.prototype.toString.call(Object);
+
+function isWorkspaceRecord(value) {
+    if (!value || typeof value !== 'object') return false;
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype === null || prototype === Object.prototype) return true;
+    if (Object.getPrototypeOf(prototype) !== null) return false;
+    // A plain record from another realm has that realm's Object.prototype.
+    const constructor = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+    return typeof constructor === 'function' && constructor.prototype === prototype &&
+        Function.prototype.toString.call(constructor) === objectConstructorSource;
+}
 
 function validName(name) {
     return name.length > 0 && name.length <= 255 &&
@@ -14,14 +28,14 @@ function validName(name) {
 }
 
 function workspaceEntries(workspace, copyBytes) {
-    if (!workspace || ![Object.prototype, null].includes(Object.getPrototypeOf(workspace)))
+    if (!isWorkspaceRecord(workspace))
         throw new TypeError('workspace must be a record of relative file names and Uint8Array values');
     const names = Object.keys(workspace);
     if (names.length > MAX_FILES) throw new RangeError('workspace exceeds 256 files');
     let total = 0;
     return names.map(name => {
         const bytes = workspace[name];
-        if (!validName(name) || !(bytes instanceof Uint8Array))
+        if (!validName(name) || typedArrayName.call(bytes) !== 'Uint8Array')
             throw new TypeError('workspace requires relative Latin-1 file names and Uint8Array values');
         // Use the view's actual length and bytes, even if the caller has
         // overridden its byteLength property or iterator.
