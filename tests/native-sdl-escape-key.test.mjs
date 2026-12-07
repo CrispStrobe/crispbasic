@@ -163,20 +163,30 @@ test('*KEY text from FNkeytext is stored by the real SDL interpreter byte-for-by
 });
 
 // Revision 4 Escape reporting in the real BBCSDL dispatcher. The test plays
-// the compiled program over the dispatcher's own file protocol. The only
-// change to the dispatcher source sets ESCFLG (bit 7 of the flags byte, the
-// top byte of @flags%) before GET and INKEY. That is what BBCSDL's key event
+// the dispatcher's own file protocol. The fixture sets ESCFLG (bit 7 of the
+// flags byte, the top byte of @flags%) before GET and INKEY and during a
+// staged reply. That is what BBCSDL's key event
 // handler does for an enabled Escape key; the interpreter's own trap() then
 // acknowledges it and raises error 17 while the request is executing.
-test('the native SDL dispatcher reports Escape as status -17 only while report mode is on', sdlExecution, async t => {
+for (const sequencedFiles of [false, true]) test(
+    `the ${sequencedFiles ? 'sequenced' : 'fixed-file'} SDL mailbox reports Escape only in report mode`,
+    sdlExecution, async t => {
     assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-report-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
-    const source = nativeSDLGraphicsSource();
+    const source = nativeSDLGraphicsSource({sequencedFiles});
     for (const line of ['WHEN 3:r%(0)=INKEY(a%(0)):rc%=1', 'WHEN 4:r%(0)=GET:rc%=1']) assert.ok(source.includes(line), line);
     const escape = '?(^@flags%+3)=?(^@flags%+3) OR &80';
-    const injected = source.replace('WHEN 3:r%(0)=INKEY(a%(0)):rc%=1', `WHEN 3:${escape}:r%(0)=INKEY(a%(0)):rc%=1`)
+    let injected = source.replace('WHEN 3:r%(0)=INKEY(a%(0)):rc%=1', `WHEN 3:${escape}:r%(0)=INKEY(a%(0)):rc%=1`)
         .replace('WHEN 4:r%(0)=GET:rc%=1', `WHEN 4:${escape}:r%(0)=GET:rc%=1`);
+    if (sequencedFiles) {
+        const close = 'CLOSE#out%\nstagingReply%=FALSE';
+        assert.ok(injected.includes(close), 'sequenced reply closes before publishing');
+        injected = injected.replace(close,
+            `CLOSE#out%\nIF op%=13 AND NOT replyInterrupted% THEN replyInterrupted%=TRUE:${escape}\nstagingReply%=FALSE`);
+        injected = injected.replace('published%=FALSE:publishing%=-1:stagingReply%=FALSE',
+            'published%=FALSE:publishing%=-1:stagingReply%=FALSE:replyInterrupted%=FALSE');
+    }
     const filename = join(directory, 'dispatcher.bas');
     await writeFile(filename, injected, 'latin1');
     const {spawn} = await import('node:child_process');
@@ -192,9 +202,15 @@ test('the native SDL dispatcher reports Escape as status -17 only while report m
         const deadline = Date.now() + 20000;
         for (;;) {
             try {
-                const ready = await readFile(join(directory, 'ready.bin'));
-                if (ready.length === 4 && ready.readInt32LE() === sequence) {
-                    const bytes = await readFile(join(directory, 'response.bin'));
+                let bytes;
+                if (sequencedFiles) bytes = await readFile(join(directory, `response-${sequence}.bin`));
+                else {
+                    const ready = await readFile(join(directory, 'ready.bin'));
+                    if (ready.length === 4 && ready.readInt32LE() === sequence)
+                        bytes = await readFile(join(directory, 'response.bin'));
+                }
+                if (bytes) {
+                    assert.equal(bytes.readUInt32LE(0), 0x31474243);
                     assert.equal(bytes.readInt32LE(4), sequence);
                     return {status: bytes.readInt32LE(8), results: Array.from({length: bytes.readInt32LE(12)},
                         (_, i) => bytes.readInt32LE(16 + i * 4)), message: bytes.subarray(16 + 4 * bytes.readInt32LE(12)).toString('latin1')};
@@ -211,14 +227,21 @@ test('the native SDL dispatcher reports Escape as status -17 only while report m
         packet.writeInt32LE(operation, 8); packet.writeInt32LE(args.length * 4, 12);
         args.forEach((value, i) => packet.writeInt32LE(value, 16 + i * 4));
         await writeFile(join(directory, 'request.next'), packet);
-        await rename(join(directory, 'request.next'), join(directory, 'request.bin'));
-        return response(sequence);
+        const requestPath = join(directory, sequencedFiles ? `request-${sequence}.bin` : 'request.bin');
+        await rename(join(directory, 'request.next'), requestPath);
+        const reply = await response(sequence);
+        if (sequencedFiles) await Promise.all([rm(requestPath), rm(join(directory, `response-${sequence}.bin`))]);
+        return reply;
     };
     await response(0);
     assert.deepEqual(await request(21, [1]), {status: 0, results: [], message: ''});
     assert.deepEqual(await request(4), {status: -17, results: [], message: ''}, 'GET interrupted');
     assert.deepEqual(await request(3, [100]), {status: -17, results: [], message: ''}, 'INKEY interrupted');
     assert.deepEqual(await request(13), {status: 0, results: [0], message: ''}, 'dispatcher continues after a report');
+    if (sequencedFiles) {
+        assert.deepEqual(await request(13), {status: -17, results: [], message: ''}, 'Escape during publication is reported once');
+        assert.deepEqual(await request(13), {status: 0, results: [0], message: ''}, 'mailbox accepts the next request');
+    }
     assert.deepEqual(await request(21, [0]), {status: 0, results: [], message: ''});
     // Report mode off: Escape is untrapped exactly as in revision 3.
     assert.deepEqual(await request(4), {status: 17, results: [], message: 'Escape'});

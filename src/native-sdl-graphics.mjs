@@ -37,7 +37,7 @@ export function nativeSDLGraphicsSource({eventNotification = false, windows = fa
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:evp%%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
-${sequencedFiles ? 'published%=FALSE:publishing%=-1:responseFile%=0\n' : ''}ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
+${sequencedFiles ? 'published%=FALSE:publishing%=-1:stagingReply%=FALSE\n' : ''}ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN
 ${eventNotification ? 'PROCeventmap\n' : ''}PROCrespond(0,0,0,""):started%=1
 ENDIF
@@ -498,7 +498,8 @@ DEF PROCrespond(sequence%,code%,count%,message$)
 LOCAL out%,j%
 ${sequencedFiles ? `IF publishing%=sequence% AND published% THEN ENDPROC
 published%=FALSE:publishing%=sequence%
-responseFile%=OPENOUT("response.next"):out%=responseFile%` : 'out%=OPENOUT("response.bin")'}
+stagingReply%=TRUE
+out%=OPENOUT("response.next")` : 'out%=OPENOUT("response.bin")'}
 PROCword(out%,&31474243)
 PROCword(out%,sequence%)
 PROCword(out%,code%)
@@ -514,7 +515,7 @@ BPUT#out%,ASC(MID$(message$,j%,1))
 NEXT
 ENDIF
 CLOSE#out%
-${sequencedFiles ? `responseFile%=0
+${sequencedFiles ? `stagingReply%=FALSE
 SYS "${windows ? 'MoveFileA' : 'rename'}","response.next","response-"+STR$(sequence%)+".bin" TO published%
 ${windows ? 'IF published%=0 THEN ERROR 254,"Cannot publish graphics response"' : 'IF published%<>0 THEN published%=FALSE:ERROR 254,"Cannot publish graphics response" ELSE published%=TRUE'}` : `out%=OPENOUT("ready.bin")
 PROCword(out%,sequence%)
@@ -524,7 +525,7 @@ REM Revision 4: the interpreter has already acknowledged this Escape.
 REM Reading: re-read the request. Drawing output: finish the chunk.
 REM Executing: complete with -17. Responding: repeat the reply.
 DEF PROCescaped
-${sequencedFiles ? 'IF responseFile%<>0 THEN CLOSE#responseFile%:responseFile%=0\n' : ''}pend%=1
+${sequencedFiles ? 'REM The request channel has closed. CLOSE#0 also works if the reply has already closed.\nIF stagingReply% THEN CLOSE#0:stagingReply%=FALSE\n' : ''}pend%=1
 IF evp%%<>0 THEN ?evp%%=1
 IF phase%=4 THEN
 IF f%<>0 THEN
