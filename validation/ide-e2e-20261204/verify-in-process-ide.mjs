@@ -125,7 +125,8 @@ probeStage%=4
 ${reopen ? `PROCprobeEvent(&401,${runProgram.x},${runProgram.y},"")` : 'PROCprobeEvent(&300,13,0,"")'}
 ENDPROC
 ENDIF
-IF a%(0)=0 AND probeStage%=4 THEN
+REM A tooltip can poll with INKEY(1) while the child is running.
+IF probeStage%=4 THEN
 probeFile%=OPENIN("chained.bmp")
 IF probeFile% CLOSE#probeFile%:probeStage%=5:PROCprobeEvent(&100,0,0,"")
 ENDIF` : newFile ? `probeSample%+=1
