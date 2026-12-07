@@ -6,6 +6,7 @@ import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {basename, join, resolve} from 'node:path';
 import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 import {validateSDLAssetPath} from '../../src/bundle-sdl.mjs';
+import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 
 const [nativePath, runtimePath, outputPath] = process.argv.slice(2);
 assert.ok(process.platform === 'win32' && nativePath && runtimePath && outputPath,
@@ -41,6 +42,10 @@ function usedRuntimeFile({path}) {
 }
 for (const file of runtime.files.filter(usedRuntimeFile))
     await copyVerified(runtimePath, join(resources, 'runtime'), file);
+if (native.arch === 'arm64') {
+    const debuggerModule = join(resources, 'runtime/lib/sdldebug.bbc');
+    await writeFile(debuggerModule, arm64DesktopDebugger(await readFile(debuggerModule)));
+}
 await copyFile(join(root, 'LICENSE'), join(resources, 'CrispBASIC-LICENSE.txt'));
 await copyFile(join(root, 'THIRD-PARTY-NOTICES.md'), join(resources, 'THIRD-PARTY-NOTICES.md'));
 await copyFile(join(import.meta.dirname, 'fixtures/hello.bbc.bin'), join(resources, 'hello.bbc'));

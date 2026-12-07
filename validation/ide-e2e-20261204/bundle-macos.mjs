@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {chmod, copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import {basename, join, resolve} from 'node:path';
 import {validateSDLAssetPath} from '../../src/bundle-sdl.mjs';
-import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
+import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 
 const [buildPath, runtimePath, launcherOption, outputPath, only] = process.argv.slice(2);
@@ -101,7 +101,7 @@ for (const [name, label] of [['SDLIDE', 'CrispBASIC SDLIDE'], ['touchide', 'Cris
         }
         if (inProcess && name === 'SDLIDE' && architecture === 'arm64') {
             const debuggerModule = join(resources, 'runtime/lib/sdldebug.bbc');
-            const modified = macOSArm64Debugger(await readFile(debuggerModule));
+            const modified = arm64DesktopDebugger(await readFile(debuggerModule), {macOS: true});
             await writeFile(debuggerModule, modified);
             const receipt = {...runtime, files: runtime.files.map(file => file.path === 'lib/sdldebug.bbc' ?
                 {...file, bytes: modified.length, sha256: digest(modified)} : file),

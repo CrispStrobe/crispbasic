@@ -14,7 +14,7 @@ import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
     recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
-import {macOSArm64Debugger} from './sdl-debug-macos.mjs';
+import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
 
@@ -387,7 +387,7 @@ PROCrespond`) + profiling;
             runtime = join(scratch, 'runtime');
             await cp(pack, runtime, {recursive: true});
             const debuggerModule = join(runtime, 'lib/sdldebug.bbc');
-            await writeFile(debuggerModule, macOSArm64Debugger(await readFile(debuggerModule)));
+            await writeFile(debuggerModule, arm64DesktopDebugger(await readFile(debuggerModule), {macOS: true}));
         }
         run = await runEditor(join(runtime, 'bbcsdl'), [program, '-hidden'], directory, env);
     }
