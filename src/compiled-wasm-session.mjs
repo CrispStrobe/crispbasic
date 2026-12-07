@@ -349,13 +349,17 @@ export class CompiledWasmSession {
             positiveInteger(timeoutMs, 'timeoutMs');
             if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError('signal must be an AbortSignal');
             if (signal?.aborted) throw sessionError('cancelled', 'Compiled WASM execution was cancelled');
-            if (lastRunId === Number.MAX_SAFE_INTEGER) throw new Error('Compiled WASM run identifiers exhausted');
             application = applicationSnapshot(wasm);
             copied = copyOptions({
                 ...(this.#options.maxOutputBytes === undefined ? {} : {maxOutputBytes: this.#options.maxOutputBytes}),
                 ...(this.#options.maxMemoryBytes === undefined ? {} : {maxMemoryBytes: this.#options.maxMemoryBytes}),
                 ...options
             });
+            // Snapshotting may call workspace accessors that start another
+            // run or dispose the session before this run claims it.
+            if (this.#disposed) throw sessionError('disposed', 'Compiled WASM session is disposed');
+            if (this.#active) throw sessionError('busy', 'Compiled WASM session is already running');
+            if (lastRunId === Number.MAX_SAFE_INTEGER) throw new Error('Compiled WASM run identifiers exhausted');
             graphics = graphicsChannel(onGraphics, copied.maxGraphicsRequests);
             debug = debugChannel(onDebug);
             stream = outputChannel(onStdout, onStderr, copied.maxOutputBytes, Boolean(graphics || debug));

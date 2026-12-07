@@ -46,6 +46,45 @@ test('worker snapshots aliased workspace views and returns independent writable 
     assert.deepEqual(backing, Uint8Array.of(13, 13, 13, 13));
 });
 
+test('disposal during workspace snapshotting is terminal', async t => {
+    const session = createCompiledWasmSession();
+    t.after(() => session.dispose());
+    let disposed;
+    const workspace = {
+        get 'data.bbc'() {
+            disposed = session.dispose();
+            return new Uint8Array();
+        }
+    };
+    await assert.rejects(session.run(compiledSessionFixture('empty'), {workspace}), {code: 'disposed'});
+    await disposed;
+    assert.equal(session.state, 'disposed');
+});
+
+test('a run started during workspace snapshotting keeps ownership of the session', async t => {
+    const session = createCompiledWasmSession();
+    const controller = new AbortController();
+    let nested;
+    t.after(async () => {
+        controller.abort();
+        await nested?.catch(() => {});
+        await session.dispose();
+    });
+    const workspace = {
+        get 'data.bbc'() {
+            nested = session.run(compiledSessionFixture('loop'), {signal: controller.signal});
+            nested.catch(() => {});
+            return new Uint8Array();
+        }
+    };
+    await assert.rejects(session.run(compiledSessionFixture('empty'), {workspace}), {code: 'busy'});
+    assert.equal(session.state, 'running');
+    const cancelled = assert.rejects(nested, {code: 'cancelled'});
+    assert.equal(session.cancel(), true);
+    await cancelled;
+    assert.equal(session.state, 'idle');
+});
+
 test('worker copies application views and binary input before any asynchronous boundary', async () => {
     const source = compiledSessionFixture('echo');
     const backing = new Uint8Array(source.length + 10);
