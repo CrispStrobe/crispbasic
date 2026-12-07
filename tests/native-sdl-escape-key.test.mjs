@@ -5,9 +5,9 @@
 // flags from low to high byte; ESCDIS is flags BIT6, so &40000000), and *KEY
 // bytes are compared with parseKeyCommand, the compiler's reference parser.
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
-import {mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -17,7 +17,8 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {parseKeyCommand} from '../src/compiler/os-command.mjs';
 import {nativeSDLGraphicsSource} from '../src/native-sdl-graphics.mjs';
 import {runCompiledNativeSDL} from '../src/run-compiled-native-sdl.mjs';
-import {hostSDLTarget} from '../scripts/sdl-native-targets.mjs';
+import {prepareSource} from '../src/source.mjs';
+import {hostSDLTarget, sdlNativeTarget} from '../scripts/sdl-native-targets.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const consoleExecutable = resolve(process.env.CRISP_BASIC_TEST_NATIVE_EXECUTABLE ||
@@ -168,13 +169,15 @@ test('*KEY text from FNkeytext is stored by the real SDL interpreter byte-for-by
 // staged reply. That is what BBCSDL's key event
 // handler does for an enabled Escape key; the interpreter's own trap() then
 // acknowledges it and raises error 17 while the request is executing.
-for (const sequencedFiles of [false, true]) test(
+const windows = process.platform === 'win32';
+const replayAvailable = (supported || windows) && existsSync(join(pack, 'runtime.json'));
+const mailboxExecution = {...sdlExecution, skip: !replayAvailable && !required && 'matching full native SDL runtime unavailable'};
+for (const sequencedFiles of windows ? [true] : [false, true]) test(
     `the ${sequencedFiles ? 'sequenced' : 'fixed-file'} SDL mailbox reports Escape only in report mode`,
-    sdlExecution, async t => {
-    assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
+    mailboxExecution, async t => {
+    assert.ok(replayAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-report-'));
-    t.after(() => rm(directory, {recursive: true, force: true}));
-    const source = nativeSDLGraphicsSource({sequencedFiles});
+    const source = nativeSDLGraphicsSource({windows, sequencedFiles});
     for (const line of ['WHEN 3:r%(0)=INKEY(a%(0)):rc%=1', 'WHEN 4:r%(0)=GET:rc%=1']) assert.ok(source.includes(line), line);
     const escape = '?(^@flags%+3)=?(^@flags%+3) OR &80';
     let injected = source.replace('WHEN 3:r%(0)=INKEY(a%(0)):rc%=1', `WHEN 3:${escape}:r%(0)=INKEY(a%(0)):rc%=1`)
@@ -188,19 +191,26 @@ for (const sequencedFiles of [false, true]) test(
             'published%=FALSE:publishing%=-1:stagingReply%=FALSE:replyInterrupted%=FALSE');
     }
     const filename = join(directory, 'dispatcher.bas');
-    await writeFile(filename, injected, 'latin1');
-    const {spawn} = await import('node:child_process');
-    const {readFile, rename} = await import('node:fs/promises');
-    const child = spawn(process.execPath, [join(root, 'scripts/run-sdl-native.mjs'), filename], {cwd: directory,
-        env: {...process.env, ...env, CRISP_BASIC_SDL_RUNTIME_PACK: pack}, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
-    let stderr = '';
+    await writeFile(filename, prepareSource(injected, {filename}).numberedSource, 'latin1');
+    const executable = join(pack, sdlNativeTarget(hostSDLTarget()).runtime);
+    const child = spawn(executable, [filename], {cwd: directory, windowsHide: true,
+        env: {...process.env, ...env, LD_LIBRARY_PATH: pack,
+            CRISP_BASIC_SOURCE: filename, CRISP_BASIC_PROGRAM_PATH: filename,
+            CRISP_BASIC_CWD: directory, CRISP_BASIC_BATCH: '1',
+            ...(windows ? {SDL_VIDEODRIVER: 'dummy'} : {})}, stdio: ['ignore', 'ignore', 'pipe']});
+    let stderr = '', launchError;
     child.stderr.on('data', chunk => { stderr += chunk; });
-    const exited = new Promise(resolve => child.on('exit', code => resolve(code)));
-    // The launcher starts bbcsdl as its own child: end the whole group.
-    t.after(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch {} });
+    child.on('error', error => { launchError = error; });
+    const exited = new Promise(resolve => child.once('close', resolve));
+    t.after(async () => {
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+        await exited;
+        await rm(directory, {recursive: true, force: true});
+    });
     const response = async sequence => {
         const deadline = Date.now() + 20000;
         for (;;) {
+            if (launchError) throw launchError;
             try {
                 let bytes;
                 if (sequencedFiles) bytes = await readFile(join(directory, `response-${sequence}.bin`));

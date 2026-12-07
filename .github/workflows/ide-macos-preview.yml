@@ -213,6 +213,11 @@ jobs:
           CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
           CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
         run: node --test --test-concurrency=1 tests/compiler-native-graphics-host.test.mjs tests/compiled-native-sdl.test.mjs
+      - name: Exercise Windows Escape during renderer reply publication
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
+        run: node --test --test-name-pattern=sequenced tests/native-sdl-escape-key.test.mjs
       - name: Build and package both native Windows IDEs
         id: windows-package
         shell: pwsh
