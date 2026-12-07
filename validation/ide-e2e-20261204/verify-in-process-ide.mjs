@@ -246,7 +246,8 @@ try {
     if (recovery) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + recoverySetup + '\nPROCbridge\n');
     if (chooser) instrumented = instrumented.replace('\nPROCbridge\n', '\n' + chooserSetup + '\nPROCbridge\n');
     if (debug) {
-        instrumented = instrumented.replace('\nPROCbridge\n', '\n' + debugSetup + '\nPROCbridge\n') + debugProcedures;
+        const setup = windows ? debugSetup + '\ndebugStageRecorded%=0' : debugSetup;
+        instrumented = instrumented.replace('\nPROCbridge\n', '\n' + setup + '\nPROCbridge\n') + debugProcedures;
         if (windows) instrumented = instrumented.replace('DEF PROCprobeInput\nLOCAL probeFile%, probeStop%%, probeFrequency%%',
             `DEF PROCprobeInput
 LOCAL probeFile%, probeStop%%, probeFrequency%%
@@ -374,9 +375,10 @@ PROCrespond`) + profiling;
             });
         }
     }
-    if (windows && run.code === 'timeout') {
+    if (windows && (run.code === 'timeout' || (tap && run.code !== 7) || (debug && run.code !== 0))) {
         await mkdir(result, {recursive: true});
-        for (const file of ['menu-timing.csv', 'debug-probe.log', 'debug-stage.txt', 'debug-stage.bmp', 'tap-target.bmp', 'new-check.bbc']) {
+        for (const file of ['menu-timing.csv', 'debug-probe.log', 'debug-stage.txt', 'debug-stage.bmp', 'tap-target.bmp',
+            'new-check.bbc', 'chained.txt', 'chained.bmp']) {
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });

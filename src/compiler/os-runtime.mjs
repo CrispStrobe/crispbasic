@@ -23,8 +23,11 @@ export const osRuntime = String.raw`
 #ifdef CB_OS_NATIVE
 #include <errno.h>
 #endif
-#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+#if defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS))
 #include <dirent.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 #endif
 static void cb_os_refuse(const char *what, const char *why) {
     fflush(stdout);
@@ -238,7 +241,7 @@ static void cb_os_host(const unsigned char *text, size_t length) {
     cb_basic_error(results[0], cb_string_value(cb_host_text_bytes, n));
 }
 #endif
-#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+#if defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS))
 /* The reference wild(): the first string may hold ? and * wildcards; each
  * byte is compared with bit 5 set (so a pattern end also matches a space). */
 static int cb_os_wild(const unsigned char *ebx, const unsigned char *edx) {
@@ -263,11 +266,16 @@ static int cb_os_wild(const unsigned char *ebx, const unsigned char *edx) {
  * the next 20-column stop through the program's own output (COUNT, WIDTH).
  * Escape is seen at the program's next graphics request or check, not
  * between entries as the reference polls it. */
+static void cb_os_dir_entry(const unsigned char *pattern, const unsigned char *name) {
+    if (!cb_os_wild(pattern, name)) return;
+    cb_put(' '); cb_put(' ');
+    cb_bytes(name, strlen((const char *)name));
+    do cb_put(' '); while (cb_column != 0 && cb_column != 20 && cb_column != 40 && cb_column < 60);
+    if (cb_column > 60) { cb_newline(); cb_column = 0; }
+}
 static void cb_os_dir(const unsigned char *p) {
     unsigned char path1[260], path2[260], flag = 0, dd;
     unsigned char *q, *pattern;
-    DIR *d;
-    struct dirent *r;
     cb_os_setup(path1, p, ".bbc", ' ', &flag);
     if ((flag & 1) == 0) {
         /* strcat into the reference's MAX_PATH (260) buffer */
@@ -281,8 +289,16 @@ static void cb_os_dir(const unsigned char *p) {
         if (pattern == path1 || pattern[-1] == ':') { dd = 0; *++pattern = 0; }
         else { dd = *pattern; *pattern++ = 0; }
     } else {
+#ifdef _WIN32
+        wchar_t current[260];
+        if (!_wgetcwd(current, 260) || !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, current, -1,
+                (char *)path2, sizeof path2, NULL, NULL))
+            cb_os_refuse("*DIR", " cannot list a current directory longer than 259 bytes");
+        dd = '\\';
+#else
         if (!getcwd((char *)path2, sizeof path2)) cb_os_refuse("*DIR", " cannot list a current directory longer than 259 bytes");
         dd = '/';
+#endif
         pattern = path1;
         q = path2;
     }
@@ -291,16 +307,28 @@ static void cb_os_dir(const unsigned char *p) {
     cb_put(dd);
     cb_bytes(pattern, strlen((const char *)pattern));
     cb_newline(); cb_column = 0;
-    d = opendir((const char *)q);
+#ifdef _WIN32
+    wchar_t directory[260];
+    unsigned char name[4 * 260];
+    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)q, -1, directory, 260))
+        cb_os_error(204, "Bad name");
+    _WDIR *d = _wopendir(directory);
     if (d == NULL) { cb_os_error(254, "Bad command"); }
-    while ((r = readdir(d)) != NULL) {
-        if (!cb_os_wild(pattern, (const unsigned char *)r->d_name)) continue;
-        cb_put(' '); cb_put(' ');
-        cb_bytes((const unsigned char *)r->d_name, strlen(r->d_name));
-        do cb_put(' '); while (cb_column != 0 && cb_column != 20 && cb_column != 40 && cb_column < 60);
-        if (cb_column > 60) { cb_newline(); cb_column = 0; }
+    struct _wdirent *r;
+    while ((r = _wreaddir(d)) != NULL) {
+        if (WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, r->d_name, -1,
+                (char *)name, sizeof name, NULL, NULL))
+            cb_os_dir_entry(pattern, name);
     }
+    _wclosedir(d);
+#else
+    DIR *d = opendir((const char *)q);
+    if (d == NULL) { cb_os_error(254, "Bad command"); }
+    struct dirent *r;
+    while ((r = readdir(d)) != NULL)
+        cb_os_dir_entry(pattern, (const unsigned char *)r->d_name);
     closedir(d);
+#endif
     cb_newline(); cb_column = 0;
 }
 #endif
@@ -430,7 +458,7 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         break;
     }
     case CB_OS_DIR:
-#if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
+#if defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS))
         cb_os_dir(p);
 #elif defined(CB_GRAPHICS_HOST) && defined(CRISPBASIC_SDL_IN_PROCESS)
         cb_os_host(text, end);
