@@ -29,7 +29,7 @@ const env = {SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy',
 async function dispatcher(t) {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-native-sdl-sys-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
-    await writeFile(join(directory, 'dispatcher.bas'), nativeSDLGraphicsSource(), 'latin1');
+    await writeFile(join(directory, 'dispatcher.bas'), nativeSDLGraphicsSource({sequencedFiles: true}), 'latin1');
     const child = spawn(process.execPath, [join(root, 'scripts/run-sdl-native.mjs'), join(directory, 'dispatcher.bas')], {cwd: directory,
         env: {...process.env, ...env, CRISP_BASIC_SDL_RUNTIME_PACK: pack}, stdio: ['ignore', 'pipe', 'pipe'], detached: true});
     let stderr = '';
@@ -40,13 +40,12 @@ async function dispatcher(t) {
         const deadline = Date.now() + 20000;
         for (;;) {
             try {
-                const ready = await readFile(join(directory, 'ready.bin'));
-                if (ready.length === 4 && ready.readInt32LE() === sequence) {
-                    const bytes = await readFile(join(directory, 'response.bin'));
-                    const count = bytes.readInt32LE(12);
-                    return {status: bytes.readInt32LE(8), results: Array.from({length: count}, (_, i) => bytes.readInt32LE(16 + i * 4)),
-                        message: bytes.subarray(16 + 4 * count).toString('latin1')};
-                }
+                const bytes = await readFile(join(directory, `response-${sequence}.bin`));
+                assert.equal(bytes.readUInt32LE(0), 0x31474243);
+                assert.equal(bytes.readInt32LE(4), sequence);
+                const count = bytes.readInt32LE(12);
+                return {status: bytes.readInt32LE(8), results: Array.from({length: count}, (_, i) => bytes.readInt32LE(16 + i * 4)),
+                    message: bytes.subarray(16 + 4 * count).toString('latin1')};
             } catch (cause) { if (cause.code !== 'ENOENT') throw cause; }
             assert.ok(Date.now() < deadline, `no response ${sequence}; stderr ${stderr}`);
             await new Promise(resolve => setTimeout(resolve, 5));
@@ -58,8 +57,10 @@ async function dispatcher(t) {
         packet.writeUInt32LE(0x31474243, 0); packet.writeInt32LE(++sequence, 4);
         packet.writeInt32LE(22, 8); packet.writeInt32LE(payload.length, 12); payload.copy(packet, 16);
         await writeFile(join(directory, 'request.next'), packet);
-        await rename(join(directory, 'request.next'), join(directory, 'request.bin'));
+        const requestPath = join(directory, `request-${sequence}.bin`);
+        await rename(join(directory, 'request.next'), requestPath);
         const reply = await response(sequence);
+        await Promise.all([rm(requestPath), rm(join(directory, `response-${sequence}.bin`))]);
         if (reply.status !== 0) return reply;
         assert.equal(reply.results.length, 2);
         return (BigInt(reply.results[1]) << 32n) | BigInt(reply.results[0] >>> 0);
@@ -76,7 +77,7 @@ async function dispatcher(t) {
     return {lookup, call, request};
 }
 
-test('the dispatcher resolves names, passes 64-bit integers and NUL-terminated string copies, and reads handles', sdlExecution, async t => {
+test('the sequenced mailbox resolves names, passes 64-bit integers and NUL-terminated string copies, and reads handles', sdlExecution, async t => {
     assert.ok(sdlAvailable, 'CRISPBASIC_REQUIRE_NATIVE_SDL requires a matching full SDL pack');
     const {lookup, call, request} = await dispatcher(t);
     assert.equal(await lookup('SetWindowText'), 0n);

@@ -182,8 +182,10 @@ packaging and local macOS ad-hoc signing occur before the readiness deadline.
 The Node host exchanges binary requests and replies with the compiled
 Windows executable. The verified SDL launcher owns the renderer process
 and its children. The SDL provider uses a file mailbox with one acknowledged
-operation at a time. A shared event notification skips requests while the
-renderer event queue is empty.
+operation at a time. On Windows, each sequence has its own request and reply
+path. The renderer closes the reply before publishing it by rename, and the
+host removes both files after accepting the reply. A shared event notification
+skips requests while the renderer event queue is empty.
 
 `npm run test:compiler:graphics-native` exercises actual generated programs
 and adversarial pipe peers. `npm run test:compiler:sdl-native` uses an actual

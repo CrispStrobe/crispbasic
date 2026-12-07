@@ -28,22 +28,21 @@ export class NativeSDLGraphicsError extends Error {
 }
 const error = (code, message) => new NativeSDLGraphicsError(code, message);
 
-/** Fixed dispatcher, never an evaluator for application text. Files are in the
- * private caller working directory. Every response is CLOSED before its ready
- * sequence is published. Only one request is outstanding; atomic rename
- * publishes complete requests and monotonically increasing identities prevent
- * an old response from satisfying a new operation.
+/** Fixed dispatcher for a private mailbox in the caller's working directory.
+ * Only one request is outstanding. Publish completed packets by sequence.
+ * Windows SDL denies deletion of open inputs and opens outputs exclusively,
+ * so it uses fresh filenames and atomically publishes replies after close.
  */
-export function nativeSDLGraphicsSource({eventNotification = false, windows = false} = {}) {
+export function nativeSDLGraphicsSource({eventNotification = false, windows = false, sequencedFiles = windows} = {}) {
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:evp%%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
-ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
+${sequencedFiles ? 'published%=FALSE:publishing%=-1:responseFile%=0\n' : ''}ON ERROR IF ERR=17 AND esc%<>0 THEN PROCescaped ELSE PROCfailed:QUIT 70
 IF started%=0 THEN
 ${eventNotification ? 'PROCeventmap\n' : ''}PROCrespond(0,0,0,""):started%=1
 ENDIF
 REPEAT
-f%=OPENIN("request.bin")
+f%=OPENIN(${sequencedFiles ? '"request-"+STR$(seq%+1)+".bin"' : '"request.bin"'})
 IF f%=0 THEN
 PROCidle
 ELSE
@@ -497,7 +496,9 @@ NEXT
 ENDPROC
 DEF PROCrespond(sequence%,code%,count%,message$)
 LOCAL out%,j%
-out%=OPENOUT("response.bin")
+${sequencedFiles ? `IF publishing%=sequence% AND published% THEN ENDPROC
+published%=FALSE:publishing%=sequence%
+responseFile%=OPENOUT("response.next"):out%=responseFile%` : 'out%=OPENOUT("response.bin")'}
 PROCword(out%,&31474243)
 PROCword(out%,sequence%)
 PROCword(out%,code%)
@@ -513,15 +514,17 @@ BPUT#out%,ASC(MID$(message$,j%,1))
 NEXT
 ENDIF
 CLOSE#out%
-out%=OPENOUT("ready.bin")
+${sequencedFiles ? `responseFile%=0
+SYS "${windows ? 'MoveFileA' : 'rename'}","response.next","response-"+STR$(sequence%)+".bin" TO published%
+${windows ? 'IF published%=0 THEN ERROR 254,"Cannot publish graphics response"' : 'IF published%<>0 THEN published%=FALSE:ERROR 254,"Cannot publish graphics response" ELSE published%=TRUE'}` : `out%=OPENOUT("ready.bin")
 PROCword(out%,sequence%)
-CLOSE#out%
+CLOSE#out%`}
 ENDPROC
 REM Revision 4: the interpreter has already acknowledged this Escape.
 REM Reading: re-read the request. Drawing output: finish the chunk.
 REM Executing: complete with -17. Responding: repeat the reply.
 DEF PROCescaped
-pend%=1
+${sequencedFiles ? 'IF responseFile%<>0 THEN CLOSE#responseFile%:responseFile%=0\n' : ''}pend%=1
 IF evp%%<>0 THEN ?evp%%=1
 IF phase%=4 THEN
 IF f%<>0 THEN
@@ -621,15 +624,23 @@ export async function createNativeSDLGraphics(options = {}) {
     };
     async function waitResponse(expectedSequence, resultCount, timeoutMs) {
         const started = performance.now(), deadline = started + timeoutMs;
+        const responsePath = join(directory, windows ? `response-${expectedSequence}.bin` : 'response.bin');
         for (;;) {
             if (failure) throw failure;
             // Read the published response before observing exit: errors and
             // graceful QUIT may publish their final reply immediately before exit.
-            let ready;
-            try { ready = await readFile(join(directory, 'ready.bin')); }
-            catch (cause) { if (cause.code !== 'ENOENT') throw cause; }
-            if (ready?.length === 4 && ready.readInt32LE() === expectedSequence) {
-                const bytes = await readFile(join(directory, 'response.bin'));
+            let bytes;
+            if (windows) {
+                try { bytes = await readFile(responsePath); }
+                catch (cause) { if (cause.code !== 'ENOENT') throw cause; }
+            } else {
+                let ready;
+                try { ready = await readFile(join(directory, 'ready.bin')); }
+                catch (cause) { if (cause.code !== 'ENOENT') throw cause; }
+                if (ready?.length === 4 && ready.readInt32LE() === expectedSequence)
+                    bytes = await readFile(responsePath);
+            }
+            if (bytes) {
                 if (bytes.length < 16 || bytes.length > 1040 || bytes.readUInt32LE() !== MAGIC ||
                     bytes.readInt32LE(4) !== expectedSequence) throw error('invalid-response', 'Invalid native SDL response identity');
                 const status = bytes.readInt32LE(8), count = bytes.readInt32LE(12);
@@ -656,9 +667,16 @@ export async function createNativeSDLGraphics(options = {}) {
             const packet = Buffer.alloc(16 + payload.length);
             packet.writeUInt32LE(MAGIC); packet.writeInt32LE(++sequence, 4);
             packet.writeInt32LE(operation, 8); packet.writeInt32LE(payload.length, 12); payload.copy(packet, 16);
-            await writeFile(join(directory, 'request.next'), packet, {mode: 0o600});
-            await rename(join(directory, 'request.next'), join(directory, 'request.bin'));
-            return await waitResponse(sequence, resultCount, requestTimeoutMs);
+            const staged = join(directory, 'request.next');
+            const requestPath = join(directory, windows ? `request-${sequence}.bin` : 'request.bin');
+            await writeFile(staged, packet, {mode: 0o600});
+            await rename(staged, requestPath);
+            const reply = await waitResponse(sequence, resultCount, requestTimeoutMs);
+            if (windows) await Promise.all([
+                rm(requestPath),
+                rm(join(directory, `response-${sequence}.bin`))
+            ]);
+            return reply;
         } finally { requestSignal?.removeEventListener('abort', abort); }
     }
     function enqueue(bytes, action, requestSignal, admitted = () => {}) {
