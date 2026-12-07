@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: BSD-3-Clause
  * Private extraction and shell-free Windows process launch. */
-#define UNICODE
-#define _UNICODE
+#ifndef UNICODE
+#define UNICODE 1
+#endif
+#ifndef _UNICODE
+#define _UNICODE 1
+#endif
 #define _WIN32_WINNT 0x0601
 #include <windows.h>
 #include <sddl.h>

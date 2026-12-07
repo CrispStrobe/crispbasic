@@ -118,6 +118,16 @@ for (const file of lock.files) {
             'ON ERROR LOCAL PROCmessagebox("SDLIDE", REPORT$, &30) : RESTORE ERROR : ENDPROC\n' +
             body + '\nRESTORE ERROR\nENDPROC');
         sourceAdjustments.push('show child launch errors in the SDLIDE dialog');
+        if (process.platform === 'win32') {
+            const launch = adjusted.split('\n').filter(line => line.startsWith('SYS "WinExec",') && line.includes('bbcsdl'));
+            if (launch.length !== 1) throw new Error('Locked SDLIDE Windows interpreter launch no longer matches');
+            adjusted = adjusted.replace(launch[0],
+                'LOCAL launch%%, launchResult%\nlaunch%%=SYS("WinExec")\n' +
+                'IF launch%%=0 THEN ERROR 254,"Cannot run the SDLIDE child interpreter"\n' +
+                launch[0].replace('SYS "WinExec"', 'SYS launch%%').replace('bbcsdl', 'bbcsdl.exe') +
+                ' TO launchResult%\nIF launchResult%<=31 THEN ERROR 254,"Cannot run the SDLIDE child interpreter"');
+            sourceAdjustments.push('check the Windows SDLIDE child interpreter launch result');
+        }
         const about = 'AboutBox% = FN_newdialog("About SDLIDE", 150, 72)';
         const aboutButton = 'PROC_button(AboutBox%, "OK", 1, 58, 56, 34, 11, 0)';
         if (adjusted.split(about).length !== 2 || adjusted.split(aboutButton).length !== 2)
