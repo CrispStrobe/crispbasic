@@ -350,9 +350,10 @@ Bundle the compiled editors and locked resources into two ad-hoc signed
 `.app` bundles. The packager builds a macOS launcher linked to Foundation.
 The apps start their own SDL renderer and use separate workspaces under
 `~/Library/Application Support/CrispBASIC IDE Preview`. SDLIDE opens a copy of
-`hello.bbc`; TouchIDE starts in its workspace file list. On exit, the
-launcher stops the remaining processes in its renderer group before
-removing the private runtime.
+`hello.bbc`; TouchIDE starts in its workspace file list. SDLIDE seeds
+missing workspace add-ins and other companions from the bundle, preserving
+any local edits. On exit, the launcher stops the remaining processes in its
+renderer group before removing the private runtime.
 
 ```sh
 node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus
