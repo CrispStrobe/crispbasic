@@ -32,6 +32,22 @@ test('direct and worker workspaces accept Latin-1 paths and reject supplementary
     }
 });
 
+test('workspace snapshots use the actual bytes and length of typed-array views', async () => {
+    const application = compiledSessionFixture('workspace');
+    const bytes = Uint8Array.of(0, 0x80, 0xa5, 0).subarray(1, 3);
+    bytes[Symbol.iterator] = function* () { yield 0; };
+    const oversized = new Uint8Array(16 * 1024 * 1024 + 1);
+    Object.defineProperty(oversized, 'byteLength', {value: 1});
+    for (const [run, error] of [
+        [runCompiledWasm, {code: 'invalid-workspace'}],
+        [runCompiledWasmInWorker, {name: 'RangeError'}]
+    ]) {
+        const result = await run(application, {workspace: {[SESSION_WORKSPACE_FILE]: bytes}});
+        assert.deepEqual(result.workspace[SESSION_WORKSPACE_FILE], Uint8Array.of(0x80, 0xa5, 0xff));
+        await assert.rejects(run(application, {workspace: {'large.bbc': oversized}}), error);
+    }
+});
+
 test('worker snapshots aliased workspace views and returns independent writable files', async () => {
     const backing = Uint8Array.of(0, 0x80, 0xa5, 0);
     const bytes = backing.subarray(1, 3);

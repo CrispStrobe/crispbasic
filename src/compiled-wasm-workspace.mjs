@@ -5,6 +5,7 @@ const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 256;
 const MAX_CHANNELS = 8;
 const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5;
+const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength');
 
 function validName(name) {
     return name.length > 0 && name.length <= 255 &&
@@ -22,9 +23,11 @@ function workspaceEntries(workspace, copyBytes) {
         const bytes = workspace[name];
         if (!validName(name) || !(bytes instanceof Uint8Array))
             throw new TypeError('workspace requires relative Latin-1 file names and Uint8Array values');
-        total += bytes.byteLength;
+        // Use the view's actual length and bytes, even if the caller has
+        // overridden its byteLength property or iterator.
+        total += typedArrayByteLength.call(bytes);
         if (total > MAX_BYTES) throw new RangeError('workspace exceeds 16 MiB');
-        return [name, copyBytes ? Uint8Array.from(bytes) : bytes];
+        return [name, copyBytes ? new Uint8Array(bytes) : bytes];
     });
 }
 
