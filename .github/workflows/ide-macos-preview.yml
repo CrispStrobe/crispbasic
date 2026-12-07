@@ -6,7 +6,7 @@ on:
       platform:
         description: Desktop preview target
         type: choice
-        options: [macos-arm64, linux-x64, macos-x64, linux-arm64]
+        options: [macos-arm64, linux-x64, macos-x64, linux-arm64, windows-x64, windows-arm64]
         default: macos-arm64
 
 permissions:
@@ -163,4 +163,27 @@ jobs:
             .build/linux-touchide-check/summary.json
             .build/linux-touchide-new/summary.json
           if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    if: startsWith(inputs.platform, 'windows-')
+    name: Compiled ${{ inputs.platform }} IDE previews
+    runs-on: ${{ inputs.platform == 'windows-arm64' && 'windows-11-arm' || 'windows-2025' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22}
+      - name: Install native Windows ARM64 compiler
+        if: inputs.platform == 'windows-arm64'
+        shell: pwsh
+        run: .github/scripts/install-windows-arm64-compiler.ps1
+      - name: Execute the compiled Windows bridge
+        run: node validation/ide-e2e-20261204/verify-windows-bridge.mjs ".build/Windows bridge probe"
+      - name: Retain Windows bridge results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-bridge-results-${{ github.sha }}
+          path: .build/Windows bridge probe/summary.json
           retention-days: 14
