@@ -6,7 +6,7 @@ import {SimulationHost} from './simulation-host.mjs';
 import {DEFAULT_SIMULATION_REQUESTS, MAX_SIMULATION_REQUESTS, SIMULATION_MODES} from './simulation-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArgumentByteLength, graphicsReply} from './graphics-protocol.mjs';
 import {copyWorkspace, workspaceTransport} from './compiled-wasm-workspace.mjs';
-import {encodeDebugCommand, parseDebugEvent} from './debug-protocol.mjs';
+import {encodeDebugCommand, parseDebugEvent, validateBreakpoints} from './debug-protocol.mjs';
 
 const PAGE = 65536;
 const MAX_BINARY_BYTES = 64 * 1024 * 1024;
@@ -142,13 +142,29 @@ function hasDebugTransport(imports) {
     return true;
 }
 
-/** Check a parsed event against the last debugger command and paused depth. */
-export function validateWasmDebugEvent(event, expected, depth) {
+/** Validate and snapshot a debugger callback reply before resuming the guest. */
+export function normalizeWasmDebugReply(reply) {
+    if (WASM_DEBUG_COMMANDS.includes(reply)) return {command: reply};
+    if (!reply || typeof reply !== 'object' || Array.isArray(reply) ||
+        !Object.hasOwn(reply, 'command') || !Object.hasOwn(reply, 'breakpoints') ||
+        Object.keys(reply).some(key => !['command', 'breakpoints', 'lineKind'].includes(key)))
+        throw new TypeError('Expected a WASM debugger command or breakpoint update');
+    const {command, breakpoints, lineKind = 'physical'} = reply;
+    if (!WASM_DEBUG_COMMANDS.includes(command)) throw new TypeError('Unsupported WASM debugger command');
+    return {command, breakpoints: validateBreakpoints(breakpoints, {lineKind}), lineKind};
+}
+
+/** Check a parsed event against the last command, paused depth and active breakpoints. */
+export function validateWasmDebugEvent(event, expected, depth, breakpoints) {
     if (expected === 'inspect' && event.event === 'variables') return;
     const entering = expected === 'entry' && event.reason === 'entry' && event.depth === 0;
     const stepping = event.reason === 'step' && (expected === 'step' ||
         (expected === 'next' && event.depth <= depth) || (expected === 'stepOut' && event.depth < depth));
-    if (event.event !== 'stopped' || !(entering || stepping))
+    const breakpoint = event.reason === 'breakpoint' && breakpoints &&
+        (expected === 'continue' || (expected === 'next' && event.depth > depth) ||
+            (expected === 'stepOut' && event.depth >= depth)) &&
+        breakpoints.breakpoints.includes(breakpoints.lineKind === 'basic' ? event.basicLine : event.line);
+    if (event.event !== 'stopped' || !(entering || stepping || breakpoint))
         fail('invalid-debug', 'Unexpected compiled WASM debugger event');
 }
 
@@ -157,18 +173,27 @@ export function validateWasmDebugEvent(event, expected, depth) {
 function wasmDebugTransport(onDebug, guestBuffer) {
     const bytes = new Uint8Array(1024 * 1024);
     let length = 0, pendingEvent = null, expected = 'entry', depth = 0;
+    let breakpoints, pendingCommand;
+    function writeCommand(wire, destination) {
+        if (wire.length > destination.length) fail('invalid-debug', 'Debugger command buffer is too small');
+        // Replace the native pipe protocol's LF with a NUL for the C parser.
+        for (let i = 0; i < wire.length - 1; i++) destination[i] = wire.charCodeAt(i);
+        destination[wire.length - 1] = 0;
+        return wire.length - 1;
+    }
     function acceptEvent() {
         let event;
         try { event = parseDebugEvent(latin1(bytes.subarray(0, length))); }
         catch (error) { fail('invalid-debug', errorText(error)); }
-        validateWasmDebugEvent(event, expected, depth);
+        validateWasmDebugEvent(event, expected, depth, breakpoints);
         if (event.event === 'stopped') depth = event.depth;
         return event;
     }
     const imports = {
         write(pointer, size) {
             const fragment = guestBuffer(pointer, size);
-            if (pendingEvent) fail('invalid-debug', 'Debugger event preceded its pending command read');
+            if (pendingEvent || pendingCommand)
+                fail('invalid-debug', 'Debugger event preceded its pending command read');
             if (fragment.length > bytes.length - length + 1) fail('debug-limit', 'Compiled WASM debugger event exceeds 1 MiB');
             const newline = fragment.indexOf(10);
             if (newline >= 0 && newline !== fragment.length - 1)
@@ -186,7 +211,12 @@ function wasmDebugTransport(onDebug, guestBuffer) {
             }
         },
         read_command(pointer, capacity) {
-            guestBuffer(pointer, capacity);
+            const checked = guestBuffer(pointer, capacity);
+            if (pendingCommand) {
+                const size = writeCommand(pendingCommand, checked);
+                pendingCommand = null;
+                return size;
+            }
             if (!pendingEvent) fail('invalid-debug', 'Debugger requested a command without a complete event');
             let command;
             try { command = onDebug(pendingEvent); }
@@ -195,21 +225,24 @@ function wasmDebugTransport(onDebug, guestBuffer) {
                 Promise.resolve(command).catch(() => {});
                 fail('async-debug', 'Direct compiled WASM debug callbacks must return synchronously');
             }
-            if (!WASM_DEBUG_COMMANDS.includes(command)) fail('invalid-debug', 'Unsupported compiled WASM debugger command');
-            const wire = encodeDebugCommand(command);
-            // Refresh the guest view after user code. Replace the native pipe
-            // protocol's LF with a NUL for the C command parser.
-            const destination = guestBuffer(pointer, capacity);
-            if (wire.length > destination.length) fail('invalid-debug', 'Debugger command buffer is too small');
-            for (let i = 0; i < wire.length - 1; i++) destination[i] = wire.charCodeAt(i);
-            destination[wire.length - 1] = 0;
+            let reply;
+            try { reply = normalizeWasmDebugReply(command); }
+            catch (error) { fail('invalid-debug', errorText(error)); }
+            let wire = encodeDebugCommand(reply.command);
+            if (reply.breakpoints) {
+                breakpoints = reply;
+                pendingCommand = wire;
+                const action = reply.lineKind === 'basic' ? 'setBasicBreakpoints' : 'setBreakpoints';
+                wire = encodeDebugCommand(action, {lines: reply.breakpoints});
+            }
             pendingEvent = null;
-            expected = command;
-            return wire.length - 1;
+            expected = reply.command;
+            // The callback may have grown the guest memory.
+            return writeCommand(wire, guestBuffer(pointer, capacity));
         }
     };
     return {imports, finish() {
-        if (length || pendingEvent || expected === 'inspect')
+        if (length || pendingEvent || pendingCommand || expected === 'inspect')
             fail('invalid-debug', 'Incomplete compiled WASM debugger exchange at exit');
     }};
 }

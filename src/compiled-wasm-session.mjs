@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // A fresh dedicated worker owns each compiled WASM application invocation.
 import {copyWorkspace, validateWorkspace} from './compiled-wasm-workspace.mjs';
-import {CompiledWasmError, WASM_DEBUG_COMMANDS, validateWasmDebugEvent} from './compiled-wasm.mjs';
-import {parseDebugEvent} from './debug-protocol.mjs';
+import {CompiledWasmError, normalizeWasmDebugReply, validateWasmDebugEvent} from './compiled-wasm.mjs';
+import {MAX_DEBUG_COMMAND_BYTES, parseDebugEvent} from './debug-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArguments, graphicsReply} from './graphics-protocol.mjs';
 
 const DEFAULT_WORKER_URL = new URL('./compiled-wasm-worker.mjs', import.meta.url);
@@ -191,9 +191,12 @@ function debugChannel(onDebug) {
     if (typeof onDebug !== 'function') throw new TypeError('onDebug must be a function');
     if (typeof SharedArrayBuffer !== 'function' || typeof Atomics !== 'object' || typeof Atomics.wait !== 'function')
         throw sessionError('debug-unavailable', 'Interactive debugging needs SharedArrayBuffer and cross-origin isolation');
-    return {reply: new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT)),
+    // The first word publishes the size after the reply bytes are written.
+    const header = Int32Array.BYTES_PER_ELEMENT;
+    const buffer = new SharedArrayBuffer(header + MAX_DEBUG_COMMAND_BYTES);
+    return {reply: new Int32Array(buffer, 0, 1), replyBytes: new Uint8Array(buffer, header),
         callback: onDebug, controller: new AbortController(), sequence: 0, expected: 'entry', depth: 0,
-        pending: false, error: null};
+        breakpoints: null, pending: false, error: null};
 }
 
 function receiveDebug(active, message) {
@@ -206,7 +209,7 @@ function receiveDebug(active, message) {
         if (typeof message.event !== 'string' || message.event.length > 1024 * 1024)
             throw new Error('Invalid debug event size or type');
         event = parseDebugEvent(message.event);
-        validateWasmDebugEvent(event, channel.expected, channel.depth);
+        validateWasmDebugEvent(event, channel.expected, channel.depth, channel.breakpoints);
         if (event.event === 'stopped') channel.depth = event.depth;
     } catch (error) {
         active.settle('error', sessionError('worker-protocol', `Invalid compiled WASM debug event: ${messageOf(error)}`));
@@ -218,11 +221,14 @@ function receiveDebug(active, message) {
         if (!active.settled) return channel.callback(event, {signal: channel.controller.signal});
     }).then(command => {
         if (active.settled) return;
-        const index = WASM_DEBUG_COMMANDS.indexOf(command);
-        if (index < 0) throw new TypeError('Expected a WASM debugger command');
-        channel.expected = command;
+        const reply = normalizeWasmDebugReply(command);
+        const wire = new TextEncoder().encode(JSON.stringify(reply));
+        if (active.settled) return;
+        channel.replyBytes.set(wire);
+        channel.expected = reply.command;
+        if (reply.breakpoints) channel.breakpoints = reply;
         channel.pending = false;
-        Atomics.store(channel.reply, 0, index + 1);
+        Atomics.store(channel.reply, 0, wire.length);
         Atomics.notify(channel.reply, 0);
     }).catch(error => {
         if (active.settled) return;
