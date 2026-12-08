@@ -322,13 +322,11 @@ index raises error 40 even if an `ELSE` appears later on that line.
 
 This is generated C99 control flow, with no runtime parser or function-pointer
 lookup. All 21 C99 targets support it; compact C89 retains its explicit
-procedure boundary. `ON ... GOTO`, `ON ... GOSUB`, error/event traps, bare `ON`,
-indirect procedure calls and continued `ON` statements remain outside this
-increment. Use the interpreter for those forms. `ON CLOSE`, `ON TIME`,
-`ON MOVE`, `ON MOUSE` and `ON SYS` receive `unsupported-event-handler` at the
-event keyword: the interpreter runs such a handler later, as an implicit GOSUB
-at a statement boundary after its host queues the event, and no compiled
-target declares that event provider.
+procedure boundary. Computed jumps and scoped errors have their own rules.
+See [scoped error trapping](#scoped-error-trapping). `ON CLOSE`, `ON TIME`,
+`ON MOVE`, `ON MOUSE` and `ON SYS` require a graphics host, on either WASM
+application target or native C99 with graphics enabled. See the
+[event handler contract](validation/ide-events-20261204/README.md#language-contract).
 
 ### Array queries and reductions
 
@@ -1096,7 +1094,9 @@ The hosted compiler implements a subset of [run-time EVAL](validation/ide-eval-2
 [raw memory](validation/ide-memory-20261204/README.md), [SYS calls](validation/ide-sys-20261204/README.md),
 [OS commands](validation/ide-oscmd-20261204/README.md) and [CHAIN/RUN](validation/ide-chain-20261204/README.md).
 Each linked contract identifies the required target, options and supported operations.
-Unsupported syntax, including inline assembler, receives a source-positioned diagnostic.
+Inline assembler requires the native memory profile and accepts only `OPT`
+and `NOP` in a single physical record. Other instructions, operands and
+multi-record assembly receive source-positioned diagnostics.
 The compiler also checks unreachable statements in the main program.
 
 File I/O is refused by default on every compiler target with the

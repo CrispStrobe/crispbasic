@@ -1,21 +1,24 @@
 # CrispBASIC
 
 CrispBASIC is a BBC BASIC development kit. It builds on Richard Russell’s
-BBC BASIC for SDL (BBCSDL) interpreter and adds an independent compiler, a
-command-line interface, embeddable runtimes, and tools for shipping and
-debugging BASIC programs.
+[BBC BASIC for SDL (BBCSDL)](https://github.com/rtrussell/BBCSDL) interpreter
+and adds an [independent compiler](COMPILER.md), a [command-line interface](CLI.md),
+[embeddable runtimes](ARCHITECTURE.md), and tools for shipping and debugging
+BASIC programs.
 
 - **Run BASIC** from a terminal, in a desktop SDL application with graphics
-  and sound, or in a restricted WebAssembly runtime in Node.js or a browser.
+  and sound, or in a [restricted WebAssembly runtime](wasm/README.md) in Node.js
+  or a browser.
 - **Compile BASIC** to C99 or compact C89, then build native executables,
   WebAssembly, retrocomputer programs or microcontroller firmware. The
   compiler supports a [documented subset](COMPILER.md#supported-language) of
-  BBC BASIC. See the [current boundaries](COMPILER.md#refusals-and-current-boundaries)
-  for language features and host operations that require the interpreter.
-- **Edit and debug** in native builds of the original SDLIDE and TouchIDE.
-  CrispBASIC also provides a source debugger for independently compiled code.
-- **Package and embed** programs as standalone desktop applications or
-  offline web bundles, or connect BASIC to Brickwright’s simulated devices.
+  BBC BASIC, with [target-specific limits](COMPILER.md#refusals-and-current-boundaries).
+- **Edit and debug** in [native builds of SDLIDE and TouchIDE](docs/ide-build-status.md).
+  CrispBASIC also provides a [source debugger](docs/debug-protocol.md) for
+  independently compiled code.
+- **Package and embed** programs as [standalone desktop applications](SDL-BUNDLING.md)
+  or [offline web bundles](SDL-WEB.md), or connect BASIC to
+  [Brickwright’s simulated devices](BRICKWRIGHT.md).
 
 ## Download the IDEs
 
