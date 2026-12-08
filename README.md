@@ -9,7 +9,9 @@ debugging BASIC programs.
   and sound, or in a restricted WebAssembly runtime in Node.js or a browser.
 - **Compile BASIC** to C99 or compact C89, then build native executables,
   WebAssembly, retrocomputer programs or microcontroller firmware. The
-  compiler supports a documented subset of BBC BASIC.
+  compiler supports a [documented subset](COMPILER.md#supported-language) of
+  BBC BASIC. See the [current boundaries](COMPILER.md#refusals-and-current-boundaries)
+  for language features and host operations that require the interpreter.
 - **Edit and debug** in native builds of the original SDLIDE and TouchIDE.
   CrispBASIC also provides a source debugger for independently compiled code.
 - **Package and embed** programs as standalone desktop applications or
