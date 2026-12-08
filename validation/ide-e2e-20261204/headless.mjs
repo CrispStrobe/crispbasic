@@ -59,7 +59,14 @@ const keys = name === 'SDLIDE' ? [end, edit, save, right, runMenu, runItem] : ne
     [down, enter, {text: 'new-check.bbc'}, enter] :
     [down, down, down, down, tab, down, down, enter, end, edit, escape, enter, down, down, down, down, enter];
 const operations = {}, accepted = [];
-const menuCommands = new Map();
+const menuCommands = new Map(), menuRequests = new Map();
+const inMenuOpening = () => menuStarted !== undefined && menuMs === undefined;
+function recordMenuTiming(timings, key, start) {
+    const sample = timings.get(key) ?? {calls: 0, elapsedMs: 0};
+    sample.calls++;
+    sample.elapsedMs += performance.now() - start;
+    timings.set(key, sample);
+}
 let inputCount = 0, next = 0, nextInput = 1, openedEdit = false, didRun = false, closed = false, injectedEscape = false;
 let runCommand, macroState = false, menuStarted, menuMs, mouseSamples = 0, rightClicked = false, created;
 
@@ -124,7 +131,11 @@ try {
     }
     const provider = {
         eventPendingPath: renderer.eventPendingPath,
-        onOutput: (bytes, context) => renderer.onOutput(bytes, context),
+        async onOutput(bytes, context) {
+            const start = inMenuOpening() ? performance.now() : undefined;
+            await renderer.onOutput(bytes, context);
+            if (start !== undefined) recordMenuTiming(menuRequests, 'output', start);
+        },
         async request(operation, args, context) {
             operations[operation] = (operations[operation] ?? 0) + 1;
             // Keep IDE preferences and undo files in this run's directories.
@@ -139,15 +150,11 @@ try {
                 return [40, 100, 1];
             }
             const isInput = operation === 3 && args[0] >= 0;
-            let menuCommand, commandStarted;
+            let menuCommand;
             if (operation === 40) {
                 const command = Buffer.from(args).toString('latin1');
-                if (menuStarted !== undefined && menuMs === undefined) {
-                    const name = /^(FONT|GSAVE|REFRESH)(?: |$)/i.exec(command)?.[1].toUpperCase() ?? 'other';
-                    menuCommand = menuCommands.get(name) ?? {calls: 0, elapsedMs: 0};
-                    menuCommands.set(name, menuCommand);
-                    commandStarted = performance.now();
-                }
+                if (inMenuOpening())
+                    menuCommand = /^(FONT|GSAVE|REFRESH)(?: |$)/i.exec(command)?.[1].toUpperCase() ?? 'other';
                 if (/^FONT .*FreeMono/i.test(command)) openedEdit = true;
                 if (/^RUN .*?bbcsdl/i.test(command)) {
                     runCommand = command;
@@ -157,7 +164,7 @@ try {
             }
             if (isInput) {
                 inputCount++;
-                if (menuStarted !== undefined && menuMs === undefined && args[0] === 4)
+                if (inMenuOpening() && args[0] === 4)
                     menuMs = performance.now() - menuStarted;
                 if (newFile && next === keys.length) {
                     const bytes = await readFile(starterFile).catch(error => {
@@ -176,6 +183,7 @@ try {
                     next++;
                     if (value === runMenu) menuStarted = performance.now();
                     await inject(value);
+                    if (value === runMenu) recordMenuTiming(menuRequests, 'inject', menuStarted);
                     let delay = 2;
                     if (value?.text) delay = value.text.length + 5;
                     else if (value === enter || value === escape || value === save) delay = 10;
@@ -190,10 +198,11 @@ try {
                     return {status: 17};
                 }
             }
+            const start = inMenuOpening() ? performance.now() : undefined;
             const reply = await renderer.request(operation, args, context);
-            if (menuCommand) {
-                menuCommand.calls++;
-                menuCommand.elapsedMs += performance.now() - commandStarted;
+            if (start !== undefined) {
+                recordMenuTiming(menuRequests, operation === 41 ? `41:${args[0]}` : operation, start);
+                if (menuCommand) recordMenuTiming(menuCommands, menuCommand, start);
             }
             if (operation === 24) assert.ok(reply[0] || reply.status === 17, 'event request had no waiting event');
             if (isInput && Array.isArray(reply) && reply[0] >= 0) accepted.push(reply[0]);
@@ -218,7 +227,7 @@ try {
     assert.equal(bmpSha256, 'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd',
         'child program screenshot matches the pinned interpreter');
     const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, savedFile, bmpSha256,
-        ...(name === 'SDLIDE' ? {menuMs, menuCommands: Object.fromEntries(menuCommands)} : {})};
+        ...(name === 'SDLIDE' ? {menuMs, menuRequests: Object.fromEntries(menuRequests), menuCommands: Object.fromEntries(menuCommands)} : {})};
     await writeFile(join(directory, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary));
 } catch (error) {

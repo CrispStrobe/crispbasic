@@ -289,8 +289,14 @@ milliseconds in `menu-profile.csv` by renderer operation and in
 `menu-oscli-profile.csv` by `FONT`, `GSAVE`, `REFRESH` and other OS commands.
 The pipe-based [headless replay](headless.mjs) records the same OS command
 categories for its Run-menu sample in `summary.json` under `menuCommands`.
+The `menuRequests` section breaks down the sample by renderer operation,
+with separate totals for VDU output and synthetic input injection.
 The pipe timings include the renderer round trip, and both measurements
-end at the first menu input poll.
+end at the first menu input poll. Reading the viewport height once per
+hit test reduced operation 51 from 12 to 10 requests in each of six
+matched macOS pipe replays. With alternating run order, the three quieter
+replays per build measured about 67 ms before and 71 ms after at the median.
+The File and Run first frames matched byte for byte in both themes.
 
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
