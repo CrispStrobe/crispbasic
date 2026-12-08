@@ -169,8 +169,8 @@ static const unsigned char *cb_os_setup(unsigned char *dst, const unsigned char 
 }
 #ifdef CB_GRAPHICS_HOST
 static unsigned char cb_host_text_bytes[65536];
-/* The pipe renderer returns two words of text per operation 41.
- * The in-process renderer's operation 54 fills its sixteen-word reply. */
+/* An older pipe host returns two words of text with operation 41.
+ * The in-process renderer and an opted-in pipe host can use operation 54. */
 static size_t cb_host_text_read(int32_t selector) {
 #if defined(_WIN32) && defined(CRISPBASIC_SDL_IN_PROCESS)
     if (selector == 2 || selector == 3) {
@@ -190,12 +190,16 @@ static size_t cb_host_text_read(int32_t selector) {
     }
 #endif
 #if defined(CRISPBASIC_SDL_IN_PROCESS)
-    enum { operation = 54, result_words = 16 };
+    const int wide = 1;
+#elif defined(__wasm__)
+    const int wide = 0;
 #else
-    enum { operation = 41, result_words = 3 };
+    const char *capability = getenv("CRISPBASIC_GFX_WIDE_TEXT");
+    const int wide = capability && capability[0] == '1' && capability[1] == 0;
 #endif
+    const int operation = wide ? 54 : 41, result_words = wide ? 16 : 3;
     const size_t chunk_bytes = (result_words - 1) * 4;
-    int32_t args[2], results[result_words];
+    int32_t args[2], results[16];
     size_t length = 0, offset = 0, i;
     do {
         args[0] = selector; args[1] = (int32_t)offset;

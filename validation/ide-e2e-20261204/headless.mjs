@@ -69,6 +69,7 @@ function recordMenuTiming(timings, key, start) {
 }
 let inputCount = 0, next = 0, nextInput = 1, openedEdit = false, didRun = false, closed = false, injectedEscape = false;
 let runCommand, macroState = false, menuStarted, menuMs, mouseSamples = 0, rightClicked = false, created;
+let launchStarted, firstInputMs;
 
 const combine = ([lo, hi]) => BigInt(hi) << 32n | BigInt(lo >>> 0);
 async function address(symbol) {
@@ -92,10 +93,10 @@ async function call(symbol, argument, acceptEscape = false) {
     }
     return combine(reply);
 }
-function directoryReply(path, offset) {
-    const value = Buffer.from(path + '/'), chunk = Buffer.alloc(8);
+function directoryReply(path, offset, words) {
+    const value = Buffer.from(path + '/'), chunk = Buffer.alloc((words - 1) * 4);
     if (offset < value.length) value.copy(chunk, 0, offset, Math.min(value.length, offset + chunk.length));
-    return [value.length, chunk.readInt32LE(0), chunk.readInt32LE(4)];
+    return [value.length, ...Array.from({length: words - 1}, (_, index) => chunk.readInt32LE(index * 4))];
 }
 async function screenshotExists() {
     try { return (await stat(screenshot)).size > 0; }
@@ -130,7 +131,7 @@ try {
         assert.equal(await call(push, event, code === escape), 1n);
     }
     const provider = {
-        eventPendingPath: renderer.eventPendingPath,
+        eventPendingPath: renderer.eventPendingPath, wideHostText: renderer.wideHostText,
         async onOutput(bytes, context) {
             const start = inMenuOpening() ? performance.now() : undefined;
             await renderer.onOutput(bytes, context);
@@ -139,8 +140,9 @@ try {
         async request(operation, args, context) {
             operations[operation] = (operations[operation] ?? 0) + 1;
             // Keep IDE preferences and undo files in this run's directories.
-            if (operation === 41 && args[0] === 3) return directoryReply(userDirectory, args[1]);
-            if (operation === 41 && args[0] === 4) return directoryReply(tempDirectory, args[1]);
+            const hostText = operation === 41 || operation === 54;
+            if (hostText && (args[0] === 3 || args[0] === 4))
+                return directoryReply(args[0] === 3 ? userDirectory : tempDirectory, args[1], context.resultCount);
             if (operation === 41 && args[0] === 8) macroState = true;
             if (newFile && operation === 5 && inputCount > 0 && !rightClicked && ++mouseSamples === 2) {
                 // TouchIDE polls button state. Supply one right click in
@@ -163,6 +165,7 @@ try {
                 }
             }
             if (isInput) {
+                firstInputMs ??= performance.now() - launchStarted;
                 inputCount++;
                 if (inMenuOpening() && args[0] === 4)
                     menuMs = performance.now() - menuStarted;
@@ -201,7 +204,7 @@ try {
             const start = inMenuOpening() ? performance.now() : undefined;
             const reply = await renderer.request(operation, args, context);
             if (start !== undefined) {
-                recordMenuTiming(menuRequests, operation === 41 ? `41:${args[0]}` : operation, start);
+                recordMenuTiming(menuRequests, hostText ? `${operation}:${args[0]}` : operation, start);
                 if (menuCommand) recordMenuTiming(menuCommands, menuCommand, start);
             }
             if (operation === 24) assert.ok(reply[0] || reply.status === 17, 'event request had no waiting event');
@@ -209,6 +212,7 @@ try {
             return reply;
         }
     };
+    launchStarted = performance.now();
     const result = await runCompiledNativeGraphics(localExecutable, {args: name === 'SDLIDE' ? ['-t', file] : [],
         cwd: work, provider, signal, timeoutMs: 470000, maxGraphicsRequests: 100000});
     await renderer.close();
@@ -226,7 +230,7 @@ try {
     const bmpSha256 = digest(await readFile(screenshot));
     assert.equal(bmpSha256, 'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd',
         'child program screenshot matches the pinned interpreter');
-    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, savedFile, bmpSha256,
+    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, firstInputMs, accepted, savedFile, bmpSha256,
         ...(name === 'SDLIDE' ? {menuMs, menuRequests: Object.fromEntries(menuRequests), menuCommands: Object.fromEntries(menuCommands)} : {})};
     await writeFile(join(directory, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary));

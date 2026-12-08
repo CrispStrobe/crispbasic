@@ -33,7 +33,9 @@ const error = (code, message) => new NativeSDLGraphicsError(code, message);
  * Windows SDL denies deletion of open inputs and opens outputs exclusively,
  * so it uses fresh filenames and atomically publishes replies after close.
  */
-export function nativeSDLGraphicsSource({eventNotification = false, windows = false, sequencedFiles = windows} = {}) {
+export function nativeSDLGraphicsSource({
+    eventNotification = false, windows = false, sequencedFiles = windows, wideHostText = false
+} = {}) {
     return `DIM a%(13),r%(15),evh%(5),evq%(31,3),si%%(15),ss$(15),sk%(15),cs%(26),cl%(5),cb$(5),cwd%% 4095
 seq%=0:op%=0:esc%=0:pend%=0:phase%=0:f%=0:rc%=0:started%=0:evr%=0:evw%=0:evp%%=0:lr%=TIME
 osdir$="":oserr$="":cz%=0:home$=FNcwd
@@ -135,7 +137,10 @@ esc%=a%(0)<>0
 WHEN 22:PROCsys:rc%=2
 WHEN 40:PROCoscli(text$):rc%=1
 WHEN 41:PROChosttext(a%(0),a%(1)):rc%=3
-WHEN 42:r%(0)=FNenter(text$):IF r%(0)=0 THEN osdir$=text$:r%(0)=FNenter(home$)
+${wideHostText ? `WHEN 54:
+IF a%(0)<0 OR a%(0)>7 OR a%(1)<0 THEN ERROR 254,"Invalid wide host text request"
+PROChosttext(a%(0),a%(1)):rc%=16
+` : ''}WHEN 42:r%(0)=FNenter(text$):IF r%(0)=0 THEN osdir$=text$:r%(0)=FNenter(home$)
 rc%=1
 WHEN 23:PROCtrap(a%(0),a%(1))
 WHEN 24
@@ -442,7 +447,14 @@ WHEN 6:t$=CHR$(@platform% AND 255)+CHR$((@platform% >>> 8) AND 255)+CHR$((@platf
 WHEN 7:t$=FNcwd
 ENDCASE
 r%(0)=LEN(t$):r%(1)=0:r%(2)=0
-FOR j%=0 TO 7
+${wideHostText ? `IF op%=54 THEN
+SYS "SDL_memset",^r%(1),0,60
+c%=LEN(t$)-o%
+IF c%>60 THEN c%=60
+IF c%>0 THEN SYS "SDL_memcpy",^r%(1),PTR(t$)+o%,c%
+ENDPROC
+ENDIF
+` : ''}FOR j%=0 TO 7
 IF o%+j%<LEN(t$) THEN c%=ASC(MID$(t$,o%+j%+1,1)):r%(1+j% DIV 4)=r%(1+j% DIV 4) OR (c% << (8*(j% MOD 4)))
 NEXT
 ENDPROC
@@ -720,7 +732,7 @@ export async function createNativeSDLGraphics(options = {}) {
         await mkdir(join(directory, 'extract'));
         const eventPendingPath = join(directory, 'event-pending.bin');
         await writeFile(eventPendingPath, Buffer.alloc(1), {flag: 'wx', mode: 0o600});
-        const source = nativeSDLGraphicsSource({eventNotification: true, windows});
+        const source = nativeSDLGraphicsSource({eventNotification: true, windows, wideHostText: true});
         const bundled = await bundleSDL(source, {filename: join(directory, 'renderer.bas'),
             output: join(directory, configuration.platform === 'darwin' ? 'renderer.app.zip' : windows ? 'renderer.exe' : 'renderer'),
             runtimePack: pack, target, title: 'CrispBASIC compiled graphics',
@@ -792,7 +804,7 @@ export async function createNativeSDLGraphics(options = {}) {
         // compiled program may read or write in this renderer.
         const memory = createRendererMemoryPolicy(message => error('memory-refused', message));
         const provider = {
-            receipt, eventPendingPath,
+            receipt, eventPendingPath, wideHostText: true,
             get pid() { return child.pid; },
             get closed() { return closing || disposed; },
             get stats() { return {requests, outputBytes, queuedBytes, pending, sequence}; },

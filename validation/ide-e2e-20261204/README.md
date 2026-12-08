@@ -298,6 +298,14 @@ matched macOS pipe replays. With alternating run order, the three quieter
 replays per build measured about 67 ms before and 71 ms after at the median.
 The File and Run first frames matched byte for byte in both themes.
 
+The pipe replay also reports `firstInputMs` from compiled-process launch
+to the first input poll, with the renderer already running. In three
+paired macOS dummy-display replays per editor, wide host-text replies
+reduced the median from 873 to 649 ms for SDLIDE and from 289 to 173 ms
+for TouchIDE. The saved program and child screenshot matched the
+three-word reply runs. These are local launch measurements for the
+pipe renderer.
+
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s
 compiled and 0.41 s interpreted. Timing starts at process launch and ends at

@@ -13,6 +13,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   [compiled WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger).
 - Let compiled WASM programs delete closed files in their
   [managed workspace](COMPILED-WASM.md#managed-file-workspace).
+- Speed up compiled IDE startup over the native SDL pipe by returning
+  more [host text](docs/compiled-graphics-abi.md#wide-host-text-revision-6-operation-54)
+  per request.
 
 ## [0.1.0-dev.10] - 2026-12-08
 

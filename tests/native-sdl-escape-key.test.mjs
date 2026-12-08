@@ -100,7 +100,7 @@ test('compiled *ESC, *SYS and @flags% execute through the native SDL pipe', sdlE
         'ON ERROR PRINT "unexpected";ERR:END', 'PRINT ;~@flags%', 'END', ''].join('\n'));
     const result = await runCompiledNativeSDL(executable, {timeoutMs: 20000, sdl: {runtimePack: pack, env}});
     assert.equal(result.exitCode, 0, result.stderr.toString());
-    assert.equal(result.graphics.graphicsRevision, 5);
+    assert.equal(result.graphics.graphicsRevision, 6);
     assert.deepEqual(result.requests.map(record => record.operation), [19, 17, 19, 18, 19, 17, 19, 18, 19, 17, 18, 19, 18, 19, 21, 19]);
     const flags = result.stdout.toString('latin1').trim().split(/\r?\n/).map(text => parseInt(text, 16) | 0);
     assert.equal(flags.length, 8, result.stdout.toString('latin1'));
