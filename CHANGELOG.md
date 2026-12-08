@@ -9,6 +9,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Add physical-line and BASIC-line breakpoints to the
+  [compiled WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger).
+- Let compiled WASM programs delete closed files in their
+  [managed workspace](COMPILED-WASM.md#managed-file-workspace).
+
 ## [0.1.0-dev.10] - 2026-12-08
 
 ### Compiler and execution hosts

@@ -2579,7 +2579,7 @@ export const fileIORuntime = String.raw`
  * must not publish that window merely because libc flushes open FILE streams.
  * No interpreter parser, file-control block or implementation is embedded. */
 #ifdef CB_WASM_FILE_IO
-/* Operations 0–5 are open, close, read, write, seek and tell. */
+/* Operations 0–6 are open, close, read, write, seek, tell and delete. */
 __attribute__((import_module("crispbasic_file"), import_name("request")))
 extern int32_t cb_workspace_request(int32_t operation, int32_t handle, int32_t first, int32_t second);
 typedef int32_t cb_stream;

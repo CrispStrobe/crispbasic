@@ -1341,8 +1341,10 @@ class Parser {
                 this.error('OS command *DIR prints a directory listing laid out by the interpreter\'s own COUNT and WIDTH; ' +
                     'only the native target with file I/O enabled runs it', t, 'unsupported-os-command');
         } else if (decision.family === 'files') {
-            if (!this.nativeHost) this.graphics(t);
-            else if (!this.allowFileIO)
+            if (!this.nativeHost) {
+                if (this.allowFileIO && ['del', 'delete', 'era', 'erase'].includes(name)) this.hasFileIO = true;
+                else this.graphics(t);
+            } else if (!this.allowFileIO)
                 this.error(`OS command *${name.toUpperCase()} needs hosted file I/O; enable file I/O for the native target`,
                     t, 'unsupported-os-command');
         }

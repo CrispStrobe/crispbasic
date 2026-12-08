@@ -4,7 +4,7 @@
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 256;
 const MAX_CHANNELS = 8;
-const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5;
+const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5, DELETE = 6;
 const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
 const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength');
 const {get: typedArrayName} = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag);
@@ -60,6 +60,15 @@ export function workspaceTransport(snapshot, memoryBytes) {
 
     return {
         request(operation, handle, first, second) {
+            if (operation === DELETE) {
+                if (handle !== 0 || second < 1 || second > 255) return -1;
+                const name = String.fromCharCode(...memoryBytes(first, second));
+                const file = files.get(name);
+                if (!file || [...channels.values()].some(channel => channel.file === file)) return -1;
+                files.delete(name);
+                capacity -= file.bytes.length;
+                return 0;
+            }
             if (operation === OPEN) {
                 if (handle < 0 || handle > 2 || second < 1 || second > 255) return 0;
                 const name = String.fromCharCode(...memoryBytes(first, second));

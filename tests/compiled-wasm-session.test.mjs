@@ -17,6 +17,17 @@ test('worker returns actual WASI raw bytes and nonzero process exit unchanged', 
     assert.equal(Object.hasOwn(result, 'workspace'), false);
 });
 
+test('direct and worker deletion affects only the returned workspace', async () => {
+    const wasm = compiledSessionFixture('workspace-delete');
+    const workspace = {[SESSION_WORKSPACE_FILE]: Uint8Array.of(42), 'keep.bbc': Uint8Array.of(1)};
+    for (const run of [runCompiledWasm, runCompiledWasmInWorker]) {
+        const result = await run(wasm, {workspace});
+        assert.deepEqual(result.workspace, {'keep.bbc': Uint8Array.of(1)});
+        assert.deepEqual(workspace[SESSION_WORKSPACE_FILE], Uint8Array.of(42));
+        await assert.rejects(run(wasm, {workspace: result.workspace}), {code: 'wasm-trap'});
+    }
+});
+
 test('direct and worker workspaces accept Latin-1 paths and reject supplementary Unicode', async () => {
     const application = compiledSessionFixture('workspace');
     const name = 'caf\u00e9/\u00e9tude.bbc';

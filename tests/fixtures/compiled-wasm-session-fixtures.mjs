@@ -29,7 +29,7 @@ export const SESSION_BYTES = Uint8Array.from([0, 0x41, 0x80, 0xff, 13, 10]);
 export const SESSION_WORKSPACE_FILE = 'docs/replay.bin';
 
 /** echo, fresh-memory, output, trap-after-output, exit, loop, empty,
- * output-loop, stream-sequence, long-output or workspace. */
+ * output-loop, stream-sequence, long-output, workspace or workspace-delete. */
 export function compiledSessionFixture(kind = 'output') {
     const imports = [];
     const types = [funcType([])];
@@ -45,7 +45,15 @@ export function compiledSessionFixture(kind = 'output') {
     view.setUint32(0, 64, true);
     let body = [];
     if (kind === 'loop') body = [0x03, 0x40, 0x0c, 0, 0x0b];
-    else if (kind === 'workspace') {
+    else if (kind === 'workspace-delete') {
+        const request = importFunction('request', [0x7f, 0x7f, 0x7f, 0x7f], [0x7f], 'crispbasic_file');
+        const name = encoder.encode(SESSION_WORKSPACE_FILE);
+        data.set(name);
+        body = [
+            ...constant(6), ...constant(0), ...constant(0), ...constant(name.length), ...call(request),
+            0x04, 0x40, 0x00, 0x0b // A failed deletion traps.
+        ];
+    } else if (kind === 'workspace') {
         const request = importFunction('request', [0x7f, 0x7f, 0x7f, 0x7f], [0x7f], 'crispbasic_file');
         const name = encoder.encode(SESSION_WORKSPACE_FILE);
         data.set(name);

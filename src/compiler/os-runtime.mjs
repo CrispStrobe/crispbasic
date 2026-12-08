@@ -395,6 +395,15 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
     case CB_OS_CD: case CB_OS_CHDIR: case CB_OS_DEL: case CB_OS_DELETE: case CB_OS_ERA: case CB_OS_ERASE:
     case CB_OS_LOCK: case CB_OS_MD: case CB_OS_MKDIR: case CB_OS_RD: case CB_OS_REN: case CB_OS_RENAME:
     case CB_OS_RMDIR: case CB_OS_UNLOCK: {
+#ifdef CB_WASM_FILE_IO
+        if (index == CB_OS_DEL || index == CB_OS_DELETE || index == CB_OS_ERA || index == CB_OS_ERASE) {
+            unsigned char path[0x100];
+            cb_os_setup(path, p, ".bbc", ' ', NULL);
+            if (cb_workspace_request(6, 0, (int32_t)(uintptr_t)path, (int32_t)strlen((const char *)path)))
+                cb_os_error(254, "Bad command");
+            break;
+        }
+#endif
 #if defined(CB_OS_FS_LOCAL) && !defined(_WIN32)
         unsigned char path1[0x200], path2[0x200], flag = 0;
         int failed = 0;
@@ -441,7 +450,7 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         }
         if (failed) { cb_os_error(254, "Bad command"); }
 #elif defined(CB_GRAPHICS_HOST) && (!defined(CB_OS_NATIVE) || defined(CRISPBASIC_SDL_IN_PROCESS))
-        /* The graphics host's filesystem is this program's only filesystem.
+        /* The graphics host supplies file commands outside the managed workspace subset.
          * *CD without a name prints the host's directory through this
          * program's own output, so COUNT and the stream order stay exact. */
         unsigned char path1[0x200], flag = 0;

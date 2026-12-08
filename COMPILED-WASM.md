@@ -248,6 +248,12 @@ components. Empty components, `.`, `..`, drive names and backslashes are
 rejected. BASIC's default `.bbc` extension still applies. Up to 256 files,
 16 MiB of file data and eight open channels fit in a workspace.
 
+With the same file I/O opt-in, `*DELETE`, `*DEL`, `*ERASE` and `*ERA`
+remove closed files from the workspace. A missing or open file raises BASIC
+error 254. A known command such as `OSCLI "DELETE " + filename$` enables
+the same support. Deletion appears in the next successful workspace
+snapshot.
+
 Each run starts with a copy. A zero exit status returns a fresh
 `result.workspace` snapshot, and buffered writes follow the BASIC rules for
 `CLOSE#` and `END`. Pass the snapshot into another invocation to reopen files
