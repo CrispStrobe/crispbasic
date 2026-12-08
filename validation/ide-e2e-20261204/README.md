@@ -284,7 +284,13 @@ verifier checks the actual driver and window flags before clicking the
 menus. VSync is disabled for this probe because Cocoa OpenGL can wait
 indefinitely for a hidden window to refresh. The measurement ends at
 SDLIDE's first input poll after drawing, with the window hidden throughout.
-Add `CRISPBASIC_IDE_PROFILE=1` to record time spent by renderer operation.
+Add `CRISPBASIC_IDE_PROFILE=1` to record call counts and cumulative
+milliseconds in `menu-profile.csv` by renderer operation and in
+`menu-oscli-profile.csv` by `FONT`, `GSAVE`, `REFRESH` and other OS commands.
+The pipe-based [headless replay](headless.mjs) records the same OS command
+categories for its Run-menu sample in `summary.json` under `menuCommands`.
+The pipe timings include the renderer round trip, and both measurements
+end at the first menu input poll.
 
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s

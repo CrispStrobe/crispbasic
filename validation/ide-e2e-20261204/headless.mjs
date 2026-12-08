@@ -59,6 +59,7 @@ const keys = name === 'SDLIDE' ? [end, edit, save, right, runMenu, runItem] : ne
     [down, enter, {text: 'new-check.bbc'}, enter] :
     [down, down, down, down, tab, down, down, enter, end, edit, escape, enter, down, down, down, down, enter];
 const operations = {}, accepted = [];
+const menuCommands = new Map();
 let inputCount = 0, next = 0, nextInput = 1, openedEdit = false, didRun = false, closed = false, injectedEscape = false;
 let runCommand, macroState = false, menuStarted, menuMs, mouseSamples = 0, rightClicked = false, created;
 
@@ -138,8 +139,15 @@ try {
                 return [40, 100, 1];
             }
             const isInput = operation === 3 && args[0] >= 0;
+            let menuCommand, commandStarted;
             if (operation === 40) {
                 const command = Buffer.from(args).toString('latin1');
+                if (menuStarted !== undefined && menuMs === undefined) {
+                    const name = /^(FONT|GSAVE|REFRESH)(?: |$)/i.exec(command)?.[1].toUpperCase() ?? 'other';
+                    menuCommand = menuCommands.get(name) ?? {calls: 0, elapsedMs: 0};
+                    menuCommands.set(name, menuCommand);
+                    commandStarted = performance.now();
+                }
                 if (/^FONT .*FreeMono/i.test(command)) openedEdit = true;
                 if (/^RUN .*?bbcsdl/i.test(command)) {
                     runCommand = command;
@@ -183,6 +191,10 @@ try {
                 }
             }
             const reply = await renderer.request(operation, args, context);
+            if (menuCommand) {
+                menuCommand.calls++;
+                menuCommand.elapsedMs += performance.now() - commandStarted;
+            }
             if (operation === 24) assert.ok(reply[0] || reply.status === 17, 'event request had no waiting event');
             if (isInput && Array.isArray(reply) && reply[0] >= 0) accepted.push(reply[0]);
             return reply;
@@ -205,7 +217,8 @@ try {
     const bmpSha256 = digest(await readFile(screenshot));
     assert.equal(bmpSha256, 'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd',
         'child program screenshot matches the pinned interpreter');
-    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, savedFile, bmpSha256, menuMs};
+    const summary = {name, exitCode: result.exitCode, chained: renderer.chained, operations, accepted, savedFile, bmpSha256,
+        ...(name === 'SDLIDE' ? {menuMs, menuCommands: Object.fromEntries(menuCommands)} : {})};
     await writeFile(join(directory, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
     console.log(JSON.stringify(summary));
 } catch (error) {
