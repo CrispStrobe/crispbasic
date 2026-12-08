@@ -31,6 +31,24 @@ of those two source files, **not an IDE distribution manifest**. Brickwright's
 Code editor is a separate consumer; its build and packaging belong to
 [Brickwright](../BRICKWRIGHT.md).
 
+## 0.1.0-dev.10 package verification
+
+The [tagged build](https://github.com/CrispStrobe/crispbasic/actions/runs/47990603561)
+produced both editors for all six desktop targets. The packaged fixtures ran
+from paths with spaces. Linux x64 and ARM64 preserved the same 233-byte
+edit in both editors and produced matching child output. Their SDLIDE Run
+menu took 67 ms and 103 ms respectively in the dummy display probe. Windows
+hidden native-window menu medians ranged from 9–11 ms on x64 and 8–9 ms on
+ARM64.
+
+The Apple silicon ZIPs were also downloaded and checked locally. SDLIDE
+saved and reopened a file before running it, and TouchIDE reopened that
+saved file. Both produced the same child screenshot. SDLIDE passed File
+and Run menu contrast checks in light and dark mode and opened through
+macOS Launch Services. Hidden Cocoa medians ranged from 37–54 ms in that
+session. The Linux timing is a single Run-menu sample. The macOS and
+Windows medians cover all six menus and use five samples per menu.
+
 ## Native host and interpreter-backed package formats
 
 The [SDL target catalog](../scripts/sdl-native-targets.mjs) and
