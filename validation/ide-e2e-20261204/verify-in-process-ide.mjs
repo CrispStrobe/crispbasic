@@ -13,7 +13,8 @@ import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
-    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours, verifyFileMenuHoverColours} from './sdlide-ui-probe.mjs';
+    recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours,
+    verifyFileMenuHoverColours, verifyRunMenuColours} from './sdlide-ui-probe.mjs';
 import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from './touchide-files-probe.mjs';
 import {makeHello} from './make-hello.mjs';
@@ -75,7 +76,9 @@ const scenarios = [recovery, chooser, addin, requestedTap, reopen, process.env.C
     newFile, debug, ui, files, menuTiming];
 if (scenarios.filter(Boolean).length > 1) throw new Error('Choose one IDE scenario');
 const savedFixture = reopen ? await readFile(values.reopen) : undefined;
-if (reopen) assert.deepEqual(savedFixture, makeHello(' headless-check'), 'Reopen requires the saved IDE edit fixture');
+const savedRemark = reopen ? ['', chooserRemark].map(remark => remark + ' headless-check')
+    .find(remark => savedFixture.equals(makeHello(remark))) : undefined;
+if (reopen) assert.ok(savedRemark, 'Reopen requires an exact saved IDE edit fixture');
 const scratch = await mkdtemp(windows ? join(tmpdir(), 'cbide-') : '/tmp/crispbasic-ide-in-process-'), result = resolve(output);
 const state = join(scratch, 'state');
 const inputReady = join(scratch, 'input-ready');
@@ -197,7 +200,7 @@ async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
     let fixtureReady = false;
     child.stdout.on('data', chunk => {
         stdout = (stdout + chunk.toString('latin1')).slice(-16000);
-        if (reopen && stdout.includes('IDE e2e runs headless-check')) reopenedEditVisible = true;
+        if (reopen && stdout.includes('IDE e2e runs' + savedRemark)) reopenedEditVisible = true;
         if (menuTiming && !fixtureReady && stdout.includes('IDE e2e runs')) {
             fixtureReady = true;
             writeFileSync(inputReady, '');
@@ -395,11 +398,18 @@ PROCrespond`) + profiling;
     if (ui) {
         await mkdir(result);
         for (const file of ['light-file-menu.bmp', 'dark-file-menu.bmp', 'dark-mode.bmp', 'keyword-tooltip.bmp',
-            'light-title-hover.bmp', 'dark-title-hover.bmp', 'light-row-hover.bmp', 'dark-row-hover.bmp']) {
+            'light-title-hover.bmp', 'dark-title-hover.bmp', 'light-row-hover.bmp', 'dark-row-hover.bmp',
+            'light-run-menu.bmp', 'dark-run-menu.bmp']) {
             await copyFile(join(directory, file), join(result, file)).catch(error => {
                 if (error.code !== 'ENOENT') throw error;
             });
         }
+    }
+    if (!windows && menuTiming && run.code === 'timeout') {
+        await mkdir(result, {recursive: true});
+        await copyFile(join(directory, 'menu-timing.csv'), join(result, 'menu-timing.csv')).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+        });
     }
     if (windows && (run.code === 'timeout' || (tap && run.code !== 7) || (debug && run.code !== 0))) {
         await mkdir(result, {recursive: true});
@@ -467,14 +477,15 @@ PROCrespond`) + profiling;
         assert.deepEqual([...screenshot.subarray(pixel, pixel + 3)], [16, 16, 16], 'dark editor background');
         if (readableMenus) {
             for (const theme of ['light', 'dark']) {
-                const [menu, title, row] = await Promise.all(['file-menu', 'title-hover', 'row-hover']
+                const [menu, title, row, runMenu] = await Promise.all(['file-menu', 'title-hover', 'row-hover', 'run-menu']
                     .map(state => readFile(join(result, `${theme}-${state}.bmp`))));
                 verifyFileMenuColours(menu, theme === 'dark');
                 verifyFileMenuHoverColours(title, row, theme === 'dark', {windows});
+                verifyRunMenuColours(runMenu, theme === 'dark');
             }
         }
         const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',
-            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true} : {})};
+            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true, runMenuColours: ['light', 'dark']} : {})};
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary) + '\n');
         console.log(JSON.stringify(summary));
     } else {

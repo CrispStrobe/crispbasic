@@ -99,8 +99,9 @@ jobs:
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-menus"
           CRISPBASIC_IDE_MENU_TIMING=1 node "$scripts/verify-in-process-ide.mjs" \
             --app ".build/Installed SDLIDE/CrispBASIC SDLIDE.app" "$results/sdlide-menu-timing"
-          CRISPBASIC_IDE_TAP=1 node "$scripts/verify-in-process-ide.mjs" \
-            --app ".build/Installed TouchIDE/CrispBASIC TouchIDE.app" "$results/touchide-tap"
+          node "$scripts/verify-in-process-ide.mjs" \
+            --app ".build/Installed TouchIDE/CrispBASIC TouchIDE.app" "$results/touchide-reopen" \
+            --reopen "$results/sdlide-chooser/saved.bbc"
       - name: Retain qualified macOS packages
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -152,7 +153,15 @@ jobs:
           tar -xzf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C '.build/Relocated Preview'
           app="$PWD/.build/Relocated Preview/CrispBASIC IDEs"
           export CRISPBASIC_IDE_PREVIEW_HEADLESS=1 CRISPBASIC_IDE_PREVIEW_HOME="$RUNNER_TEMP/ide-preview-state"
+          workspace="$CRISPBASIC_IDE_PREVIEW_HOME/SDLIDE/Workspace"
+          mkdir -p "$workspace"
+          cp "$app/Resources/hello.bbc" "$workspace/crossref.bbc"
+          printf 'previous editor\n' > "$workspace/SDLIDE"
+          ln "$workspace/SDLIDE" "$CRISPBASIC_IDE_PREVIEW_HOME/previous-editor"
           "$app/CrispBASIC SDLIDE"
+          test ! "$workspace/SDLIDE" -ef "$CRISPBASIC_IDE_PREVIEW_HOME/previous-editor"
+          cmp "$app/Resources/hello.bbc" "$workspace/crossref.bbc"
+          cmp "$app/Resources/program/SDLIDE/SDLIDE.bmp" "$workspace/SDLIDE.bmp"
           "$app/CrispBASIC TouchIDE"
           node --input-type=module -e 'import {readFileSync} from "node:fs"; import assert from "node:assert/strict"; for (const name of ["SDLIDE", "touchide"]) assert.ok(readFileSync(`${process.env.CRISPBASIC_IDE_PREVIEW_HOME}/${name}/launch.log`, "utf8").includes(`ready ${name} renderer=`));'
           probe=validation/ide-e2e-20261204/headless.mjs
@@ -204,14 +213,26 @@ jobs:
         if: inputs.platform == 'windows-x64'
         shell: pwsh
         run: .github/scripts/install-windows-nasm.ps1
+      - name: Build the native Windows SDL runtime
+        env:
+          CRISP_BASIC_TARGET: ${{ inputs.platform }}
+        run: npm run build:sdl:native
+      - name: Exercise standalone compiled graphics and a busy timer without desktop windows
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
+        run: node --test --test-concurrency=1 tests/compiler-native-graphics-host.test.mjs tests/compiled-native-sdl.test.mjs
+      - name: Exercise Windows Escape during renderer reply publication
+        env:
+          CRISPBASIC_REQUIRE_NATIVE_SDL: '1'
+          CRISP_BASIC_SDL_RUNTIME_PACK: .build/sdl/native/${{ inputs.platform }}/runtime
+        run: node --test --test-name-pattern=sequenced tests/native-sdl-escape-key.test.mjs
       - name: Build and package both native Windows IDEs
         id: windows-package
         shell: pwsh
         env:
           CRISP_BASIC_TARGET: ${{ inputs.platform }}
         run: |
-          npm run build:sdl:native
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $scripts = 'validation/ide-e2e-20261204'
           $runtime = ".build/sdl/native/$env:CRISP_BASIC_TARGET/runtime"
           node scripts/stage-sdl-fonts.mjs --upstream .build/BBCSDL --runtime-pack $runtime --output .build/windows-ide-fonts

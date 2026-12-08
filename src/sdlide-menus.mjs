@@ -48,20 +48,29 @@ export function fastSDLIDEMenus(source) {
     if (start < 0 || end < 0) throw new Error('Locked SDLIDE menu procedure not found');
     const menu = source.slice(start, end);
     const font = 'OSCLI "FONT " + GUIFont$';
+    const restoreFont = 'OSCLI "FONT " + EditFont$';
     const width = 'FN_stringwidth(';
+    const rowHeight = 'IF m%(I%) = 0 H% += 20 ELSE H% += @vdu%!220 * 2';
     const draw = 'REPEAT\n*REFRESH OFF\nGCOL 128 + COL_GUIBKGD';
     const drawEnd = '*REFRESH\n\nN% = DIM(m%(),1) + 1';
     const foreground = 'VDU 16,30,23,16,64|';
-    if (menu.split(font).length !== 2 || menu.split(width).length !== 6 ||
+    if (menu.split(font).length !== 2 || menu.split(restoreFont).length !== 2 ||
+        menu.split(width).length !== 6 || menu.split(rowHeight).length !== 2 ||
         menu.split(draw).length !== 2 || menu.split(drawEnd).length !== 2 || menu.split(foreground).length !== 2)
         throw new Error('Locked SDLIDE menu measurement no longer matches');
-    const adjusted = menu.replace(font, `${font}
-LOCAL crispWidths%%, crispFast%, crispDrawn%
+    // The GUI font stays selected through drawing and pointer tracking.
+    // Cursor restoration reads the editor font's height after switching back.
+    const fontStart = menu.indexOf(font), restoreAt = menu.indexOf(restoreFont);
+    const cached = menu.slice(0, fontStart) +
+        menu.slice(fontStart, restoreAt).replaceAll('@vdu%!220', 'crispMenuCharHeight%') + menu.slice(restoreAt);
+    const adjusted = cached.replace(font, `${font}
+LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%
 DIM crispWidths%% LOCAL 379
 crispFast%=FALSE
 crispDrawn%=-2
 IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispWidths%%, @memhdc% TO crispFast%
-VDU 5`).replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
+VDU 5
+crispMenuCharHeight%=@vdu%!220`).replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
         .replace(draw, draw.replace('REPEAT\n', 'REPEAT\nIF S%<>crispDrawn% OR Resized% THEN\ncrispDrawn%=S%\n'))
         .replace(foreground, foreground + '\nGCOL COL_GUITEXT')
         .replace(drawEnd, drawEnd.replace('*REFRESH\n', '*REFRESH\nENDIF\n'));

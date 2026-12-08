@@ -107,7 +107,7 @@ transport.
 
 ## Native pipe transport version 2
 
-`runCompiledNativeGraphics` uses two POSIX pipes: fd 3 for requests and fd 4 for
+`runCompiledNativeGraphics` uses two binary pipes. It uses fd 3 for requests and fd 4 for
 replies, identified by `CRISPBASIC_GFX_REQ_FD` and `CRISPBASIC_GFX_RES_FD`.
 The request header is exactly 28 bytes. Every field is little-endian:
 
@@ -155,10 +155,14 @@ headers. Exceeding either limit is a host failure with the already completed
 operation trace and output attached; the rejected operation has no provider
 effects.
 
-The host runs on Linux/macOS. Windows CRT inheritance for additional Node
-pipes is not qualified and is refused before spawning. The generated Windows
-graphics entry also fails explicitly. This transport changes no WASM ABI,
-and does not make desktop graphics available on compact/device targets.
+The native host runs on Linux, macOS and Windows. Windows uses the two
+binary CRT descriptors inherited from Node. The SDL launcher's Windows Job
+Object owns the renderer and any children it starts.
+
+With a renderer notification byte, a clear byte skips the event request.
+A compiled timer handler coalesces ticks received while it runs and yields
+to the interrupted program before serving another tick. Other event kinds
+can still nest. This keeps a slow timer from monopolizing the statement loop.
 
 ## Language details
 

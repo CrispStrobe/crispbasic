@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // A fresh dedicated worker owns each compiled WASM application invocation.
+import {copyWorkspace, validateWorkspace} from './compiled-wasm-workspace.mjs';
 import {CompiledWasmError, WASM_DEBUG_COMMANDS, validateWasmDebugEvent} from './compiled-wasm.mjs';
 import {parseDebugEvent} from './debug-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArguments, graphicsReply} from './graphics-protocol.mjs';
@@ -44,8 +45,14 @@ function copyOptions(options) {
     if (inputLength > 16 * 1024 * 1024) throw new RangeError('compiled WASM input exceeds 16 MiB');
     // structuredClone preserves shared backing stores. Copy admitted byte
     // input explicitly so even a SharedArrayBuffer view is a finite snapshot.
-    const snapshot = options.input instanceof Uint8Array ? {...options, input: Uint8Array.from(options.input)} : options;
-    try { return structuredClone(snapshot); }
+    const {workspace, ...values} = options;
+    const snapshot = values.input instanceof Uint8Array ? {...values, input: Uint8Array.from(values.input)} : values;
+    const files = workspace === undefined ? undefined : copyWorkspace(workspace);
+    try {
+        const copy = structuredClone(snapshot);
+        if (files !== undefined) copy.workspace = files;
+        return copy;
+    }
     catch (error) {
         throw new TypeError('Compiled WASM worker options must be structured-cloneable data, without callbacks', {cause: error});
     }
@@ -252,11 +259,17 @@ function remoteError(value) {
     return new CompiledWasmError(value.code, value.message.slice(0, 4096), details);
 }
 
-function validResult(value) {
-    return value && typeof value === 'object' && Number.isSafeInteger(value.exitCode) &&
+function validResult(value, expectsWorkspace) {
+    if (!(value && typeof value === 'object' && Number.isSafeInteger(value.exitCode) &&
         value.exitCode >= 0 && value.exitCode <= 0xffffffff &&
         value.stdout instanceof Uint8Array && value.stderr instanceof Uint8Array &&
-        typeof value.text === 'string' && Number.isSafeInteger(value.memoryBytes) && value.memoryBytes >= 0;
+        typeof value.text === 'string' && Number.isSafeInteger(value.memoryBytes) && value.memoryBytes >= 0)) return false;
+    const hasWorkspace = Object.hasOwn(value, 'workspace');
+    if (!expectsWorkspace || value.exitCode !== 0) return !hasWorkspace;
+    if (!hasWorkspace) return false;
+    try { validateWorkspace(value.workspace); }
+    catch { return false; }
+    return true;
 }
 
 async function createWorker(url) {
@@ -266,7 +279,7 @@ async function createWorker(url) {
         const {Worker} = await import('node:worker_threads');
         const worker = new Worker(new URL(url), {type: 'module', execArgv: []});
         return {
-            post: message => worker.postMessage(message),
+            post: (message, transfer) => worker.postMessage(message, transfer),
             terminate: () => worker.terminate(),
             listen(message, error, exit) {
                 worker.on('message', message);
@@ -285,7 +298,7 @@ async function createWorker(url) {
     if (typeof Worker !== 'function') throw new Error('This environment does not provide module Workers');
     const worker = new Worker(url, {type: 'module', name: 'CrispBASIC compiled application'});
     return {
-        post: message => worker.postMessage(message),
+        post: (message, transfer) => worker.postMessage(message, transfer),
         terminate: () => worker.terminate(),
         listen(message, error) {
             const onMessage = event => message(event.data);
@@ -342,13 +355,17 @@ export class CompiledWasmSession {
             positiveInteger(timeoutMs, 'timeoutMs');
             if (signal !== undefined && !(signal instanceof AbortSignal)) throw new TypeError('signal must be an AbortSignal');
             if (signal?.aborted) throw sessionError('cancelled', 'Compiled WASM execution was cancelled');
-            if (lastRunId === Number.MAX_SAFE_INTEGER) throw new Error('Compiled WASM run identifiers exhausted');
             application = applicationSnapshot(wasm);
             copied = copyOptions({
                 ...(this.#options.maxOutputBytes === undefined ? {} : {maxOutputBytes: this.#options.maxOutputBytes}),
                 ...(this.#options.maxMemoryBytes === undefined ? {} : {maxMemoryBytes: this.#options.maxMemoryBytes}),
                 ...options
             });
+            // Snapshotting may call workspace accessors that start another
+            // run or dispose the session before this run claims it.
+            if (this.#disposed) throw sessionError('disposed', 'Compiled WASM session is disposed');
+            if (this.#active) throw sessionError('busy', 'Compiled WASM session is already running');
+            if (lastRunId === Number.MAX_SAFE_INTEGER) throw new Error('Compiled WASM run identifiers exhausted');
             graphics = graphicsChannel(onGraphics, copied.maxGraphicsRequests);
             debug = debugChannel(onDebug);
             stream = outputChannel(onStdout, onStderr, copied.maxOutputBytes, Boolean(graphics || debug));
@@ -424,7 +441,7 @@ export class CompiledWasmSession {
                         receiveDebug(active, message);
                     } else if (message.type === 'result' && !active.graphics?.pending && !active.graphics?.error &&
                         !active.debug?.pending && !active.debug?.error && active.debug?.expected !== 'inspect' &&
-                        validResult(message.result) && matchesStream(active.stream, message.result)) {
+                        validResult(message.result, options.workspace !== undefined) && matchesStream(active.stream, message.result)) {
                         active.settle('result', message.result);
                     } else if (message.type === 'error' && !active.stream?.pending && !active.graphics?.pending && !active.debug?.pending) {
                         const error = remoteError(message.error);
@@ -444,10 +461,12 @@ export class CompiledWasmSession {
                 }, error => active.settle('error', sessionError('worker-error', messageOf(error))),
                 code => active.settle('error', sessionError('worker-exit', `Compiled WASM worker exited before reporting a result (${code})`)));
                 if (!active.settled) {
+                    // copyOptions owns every file buffer in this transferable snapshot.
+                    const transfer = Object.values(options.workspace ?? {}).map(bytes => bytes.buffer);
                     try { worker.post({version: 1, type: 'run', runId: active.id, wasm, options,
                         ...(active.stream ? {outputChannel: active.stream.acknowledgement.buffer} : {}),
                         ...(active.graphics ? {graphicsChannel: active.graphics.reply.buffer} : {}),
-                        ...(active.debug ? {debugChannel: active.debug.reply.buffer} : {})}); }
+                        ...(active.debug ? {debugChannel: active.debug.reply.buffer} : {})}, transfer); }
                     catch (error) { active.settle('error', sessionError('worker-message', messageOf(error))); }
                 }
             }

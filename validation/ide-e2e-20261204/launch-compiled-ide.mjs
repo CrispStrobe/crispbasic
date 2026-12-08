@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Entry point of the compiled IDE preview with a separate pipe renderer.
 import {constants} from 'node:fs';
-import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
+import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -18,6 +18,11 @@ const work = join(state, 'Workspace'), user = join(state, 'Preferences');
 await Promise.all([mkdir(work, {recursive: true}), mkdir(user, {recursive: true})]);
 const log = message => appendFile(join(state, 'launch.log'), new Date().toISOString() + ' ' + message + '\n');
 
+async function seedWorkspaceFile(source, destination) {
+    try { await copyFile(source, destination, constants.COPYFILE_EXCL); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+}
+
 // SDLIDE puts this path and @lib$ in one 255-byte *RUN command.
 const temporary = await mkdtemp('/tmp/crispbasic-ide-');
 const controller = new AbortController();
@@ -29,12 +34,20 @@ const headless = process.env.CRISPBASIC_IDE_PREVIEW_HEADLESS === '1';
 let renderer;
 try {
     const program = linux ? join(resources, 'program', name) : join(resources, 'program');
+    const executable = join(work, name);
+    // Keep @dir$ in the workspace and publish the executable on the same
+    // filesystem. A running editor keeps its original executable open.
+    const staging = await mkdtemp(join(work, '.editor-'));
+    try {
+        const staged = join(staging, name);
+        await copyFile(join(program, name), staged);
+        await rename(staged, executable);
+    } finally { await rm(staging, {recursive: true, force: true}); }
     for (const file of await readdir(program)) {
-        await copyFile(join(program, file), join(work, file));
+        if (file !== name) await seedWorkspaceFile(join(program, file), join(work, file));
     }
     const demo = join(work, 'hello.bbc');
-    try { await copyFile(join(resources, 'hello.bbc'), demo, constants.COPYFILE_EXCL); }
-    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    await seedWorkspaceFile(join(resources, 'hello.bbc'), demo);
     const [{createNativeSDLGraphics}, {runCompiledNativeGraphics}] = await Promise.all([
         import('./src/native-sdl-graphics.mjs'), import('./src/compiled-native-graphics-host.mjs')
     ]);
@@ -65,7 +78,7 @@ try {
             return renderer.request(operation, args, context);
         }
     };
-    const result = await runCompiledNativeGraphics(join(work, name), {
+    const result = await runCompiledNativeGraphics(executable, {
         provider, cwd: work, args: name === 'SDLIDE' ? ['-t', demo] : [],
         signal: controller.signal, timeoutMs: 24 * 60 * 60 * 1000, maxOutputBytes: 64 << 20,
         maxGraphicsRequests: 1000000, maxGraphicsBytes: 64 << 20

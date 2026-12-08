@@ -309,9 +309,10 @@ edit and save the fixture before launching it. The verifier compares every
 byte of the saved tokenized program. Set `CRISPBASIC_IDE_NEW_FILE=1`
 for the TouchIDE starter-file scenario. `CRISPBASIC_IDE_FILES=1` checks
 rename, copy, delete, paste and new folder on a disposable TouchIDE fixture.
-`CRISPBASIC_IDE_UI=1` captures SDLIDE’s File menu in light and dark mode and
-a populated keyword tooltip. For an app built with `--readable-menus`, it
-checks the rendered text colours of active New and disabled Save in both menus. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
+`CRISPBASIC_IDE_UI=1` captures SDLIDE’s File and Run menus in light and dark
+mode and a populated keyword tooltip. For an app built with `--readable-menus`,
+it checks the text colours of active New and Run Program and disabled Save
+and Stop. `CRISPBASIC_IDE_DEBUG=1` exercises SDLIDE breakpoints, the step
 commands, Stop and Run after debugging. `CRISPBASIC_IDE_PROFILE=1` records
 SDLIDE menu timing by renderer operation.
 
@@ -338,7 +339,8 @@ node validation/ide-e2e-20261204/bundle-linux.mjs OUT RUNTIME_IDE APPS
 `RUNTIME_IDE` is a Linux SDL pack staged with `stage:sdl-fonts` and `stage:ide`.
 Keep both launchers beside `Resources` when moving the package. The launchers
 store each editor's workspace below `$XDG_DATA_HOME/CrispBASIC IDE Preview`,
-using `~/.local/share` when `XDG_DATA_HOME` is absent. The desktop preview
+using `~/.local/share` when `XDG_DATA_HOME` is absent. They seed missing
+companion files from the package and preserve local edits. The desktop preview
 workflow's `linux-x64` and `linux-arm64` options test the relocated archive and both launchers
 with SDL's dummy video driver. Its artifact retains the compiled binaries and
 verification receipts.
@@ -349,9 +351,10 @@ Bundle the compiled editors and locked resources into two ad-hoc signed
 `.app` bundles. The packager builds a macOS launcher linked to Foundation.
 The apps start their own SDL renderer and use separate workspaces under
 `~/Library/Application Support/CrispBASIC IDE Preview`. SDLIDE opens a copy of
-`hello.bbc`; TouchIDE starts in its workspace file list. On exit, the
-launcher stops the remaining processes in its renderer group before
-removing the private runtime.
+`hello.bbc`; TouchIDE starts in its workspace file list. SDLIDE seeds
+missing workspace add-ins and other companions from the bundle, preserving
+any local edits. On exit, the launcher stops the remaining processes in its
+renderer group before removing the private runtime.
 
 ```sh
 node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus

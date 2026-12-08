@@ -9,6 +9,39 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+## [0.1.0-dev.10] - 2026-12-08
+
+### Compiler and execution hosts
+
+- Add [managed file workspaces](COMPILED-WASM.md#managed-file-workspace) to
+  compiled WASI and Brickwright programs. Callers can reopen saved snapshots
+  across runs and browser reloads. Worker runs transfer their own file buffers
+  while preserving caller-owned bytes.
+- Extend the [compiled EVAL subset](validation/ide-eval-20261204/README.md)
+  with additional pure builtins and named array elements, with BBC BASIC
+  errors for invalid arguments.
+- Keep compiled programs responsive when timer handlers fall behind. Windows
+  x64 and ARM64 qualification covers native graphics, timer progress, and
+  Escape during renderer reply publication. See the [IDE build guide](docs/ide-build-status.md).
+- Expose all 15 read bytes of a Circuit I²C reply through the
+  [browser bridge](wasm/README.md#c-interface).
+
+### Desktop IDEs
+
+- Reduce SDLIDE menu renderer requests by reusing the selected font height
+  for layout, drawing, and pointer tracking. Headless checks cover the File
+  and Run menus in light and dark mode.
+- Preserve locally edited workspace add-ins on macOS and Linux. The Linux
+  launcher updates its executable atomically so an earlier process can finish
+  with the version it had started.
+- Verify that TouchIDE can reopen and run the exact bytes saved by SDLIDE
+  through its file chooser.
+
+### Package API
+
+- Export `VERSION` from the browser entry point, using the same version
+  reported by the Node API and CLI.
+
 ## [0.1.0-dev.9] - 2026-12-07
 
 ### Desktop previews and release assets

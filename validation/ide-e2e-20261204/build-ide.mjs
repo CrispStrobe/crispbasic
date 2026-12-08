@@ -149,8 +149,6 @@ for (const file of lock.files) {
                 .replace(procedureSort, 'IF SortList% C% = N% : CALL @fn%(14), d$(1), l%(1)');
             sourceAdjustments.push('use the compiled ascending sort for SDLIDE directory and procedure lists on x86-64');
         }
-        adjusted = fastSDLIDEMenus(adjusted);
-        sourceAdjustments.push('measure plain menu labels with the SDL graphics font and reuse unchanged menu frames');
         adjusted = loadSDLIDEKeywords(adjusted);
         sourceAdjustments.push('read the original LF-delimited keyword database');
         adjusted = writeSDLIDEColourSwatches(adjusted);
@@ -159,6 +157,8 @@ for (const file of lock.files) {
             adjusted = readableSDLIDEMenus(adjusted);
             sourceAdjustments.push('explicit SDLIDE menu text colours');
         }
+        adjusted = fastSDLIDEMenus(adjusted);
+        sourceAdjustments.push('measure menu labels and row height with the SDL graphics font and reuse unchanged menu frames');
     }
     let started = process.hrtime.bigint();
     const result = compileSource(adjusted, {target: 'native', numericProfile: 'native-bbcsdl', allowFileIO: true,
