@@ -25,6 +25,18 @@ test('opt-in allowFileIO emits on hosted targets and refuses cross targets', () 
     }
 });
 
+test('WASM DELETE selects the managed workspace only with file I/O enabled', () => {
+    const source = 'name$="notes on menus"\nOSCLI "DELETE """ + name$ + """"\nEND\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const managed = compileSource(source, {target, allowFileIO: true}).c;
+        assert.match(managed, /^#define CB_WASM_FILE_IO 1$/m);
+        assert.doesNotMatch(managed, /^#define CB_GRAPHICS_HOST 1$/m);
+        const graphics = compileSource(source, {target}).c;
+        assert.doesNotMatch(graphics, /^#define CB_WASM_FILE_IO 1$/m);
+        assert.match(graphics, /^#define CB_GRAPHICS_HOST 1$/m);
+    }
+});
+
 test('file I/O is opt-in on every compiler target', () => {
     for (const target of listCompilerTargets()) {
         assert.throws(() => compileSource(sample, {target: target.id, filename: 'fio.bas'}), error =>
