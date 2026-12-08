@@ -9,6 +9,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+## [0.1.0-dev.10]
+
 ### Compiler and execution hosts
 
 - Add [managed file workspaces](COMPILED-WASM.md#managed-file-workspace) to

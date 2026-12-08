@@ -25,8 +25,11 @@ test('CLI capability discovery requires no program or built interpreter artifact
     assert.equal(wasm.host.nativeCalls, false);
 });
 
-test('CLI, browser and package versions describe the same runtime revision', () => {
+test('CLI, browser, package and lockfile describe the same runtime revision', () => {
     const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+    assert.equal(lock.version, manifest.version);
+    assert.equal(lock.packages[''].version, manifest.version);
     assert.equal(VERSION, manifest.version);
     assert.equal(browserVersion, manifest.version);
     assert.equal(execFileSync(process.execPath, [cli, '--version'], {encoding: 'utf8', timeout: 10000}),
