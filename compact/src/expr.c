@@ -85,6 +85,7 @@ static void primary(void)
         eval(); expect(')'); return;
     }
     if (t >= K_LEN && t <= K_ASC) { fn_string(t); return; }
+    if (t == K_TIME || t == K_INKEY) { fn_machine(t); return; }
     if (t >= K_SIN && t <= K_LOG) {
         expect('(');
         eval();

@@ -15,15 +15,39 @@
                 on real ports; the CPC test harness sets a breakpoint on it
                 to time benchmarks to the CPU tick.
 
-   Optional hooks, enabled by a compile-time feature macro. The core does
-   not call them yet; they fix the interface the next dialect steps
-   (TIME, graphics and sound keywords) will be written against.
-     HAL_HAS_TIME   u32 hal_time(void): a free-running counter in 1/300 s,
-                    wrapping (the CPC convention for TIME).
-     HAL_HAS_GFX    hal_cls(), hal_plot(x, y, ink), hal_draw(x, y, ink):
-                    graphics origin bottom left, 640x400 logical units.
-                    Without it CLS prints '\f'.
-     HAL_HAS_SOUND  hal_sound(channel, period, duration_cs, volume). */
+   Optional hooks, each enabled by a compile-time feature macro. Without
+   one, the keywords that use it still parse and check their arguments and
+   then do nothing (TIME reads 0, INKEY$ reads ""), so programs written for
+   a richer port still run.
+     HAL_HAS_TIME      u32 hal_time(void): a free-running counter in 1/300 s,
+                       wrapping (the CPC convention). TIME.
+     HAL_HAS_INKEY     int hal_inkey(void): the next key typed, or -1 at
+                       once if there is none (never waits). INKEY$.
+     HAL_HAS_GRAPHICS  screen and graphics (CLS, MODE, INK, BORDER, PEN,
+                       PAPER, LOCATE, PLOT, DRAW, MOVE):
+                         hal_cls()             clear the text screen, cursor home
+                         hal_mode(m)           screen mode 0..2 (clears)
+                         hal_ink(pen, colour)  pen 0..15 to colour 0..26
+                         hal_border(colour)    border colour 0..26
+                         hal_pen(pen)          text pen
+                         hal_paper(pen)        text paper (background)
+                         hal_locate(x, y)      text cursor, 1-based column/row
+                         hal_gpen(pen)         graphics pen
+                         hal_move(x, y)        graphics position
+                         hal_plot(x, y)        point at x, y (becomes position)
+                         hal_draw(x, y)        line from the position to x, y
+                       Graphics coordinates: origin bottom left, 640x400
+                       logical units whatever the screen resolution.
+                       Without it CLS prints '\f'.
+     HAL_HAS_SOUND     hal_sound(channel, period, duration_cs, volume):
+                       channel bits 1/2/4 = A/B/C, tone period 0..4095 as
+                       the sound chip takes it, duration in 1/100 s,
+                       volume 0..15. May wait while the channel is busy.
+                       SOUND.
+     HAL_ECHO          the console does not echo typed keys: the core echoes
+                       each accepted character of an input line with
+                       hal_putc and handles DEL/backspace (127 or 8) itself.
+                       Ports reading a terminal or a pipe leave it off. */
 #ifndef CBASIC_HAL_H
 #define CBASIC_HAL_H
 
@@ -36,10 +60,21 @@ void basic_main(void);   /* the REPL; provided by the core (stmt.c) */
 #ifdef HAL_HAS_TIME
 u32  hal_time(void);
 #endif
-#ifdef HAL_HAS_GFX
+#ifdef HAL_HAS_INKEY
+int  hal_inkey(void);
+#endif
+#ifdef HAL_HAS_GRAPHICS
 void hal_cls(void);
-void hal_plot(s16 x, s16 y, u8 ink);
-void hal_draw(s16 x, s16 y, u8 ink);
+void hal_mode(u8 mode);
+void hal_ink(u8 pen, u8 colour);
+void hal_border(u8 colour);
+void hal_pen(u8 pen);
+void hal_paper(u8 pen);
+void hal_locate(u8 x, u8 y);
+void hal_gpen(u8 pen);
+void hal_move(s16 x, s16 y);
+void hal_plot(s16 x, s16 y);
+void hal_draw(s16 x, s16 y);
 #endif
 #ifdef HAL_HAS_SOUND
 void hal_sound(u8 channel, u16 period, u16 duration_cs, u8 volume);
