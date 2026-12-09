@@ -28,8 +28,8 @@ whole machine is free of proprietary ROMs.
 
 The language is BBC BASIC V with BBCZ80's extensions; keywords are upper case.
 Not yet available: random-access files (`OPENIN`, `BGET#`...), sound
-envelopes and noise, `CIRCLE` and the other BASIC V graphics extras, the inline
-`*` commands other than `*CAT`. Programs live from `&4300` up to HIMEM `&B500`.
+envelopes and noise, `CIRCLE` and the other BASIC V graphics extras, and `*`
+commands other than `*CAT`. Programs live from `&4300` up to HIMEM `&B500`.
 
 ## Build and test
 
