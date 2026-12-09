@@ -1,7 +1,9 @@
 /* hal_c64.c -- Commodore 64 HAL (cc65). Console through the KERNAL jump table:
    CHROUT for output, CHRIN for input (the KERNAL screen editor, so lines can
    be edited and re-entered from anywhere on the screen, as on the C64), PLOT
-   for the cursor, RDTIM for TIME; RUN/STOP from the keyboard matrix.
+   for the cursor, RDTIM for TIME, GETIN for INKEY$; RUN/STOP from the
+   keyboard matrix. Screen and graphics: gfx_c64.c, bitmap.s; SOUND:
+   sound_c64.c.
 
    Character set: the lower/upper case set (CHR$(14) at start-up). ASCII
    'a'-'z' print as PETSCII $41-$5A, 'A'-'Z' as $C1-$DA, and input is mapped
@@ -20,6 +22,8 @@ u16  k_plot_get(void);
 void k_plot_set(u16 rowcol);
 u32  k_rdtim(void);
 u8   k_stopkey(void);
+u8   k_getin(void);
+void k_irq_on(void);
 void k_nmi_off(void);
 
 #define CAP      ((volatile u8 *)0x033C)
@@ -48,16 +52,42 @@ void hal_putc(char ch)
    back where the typed text began and the echo overwrites it in place. */
 static u8 inlen, incol, inactive;
 
+/* 1 while the screen editor waits for a new line: the test harness types
+   into the keyboard buffer only then, so INKEY$ never sees typed-ahead
+   input lines */
+u8 hal_waiting;
+
+/* PETSCII from the keyboard (lower/upper case set) to ASCII */
+static u8 pet2asc(u8 c)
+{
+    if (c >= 0x41 && c <= 0x5A) return c + 0x20;    /* unshifted -> a-z */
+    if (c >= 0xC1 && c <= 0xDA) return c - 0x80;    /* shifted -> A-Z */
+    if (c == 0xC0 || (c >= 0xDB && c <= 0xDF)) return c - 0x60;   /* ` { | } ~ */
+    if (c >= 0x61 && c <= 0x7A) return c - 0x20;
+    if (c == 0xA0) return ' ';                      /* shifted space */
+    return c;
+}
+
+#ifdef HAL_HAS_GRAPHICS
+extern u8 gfx_bitmap;                               /* gfx_c64.c: bitmap shown */
+void gfx_text(void);
+#endif
+
 int hal_getc(void)
 {
     u8 c;
     u16 rc;
     if (!inactive) {
+#ifdef HAL_HAS_GRAPHICS
+        if (gfx_bitmap) gfx_text();                      /* input (Ready, INPUT): text */
+#endif
         rc = k_plot_get();
         incol = (u8)rc;
         inlen = 0; inactive = 1;
     }
+    if (!inlen) hal_waiting = 1;
     do c = k_chrin(); while (c == 3);               /* RUN/STOP queued by a Break */
+    hal_waiting = 0;
     if (c == 13) {
         inactive = 0;
         if (running) {
@@ -70,16 +100,19 @@ int hal_getc(void)
         return '\n';
     }
     inlen++;
-    if (c >= 0x41 && c <= 0x5A) return c + 0x20;    /* unshifted -> a-z */
-    if (c >= 0xC1 && c <= 0xDA) return c - 0x80;    /* shifted -> A-Z */
-    if (c == 0xC0 || (c >= 0xDB && c <= 0xDF)) return c - 0x60;   /* ` { | } ~ */
-    if (c >= 0x61 && c <= 0x7A) return c - 0x20;
-    if (c == 0xA0) return ' ';                      /* shifted space */
-    return c;
+    return pet2asc(c);
 }
 
 #ifdef HAL_HAS_TIME
 u32 hal_time(void) { return k_rdtim() * 5; }        /* jiffies -> 1/300 s */
+#endif
+
+#ifdef HAL_HAS_INKEY
+int hal_inkey(void)                                 /* GETIN: never waits */
+{
+    u8 c = k_getin();
+    return c ? pet2asc(c) : -1;
+}
 #endif
 
 #ifdef HAL_HAS_BREAK
@@ -99,6 +132,9 @@ void hal_poke(u16 a, u8 v) { *(volatile u8 *)a = v; }
 int main(void)
 {
     k_nmi_off();
+#ifdef HAL_HAS_SOUND
+    k_irq_on();                                     /* SOUND durations */
+#endif
     k_chrout(14);                                   /* lower/upper case set */
     k_chrout(0x93);                                 /* clear screen */
     basic_main();
