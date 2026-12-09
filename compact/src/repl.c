@@ -92,12 +92,13 @@ void do_dim(void)
         expect('(');
 #ifdef CB_LOCO
         {   /* up to 3 dimensions, layout in expr.c arr_elem */
-            u8 ext[4], k;
+            u8 ext[4], k, big = 0;
             u32 tot = 1;
             ext[0] = 0;
             for (;;) {
                 n = eval_int();
-                if (n < 0 || n > 254 || ext[0] == 3) error(E_ARG);
+                if (n < 0 || ext[0] == 3 || (n > 254 && ++big && ext[0])) error(E_ARG);
+                if (big && ext[0]) error(E_ARG);
                 ext[++ext[0]] = (u8)(n + 1);
                 tot *= (u16)(n + 1);
                 if (*tp != ',') break;

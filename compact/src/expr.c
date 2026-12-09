@@ -45,7 +45,8 @@ static void set_bool(u8 *f, u8 b) { if (b) f_copy(f, f_true); else f_zero(f); }
 
 #ifdef CB_LOCO
 /* Arrays of up to 3 dimensions: u16 element count, the elements, then the
-   dimension count and each extent (u8 each, a dimension of up to 255).
+   dimension count and each extent (u8 each: a dimension of up to 255 when
+   there are several; one dimension is bounded by the element count).
    Element (i, j, k) is number (i * n1 + j) * n2 + k. */
 u8 *arr_elem(u8 idx, u8 isstr)
 {
@@ -78,7 +79,7 @@ u8 *arr_elem(u8 idx, u8 isstr)
     if (d[0] != nd) error(E_RANGE);
     i = 0;
     for (k = 0; k < nd; k++) {
-        if (ix[k] < 0 || ix[k] >= d[k + 1]) error(E_RANGE);
+        if (ix[k] < 0 || (u16)ix[k] >= (nd == 1 ? *(u16 *)a : d[k + 1])) error(E_RANGE);
         i = i * d[k + 1] + (u16)ix[k];
     }
     return a + 2 + i * esz;

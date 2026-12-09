@@ -631,8 +631,8 @@ void loco_stmt(void)
         return;
     case X_GRAPHICS:
         x = *tp++;
-        a = arg(0, 15);
-        if (x == K_PEN) { hal_gpen((u8)a); if (comma()) arg(0, 1); }
+        a = *tp == ',' ? -1 : arg(0, 15);           /* GRAPHICS PEN [pen][,mode] */
+        if (x == K_PEN) { if (a >= 0) hal_gpen((u8)a); if (comma()) arg(0, 1); }
         else if (x == K_PAPER) hal_gpaper((u8)a);
         else error(E_SYNTAX);
         return;
