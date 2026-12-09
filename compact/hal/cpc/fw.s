@@ -6,7 +6,7 @@
         .globl  _hal_putc, _hal_getc, _hal_mark, _hal_inkey, _hal_time
         .globl  _hal_cls, _hal_mode, _hal_ink, _hal_border, _hal_pen, _hal_paper
         .globl  _hal_locate, _hal_gpen, _hal_move, _hal_plot, _hal_draw
-        .globl  _fw_sound_queue, _fw_envelope, _hal_break, _hal_waiting
+        .globl  _fw_sound_queue, _fw_envelope, _hal_break, _hal_waiting, _fw_peek
 
 KM_WAIT_CHAR    = 0xBB06
 KM_READ_CHAR    = 0xBB09
@@ -23,6 +23,7 @@ GRA_SET_PEN     = 0xBBDE
 GRA_PLOT_ABS    = 0xBBEA
 GRA_LINE_ABS    = 0xBBF6
 SCR_SET_MODE    = 0xBC0E
+SCR_GET_MODE    = 0xBC11
 SCR_SET_INK     = 0xBC32
 SCR_SET_BORDER  = 0xBC38
 SOUND_QUEUE     = 0xBCAA
@@ -71,19 +72,29 @@ _hal_inkey:
 1$:     ld      de, #0xFFFF
         ret
 
-;; u8 hal_break(void): 1 if ESC (key 66) is down, after waiting for its
-;; release; KM TEST KEY reads the firmware's last keyboard scan, so this is
-;; cheap enough for every line.
+;; u8 hal_break(void): ESC (key 66) pauses the program, as documented for
+;; Locomotive BASIC: a second ESC breaks (returns 1), any other key carries
+;; on (returns 0). KM TEST KEY reads the firmware's last keyboard scan, so
+;; the check is cheap enough for every line.
 ESC_KEY = 66
 _hal_break:
         ld      a, #ESC_KEY
         call    KM_TEST_KEY
         ld      a, #0
         ret     z
-1$:     ld      a, #ESC_KEY
-        call    KM_TEST_KEY
-        jr      nz, 1$
+        call    2$                      ; paused: wait for ESC's release,
+3$:     call    KM_READ_CHAR            ; drop the keys the firmware buffered
+        jr      c, 3$                   ; (this ESC among them),
+1$:     call    KM_WAIT_CHAR            ; then wait for a key
+        cp      a, #0xFC
+        ld      a, #0
+        ret     nz                      ; not ESC: carry on
+        call    2$
         ld      a, #1
+        ret
+2$:     ld      a, #ESC_KEY
+        call    KM_TEST_KEY
+        jr      nz, 2$
         ret
 
 ;; u32 hal_time(void): KL TIME PLEASE returns DEHL (DE high)
@@ -145,3 +156,24 @@ _fw_envelope:
         ld      a, c
         jp      z, SOUND_AMPL_ENV
         jp      SOUND_TONE_ENV
+;; u8 fw_peek(u16 addr): the RAM byte at HL, also under the lower ROM and
+;; the upper ROM (PEEK reads RAM, as documented): both ROMs are switched out
+;; for the read (gate array mode/ROM byte: &80 + ROM disables + mode). This
+;; code is in RAM, so switching the ROMs out is safe.
+_fw_peek:
+        push    hl
+        call    SCR_GET_MODE
+        pop     hl
+        and     a, #3
+        ld      e, a
+        ld      bc, #0x7F00
+        di
+        or      a, #0x8C                ; both ROMs off
+        out     (c), a
+        ld      d, (hl)
+        ld      a, e
+        or      a, #0x80                ; both ROMs on again
+        out     (c), a
+        ei
+        ld      a, d
+        ret

@@ -59,13 +59,21 @@ void do_machine(u8 tok)
         a = arg(0, 15);
         expect(',');
         b = arg(0, 26);
+#ifdef HAL_HAS_LOCO
+        hal_ink2((u8)a, (u8)b, (u8)(comma() ? arg(0, 26) : b));
+#else
         if (comma()) arg(0, 26);                /* flashing: not supported, ignored */
         hal_ink((u8)a, (u8)b);
+#endif
         return;
     case K_BORDER:                              /* BORDER colour[,flash colour] */
         a = arg(0, 26);
+#ifdef HAL_HAS_LOCO
+        hal_ink2(16, (u8)a, (u8)(comma() ? arg(0, 26) : a));
+#else
         if (comma()) arg(0, 26);
         hal_border((u8)a);
+#endif
         return;
     case K_PEN:                                 /* PEN pen */
         hal_pen((u8)arg(0, 15));
@@ -81,7 +89,7 @@ void do_machine(u8 tok)
         col = (u8)(a - 1);
         return;
     case K_SOUND:   /* SOUND channels,period[,duration[,volume[,envelope[,tone envelope[,noise]]]]] */
-        a = arg(1, 255);
+        a = arg(0, 255);                        /* 0: no channel, no sound */
         expect(',');
         b = arg(0, 4095);
         d = optarg(-32767 - 1, 32767, 20);
@@ -140,6 +148,9 @@ void do_machine(u8 tok)
         return;
     }
     /* PLOT / DRAW / MOVE x,y[,pen] */
+#ifdef CB_LOCO
+    loco_gra(tok == K_MOVE ? 0 : tok == K_PLOT ? 1 : 2);   /* x,y[,[pen][,ink mode]] */
+#else
     a = eval_int();
     expect(',');
     b = eval_int();
@@ -147,6 +158,7 @@ void do_machine(u8 tok)
     if (tok == K_PLOT) hal_plot(a, b);
     else if (tok == K_DRAW) hal_draw(a, b);
     else hal_move(a, b);
+#endif
 }
 
 void fn_machine(u8 tok)

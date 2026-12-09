@@ -90,6 +90,34 @@ void do_dim(void)
         idx = *tp++;
         if (ARRP(idx)) error(E_DIM);
         expect('(');
+#ifdef CB_LOCO
+        {   /* up to 3 dimensions, layout in expr.c arr_elem */
+            u8 ext[4], k, big = 0;
+            u32 tot = 1;
+            ext[0] = 0;
+            for (;;) {
+                n = eval_int();
+                if (n < 0 || ext[0] == 3 || (n > 254 && ++big && ext[0])) error(E_ARG);
+                if (big && ext[0]) error(E_ARG);
+                ext[++ext[0]] = (u8)(n + 1);
+                tot *= (u16)(n + 1);
+                if (*tp != ',') break;
+                tp++;
+            }
+            if (*tp != ')' && *tp != ']') error(E_SYNTAX);
+            tp++;
+            esz = t == T_SARR ? 3 : 5;
+            if (tot * esz > 32000) error(E_MEM);
+            bytes = (u16)tot * esz + 2 + 1 + ext[0];
+            if ((u16)(str_bot - arr_top) < bytes) error(E_MEM);
+            a = arr_top;
+            memset(a, 0, bytes);
+            *(u16 *)a = (u16)tot;
+            for (k = 0; k <= ext[0]; k++) a[2 + (u16)tot * esz + k] = ext[k];
+            arr_top += bytes;
+            SETP(vars[idx], a);
+        }
+#else
         n = eval_int();
         expect(')');
         if (n < 0) error(E_ARG);
@@ -101,6 +129,7 @@ void do_dim(void)
         *(u16 *)a = (u16)(n + 1);
         arr_top += bytes;
         SETP(vars[idx], a);
+#endif
         if (*tp != ',') return;
         tp++;
     }
@@ -120,6 +149,16 @@ void basic_main(void)
     out_s("CrispBASIC Compact\n");
     out_s("Ready\n");
     setjmp(errjb);
+#ifdef CB_LOCO
+    if (err_busy == 1) {                /* a trapped error: ON ERROR GOTO */
+        err_busy = 2;
+        vsp = 0;
+        goto_line(err_goto);
+        run_loop();
+        if (col) out_c('\n');
+        out_s("Ready\n");
+    }
+#endif
     for (;;) {
         u8 *s;
         running = 0;

@@ -170,13 +170,33 @@ function machine() {
   m.run(20);
   ok(!m.waiting(), 'the endless loop runs');
   m.press(3);                               // chips: ESC is key code 3
+  m.run(10);
+  ok(!m.waiting() && !m.text().includes('Break'), 'the first ESC pauses the program');
+  m.press(3);                               // the second breaks
   m.untilWaiting(200);
-  ok(m.waiting() && Buffer.from(m.out.slice(s)).toString('latin1').includes('Break in 10'), 'ESC: "Break in 10"');
+  ok(m.waiting() && Buffer.from(m.out.slice(s)).toString('latin1').includes('Break in 10'), 'a second ESC: "Break in 10"');
+  m.cmd('NEW');
+  m.cmd('10 PRINT "x";:GOTO 10');
+  m.type('RUN\n');
+  m.run(10);
+  m.press(3);
+  m.run(5);
+  const l1 = m.out.length;
+  m.run(20);
+  ok(m.out.length === l1, 'paused: no output');
+  m.press('a'.charCodeAt(0));               // any other key carries on
+  m.run(20);
+  ok(m.out.length > l1 && !m.waiting(), 'another key resumes the paused program');
+  m.press(3); m.run(5); m.press(3);
+  m.untilWaiting(200);
+  ok(m.text().includes('Break in 10'), 'ESC twice breaks it');
   m.cmd('NEW');
   m.cmd('10 FOR I=1 TO 30000:A$=INKEY$:NEXT');
   s = m.out.length;
   m.type('RUN\n');
   m.run(20);
+  m.press(3);
+  m.run(5);
   m.press(3);
   m.untilWaiting(200);
   ok(Buffer.from(m.out.slice(s)).toString('latin1').includes('Break in 10'), 'ESC breaks an INKEY$ loop too (INKEY$ does not return ESC)');
@@ -232,6 +252,113 @@ function machine() {
   m.type('PRINT 12\x7f3\n');
   m.untilWaiting();
   ok(Buffer.from(m.out.slice(s)).toString('latin1') === 'PRINT 12\b \b3\r\n 13 \r\nReady\r\n', 'DEL removes the last character typed');
+  m.destroy();
+}
+
+// ---- Locomotive extensions (CB_LOCO, src/loco.c) on the firmware ----------
+
+{ // ORIGIN, DRAWR/PLOTR/MOVER, XPOS/YPOS, TEST/TESTR
+  const m = machine();
+  m.cmd('MODE 1:ORIGIN 100,100:PLOT 0,0,1:MOVER 20,0:PLOTR 2,0,2:MOVE 0,10:DRAWR 40,0,3');
+  ok(m.pixel(50, 50) === 1, 'ORIGIN 100,100: PLOT 0,0 is pixel (50,50)');
+  ok(m.pixel(61, 50) === 2, 'MOVER 20,0 then PLOTR 2,0 from the origin point: pixel (61,50)');
+  ok(m.pixel(50, 55) === 3 && m.pixel(70, 55) === 3, 'DRAWR 40,0 draws from the current point');
+  ok(m.cmd('PRINT XPOS;YPOS').startsWith(' 40  10 '), 'XPOS/YPOS: the graphics cursor relative to the origin');
+  ok(m.cmd('PRINT TEST(0,0);TEST(2,2);TESTR(-2,-2);TEST(22,0)').startsWith(' 1  0  1  2 '), 'TEST/TESTR read the pen of a point');
+  m.destroy();
+}
+
+{ // CLG, GRAPHICS PEN/PAPER, ORIGIN with a graphics window, ink mode
+  const m = machine();
+  m.cmd('MODE 1:GRAPHICS PAPER 2:CLG:GRAPHICS PEN 3:PLOT 0,0');
+  ok(m.pixel(100, 100) === 2 && m.pixel(0, 0) === 3, 'GRAPHICS PAPER 2 + CLG fill the screen; GRAPHICS PEN 3 plots');
+  m.cmd('ORIGIN 0,0,0,99,199,0:CLG 1');
+  ok(m.pixel(10, 10) === 1 && m.pixel(200, 10) === 2, 'ORIGIN x,y,l,r,t,b: CLG 1 clears only the graphics window');
+  m.cmd('MODE 1:PLOT 10,10,1:PLOT 10,10,3,1');
+  ok(m.pixel(5, 5) === 2, 'PLOT x,y,pen,1 XORs the pen (1 XOR 3 = 2)');
+  m.destroy();
+}
+
+{ // WINDOW, streams, TAG
+  const m = machine();
+  m.cmd('MODE 1:WINDOW #1,21,40,1,5:PAPER #1,2:CLS #1:PRINT #1,"W";:PRINT "M";');
+  ok(m.cellChar(20, 0) === 'W' && m.cellPens(30, 2).flat().every(p => p === 2), 'WINDOW #1 and PAPER #1/CLS #1/PRINT #1 use stream 1');
+  ok(m.screenText().split('\n').some(l => l.startsWith('M')), 'PRINT without # stays on stream 0');
+  m.cmd('CLS:TAG:MOVE 0,399:PRINT "T";:TAGOFF');
+  ok(m.cellChar(0, 0) === 'T', 'TAG prints at the graphics cursor');
+  m.destroy();
+}
+
+{ // FILL, SYMBOL, INK flashing, INKEY, FRAME
+  const m = machine();
+  m.cmd('MODE 1:MOVE 100,100:DRAW 200,100,1:DRAW 200,200:DRAW 100,200:DRAW 100,100:MOVE 150,150:FILL 2');
+  ok(m.pixel(75, 75) === 2 && m.pixel(40, 40) === 0, 'FILL 2 fills inside the box and not outside');
+  m.cmd('SYMBOL 240,255,0,255,0,255,0,255,0:LOCATE 1,10:PRINT CHR$(240);');
+  ok(m.cellPens(0, 9)[0].every(p => p === 1) && m.cellPens(0, 9)[1].every(p => p === 0), 'SYMBOL redefines character 240');
+  ok(m.cmd('SYMBOL AFTER 256:SYMBOL 240,1').startsWith('Improper argument'), 'SYMBOL AFTER 256: no user characters');
+  const w = m.M._bw_screen_width(m.h), hgt = m.M._bw_screen_height(m.h);
+  m.cmd('CLS:SPEED INK 5,5:INK 0,6,24');
+  const seen = new Set();
+  for (let i = 0; i < 12; i++) { m.run(2); seen.add(m.rgbaAt(w >> 1, hgt >> 1).join()); }
+  ok(seen.size >= 2, 'INK 0,6,24 flashes between two colours');
+  m.cmd('10 T=TIME:FOR I=1 TO 5:FRAME:NEXT:PRINT TIME-T');
+  const ticks = parseFloat(m.cmd('RUN'));
+  ok(ticks >= 18 && ticks <= 36, `FRAME waits for the flyback: 5 frames = ${ticks} ticks`);
+  m.cmd('NEW');
+  m.cmd('10 IF INKEY(47)<>0 THEN 10');
+  m.cmd('20 PRINT "SPACE"');
+  const s = m.out.length;
+  m.type('RUN\n');
+  m.run(20);
+  ok(!m.waiting(), 'INKEY(47) is -1 while space is up');
+  m.M._bw_key_down(m.h, 32); m.run(4); m.M._bw_key_up(m.h, 32);
+  m.untilWaiting(100);
+  ok(Buffer.from(m.out.slice(s)).toString('latin1').includes('SPACE'), 'INKEY(47) is 0 while space is down');
+  m.destroy();
+}
+
+{ // EVERY / AFTER timers call their subroutines while the program runs
+  const m = machine();
+  m.cmd('10 EVERY 5 GOSUB 100:AFTER 30,1 GOSUB 200');
+  m.cmd('20 IF D=0 THEN 20');
+  m.cmd('30 PRINT N>=4;N<=8:END');
+  m.cmd('100 N=N+1:RETURN');
+  m.cmd('200 D=1:RETURN');
+  const out = m.cmd('RUN');
+  ok(out.startsWith('-1 -1 '), `EVERY 5 ran 4-8 times before AFTER 30 fired (${out.split('\n')[0]})`);
+  m.destroy();
+}
+
+{ // PEEK/POKE reach RAM under the ROMs; MEMORY makes room for machine code;
+  // CALL passes A = argument count and IX -> the arguments (last first)
+  const m = machine();
+  m.cmd('MODE 1:POKE &C640,255');            // character row 20, below the text
+  ok(m.pixel(0, 39) === 3 && m.pixel(3, 39) === 3 && m.pixel(4, 39) === 0, 'POKE &C640,255 sets four mode 1 pixels in pen 3');
+  ok(m.cmd('PRINT PEEK(&C640);PEEK(&C641)').startsWith(' 255  0 '), 'PEEK reads screen RAM under the upper ROM');
+  m.cmd('10 DATA &32,&20,&90,&DD,&7E,0,&32,&21,&90,&DD,&7E,2,&32,&22,&90,&C9');
+  m.cmd('MEMORY &8FFF:RESTORE:FOR I=0 TO 15:READ B:POKE &9000+I,B:NEXT');
+  ok(m.cmd('CALL &9000,7,300:PRINT PEEK(&9020);PEEK(&9021);PEEK(&9022)').startsWith(' 2  44  7 '),
+    'CALL &9000,7,300: A = 2, (IX+0) = low byte of the last argument, (IX+2) = the first');
+  ok(m.cmd('PRINT HIMEM').startsWith(' 36863 '), 'HIMEM after MEMORY &8FFF');
+  m.cmd('CLS:LOCATE 3,6:PRINT "Q";');
+  ok(m.cmd('LOCATE 3,6:A$=COPYCHR$(#0):LOCATE 1,10:PRINT A$;LEN(COPYCHR$(#0))').includes('Q 1'), 'COPYCHR$(#0) reads the character at the cursor');
+  m.cmd('CALL &BC02');
+  ok(m.cmd('PRINT 1').startsWith(' 1 '), 'CALL of a firmware entry (SCR RESET) returns to BASIC');
+  m.destroy();
+}
+
+{ // SOUND: the period goes to the sound chip unchanged; the chip divides its
+  // 1 MHz clock by 16 x period, so SOUND 1,284 is 1000000 / (16 * 284) = 220 Hz
+  const m = machine();
+  m.cmd('SOUND 1,284,100,15');
+  m.run(10);
+  m.audio();
+  m.run(25);
+  const a = m.audio();
+  let mean = 0; for (const v of a) mean += v; mean /= a.length;
+  let c = 0; for (let i = 1; i < a.length; i++) if ((a[i - 1] - mean) * (a[i] - mean) < 0) c++;
+  const hz = c / 2 / (a.length / 44100);
+  ok(Math.abs(hz - 62500 / 284) < 8, `SOUND 1,284 sounds at ${hz.toFixed(0)} Hz (1 MHz / 16 / 284 = ${(62500 / 284).toFixed(0)})`);
   m.destroy();
 }
 
