@@ -452,11 +452,171 @@ void loco_gra(u8 op)
 }
 
 /* ---- statements ------------------------------------------------------------------------ */
-void loco_stmt(void)
+/* the rest of the statements, apart: SDCC allocates registers better in
+   smaller functions */
+static void stmt2(u8 x)
 {
-    u8 x = *tp++, kind, *slot, i, *p, *s, rows[8];
+    u8 kind, i, *s, rows[8];
     s16 a, b, c, d;
     val *v;
+    switch (x) {
+    case X_DEFINT: case X_DEFREAL:              /* DEFINT a-z,...: letters' default type */
+        for (;;) {
+            u8 lo, hi;
+            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
+            lo = hi = (u8)var_name(tp[1])[1];
+            tp += 2;
+            if (*tp == '-') {
+                if (tp[1] < T_NVAR || tp[1] > T_SARR) error(E_SYNTAX);
+                hi = (u8)var_name(tp[2])[1];
+                tp += 3;
+            }
+            for (i = 0, s = (u8 *)names; i < nvars; i++, s += *s + 1) {
+                const char *nm = (const char *)s;
+                if ((vkind[i] == T_NVAR || vkind[i] == T_NARR) && (u8)nm[1] >= lo && (u8)nm[1] <= hi && nm[(u8)nm[0]] != '%')
+                    vint[i] = x == X_DEFINT;
+            }
+            if (!comma()) return;
+        }
+    case X_ERASE:                                   /* ERASE a,b$: forget the arrays */
+        for (;;) {
+            const char *nm;
+            u8 k;
+            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
+            nm = var_name(tp[1]);
+            k = (u8)((*tp & 1) | T_NARR);           /* the array of that name */
+            tp += 2;
+            for (i = 0, s = (u8 *)names; i < nvars; i++, s += *s + 1)
+                if (vkind[i] == k && *s == (u8)nm[0] && !memcmp(s + 1, nm + 1, *s)) vars[i][0] = vars[i][1] = 0;
+            if (!comma()) return;
+        }
+    case X_CLEAR:
+        if (*tp == K_INPUT) { tp++; hal_call(0xBD3D, 0, 0); return; }   /* CLEAR INPUT: KM FLUSH */
+        clear_vars();
+        return;
+    case X_SYMBOL:
+        if (*tp == K_EXT && tp[1] == X_AFTER) {
+            tp += 2;
+            if (!hal_symbol_after((u16)arg(0, 256))) error(E_ARG);
+            return;
+        }
+        a = arg(0, 255);
+        memset(rows, 0, 8);
+        for (i = 0; i < 8 && comma(); i++) rows[i] = (u8)eval_int();
+        if (!hal_symbol((u8)a, rows)) error(E_ARG);
+        return;
+    case X_EVERY:
+    case X_AFTER:
+        a = arg(0, 32767);
+        b = 0;
+        if (comma()) b = arg(0, 3);
+        if (*tp++ != K_GOSUB || *tp != T_LINE) error(E_SYNTAX);
+        ev_line[b] = *(u16 *)(tp + 1);
+        tp += 3;
+        ev_per[b] = x == X_EVERY ? (u32)a * 6 : 0;
+        ev_due[b] = hal_time() + (u32)a * 6;
+        ev_armed |= (u8)(1 << b);
+        return;
+    case X_RESUME:                                  /* RESUME [NEXT | line] */
+        if (!err_busy) error(E_SYNTAX);
+        err_busy = 0;
+        if (*tp == K_NEXT) { tp = err_tp; curline = err_cl; skip_stmt(); return; }
+        if (*tp == T_LINE) { goto_line(*(u16 *)(tp + 1)); return; }
+        if (!at_end()) { goto_line((u16)eval_int()); return; }
+        goto_line(err_line);
+        return;
+    case X_WINDOW:
+        a = arg(1, 80); expect(','); b = arg(1, 80); expect(',');
+        c = arg(1, 25); expect(','); d = arg(1, 25);
+        hal_window((u8)a, (u8)b, (u8)c, (u8)d);
+        if (!cur_stream) col = 0;
+        return;
+    case X_ORIGIN:
+        a = eval_int(); expect(','); b = eval_int();
+        hal_origin(a, b);
+        if (comma()) {
+            a = eval_int(); expect(','); b = eval_int(); expect(',');
+            c = eval_int(); expect(','); d = eval_int();
+            hal_gwin(a, b, c, d);
+        }
+        return;
+    case X_MOVER: loco_gra(4); return;
+    case X_PLOTR: loco_gra(5); return;
+    case X_DRAWR: loco_gra(6); return;
+    case X_CLG:
+        if (!at_end()) hal_gpaper((u8)arg(0, 15));
+        hal_clg();
+        return;
+    case X_GRAPHICS:
+        x = *tp++;
+        a = *tp == ',' ? -1 : arg(0, 15);           /* GRAPHICS PEN [pen][,mode] */
+        if (x == K_PEN) { if (a >= 0) hal_gpen((u8)a); if (comma()) arg(0, 1); }
+        else if (x == K_PAPER) hal_gpaper((u8)a);
+        else error(E_SYNTAX);
+        return;
+    case X_TAG: case X_TAGOFF:
+        hal_tag(x == X_TAG);
+        return;
+    case X_FILL:
+        a = arg(0, 15);
+        hal_fill((u8)a, arr_top, (u16)(str_bot - arr_top));
+        return;
+    case X_FRAME:
+        hal_frame();
+        return;
+    case X_SPEED:
+        x = *tp++;
+        if (x == K_INK) { a = arg(1, 255); expect(','); b = arg(1, 255); hal_flash((u8)a, (u8)b); return; }
+        skip_stmt();                                /* SPEED KEY / WRITE */
+        return;
+    case X_CALL:            /* CALL addr[,args]: A = count, IX -> args, last first */
+        {
+            static u16 blk[32];                 /* filled from the end: blk[32-n] is the last */
+            static u8 sd[8][3];
+            u16 addr = eval_u16n(), *w = blk + 32;
+            u8 n = 0, ns = 0;
+            while (comma()) {
+                if (++n > 32) error(E_ARG);
+                if (*tp == '@') {               /* @var: the address of its value */
+                    tp++;
+                    *--w = (u16)(unsigned long)lvalue(&kind);
+                    continue;
+                }
+                eval();
+                v = TOP;
+                if (v->t) {                     /* a string: its descriptor */
+                    if (ns == 8) error(E_ARG);
+                    memcpy(sd[ns], v->b, 3);
+                    *--w = (u16)(unsigned long)sd[ns++];
+                } else *--w = val_u16(v->b);
+                vsp--;
+            }
+            hal_call(addr, n, w);
+        }
+        return;
+    case X_MEMORY:                                  /* MEMORY n: HIMEM = n */
+        {
+            u8 *top = (u8 *)(unsigned long)(eval_u16n() + 1UL);
+            if (top > DBUF || top < arena) top = DBUF;
+            if (top < prog_end + 256) error(E_MEM);
+            str_top = top;
+            clear_vars();
+        }
+        return;
+    case X_DEG: deg_mode = 1; return;
+    case X_RAD: deg_mode = 0; return;
+    case X_RELEASE:
+        hal_release((u8)arg(0, 7));
+        return;
+    }
+    if (x < X_FIRSTFN) { skip_stmt(); return; }     /* KEY, MEMORY, ZONE, ... */
+    error(E_SYNTAX);
+}
+
+void loco_stmt(void)
+{
+    u8 x = *tp++, kind, *slot, i, *p;
+    s16 a, b;
     u8 f[5];
     if (*tp == '#') loco_stream();
     switch (x) {
@@ -541,163 +701,15 @@ void loco_stmt(void)
         else eval_num(f);
         randomize(f);
         return;
-    case X_DEFINT: case X_DEFREAL:              /* DEFINT a-z,...: letters' default type */
-        for (;;) {
-            u8 lo, hi;
-            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
-            lo = hi = (u8)var_name(tp[1])[1];
-            tp += 2;
-            if (*tp == '-') {
-                if (tp[1] < T_NVAR || tp[1] > T_SARR) error(E_SYNTAX);
-                hi = (u8)var_name(tp[2])[1];
-                tp += 3;
-            }
-            for (i = 0, s = (u8 *)names; i < nvars; i++, s += *s + 1) {
-                const char *nm = (const char *)s;
-                if ((vkind[i] == T_NVAR || vkind[i] == T_NARR) && (u8)nm[1] >= lo && (u8)nm[1] <= hi && nm[(u8)nm[0]] != '%')
-                    vint[i] = x == X_DEFINT;
-            }
-            if (!comma()) return;
-        }
-    case X_ERASE:                                   /* ERASE a,b$: forget the arrays */
-        for (;;) {
-            const char *nm;
-            u8 k;
-            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
-            nm = var_name(tp[1]);
-            k = (u8)((*tp & 1) | T_NARR);           /* the array of that name */
-            tp += 2;
-            for (i = 0, s = (u8 *)names; i < nvars; i++, s += *s + 1)
-                if (vkind[i] == k && *s == (u8)nm[0] && !memcmp(s + 1, nm + 1, *s)) vars[i][0] = vars[i][1] = 0;
-            if (!comma()) return;
-        }
-    case X_CLEAR:
-        if (*tp == K_INPUT) { tp++; hal_call(0xBD3D, 0, 0); return; }   /* CLEAR INPUT: KM FLUSH */
-        clear_vars();
-        return;
-    case X_SYMBOL:
-        if (*tp == K_EXT && tp[1] == X_AFTER) {
-            tp += 2;
-            if (!hal_symbol_after((u16)arg(0, 256))) error(E_ARG);
-            return;
-        }
-        a = arg(0, 255);
-        memset(rows, 0, 8);
-        for (i = 0; i < 8 && comma(); i++) rows[i] = (u8)eval_int();
-        if (!hal_symbol((u8)a, rows)) error(E_ARG);
-        return;
-    case X_EVERY:
-    case X_AFTER:
-        a = arg(0, 32767);
-        b = 0;
-        if (comma()) b = arg(0, 3);
-        if (*tp++ != K_GOSUB || *tp != T_LINE) error(E_SYNTAX);
-        ev_line[b] = *(u16 *)(tp + 1);
-        tp += 3;
-        ev_per[b] = x == X_EVERY ? (u32)a * 6 : 0;
-        ev_due[b] = hal_time() + (u32)a * 6;
-        ev_armed |= (u8)(1 << b);
-        return;
-    case X_RESUME:                                  /* RESUME [NEXT | line] */
-        if (!err_busy) error(E_SYNTAX);
-        err_busy = 0;
-        if (*tp == K_NEXT) { tp = err_tp; curline = err_cl; skip_stmt(); return; }
-        if (*tp == T_LINE) { goto_line(*(u16 *)(tp + 1)); return; }
-        if (!at_end()) { goto_line((u16)eval_int()); return; }
-        goto_line(err_line);
-        return;
     case X_DI: ev_di = 1; return;
     case X_EI: ev_di = 0; return;
-    case X_WINDOW:
-        a = arg(1, 80); expect(','); b = arg(1, 80); expect(',');
-        c = arg(1, 25); expect(','); d = arg(1, 25);
-        hal_window((u8)a, (u8)b, (u8)c, (u8)d);
-        if (!cur_stream) col = 0;
-        return;
-    case X_ORIGIN:
-        a = eval_int(); expect(','); b = eval_int();
-        hal_origin(a, b);
-        if (comma()) {
-            a = eval_int(); expect(','); b = eval_int(); expect(',');
-            c = eval_int(); expect(','); d = eval_int();
-            hal_gwin(a, b, c, d);
-        }
-        return;
-    case X_MOVER: loco_gra(4); return;
-    case X_PLOTR: loco_gra(5); return;
-    case X_DRAWR: loco_gra(6); return;
-    case X_CLG:
-        if (!at_end()) hal_gpaper((u8)arg(0, 15));
-        hal_clg();
-        return;
-    case X_GRAPHICS:
-        x = *tp++;
-        a = *tp == ',' ? -1 : arg(0, 15);           /* GRAPHICS PEN [pen][,mode] */
-        if (x == K_PEN) { if (a >= 0) hal_gpen((u8)a); if (comma()) arg(0, 1); }
-        else if (x == K_PAPER) hal_gpaper((u8)a);
-        else error(E_SYNTAX);
-        return;
-    case X_TAG: case X_TAGOFF:
-        hal_tag(x == X_TAG);
-        return;
-    case X_FILL:
-        a = arg(0, 15);
-        hal_fill((u8)a, arr_top, (u16)(str_bot - arr_top));
-        return;
-    case X_FRAME:
-        hal_frame();
-        return;
-    case X_SPEED:
-        x = *tp++;
-        if (x == K_INK) { a = arg(1, 255); expect(','); b = arg(1, 255); hal_flash((u8)a, (u8)b); return; }
-        skip_stmt();                                /* SPEED KEY / WRITE */
-        return;
-    case X_CALL:            /* CALL addr[,args]: A = count, IX -> args, last first */
-        {
-            static u16 blk[32];                 /* filled from the end: blk[32-n] is the last */
-            static u8 sd[8][3];
-            u16 addr = eval_u16n(), *w = blk + 32;
-            u8 n = 0, ns = 0;
-            while (comma()) {
-                if (++n > 32) error(E_ARG);
-                if (*tp == '@') {               /* @var: the address of its value */
-                    tp++;
-                    *--w = (u16)(unsigned long)lvalue(&kind);
-                    continue;
-                }
-                eval();
-                v = TOP;
-                if (v->t) {                     /* a string: its descriptor */
-                    if (ns == 8) error(E_ARG);
-                    memcpy(sd[ns], v->b, 3);
-                    *--w = (u16)(unsigned long)sd[ns++];
-                } else *--w = val_u16(v->b);
-                vsp--;
-            }
-            hal_call(addr, n, w);
-        }
-        return;
-    case X_MEMORY:                                  /* MEMORY n: HIMEM = n */
-        {
-            u8 *top = (u8 *)(unsigned long)(eval_u16n() + 1UL);
-            if (top > DBUF || top < arena) top = DBUF;
-            if (top < prog_end + 256) error(E_MEM);
-            str_top = top;
-            clear_vars();
-        }
-        return;
-    case X_DEG: deg_mode = 1; return;
-    case X_RAD: deg_mode = 0; return;
-    case X_RELEASE:
-        hal_release((u8)arg(0, 7));
-        return;
     case X_LINE:                                    /* LINE INPUT: as INPUT */
         if (*tp == K_INPUT) { tp++; if (*tp == '#') loco_stream(); do_input(); return; }
         error(E_SYNTAX);
     }
-    if (x < X_FIRSTFN) { skip_stmt(); return; }     /* KEY, MEMORY, ZONE, ... */
-    error(E_SYNTAX);
+    stmt2(x);
 }
+
 
 /* ---- functions ------------------------------------------------------------------------- */
 static void fn_call(void)
@@ -741,9 +753,76 @@ static void fn_call(void)
     vsp = (u8)(base + 1);
 }
 
+/* string functions STRING$ SPACE$ UPPER$ LOWER$ HEX$ BIN$ INSTR */
+static void fn_str(u8 x)
+{
+    u8 *p, *s, len, l2, i, f[5];
+    s16 a, b;
+    val *v;
+    u32 u;
+    switch (x) {
+    case X_STRING: case X_SPACE:
+        paren();
+        a = arg(0, 255);
+        b = ' ';
+        if (x == X_STRING) {
+            expect(',');
+            eval();
+            if (TOP->t) { if (!TOP->b[0]) error(E_ARG); b = *SPTR(TOP); }
+            else { b = f_to_s16(TOP->b); if (b < 0 || b > 255) error(E_ARG); }
+            vsp--;
+        }
+        close();
+        p = str_alloc((u8)a);
+        memset(p, b, (u8)a);
+        str_push(p, (u8)a);
+        return;
+    case X_UPPER: case X_LOWER:
+        paren();
+        s = str_arg(&len);
+        close();
+        p = str_alloc(len);                         /* may move the source */
+        s = SPTR(TOP);
+        for (i = 0; i < len; i++) {
+            u8 c = s[i];
+            if (x == X_UPPER ? (c >= 'a' && c <= 'z') : (c >= 'A' && c <= 'Z')) c ^= 0x20;
+            p[i] = c;
+        }
+        TOP->b[0] = len; SSET(TOP, p);
+        return;
+    case X_HEX: case X_BIN:
+        paren();
+        eval_num(f);
+        a = f_isint(f, &u) ? (s16)(u16)u : f_to_s16(f);
+        b = 0;
+        if (comma()) b = arg(0, 16);
+        close();
+        push_based((u16)a, x == X_HEX ? 4 : 1, (u8)b);
+        return;
+    case X_INSTR:
+        paren();
+        a = 1;
+        eval();
+        if (!TOP->t) { a = f_to_s16(TOP->b); vsp--; if (a < 1 || a > 255) error(E_ARG); expect(','); eval(); if (!TOP->t) error(E_TYPE); }
+        expect(',');
+        str_arg(&l2);
+        close();
+        v = TOP - 1;
+        len = v->b[0];
+        s = SPTR(v); p = SPTR(TOP);
+        b = 0;
+        for (i = (u8)(a - 1); (u16)i + l2 <= len; i++)
+            if (!memcmp(s + i, p, l2)) { b = i + 1; break; }
+        vsp -= 2;
+        push_int(b);
+        return;
+    }
+    error(E_SYNTAX);
+}
+
 void loco_fn(void)
 {
-    u8 x = *tp++, *p, *s, len, l2, i, f[5];
+    u8 x = *tp++, *p, len, f[5];
     s16 a, b;
     val *v;
     u32 u;
@@ -828,60 +907,8 @@ void loco_fn(void)
         }
         close();
         return;
-    case X_STRING: case X_SPACE:
-        paren();
-        a = arg(0, 255);
-        b = ' ';
-        if (x == X_STRING) {
-            expect(',');
-            eval();
-            if (TOP->t) { if (!TOP->b[0]) error(E_ARG); b = *SPTR(TOP); }
-            else { b = f_to_s16(TOP->b); if (b < 0 || b > 255) error(E_ARG); }
-            vsp--;
-        }
-        close();
-        p = str_alloc((u8)a);
-        memset(p, b, (u8)a);
-        str_push(p, (u8)a);
-        return;
-    case X_UPPER: case X_LOWER:
-        paren();
-        s = str_arg(&len);
-        close();
-        p = str_alloc(len);                         /* may move the source */
-        s = SPTR(TOP);
-        for (i = 0; i < len; i++) {
-            u8 c = s[i];
-            if (x == X_UPPER ? (c >= 'a' && c <= 'z') : (c >= 'A' && c <= 'Z')) c ^= 0x20;
-            p[i] = c;
-        }
-        TOP->b[0] = len; SSET(TOP, p);
-        return;
-    case X_HEX: case X_BIN:
-        paren();
-        eval_num(f);
-        a = f_isint(f, &u) ? (s16)(u16)u : f_to_s16(f);
-        b = 0;
-        if (comma()) b = arg(0, 16);
-        close();
-        push_based((u16)a, x == X_HEX ? 4 : 1, (u8)b);
-        return;
-    case X_INSTR:
-        paren();
-        a = 1;
-        eval();
-        if (!TOP->t) { a = f_to_s16(TOP->b); vsp--; if (a < 1 || a > 255) error(E_ARG); expect(','); eval(); if (!TOP->t) error(E_TYPE); }
-        expect(',');
-        str_arg(&l2);
-        close();
-        v = TOP - 1;
-        len = v->b[0];
-        s = SPTR(v); p = SPTR(TOP);
-        b = 0;
-        for (i = (u8)(a - 1); (u16)i + l2 <= len; i++)
-            if (!memcmp(s + i, p, l2)) { b = i + 1; break; }
-        vsp -= 2;
-        push_int(b);
+    case X_STRING: case X_SPACE: case X_UPPER: case X_LOWER: case X_HEX: case X_BIN: case X_INSTR:
+        fn_str(x);
         return;
     }
     /* numeric functions of one argument: ATN TAN FIX ROUND CINT CREAL UNT */

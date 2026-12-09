@@ -62,13 +62,15 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
   byte, so the core's token numbers are unchanged:
   - language: `'` comments, `?` for `PRINT`, `&hex`, `&Hhex`, `&Xbinary`,
     `\` (integer division), `name%` integer variables and `DEFINT`/`DEFREAL`
-    (assignment rounds to a 16-bit integer), `name!` = `name`, arrays of up
-    to 3 dimensions, `DATA`/`READ`/`RESTORE [line]`, `ON n GOTO/GOSUB`,
+    (assignment rounds to a 16-bit integer), `DEFSTR` (for the lines typed
+    after it), `name!` = `name`, arrays of up to 3 dimensions (one dimension
+    up to the memory, several up to 255 each), `ERASE`, integer constants
+    0-255 stored in two bytes so long Locomotive lines fit, `DATA`/`READ`/`RESTORE [line]`, `ON n GOTO/GOSUB`,
     `WHILE`/`WEND`, `DEF FNname[(params)]=expr`, `ON ERROR GOTO` with
     `RESUME [NEXT|line]`, `ERR`, `ERL`, `MID$(a$,p[,n])=`,
     `EVERY`/`AFTER t[,timer] GOSUB` with `REMAIN` and `DI`/`EI` (checked
     between lines), `CLEAR`, `MEMORY` (lowers the top of the string space,
-    so machine code can live above it), `HIMEM`, `FRE`;
+    so machine code can live above it), `HIMEM`, `FRE`, `CLEAR INPUT`;
   - functions: `RND[(x)]` and `RANDOMIZE [n]` (without n: seeded from
     `TIME`, no prompt), `ATN TAN FIX ROUND(x[,n]) CINT UNT MAX MIN PI`,
     `DEG`/`RAD`, `STRING$ SPACE$ INSTR UPPER$ LOWER$ HEX$ BIN$`;
@@ -81,10 +83,10 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
     `CLG [pen]`, `GRAPHICS PEN/PAPER`, `WINDOW [#s,]l,r,t,b`, `TAG`/`TAGOFF`,
     `FILL pen`, `FRAME`, `INK pen,c1,c2` and `BORDER c1,c2` flashing with
     `SPEED INK`, `SYMBOL`/`SYMBOL AFTER`, `INKEY(n)`, `JOY(n)`, `SQ(ch)`,
-    `RELEASE`, `CALL addr[,args]` (A = count, IX -> the arguments, last
+    `RELEASE`, `COPYCHR$(#s)`, `CALL addr[,args]` (A = count, IX -> the arguments, last
     first; `@var` passes an address), `POS`/`VPOS`;
   - accepted and ignored: `KEY`, `SPEED KEY/WRITE`, `ZONE`, `CURSOR`,
-    `TRON`/`TROFF`, `ERASE`, `WAIT`, `OUT`, `MASK`, `ON BREAK`, `ON SQ`,
+    `TRON`/`TROFF`, `WAIT`, `OUT`, `MASK`, `ON BREAK`, `ON SQ`,
     `ERROR`. Not there: files, `AUTO`/`RENUM`/`EDIT`, `XOR`, Locomotive's
     exact `INPUT` prompt rules.
 
@@ -225,7 +227,7 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   from its Locomotive-gaps milestone): GRA SET ORIGIN, GRA WIN
   WIDTH/HEIGHT, GRA CLEAR WINDOW, GRA SET PAPER, GRA ASK CURSOR, GRA FILL,
   SCR ACCESS, SCR SET FLASHING, TXT STR SELECT, TXT SET GRAPHIC, TXT SET M
-  TABLE, TXT SET MATRIX, TXT WIN ENABLE, TXT GET CURSOR, KM GET JOYSTICK,
+  TABLE, TXT SET MATRIX, TXT WIN ENABLE, TXT GET CURSOR, TXT RD CHAR, KM GET JOYSTICK, KM FLUSH,
   MC WAIT FLYBACK, SOUND CHECK, SOUND RELEASE. On a firmware without one,
   the entry returns at once and the keyword does nothing.
 - The two ROMs are nearly full: `cpc-fw` (release flags) fits, the fast
