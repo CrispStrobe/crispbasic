@@ -55,3 +55,38 @@ test('Escape stops a running program', async () => {
     m.run(20);
     assert.match(m.text(), /^Escape$/m);
 });
+
+test('SAVE, LOAD and *CAT go through the host; without one: No filing system', async () => {
+    const files = new Map();
+    const m = await bootCrispBasic({files});
+    m.run(50);
+    for (const line of ['10 PRINT "SAVED PROGRAM"', 'SAVE "DEMO"', 'NEW', 'LOAD "DEMO"', 'RUN', '*CAT']) await m.type(line);
+    m.run(30);
+    const screen = m.text();
+    assert.ok(files.has('DEMO'), 'saved');
+    assert.match(screen, /^SAVED PROGRAM$/m);
+    assert.match(screen, /^DEMO$/m);
+    await m.type('LOAD "NOPE"');
+    m.run(10);
+    assert.match(m.text(), /^File not found$/m);
+    const plain = await bootCrispBasic();
+    plain.run(50);
+    await plain.type('SAVE "X"');
+    plain.run(80);   // the doorbell times out after about a second
+    assert.match(plain.text(), /^No filing system$/m);
+});
+
+test('SOUND plays through the firmware sound queue', async () => {
+    const m = await bootCrispBasic();
+    m.run(50);
+    m.M._bw_audio_clear(m.h);
+    await m.type('SOUND 1,-15,89,10');
+    m.run(3);
+    const n = m.M._bw_audio_count(m.h);
+    const ptr = m.M._bw_audio_ptr(m.h) >> 2;
+    const samples = m.M.HEAPF32.subarray(ptr, ptr + n);
+    const mean = samples.reduce((a, b) => a + b, 0) / n;
+    const spread = Math.sqrt(samples.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+    assert.ok(spread > 0.01, `a tone (${spread})`);
+});
+

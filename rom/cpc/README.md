@@ -6,19 +6,24 @@ Locomotive Software code. It combines:
 - the generic interpreter of [BBCZ80](https://github.com/rtrussell/BBCZ80)
   (BBC BASIC (Z80) v5, zlib licence, see `NOTICE.md`), and
 - `src/cpc.s`, a CPC platform layer that implements BBCZ80's OS interface
-  (`OSWRCH`, `OSLINE`, `OSKEY`, `TIME`, cursor) and the `MODE`, `CLG`, `GCOL`,
-  `COLOUR`, `MOVE`, `DRAW`, `PLOT` and `WAIT` statements on the documented CPC
-  firmware jumpblock.
+  (`OSWRCH`, `OSLINE`, `OSKEY`, `TIME`, cursor, `LOAD`/`SAVE`/`*CAT`) and the
+  `MODE`, `CLG`, `GCOL`, `COLOUR`, `MOVE`, `DRAW`, `PLOT`, `SOUND` and `WAIT`
+  statements on the documented CPC firmware jumpblock.
+
+Files go through a host doorbell: the layer writes a request block at `&B790`
+(op, status, name, address, length) with status `&FE` (pending); an emulator
+host (Brickwright) serves it between frames and writes the status. Without a
+host the request times out after about a second as "No filing system".
 
 It runs as a foreground ROM in upper slot 0 on
 [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware), so the
-whole machine is free of proprietary ROMs. Programs live from `&4300` up to
-HIMEM `&B700`.
+whole machine is free of proprietary ROMs. 
 
 The language is BBC BASIC V with BBCZ80's extensions; keywords are upper case.
-Not yet available: files (`LOAD`, `SAVE`, `OPENIN`...), sound, `CIRCLE` and the
-other BASIC V graphics extras, the inline assembler (it no longer fits the
-16 KiB ROM next to the CPC layer) and `*` commands.
+Not yet available: random-access files (`OPENIN`, `BGET#`...), sound
+envelopes and noise, `CIRCLE` and the other BASIC V graphics extras, the inline
+assembler (it no longer fits the 16 KiB ROM next to the CPC layer) and `*`
+commands other than `*CAT`. Programs live from `&4300` up to HIMEM `&B500`.
 
 ## Build and test
 

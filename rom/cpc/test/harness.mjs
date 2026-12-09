@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 
 export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = process.env.CPC_FIRMWARE,
-    font = process.env.CPC_FONT, rom = new URL('../build/crispbasic-cpc.rom', import.meta.url)} = {}) {
+    font = process.env.CPC_FONT, rom = new URL('../build/crispbasic-cpc.rom', import.meta.url), files = null} = {}) {
     const {default: create} = await import(pathToFileURL(path.join(chips, 'bw-chips.mjs')).href);
     const M = await create();
     const put = b => { const p = M._malloc(b.length); M.HEAPU8.set(b, p); return p; };
@@ -15,7 +15,40 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
     const h = M._bw_create(1, put(lower), lower.length, put(new Uint8Array(0x4000)), 0x4000, 0, 0, 44100);
     if (!h) throw new Error(M.UTF8ToString(M._bw_last_error()));
     M._bw_cpc_set_upper_rom(h, 0, put(basic), basic.length);
-    const run = frames => { for (let i = 0; i < frames; i++) M._bw_exec(h, 20000); };
+    // A minimal host for CrispBASIC CPC's file doorbell (request block at
+    // &B790, status &FE = pending): LOAD, SAVE and *CAT served from the
+    // `files` map (name -> Uint8Array) between frames, as Brickwright does.
+    const BLOCK = 0xB790;
+    const rd = a => M._bw_mem_read(h, a);
+    const rd16 = a => rd(a) | rd(a + 1) << 8;
+    const wr = (a, v) => M._bw_mem_write(h, a, v);
+    const serve = () => {
+        const op = rd(BLOCK), ptr = rd16(BLOCK + 2), addr = rd16(BLOCK + 4), len = rd16(BLOCK + 6);
+        let name = '';
+        for (let i = 0; i < 64 && rd(ptr + i) !== 13; i++) name += String.fromCharCode(rd(ptr + i));
+        name = name.trim().replace(/^"|"$/g, '').toUpperCase();
+        let status = 3;
+        if (op === 1) {
+            const data = files.get(name);
+            status = !data ? 1 : data.length > len ? 2 : 0;
+            if (status === 0) data.forEach((b, i) => wr(addr + i, b));
+        } else if (op === 2) {
+            files.set(name, Uint8Array.from({length: len}, (_, i) => rd(addr + i)));
+            status = 0;
+        } else if (op === 3) {
+            const text = [...files.keys()].sort().join('  ').slice(0, len - 1);
+            [...text].forEach((ch, i) => wr(addr + i, ch.charCodeAt(0)));
+            wr(addr + text.length, 13);
+            status = 0;
+        }
+        wr(BLOCK + 1, status);
+    };
+    const run = frames => {
+        for (let i = 0; i < frames; i++) {
+            M._bw_exec(h, 20000);
+            if (files && rd(BLOCK + 1) === 0xFE) serve();
+        }
+    };
     const screenByte = a => M.HEAPU8[M._bw_ram_ptr(h) + 3 * 0x4000 + (a - 0xC000)];
     // glyph rows (pen 1, mode 1) -> character
     const byRows = new Map();
