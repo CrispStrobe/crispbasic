@@ -14,7 +14,8 @@ const target = sdlNativeTarget(process.env.CRISP_BASIC_TEST_NATIVE_TARGET || hos
 const pack = resolve(process.env.CRISP_BASIC_SDL_RUNTIME_PACK || join(root, '.build/sdl/native', target.name, 'runtime'));
 const runner = process.env.CRISP_BASIC_TEST_NATIVE_RUNNER ? JSON.parse(process.env.CRISP_BASIC_TEST_NATIVE_RUNNER) : undefined;
 
-export async function runSDL(t, name, body, {keys = '', capture = false, main = false, programPath, recordAudio = false} = {}) {
+export async function runSDL(t, name, body, {keys = '', capture = false, main = false, programPath,
+    recordAudio = false, expectedOutput = /STARTER_OK/} = {}) {
     const directory = await mkdtemp(join(tmpdir(), 'crisp-starter-sdl-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const filename = programPath || fileURLToPath(new URL(`${name}.bas`, suiteRoot));
@@ -48,7 +49,9 @@ export async function runSDL(t, name, body, {keys = '', capture = false, main = 
     assert.ifError(result.error);
     const text = result.stdout.toString('latin1');
     assert.equal(result.status, 0, `${name}: ${result.stderr.toString()} ${JSON.stringify(text.slice(-1000))}`);
-    assert.match(text, /STARTER_OK/, `${name}: did not return from its real BASIC procedures`);
+    // CHAIN replaces the wrapper, including its completion marker. Those
+    // journeys must instead prove that the loaded program produced its output.
+    assert.match(text, expectedOutput, `${name}: missing expected output from its real BASIC procedures`);
     return {text, frame: capture ? await readFile(captureFile) : null,
         audio: recordAudio ? await readFile(audioFile) : null};
 }

@@ -197,9 +197,9 @@ PRINT TAB(12,0);"QUIET DESCENT"
 COLOUR 3
 PRINT TAB(1,2);"SCORE ";score%;"  LANDING ";landing%;"  FUEL ";INT(fuel)
 PRINT TAB(1,3);"SIDE ";INT(ABS(vx));"/22  DOWN ";INT(-vy);"/32  TILT ";INT(angle)
-PRINT TAB(1,29);"A/D tilt  W/SPACE thrust  R reset Q quit"
+PRINT TAB(1,29);"A/D tilt W/SPACE thrust R reset Q quit"
 IF status%=0 THEN
-  PRINT TAB(1,30);"Land on cyan: slow, tilt within 10 deg."
+  PRINT TAB(1,30);"Cyan pads: slow, tilt within 10 deg."
 ENDIF
 IF status%=1 THEN
   COLOUR 1

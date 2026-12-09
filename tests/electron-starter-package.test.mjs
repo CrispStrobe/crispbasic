@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createNativeSession} from '../src/native-session.mjs';
 import {detokenizeBbc, isTokenizedBbc} from '../src/detokenize.mjs';
 import {prepareSource} from '../src/source.mjs';
@@ -38,9 +40,10 @@ test('starter tokenizer preserves explicit and implicit labels without executing
         `10 REM Numeric labels and DATA survive packaging.
 20 GOTO 100
 30 ERROR 100,"Wrong branch"
-100 READ value%
-110 PRINT "VALUE ";value%
-120 END
+100 RESTORE 65279
+110 READ value%
+120 PRINT "VALUE ";value%
+130 END
 65279 DATA 42
 `,
         `REM Original unnumbered source.
@@ -56,6 +59,9 @@ END
         assert.ok(isTokenizedBbc(bytes));
         assert.deepEqual([...bytes.subarray(-3)], [0, 255, 255]);
         assert.equal(detokenizeBbc(bytes), listing(source));
+        const recordNumbers = [];
+        for (let offset = 0; bytes[offset] !== 0; offset += bytes[offset]) recordNumbers.push(bytes.readUInt16LE(offset + 1));
+        assert.deepEqual(recordNumbers, prepareSource(source).lines.map(line => line.basicLine));
         assert.equal(bytes.includes(Buffer.from('starter-tokenize.bbc')), false);
         await writeFile(join(directory, 'fixture.bbc'), bytes);
         const result = await chain(t, directory, 'fixture.bbc');
@@ -77,6 +83,8 @@ test('starter package is reproducible and every shipped byte has a verified inte
     const manifest = JSON.parse(await readFile(join(sourceDir, 'manifest.json'), 'utf8'));
     assert.equal(manifest.programs.length, 18);
     assert.equal(first.manifest.entryPoint, 'intro.bbc');
+    assert.equal(first.manifest.tokenizer.nativeExecutableSha256,
+        digest(await readFile(nativeOptions().executable)));
     assert.equal(first.manifest.files.filter(file => file.path.endsWith('.bbc')).length, manifest.programs.length);
     const paths = first.manifest.files.map(file => file.path);
     assert.deepEqual(paths, [...new Set(paths)].sort());
@@ -133,4 +141,51 @@ test('starter packager refuses source overlap and unowned output directories', a
     await writeFile(join(sourceDir, 'manifest.json'), JSON.stringify({schemaVersion: 1, license: 'BSD-3-Clause',
         programs: [{id: 'intro', file: '../outside.bas', specification: 'specs/teaching.md'}]}));
     await assert.rejects(packageElectronStarter({sourceDir, outputDir: join(directory, 'bad-output')}), /unique safe ids/);
+});
+
+test('starter package CLI forwards runner argv and hashes the selected target executable', async t => {
+    const directory = await workspace(t);
+    const sourceDir = join(directory, 'source');
+    const outputDir = join(directory, 'output');
+    await mkdir(join(sourceDir, 'specs'), {recursive: true});
+    const source = 'PRINT "PACKAGED THROUGH RUNNER"\nEND\n';
+    await writeFile(join(sourceDir, 'intro.bas'), source);
+    await writeFile(join(sourceDir, 'specs/teaching.md'), '# Original test fixture\n');
+    await writeFile(join(sourceDir, 'manifest.json'), JSON.stringify({schemaVersion: 1, license: 'BSD-3-Clause',
+        programs: [{id: 'intro', file: 'intro.bas', specification: 'specs/teaching.md'}]}));
+    const selected = nativeOptions();
+    const log = join(directory, 'runner-log.json');
+    const proxy = join(directory, 'runner with spaces.mjs');
+    // This host-side proxy preserves the CI runner when the selected native
+    // executable is ARM/ARM64 and QEMU is required. FD 3 remains the native
+    // result protocol; no shell is involved in either launch.
+    await writeFile(proxy, `
+import {spawn} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+const args = process.argv.slice(2);
+const [marker, executable, program] = args;
+if (marker !== '--marker=value with spaces' || args.length !== 3) throw new Error('Runner argv changed');
+writeFileSync(${JSON.stringify(log)}, JSON.stringify({marker, executable}));
+const runner = ${JSON.stringify(selected.runner || null)};
+const child = spawn(runner?.executable || executable,
+    runner ? [...(runner.args || []), executable, program] : [program],
+    {stdio: ['inherit', 'inherit', 'inherit', 'inherit']});
+child.once('error', error => { console.error(error.message); process.exitCode = 1; });
+child.once('exit', code => { process.exitCode = code ?? 1; });
+`);
+    const script = fileURLToPath(new URL('../scripts/package-electron-starter.mjs', import.meta.url));
+    const result = spawnSync(process.execPath, [script, '--source', sourceDir, '--output', outputDir,
+        '--native-executable', selected.executable, '--native-runner', process.execPath,
+        '--native-runner-arg=' + proxy, '--native-runner-arg=--marker=value with spaces', '--json'],
+    {encoding: 'utf8', timeout: 30000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.manifest.tokenizer.nativeExecutableSha256, digest(await readFile(selected.executable)));
+    assert.deepEqual(JSON.parse(await readFile(log, 'utf8')),
+        {marker: '--marker=value with spaces', executable: selected.executable});
+    assert.equal(detokenizeBbc(await readFile(join(outputDir, 'intro.bbc'))), listing(source));
+    const invalid = spawnSync(process.execPath, [script, '--native-runner-arg=-cpu'], {encoding: 'utf8', timeout: 10000});
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /--native-runner-arg requires --native-runner/);
 });

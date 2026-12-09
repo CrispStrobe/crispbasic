@@ -15,6 +15,7 @@ PRINT TAB(0,26);SPC(39)
 PRINT TAB(0,26);"X ";INT(turtleX);" Y ";INT(turtleY);" Angle ";INT(turtleAngle)
 PRINT TAB(0,27);SPC(39)
 IF turtlePen% THEN PRINT TAB(0,27);"Pen down" ELSE PRINT TAB(0,27);"Pen up"
+PRINT TAB(10,27);"U/D pen C clear H help"
 PRINT TAB(0,29);SPC(39)
 PRINT TAB(0,30);SPC(39)
 PRINT TAB(0,29);"Command (Q + Return exits):"

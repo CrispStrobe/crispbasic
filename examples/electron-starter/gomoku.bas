@@ -240,7 +240,7 @@ RECTANGLE 291+cursorx%*64,835-cursory%*64,58,58
 COLOUR 1
 PRINT TAB(13,0);"F I V E F O L D"
 COLOUR 3
-PRINT TAB(3,2);"You: cyan   Computer: pink   Five wins"
+PRINT TAB(3,2);"You: cyan  Computer: pink  Five wins"
 PRINT TAB(3,28);"WASD/arrows move. SPACE/ENTER place."
 PRINT TAB(10,30);"R: restart   Q: quit"
 CASE state% OF

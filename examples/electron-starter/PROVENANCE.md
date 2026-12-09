@@ -3,7 +3,7 @@
 This directory contains new BBC BASIC implementations of educational activities
 described for the Acorn Electron Introductory Cassette. The new source,
 instructions, procedural geometry and sound choices use the repository's
-[BSD-3-Clause licence](../../LICENSE). This is an independent project with its
+[BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/main/LICENSE). This is an independent project with its
 own presentation, not an Acorn release or an authorised edition of the cassette.
 
 ## Process

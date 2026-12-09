@@ -236,22 +236,36 @@ export async function packageElectronStarter({sourceDir = starterSourceDirectory
 async function main(args) {
     const options = {native: {}};
     let json = false;
+    let runnerExecutable;
+    const runnerArgs = [];
     for (let index = 0; index < args.length; index++) {
-        const option = args[index];
+        let option = args[index];
+        let inlineValue;
+        const equals = option.indexOf('=');
+        if (equals !== -1) {
+            inlineValue = option.slice(equals + 1);
+            option = option.slice(0, equals);
+        }
         if (option === '--help') {
-            console.log('Usage: node scripts/package-electron-starter.mjs [--output DIR] [--source DIR] [--native-executable FILE] [--json]\n' +
+            console.log('Usage: node scripts/package-electron-starter.mjs [--output DIR] [--source DIR] [--native-executable FILE]\n' +
+                '       [--native-runner FILE] [--native-runner-arg ARG] [--json]\n' +
                 'Build the native tokenizer first with npm run build:native. The package launcher uses the normal full SDL runner.');
             return;
         }
-        if (option === '--json') { json = true; continue; }
-        if (!['--output', '-o', '--source', '--native-executable'].includes(option) || !args[index + 1]) {
+        if (option === '--json' && inlineValue === undefined) { json = true; continue; }
+        if (!['--output', '-o', '--source', '--native-executable', '--native-runner', '--native-runner-arg'].includes(option)) {
             throw new Error('Unknown or incomplete option: ' + option);
         }
-        const value = args[++index];
+        const value = inlineValue === undefined ? args[++index] : inlineValue;
+        if (value === undefined || value === '') throw new Error('Missing value for ' + option);
         if (option === '--source') options.sourceDir = value;
         else if (option === '--native-executable') options.native.executable = value;
+        else if (option === '--native-runner') runnerExecutable = value;
+        else if (option === '--native-runner-arg') runnerArgs.push(value);
         else options.outputDir = value;
     }
+    if (runnerArgs.length && !runnerExecutable) throw new Error('--native-runner-arg requires --native-runner');
+    if (runnerExecutable) options.native.runner = {executable: runnerExecutable, args: runnerArgs};
     const result = await packageElectronStarter(options);
     if (json) console.log(JSON.stringify(result));
     else console.log(`Packaged ${result.manifest.files.filter(file => file.path.endsWith('.bbc')).length} programs in ${result.outputDir}\n` +

@@ -44,6 +44,14 @@ node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
 See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
+## Electron-inspired starter programs
+
+The [starter collection](examples/electron-starter/README.md) contains eighteen
+new BSD-3-Clause programs: games, drawing and music tools, animated demonstrations
+and teaching activities. Build the full SDL runtime and the collection package
+to explore them through its menu. The sources and presentation are independently
+authored; original Electron hardware compatibility remains unqualified.
+
 ## CrispLib
 
 Optional [CrispLib](https://github.com/CrispStrobe/CrispLib) providers add

@@ -65,6 +65,24 @@ jobs:
           SDL_RENDER_DRIVER: software
           SDL_AUDIODRIVER: dummy
         run: xvfb-run -a npm run test:bundle:sdl-native
+      - name: Exercise the generated starter menu and companion programs
+        env:
+          SDL_VIDEODRIVER: x11
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: |
+          npm run build:native
+          npm run package:electron-starter
+          xvfb-run -a npm run test:electron-starter:launcher
+      - name: Save the independently authored starter collection
+        if: matrix.target == 'linux-x64'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: electron-starter-programs-${{ github.sha }}
+          path: .build/electron-starter
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
       - name: Exercise unchanged SDLIDE through a relocated Linux x64 package
         if: matrix.target == 'linux-x64'
         run: |
