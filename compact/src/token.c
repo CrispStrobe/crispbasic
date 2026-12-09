@@ -9,7 +9,7 @@ static const char kwtab[] =
     "NEX\xD4" "GOT\xCF" "GOSU\xC2" "RETUR\xCE" "EN\xC4" "STO\xD0" "INPU\xD4"
     "DI\xCD" "RE\xCD" "LIS\xD4" "RU\xCE" "NE\xD7" "CL\xD3"
     "MOD\xC5" "IN\xCB" "BORDE\xD2" "PE\xCE" "PAPE\xD2" "PLO\xD4" "DRA\xD7" "MOV\xC5"
-    "LOCAT\xC5" "SOUN\xC4"
+    "LOCAT\xC5" "SOUN\xC4" "EN\xD6" "EN\xD4"
     "AN\xC4" "O\xD2" "NO\xD4" "MO\xC4"
     "SI\xCE" "CO\xD3" "SQ\xD2" "IN\xD4" "AB\xD3" "SG\xCE" "EX\xD0" "LO\xC7"
     "LE\xCE" "LEFT\xA4" "RIGHT\xA4" "MID\xA4" "CHR\xA4" "STR\xA4" "VA\xCC" "AS\xC3"

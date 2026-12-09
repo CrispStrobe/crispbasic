@@ -32,9 +32,14 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
   `BORDER colour[,c2]`, `PEN n`, `PAPER n`, `LOCATE column,row`,
   `PLOT x,y[,pen]`, `DRAW x,y[,pen]`, `MOVE x,y[,pen]` (640x400 user
   coordinates, origin bottom left; the pen argument sets the graphics pen),
-  `SOUND channels,period[,duration[,volume[,...]]]` (duration in 1/100 s,
-  default 20; volume 0-15, default 12; envelope and noise arguments are
-  accepted and ignored, a negative duration is refused).
+  `SOUND channels,period[,duration[,volume[,envelope[,tone envelope[,noise]]]]]`
+  (duration in 1/100 s, default 20; volume 0-15, default 12; envelopes
+  0-15, noise period 0-31; an argument may be left out, as in `SOUND
+  1,200,,,1`), `ENV n,{steps,size,pause|=shape,period}` and `ENT
+  [-]n,{steps,size,pause|=period,pause}` (up to 5 sections; `ENT -n`
+  repeats). Envelopes, noise and a negative duration (envelope repeats)
+  need `HAL_HAS_ENVELOPES`; without it they are checked and ignored, and
+  a negative duration is refused.
 - **Operators:** `+ - * / ^ MOD`, `= < > <= >= <>`, `AND OR NOT`
   (true is -1).
 - **Functions:** `SIN COS SQR EXP LOG INT ABS SGN`, `LEN LEFT$ RIGHT$ MID$
@@ -57,7 +62,7 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 
 | path | contents |
 |---|---|
-| `src/hal.h` | the HAL: `hal_putc`, `hal_getc`, `hal_mark` (required); optional hooks behind `HAL_HAS_TIME` (`TIME`), `HAL_HAS_INKEY` (`INKEY$`), `HAL_HAS_GRAPHICS` (`CLS MODE INK BORDER PEN PAPER LOCATE PLOT DRAW MOVE`), `HAL_HAS_SOUND` (`SOUND`), and `HAL_ECHO` (the core echoes and edits typed lines) |
+| `src/hal.h` | the HAL: `hal_putc`, `hal_getc`, `hal_mark` (required); optional hooks behind `HAL_HAS_TIME` (`TIME`), `HAL_HAS_INKEY` (`INKEY$`), `HAL_HAS_GRAPHICS` (`CLS MODE INK BORDER PEN PAPER LOCATE PLOT DRAW MOVE`), `HAL_HAS_SOUND` (`SOUND`), `HAL_HAS_ENVELOPES` (`SOUND` envelopes and noise, `ENV`, `ENT`), `HAL_HAS_BREAK` (stop a program: "Break in N"), `HAL_HAS_PEEKPOKE`, and `HAL_ECHO` (the core echoes and edits typed lines) |
 | `src/*.c` | the portable core. Hot: `fp` `fpio` `fmath` `fconsts` (float), `strs` (strings + GC), `expr` (evaluator), `stmt` (run loop and hot statements), `prog` (token skipping, line lookup). Cold: `token` (keywords, tokenizer, LIST, line store), `repl` (REPL, `INPUT`, `DIM`, `LIST`), `machine` (screen, graphics, sound and clock keywords over the HAL hooks). Common: `out` (console output) |
 | `src/z80/fp_z80.s` | hand-written Z80 add/sub/mul/div/compare (`-DFP_ASM`), 951 bytes, `__sdcccall(1)` ABI |
 | `hal/host/` | `hal_host.c` (stdio CLI) and `build.sh` |
@@ -163,28 +168,35 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
 - HAL (`hal/cpc/hal_fw.c`, `fw.s`): console through TXT OUTPUT and KM WAIT
   CHAR, `INKEY$` through KM READ CHAR, `TIME` through KL TIME PLEASE,
   `CLS` TXT CLEAR WINDOW, `LOCATE` TXT SET CURSOR, `PEN`/`PAPER` TXT SET
-  PEN/PAPER, `MODE` SCR SET MODE, `INK`/`BORDER` SCR SET INK/BORDER,
-  `PLOT`/`DRAW`/`MOVE` GRA PLOT/LINE/MOVE ABSOLUTE with GRA SET PEN, and
-  `SOUND` SOUND QUEUE (retried while the channel is busy, so a `SOUND` on a
-  playing channel waits for it). The firmware does not echo keys, so the
-  core is built with `HAL_ECHO`: it echoes typed lines and handles DEL.
+  PEN/PAPER, `MODE` SCR SET MODE (modes 0, 1, 2), `INK`/`BORDER` SCR SET
+  INK/BORDER, `PLOT`/`DRAW`/`MOVE` GRA PLOT/LINE/MOVE ABSOLUTE with GRA SET
+  PEN, `SOUND` SOUND QUEUE (retried while the channel's queue is full: the
+  firmware keeps four sounds waiting behind the one playing), `ENV`/`ENT`
+  SOUND AMPL/TONE ENVELOPE, and the break: `hal_break` polls KM TEST KEY
+  on ESC (key 66), which reads the firmware's interrupt-time keyboard scan,
+  so `ESC` stops a running program with "Break in N"; KM READ CHAR's `&FC`
+  for ESC is passed over by `hal_getc` and `INKEY$`. While BASIC waits for
+  a line, the cursor blob is shown (TXT CUR ON / TXT CUR OFF). The firmware
+  does not echo keys, so the core is built with `HAL_ECHO`: it echoes typed
+  lines and handles DEL.
 - Screen memory `&C000` lies under the upper ROM; only firmware routines
   read it, and they switch the upper ROM out while they do. Bank switching
   (`OUT &DFxx`) stays in common RAM code as in the `banked` build; the
   firmware's ROM-enable state is not touched.
-- Limits of the firmware today (Open CPC firmware milestone 1): text and
-  graphics are drawn in mode 1 only (`MODE 0` and `MODE 2` switch the
-  screen mode, but text and points are still drawn with mode 1 layout),
-  mode 1 has pens 0-3, no flashing inks, sound without envelopes, noise or
-  a queue.
+- Limits of the firmware today (Open CPC firmware milestone 2): no
+  flashing inks, no sound rendezvous or hardware envelopes (the bits and
+  sections are accepted and passed over); ESC breaks at once (no pause on
+  the first press as in Locomotive BASIC), and a `SOUND` waiting for a full
+  queue is not interrupted by ESC.
 - Tests: `harness/cpc-fw.mjs` boots the firmware and both ROMs on the
   floooh/chips core. `tests/run-tests.mjs` types each regression program on
   the emulated keyboard and compares the output collected at `hal_putc`
   (minus the echo of the typed command lines); `tests/fw-keywords.mjs`
-  checks `MODE`/`PLOT`/`DRAW` pixels in screen RAM, `LOCATE` and `PEN`/
-  `PAPER` on the screen, `INK`/`BORDER` on the rendered frame, `INKEY$`,
-  `SOUND` in the audio samples (and its wait on a busy channel), `TIME`
-  against emulated time, and DEL.
+  checks `MODE`/`PLOT`/`DRAW` pixels in screen RAM (modes 0, 1 and 2),
+  `LOCATE` and `PEN`/`PAPER` on the screen, `INK`/`BORDER` on the rendered
+  frame, `INKEY$`, `SOUND` in the audio samples (the queue, `ENV` volume
+  steps, `ENT` pitch, noise), `ENV`/`ENT` in `LIST`, ESC breaking a running
+  program, the cursor blob, `TIME` against emulated time, and DEL.
 
 ## Measurements
 
@@ -199,11 +211,11 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | experiment best (`asm-alloc`, before this pass) | 17,243 | one image, 859 B over 16 KiB |
 | `release` (flat) | 17,814 | +132 B for the three hot-path fixes, +439 B for the machine keywords (no HAL hooks) |
 | `banked`: ROM 1 (slot 0, hot) | 12,818 | 3.5 KB free |
-| `banked`: ROM 2 (slot 1, cold) | 4,104 | 12.3 KB free (incl. `machine.c`) |
+| `banked`: ROM 2 (slot 1, cold) | 4,590 | 11.8 KB free (incl. `machine.c`) |
 | `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
-| `cpc-fw`: ROM 1 (slot 0) | 14,077 | hot core 12,897 + common copy 1,180; 2.3 KB free |
-| `cpc-fw`: ROM 2 (slot 1) | 4,381 | cold code + `machine.c`; 11.7 KB free |
-| `cpc-fw`: common (RAM `&B000-&B49B`) | 1,180 | firmware HAL, output, SDCC runtime, 22 stubs + trampolines; data `&4000-&6D6D` |
+| `cpc-fw`: ROM 1 (slot 0) | 14,231 | hot core 12,946 + common copy 1,285; 2.1 KB free |
+| `cpc-fw`: ROM 2 (slot 1) | 4,882 | cold code + `machine.c` (with `ENV`/`ENT`); 11.5 KB free |
+| `cpc-fw`: common (RAM `&B000-&B504`) | 1,285 | firmware HAL, output, SDCC runtime, 22 stubs + trampolines; data `&4000-&6D80` |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
 

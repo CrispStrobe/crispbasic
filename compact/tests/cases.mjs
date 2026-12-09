@@ -51,6 +51,6 @@ export const cases = [
   // screen/sound/clock keywords tokenize, LIST and run on every port (without
   // the HAL hooks they only check their arguments); fw-keywords.mjs checks
   // what they do on the CPC firmware
-  { name: 'machine-keywords', in: '10 MODE 1:INK 1,24:BORDER 0:PEN 1:PAPER 0\n20 PLOT 10,20,1:DRAW 30,40:MOVE 0,0:LOCATE 1,1:SOUND 1,0,1,0\n30 A$=INKEY$:T=TIME:PRINT LEN(A$);T>=0\nLIST\nRUN\nMODE 3\nSOUND 1,100,-1\nINK 16,1',
+  { name: 'machine-keywords', in: '10 MODE 1:INK 1,24:BORDER 0:PEN 1:PAPER 0\n20 PLOT 10,20,1:DRAW 30,40:MOVE 0,0:LOCATE 1,1:SOUND 1,0,1,0\n30 A$=INKEY$:T=TIME:PRINT LEN(A$);T>=0\nLIST\nRUN\nMODE 3\nSOUND 1,100,20,16\nINK 16,1',
     out: '10 MODE 1:INK 1,24:BORDER 0:PEN 1:PAPER 0\n20 PLOT 10,20,1:DRAW 30,40:MOVE 0,0:LOCATE 1,1:SOUND 1,0,1,0\n30 A$=INKEY$:T=TIME:PRINT LEN(A$);T>=0\n 0 -1 \nImproper argument\nImproper argument\nImproper argument\n' },
 ];

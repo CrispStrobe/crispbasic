@@ -10,8 +10,8 @@
 #                release flags                                              [build/cpc-banked]
 #   banked-asm   the same with the default allocator (fast)                 [build/cpc-banked-asm]
 #   cpc-fw       firmware-hosted: two upper ROMs on a CPC firmware's jumpblock
-#                (Open CPC firmware), graphics/sound/TIME/INKEY$, release
-#                flags                                                      [build/cpc-fw]
+#                (Open CPC firmware): graphics, sound with envelopes, TIME,
+#                INKEY$, ESC break; release flags                           [build/cpc-fw]
 #   cpc-fw-asm   the same with the default allocator (fast)                 [build/cpc-fw-asm]
 #
 # Flat images: cbasic.{ihx,map,full}; the first 16 KiB go in the lower ROM and the
@@ -51,7 +51,7 @@ FEATURES=
 COMMON=0xB000                                    # cpc-fw: common code in RAM, below &B800
 if [ -n "$FW" ]; then
   HAL=hal_fw
-  FEATURES="-DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_ECHO"
+  FEATURES="-DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_ENVELOPES -DHAL_HAS_BREAK -DHAL_ECHO"
 fi
 rm -rf "$B"; mkdir -p "$B"
 

@@ -277,7 +277,7 @@ void run_loop(void)
 #endif
             col = 0; break;
         default:
-            if (c >= K_MODE && c <= K_SOUND) { do_machine(c); break; }
+            if (c >= K_MODE && c <= K_ENT) { do_machine(c); break; }
             error(E_SYNTAX);
         }
     }
