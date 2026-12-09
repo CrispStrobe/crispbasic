@@ -23,7 +23,7 @@ void k_plot_set(u16 rowcol);
 u32  k_rdtim(void);
 u8   k_stopkey(void);
 u8   k_getin(void);
-void k_irq_on(void);
+void snd_init(void);
 void k_nmi_off(void);
 
 #define CAP      ((volatile u8 *)0x033C)
@@ -71,6 +71,27 @@ static u8 pet2asc(u8 c)
 #ifdef HAL_HAS_GRAPHICS
 extern u8 gfx_bitmap;                               /* gfx_c64.c: bitmap shown */
 void gfx_text(void);
+#define KEYCNT (*(volatile u8 *)0xC6)               /* keys in the KERNAL's buffer */
+
+/* Input while the bitmap is shown. INPUT in a program switches to text at
+   once. At Ready (the line above the cursor reads "Ready", so the program
+   ended without an error message) the picture stays until a key is typed
+   or RUN/STOP is pressed; then the text screen comes back with the key. */
+static void bitmap_input(void)
+{
+    static const u8 ready[5] = { 0x52, 5, 1, 4, 25 };   /* screen codes */
+    static volatile u8 *s;
+    static u8 i;
+    if (!running && (u8)(k_plot_get() >> 8)) {
+        s = (volatile u8 *)0x0400 + ((k_plot_get() >> 8) - 1) * 40;
+        for (i = 0; i < 5 && (s[i] & 0x7F) == ready[i]; i++) ;
+        if (i == 5) {
+            hal_waiting = 1;
+            while (!KEYCNT && !k_stopkey()) ;
+        }
+    }
+    gfx_text();
+}
 #endif
 
 int hal_getc(void)
@@ -79,7 +100,7 @@ int hal_getc(void)
     u16 rc;
     if (!inactive) {
 #ifdef HAL_HAS_GRAPHICS
-        if (gfx_bitmap) gfx_text();                      /* input (Ready, INPUT): text */
+        if (gfx_bitmap) bitmap_input();
 #endif
         rc = k_plot_get();
         incol = (u8)rc;
@@ -133,7 +154,7 @@ int main(void)
 {
     k_nmi_off();
 #ifdef HAL_HAS_SOUND
-    k_irq_on();                                     /* SOUND durations */
+    snd_init();                                     /* SOUND, ENV, ENT */
 #endif
     k_chrout(14);                                   /* lower/upper case set */
     k_chrout(0x93);                                 /* clear screen */

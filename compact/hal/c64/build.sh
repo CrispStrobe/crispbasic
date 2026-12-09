@@ -27,7 +27,7 @@ BIN=$(dirname "$(command -v "$CC65")")
 OPT=${CC65FLAGS:--Oirs}
 STACK=0x400
 HIMEM=0xD000
-DEFS="-DFP_ASM -DFP_ASM_COPY -DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_BREAK -DHAL_HAS_PEEKPOKE"
+DEFS="-DFP_ASM -DFP_ASM_COPY -DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_ENVELOPES -DHAL_HAS_BREAK -DHAL_HAS_PEEKPOKE"
 MODS="src/fp src/fpio src/fmath src/fconsts src/strs src/expr src/stmt src/prog src/token src/repl src/out src/machine hal/c64/hal_c64 hal/c64/gfx_c64 hal/c64/sound_c64"
 rm -rf "$B"; mkdir -p "$B/obj"
 
@@ -55,11 +55,12 @@ compile_all() {
 nice -n 19 "$BIN/ca65" -t c64 -o "$B/obj/kernal.o" hal/c64/kernal.s
 nice -n 19 "$BIN/ca65" --cpu 6502 -o "$B/obj/fp_6502.o" src/m6502/fp_6502.s
 nice -n 19 "$BIN/ca65" --cpu 6502 -o "$B/obj/bitmap.o" hal/c64/bitmap.s
+nice -n 19 "$BIN/ca65" --cpu 6502 -o "$B/obj/sound.o" hal/c64/sound.s
 OBJS=""; for m in $MODS; do OBJS="$OBJS $B/obj/$(basename $m).o"; done
 link() {  # link ARENA_SIZE
   compile_all $1
   nice -n 19 "$BIN/ld65" -C hal/c64/c64.cfg -D __STACKSIZE__=$STACK -D __HIMEM__=$HIMEM \
-    -m "$B/cbasic.map" -Ln "$B/cbasic.lbl" -o "$B/cbasic.prg" $OBJS "$B/obj/fp_6502.o" "$B/obj/bitmap.o" "$B/obj/kernal.o" c64.lib
+    -m "$B/cbasic.map" -Ln "$B/cbasic.lbl" -o "$B/cbasic.prg" $OBJS "$B/obj/fp_6502.o" "$B/obj/bitmap.o" "$B/obj/sound.o" "$B/obj/kernal.o" c64.lib
 }
 link 1024
 # end of BSS from the segment list of the map: "BSS  <start> <end> <size> <align>"
