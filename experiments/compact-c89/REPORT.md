@@ -1,5 +1,9 @@
 # CrispBASIC Compact on the Z80 -- feasibility experiment
 
+> The maintained interpreter now lives in [`compact/`](../../compact/README.md)
+> (host CLI, flat and two-ROM CPC builds, the same regression suite). This
+> directory is kept as the record of the experiment.
+
 Question: could a portable C89 BASIC interpreter, compiled with SDCC 4.5, be
 small and fast enough to be the ROM BASIC of an Amstrad CPC?
 Everything below was measured unless it is marked *estimate*.
