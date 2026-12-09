@@ -559,8 +559,8 @@ void loco_stmt(void)
             if (!comma()) return;
         }
     case X_CLEAR:
+        if (*tp == K_INPUT) { tp++; hal_call(0xBD3D, 0, 0); return; }   /* CLEAR INPUT: KM FLUSH */
         clear_vars();
-        if (*tp == K_INPUT) tp++;                   /* CLEAR INPUT */
         return;
     case X_SYMBOL:
         if (*tp == K_EXT && tp[1] == X_AFTER) {
