@@ -8,7 +8,8 @@ a host CLI (macOS, Linux, any hosted C89 compiler), the Z80/SDCC build for
 the CPC, as one flat image, as two 16 KiB ROMs, or as two 16 KiB ROMs on a
 CPC firmware ([Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)),
 with screen, graphics and sound keywords, and a Commodore 64 program built
-with cc65 ([`hal/c64/README.md`](hal/c64/README.md)).
+with cc65, also with screen, graphics and sound keywords
+([`hal/c64/README.md`](hal/c64/README.md)).
 
 It grew out of the feasibility experiment in
 [`experiments/compact-c89/REPORT.md`](../experiments/compact-c89/REPORT.md),
@@ -61,9 +62,9 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 | `src/z80/fp_z80.s` | hand-written Z80 add/sub/mul/div/compare (`-DFP_ASM`), 951 bytes, `__sdcccall(1)` ABI |
 | `hal/host/` | `hal_host.c` (stdio CLI) and `build.sh` |
 | `hal/cpc/` | `hal_cpc.c` (RAM-ring console for the test harness), start-up code (`crt0.s` flat, `crt0_banked.s` + `bank.s` two-ROM), the firmware-hosted port (`hal_fw.c`, `fw.s` jumpblock calls, `crt0_fw.s`/`crt0_fw_cold.s` ROM headers and start-up) and `build.sh` |
-| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `c64.cfg`, `build.sh` (cc65): `build/c64/cbasic.prg`; see its README |
+| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `gfx_c64.c` + `bitmap.s` (VIC-II text and hires bitmap), `sound_c64.c` (SID), `c64.cfg`, `build.sh` (cc65): `build/c64/cbasic.prg`; see its README |
 | `src/m6502/fp_6502.s` | hand-written 6502 add/sub/mul/div/compare/copy (`-DFP_ASM -DFP_ASM_COPY`), cc65 ABI |
-| `harness/c64.mjs`, `tests/run-c64.mjs`, `bench/run-bench-c64.mjs` | C64 build on the floooh/chips C64 core with Pascual's open ROMs |
+| `harness/c64.mjs`, `tests/run-c64.mjs`, `tests/c64-keywords.mjs`, `bench/run-bench-c64.mjs` | C64 build on the floooh/chips C64 core with Pascual's open ROMs |
 | `tests/` | `cases.mjs` (the 24 regression programs), `run-tests.mjs`, `run-z80.sh`, `fw-keywords.mjs` (keywords on the firmware), `accuracy.mjs` |
 | `harness/cpc.mjs` | runs an image on the floooh/chips CPC 6128 core (bw-chips Wasm) with RAM-ring console I/O and tick-exact timing |
 | `harness/cpc-fw.mjs` | boots a CPC firmware with the `cpc-fw` ROMs on the same core: input typed on the emulated keyboard, output collected at `hal_putc`, screen read back from RAM bank 3 (pixels, or text with the firmware font), audio samples |

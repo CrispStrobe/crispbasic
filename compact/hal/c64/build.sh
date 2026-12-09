@@ -12,7 +12,9 @@
 # stay visible. The 1 KiB C stack sits just below $D000 and the program arena
 # (program text, arrays and strings) takes all of the rest: the build links
 # twice, the second time with ARENA_SIZE set to fill the gap exactly.
-# Zero page: cc65 uses $02-$1B; the KERNAL keeps $90-$FF.
+# Zero page: cc65 uses $02-$1B; the KERNAL keeps $90-$FF. The hires bitmap
+# of MODE 2 / PLOT / DRAW sits in RAM no program can otherwise use: colour
+# matrix under the I/O area ($D000), bitmap under the KERNAL ROM ($E000).
 #
 # Compiler flags may be overridden with $CC65FLAGS (default: -Oirs; -O -Or is
 # 1.75 KB smaller and about 5% slower).
@@ -25,8 +27,8 @@ BIN=$(dirname "$(command -v "$CC65")")
 OPT=${CC65FLAGS:--Oirs}
 STACK=0x400
 HIMEM=0xD000
-DEFS="-DFP_ASM -DFP_ASM_COPY -DHAL_HAS_TIME -DHAL_HAS_BREAK -DHAL_HAS_PEEKPOKE"
-MODS="src/fp src/fpio src/fmath src/fconsts src/strs src/expr src/stmt src/prog src/token src/repl src/out src/machine hal/c64/hal_c64"
+DEFS="-DFP_ASM -DFP_ASM_COPY -DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_BREAK -DHAL_HAS_PEEKPOKE"
+MODS="src/fp src/fpio src/fmath src/fconsts src/strs src/expr src/stmt src/prog src/token src/repl src/out src/machine hal/c64/hal_c64 hal/c64/gfx_c64 hal/c64/sound_c64"
 rm -rf "$B"; mkdir -p "$B/obj"
 
 # Every module is compiled for each link: ARENA_SIZE is used all over the core.
@@ -37,7 +39,7 @@ rm -rf "$B"; mkdir -p "$B/obj"
 # static locals (-Cl: no C-stack traffic, much faster on the 6502). expr.c
 # (recursive descent) and strs.c (fn_string -> eval -> fn_string) keep them
 # on the C stack.
-STATIC_LOCALS="fp fpio fmath fconsts stmt prog token repl out hal_c64"
+STATIC_LOCALS="fp fpio fmath fconsts stmt prog token repl out hal_c64 gfx_c64 sound_c64"
 cc1() {
   o="$B/obj/$(basename "$2")"
   cl=; case " $STATIC_LOCALS " in *" $(basename "$2") "*) cl=-Cl;; esac
@@ -52,11 +54,12 @@ compile_all() {
 }
 nice -n 19 "$BIN/ca65" -t c64 -o "$B/obj/kernal.o" hal/c64/kernal.s
 nice -n 19 "$BIN/ca65" --cpu 6502 -o "$B/obj/fp_6502.o" src/m6502/fp_6502.s
+nice -n 19 "$BIN/ca65" --cpu 6502 -o "$B/obj/bitmap.o" hal/c64/bitmap.s
 OBJS=""; for m in $MODS; do OBJS="$OBJS $B/obj/$(basename $m).o"; done
 link() {  # link ARENA_SIZE
   compile_all $1
   nice -n 19 "$BIN/ld65" -C hal/c64/c64.cfg -D __STACKSIZE__=$STACK -D __HIMEM__=$HIMEM \
-    -m "$B/cbasic.map" -Ln "$B/cbasic.lbl" -o "$B/cbasic.prg" $OBJS "$B/obj/fp_6502.o" "$B/obj/kernal.o" c64.lib
+    -m "$B/cbasic.map" -Ln "$B/cbasic.lbl" -o "$B/cbasic.prg" $OBJS "$B/obj/fp_6502.o" "$B/obj/bitmap.o" "$B/obj/kernal.o" c64.lib
 }
 link 1024
 # end of BSS from the segment list of the map: "BSS  <start> <end> <size> <align>"
