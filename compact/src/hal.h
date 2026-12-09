@@ -98,7 +98,8 @@
                                                0 if refused
                          hal_sq(ch), hal_release(chs) SQ and RELEASE
                          hal_call(addr, n, args) CALL: n arguments, args[0] the last
-                         hal_pos(w)            text column (0) / row (1), from 1 */
+                         hal_pos(w)            text column (0) / row (1), from 1
+                         hal_rdchar()          the character at the text cursor, -1 if unknown */
 #ifndef CBASIC_HAL_H
 #define CBASIC_HAL_H
 
@@ -164,6 +165,7 @@ u8   hal_sq(u8 ch);
 void hal_release(u8 chs);
 void hal_call(u16 addr, u8 n, u16 *args);
 u8   hal_pos(u8 w);
+s16  hal_rdchar(void);
 #endif
 
 #endif

@@ -58,6 +58,7 @@ void loco_trap(u8 code)
 #define hal_release(c)          ((void)(c))
 #define hal_call(a, n, b)       ((void)(a), (void)(n), (void)(b))
 #define hal_pos(w)              ((w) ? 1 : col + 1)
+#define hal_rdchar()            (-1)
 #endif
 
 #ifndef HAL_HAS_TIME
@@ -799,6 +800,18 @@ void loco_fn(void)
         if (*tp == '#') { tp++; eval_int(); }
         close();
         push_int(hal_pos(x == X_VPOS));
+        return;
+    case X_COPYCHR:                                 /* COPYCHR$(#s): "" if not recognised */
+        paren();
+        expect('#');
+        a = arg(0, 7);
+        close();
+        hal_stream((u8)a);
+        b = hal_rdchar();
+        hal_stream(cur_stream);
+        if (b < 0) { str_push(arena, 0); return; }
+        len = (u8)b;
+        push_str_copy(&len, 1);
         return;
     case X_SQ:
         a = arg1();

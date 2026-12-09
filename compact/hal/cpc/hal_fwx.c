@@ -98,5 +98,6 @@ void hal_call(u16 addr, u8 n, u16 *args)
     R.ix = 0;
 }
 u8 hal_pos(u8 w) { fw(0xBB78); return w ? R.l : R.h; }   /* TXT GET CURSOR */
+s16 hal_rdchar(void) { fw(0xBB60); return CARRY ? R.a : -1; }   /* TXT RD CHAR */
 
 #endif

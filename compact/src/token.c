@@ -35,7 +35,7 @@ static const char xwtab[] =
     "AT\xCE" "TA\xCE" "FI\xD8" "ROUN\xC4" "MA\xD8" "MI\xCE" "P\xC9" "STRING\xA4"
     "SPACE\xA4" "INST\xD2" "UPPER\xA4" "LOWER\xA4" "HEX\xA4" "BIN\xA4" "TA\xC2" "SP\xC3"
     "USIN\xC7" "PO\xD3" "VPO\xD3" "S\xD1" "F\xCE" "CIN\xD4" "CREA\xCC" "HIME\xCD"
-    "FR\xC5" "ER\xD2" "ER\xCC" "XO\xD2" "UN\xD4"
+    "FR\xC5" "ER\xD2" "ER\xCC" "XO\xD2" "UN\xD4" "COPYCHR\xA4"
     ;
 #endif
 
