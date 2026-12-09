@@ -15,8 +15,10 @@ space and 40-column text; MODE 6 provides 40-column text. Q exits every program.
 An original welcome offers a short geometric drawing and three-note sound
 demonstration. A numbered menu explains the whole eighteen-program collection,
 including the introductory first four programs. Selecting a known entry uses
-`CHAIN @dir$+name$+".bas"`; the path therefore follows the installed program
-directory. A failed launch reports the error and returns to the menu. Page
+`CHAIN @dir$+name$+".bbc"` for generated tokenized companions; the path therefore
+follows the installed program directory. Each editable `.bas` also runs
+directly through CrispBASIC's SDL source launcher. A failed launch reports the
+error and returns to the menu. Page
 navigation and the demo are repeatable. Nothing is executed from arbitrary user
 input.
 
@@ -80,10 +82,13 @@ up), D (pen down), C (clear and reset), H (help), and Q. Positive/negative
 numeric arguments are parsed strictly and limited to a useful range. Forward
 movement is clipped at the canvas edge, so neither the turtle nor its line
 leaves the drawing area. A movement procedure updates state without drawing;
-the UI draws the resulting segment only when the pen is down. Heading 0 faces
-right and 90 faces up. The original help includes a square and a spiral idea.
+pen-down segments are retained in a bounded 2048-line array. Redrawing those
+segments and one cursor keeps the cursor clean and preserves the picture after
+help. Reaching the line limit asks the user to clear; pen-up travel still works.
+Heading 0 faces right and 90 faces up. The original help includes a square and
+a spiral idea.
 
-Public logic: `PROCturtleReset`, `PROCturtleMove(distance)`,
+Public logic: `PROCturtleReset`, `PROCturtleMove(distance)`, `PROCturtleTravel(distance)`,
 `PROCturtleTurn(degrees)`, `FNnumber(text$)`, and `FNisNumber(text$)`.
 State uses `turtleX`, `turtleY`, `turtleAngle`, `turtlePen%`, plus the previous
 position. Bounds are x 32..1248 and y 224..928. Lines stop at the first boundary
@@ -102,7 +107,7 @@ reconstruction is also bounded by the cell count. Q cancels animation.
 Public logic: `PROCmazeInit`, `PROCmazeClear`, `PROCmazeSearchStart`, and
 `PROCmazeSearchStep`. `maze%(x%,y%)` is 0 for open or 1 for wall;
 `mazeStartX%/mazeStartY%` and `mazeEndX%/mazeEndY%` identify the endpoints.
-`mazeSearch%` is 0 while running, 1 when a route is found, and 2 when no route
+`mazeSearch%` is -1 while editing, 0 while running, 1 when a route is found, and 2 when no route
 exists. `mazeVisited%` counts removed queue entries. State procedures have no
 waits, key reads or drawing.
 
