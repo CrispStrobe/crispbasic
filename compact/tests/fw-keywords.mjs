@@ -332,10 +332,9 @@ function machine() {
 { // PEEK/POKE reach RAM under the ROMs; MEMORY makes room for machine code;
   // CALL passes A = argument count and IX -> the arguments (last first)
   const m = machine();
-  m.cmd('MODE 1:POKE &C000,255');
-  ok(m.pixel(0, 199) === 3 && m.pixel(3, 199) === 3, 'POKE &C000,255 sets four mode 1 pixels in pen 3');
-  ok(m.cmd('PRINT PEEK(&C000);PEEK(&C001)').startsWith(' 255  0 '), 'PEEK reads screen RAM under the upper ROM');
-  m.cmd('MEMORY &8FFF:FOR I=0 TO 13:READ B:POKE &9000+I,B:NEXT');
+  m.cmd('MODE 1:POKE &C640,255');            // character row 20, below the text
+  ok(m.pixel(0, 39) === 3 && m.pixel(3, 39) === 3 && m.pixel(4, 39) === 0, 'POKE &C640,255 sets four mode 1 pixels in pen 3');
+  ok(m.cmd('PRINT PEEK(&C640);PEEK(&C641)').startsWith(' 255  0 '), 'PEEK reads screen RAM under the upper ROM');
   m.cmd('10 DATA &32,&20,&90,&DD,&7E,0,&32,&21,&90,&DD,&7E,2,&32,&22,&90,&C9');
   m.cmd('MEMORY &8FFF:RESTORE:FOR I=0 TO 15:READ B:POKE &9000+I,B:NEXT');
   ok(m.cmd('CALL &9000,7,300:PRINT PEEK(&9020);PEEK(&9021);PEEK(&9022)').startsWith(' 2  44  7 '),
