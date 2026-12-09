@@ -32,8 +32,11 @@ static const char *const errmsg[] = {
     "Memory full", "Line does not exist", "Unexpected NEXT",
     "Unexpected RETURN", "Subscript out of range", "Improper argument",
     "Array already dimensioned", "Expression too complex", "String too long"
-#ifdef HAL_HAS_BREAK
+#if defined(HAL_HAS_BREAK) || defined(CB_LOCO)
     , "Break"
+#endif
+#ifdef CB_LOCO
+    , "DATA exhausted", "Unexpected WEND", "WEND missing", "Unknown user function"
 #endif
 };
 
@@ -45,6 +48,13 @@ static const char *const errmsg[] = {
 
 void error(u8 code)
 {
+#ifdef CB_LOCO
+    if (cur_stream) loco_stream0();
+    if (running && err_goto && !err_busy && code != E_BREAK) {
+        loco_trap(code);                    /* ON ERROR GOTO: basic_main jumps */
+        CB_LONGJMP(errjb);
+    }
+#endif
     if (col) out_c('\n');
     out_s(errmsg[code]);
     if (curline) { out_s(" in "); out_u(*(u16 *)(curline + 1)); }
@@ -56,11 +66,19 @@ void error(u8 code)
 /* ---- helpers ---- */
 static u8 at_end(void) { u8 c = *tp; return c == 0 || c == ':' || c == K_ELSE; }
 
-static void goto_line(u16 n)
+#ifdef CB_LOCO
+#define EVENT_CHECK() if (ev_armed) loco_events()
+void
+#else
+#define EVENT_CHECK()
+static void
+#endif
+goto_line(u16 n)
 {
     BREAK_CHECK();
     curline = find_line(n);
     tp = curline + 3;
+    EVENT_CHECK();
 }
 
 static void skip_rest_of_line(void) { while (*tp) skip_token(); }
@@ -78,9 +96,18 @@ u8 *lvalue(u8 *kind)
 
 void do_let(void)
 {
+#ifdef CB_LOCO
+    u8 vi = tp[1];
+#endif
     u8 kind, *slot = lvalue(&kind), d[3], *p;
     expect('=');
-    if (kind == T_NVAR || kind == T_NARR) { eval_num(slot); return; }
+    if (kind == T_NVAR || kind == T_NARR) {
+        eval_num(slot);
+#ifdef CB_LOCO
+        if (vint[vi]) f_from_s16(slot, f_to_s16(slot));   /* rounds; Overflow past 16 bits */
+#endif
+        return;
+    }
     pop_str(d);
     p = GETP(d + 1);
     if (d[0] && p >= DBUF) {              /* literal in the direct-mode line */
@@ -99,6 +126,9 @@ static void do_print(void)
         c = *tp;
         if (c == ';') { tp++; nl = 0; continue; }
         if (c == ',') { tp++; nl = 0; do out_c(' '); while (col % 13); continue; }
+#ifdef CB_LOCO
+        if (c == K_EXT && (tp[1] == X_TAB || tp[1] == X_SPC || tp[1] == X_USING)) { loco_print(); nl = 1; continue; }
+#endif
         eval();
         v = TOP;
         if (v->t) { u8 n = v->b[0], *p = SPTR(v); while (n--) out_c((char)*p++); }
@@ -197,9 +227,21 @@ static void do_if(void)
 
 
 
+#ifdef CB_LOCO
+u8 gosub_push(u8 *ret)
+{
+    if (ngos >= GOSTK) error(E_COMPLEX);
+    goss[ngos].tp = ret; goss[ngos].line = curline;
+    return ++ngos;
+}
+#endif
+
 void run_prog(void)
 {
     clear_vars();
+#ifdef CB_LOCO
+    loco_reset();
+#endif
     nfor = ngos = 0;
     curline = arena;
     if (!curline[0]) return;
@@ -221,6 +263,9 @@ void run_loop(void)
     u8 c;
     for (;;) {
         c = *tp;
+#ifdef CB_LOCO
+        if (cur_stream && (c == ':' || !c)) loco_stream0();
+#endif
         if (c == ':') { tp++; continue; }
         if (!c) {
             if (!curline) return;
@@ -228,9 +273,13 @@ void run_loop(void)
             if (!curline[0]) { stop_run(); return; }
             BREAK_CHECK();
             tp = curline + 3;
+            EVENT_CHECK();
             continue;
         }
         tp++;
+#ifdef CB_LOCO
+        if (*tp == '#' && c >= 0x80) loco_stream();
+#endif
         switch (c) {
         case T_NVAR: case T_SVAR: case T_NARR: case T_SARR:
             tp--; do_let(); break;
@@ -250,7 +299,11 @@ void run_loop(void)
             goto_line(*(u16 *)(tp + 1)); break;
         case K_RETURN:
             if (!ngos) error(E_RETURN);
-            ngos--; tp = goss[ngos].tp; curline = goss[ngos].line; break;
+            ngos--; tp = goss[ngos].tp; curline = goss[ngos].line;
+#ifdef CB_LOCO
+            if (ngos < ev_depth) ev_depth = 0;   /* an event handler ended */
+#endif
+            break;
         case K_END: case K_STOP:
             stop_run(); return;
         case K_INPUT: do_input(); break;
@@ -276,6 +329,10 @@ void run_loop(void)
             out_c('\f');
 #endif
             col = 0; break;
+#ifdef CB_LOCO
+        case K_EXT: loco_stmt(); break;
+        case K_MID: loco_mid(); break;
+#endif
         default:
             if (c >= K_MODE && c <= K_ENT) { do_machine(c); break; }
             error(E_SYNTAX);

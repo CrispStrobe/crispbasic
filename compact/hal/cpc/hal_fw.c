@@ -40,8 +40,17 @@ void hal_envelope(u8 tone, u8 n, const u8 *data)
     fw_envelope(req);
 }
 
+#ifdef HAL_HAS_PEEKPOKE
+u8 fw_peek(u16 addr);          /* fw.s: RAM under the ROMs */
+u8 hal_peek(u16 addr) { return fw_peek(addr); }
+void hal_poke(u16 addr, u8 v) { *(u8 *)addr = v; }   /* writes always reach RAM */
+#endif
+
 void main(void)
 {
+#ifdef HAL_HAS_LOCO
+    hal_symbol_after(240);      /* the start-up state: characters 240-255 user-defined */
+#endif
     basic_main();               /* returns only at end of input: never here */
     for (;;) hal_getc();
 }

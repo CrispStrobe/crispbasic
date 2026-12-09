@@ -49,9 +49,18 @@ COLD="token repl machine"                        # ROM 2 when banked
 HAL=hal_cpc                                      # RAM-ring console for the test harness
 FEATURES=
 COMMON=0xB000                                    # cpc-fw: common code in RAM, below &B800
+COLDHAL=                                         # cold HAL modules (hal/cpc)
+COLDASM=
 if [ -n "$FW" ]; then
   HAL=hal_fw
   FEATURES="-DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_ENVELOPES -DHAL_HAS_BREAK -DHAL_ECHO"
+  # the Locomotive extensions (src/loco.c) and their firmware hooks, in ROM 2;
+  # RAM from &4000 up to the stack below &B000 holds the data and a larger
+  # program arena
+  FEATURES="$FEATURES -DHAL_HAS_PEEKPOKE -DCB_LOCO -DHAL_HAS_LOCO -DARENA_SIZE=20480 -DMAXVARS=200 -DNAMESZ=1400"
+  COLD="$COLD loco"
+  COLDHAL=hal_fwx
+  COLDASM=fwx
 fi
 rm -rf "$B"; mkdir -p "$B"
 
@@ -63,6 +72,9 @@ cc_all() {
   done
   for s in $COLD; do
     nice -n 19 "$SDCC" -mz80 --std-c89 -c "$@" $(seg COLD) -Isrc -I"$B" -o "$B/$s.rel" "src/$s.c" & pids="$pids $!"
+  done
+  for s in $COLDHAL; do
+    nice -n 19 "$SDCC" -mz80 --std-c89 -c "$@" $(seg COLD) -Isrc -I"$B" -o "$B/$s.rel" "hal/cpc/$s.c" & pids="$pids $!"
   done
   nice -n 19 "$SDCC" -mz80 --std-c89 -c "$@" $(seg COMMON) -Isrc -I"$B" -o "$B/out.rel" src/out.c & pids="$pids $!"
   nice -n 19 "$SDCC" -mz80 --std-c89 -c "$@" $(seg COMMON) -Isrc -I"$B" -o "$B/$HAL.rel" hal/cpc/$HAL.c & pids="$pids $!"
@@ -78,7 +90,7 @@ seg() {
   esac
 }
 
-RELS=""; for s in $HOT $COLD out $HAL; do RELS="$RELS $B/$s.rel"; done
+RELS=""; for s in $HOT $COLD $COLDHAL $COLDASM out $HAL; do RELS="$RELS $B/$s.rel"; done
 if [ -n "$ASM" ]; then RELS="$RELS $B/fp_z80.rel"; fi
 
 if [ -z "$BANKED" ]; then
@@ -94,6 +106,7 @@ else
   nice -n 19 "$BIN/sdasz80" -plosgff "$B/fp_z80.rel" "$B/fp_z80.s"
   # pass 1 (fast allocator: only the symbol tables matter) -> cross-bank call list
   for g in hot cold common; do : > "$B/bank_$g.h"; done
+  for s in $COLDASM; do nice -n 19 "$BIN/sdasz80" -plosgff "$B/$s.rel" hal/cpc/$s.s; done
   cc_all -DFP_ASM $FEATURES $SDCCFLAGS
   node tools/bank.mjs gen "$B"
   # pass 2: the real build, every cross-bank call renamed to its RAM stub

@@ -52,11 +52,41 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 - **Semantics:** numbers print with a sign position and a trailing blank;
   a `FOR` whose start is already past the limit skips to the matching `NEXT`
   (Locomotive style).
-- **Not yet:** integer variables and `DEFINT`, multi-dimensional arrays,
-  `DATA`/`READ`, `ON GOTO/GOSUB`, `ON ERROR`, `PRINT USING`, `INSTR` and the
-  other string extras, `RND`/`ATN`/`TAN`, `AUTO`/`RENUM`/`EDIT`, events,
-  `ESC` break, flashing inks, sound envelopes, noise and queues, windows,
-  streams (`#n`), `TEST`/`ORIGIN`/`TAG`, and files.
+- **Not yet** (in the core): integer variables and `DEFINT`, multi-dimensional
+  arrays, `DATA`/`READ`, `ON GOTO/GOSUB`, `ON ERROR`, `PRINT USING`,
+  `INSTR` and the other string extras, `RND`/`ATN`/`TAN`,
+  `AUTO`/`RENUM`/`EDIT`, events, windows, streams (`#n`) and files: the
+  Locomotive extensions below add most of them where they are built in.
+- **Locomotive extensions** (`src/loco.c`, built with `CB_LOCO`: the host
+  CLI and the `cpc-fw` build). Keywords are stored as `K_EXT` plus one
+  byte, so the core's token numbers are unchanged:
+  - language: `'` comments, `?` for `PRINT`, `&hex`, `&Hhex`, `&Xbinary`,
+    `\` (integer division), `name%` integer variables and `DEFINT`/`DEFREAL`
+    (assignment rounds to a 16-bit integer), `name!` = `name`, arrays of up
+    to 3 dimensions, `DATA`/`READ`/`RESTORE [line]`, `ON n GOTO/GOSUB`,
+    `WHILE`/`WEND`, `DEF FNname[(params)]=expr`, `ON ERROR GOTO` with
+    `RESUME [NEXT|line]`, `ERR`, `ERL`, `MID$(a$,p[,n])=`,
+    `EVERY`/`AFTER t[,timer] GOSUB` with `REMAIN` and `DI`/`EI` (checked
+    between lines), `CLEAR`, `MEMORY` (lowers the top of the string space,
+    so machine code can live above it), `HIMEM`, `FRE`;
+  - functions: `RND[(x)]` and `RANDOMIZE [n]` (without n: seeded from
+    `TIME`, no prompt), `ATN TAN FIX ROUND(x[,n]) CINT UNT MAX MIN PI`,
+    `DEG`/`RAD`, `STRING$ SPACE$ INSTR UPPER$ LOWER$ HEX$ BIN$`;
+  - `PRINT` with `TAB(n)`, `SPC(n)`, `USING` (`#` and `.` number fields,
+    `!`/`&` string fields, `%` on overflow) and streams `#0-#7` (also on
+    `INPUT`, `LOCATE`, `PEN`, `PAPER`, `CLS`, `WINDOW`, `TAG`);
+  - screen, graphics and sound, through the `HAL_HAS_LOCO` hooks (`hal.h`):
+    `ORIGIN x,y[,l,r,t,b]`, `DRAWR`/`PLOTR`/`MOVER`, the ink mode as the
+    4th argument of `PLOT`/`DRAW`/`MOVE`, `TEST`/`TESTR`, `XPOS`/`YPOS`,
+    `CLG [pen]`, `GRAPHICS PEN/PAPER`, `WINDOW [#s,]l,r,t,b`, `TAG`/`TAGOFF`,
+    `FILL pen`, `FRAME`, `INK pen,c1,c2` and `BORDER c1,c2` flashing with
+    `SPEED INK`, `SYMBOL`/`SYMBOL AFTER`, `INKEY(n)`, `JOY(n)`, `SQ(ch)`,
+    `RELEASE`, `CALL addr[,args]` (A = count, IX -> the arguments, last
+    first; `@var` passes an address), `POS`/`VPOS`;
+  - accepted and ignored: `KEY`, `SPEED KEY/WRITE`, `ZONE`, `CURSOR`,
+    `TRON`/`TROFF`, `ERASE`, `WAIT`, `OUT`, `MASK`, `ON BREAK`, `ON SQ`,
+    `ERROR`. Not there: files, `AUTO`/`RENUM`/`EDIT`, `XOR`, Locomotive's
+    exact `INPUT` prompt rules.
 
 ## Layout
 
@@ -183,11 +213,25 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   read it, and they switch the upper ROM out while they do. Bank switching
   (`OUT &DFxx`) stays in common RAM code as in the `banked` build; the
   firmware's ROM-enable state is not touched.
-- Limits of the firmware today (Open CPC firmware milestone 2): no
-  flashing inks, no sound rendezvous or hardware envelopes (the bits and
-  sections are accepted and passed over); ESC breaks at once (no pause on
-  the first press as in Locomotive BASIC), and a `SOUND` waiting for a full
-  queue is not interrupted by ESC.
+- The build has the Locomotive extensions (`CB_LOCO`, `HAL_HAS_LOCO`,
+  `HAL_HAS_PEEKPOKE`): their firmware hooks are in `hal/cpc/hal_fwx.c`,
+  which calls each documented entry through `fw_call` (`fwx.s`) with a
+  register block, from ROM 2. `PEEK` reads RAM under both ROMs (switched
+  out for the read, from common RAM code); `POKE` writes RAM. `CALL`
+  passes A, IX and DE as Locomotive BASIC does. The program arena is 20 KB
+  (`ARENA_SIZE=20480`), with 200 variables. ESC pauses a running program;
+  a second ESC breaks, any other key carries on.
+- Firmware entries used beyond milestone 2 (Open CPC firmware has them
+  from its Locomotive-gaps milestone): GRA SET ORIGIN, GRA WIN
+  WIDTH/HEIGHT, GRA CLEAR WINDOW, GRA SET PAPER, GRA ASK CURSOR, GRA FILL,
+  SCR ACCESS, SCR SET FLASHING, TXT STR SELECT, TXT SET GRAPHIC, TXT SET M
+  TABLE, TXT SET MATRIX, TXT WIN ENABLE, TXT GET CURSOR, KM GET JOYSTICK,
+  MC WAIT FLYBACK, SOUND CHECK, SOUND RELEASE. On a firmware without one,
+  the entry returns at once and the keyword does nothing.
+- The two ROMs are nearly full: `cpc-fw` (release flags) fits, the fast
+  `cpc-fw-asm` variant no longer does (with SDCC's default allocator ROM 2
+  comes out about 600 bytes too large), so it only checks that the code
+  compiles.
 - Tests: `harness/cpc-fw.mjs` boots the firmware and both ROMs on the
   floooh/chips core. `tests/run-tests.mjs` types each regression program on
   the emulated keyboard and compares the output collected at `hal_putc`
