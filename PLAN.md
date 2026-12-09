@@ -32,6 +32,15 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ## Consumer adoption and later backends
 
+### Electron-inspired starter collection
+
+- [ ] **Deliver the independently authored starter suite.** Track all eighteen documented activities in [the manifest](examples/electron-starter/manifest.json), with new source, presentation and behavioural specifications. Start runtime qualification with CLOCK, SKETCH, PIANO and MARSLANDER; require meaningful rule tests and full SDL execution before marking the remaining programs complete. [Provenance](examples/electron-starter/PROVENANCE.md)
+- [ ] **Reconcile the historical nineteen-program count.** Identify the missing entry or explain the count from lawful descriptive/catalogue evidence. Record the exact edition; do not infer another title or inspect original code to fill the gap.
+- [ ] **Adopt the starter collection in Brickwright.** After the supplier PR is qualified, pin that commit and expose the examples in the Code tab. Run, edit, stop and restart representative graphics/audio/game examples and check project save/reopen. Coordinate with the current supplier-adoption PR rather than replacing its runtime work.
+- [ ] **Qualify an original-Electron edition.** Establish BBC BASIC II compatibility, memory budgets and responsive gameplay for every program, then generate and test a new cassette image. Record hardware/emulator and ROM provenance; keep those claims separate from modern SDL results.
+
+### Other consumer and backend work
+
 - [ ] **Refresh the external corpus pin.** In [the BBC BASIC corpus](https://github.com/CrispStrobe/bbcbasic), pin a qualified supplier commit. Run [the external audit](scripts/audit-external-corpus.mjs) and compare accepted path/profile sets, fixed outputs, target builds and MCU cold boots against the previous lock.
 - [ ] **Advance the Brickwright pin.** Run `npm run package:crispbasic:check` in Brickwright and build the production editor. Edit and run BASIC in the Code tab, save the project and reopen it in fresh storage. Record both repositories’ SHAs. [Consumer procedure](BRICKWRIGHT.md)
 - [ ] **Publish comparable target results (SC01–SC08).** Join the target catalog to qualification receipts. For each profile show emission, linking, actual execution, release availability and consumer pin. Retain independent output anchors, resource budgets and tool identities. [Shared tasks](docs/ack-em-roadmap.md#sc01)

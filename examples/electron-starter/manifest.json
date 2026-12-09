@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "name": "Electron-inspired starter programs",
+  "license": "BSD-3-Clause",
+  "historicalInventory": {
+    "advertisedCount": 19,
+    "identifiedCount": 18,
+    "reconciled": false,
+    "note": "One advertised entry remains unaccounted for; no extra title inferred."
+  },
+  "targets": {
+    "bbcsdl-full-native": "pending",
+    "original-electron": "unqualified",
+    "browser": "unqualified",
+    "brickwright": "pending-adoption"
+  },
+  "programs": [
+    {
+      "id": "intro",
+      "historicalName": "INTRO",
+      "file": "intro.bas",
+      "group": "main",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "keyboard",
+      "historicalName": "KEYBOARD",
+      "file": "keyboard.bas",
+      "group": "main",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "sketch",
+      "historicalName": "SKETCH",
+      "file": "sketch.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "piano",
+      "historicalName": "PIANO",
+      "file": "piano.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "dodgems",
+      "historicalName": "DODGEMS",
+      "file": "dodgems.bas",
+      "group": "main",
+      "specification": "specs/games.md",
+      "status": "planned"
+    },
+    {
+      "id": "biorhythms",
+      "historicalName": "BIORHYTHMS",
+      "file": "biorhythms.bas",
+      "group": "main",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "clock",
+      "historicalName": "CLOCK",
+      "file": "clock.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "gomoku",
+      "historicalName": "GOMOKU",
+      "file": "gomoku.bas",
+      "group": "main",
+      "specification": "specs/games.md",
+      "status": "planned"
+    },
+    {
+      "id": "message",
+      "historicalName": "MESSAGE",
+      "file": "message.bas",
+      "group": "main",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "patterns",
+      "historicalName": "PATTERNS",
+      "file": "patterns.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "marslander",
+      "historicalName": "MARSLANDER",
+      "file": "marslander.bas",
+      "group": "main",
+      "specification": "specs/games.md",
+      "status": "planned"
+    },
+    {
+      "id": "bugzap",
+      "historicalName": "BUGZAP",
+      "file": "bugzap.bas",
+      "group": "main",
+      "specification": "specs/games.md",
+      "status": "planned"
+    },
+    {
+      "id": "island",
+      "historicalName": "ISLAND",
+      "file": "island.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "planets",
+      "historicalName": "PLANETS",
+      "file": "planets.bas",
+      "group": "main",
+      "specification": "specs/graphics.md",
+      "status": "planned"
+    },
+    {
+      "id": "greeter",
+      "historicalName": "GREETER",
+      "file": "greeter.bas",
+      "group": "book",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "rivergame",
+      "historicalName": "RIVERGAME",
+      "file": "rivergame.bas",
+      "group": "book",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "turtle",
+      "historicalName": "TURTLE",
+      "file": "turtle.bas",
+      "group": "book",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    },
+    {
+      "id": "solver",
+      "historicalName": "SOLVER",
+      "file": "solver.bas",
+      "group": "book",
+      "specification": "specs/teaching.md",
+      "status": "planned"
+    }
+  ]
+}
