@@ -190,8 +190,8 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
 |---|---|
 | lower ROM | the firmware: its interrupt handler at `&0038` and every jumpblock target; never switched off, so RAM `&0000-&3FFF` is not used |
 | ROM 1, upper slot 0 | foreground ROM header (type 0, entry `JP` at `&C006`), the hot core, and at its end a copy of the common code |
-| ROM 2, upper slot 1 | background ROM header (claims no memory), then the cold code and `machine.c` |
-| RAM `&4000-` | variables, program arena and strings (11.4 KB), then the stack down from the common code |
+| ROM 2, upper slot 1 | background ROM header (claims no memory), then the cold code, `machine.c`, `loco.c` and `hal_fwx.c` |
+| RAM `&4000-` | variables, program arena and strings (20 KB), the 2 KB user character table, then the stack down from the common code |
 | RAM `&B000-&B7FF` | common code (start-up, HAL, output, SDCC runtime, bank trampolines), copied from ROM 1 at start (`crt0_fw.s`; `tools/bank.mjs split-fw` stores it and patches its address and length into the header at `&C009`) |
 | RAM `&B800-&BFFF` | the firmware's variables and jumpblock |
 
@@ -257,9 +257,9 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | `banked`: ROM 1 (slot 0, hot) | 12,818 | 3.5 KB free |
 | `banked`: ROM 2 (slot 1, cold) | 4,590 | 11.8 KB free (incl. `machine.c`) |
 | `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
-| `cpc-fw`: ROM 1 (slot 0) | 14,231 | hot core 12,946 + common copy 1,285; 2.1 KB free |
-| `cpc-fw`: ROM 2 (slot 1) | 4,882 | cold code + `machine.c` (with `ENV`/`ENT`); 11.5 KB free |
-| `cpc-fw`: common (RAM `&B000-&B504`) | 1,285 | firmware HAL, output, SDCC runtime, 22 stubs + trampolines; data `&4000-&6D80` |
+| `cpc-fw`: ROM 1 (slot 0) | 15,691 | hot core 13,900 + common copy 1,791; 693 B free |
+| `cpc-fw`: ROM 2 (slot 1) | 15,588 | cold code, `machine.c`, `loco.c` (Locomotive extensions, 8.4 KB) and their firmware hooks; 796 B free |
+| `cpc-fw`: common (RAM `&B000-&B6FE`) | 1,791 | firmware HAL, output, SDCC runtime, stubs + trampolines; data `&4000-&A808` (20 KB arena) |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
 
