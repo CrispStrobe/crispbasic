@@ -170,3 +170,21 @@ test('filled shapes are quick: whole screen bytes are written directly', async (
         assert.match(Buffer.from(m.out).toString('latin1'), / +111\r\n>$/, `MODE ${mode}`);
     }
 });
+
+test('lines are drawn by the layer itself, in every mode, without disturbing neighbours', async () => {
+    for (const mode of [0, 1, 2]) {
+        const m = await bootCrispBasic({capture: true});
+        m.run(50);
+        m.feed(`MODE ${mode} : GCOL 0,1\n`);
+        for (let f = 0; f < 50 && !m.idle(); f++) m.run(1);
+        const t0 = m.elapsed();
+        m.feed('FOR I%=0 TO 19 : MOVE 0,I%*8 : DRAW 1279,1023-I%*8 : NEXT\n');
+        for (let f = 0; f < 500 && !m.idle(); f++) m.run(1);
+        const seconds = (m.elapsed() - t0) / 1e6;
+        assert.ok(m.idle() && seconds < 6, `MODE ${mode}: ${seconds} s`);
+        m.clearOut();
+        m.feed('PRINT POINT(0,0);POINT(1279,1023);POINT(0,500);POINT(1279,500)\n');
+        for (let f = 0; f < 50 && !m.idle(); f++) m.run(1);
+        assert.match(Buffer.from(m.out).toString('latin1'), / +1100\r\n>$/, `MODE ${mode}`);
+    }
+});

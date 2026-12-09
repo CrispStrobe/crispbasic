@@ -91,6 +91,10 @@ r1_init:
         ld      de, #CB_BASE
         ld      bc, #cb_size
         ldir
+        ld      hl, #plot_blob  ; the screen byte routine
+        ld      de, #PLOT_RAM
+        ld      bc, #plot_end - plot_blob
+        ldir
         ld      hl, #VDU_RAM
         ld      b, #64
 ri_clr:
@@ -108,6 +112,31 @@ ri_clr:
         ld      (time_base), hl
         ld      (time_base + 2), de
         ret
+
+; PLOT_RAM (copied to RAM): HL = screen byte, B = pixel mask, C = pen byte,
+; E = gate array mode/ROM value. With the upper ROM out (interrupts off,
+; the lower ROM stays in) set the masked pixels: old ^ ((old ^ C) & B).
+PLOT_RAM = 0xB6E4
+plot_blob:
+        di
+        ld      a, e
+        or      #0x08           ; upper ROM off
+        push    bc
+        ld      bc, #0x7F00
+        out     (c), a
+        pop     bc
+        ld      a, (hl)
+        xor     c
+        and     b
+        xor     (hl)
+        ld      (hl), a
+        push    bc
+        ld      bc, #0x7F00
+        out     (c), e          ; upper ROM on again
+        pop     bc
+        ei
+        ret
+plot_end:
 
 ; ---- errors ----------------------------------------------------------------------
 ; raise: A = error number, HL = zero-terminated message in this ROM.
@@ -1729,14 +1758,265 @@ pl_line:
         jp      hline
 pl_slant:
         add     hl, bc
-        push    de
-        push    hl
+        ld      (t_x1), de
+        ld      (t_y1), hl
+        ; both ends on the screen: our own line; else the firmware's
+        call    on_screen
+        jr      c, pl_fw
+        ld      de, (t_x0)
+        ld      hl, (t_y0)
+        call    on_screen
+        jp      nc, fast_line
+pl_fw:
         ld      de, (t_x0)
         ld      hl, (t_y0)
         call    GRA_MOVE_ABS
-        pop     hl
-        pop     de
+        ld      de, (t_x1)
+        ld      hl, (t_y1)
         jp      GRA_LINE_ABS
+
+; carry set unless 0 <= DE <= 639 and 0 <= HL <= 399
+on_screen:
+        bit     7, d
+        scf
+        ret     nz
+        bit     7, h
+        scf
+        ret     nz
+        push    hl
+        ld      hl, #639
+        or      a
+        sbc     hl, de
+        pop     hl
+        ret     c
+        push    de
+        ex      de, hl
+        ld      hl, #399
+        or      a
+        sbc     hl, de
+        ex      de, hl
+        pop     de
+        ret
+
+; Bresenham line in screen pixels from (t_x0, t_y0) to (t_x1, t_y1) (CPC
+; user coordinates, both on the screen) in the pen at dpen. Each pixel is
+; set by plot_ram, a RAM routine that maps the upper ROM out for the
+; read-modify-write of its screen byte.
+l_x     = SCRAP + 0
+l_r     = SCRAP + 2
+l_x1    = SCRAP + 4
+l_r1    = SCRAP + 6
+l_dx    = SCRAP + 8
+l_dy    = SCRAP + 10
+l_err   = SCRAP + 12
+l_sx    = SCRAP + 14
+l_sy    = SCRAP + 15
+l_shift = SCRAP + 16            ; user x -> pixel: 2, 1, 0 (modes 0, 1, 2)
+l_ga    = SCRAP + 17            ; gate array: mode, ROMs on
+l_pen   = SCRAP + 18
+fast_line:
+        call    pen_byte
+        ld      a, c
+        ld      (l_pen), a
+        call    SCR_GET_MODE
+        ld      b, a
+        or      #0x80
+        ld      (l_ga), a
+        ld      a, #2
+        sub     b
+        ld      (l_shift), a
+        ld      hl, (t_x0)
+        ld      de, (t_y0)
+        call    to_pixel
+        ld      (l_x), hl
+        ld      (l_r), de
+        ld      hl, (t_x1)
+        ld      de, (t_y1)
+        call    to_pixel
+        ld      (l_x1), hl
+        ld      (l_r1), de
+        ; dx = |x1 - x0|, sx
+        ld      de, (l_x)
+        or      a
+        sbc     hl, de
+        ld      a, #1
+        jr      nc, fl_sx
+        call    neg_hl
+        ld      a, #0xFF
+fl_sx:
+        ld      (l_sx), a
+        ld      (l_dx), hl
+        ; dy = -|r1 - r0|, sy
+        ld      hl, (l_r1)
+        ld      de, (l_r)
+        or      a
+        sbc     hl, de
+        ld      a, #1
+        jr      nc, fl_sy
+        call    neg_hl
+        ld      a, #0xFF
+fl_sy:
+        ld      (l_sy), a
+        call    neg_hl
+        ld      (l_dy), hl      ; dy <= 0
+        ld      de, (l_dx)
+        add     hl, de
+        ld      (l_err), hl     ; err = dx + dy
+fl_loop:
+        call    fl_plot
+        ld      hl, (l_x)
+        ld      de, (l_x1)
+        or      a
+        sbc     hl, de
+        jr      nz, fl_step
+        ld      hl, (l_r)
+        ld      de, (l_r1)
+        or      a
+        sbc     hl, de
+        ret     z
+fl_step:
+        ld      hl, (l_err)
+        add     hl, hl          ; e2
+        push    hl
+        ld      de, (l_dy)
+        call    cmp_hl_de       ; e2 >= dy: step in x
+        jr      c, fl_noxs
+        ld      hl, (l_err)
+        add     hl, de
+        ld      (l_err), hl
+        ld      a, (l_sx)
+        ld      e, a
+        rla
+        sbc     a, a
+        ld      d, a
+        ld      hl, (l_x)
+        add     hl, de
+        ld      (l_x), hl
+fl_noxs:
+        pop     hl
+        ld      de, (l_dx)
+        call    cmp_hl_de       ; e2 <= dx: step in y
+        jr      z, fl_ys
+        jr      nc, fl_loop
+fl_ys:
+        ld      hl, (l_err)
+        add     hl, de
+        ld      (l_err), hl
+        ld      a, (l_sy)
+        ld      e, a
+        rla
+        sbc     a, a
+        ld      d, a
+        ld      hl, (l_r)
+        add     hl, de
+        ld      (l_r), hl
+        jr      fl_loop
+
+; HL = user x, DE = user y -> HL = pixel column, DE = screen row
+to_pixel:
+        ld      a, (l_shift)
+        or      a
+        jr      z, tp_y
+tp_x:
+        srl     h
+        rr      l
+        dec     a
+        jr      nz, tp_x
+tp_y:
+        srl     d
+        rr      e
+        ld      a, #199
+        sub     e
+        ld      e, a
+        ld      d, #0
+        ret
+
+neg_hl:
+        xor     a
+        sub     l
+        ld      l, a
+        sbc     a, a
+        sub     h
+        ld      h, a
+        ret
+
+; set pixel (l_x, l_r)
+fl_plot:
+        ld      a, (l_r)
+        ld      b, a
+        and     #7
+        add     a, a
+        add     a, a
+        add     a, a
+        or      #0xC0
+        ld      d, a            ; high byte of the line's 2 KiB block
+        ld      a, b
+        rrca
+        rrca
+        rrca
+        and     #0x1F
+        ld      l, a
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        ld      b, h
+        ld      c, l
+        add     hl, hl
+        add     hl, hl
+        add     hl, bc          ; (row >> 3) * 80
+        push    hl
+        ld      hl, (l_x)       ; byte column and mask by mode
+        ld      a, (l_shift)
+        cp      #2
+        jr      z, fp_m0
+        dec     a
+        jr      z, fp_m1
+        ld      a, l            ; mode 2: 8 pixels
+        and     #7
+        ld      b, #0x80
+        call    shr3
+        jr      fp_shift
+fp_m1:
+        ld      a, l
+        and     #3
+        ld      b, #0x88
+        srl     h
+        rr      l
+        srl     h
+        rr      l
+        jr      fp_shift
+fp_m0:
+        ld      a, l
+        and     #1
+        ld      b, #0xAA
+        srl     h
+        rr      l
+fp_shift:
+        or      a
+        jr      z, fp_mask
+fp_m:
+        srl     b
+        dec     a
+        jr      nz, fp_m
+fp_mask:
+        pop     de              ; (row >> 3) * 80
+        add     hl, de
+        ld      a, (l_r)
+        and     #7
+        add     a, a
+        add     a, a
+        add     a, a
+        or      #0xC0
+        add     a, h
+        ld      h, a
+        ld      a, (l_pen)
+        ld      c, a
+        ld      a, (l_ga)
+        ld      e, a
+        jp      PLOT_RAM
+
 
 ; triangle pr2, prv, cur
 pl_triangle:
