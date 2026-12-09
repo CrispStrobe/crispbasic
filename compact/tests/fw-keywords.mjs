@@ -340,6 +340,8 @@ function machine() {
   ok(m.cmd('CALL &9000,7,300:PRINT PEEK(&9020);PEEK(&9021);PEEK(&9022)').startsWith(' 2  44  7 '),
     'CALL &9000,7,300: A = 2, (IX+0) = low byte of the last argument, (IX+2) = the first');
   ok(m.cmd('PRINT HIMEM').startsWith(' 36863 '), 'HIMEM after MEMORY &8FFF');
+  m.cmd('CLS:LOCATE 3,6:PRINT "Q";');
+  ok(m.cmd('LOCATE 3,6:A$=COPYCHR$(#0):LOCATE 1,10:PRINT A$;LEN(COPYCHR$(#0))').includes('Q 1'), 'COPYCHR$(#0) reads the character at the cursor');
   m.cmd('CALL &BC02');
   ok(m.cmd('PRINT 1').startsWith(' 1 '), 'CALL of a firmware entry (SCR RESET) returns to BASIC');
   m.destroy();
