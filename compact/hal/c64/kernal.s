@@ -4,7 +4,7 @@
 ; are used, so this works on any KERNAL that implements the table.
 
         .export _k_chrout, _k_chrin, _k_getin, _k_plot_get, _k_plot_set
-        .export _k_rdtim, _k_stopkey, _hal_mark, _k_nmi_off, _k_irq_on, _snd_left
+        .export _k_rdtim, _k_stopkey, _hal_mark, _k_nmi_off
         .importzp sreg
 
 CHROUT  = $FFD2
@@ -13,9 +13,7 @@ GETIN   = $FFE4
 PLOT    = $FFF0
 RDTIM   = $FFDE
 NMINV   = $0318         ; NMI vector (RESTORE key)
-CINV    = $0314         ; IRQ vector
 NMIRAM  = $FFFA         ; hardware NMI vector, RAM under the KERNAL ROM
-SIDCTL  = $D404         ; voice 1 control register (voice 2 +7, voice 3 +14)
 
         .code
 
@@ -90,48 +88,6 @@ _k_nmi_off:
         rts
 nmi_rti:
         rti
-
-; void k_irq_on(void): chain the SOUND duration countdown into the IRQ
-; vector. Each KERNAL interrupt (60 Hz) counts the voices' jiffies down and
-; gates a voice off when its count reaches zero.
-_k_irq_on:
-        sei
-        lda CINV
-        sta oldirq
-        lda CINV+1
-        sta oldirq+1
-        lda #<irq
-        sta CINV
-        lda #>irq
-        sta CINV+1
-        cli
-        rts
-
-irq:    ldx #4          ; voice 3, 2, 1: offset 2 * voice
-@voice: lda _snd_left,x
-        ora _snd_left+1,x
-        beq @next
-        lda _snd_left,x
-        bne @lo
-        dec _snd_left+1,x
-@lo:    dec _snd_left,x
-        bne @next
-        lda _snd_left+1,x
-        bne @next
-        ldy sidoff,x
-        lda #$40        ; pulse, gate off: release
-        sta SIDCTL,y
-@next:  dex
-        dex
-        bpl @voice
-        jmp (oldirq)
-
-sidoff: .byte 0, 0, 7, 0, 14
-
-        .bss
-_snd_left:              ; u16 jiffies left per voice (sound_c64.c)
-        .res 6
-oldirq: .res 2
 
         .code
 
