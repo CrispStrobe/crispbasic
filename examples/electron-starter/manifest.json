@@ -2,11 +2,27 @@
   "schemaVersion": 1,
   "name": "Electron-inspired starter programs",
   "license": "BSD-3-Clause",
+  "implementation": {
+    "status": "functional-prototypes",
+    "visualFidelity": "not-original-screen-reproductions"
+  },
   "historicalInventory": {
     "advertisedCount": 19,
-    "identifiedCount": 18,
-    "reconciled": false,
-    "note": "One advertised entry remains unaccounted for; no extra title inferred."
+    "identifiedCount": 19,
+    "implementedCount": 18,
+    "mainCount": 15,
+    "bookCount": 4,
+    "reconciled": true,
+    "physicalTapeEditionVerified": false,
+    "identifiedButUnimplemented": [
+      {
+        "id": "bye",
+        "historicalName": "BYE",
+        "group": "main",
+        "status": "unimplemented"
+      }
+    ],
+    "note": "The inspected English INTRO menu lists 15 main names, including BYE; four book activities bring the identified total to 19. This reconciles the names, but the exact physical tape edition has not been verified."
   },
   "targets": {
     "bbcsdl-full-native": "linux-x64-validated",

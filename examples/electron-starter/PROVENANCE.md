@@ -6,7 +6,7 @@ instructions, procedural geometry and sound choices use the repository's
 [BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/main/LICENSE). This is an independent project with its
 own presentation, not an Acorn release or an authorised edition of the cassette.
 
-## Process
+## Initial implementation process
 
 The research stage read descriptive documentation, catalogues and a firsthand
 review. It did not download or read cassette images, program binaries, original
@@ -16,10 +16,33 @@ current CrispBASIC runtime interfaces. Each wrote its specification before its
 implementation. The historical review, which also comments on implementation
 details, was not supplied to implementation contributors.
 
-The group specifications record the new design decisions. New mazes, terrain,
-shapes, messages and sound choices must be authored here. Do not copy an original
-screen composition or translate the original source. Maintain this separation
-when adding missing activities or improving historical behaviour coverage.
+The group specifications record the prototype's new design decisions. Original
+screenshots were not inspected before these eighteen implementations were
+written. Their first screenshot checks examined only the newly generated output.
+That work established modern runtime behaviour, not historical fidelity.
+
+## Subsequent visual review — 9 December 2026
+
+After the user asked for original-screen comparisons, researchers downloaded
+and actually viewed original program captures, public video thumbnails and
+storyboard stills. [VISUAL-REVIEW.md](VISUAL-REVIEW.md) records the sources,
+platform/edition distinctions, visible differences and gaps. No BASIC program
+was changed during that review. It identified BYE in the English index and
+showed that several prototype screens and interactions differ substantially.
+
+This later search did not intentionally open cassette images, program downloads,
+source listings or disassemblies. Broad search results did automatically expose
+short User Guide implementation excerpts concerning BUGZAP and MARSLANDER.
+Those excerpts were excluded from the observation brief and were not used to
+write code. The earlier review also contains implementation commentary; the
+record must not be read as a claim that no researcher ever encountered any
+implementation-related material.
+
+For subsequent work, record observable inputs, outputs and screen functions in
+a fresh behavioural brief. Keep original listings and internal implementation
+details out of that brief. Write source, explanatory text, geometry and sound
+choices independently. Historical screenshots are reference evidence, not
+BSD-licensed production assets; none is included in this collection.
 
 This record describes the materials used in this development session. It does
 not assert that an AI model's training corpus is known or that a process label
@@ -46,10 +69,11 @@ alone proves legal independence.
 
 ## Scope and dependencies
 
-Eighteen named entries are documented. The advertised nineteen-program count
-is unresolved. Do not invent a nineteenth title or claim a verified complete
-tape directory. Establish the missing entry or explain the count using a lawful
-catalogue/inlay/black-box observation, without reading implementation material.
+Nineteen names are now identified: the English INTRO menu shows fifteen main
+entries, including BYE, and descriptive sources identify four book activities.
+Only eighteen are implemented; BYE remains absent. This reconciles the name
+count without asserting a verified physical tape edition or complete directory.
+The screenshot review supplies the visual references for this correction.
 
 The suite includes no historical recordings, ROMs, extracted character sets,
 binary assets or third-party BASIC code. All pictures are constructed by the

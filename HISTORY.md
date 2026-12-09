@@ -20,7 +20,13 @@ wired into the existing CI routes. [Run and validation commands](examples/electr
 · [Qualification record](validation/electron-starter-20261209/README.md)
 · [Implementation PR](https://github.com/CrispStrobe/crispbasic/pull/142)
 
-The advertised nineteen-program count remains unreconciled. Original Electron
+The first implementation left the advertised nineteen-program count unresolved.
+A subsequent [review of original screenshots and video stills](examples/electron-starter/VISUAL-REVIEW.md)
+identified BYE in the fifteen-entry English INTRO index. Together with the four
+book activities, this reconciles nineteen names; eighteen prototypes are
+implemented. The review recorded substantial presentation and behaviour gaps,
+corrected the inventory and separated modern execution tests from historical
+fidelity. No BASIC implementation changed in that review. Original Electron
 execution, cassette-image generation, browser qualification and Brickwright
 adoption remain separate tasks; this modern SDL implementation does not
 establish those claims. [Coverage manifest](examples/electron-starter/manifest.json)

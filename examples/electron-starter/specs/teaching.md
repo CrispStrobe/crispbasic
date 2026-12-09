@@ -2,7 +2,10 @@
 
 These are new BSD-3-Clause programs written from the functional brief. They
 contain original text, drawings, sounds, exercises and maze layouts. No historic
-program listings, recordings, cassette bytes or screen images inform this work.
+program listings, recordings, cassette bytes or screen images informed the
+initial implementation. The subsequent [original-screen comparison](../VISUAL-REVIEW.md)
+identifies historical differences; this document specifies the prototypes,
+not verified reproductions of the original activities.
 
 Each source has a short entry point (`PROCmain`, then `END`) and ordinary BBC
 BASIC procedures/functions below it. Pure state operations can be exercised by

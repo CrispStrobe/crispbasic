@@ -1,4 +1,4 @@
-# Original games: behaviour specifications
+# New game prototypes: behaviour specifications
 
 SPDX-License-Identifier: BSD-3-Clause
 
@@ -6,6 +6,10 @@ These specifications were written for new work before implementation. They use
 only the supplied activity descriptions and public BBC BASIC language facilities.
 No historical cassette source, binary, screen, geometry, sound, or AI is used.
 All coordinates, mechanics, constants, text, graphics, and sounds below are new.
+
+This describes the initial prototype design. The subsequent
+[original-screen comparison](../VISUAL-REVIEW.md) identifies historical
+differences; these specifications are not a fidelity claim.
 
 Each program runs independently in full BBCSDL, uses MODE 1 (1280 by 1024 logical
 coordinates; 40 by 32 text cells), and yields through `INKEY$(1)` while waiting.

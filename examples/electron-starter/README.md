@@ -1,9 +1,11 @@
 # Electron-inspired starter programs
 
-Eighteen new BBC BASIC programs cover the activities currently identified from
-the Acorn Electron Introductory Cassette. The source, instructions, geometry
-and sound choices are independently authored under BSD-3-Clause. Read the
-[provenance record](PROVENANCE.md) and [coverage manifest](manifest.json).
+Eighteen new BBC BASIC programs explore activities from the Acorn Electron
+Introductory Cassette. They are functional prototypes with newly designed
+screens and rules. They do not yet reproduce the original programs' presentation
+or complete behaviour. The source, instructions, geometry and sound choices are
+independently authored under BSD-3-Clause. Read the [provenance record](PROVENANCE.md),
+[coverage manifest](manifest.json) and [original screenshot review](VISUAL-REVIEW.md).
 
 ## Run the collection
 
@@ -82,10 +84,18 @@ illustrative. The implementation rules are recorded in the
 [graphics](specs/graphics.md), [games](specs/games.md), and
 [teaching](specs/teaching.md) specifications.
 
-Acorn advertised nineteen programs. Eighteen names have been established from
-descriptive sources; the remaining count is unresolved. The manifest preserves
-that discrepancy without inventing another title or claiming an exact cassette
-directory.
+The original English INTRO menu visibly lists fifteen main programs, including
+**BYE** after PLANETS. With the four book activities, this reconciles the
+advertised nineteen names. **BYE is identified but not implemented.** The exact
+physical tape edition and its directory remain unverified. The manifest keeps
+nineteen identified names separate from the eighteen implemented prototypes.
+
+The screenshot review found substantial differences: GOMOKU's board dimensions
+and counter placement, KEYBOARD's staged keyboard lesson, PIANO's octave controls
+and retained score, MARSLANDER's filled terrain, and ISLAND's scene composition.
+Those observations are outstanding implementation work, not passing fidelity
+checks. The review also identifies activities for which a suitable original
+screenshot was not found.
 
 ## Qualification
 
@@ -104,9 +114,11 @@ pinned native and full BBCSDL runtimes:
   preservation of an existing package after a failed build.
 - Launcher checks start the generated INTRO and its first four companions from
   a relocated directory with spaces, and check recovery from a missing file.
-- Screenshot review checked welcome/menu pages, games, clocks, drawings, charts
-  and puzzles. It found and corrected text clipping, turtle cursor trails and
-  obscured maze markers beyond what the state tests detected.
+- Screenshot review of the **new implementations** checked welcome/menu pages,
+  games, clocks, drawings, charts and puzzles. It found and corrected text
+  clipping, turtle cursor trails and obscured maze markers beyond what the
+  state tests detected. The subsequent original-screen comparison is recorded
+  separately in [VISUAL-REVIEW.md](VISUAL-REVIEW.md).
 
 Reproduce the checks after building both runtimes:
 
@@ -124,8 +136,8 @@ launcher. A local Linux x64 result does not itself qualify the other CI hosts.
 The programs target modern full BBCSDL. They use modern language and graphics
 features and have not been qualified for BBC BASIC II, an original 32 KB
 Electron, CrispBASIC Compact, the independent compiler, or the browser host.
-Original hardware and cassette-image work, the unresolved historical count,
-and Brickwright adoption remain in [PLAN.md](https://github.com/CrispStrobe/crispbasic/blob/main/PLAN.md).
+Original hardware and cassette-image work, BYE, historical presentation and
+behaviour, and Brickwright adoption remain in [PLAN.md](https://github.com/CrispStrobe/crispbasic/blob/main/PLAN.md).
 
 The package contains no Acorn ROMs, extracted fonts, historical screens, music
 or cassette binaries. Runtime fonts and synthesis remain subject to the

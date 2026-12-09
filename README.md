@@ -51,6 +51,9 @@ new BSD-3-Clause programs: games, drawing and music tools, animated demonstratio
 and teaching activities. Build the full SDL runtime and the collection package
 to explore them through its menu. The sources and presentation are independently
 authored; original Electron hardware compatibility remains unqualified.
+These are functional prototypes. The [original screenshot review](examples/electron-starter/VISUAL-REVIEW.md)
+records presentation and behaviour gaps, and identifies the still-unimplemented
+nineteenth activity, BYE.
 
 ## CrispLib
 

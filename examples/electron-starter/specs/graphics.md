@@ -1,9 +1,13 @@
-# Original graphics and sound activities
+# New graphics and sound prototypes
 
 These specifications were written from the supplied behavioural brief before
 the corresponding implementations. The six programs are new BSD-3-Clause work.
 Their text, layouts, geometry, controls and sound choices are independently
 designed. No historical program source, listing, binary or screenshot was used.
+
+This describes the initial prototype design. The subsequent
+[original-screen comparison](../VISUAL-REVIEW.md) identifies historical
+differences; these specifications are not a fidelity claim.
 
 ## Shared design
 
