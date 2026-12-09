@@ -5,7 +5,9 @@ A small, portable, embeddable BASIC interpreter written in C89. One core
 same interpreter can serve as the ROM BASIC of an Amstrad CPC and run on CP/M,
 DOS, a Raspberry Pi Pico, an ESP32 or in WebAssembly. Today two ports exist:
 a host CLI (macOS, Linux, any hosted C89 compiler) and the Z80/SDCC build for
-the CPC, as one flat image or as two 16 KiB ROMs.
+the CPC, as one flat image, as two 16 KiB ROMs, or as two 16 KiB ROMs on a
+CPC firmware ([Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)),
+with screen, graphics and sound keywords.
 
 It grew out of the feasibility experiment in
 [`experiments/compact-c89/REPORT.md`](../experiments/compact-c89/REPORT.md),
@@ -22,10 +24,20 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
   `IF..THEN..ELSE` (line number or statements), `FOR..TO..STEP`/`NEXT`,
   `GOTO`, `GOSUB`/`RETURN`, `END`, `STOP`, `INPUT`, `DIM`, `REM`, `LIST`,
   `RUN`, `NEW`, `CLS`.
+- **Machine statements** (Locomotive argument order, documented ranges;
+  they do something where the port's HAL has the hook, see below, and
+  elsewhere only check their arguments): `MODE n`, `INK pen,colour[,c2]`,
+  `BORDER colour[,c2]`, `PEN n`, `PAPER n`, `LOCATE column,row`,
+  `PLOT x,y[,pen]`, `DRAW x,y[,pen]`, `MOVE x,y[,pen]` (640x400 user
+  coordinates, origin bottom left; the pen argument sets the graphics pen),
+  `SOUND channels,period[,duration[,volume[,...]]]` (duration in 1/100 s,
+  default 20; volume 0-15, default 12; envelope and noise arguments are
+  accepted and ignored, a negative duration is refused).
 - **Operators:** `+ - * / ^ MOD`, `= < > <= >= <>`, `AND OR NOT`
   (true is -1).
 - **Functions:** `SIN COS SQR EXP LOG INT ABS SGN`, `LEN LEFT$ RIGHT$ MID$
-  CHR$ STR$ VAL ASC`.
+  CHR$ STR$ VAL ASC`, `TIME` (1/300 s), `INKEY$` (a key or `""`, never
+  waits).
 - **Values:** one numeric type, a CPC-style 5-byte float (32-bit mantissa,
   about 9.6 significant digits, 9 printed; integers below 2^32 exact);
   strings up to 255 bytes on a compacting garbage-collected heap;
@@ -36,19 +48,21 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 - **Not yet:** integer variables and `DEFINT`, multi-dimensional arrays,
   `DATA`/`READ`, `ON GOTO/GOSUB`, `ON ERROR`, `PRINT USING`, `INSTR` and the
   other string extras, `RND`/`ATN`/`TAN`, `AUTO`/`RENUM`/`EDIT`, events,
-  graphics, sound and files.
+  `ESC` break, flashing inks, sound envelopes, noise and queues, windows,
+  streams (`#n`), `TEST`/`ORIGIN`/`TAG`, and files.
 
 ## Layout
 
 | path | contents |
 |---|---|
-| `src/hal.h` | the HAL: `hal_putc`, `hal_getc`, `hal_mark` (required); `hal_time`, `hal_cls/plot/draw`, `hal_sound` (optional, behind `HAL_HAS_TIME`, `HAL_HAS_GFX`, `HAL_HAS_SOUND`; not called by the core yet) |
-| `src/*.c` | the portable core. Hot: `fp` `fpio` `fmath` `fconsts` (float), `strs` (strings + GC), `expr` (evaluator), `stmt` (run loop and hot statements), `prog` (token skipping, line lookup). Cold: `token` (keywords, tokenizer, LIST, line store), `repl` (REPL, `INPUT`, `DIM`, `LIST`). Common: `out` (console output) |
+| `src/hal.h` | the HAL: `hal_putc`, `hal_getc`, `hal_mark` (required); optional hooks behind `HAL_HAS_TIME` (`TIME`), `HAL_HAS_INKEY` (`INKEY$`), `HAL_HAS_GRAPHICS` (`CLS MODE INK BORDER PEN PAPER LOCATE PLOT DRAW MOVE`), `HAL_HAS_SOUND` (`SOUND`), and `HAL_ECHO` (the core echoes and edits typed lines) |
+| `src/*.c` | the portable core. Hot: `fp` `fpio` `fmath` `fconsts` (float), `strs` (strings + GC), `expr` (evaluator), `stmt` (run loop and hot statements), `prog` (token skipping, line lookup). Cold: `token` (keywords, tokenizer, LIST, line store), `repl` (REPL, `INPUT`, `DIM`, `LIST`), `machine` (screen, graphics, sound and clock keywords over the HAL hooks). Common: `out` (console output) |
 | `src/z80/fp_z80.s` | hand-written Z80 add/sub/mul/div/compare (`-DFP_ASM`), 951 bytes, `__sdcccall(1)` ABI |
 | `hal/host/` | `hal_host.c` (stdio CLI) and `build.sh` |
-| `hal/cpc/` | `hal_cpc.c`, start-up code (`crt0.s` flat, `crt0_banked.s` + `bank.s` two-ROM) and `build.sh` |
-| `tests/` | `cases.mjs` (the 23 regression programs), `run-tests.mjs`, `run-z80.sh`, `accuracy.mjs` |
+| `hal/cpc/` | `hal_cpc.c` (RAM-ring console for the test harness), start-up code (`crt0.s` flat, `crt0_banked.s` + `bank.s` two-ROM), the firmware-hosted port (`hal_fw.c`, `fw.s` jumpblock calls, `crt0_fw.s`/`crt0_fw_cold.s` ROM headers and start-up) and `build.sh` |
+| `tests/` | `cases.mjs` (the 24 regression programs), `run-tests.mjs`, `run-z80.sh`, `fw-keywords.mjs` (keywords on the firmware), `accuracy.mjs` |
 | `harness/cpc.mjs` | runs an image on the floooh/chips CPC 6128 core (bw-chips Wasm) with RAM-ring console I/O and tick-exact timing |
+| `harness/cpc-fw.mjs` | boots a CPC firmware with the `cpc-fw` ROMs on the same core: input typed on the emulated keyboard, output collected at `hal_putc`, screen read back from RAM bank 3 (pixels, or text with the firmware font), audio samples |
 | `bench/` | the brief's four micro-benchmarks, Rugg/Feldman BM1-7 and PCW BM8 |
 | `tools/` | `gen_consts.py` (float constants), `sizes.mjs`, `bench-table.mjs`, `bank.mjs` (banked build), SDCC 4.5 miscompile repros |
 
@@ -59,7 +73,7 @@ a 32-bit `int` and a little-endian CPU (as do all current targets).
 ## Build and test
 
 ```sh
-npm run test:compact            # host: build compact/build/host/cbasic, run the 23 programs
+npm run test:compact            # host: build compact/build/host/cbasic, run the 24 programs
 compact/build/host/cbasic       # interactive REPL; or: cbasic prog.bas (then stdin)
 node compact/tests/accuracy.mjs # SIN/COS/SQR/EXP/LOG against IEEE doubles
 
@@ -68,6 +82,11 @@ node compact/tests/accuracy.mjs # SIN/COS/SQR/EXP/LOG against IEEE doubles
 BW_CHIPS=/path/to/chips/dist/web npm run test:compact-z80      # release + banked images
 BW_CHIPS=... COMPACT_Z80_VARIANTS="asm banked-asm" npm run test:compact-z80   # fast compile
 sh compact/hal/cpc/build.sh banked && BW_CHIPS=... npm run bench:compact-z80
+
+# on Open CPC firmware (CrispStrobe/open-cpc-firmware: ./build.sh): adds the
+# cpc-fw build to the default variants and runs tests/fw-keywords.mjs on it
+BW_CHIPS=... CPC_FIRMWARE=.../build/cpc-firmware.rom CPC_FONT=.../font/charset.bin \
+  npm run test:compact-z80
 ```
 
 `compact/hal/cpc/build.sh VARIANT` builds:
@@ -78,6 +97,7 @@ sh compact/hal/cpc/build.sh banked && BW_CHIPS=... npm run bench:compact-z80
 | `banked` | `build/cpc-banked` | the same code as two 16 KiB ROMs + common RAM code |
 | `asm`, `banked-asm` | `build/cpc-asm`, `build/cpc-banked-asm` | as above with SDCC's default allocator: much faster to compile, about 6% larger |
 | `c` | `build/cpc-c` | pure C float core: the portability baseline |
+| `cpc-fw`, `cpc-fw-asm` | `build/cpc-fw`, `build/cpc-fw-asm` | two upper ROMs on a CPC firmware's jumpblock, with the machine keywords (release flags / default allocator) |
 
 SDCC rules (measured in the experiment): keep the default `__sdcccall(1)`
 ABI (smaller, the only ABI the shipped runtime supports, and it makes the
@@ -116,12 +136,48 @@ regression suite runs on every Z80 image, not only on the host.
 - The test machine is the ROM-free CPC of `harness/cpc.mjs`: the common code
   sits in a synthetic lower ROM and `crt0_banked.s` copies it byte for byte
   into the RAM underneath, then switches the lower ROM off. Alongside a
-  firmware (for example Open CPC firmware, as in `rom/cpc`) the common block
-  has to be linked into free RAM instead and copied there from ROM 1 by its
-  ROM initialisation routine; not done yet.
+  firmware the common block lives in free RAM instead (`cpc-fw`, below).
 
-Planned third ROM: graphics, sound and file keywords as thin wrappers over the
-HAL hooks (firmware calls on the CPC).
+## On a CPC firmware (`cpc-fw`)
+
+The same two ROMs, run by a CPC firmware in the lower ROM. Developed and
+tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
+(BSD-3, clean-room); only documented jumpblock entries are called.
+
+| region | contents |
+|---|---|
+| lower ROM | the firmware: its interrupt handler at `&0038` and every jumpblock target; never switched off, so RAM `&0000-&3FFF` is not used |
+| ROM 1, upper slot 0 | foreground ROM header (type 0, entry `JP` at `&C006`), the hot core, and at its end a copy of the common code |
+| ROM 2, upper slot 1 | background ROM header (claims no memory), then the cold code and `machine.c` |
+| RAM `&4000-` | variables, program arena and strings (11.4 KB), then the stack down from the common code |
+| RAM `&B000-&B7FF` | common code (start-up, HAL, output, SDCC runtime, bank trampolines), copied from ROM 1 at start (`crt0_fw.s`; `tools/bank.mjs split-fw` stores it and patches its address and length into the header at `&C009`) |
+| RAM `&B800-&BFFF` | the firmware's variables and jumpblock |
+
+- HAL (`hal/cpc/hal_fw.c`, `fw.s`): console through TXT OUTPUT and KM WAIT
+  CHAR, `INKEY$` through KM READ CHAR, `TIME` through KL TIME PLEASE,
+  `CLS` TXT CLEAR WINDOW, `LOCATE` TXT SET CURSOR, `PEN`/`PAPER` TXT SET
+  PEN/PAPER, `MODE` SCR SET MODE, `INK`/`BORDER` SCR SET INK/BORDER,
+  `PLOT`/`DRAW`/`MOVE` GRA PLOT/LINE/MOVE ABSOLUTE with GRA SET PEN, and
+  `SOUND` SOUND QUEUE (retried while the channel is busy, so a `SOUND` on a
+  playing channel waits for it). The firmware does not echo keys, so the
+  core is built with `HAL_ECHO`: it echoes typed lines and handles DEL.
+- Screen memory `&C000` lies under the upper ROM; only firmware routines
+  read it, and they switch the upper ROM out while they do. Bank switching
+  (`OUT &DFxx`) stays in common RAM code as in the `banked` build; the
+  firmware's ROM-enable state is not touched.
+- Limits of the firmware today (Open CPC firmware milestone 1): text and
+  graphics are drawn in mode 1 only (`MODE 0` and `MODE 2` switch the
+  screen mode, but text and points are still drawn with mode 1 layout),
+  mode 1 has pens 0-3, no flashing inks, sound without envelopes, noise or
+  a queue.
+- Tests: `harness/cpc-fw.mjs` boots the firmware and both ROMs on the
+  floooh/chips core. `tests/run-tests.mjs` types each regression program on
+  the emulated keyboard and compares the output collected at `hal_putc`
+  (minus the echo of the typed command lines); `tests/fw-keywords.mjs`
+  checks `MODE`/`PLOT`/`DRAW` pixels in screen RAM, `LOCATE` and `PEN`/
+  `PAPER` on the screen, `INK`/`BORDER` on the rendered frame, `INKEY$`,
+  `SOUND` in the audio samples (and its wait on a busy channel), `TIME`
+  against emulated time, and DEL.
 
 ## Measurements
 
@@ -134,14 +190,18 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | build | size | notes |
 |---|---:|---|
 | experiment best (`asm-alloc`, before this pass) | 17,243 | one image, 859 B over 16 KiB |
-| `release` (flat) | 17,375 | +132 B for the three hot-path fixes |
-| `banked`: ROM 1 (slot 0, hot) | 12,780 | 3.6 KB free |
-| `banked`: ROM 2 (slot 1, cold) | 3,703 | 12.7 KB free |
-| `banked`: common (RAM `&0000`) | 1,238 | start-up, HAL, output, SDCC runtime (666), 17 stubs + trampolines |
+| `release` (flat) | 17,814 | +132 B for the three hot-path fixes, +439 B for the machine keywords (no HAL hooks) |
+| `banked`: ROM 1 (slot 0, hot) | 12,818 | 3.5 KB free |
+| `banked`: ROM 2 (slot 1, cold) | 4,104 | 12.3 KB free (incl. `machine.c`) |
+| `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
+| `cpc-fw`: ROM 1 (slot 0) | 14,077 | hot core 12,897 + common copy 1,180; 2.3 KB free |
+| `cpc-fw`: ROM 2 (slot 1) | 4,381 | cold code + `machine.c`; 11.7 KB free |
+| `cpc-fw`: common (RAM `&B000-&B49B`) | 1,180 | firmware HAL, output, SDCC runtime, 22 stubs + trampolines; data `&4000-&6D6D` |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
 
-Speed (seconds; `before` = the experiment's `asm-alloc` column; `flat` =
+Speed (measured before the machine keywords, which only add a `default:`
+branch to the run loop; not re-measured) (seconds; `before` = the experiment's `asm-alloc` column; `flat` =
 `release`; `banked` = `banked`). The two-ROM build costs nothing measurable:
 no cross-bank call happens inside a running program except `INPUT`, `DIM`,
 `LIST` and `NEW`.
