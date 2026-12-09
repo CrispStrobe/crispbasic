@@ -43,11 +43,11 @@ test('COLOUR, TAB and MODE go out as BBC VDU sequences', async () => {
 
 test('POS, VPOS and MODE read back through OSBYTE', async () => {
     const {out} = await run(`
-        10 MODE 1 : PRINT TAB(7,5);
+        10 MODE 6 : PRINT TAB(7,5);
         20 X%=POS : Y%=VPOS : M%=MODE
         30 PRINT TAB(0,10);X%;",";Y%;",";M%
         40 MODE 0 : M%=MODE : PRINT M%`);
-    assert.match(out, /7,5,1/);
+    assert.match(out, /7,5,6/);
     assert.match(out, / +0\r\n$/);
 });
 
@@ -60,7 +60,7 @@ test('BBC modes map to CPC modes by text width', async () => {
 
 test('a text window (VDU 28) and the cursor inside it', async () => {
     const {m} = await run(`
-        10 MODE 1 : VDU 28,10,20,30,15
+        10 MODE 6 : VDU 28,10,20,30,15
         20 PRINT "IN";
         30 X%=POS : Y%=VPOS : VDU 26 : PRINT TAB(0,0);X%;",";Y%`);
     assert.match(Buffer.from(m.out).toString('latin1'), /2,0/);
@@ -187,4 +187,13 @@ test('lines are drawn by the layer itself, in every mode, without disturbing nei
         for (let f = 0; f < 50 && !m.idle(); f++) m.run(1);
         assert.match(Buffer.from(m.out).toString('latin1'), / +1100\r\n>$/, `MODE ${mode}`);
     }
+});
+
+test('BBC modes with 32 text rows spread them over the CPC\'s 25', async () => {
+    const {m} = await run(`
+        10 MODE 1 : PRINT TAB(0,0);"TOP";TAB(0,16);"MID";TAB(0,31);"END";`);
+    const rows = m.text().split('\n');
+    assert.equal(rows[0], 'TOP');
+    assert.equal(rows[12], 'MID');      // 16 * 25 / 32
+    assert.match(rows[24], /^END/);
 });

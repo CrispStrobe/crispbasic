@@ -1576,6 +1576,12 @@ v_26:
 
 ; VDU 28, left, bottom, right, top: text window
 v_28:
+        ld      a, (vq_buf + 1)
+        call    scale_row
+        ld      (vq_buf + 1), a
+        ld      a, (vq_buf + 3)
+        call    scale_row
+        ld      (vq_buf + 3), a
         ld      hl, (vq_buf)    ; L = left, H = bottom
         ld      de, (vq_buf + 2)    ; E = right, D = top
         ld      a, (ncols)
@@ -1604,15 +1610,62 @@ v_29:
         ld      (org_y), hl
         ret
 
-; VDU 31, x, y: text cursor
+; VDU 31, x, y: text cursor. The CPC has 25 rows; a BBC mode with more
+; (32 in MODE 0, 1, 2, 4, 5) has its rows spread over them.
 v_31:
+        ld      a, (vq_buf + 1)
+        call    scale_row
+        inc     a
+        ld      l, a
         ld      a, (vq_buf)
         inc     a
         ld      h, a
-        ld      a, (vq_buf + 1)
-        inc     a
-        ld      l, a
         jp      TXT_SET_CURSOR
+
+; A = BBC text row -> CPC row (row * 25 / rows of the BBC mode)
+scale_row:
+        push    bc
+        push    de
+        push    hl
+        ld      c, a
+        ld      a, (bbc_mode)
+        cp      #34
+        jr      nc, sr_same
+        ld      e, a
+        ld      d, #0
+        ld      hl, #mode_rows
+        add     hl, de
+        ld      a, (hl)
+        cp      #26
+        jr      c, sr_same
+        ld      b, a            ; rows
+        ld      l, c
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        ld      d, h
+        ld      e, l
+        add     hl, hl
+        add     hl, de          ; * 24
+        ld      e, c
+        ld      d, #0
+        add     hl, de          ; * 25
+        ld      c, b
+        call    div16_8
+        ld      a, l
+        jr      sr_done
+sr_same:
+        ld      a, c
+sr_done:
+        pop     hl
+        pop     de
+        pop     bc
+        ret
+mode_rows:                      ; text rows of the BBC and BBC BASIC for SDL modes
+        .db     32, 32, 32, 25, 32, 32, 25, 25, 32, 32, 36, 36, 48, 48, 64, 64
+        .db     25, 25, 30, 30, 30, 30, 48, 48, 54, 54, 60, 60, 54, 54, 75, 75
+        .db     25, 25
 
 ; ---- graphics ---------------------------------------------------------------------
 ; BBC units (1280 x 1024) -> CPC user coordinates (640 x 400)
