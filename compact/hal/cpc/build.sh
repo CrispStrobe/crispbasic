@@ -50,6 +50,7 @@ HAL=hal_cpc                                      # RAM-ring console for the test
 FEATURES=
 COMMON=0xB000                                    # cpc-fw: common code in RAM, below &B800
 COLDHAL=                                         # cold HAL modules (hal/cpc)
+COLDOPT=
 COLDASM=
 if [ -n "$FW" ]; then
   HAL=hal_fw
@@ -61,6 +62,7 @@ if [ -n "$FW" ]; then
   COLD="$COLD loco"
   COLDHAL=hal_fwx
   COLDASM=fwx
+  COLDOPT=--opt-code-size                        # ROM 2 is nearly full: every byte counts
 fi
 rm -rf "$B"; mkdir -p "$B"
 
@@ -85,7 +87,7 @@ seg() {
   [ -n "$BANKED" ] || return 0
   case $1 in
     HOT)    echo "-DCB_BANKED -DCB_BANK_HOT --codeseg HOT --constseg HOT";;
-    COLD)   echo "-DCB_BANKED -DCB_BANK_COLD --codeseg COLD --constseg COLD";;
+    COLD)   echo "-DCB_BANKED -DCB_BANK_COLD --codeseg COLD --constseg COLD $COLDOPT";;
     COMMON) echo "-DCB_BANKED -DCB_BANK_COMMON";;
   esac
 }

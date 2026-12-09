@@ -89,7 +89,7 @@ void do_machine(u8 tok)
         col = (u8)(a - 1);
         return;
     case K_SOUND:   /* SOUND channels,period[,duration[,volume[,envelope[,tone envelope[,noise]]]]] */
-        a = arg(1, 255);
+        a = arg(0, 255);                        /* 0: no channel, no sound */
         expect(',');
         b = arg(0, 4095);
         d = optarg(-32767 - 1, 32767, 20);

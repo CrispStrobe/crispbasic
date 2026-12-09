@@ -80,6 +80,10 @@ void f_cos(u8 *p);
 void f_exp(u8 *p);
 void f_log(u8 *p);
 void f_pow(u8 *a, const u8 *b);
+#ifdef CB_LOCO
+void f_atn(u8 *p);                        /* fmath.c */
+void f_fixround(u8 *p, s16 n, u8 round);  /* FIX; ROUND to n decimals */
+#endif
 
 /* ---- errors ---- */
 enum { E_SYNTAX = 1, E_TYPE, E_DIV0, E_OVERFLOW, E_MEM, E_LINE, E_NEXT,
