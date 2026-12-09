@@ -268,9 +268,20 @@ ob_vsync:                       ; *FX 19: wait for the next frame (1/50 s)
         call    wait_cs
         jp      wait_cs
 ob_pos:
+        call    TXT_GET_WINDOW  ; window width = D - H + 1
+        ld      a, d
+        sub     h
+        inc     a
+        push    af
         call    TXT_GET_CURSOR  ; H = column, L = row, from 1
         dec     h
         dec     l
+        pop     af
+        cp      h               ; past the last column (a wrap is pending):
+        jr      nz, obp_in      ; the BBC reports the start of the next line
+        ld      h, #0
+        inc     l
+obp_in:
         ld      a, h
         ld      h, l
         ld      l, a
@@ -1706,9 +1717,25 @@ pl_point:
 pl_line:
         ld      ix, #prv_x
         call    cpc_point
-        call    GRA_MOVE_ABS
+        ld      (t_x0), de
+        ld      (t_y0), hl
         ld      ix, #cur_x
         call    cpc_point
+        ld      bc, (t_y0)      ; on one row: the fast span
+        or      a
+        sbc     hl, bc
+        jr      nz, pl_slant
+        ld      hl, (t_x0)
+        jp      hline
+pl_slant:
+        add     hl, bc
+        push    de
+        push    hl
+        ld      de, (t_x0)
+        ld      hl, (t_y0)
+        call    GRA_MOVE_ABS
+        pop     hl
+        pop     de
         jp      GRA_LINE_ABS
 
 ; triangle pr2, prv, cur
