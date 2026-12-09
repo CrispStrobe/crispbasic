@@ -67,7 +67,7 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 | `src/z80/fp_z80.s` | hand-written Z80 add/sub/mul/div/compare (`-DFP_ASM`), 951 bytes, `__sdcccall(1)` ABI |
 | `hal/host/` | `hal_host.c` (stdio CLI) and `build.sh` |
 | `hal/cpc/` | `hal_cpc.c` (RAM-ring console for the test harness), start-up code (`crt0.s` flat, `crt0_banked.s` + `bank.s` two-ROM), the firmware-hosted port (`hal_fw.c`, `fw.s` jumpblock calls, `crt0_fw.s`/`crt0_fw_cold.s` ROM headers and start-up) and `build.sh` |
-| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `gfx_c64.c` + `bitmap.s` (VIC-II text and hires bitmap), `sound_c64.c` (SID), `c64.cfg`, `build.sh` (cc65): `build/c64/cbasic.prg`; see its README |
+| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `gfx_c64.c` + `bitmap.s` (VIC-II text and hires bitmap), `sound_c64.c` + `sound.s` (SID: `SOUND`, `ENV`, `ENT`), `c64.cfg`, `build.sh` (cc65): `build/c64/cbasic.prg`; see its README |
 | `src/m6502/fp_6502.s` | hand-written 6502 add/sub/mul/div/compare/copy (`-DFP_ASM -DFP_ASM_COPY`), cc65 ABI |
 | `harness/c64.mjs`, `tests/run-c64.mjs`, `tests/c64-keywords.mjs`, `bench/run-bench-c64.mjs` | C64 build on the floooh/chips C64 core with Pascual's open ROMs |
 | `tests/` | `cases.mjs` (the 24 regression programs), `run-tests.mjs`, `run-z80.sh`, `fw-keywords.mjs` (keywords on the firmware), `accuracy.mjs` |

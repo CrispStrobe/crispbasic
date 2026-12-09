@@ -161,5 +161,106 @@ function M_stop(m) {
   m.destroy();
 }
 
+// Envelopes, noise: per-frame audio levels and pitch from the SID's samples
+function frames(m, k) {                // k frames of samples, one array each
+  const out = [];
+  m.audioLevel();
+  for (let i = 0; i < k; i++) {
+    m.run(1);
+    const nS = m.M._bw_audio_count(m.h), p = m.M._bw_audio_ptr(m.h) >> 2;
+    out.push(Array.from(m.M.HEAPF32.subarray(p, p + nS)));
+    m.M._bw_audio_clear(m.h);
+  }
+  return out;
+}
+const level = a => a.length ? Math.max(...a) - Math.min(...a) : 0;
+function hz(a) {                       // rising crossings of the mean
+  const mean = a.reduce((s, v) => s + v, 0) / a.length;
+  let x = 0; for (let i = 1; i < a.length; i++) if (a[i - 1] < mean && a[i] >= mean) x++;
+  return x / (a.length / 44100);
+}
+function sounding(lv) {                // first and last frame above the floor
+  const on = lv.map(v => v > 0.005);
+  return [on.indexOf(true), on.lastIndexOf(true)];
+}
+function runFor(prog, k) {
+  const m = machine();
+  prog.forEach(l => m.cmd(l));
+  m.cmd('99 GOTO 99');
+  m.type('RUN\n');
+  const f = frames(m, k);
+  M_stop(m); m.untilWaiting();
+  m.destroy();
+  return f;
+}
+
+{ // ENV: 15 steps of -1 every 4/100 s from volume 15, duration 0 = the envelope (0.6 s)
+  const f = runFor(['10 ENV 1,15,-1,4:SOUND 1,142,0,15,1'], 60);
+  const lv = f.map(level), [a, b] = sounding(lv);
+  const len = b - a + 1;
+  ok(a >= 0 && len >= 26 && len <= 34, `ENV 1,15,-1,4 with duration 0: sounds 0.6 s (${len} frames)`);
+  const early = lv.slice(a, a + 6).reduce((s, v) => s + v, 0), late = lv.slice(b - 8, b - 2).reduce((s, v) => s + v, 0);
+  ok(early > 3 * late, `the volume falls (${early.toFixed(3)} -> ${late.toFixed(3)})`);
+}
+
+{ // a negative duration repeats the envelope; ENV with a set duration holds the last volume
+  const f = runFor(['10 ENV 1,3,-4,10:SOUND 1,142,-2,15,1'], 90);
+  const [a, b] = sounding(f.map(level));
+  ok(a >= 0 && Math.abs((b - a + 1) - 30) <= 4, `SOUND 1,142,-2,15,1: the 0.3 s envelope twice (${b - a + 1} frames)`);
+  const g = runFor(['10 ENV 1,2,-5,5:SOUND 1,142,60,15,1'], 60);
+  const lv = g.map(level), [c, d] = sounding(lv);
+  ok(c >= 0 && Math.abs((d - c + 1) - 30) <= 4 && lv[c + 20] > 0.005, `ENV ends after 0.1 s, the duration (0.6 s) holds volume 5 (${d - c + 1} frames)`);
+}
+
+{ // a hardware envelope section: the SID's own decay over one cycle of the CPC's (3000 x 256 us)
+  const f = runFor(['10 ENV 1,=0,3000:SOUND 1,142,0,15,1'], 60);
+  const lv = f.map(level), [a, b] = sounding(lv);
+  ok(a >= 0 && Math.abs((b - a + 1) - 39) <= 4, `ENV 1,=0,3000: sounds one cycle, 0.77 s (${b - a + 1} frames)`);
+  ok(lv[a + 2] > 2 * lv[a + 30], `and decays (${lv[a + 2].toFixed(3)} -> ${lv[a + 30].toFixed(3)})`);
+}
+
+{ // ENT: an absolute period, and steps
+  const f = runFor(['10 ENT 1,=142,200:SOUND 1,284,100,15,0,1'], 20);
+  const h1 = hz([].concat(...f.slice(8, 17)));
+  ok(Math.abs(h1 - 440) < 12, `ENT 1,=142,200 on period 284: 440 Hz (measured ${h1.toFixed(1)} Hz)`);
+  const g = runFor(['10 ENT 2,2,-71,25:SOUND 1,284,150,15,0,2'], 60);
+  const h2 = hz([].concat(...g.slice(4, 12))), h3 = hz([].concat(...g.slice(40, 49)));
+  ok(Math.abs(h2 - 293) < 12 && Math.abs(h3 - 440) < 12, `ENT 2,2,-71,25 from 284: 293 Hz, then 440 Hz (measured ${h2.toFixed(1)}, ${h3.toFixed(1)})`);
+  const r = runFor(['10 ENT -3,1,100,10,1,-100,10:SOUND 1,284,100,15,0,3'], 40);
+  const hs = [0, 1, 2, 3, 4, 5].map(i => hz([].concat(...r.slice(4 + 5 * i, 8 + 5 * i))));
+  ok(hs.filter(v => v > 150 && v < 180).length >= 2 && hs.filter(v => v > 205 && v < 235).length >= 2, `ENT -3 repeats: the pitch keeps alternating between 163 and 220 Hz (${hs.map(v => v.toFixed(0)).join(', ')} Hz)`);
+}
+
+{ // noise: SOUND's 7th argument plays the SID's noise waveform
+  const f = runFor(['10 SOUND 1,0,50,15,0,0,10'], 20);
+  const a = [].concat(...f.slice(6, 14));
+  ok(level(a) > 0.01, 'SOUND 1,0,50,15,0,0,10: noise');
+  // noise has no period: its crossing count varies from frame to frame
+  const per = f.slice(6, 14).map(hz);
+  ok(Math.max(...per) - Math.min(...per) > 100, `the noise is not a tone (${per.map(v => v.toFixed(0)).join(', ')} crossings/s)`);
+}
+
+{ // the bitmap stays after a program ends until a key is typed; an error shows text at once
+  const m = machine();
+  m.cmd('10 MODE 2:PLOT 0,0,1');
+  m.type('RUN\n');
+  m.untilWaiting();
+  m.run(5);
+  ok(m.colourAt(DX, DY + 199) === 7, 'after RUN ends, the bitmap stays at Ready');
+  m.type('x');
+  m.run(10);
+  ok(m.colourAt(DX, DY + 199) === 6 && m.screen().some(l => l === 'Ready') && m.screen().some(l => l === 'x'),
+    'the first key typed brings the text screen back, with the key');
+  m.type('\n');
+  m.untilWaiting();
+  m.cmd('10 MODE 2:PLOT 0,0,1:X=1/0');
+  m.type('RUN\n');
+  m.untilWaiting();
+  m.run(5);
+  ok(m.colourAt(DX, DY + 199) === 6 && m.screen().some(l => /^Division by zero in 10/.test(l)),
+    'an error message shows on the text screen at once: ' + m.screen().filter(l => l).slice(-2).join(' / '));
+  m.destroy();
+}
+
 console.log(`${n - fails}/${n} passed`);
 process.exit(fails ? 1 : 0);

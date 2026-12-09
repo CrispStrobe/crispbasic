@@ -53,6 +53,10 @@ export function loadImage(dir) {
 // the HAL's hal_waiting flag (builds without it: always)
 const canType = (img, h) => img.waiting < 0 || M._bw_mem_read(h, img.waiting) === 1;
 
+// waiting for input: the CPU in the KERNAL ROM (CHRIN), or Compact waiting
+// for a key with the bitmap still shown (hal_waiting set, outside the ROM)
+const inChrin = (img, h) => M._bw_cpu_reg(h, 0) >= 0xE000 || (img.waiting >= 0 && M._bw_mem_read(h, img.waiting) === 1);
+
 function toHeap(b) { const p = M._malloc(b.length || 1); M.HEAPU8.set(b, p); return p; }
 
 // ASCII -> the PETSCII the C64 keyboard would put in the buffer (lower/upper set)
@@ -158,7 +162,7 @@ function pass(img, text, { timing, fine, maxSeconds, keepScreen, stopKey = [], s
     // at 8 slice ends in a row (a running program spends only its 60 Hz
     // interrupts there)
     const waiting = inPos >= input.length && M._bw_mem_read(h, KEYCNT) === 0 &&
-      !presses.some(p => slice <= p + 10) && M._bw_cpu_reg(h, 0) >= 0xE000;
+      !presses.some(p => slice <= p + 10) && inChrin(img, h);
     idle = (!got && waiting) ? idle + 1 : 0;
     if (idle > 8) break;
     if (slice > maxSlices) { out.push(...Buffer.from('\n<<TIMEOUT>>\n')); break; }
@@ -224,7 +228,7 @@ export function machine(img) {
       let idle = 0;
       for (let i = 0; i < max; i++) {
         const got = m.slice();
-        const w = !input.length && M._bw_mem_read(h, KEYCNT) === 0 && M._bw_cpu_reg(h, 0) >= 0xE000;
+        const w = !input.length && M._bw_mem_read(h, KEYCNT) === 0 && inChrin(img, h);
         idle = (!got && w) ? idle + 1 : 0;
         if (idle > 8) return true;
       }
