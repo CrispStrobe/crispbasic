@@ -18,10 +18,15 @@ The VDU driver understands the BBC control codes: colours (17, 18, 19 with
 BBC physical colours or `COLOUR n,r,g,b`, 20), `MODE` (22; BBC and BBC BASIC
 for SDL mode numbers go to the CPC mode with the nearest text width: 80
 columns or more -> mode 2, 40 -> mode 1, 20 -> mode 0, with the BBC default
-palette), text windows (26, 28), the cursor (23,1 and 31), the graphics
+palette), text windows (26, 28), the cursor (23,1 and 31; a BBC mode with more than
+the CPC's 25 text rows, such as MODE 1 with 32, has its rows spread over the
+25), the graphics
 origin (29) and `PLOT` (25) in BBC graphics units (1280 x 1024 on the whole
 screen): lines, points, filled triangles, rectangles and parallelograms,
-circles and ellipses (outline and filled). `OSBYTE` gives `INKEY(n)`,
+circles and ellipses (outline and filled). Spans and sloping lines are
+drawn by the layer itself on the screen bytes (a few times faster than the
+firmware's GRA LINE); this assumes the firmware's screen at `&C000` without
+hardware scrolling, as the Open CPC firmware has it. `OSBYTE` gives `INKEY(n)`,
 negative `INKEY` (BBC key numbers mapped to the CPC keys; `INKEY(-256)` is
 `&43`), `POS`/`VPOS`, `MODE` and `*FX 19`; `OSWORD` gives `TIME`, `TIME$`
 (no clock: a fixed date and the time since start), `SOUND` (channels 1-3,
