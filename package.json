@@ -76,7 +76,8 @@
     "stage:sdl-fonts": "node scripts/stage-sdl-fonts.mjs",
     "test:ide:stage-native": "node --test tests/ide-resources-native.test.mjs",
     "bundle:ide": "node scripts/bundle-ide.mjs",
-    "test:ide:bundle-native": "node --test tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs"
+    "test:ide:bundle-native": "node --test tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs",
+    "test:cpc-rom": "node --test rom/cpc/test/cpc-rom.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
