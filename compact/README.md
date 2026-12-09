@@ -259,9 +259,9 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | `banked`: ROM 1 (slot 0, hot) | 12,818 | 3.5 KB free |
 | `banked`: ROM 2 (slot 1, cold) | 4,590 | 11.8 KB free (incl. `machine.c`) |
 | `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
-| `cpc-fw`: ROM 1 (slot 0) | 15,691 | hot core 13,900 + common copy 1,791; 693 B free |
-| `cpc-fw`: ROM 2 (slot 1) | 15,588 | cold code, `machine.c`, `loco.c` (Locomotive extensions, 8.4 KB) and their firmware hooks; 796 B free |
-| `cpc-fw`: common (RAM `&B000-&B6FE`) | 1,791 | firmware HAL, output, SDCC runtime, stubs + trampolines; data `&4000-&A808` (20 KB arena) |
+| `cpc-fw`: ROM 1 (slot 0) | 16,281 | hot core 14,485 (with ATN/FIX/ROUND) + common copy 1,796; 103 B free |
+| `cpc-fw`: ROM 2 (slot 1) | 16,302 | cold code, `machine.c`, `loco.c` (Locomotive extensions) and their firmware hooks, `--opt-code-size`; 82 B free |
+| `cpc-fw`: common (RAM `&B000-&B703`) | 1,796 | firmware HAL, output, SDCC runtime, stubs + trampolines; data `&4000-&A808` (20 KB arena) |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
 
