@@ -9,6 +9,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Compiler refusals for interactive graphics on text-console targets now name
+  the construct (`INKEY$ reads the keyboard while the program runs`, `SOUND
+  plays sound`, `MOVE uses the graphics screen or window`), the refused route,
+  and the routes that run it, instead of only the generic host sentence. The
+  error code, line and column are unchanged.
 - Add [CrispBASIC Compact](compact/README.md), a portable C89 BASIC
   interpreter with a small HAL, a host CLI and a Z80 build for the Amstrad
   CPC as one image or as two 16 KiB ROMs, with a regression suite that runs
