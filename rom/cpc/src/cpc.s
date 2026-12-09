@@ -36,12 +36,19 @@ CR              = 13
 LF              = 10
 ESC             = 0x1B
 ESC_KEY         = 66            ; key number of ESC (column 8, line 2)
-HIMEM_TOP       = 0xB700        ; below the firmware's RAM
+HIMEM_TOP       = 0xB500        ; below the layer's buffers and the firmware's RAM
+CAT_BUF         = 0xB500        ; *CAT listing from the host (256 bytes)
+SOUND_QUEUE     = 0xBCAA
 
 ; Layer variables, just above HIMEM
 esc_flag        = 0xB780        ; bit 7 set: ESCape pending
 trap_cnt        = 0xB781
 time_base       = 0xB784        ; firmware tick count at TIME = 0
+host_blk        = 0xB790        ; host request: op, status, name, addr, len, result
+snd_blk         = 0xB7A0        ; SOUND QUEUE block (9 bytes)
+OP_LOAD         = 1
+OP_SAVE         = 2
+OP_CAT          = 3
 
 ; ---- ROM header: a foreground ROM, entered at &C006 -----------------------
         .area   _HEADER (ABS)
@@ -298,13 +305,114 @@ OSCALL:
 BYE:
         rst     0x00
 
+; ---- files, served by the emulator host ---------------------------------------
+; The request block at host_blk is a doorbell: status 0xFE means pending. A
+; host (Brickwright) checks it between frames, serves the request and writes
+; the status; without a host the wait times out (about a second) as 0xFF.
+; A = op, HL = name (CR-terminated), DE = address, BC = length.
+; Returns A = status: 0 done, 1 not found, 2 no room, 3 failed, 0xFF no host.
+host_call:
+        ld      (host_blk + 2), hl
+        ld      (host_blk + 4), de
+        ld      (host_blk + 6), bc
+        ld      (host_blk), a
+        ld      a, #0xFE
+        ld      (host_blk + 1), a
+        ld      bc, #0
+hc_wait:
+        ld      a, (host_blk + 1)
+        cp      #0xFE
+        ret     nz
+        dec     bc
+        ld      a, b
+        or      c
+        jr      nz, hc_wait
+        ld      a, #0xFF
+        ld      (host_blk + 1), a
+        ret
+
+OSLOAD:
+        ld      a, #OP_LOAD
+        call    host_call
+        or      a
+        jr      z, osload_ok
+        cp      #2
+        ret     z               ; carry clear: no room
+        cp      #1
+        jr      nz, no_fs
+        ld      a, #214
+        call    EXTERR
+        .ascii  "File not found"
+        .db     0
+osload_ok:
+        scf
+        ret
+
+OSSAVE:
+        ld      a, #OP_SAVE
+        call    host_call
+        or      a
+        ret     z
+        cp      #0xFF
+        jr      z, no_fs
+        ld      a, #198
+        call    EXTERR
+        .ascii  "Can't save"
+        .db     0
+
+no_fs:
+        ld      a, #214
+        call    EXTERR
+        .ascii  "No filing system"
+        .db     0
+
+; OSCLI: HL = command after '*'. Only *CAT so far.
 OSCLI:
+        ld      a, (hl)
+        cp      #32
+        jr      nz, oscli_word
+        inc     hl
+        jr      OSCLI
+oscli_word:
+        and     #0xDF
+        cp      #67             ; C
+        jr      nz, bad_command
+        inc     hl
+        ld      a, (hl)
+        and     #0xDF
+        cp      #65             ; A
+        jr      nz, bad_command
+        inc     hl
+        ld      a, (hl)
+        and     #0xDF
+        cp      #84             ; T
+        jr      nz, bad_command
+        ld      a, #OP_CAT
+        ld      de, #CAT_BUF
+        ld      bc, #255
+        call    host_call
+        or      a
+        jr      nz, no_fs
+        ld      hl, #CAT_BUF
+cat_print:
+        ld      a, (hl)
+        cp      #CR
+        jr      z, cat_end
+        call    OSWRCH
+        inc     hl
+        jr      cat_print
+cat_end:
+        ld      a, #CR
+        call    OSWRCH
+        ld      a, #LF
+        jp      OSWRCH
+bad_command:
         ld      a, #254
         call    EXTERR
         .ascii  "Bad command"
         .db     0
 
-; No filing system yet.
+; Random-access files are not available yet.
 OSOPEN:
         xor     a               ; channel 0: cannot open
         ret
@@ -319,12 +427,6 @@ PUTPTR:
         ld      a, #222
         call    EXTERR
         .ascii  "Channel"
-        .db     0
-OSLOAD:
-OSSAVE:
-        ld      a, #214
-        call    EXTERR
-        .ascii  "No filing system"
         .db     0
 
 ; ---- statements -------------------------------------------------------------
@@ -441,8 +543,113 @@ CSRON:
 CSROFF:
         jp      XEQ
 
-; Not yet available on the CPC
+; SOUND channel, amplitude, pitch, duration (BBC BASIC conventions):
+; channel 1-3 (0 is taken as 1), amplitude -15..0 (an envelope number plays
+; at volume 12), pitch in quarter semitones (89 = A 440 Hz), duration in
+; 1/20 s (-1: as long as possible). Waits while the channel is busy.
 SOUND:
+        call    EXPRI           ; channel
+        exx
+        ld      a, l
+        and     #3
+        jr      nz, snd_chan
+        inc     a
+snd_chan:
+        ld      b, a            ; mask = 1 << (channel - 1)
+        ld      a, #1
+snd_mask:
+        dec     b
+        jr      z, snd_masked
+        add     a, a
+        jr      snd_mask
+snd_masked:
+        ld      (snd_blk), a
+        call    COMMA
+        call    EXPRI           ; amplitude
+        exx
+        ld      a, l
+        bit     7, a
+        jr      nz, snd_neg
+        or      a
+        jr      z, snd_vol      ; 0: silent
+        ld      a, #12          ; an envelope number
+        jr      snd_vol
+snd_neg:
+        neg
+snd_vol:
+        and     #0x0F
+        ld      (snd_blk + 6), a
+        call    COMMA
+        call    EXPRI           ; pitch
+        exx
+        ld      a, l
+        call    pitch_period
+        ld      (snd_blk + 3), hl
+        call    COMMA
+        call    EXPRI           ; duration in 1/20 s
+        exx
+        bit     7, h
+        jr      z, snd_pos
+        ld      hl, #0xFFFF
+        jr      snd_dur
+snd_pos:
+        ld      d, h
+        ld      e, l
+        add     hl, hl
+        add     hl, hl
+        add     hl, de          ; x5 -> 1/100 s
+snd_dur:
+        ld      (snd_blk + 7), hl
+        xor     a
+        ld      (snd_blk + 1), a
+        ld      (snd_blk + 2), a
+        ld      (snd_blk + 5), a
+snd_retry:
+        ld      hl, #snd_blk
+        call    SOUND_QUEUE
+        jr      c, snd_done
+        call    LTRAP
+        jr      snd_retry
+snd_done:
+        jp      XEQ
+
+; HL = tone period for pitch A: period_tab[A mod 48] >> (A div 48)
+pitch_period:
+        ld      b, #0
+pp_div:
+        cp      #48
+        jr      c, pp_have
+        sub     #48
+        inc     b
+        jr      pp_div
+pp_have:
+        ld      e, a
+        ld      d, #0
+        ld      hl, #period_tab
+        add     hl, de
+        add     hl, de
+        ld      a, (hl)
+        inc     hl
+        ld      h, (hl)
+        ld      l, a
+        ld      a, b
+        or      a
+        ret     z
+pp_shift:
+        srl     h
+        rr      l
+        djnz    pp_shift
+        ret
+; periods (62.5 kHz / f) for pitches 0..47, f = 440 * 2^((p - 89) / 48)
+period_tab:
+        .dw     514, 506, 499, 492, 485, 478, 471, 464
+        .dw     458, 451, 445, 438, 432, 426, 420, 414
+        .dw     408, 402, 396, 390, 385, 379, 374, 368
+        .dw     363, 358, 353, 348, 343, 338, 333, 328
+        .dw     324, 319, 314, 310, 305, 301, 297, 292
+        .dw     288, 284, 280, 276, 272, 268, 264, 261
+
+; Not yet available on the CPC
 ENVEL:
 CIRCLE:
 ELLIPS:
