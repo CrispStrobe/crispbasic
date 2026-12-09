@@ -1,0 +1,37 @@
+# CrispBASIC CPC
+
+A native BASIC ROM for the Amstrad CPC 6128 that needs no Amstrad or
+Locomotive Software code. It combines:
+
+- the generic interpreter of [BBCZ80](https://github.com/rtrussell/BBCZ80)
+  (BBC BASIC (Z80) v5, zlib licence, see `NOTICE.md`), and
+- `src/cpc.s`, a CPC platform layer that implements BBCZ80's OS interface
+  (`OSWRCH`, `OSLINE`, `OSKEY`, `TIME`, cursor) and the `MODE`, `CLG`, `GCOL`,
+  `COLOUR`, `MOVE`, `DRAW`, `PLOT` and `WAIT` statements on the documented CPC
+  firmware jumpblock.
+
+It runs as a foreground ROM in upper slot 0 on
+[Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware), so the
+whole machine is free of proprietary ROMs. Programs live from `&4300` up to
+HIMEM `&B700`.
+
+The language is BBC BASIC V with BBCZ80's extensions; keywords are upper case.
+Not yet available: files (`LOAD`, `SAVE`, `OPENIN`...), sound, `CIRCLE` and the
+other BASIC V graphics extras, the inline assembler (it no longer fits the
+16 KiB ROM next to the CPC layer) and `*` commands.
+
+## Build and test
+
+Needs SDCC (`sdasz80`, `sdldz80`, `makebin`), Python 3, git and Node.
+
+```sh
+rom/cpc/build.sh     # fetches BBCZ80 at the pinned commit, builds build/crispbasic-cpc.rom
+BW_CHIPS=.../chips/dist/web \
+CPC_FIRMWARE=.../open-cpc-firmware/build/cpc-firmware.rom \
+CPC_FONT=.../open-cpc-firmware/font/charset.bin \
+  node --test rom/cpc/test/cpc-rom.test.mjs
+```
+
+The tests boot the firmware and this ROM on the floooh/chips CPC 6128 core
+([CrispStrobe/chips](https://github.com/CrispStrobe/chips/tree/bw-web), `dist/web`)
+and check the banner, typed statements, a numbered program, graphics and Escape.
