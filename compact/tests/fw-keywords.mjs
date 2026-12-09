@@ -97,8 +97,120 @@ function machine() {
   m.audioLevel();
   m.run(5);
   ok(m.audioLevel() < 0.001, 'silent after 0.5 s');
-  const out = m.cmd('T=TIME:SOUND 1,142,30,15:SOUND 1,200,30,15:PRINT TIME-T>=80');
-  ok(out.split('\n')[0].trim() === '-1', 'the second SOUND on channel A waited for the first (0.3 s)');
+  // the firmware queues four sounds behind the one playing: the sixth waits
+  const out = m.cmd('T=TIME:FOR I=1 TO 6:SOUND 1,142,30,15:NEXT:PRINT TIME-T>=80');
+  ok(out.split('\n')[0].trim() === '-1', 'the sixth SOUND on channel A waited for the first to end (0.3 s)');
+  const quick = m.cmd('SOUND 2,142,100,15:T=TIME:SOUND 2,200,100,15:PRINT TIME-T<10');
+  ok(quick.split('\n')[0].trim() === '-1', 'a second SOUND on a busy channel is queued at once');
+  m.destroy();
+}
+
+{ // ENV: a volume envelope; duration 0 = as long as the envelope
+  const m = machine();
+  m.cmd('ENV 1,15,-1,2');
+  m.audio();
+  m.type('SOUND 1,142,0,15,1\n');
+  m.run(1);
+  m.audio();
+  m.run(4);
+  const early = m.audioLevel();
+  m.run(6);
+  const late = m.audioLevel();
+  m.run(15);
+  m.audio();
+  m.run(5);
+  const after = m.audioLevel();
+  ok(early > 0.01 && late > 0.0005 && late < early * 0.7, `the volume falls along the envelope (${early.toFixed(4)} -> ${late.toFixed(4)})`);
+  ok(after < 0.001, 'the sound ends with the envelope (0.3 s)');
+  m.destroy();
+}
+
+{ // ENT: a tone envelope moves the pitch; noise; LIST shows ENV and ENT
+  const m = machine();
+  const crossings = (s) => { let mean = 0; for (const v of s) mean += v; mean /= s.length || 1; let c = 0; for (let i = 1; i < s.length; i++) if ((s[i - 1] - mean) * (s[i] - mean) < 0) c++; return c / (s.length || 1); };
+  m.cmd('ENT 1,20,20,2');
+  m.audio();
+  m.type('SOUND 1,100,80,15,0,1\n');
+  m.run(2);
+  m.audio();
+  m.run(2);
+  const hi = crossings(m.audio());
+  m.run(18);
+  m.audio();
+  m.run(4);
+  const lo = crossings(m.audio());
+  ok(hi > 0 && lo > 0 && hi / lo > 2, `ENT 1,20,20,2 lowers the pitch: period 100 -> 500 (${(hi / lo).toFixed(2)}x)`);
+  m.untilWaiting();
+  m.run(40);
+  m.cmd('SOUND 1,0,30,15');
+  m.audio();
+  m.run(5);
+  const none = m.audioLevel();
+  m.run(15);
+  m.cmd('SOUND 1,0,30,15,0,0,15');
+  m.audio();
+  m.run(5);
+  const noise = m.audioLevel();
+  ok(none < 0.001 && noise > 0.01, `noise period 15 sounds with tone period 0 (${none.toFixed(4)} -> ${noise.toFixed(4)})`);
+  m.cmd('10 ENV 1,15,-1,2,=9,500:ENT -2,5,20,1,=300,4');
+  const list = m.cmd('LIST');
+  ok(list.split('\n')[0] === '10 ENV 1,15,-1,2,=9,500:ENT -2,5,20,1,=300,4', `LIST: ${list.split('\n')[0]}`);
+  ok(m.cmd('ENV 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1').startsWith('Improper argument'), 'ENV takes at most 5 sections');
+  ok(m.cmd('ENT 0,1,1,1').startsWith('Improper argument'), 'ENT 0 is refused');
+  ok(m.cmd('SOUND 1,100,-2,15,1').startsWith('Ready'), 'a negative duration repeats the envelope');
+  m.destroy();
+}
+
+{ // ESC stops a running program
+  const m = machine();
+  m.cmd('10 GOTO 10');
+  m.cmd('20 REM');
+  let s = m.out.length;
+  m.type('RUN\n');
+  m.run(20);
+  ok(!m.waiting(), 'the endless loop runs');
+  m.press(3);                               // chips: ESC is key code 3
+  m.untilWaiting(200);
+  ok(m.waiting() && Buffer.from(m.out.slice(s)).toString('latin1').includes('Break in 10'), 'ESC: "Break in 10"');
+  m.cmd('NEW');
+  m.cmd('10 FOR I=1 TO 30000:A$=INKEY$:NEXT');
+  s = m.out.length;
+  m.type('RUN\n');
+  m.run(20);
+  m.press(3);
+  m.untilWaiting(200);
+  ok(Buffer.from(m.out.slice(s)).toString('latin1').includes('Break in 10'), 'ESC breaks an INKEY$ loop too (INKEY$ does not return ESC)');
+  ok(m.cmd('PRINT 1+1') === ' 2 \nReady\n', 'the prompt works after the break');
+  m.destroy();
+}
+
+{ // MODE 0 and MODE 2 with LOCATE, PLOT and DRAW
+  const m = machine();
+  m.cmd('MODE 0:LOCATE 3,2:PRINT "A";:PLOT 0,0,15:DRAW 639,0,9');
+  ok(m.cellChar(2, 1, 0) === 'A', 'MODE 0: LOCATE 3,2 in 20 columns');
+  ok(m.pixel(0, 0, 0) === 9 && m.pixel(159, 0, 0) === 9 && m.pixel(80, 0, 0) === 9, 'MODE 0: DRAW in pen 9 across 160 pixels');
+  m.cmd('PLOT 4,2,15');
+  ok(m.pixel(1, 1, 0) === 15 && m.pixel(0, 1, 0) === 0 && m.pixel(2, 1, 0) === 0, 'MODE 0: PLOT 4,2 is pixel (1,1), pen 15 of 16');
+  m.cmd('MODE 2:LOCATE 80,1:PRINT "Z";:PLOT 639,0,1:PLOT 1,0,1');
+  ok(m.cellChar(79, 0, 2) === 'Z', 'MODE 2: LOCATE 80,1 in 80 columns');
+  ok(m.cellChar(0, 1, 2) === 'R', 'MODE 2: a character in the last column, then a new line: no empty line');
+  ok(m.pixel(639, 0, 2) === 1 && m.pixel(1, 0, 2) === 1 && m.pixel(0, 0, 2) === 0 && m.pixel(638, 0, 2) === 0, 'MODE 2: PLOT 639,0 and 1,0 are single pixels of 640');
+  m.cmd('MODE 1');
+  ok(m.cellChar(0, 0) === 'R', 'MODE 1 again: 40 columns');
+  m.destroy();
+}
+
+{ // the cursor blob shows where the next character goes while BASIC waits
+  const m = machine();
+  m.cmd('CLS');
+  const solid = (c, r) => m.cellPens(c, r).flat().every(p => p === 1);
+  ok(m.cellChar(0, 0) === 'R' && solid(0, 1), 'the blob below Ready');
+  m.type('AB');
+  m.run(3);
+  ok(m.cellChar(0, 1) === 'A' && m.cellChar(1, 1) === 'B' && solid(2, 1) && !solid(0, 1), 'the blob moves on as keys are typed');
+  m.type('\n');
+  m.untilWaiting();
+  ok(!m.cellPens(2, 1).flat().some(p => p === 1), 'no blob left behind');
   m.destroy();
 }
 

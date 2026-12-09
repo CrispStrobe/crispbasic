@@ -94,7 +94,7 @@ enum {
   K_GOTO, K_GOSUB, K_RETURN, K_END, K_STOP, K_INPUT, K_DIM, K_REM, K_LIST,
   K_RUN, K_NEW, K_CLS,
   K_MODE, K_INK, K_BORDER, K_PEN, K_PAPER, K_PLOT, K_DRAW, K_MOVE, K_LOCATE,
-  K_SOUND,
+  K_SOUND, K_ENV, K_ENT,
   K_AND, K_OR, K_NOT, K_MOD,
   K_SIN, K_COS, K_SQR, K_INT, K_ABS, K_SGN, K_EXP, K_LOG,
   K_LEN, K_LEFT, K_RIGHT, K_MID, K_CHR, K_STR, K_VAL, K_ASC,
@@ -183,7 +183,7 @@ extern u8 running;
 u8   toklen(const u8 *p);
 
 /* screen, graphics, sound and clock keywords (machine.c) */
-void do_machine(u8 tok);   /* MODE .. SOUND; tp after the token */
+void do_machine(u8 tok);   /* MODE .. ENT; tp after the token */
 void fn_machine(u8 tok);   /* TIME, INKEY$: pushes the value */
 
 /* cold statements and the REPL (repl.c) */

@@ -43,7 +43,28 @@
                        channel bits 1/2/4 = A/B/C, tone period 0..4095 as
                        the sound chip takes it, duration in 1/100 s,
                        volume 0..15. May wait while the channel is busy.
-                       SOUND.
+                       SOUND. Without HAL_HAS_ENVELOPES, SOUND's envelope
+                       and noise arguments are checked and ignored, and
+                       ENV and ENT do nothing.
+     HAL_HAS_ENVELOPES (with HAL_HAS_SOUND) envelopes and noise; the core
+                       then calls hal_sound_env instead of hal_sound:
+                         hal_sound_env(channel, period, duration, volume,
+                                       envelope, tone envelope, noise)
+                           as hal_sound, but duration 0 = as long as the
+                           volume envelope, < 0 = that envelope repeated
+                           -duration times; envelopes 0..15 (0 = none),
+                           noise period 0..31 (0 = none), tone period 0 =
+                           no tone; channel bits 8..128 (rendezvous, hold,
+                           flush) passed on.
+                         hal_envelope(tone, n, data)
+                           define volume (tone 0, ENV) or tone (tone 1,
+                           ENT) envelope n 1..15. data: 16 bytes, section
+                           count (bit 7: a tone envelope repeats), then up
+                           to 5 sections of 3 bytes: step count, step size,
+                           pause (1/100 s); ENV "=shape,period" sections as
+                           &80+shape, period (2); ENT "=period,pause" as
+                           &F0+period high, period low, pause. The layout
+                           the CPC firmware takes.
      HAL_ECHO          the console does not echo typed keys: the core echoes
                        each accepted character of an input line with
                        hal_putc and handles DEL/backspace (127 or 8) itself.
@@ -85,6 +106,10 @@ void hal_draw(s16 x, s16 y);
 #endif
 #ifdef HAL_HAS_SOUND
 void hal_sound(u8 channel, u16 period, u16 duration_cs, u8 volume);
+#endif
+#ifdef HAL_HAS_ENVELOPES
+void hal_sound_env(u8 channel, u16 period, s16 duration, u8 volume, u8 env, u8 ent, u8 noise);
+void hal_envelope(u8 tone, u8 n, const u8 *data);
 #endif
 #ifdef HAL_HAS_BREAK
 u8   hal_break(void);
