@@ -558,6 +558,18 @@ void loco_stmt(void)
             }
             if (!comma()) return;
         }
+    case X_ERASE:                                   /* ERASE a,b$: forget the arrays */
+        for (;;) {
+            const char *nm;
+            u8 k;
+            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
+            nm = var_name(tp[1]);
+            k = (u8)((*tp & 1) | T_NARR);           /* the array of that name */
+            tp += 2;
+            for (i = 0, s = (u8 *)names; i < nvars; i++, s += *s + 1)
+                if (vkind[i] == k && *s == (u8)nm[0] && !memcmp(s + 1, nm + 1, *s)) vars[i][0] = vars[i][1] = 0;
+            if (!comma()) return;
+        }
     case X_CLEAR:
         if (*tp == K_INPUT) { tp++; hal_call(0xBD3D, 0, 0); return; }   /* CLEAR INPUT: KM FLUSH */
         clear_vars();
