@@ -53,7 +53,11 @@ test('Escape stops a running program', async () => {
     m.run(20);
     await m.press(3, 10);   // chips: ESC is key code 3
     m.run(20);
-    assert.match(m.text(), /^Escape$/m);
+    assert.match(m.text(), /^Escape( at line 10)?$/m);
+    // a held ESC must not reach the prompt as a character
+    await m.press(3, 40);
+    m.run(40);
+    assert.match(m.text(), /^>$/m, m.text());
 });
 
 test('SAVE, LOAD and *CAT go through the host; without one: No filing system', async () => {

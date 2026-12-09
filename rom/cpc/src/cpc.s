@@ -35,6 +35,7 @@ KL_TIME_PLEASE  = 0xBD0D
 CR              = 13
 LF              = 10
 ESC             = 0x1B
+ESC_TOKEN       = 0xFC          ; KM READ/WAIT CHAR result for the ESC key
 ESC_KEY         = 66            ; key number of ESC (column 8, line 2)
 HIMEM_TOP       = 0xB500        ; below the layer's buffers and the firmware's RAM
 CAT_BUF         = 0xB500        ; *CAT listing from the host (256 bytes)
@@ -93,6 +94,10 @@ OSWRCH:
 ; OSRDCH: A = next character; ESC also raises the ESCape flag.
 OSRDCH:
         call    KM_WAIT_CHAR
+        cp      #ESC_TOKEN      ; the firmware reports ESC as &FC
+        jr      nz, osr_esc
+        ld      a, #ESC
+osr_esc:
         cp      #ESC
         ret     nz
         push    af
@@ -118,7 +123,10 @@ oskey_loop:
         dec     bc
         jr      oskey_loop
 oskey_got:
+        cp      #ESC_TOKEN
+        jr      z, oskey_esc
         cp      #ESC
+oskey_esc:
         jr      nz, oskey_ok
         ld      a, #0x80
         ld      (esc_flag), a
