@@ -90,3 +90,22 @@ test('SOUND plays through the firmware sound queue', async () => {
     assert.ok(spread > 0.01, `a tone (${spread})`);
 });
 
+test('the inline assembler in ROM 1 assembles code that CALL runs', async () => {
+    const m = await bootCrispBasic();
+    m.run(50);
+    for (const line of ['10 DIM C% 20', '20 P%=C%', '30 [OPT 0', '40 LD A,42', '50 LD (&9000),A', '60 RET', '70 ]',
+        '80 CALL C%', '90 PRINT "RESULT ";?&9000', 'RUN']) await m.type(line);
+    m.run(40);
+    assert.match(m.text(), /^RESULT 42$/m, m.text());
+});
+
+test('without the assembler ROM, [ reports Sorry instead of crashing', async () => {
+    const m = await bootCrispBasic({rom1: null});
+    m.run(50);
+    for (const line of ['10 [OPT 0', '20 RET', '30 ]', 'RUN', 'PRINT 1+1']) await m.type(line);
+    m.run(40);
+    const screen = m.text();
+    assert.match(screen, /^Sorry/m, screen);
+    assert.match(screen, /^ +2$/m, 'BASIC still answers');
+});
+

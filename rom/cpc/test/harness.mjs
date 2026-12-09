@@ -5,7 +5,8 @@ import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 
 export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = process.env.CPC_FIRMWARE,
-    font = process.env.CPC_FONT, rom = new URL('../build/crispbasic-cpc.rom', import.meta.url), files = null} = {}) {
+    font = process.env.CPC_FONT, rom = new URL('../build/crispbasic-cpc.rom', import.meta.url), files = null,
+    rom1 = new URL('../build/crispbasic-cpc-asm.rom', import.meta.url)} = {}) {
     const {default: create} = await import(pathToFileURL(path.join(chips, 'bw-chips.mjs')).href);
     const M = await create();
     const put = b => { const p = M._malloc(b.length); M.HEAPU8.set(b, p); return p; };
@@ -15,6 +16,10 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
     const h = M._bw_create(1, put(lower), lower.length, put(new Uint8Array(0x4000)), 0x4000, 0, 0, 44100);
     if (!h) throw new Error(M.UTF8ToString(M._bw_last_error()));
     M._bw_cpc_set_upper_rom(h, 0, put(basic), basic.length);
+    if (rom1) {
+        const asm = new Uint8Array(await readFile(rom1));
+        M._bw_cpc_set_upper_rom(h, 1, put(asm), asm.length);
+    }
     // A minimal host for CrispBASIC CPC's file doorbell (request block at
     // &B790, status &FE = pending): LOAD, SAVE and *CAT served from the
     // `files` map (name -> Uint8Array) between frames, as Brickwright does.
