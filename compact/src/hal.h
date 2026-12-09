@@ -23,7 +23,16 @@
      HAL_HAS_GFX    hal_cls(), hal_plot(x, y, ink), hal_draw(x, y, ink):
                     graphics origin bottom left, 640x400 logical units.
                     Without it CLS prints '\f'.
-     HAL_HAS_SOUND  hal_sound(channel, period, duration_cs, volume). */
+     HAL_HAS_SOUND  hal_sound(channel, period, duration_cs, volume).
+
+   Optional hooks the core does call when the macro is defined:
+     HAL_HAS_BREAK     u8 hal_break(void): nonzero when the user wants to stop
+                       the running program (ESC, RUN/STOP). Polled when the
+                       run loop moves to another line and when NEXT loops, so
+                       it should be cheap; prints "Break in <line>".
+     HAL_HAS_PEEKPOKE  u8 hal_peek(u16 addr), void hal_poke(u16 addr, u8 v):
+                       enable the PEEK(addr) function and the POKE addr,value
+                       statement (addresses 0..65535, also -32768..-1). */
 #ifndef CBASIC_HAL_H
 #define CBASIC_HAL_H
 
@@ -43,6 +52,13 @@ void hal_draw(s16 x, s16 y, u8 ink);
 #endif
 #ifdef HAL_HAS_SOUND
 void hal_sound(u8 channel, u16 period, u16 duration_cs, u8 volume);
+#endif
+#ifdef HAL_HAS_BREAK
+u8   hal_break(void);
+#endif
+#ifdef HAL_HAS_PEEKPOKE
+u8   hal_peek(u16 addr);
+void hal_poke(u16 addr, u8 v);
 #endif
 
 #endif

@@ -6,7 +6,12 @@ u8 *tp;
 u8 *curline;
 u8 running;
 
-typedef struct { u8 var; u8 lim[5]; u8 step[5]; u8 *tp; u8 *line; } forf;
+typedef struct {
+    u8 var; u8 lim[5]; u8 step[5]; u8 *tp; u8 *line;
+#ifdef __CC65__
+    u8 pad;   /* 16-byte frames: cc65 indexes them with shifts, not a multiply */
+#endif
+} forf;
 typedef struct { u8 *tp; u8 *line; } gosf;
 static forf fors[FORSTK];
 static u8 nfor;
@@ -27,7 +32,16 @@ static const char *const errmsg[] = {
     "Memory full", "Line does not exist", "Unexpected NEXT",
     "Unexpected RETURN", "Subscript out of range", "Improper argument",
     "Array already dimensioned", "Expression too complex", "String too long"
+#ifdef HAL_HAS_BREAK
+    , "Break"
+#endif
 };
+
+#ifdef HAL_HAS_BREAK
+#define BREAK_CHECK() if (hal_break()) error(E_BREAK)
+#else
+#define BREAK_CHECK()
+#endif
 
 void error(u8 code)
 {
@@ -44,6 +58,7 @@ static u8 at_end(void) { u8 c = *tp; return c == 0 || c == ':' || c == K_ELSE; }
 
 static void goto_line(u16 n)
 {
+    BREAK_CHECK();
     curline = find_line(n);
     tp = curline + 3;
 }
@@ -152,6 +167,7 @@ static void do_next(void)
         f_add(v, f->step);
         c = f_cmp(v, f->lim);
         if ((f->step[3] & 0x80) ? c >= 0 : c <= 0) {
+            BREAK_CHECK();
             tp = f->tp; curline = f->line;
             return;
         }
@@ -210,6 +226,7 @@ void run_loop(void)
             if (!curline) return;
             curline += curline[0];
             if (!curline[0]) { stop_run(); return; }
+            BREAK_CHECK();
             tp = curline + 3;
             continue;
         }
@@ -240,6 +257,17 @@ void run_loop(void)
         case K_DIM: do_dim(); break;
         case K_LIST: list_prog(); break;
         case K_RUN: run_prog(); return;
+#ifdef HAL_HAS_PEEKPOKE
+        case K_POKE: {
+            u16 a = eval_u16();
+            s16 v;
+            expect(',');
+            v = eval_int();
+            if ((u16)v > 255) error(E_ARG);
+            hal_poke(a, (u8)v);
+            break;
+        }
+#endif
         case K_NEW: new_prog(); stop_run(); return;
         case K_CLS:
 #ifdef HAL_HAS_GFX

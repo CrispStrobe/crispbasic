@@ -85,6 +85,17 @@ static void primary(void)
         eval(); expect(')'); return;
     }
     if (t >= K_LEN && t <= K_ASC) { fn_string(t); return; }
+#ifdef HAL_HAS_PEEKPOKE
+    if (t == K_PEEK) {
+        u16 a;
+        expect('(');
+        a = eval_u16();
+        expect(')');
+        v = push(0);
+        f_from_s16(v->b, hal_peek(a));
+        return;
+    }
+#endif
     if (t >= K_SIN && t <= K_LOG) {
         expect('(');
         eval();
@@ -107,6 +118,9 @@ static void primary(void)
     error(E_SYNTAX);
 }
 
+#ifdef __CC65__
+#pragma static-locals(push, on)
+#endif
 static void binop(u8 op)
 {
     val *b = TOP, *a = b - 1;
@@ -165,6 +179,9 @@ static void binop(u8 op)
     set_bool(a->b, (u8)c);
 }
 
+#ifdef __CC65__
+#pragma static-locals(pop)
+#endif
 static void expr(u8 minp)
 {
     u8 t = *tp, p;
@@ -203,6 +220,17 @@ s16 eval_int(void)
     eval_num(f);
     return f_to_s16(f);
 }
+
+#ifdef HAL_HAS_PEEKPOKE
+u16 eval_u16(void)
+{
+    u8 f[5];
+    u32 u;
+    eval_num(f);
+    if (f_isint(f, &u)) { if (u > 65535UL) error(E_OVERFLOW); return (u16)u; }
+    return (u16)f_to_s16(f);
+}
+#endif
 
 void pop_str(u8 *desc)
 {

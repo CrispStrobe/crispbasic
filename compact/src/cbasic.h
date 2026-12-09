@@ -18,7 +18,11 @@ typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
 typedef short s16;
-#ifdef __SDCC
+/* 16-bit targets (SDCC Z80/6502, cc65): native pointers, 32-bit long */
+#if defined(__SDCC) || defined(__CC65__)
+#define CB_NATIVE16 1
+#endif
+#ifdef CB_NATIVE16
 typedef unsigned long u32;
 typedef long s32;
 #else
@@ -75,7 +79,7 @@ void f_pow(u8 *a, const u8 *b);
 
 /* ---- errors ---- */
 enum { E_SYNTAX = 1, E_TYPE, E_DIV0, E_OVERFLOW, E_MEM, E_LINE, E_NEXT,
-       E_RETURN, E_RANGE, E_ARG, E_DIM, E_COMPLEX, E_STRLEN };
+       E_RETURN, E_RANGE, E_ARG, E_DIM, E_COMPLEX, E_STRLEN, E_BREAK };
 void error(u8 code);
 
 /* ---- tokens ---- */
@@ -92,7 +96,9 @@ enum {
   K_AND, K_OR, K_NOT, K_MOD,
   K_SIN, K_COS, K_SQR, K_INT, K_ABS, K_SGN, K_EXP, K_LOG,
   K_LEN, K_LEFT, K_RIGHT, K_MID, K_CHR, K_STR, K_VAL, K_ASC,
-  K_LE, K_GE, K_NE, K_LAST
+  K_LE, K_GE, K_NE,
+  K_POKE, K_PEEK,      /* only tokenized with HAL_HAS_PEEKPOKE */
+  K_LAST
 };
 #define K_FIRSTFN K_SIN
 
@@ -101,10 +107,10 @@ typedef struct { u8 t; u8 b[5]; } val;   /* t: 0 number, 1 string(b[0]=len,b[1..
 extern val vstk[VSTK];
 extern u8 vsp;
 #define TOP (&vstk[vsp - 1])
-/* 16-bit pointers: native on the Z80, arena offsets on 32/64-bit hosts */
-#ifdef __SDCC
+/* 16-bit pointers: native on the Z80 and 6502, arena offsets on 32/64-bit hosts */
+#ifdef CB_NATIVE16
 #define GETP(d) (*(u8 **)(d))
-#define SETP(d, p) (*(u8 **)(d) = (p))
+#define SETP(d, p) (*(u8 **)(d) = (u8 *)(p))
 #define ARRP(i) (*(u8 **)vars[i])
 #else
 #define GETP(d) (arena + *(u16 *)(d))
@@ -145,6 +151,7 @@ void skip_token(void);
 void eval(void);          /* pushes one value */
 void eval_num(u8 *out);   /* evaluates numeric expression into out */
 s16  eval_int(void);
+u16  eval_u16(void);      /* HAL_HAS_PEEKPOKE: address 0..65535 or -32768..-1 */
 void expect(u8 c);
 void pop_str(u8 *desc);   /* pops string into 3-byte desc */
 
