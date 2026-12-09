@@ -153,3 +153,20 @@ test('ENVELOPE and SOUND with an envelope make a tone', async () => {
     const spread = Math.sqrt(samples.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
     assert.ok(spread > 0.01, `a tone (${spread})`);
 });
+
+test('filled shapes are quick: whole screen bytes are written directly', async () => {
+    for (const mode of [0, 1, 2]) {
+        const m = await bootCrispBasic({capture: true});
+        m.run(50);
+        m.feed(`MODE ${mode}\n`);
+        for (let f = 0; f < 50 && !m.idle(); f++) m.run(1);
+        const t0 = m.elapsed();
+        m.feed('GCOL 0,1 : RECTANGLE FILL 0,0,1280,1024 : CIRCLE FILL 640,512,400\n');
+        for (let f = 0; f < 500 && !m.idle(); f++) m.run(1);
+        const seconds = (m.elapsed() - t0) / 1e6;
+        assert.ok(m.idle() && seconds < 5, `MODE ${mode}: ${seconds} s`);
+        m.feed('PRINT POINT(2,2);POINT(1278,1022);POINT(640,512)\n');
+        for (let f = 0; f < 50 && !m.idle(); f++) m.run(1);
+        assert.match(Buffer.from(m.out).toString('latin1'), / +111\r\n>$/, `MODE ${mode}`);
+    }
+});

@@ -67,22 +67,27 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
         if (queue.length) { pending = queue.shift(); wr(MAILBOX, pending); }
     };
     // Emulated time: the Open CPC firmware's 300 Hz interrupt count at &B804.
-    // (bw_exec does not report how far it got before a breakpoint, so a stop
-    // is counted as a short slice and the frame simply runs a little longer.)
+    // bw_exec does not report how far it got before a breakpoint, so a slice
+    // runs until this clock has advanced by its length.
     const elapsed = () => (rd(0xB804) | rd(0xB805) << 8 | rd(0xB806) << 16 | rd(0xB807) << 24) / 300 * 1e6;
     const slice = us => {
+        const end = elapsed() + us;
         let left = us;
-        while (left > 0) {
+        for (;;) {
             M._bw_exec(h, left);
-            if (!M._bw_stopped(h)) break;
-            left -= 50;
-            if (M._bw_cpu_op_pc(h) === oswrch) {
-                const ch = M._bw_cpu_reg(h, 2) >> 8;
-                if (pending >= 0 && rd(MAILBOX) === 0) { fed = pending; pending = -1; }
-                if (!(ch === fed && ch >= 32)) out.push(ch);   // not the echo of a fed key
-                fed = -1;
+            if (M._bw_stopped(h)) {
+                if (M._bw_cpu_op_pc(h) === oswrch) {
+                    const ch = M._bw_cpu_reg(h, 2) >> 8;
+                    if (pending >= 0 && rd(MAILBOX) === 0) { fed = pending; pending = -1; }
+                    if (!(ch === fed && ch >= 32)) out.push(ch);   // not the echo of a fed key
+                    fed = -1;
+                }
+                refill();
+                left = Math.max(200, Math.min(us, end - elapsed()));
+                if (elapsed() >= end) break;
+                continue;
             }
-            refill();
+            break;
         }
         refill();
     };

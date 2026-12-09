@@ -23,6 +23,8 @@
 
         .module os
         .include "src/layout.inc"
+dpen     = 0xB7BA               ; pen of the shape being drawn
+SCR_GET_MODE = 0xBC11
         .globl  ASSEM, cb_blob, cb_size
 
         .area   _HEADER (ABS)
@@ -1655,6 +1657,7 @@ v25_have:
         jr      z, v25_pen
         ld      a, (gfg)
 v25_pen:
+        ld      (dpen), a
         call    GRA_SET_PEN
         call    v25_draw
         ld      a, (gfg)
@@ -1809,17 +1812,211 @@ sort_hl_de:
         ex      de, hl
         ret
 
-; horizontal line from x HL to x DE on row BC (CPC user coordinates)
+; horizontal line from x HL to x DE on row BC (CPC user coordinates) in
+; the pen at dpen. The whole screen bytes between the ends are written
+; directly (in every mode a byte covers 8 user x units); the ends, and short
+; lines, go through GRA LINE ABSOLUTE.
+h_x0    = SCRAP + 16
+h_x1    = SCRAP + 18
+h_y     = SCRAP + 20
 hline:
-        push    de
-        push    bc
-        ex      de, hl
-        ld      h, b
-        ld      l, c
-        call    GRA_MOVE_ABS
+        bit     7, b            ; rows 0..399 only
+        ret     nz
+        push    hl
+        ld      hl, #399
+        or      a
+        sbc     hl, bc
         pop     hl
+        ret     c
+        call    sort_hl_de      ; HL <= DE
+        bit     7, d
+        ret     nz              ; all left of the screen
+        bit     7, h
+        jr      z, hl_left
+        ld      hl, #0
+hl_left:
+        push    hl
+        ld      hl, #639
+        or      a
+        sbc     hl, de
+        pop     hl
+        jr      nc, hl_right
+        ld      de, #639
+hl_right:
+        push    de
+        ex      de, hl
+        ld      hl, #639
+        or      a
+        sbc     hl, de          ; x0 > 639: nothing
+        ex      de, hl
         pop     de
+        ret     c
+        ld      (h_x0), hl
+        ld      (h_x1), de
+        ld      (h_y), bc
+        ; byte columns x0 >> 3 and x1 >> 3
+        call    shr3            ; HL = x0 >> 3
+        push    hl
+        ex      de, hl
+        call    shr3
+        ex      de, hl          ; DE = x1 >> 3
+        pop     hl
+        push    hl
+        push    de
+        ex      de, hl
+        or      a
+        sbc     hl, de          ; bytes apart
+        ld      a, h
+        or      a
+        jr      nz, hl_fast
+        ld      a, l
+        cp      #2
+        jr      nc, hl_fast
+        pop     de
+        pop     hl
+        ld      hl, (h_x0)      ; short: the firmware draws it all
+        ld      de, (h_x1)
+        jr      hl_fw
+hl_fast:
+        ; ends through the firmware
+        pop     de              ; x1 byte column
+        pop     hl              ; x0 byte column
+        push    hl
+        push    de
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        ld      de, #7
+        add     hl, de          ; last x of the first byte
+        ex      de, hl
+        ld      hl, (h_x0)
+        call    hl_fw
+        pop     hl              ; x1 byte column
+        push    hl
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl          ; first x of the last byte
+        ld      de, (h_x1)
+        call    hl_fw
+        ; the bytes between: from column x0b + 1, x1b - x0b - 1 of them
+        pop     de
+        pop     hl
+        inc     hl
+        ex      de, hl
+        or      a
+        sbc     hl, de          ; count
+        ld      b, l
+        push    bc
+        push    de              ; first column
+        call    pen_byte        ; C = byte for the pen
+        ld      a, (h_y)        ; screen row 199 - y / 2
+        ld      h, a
+        ld      a, (h_y + 1)
+        rra
+        ld      a, h
+        rra
+        cpl
+        add     a, #200         ; 199 - (y >> 1)
+        ld      b, a
+        and     #7
+        add     a, a
+        add     a, a
+        add     a, a            ; (row & 7) * 8 -> * &800 as the high byte
+        ld      (h_y), a
+        ld      a, b
+        rrca
+        rrca
+        rrca
+        and     #0x1F           ; row >> 3
+        ld      l, a
+        ld      h, #0
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl
+        add     hl, hl          ; * 16
+        ld      d, h
+        ld      e, l
+        add     hl, hl
+        add     hl, hl
+        add     hl, de          ; * 80
+        pop     de
+        add     hl, de          ; + first column
+        ld      a, h            ; within the 2 KiB block of the row line
+        and     #7
+        ld      h, a
+        ld      a, (h_y)
+        or      #0xC0           ; screen at &C000 (the firmware does not scroll)
+        or      h
+        ld      h, a
+        pop     af              ; A = count (from B)
+        ld      b, a
+hl_fill:
+        ld      (hl), c         ; writes reach RAM under the ROM
+        inc     hl
+        djnz    hl_fill
+        ret
+hl_fw:                          ; firmware line from x HL to x DE on row h_y
+        push    de
+        ex      de, hl
+        ld      hl, (h_y)
+        call    GRA_MOVE_ABS
+        pop     de
+        ld      hl, (h_y)
         jp      GRA_LINE_ABS
+shr3:
+        srl     h
+        rr      l
+        srl     h
+        rr      l
+        srl     h
+        rr      l
+        ret
+
+; C = a screen byte of the pen at dpen in the current mode
+pen_byte:
+        call    SCR_GET_MODE    ; carry: mode 0, Z: mode 1
+        ld      a, (dpen)
+        ld      b, a
+        jr      c, pb_mode0
+        jr      z, pb_mode1
+        rra                     ; mode 2: 8 pixels of bit 0
+        sbc     a, a
+        ld      c, a
+        ret
+pb_mode1:
+        ld      c, #0
+        rra
+        jr      nc, pb1a
+        ld      c, #0xF0
+pb1a:
+        rra
+        ret     nc
+        ld      a, c
+        or      #0x0F
+        ld      c, a
+        ret
+pb_mode0:                       ; pen bits 0, 1, 2, 3 at bits 7, 3, 5, 1 (and 6, 2, 4, 0)
+        ld      c, #0
+        bit     0, b
+        jr      z, pb0a
+        set     7, c
+        set     6, c
+pb0a:
+        bit     1, b
+        jr      z, pb0b
+        set     3, c
+        set     2, c
+pb0b:
+        bit     2, b
+        jr      z, pb0c
+        set     5, c
+        set     4, c
+pb0c:
+        bit     3, b
+        ret     z
+        set     1, c
+        set     0, c
+        ret
 
 ; fill the triangle (t_x0, t_y0), (t_x1, t_y1), (t_x2, t_y2), CPC user units
 fill_triangle:
@@ -2063,6 +2260,9 @@ ell_draw:
         call    cpc_point
         ld      (e_cx), de
         ld      (e_cy), hl
+        ld      a, (e_fill)
+        or      a
+        jp      nz, fill_ell
         xor     a
         call    ell_vertex      ; vertex 0 -> e_px, e_py
         ld      de, (e_px)
@@ -2098,6 +2298,125 @@ ed_next:
         inc     a
         cp      #65
         jr      c, ed_loop
+        ret
+
+; filled ellipse: one span per pixel row, half width rx * sqrt(R^2 - d^2) / R
+; for the row d pixels from the centre (R = ry in pixel rows)
+f_r     = SCRAP + 22
+f_rr    = SCRAP + 23
+f_bit   = SCRAP + 25
+f_n     = SCRAP + 26
+f_hw    = SCRAP + 28
+fill_ell:
+        ld      hl, (e_ry)
+        srl     h
+        rr      l               ; rows
+        ld      a, h
+        or      a
+        jr      z, fe_r
+        ld      l, #255
+fe_r:
+        ld      a, l
+        ld      (f_r), a
+        ld      e, a
+        call    mul8
+        ld      (f_rr), hl
+        xor     a
+fe_row:
+        ld      (e_i), a
+        ld      e, a
+        call    mul8            ; d * d
+        ex      de, hl
+        ld      hl, (f_rr)
+        or      a
+        sbc     hl, de
+        call    isqrt           ; A = sqrt(R^2 - d^2)
+        ld      e, a
+        ld      d, #0
+        ld      a, (f_r)
+        or      a
+        ld      hl, (e_rx)
+        jr      z, fe_hw
+        ld      c, a
+        ld      b, #0
+        call    muldiv          ; half width
+fe_hw:
+        ld      (f_hw), hl
+        ld      a, (e_i)        ; y offset 2d
+        ld      l, a
+        ld      h, #0
+        add     hl, hl
+        push    hl
+        ld      de, (e_cy)
+        add     hl, de
+        call    fe_span
+        pop     de
+        ld      hl, (e_cy)
+        or      a
+        sbc     hl, de
+        ld      a, d
+        or      e
+        call    nz, fe_span
+        ld      a, (f_r)
+        ld      b, a
+        ld      a, (e_i)
+        cp      b
+        ret     nc
+        inc     a
+        jr      fe_row
+; span on row HL, half width f_hw
+fe_span:
+        ld      b, h
+        ld      c, l
+        ld      de, (f_hw)
+        ld      hl, (e_cx)
+        add     hl, de
+        push    hl
+        ld      hl, (e_cx)
+        or      a
+        sbc     hl, de
+        pop     de
+        jp      hline
+
+; A * E -> HL
+mul8:
+        ld      h, a
+        ld      l, #0
+        ld      d, l
+        ld      b, #8
+m8_loop:
+        add     hl, hl
+        jr      nc, m8_skip
+        add     hl, de
+m8_skip:
+        djnz    m8_loop
+        ret
+
+; A = floor(sqrt(HL)), HL < 65536
+isqrt:
+        ld      (f_n), hl
+        ld      c, #0
+        ld      a, #0x80
+is_loop:
+        ld      (f_bit), a
+        or      c
+        ld      e, a
+        push    bc
+        call    mul8
+        pop     bc
+        ex      de, hl
+        ld      hl, (f_n)
+        or      a
+        sbc     hl, de
+        jr      c, is_no
+        ld      a, (f_bit)
+        or      c
+        ld      c, a
+is_no:
+        ld      a, (f_bit)
+        srl     a
+        jr      nz, is_loop
+        ld      a, c
         ret
 
 ; vertex A (0..64) of the ellipse -> e_px, e_py
