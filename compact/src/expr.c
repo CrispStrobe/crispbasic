@@ -85,6 +85,7 @@ static void primary(void)
         eval(); expect(')'); return;
     }
     if (t >= K_LEN && t <= K_ASC) { fn_string(t); return; }
+    if (t == K_TIME || t == K_INKEY) { fn_machine(t); return; }
 #ifdef HAL_HAS_PEEKPOKE
     if (t == K_PEEK) {
         u16 a;

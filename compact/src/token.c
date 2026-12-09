@@ -8,9 +8,12 @@ static const char kwtab[] =
     "PRIN\xD4" "LE\xD4" "I\xC6" "THE\xCE" "ELS\xC5" "FO\xD2" "T\xCF" "STE\xD0"
     "NEX\xD4" "GOT\xCF" "GOSU\xC2" "RETUR\xCE" "EN\xC4" "STO\xD0" "INPU\xD4"
     "DI\xCD" "RE\xCD" "LIS\xD4" "RU\xCE" "NE\xD7" "CL\xD3"
+    "MOD\xC5" "IN\xCB" "BORDE\xD2" "PE\xCE" "PAPE\xD2" "PLO\xD4" "DRA\xD7" "MOV\xC5"
+    "LOCAT\xC5" "SOUN\xC4"
     "AN\xC4" "O\xD2" "NO\xD4" "MO\xC4"
     "SI\xCE" "CO\xD3" "SQ\xD2" "IN\xD4" "AB\xD3" "SG\xCE" "EX\xD0" "LO\xC7"
     "LE\xCE" "LEFT\xA4" "RIGHT\xA4" "MID\xA4" "CHR\xA4" "STR\xA4" "VA\xCC" "AS\xC3"
+    "TIM\xC5" "INKEY\xA4"
     "<\xBD" ">\xBD" "<\xBE"
 #ifdef HAL_HAS_PEEKPOKE
     "POK\xC5" "PEE\xCB"

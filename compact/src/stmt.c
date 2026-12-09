@@ -270,13 +270,15 @@ void run_loop(void)
 #endif
         case K_NEW: new_prog(); stop_run(); return;
         case K_CLS:
-#ifdef HAL_HAS_GFX
+#ifdef HAL_HAS_GRAPHICS
             hal_cls();
 #else
             out_c('\f');
 #endif
             col = 0; break;
-        default: error(E_SYNTAX);
+        default:
+            if (c >= K_MODE && c <= K_SOUND) { do_machine(c); break; }
+            error(E_SYNTAX);
         }
     }
 }

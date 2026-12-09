@@ -26,7 +26,7 @@ OPT=${CC65FLAGS:--Oirs}
 STACK=0x400
 HIMEM=0xD000
 DEFS="-DFP_ASM -DFP_ASM_COPY -DHAL_HAS_TIME -DHAL_HAS_BREAK -DHAL_HAS_PEEKPOKE"
-MODS="src/fp src/fpio src/fmath src/fconsts src/strs src/expr src/stmt src/prog src/token src/repl src/out hal/c64/hal_c64"
+MODS="src/fp src/fpio src/fmath src/fconsts src/strs src/expr src/stmt src/prog src/token src/repl src/out src/machine hal/c64/hal_c64"
 rm -rf "$B"; mkdir -p "$B/obj"
 
 # Every module is compiled for each link: ARENA_SIZE is used all over the core.

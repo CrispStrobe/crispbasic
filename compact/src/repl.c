@@ -7,9 +7,40 @@
 jmp_buf errjb;
 u8 ibuf[LINEMAX + 1];
 
+/* Read one line of at most `max` characters into ibuf. Returns 0 at end of
+   input before any character. With HAL_ECHO the console does not echo, so
+   accepted characters are echoed here, DEL/backspace edit the line and the
+   line is ended with a new line on screen. */
+static u8 get_line(u8 max)
+{
+    u8 n = 0;
+    int c;
+    for (;;) {
+        c = hal_getc();
+        if (c < 0) { if (!n) { ibuf[0] = 0; return 0; } break; }
+        if (c == '\r' || c == '\n') break;
+#ifdef HAL_ECHO
+        if (c == 127 || c == 8) {
+            if (n) { n--; col--; hal_putc(8); hal_putc(' '); hal_putc(8); }
+            continue;
+        }
+        if (c < ' ' || n >= max) continue;
+        out_c((char)c);
+#else
+        if (n >= max) continue;
+#endif
+        ibuf[n++] = (u8)c;
+    }
+    ibuf[n] = 0;
+#ifdef HAL_ECHO
+    out_c('\n');
+#endif
+    return 1;
+}
+
 void do_input(void)
 {
-    u8 kind, *slot, n;
+    u8 kind, *slot;
     const char *p;
     if (*tp == '"') {
         tp++;
@@ -18,15 +49,11 @@ void do_input(void)
         if (*tp == ';' || *tp == ',') tp++;
     }
     out_s("? ");
-    n = 0;
-    for (;;) {
-        int c = hal_getc();
-        if (c < 0 || c == '\r' || c == '\n') break;
-        if (n < LINEMAX) ibuf[n++] = (u8)c;
-    }
-    ibuf[n] = 0;
+    get_line(LINEMAX);
+#ifndef HAL_ECHO
     col = 0;
     out_s((char *)ibuf); out_c('\n');
+#endif
     p = (const char *)ibuf;
     for (;;) {
         slot = lvalue(&kind);
@@ -86,19 +113,6 @@ void list_prog(void)
 }
 
 /* ---- REPL ---- */
-static u8 read_line(void)
-{
-    u8 n = 0;
-    int c;
-    for (;;) {
-        c = hal_getc();
-        if (c < 0) { if (!n) return 0; break; }
-        if (c == '\r' || c == '\n') break;
-        if (n < LINEMAX - 1) ibuf[n++] = (u8)c;
-    }
-    ibuf[n] = 0;
-    return 1;
-}
 
 void basic_main(void)
 {
@@ -111,7 +125,7 @@ void basic_main(void)
         running = 0;
         vsp = 0;
         curline = 0;
-        if (!read_line()) return;
+        if (!get_line(LINEMAX - 1)) return;
         s = ibuf;
         while (*s == ' ') s++;
         if (!*s) continue;
