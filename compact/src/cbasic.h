@@ -89,6 +89,7 @@ void error(u8 code);
 /* ---- tokens ---- */
 #define T_NUM   0x01   /* + 5 byte float */
 #define T_LINE  0x02   /* + u16 line number */
+#define T_BYTE  0x03   /* CB_LOCO: + u8, an integer constant 0..255 */
 #define T_NVAR  0x10   /* + var index */
 #define T_SVAR  0x11
 #define T_NARR  0x12

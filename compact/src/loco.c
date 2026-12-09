@@ -543,11 +543,11 @@ void loco_stmt(void)
     case X_DEFINT: case X_DEFREAL:              /* DEFINT a-z,...: letters' default type */
         for (;;) {
             u8 lo, hi;
-            if (*tp != T_NVAR) error(E_SYNTAX);
+            if (*tp < T_NVAR || *tp > T_SARR) error(E_SYNTAX);
             lo = hi = (u8)var_name(tp[1])[1];
             tp += 2;
             if (*tp == '-') {
-                if (tp[1] != T_NVAR) error(E_SYNTAX);
+                if (tp[1] < T_NVAR || tp[1] > T_SARR) error(E_SYNTAX);
                 hi = (u8)var_name(tp[2])[1];
                 tp += 3;
             }
@@ -589,7 +589,8 @@ void loco_stmt(void)
         if (!err_busy) error(E_SYNTAX);
         err_busy = 0;
         if (*tp == K_NEXT) { tp = err_tp; curline = err_cl; skip_stmt(); return; }
-        if (*tp == T_LINE || *tp == T_NUM) { goto_line((u16)eval_int()); return; }
+        if (*tp == T_LINE) { goto_line(*(u16 *)(tp + 1)); return; }
+        if (!at_end()) { goto_line((u16)eval_int()); return; }
         goto_line(err_line);
         return;
     case X_DI: ev_di = 1; return;

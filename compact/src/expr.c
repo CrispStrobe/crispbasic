@@ -115,6 +115,10 @@ static void primary(void)
     switch (t) {
     case T_NUM:
         v = push(0); f_copy(v->b, tp); tp += 5; return;
+#ifdef CB_LOCO
+    case T_BYTE:
+        v = push(0); f_from_s16(v->b, *tp++); return;
+#endif
     case T_NVAR:
         v = push(0); f_copy(v->b, vars[*tp++]); return;
     case T_SVAR:

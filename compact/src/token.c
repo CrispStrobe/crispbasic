@@ -47,6 +47,9 @@ u8 vint[MAXVARS];       /* integer variable (name%, DEFINT): assignments round *
 u8 nvars;
 char names[NAMESZ];
 static u16 names_used;
+#ifdef CB_LOCO
+static u32 defstr;      /* DEFSTR letters: their names without a suffix are strings */
+#endif
 
 u8 arena[ARENA_SIZE];
 u8 *prog_end, *arr_top, *str_bot;
@@ -153,6 +156,12 @@ u8 tokenize(const char *src, u8 *dst)
             } else {
                 *o++ = T_NUM;
                 src = f_parse(src, o);
+#ifdef CB_LOCO
+                {   /* 0..255 as two bytes: Locomotive's line limit is in text */
+                    u32 u;
+                    if (f_isint(o, &u) && u < 256) { o[-1] = T_BYTE; *o++ = (u8)u; lastkw = 0; continue; }
+                }
+#endif
                 o += 5;
             }
             lastkw = 0;
@@ -185,6 +194,18 @@ u8 tokenize(const char *src, u8 *dst)
                 *o++ = K_EXT; *o++ = t;
                 lastkw = 0;
                 fnn = t == X_FN;
+                if (t == X_DEFSTR) {           /* DEFSTR a-c,...: applies to the */
+                    const char *s = src;       /* lines typed after it */
+                    u8 lo, hi;
+                    for (;;) {
+                        while (*s == ' ' || *s == ',') s++;
+                        if (!isalpha_((u8)*s)) break;
+                        lo = hi = upc((u8)*s++);
+                        while (*s == ' ') s++;
+                        if (*s == '-') { s++; while (*s == ' ') s++; if (isalpha_((u8)*s)) hi = upc((u8)*s++); }
+                        for (; lo <= hi; lo++) defstr |= 1UL << (lo - 'A');
+                    }
+                }
                 if (t == X_DATA) {             /* DATA: raw text up to ':' */
                     q = 0;
                     while (*src && (q || *src != ':')) { if (*src == '"') q ^= 1; *o++ = (u8)*src++; }
@@ -201,6 +222,9 @@ u8 tokenize(const char *src, u8 *dst)
 #endif
             t = T_NVAR;
             if (src[n] == '$') { w[n++] = '$'; t = T_SVAR; }
+#ifdef CB_LOCO
+            else if (w[n - 1] != '%' && (defstr >> (w[0] - 'A') & 1)) t = T_SVAR;
+#endif
             src += n;
             { const char *s = src; while (*s == ' ') s++; if (*s == '(') t += 2; }
             *o++ = t;
@@ -232,6 +256,9 @@ void list_line(u8 *line)
     out_c(' ');
     while ((c = *p) != 0) {
         if (c == T_NUM) { f_tostr(p + 1, buf); out_s(buf); prev = 'A'; }
+#ifdef CB_LOCO
+        else if (c == T_BYTE) { out_u(p[1]); prev = 'A'; }
+#endif
         else if (c == T_LINE) { out_u(*(u16 *)(p + 1)); prev = 'A'; }
         else if (c >= T_NVAR && c <= T_SARR) {
             s = var_name(p[1]);
@@ -275,6 +302,9 @@ void new_prog(void)
     arena[0] = 0;
     prog_end = arena;
     nvars = 0; names_used = 0;
+#ifdef CB_LOCO
+    defstr = 0;
+#endif
     curline = 0;
     clear_vars();
 }
