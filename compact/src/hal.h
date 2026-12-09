@@ -47,7 +47,14 @@
      HAL_ECHO          the console does not echo typed keys: the core echoes
                        each accepted character of an input line with
                        hal_putc and handles DEL/backspace (127 or 8) itself.
-                       Ports reading a terminal or a pipe leave it off. */
+                       Ports reading a terminal or a pipe leave it off.
+     HAL_HAS_BREAK     u8 hal_break(void): nonzero when the user wants to stop
+                       the running program (ESC, RUN/STOP). Polled when the
+                       run loop moves to another line and when NEXT loops, so
+                       it should be cheap; prints "Break in <line>".
+     HAL_HAS_PEEKPOKE  u8 hal_peek(u16 addr), void hal_poke(u16 addr, u8 v):
+                       enable the PEEK(addr) function and the POKE addr,value
+                       statement (addresses 0..65535, also -32768..-1). */
 #ifndef CBASIC_HAL_H
 #define CBASIC_HAL_H
 
@@ -78,6 +85,13 @@ void hal_draw(s16 x, s16 y);
 #endif
 #ifdef HAL_HAS_SOUND
 void hal_sound(u8 channel, u16 period, u16 duration_cs, u8 volume);
+#endif
+#ifdef HAL_HAS_BREAK
+u8   hal_break(void);
+#endif
+#ifdef HAL_HAS_PEEKPOKE
+u8   hal_peek(u16 addr);
+void hal_poke(u16 addr, u8 v);
 #endif
 
 #endif

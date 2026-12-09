@@ -14,7 +14,11 @@ static const char kwtab[] =
     "SI\xCE" "CO\xD3" "SQ\xD2" "IN\xD4" "AB\xD3" "SG\xCE" "EX\xD0" "LO\xC7"
     "LE\xCE" "LEFT\xA4" "RIGHT\xA4" "MID\xA4" "CHR\xA4" "STR\xA4" "VA\xCC" "AS\xC3"
     "TIM\xC5" "INKEY\xA4"
-    "<\xBD" ">\xBD" "<\xBE";
+    "<\xBD" ">\xBD" "<\xBE"
+#ifdef HAL_HAS_PEEKPOKE
+    "POK\xC5" "PEE\xCB"
+#endif
+    ;
 
 u8 vars[MAXVARS][5];
 u8 vkind[MAXVARS];
@@ -165,7 +169,7 @@ void list_line(u8 *line)
             if (c < K_LE && (isalpha_(prev) || isdigit_(prev) || prev == '"' || prev == '$' || prev == ')')) out_c(' ');
             for (i = 0; i < len; i++) out_c((char)(s[i] & 0x7F));
             if (c == K_REM) { p++; while (*p) out_c((char)*p++); break; }
-            if ((c < K_FIRSTFN || c == K_AND || c == K_OR || c == K_NOT || c == K_MOD) && p[1] && p[1] != ':') { out_c(' '); prev = ' '; }
+            if ((c < K_FIRSTFN || c == K_AND || c == K_OR || c == K_NOT || c == K_MOD || c == K_POKE) && p[1] && p[1] != ':') { out_c(' '); prev = ' '; }
             else prev = '$';
         } else if (c == '"') {
             out_c('"'); p++;
