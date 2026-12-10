@@ -8,10 +8,15 @@ own presentation, not an Acorn release or an authorised edition of the cassette.
 
 ## Current work — 10 December 2026
 
+The fourth pass repeated 33 scripted journeys, including controlled game
+inputs, completed graphics loads and [additional book commands](BOOK-REPLAY.md).
+German text translates our own program interfaces. It makes no claim about
+the contents or behaviour of any historical German cassette.
+
 The third pass on PR #156 used the English UEF image as an external input
 to Electron emulators. We operated the keyboard and tape transport, observed
 the display and tested specific user commands. The [observation notes](WORKFLOWS.md)
-and [replay record](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/validation/electron-starter-workflows-20261210/README.md)
+and [replay record](https://github.com/CrispStrobe/crispbasic/blob/111dc46599ecbe8a0a2b9d997c4c07ca0ca8ac1f/validation/electron-starter-workflows-20261210/README.md)
 document the scope, versions, frame hashes and limitations. No historical
 listing, disassembly or extracted graphics were used. No original media or
 emulator code is distributed with this collection. All gallery pictures

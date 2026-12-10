@@ -49,7 +49,9 @@ and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 The [starter collection](examples/electron-starter/README.md) covers all
 19 identified names from the English Introductory Cassette and its companion
 book. Build the native and full SDL runtimes, run `npm run package:electron-starter`
-and launch `node .build/electron-starter/run.mjs`. Press **G** for a guided tour
+and launch `node .build/electron-starter/run.mjs`. Add `--lang de` to start
+in German. **L** switches English and German at the welcome or during tour
+selection. In the browser use **L** then Return. Press **G** for a guided tour
 from INTRO through BYE or **Space** to choose an activity. Try a keyboard hunt,
 draw in seven inks, record a tune or walk a maze before watching the search.
 

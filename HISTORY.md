@@ -4,6 +4,22 @@ This history covers the compiler, runtime and delivery work recorded through 10 
 
 ## Electron-inspired starter collection
 
+### 10 December 2026 — bilingual launcher and controlled trials
+
+PR #156 added English and German editions of all 19 activities and both
+tours. Selection, visits, clock and tour progress survive a language change.
+The launcher supports `--lang de`, including direct launches, help and cards.
+The catalogue feeds both the German CLI and INTRO. The package contains
+74 inspectable source/token pairs.
+
+The [expanded replay](validation/electron-starter-workflows-20261210/README.md)
+now checks 123 frames across 33 runs, including motion in ISLAND and PLANETS.
+New play options include a three-ring course, double-threat detection,
+explained moves, sustained thrust, impact reports, an aim guide and drop
+bonuses. The book programs support diagonal movement, paint and chained
+commands. SOLVER keeps scored walks separate from free exploration in seven
+mazes.
+
 ### 10 December 2026 — cassette and book tours
 
 The third pass on PR #156 used actual [cassette workflows](examples/electron-starter/WORKFLOWS.md)

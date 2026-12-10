@@ -14,7 +14,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   cassette, manual maze walking, Turtle grid commands, seven-ink sketching,
   two piano layouts, six keyboard lessons, interactive plots, a clock with
   three views, new game challenges and interactive scenes. The package keeps
-  direct launches, menu return and a running clock. [Emulator comparison
+  direct launches, menu return and a running clock. Switch all 19 activities
+  between English and German with L in INTRO or start with `--lang de`.
+  Try the three-ring driving course, tactical hints, braking cues, a moving
+  aim guide, paint commands and seven mazes with optional free walking. [Emulator comparison
   and new SDL output](validation/electron-starter-workflows-20261210/README.md)
 
 - Compiler refusals for interactive graphics on text-console targets now name
