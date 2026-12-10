@@ -118,13 +118,15 @@ s16 hal_rdchar(void) { fw(0xBB60); return CARRY ? R.a : -1; }   /* TXT RD CHAR *
 #ifdef HAL_HAS_FILES
 /* files through the cassette manager's entries, which AMSDOS takes over
    for discs: CAS IN/OUT OPEN with a 2 KiB buffer (B = name length, HL =
-   name, DE = buffer; carry = done, else Z = ESC). Open CPC firmware has
-   none of them yet: every open fails with "File not found". */
+   name, DE = buffer; carry = done, else Z = ESC). AMSDOS, and Open CPC
+   firmware as it does, reports a missing file itself ("NAME    .EXT not
+   found") and returns Z with A bit 7 set (A = &92: an error already
+   reported): that is "File not found", not ESC. */
 static u8 cas_open(u16 entry, const u8 *name, u8 len, u8 *buf)
 {
     R.b = len; SET_HL(name); SET_DE(buf);
     fw(entry);
-    return CARRY ? 0 : ZERO ? E_BREAK : E_NOTFOUND;
+    return CARRY ? 0 : (ZERO && !(R.a & 0x80)) ? E_BREAK : E_NOTFOUND;
 }
 #define FT_KIND (R.a & 0x0E)            /* file type: 0 BASIC, 2 binary, 6 ASCII */
 u8 hal_fopen(u8 out, const u8 *name, u8 len, u8 *buf)

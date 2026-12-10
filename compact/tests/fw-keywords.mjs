@@ -442,6 +442,15 @@ function machine() {
   m.cmd('NEW');
   m.cmd('LOAD "PROG.BAS"');
   ok(m.cmd('LIST').startsWith('10 OPENOUT "OUT.TXT"'), 'LOAD reads it back');
+  // a file the host does not have: the firmware reports it as AMSDOS does
+  // (its own message, A = &92 "already reported", zero true), which is File
+  // not found, not Escape
+  // (the firmware's own message goes to the screen, not through hal_putc)
+  const nf = m.cmd('OPENIN "NONE.TXT"');
+  ok(nf.startsWith('File not found') && /NONE {4}\.TXT not found/.test(m.screenText()),
+    'OPENIN, a missing file the host reports: the firmware\'s "not found", then File not found (not Escape)');
+  const nl = m.cmd('LOAD "GONE.BIN",&8000');
+  ok(/File not found/.test(nl) && !/Escape/.test(nl), 'LOAD "file",addr, a missing file: File not found');
   m.destroy();
 }
 
