@@ -1,37 +1,24 @@
 # Original-screen comparison and implementation status
 
-## Implementation update — 10 December 2026
+## Current comparison — 10 December 2026
 
-The table below supersedes the **current prototype** descriptions in the
-archived 9 December comparison. Changes use the recorded observations and
-[User Guide chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html),
-with newly written code, text and geometry. No historical image is shipped.
-[Current SDL captures and qualification](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/README.md)
-show the actual new output, not historical reference screens. The later
-usability pass adds independently designed teaching and composing controls;
-it supplies no new historical observations.
+The [workflow table](WORKFLOWS.md) supersedes the outstanding observation
+requests below. We ran the English image in two Electron emulators. BYE
+is now observed and implemented, and the [gallery and replay record](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/validation/electron-starter-workflows-20261210/README.md)
+show the new SDL screens and document the separate historical checks.
 
-| Activity | Implemented since the comparison | Still not established |
+| Area | Visible result in the new programs | Remaining difference |
 | --- | --- | --- |
-| INTRO / CLOCK | Arrow browsing, launch by name, activity cards, return to the selected entry and elapsed shared time. Standalone clock entry remains available. | Exact historical welcome/time-entry sequence and clock presentation. |
-| KEYBOARD | Drawn key guide and separate find-key, exact-case and timed sentence lessons. | Complete physical Electron keyboard diagram and original lesson content/order/timing. |
-| SKETCH | Visible palette and pen controls, adjustable step size, retained colours and undo/redo. | Readable original controls, exact tool/palette behaviour. |
-| PIANO | Octaves 3–7, 24 note/rest slots, octave digits, note-print toggle, 40–240 BPM replay and score editing; corrected C4 pitch. | Original key mapping, musical layout and note-print timing. Replay, rests and tempo controls are new features. |
-| DODGEMS | Adjustable speed, pause, one point per dot plus one per cleared board; session best. | Cassette-specific track topology, original opponent behaviour and forced turns at excessive speed. The new street lattice is retained. |
-| GOMOKU | 19-by-19 cells enclosed by twenty lines per axis, centred red/white counters, choice of starter, flashing winning line. | Original AI, exact layout/timing. Our explicitly labelled Y/N question is from the player's perspective. |
-| MARSLANDER | Filled terrain, small craft, landing-speed rewards up to 5,000, +30 fuel, continued flights, cockpit instruments and a paused guide. | Original terrain, physics, collision thresholds and score interpolation. Our alternate-pad objective and limits are specified separately. |
-| BUGZAP | Small sprites, long beam with swept collision checks, three speeds, hit streaks, effects and a paused guide. | Original movement, firing cadence and outcomes. Statistics, speed options, streaks, guide and best score are new. |
-| ISLAND | Compact island with palm silhouettes, cyan sky and dark-blue animated sea with rough periods. | Exact historical composition/animation. The optional boat is a new addition. |
-| PLANETS | Large rotating wire-grid spheres, with the original new orbit demonstration retained as a second view. | Firm program attribution and full original sequence. The new projection/geometry is independently authored. |
-| BYE | No implementation added. | Its visible closing sequence and exit behaviour still need observation. |
-| RIVERGAME | Independently drawn characters, recent crossings, bounded undo and optional shortest-route next-move hints. | Original teaching/display sequence; new art and assistance do not reconstruct it. |
-| TURTLE | Aliases, sequences, bounded repeat blocks, coloured retained strokes, recipes, whole-command undo and visible long-input handling. | Original grammar, coordinate conventions and turtle-family screen identity. |
-| SOLVER | Three editable mazes, run/pause/step controls and separate frontier/explored/path feedback. | Original screen identity and interaction; these teaching controls are new. |
-| Other activities | Existing implementations retained. | Earlier gaps below still apply to BIORHYTHMS, MESSAGE and GREETER; PATTERNS attribution remains open. |
+| INTRO, MESSAGE, BYE | Browsable tours, running clock, turnable cassette and a closing recap. | The tour follows the index and skips motor prompts and loading delays. The farewell offers a return. |
+| KEYBOARD, BIORHYTHMS, CLOCK | Layout-aware practice, timing feedback, staged dates and selectable displays. | Host character input and modern screen modes. |
+| SKETCH, PIANO, PATTERNS | Seven inks, a two-row keyboard and two-digit designs, plus editing tools. | Geometry, notation, audio and generator formulas are new. |
+| DODGEMS, GOMOKU, MARSLANDER, BUGZAP | Speed-sensitive turns, board palettes, alternate keys and game feedback. | Independent tracks, strategy, physics, scores and timing. |
+| ISLAND, PLANETS | Moving water and palms, star field, grids and moon transit. | Original composition and interactive experiments. |
+| Book activities | Learned greetings, guided crossing, grid commands and turtle navigation in an editable maze. | Only a subset of commands is established. Our maze walls stop movement. |
 
-Source and SDL checks establish modern runtime behaviour. Successful
-`wasm32-brickwright` C emission for the seventeen standalone activities is
-recorded separately; it is not a browser-execution or historical-fidelity result.
+The following dated notes describe earlier code and the evidence available at
+that point. In particular, references to eighteen programs and a missing BYE
+apply to that archive.
 
 ## Archived observation record — 9 December 2026
 

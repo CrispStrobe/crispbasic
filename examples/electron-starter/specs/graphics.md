@@ -12,8 +12,9 @@ not shipped assets or evidence of exact reproduction. See
 
 ## Shared design
 
-Each source runs independently in full BBCSDL, using MODE 1, 1280 by 1024 logical
-graphics coordinates and a 40 by 32 text grid. Timed input polling accepts either
+Each source runs independently in full BBCSDL, using 1280 by 1024 logical
+graphics coordinates and a 40 by 32 text grid. CLOCK and PIANO use MODE 1.
+SKETCH, PATTERNS, ISLAND and PLANETS use MODE 9. Timed input polling accepts either
 case for letter controls; Q finishes the activity. State and geometry procedures
 are callable independently by native tests. Graphics use BASIC primitives;
 there are no external pictures or third-party melodies.
@@ -25,15 +26,17 @@ programs. These activities are not qualified for original Electron hardware.
 
 ## CLOCK
 
-A standalone launch asks for hours 0–23, minutes 0–59 and seconds 0–59. Empty,
-non-digit and out-of-range entries are rejected; Q cancels entry. When the
+A standalone launch asks for hours 0–23, minutes 0–59 and seconds 0–59. Return at
+the hours prompt selects noon. Other empty, non-digit or out-of-range fields
+prompt again. Q leaves the activity. When the
 packaged INTRO has a valid session clock, CLOCK restores it and includes time
 spent in other activities instead of asking again. R opens time entry; leaving
 a valid clock stores its running value for subsequent visits. Unrelated or
 invalid shared state is ignored.
 
-The display combines digital `hh:mm:ss` with an analogue face, minute ticks and
-distinct hour, minute and second hands. Hands include the smaller time units.
+1 shows the numbered analogue dial, 2 shows large seven-segment digits and
+3 combines the dial with digital time. Space cycles through these views.
+4 or R starts a reset. The dial has distinct hour, minute and second hands. Hands include the smaller time units.
 Elapsed `TIME` hundredths drive the clock, with fractional hundredths retained
 through midnight, signed timer wrap and menu visits. This is a running clock set
 by the learner, not an automatic reading of the operating system's wall clock.
@@ -45,57 +48,71 @@ repeated menu transitions do not discard fractions.
 
 ## SKETCH
 
-WASD or arrows move an exclusive-or cursor within (64,160)..(1216,800).
-The pen starts down, the cursor at (640,480), and the movement step at 16.
-**+ / −**, with **[ / ]** aliases, select steps 4, 8, 16, 32 or 64.
-**P** lifts or lowers the pen; **1–3** choose white, cyan or yellow. The lower
-control strip shows the palette, selected ink and pen state.
+**Space** switches between two sets of controls on the canvas. The default
+accepts arrows or WASD, with **F** toggling line and row fill. With cassette
+controls, use the arrows to move, **D** for drawing lines and **F** for row
+fill. This keeps the two meanings of D separate. **H** opens a guide and a
+short drawing exercise. Any key except Q returns to the same picture, including
+an unfinished preview.
 
-Up to **512 strokes** retain their start, end and original colour. Pen-up
-movement and attempts to move beyond an already reached boundary add no stroke.
-**U** removes the latest stroke, returns the cursor to its start, and redraws
-all earlier strokes in their original colours. It preserves current pen and
-ink settings. **Y** redoes the removed stroke with its original endpoints and
-ink. Pen-up travel and changed settings retain redo; a new ink stroke discards
-the redo branch. **C** clears the drawing and redo while preserving cursor and settings.
-When full, pen-down movement is refused without painting unrecorded ink; the
-message offers undo, clear or pen-up travel. Empty undo is harmless.
+| Keys | Drawing action |
+| --- | --- |
+| **1–7** | Choose red, green, yellow, blue, magenta, cyan or white. MODE 9 keeps all seven inks visible alongside the 40-column controls. |
+| **0** | Erase by drawing over a mark. This also works with filled shapes. |
+| **8** | Move without leaving ink until the next ink selection. |
+| **P** | Manually raise or lower the pen. A manually raised pen stays up when ink changes. |
+| **J K / N M** | Move diagonally up-left, up-right, down-left or down-right. |
+| **+ / −** or **[ / ]** | Set the step to 4, 8, 16, 32 or 64. |
+| **L B O** | Anchor a straight line, box or oval. Move the opposite endpoint to size the preview. |
+| **Space during a box or oval** | Switch between outline and solid fill. |
+| **Enter / X** | Commit the preview as one mark or cancel and return to its anchor. Backspace also cancels. |
+| **U / Y** | Undo a mark or redo it with the original geometry and ink. |
+| **C** | Clear the picture and discard redo. U restores the cleared picture until a new mark is made. |
 
-`PROCsketchMove` retains the existing coordinate/`sketchMark%` contract;
-`PROCsketchKey` changes state without drawing. `PROCsketchUndo`, `PROCsketchRedo`,
-`PROCsketchResetPicture` and `PROCsketchReplay` implement bounded history and
-redrawing. The graphics cursor is removed before edits and restored afterwards.
+The cursor starts at (640,480) with the pen down and step 16. Movement stays
+within (64,160)..(1216,800). Row fill uses a horizontal span at each new
+endpoint. Existing ink or the frame bounds it on each side. It leaves adjacent
+rows alone. For example, press **+ + 6 B K K K Enter** to draw a cyan box.
+Press **8 N N 2 F** and then the up arrow to fill a green row inside it.
+
+An explicit shape works with the pen raised. Boxes and ovals require two
+nonzero dimensions. A line needs distinct endpoints. Preview, cancelled
+edits and pen-up travel consume no slots and keep the redo branch. Each
+committed mark occupies one of **512 slots** for endpoints, ink and shape.
+A new branch replaces redo. At capacity, new marks are refused before they
+can alter the picture. Undo returns to the start of the removed mark.
+
+`PROCsketchKey` and `PROCsketchMove` update state without drawing.
+`PROCsketchReplay` redraws stored marks in order before the preview and cursor.
+Rebuilding the canvas prevents trails on software renderers that ignore XOR.
+The art tests check the actual pixels around a bounded row fill and compare
+the whole canvas after a sequence of edits with a direct drawing.
 
 ## PIANO
 
-`A W S E D F T G Y H U J K` plays thirteen chromatic notes from C to the next C.
-**[ / ] or left/right** choose a starting octave from 3 to 7, initially 4.
-Eight white and five black keyboard keys show their computer-key labels and
-highlight the latest note. The sound pitch is `53 + 48*(octave-4) + 4*index`;
-index 12 is labelled as the following octave's C. `FNpianoPitch(index)` keeps
-the octave-4 convenience interface; invalid indices or octaves return -1.
+**Tab** switches keyboards without losing the score. The cassette tour opens
+the Electron layout, with 17 chromatic keys `Z S X C F V G B N J M K , L . / :`.
+At the initial register these run from A3 to C♯5, with C playing middle C.
+O stops recording and P enables it. The default elsewhere is Studio with
+13 chromatic keys `A W S E D F T G Y H U J K`, starting at C. N toggles
+recording, Z deletes, C clears and P plays or stops.
 
-The two-row score retains the latest **24 notes or rests**, together with each
-note's octave. **Space** inserts a silent eighth-note rest. Adding another slot
-drops the oldest entry. **Z**, Backspace or Delete removes the last retained
-entry and stops playback; it does not restore an already discarded oldest
-entry. **N** toggles note printing: sound still
-plays while printing is off, and the existing score remains. Staff placement
-shows pitch class, with an explicit octave digit beneath each note. It is an
-illustrative musical sketchbook, not full conventional multioctave notation.
+On either layout, **Return** plays or stops, **?** opens help, **0** clears
+and Backspace or Delete undoes the last slot. Arrows or brackets shift the
+starting octave within 3–7 for Studio and 4–7 for Electron. The highest key
+reaches C♯8, pitch 249. The active key is highlighted where visible.
+Playing with recording disabled leaves the score alone.
 
-**P** plays or stops one pass through the score. **+ / -** (with **=** as an
-increase alias) changes tempo in ten-BPM increments, bounded to **40–240 BPM**.
-Each slot is an eighth note, lasting `3000 / BPM` centiseconds. The default is
-150 BPM, preserving the previous 200 ms spacing. Original keystroke timing is
-not recorded. A drawn flag identifies each note's duration, and rests have a
-separate symbol. The active score slot stays highlighted for its full duration,
-including the last slot; playback then clears the highlight and silences the
-voice. Tempo changes take effect after the current slot.
+**2/4/8** selects half, quarter or eighth notes. **Space** enters a rest of
+that duration. Each of the last 24 slots retains pitch or rest, octave and
+length. New slots displace the oldest when full. Undo cannot recover a
+displaced entry. The staff shows pitch class and an explicit octave digit.
 
-Live notes, rests and deletion interrupt playback. **C** clears the score and
-stops sound while preserving tempo and octave; Q also silences it. Notes use
-one immediately flushed synthesis channel, so this is not a polyphonic piano.
+**+ / -** changes tempo by 10 BPM within 40–240, initially 150. Each eighth
+note lasts `3000 / BPM` centiseconds. Quarter and half notes last two and
+four times as long. The active slot stays highlighted throughout its duration.
+New tempo takes effect after the current slot. Notes, rests and deletion
+interrupt playback. Q silences the instrument. It uses one synthesis channel.
 Rests and stop operations flush that voice to zero amplitude without closing
 and reopening the mixer. SOUND's 1/20-second durations round upward; each grid
 boundary flushes the old voice. Fractional centisecond deadlines avoid
@@ -109,29 +126,46 @@ loop. `FNpianoTicks` and `FNpianoDuration` express the two clock units explicitl
 
 ## PATTERNS
 
-Each seeded design uses eightfold symmetry: reflections and quarter turns
-around (640,496), within radius 336. Each batch draws at most sixteen segment
-groups, then returns to input polling; a complete image contains 160 groups.
-**N** starts another pattern; **R** reseeds from TIME and starts again. Completed
-images remain until another is requested. Batch progress stays visible.
+**Type any two digits** to replace the radial demonstration with a pair
+of crossed fans. The first digit leaves the current drawing in place.
+**X** or Backspace cancels that digit. The second starts the new drawing
+immediately and selects a different six-ink palette. The digits influence
+the spread and ripple of the fans, with new random variation each time.
+To repeat a particular design exactly, press **Return**.
 
-`PROCpatternPoint`, `PROCpatternMirror`, `PROCpatternInit` and
-`PROCpatternBatch` retain the bounded geometry and progress interfaces.
-The particular patterns and controls remain our independent design.
+Try **3 4**, then **P** to pause. **Space** adds one group and keeps the
+drawing paused. Use **left/right** to change the spread, **up/down** for
+ripple, **M** to remove the mirror half, and **C** to cycle the four palettes.
+Both parameters range from 1 to 30. The drawing updates in place, preserving
+progress. **V** hides the controls and draws to the edges of the window.
+Another V restores the controls. New digit pairs also work in full view.
+**P** resumes an unfinished drawing or replays a finished one.
+
+**N** starts another radial design. **R** first reseeds the generator from
+TIME. Both restore the controls. The three radial families use quarter turns
+about (640,496) in the control view, within radius 336. Left/right changes
+the turn increment. Mirroring adds the reflected quarter turns.
+
+`PROCpatternControl` handles the digit buffer and control state.
+`PROCpatternGroup` constructs four or eight lines from the group number and
+current parameters. It consumes no randomness while drawing, so replaying
+groups after a view or palette change preserves their geometry.
+The main loop draws four groups between input polls. `PROCpatternAdvance`
+caps each call at sixteen groups, and `PROCpatternBatch` uses that limit.
+Each finished design holds at **160 groups** until the next action.
+
+The crossed fans and two-key interaction draw on the [observed
+workflow](../WORKFLOWS.md). The formulas, palettes, parameter controls,
+animation speed and radial alternatives are independent choices.
 
 ## ISLAND
 
-A small solid sand-and-green island with three curved palms sits beneath a cyan
-sky and above dark-blue moving water. Filled palm fronds and sea texture follow
-observed scene motifs; silhouettes, coordinates, cloud/sun details and animation
-formulas are independently drawn. Historical scene composition is not claimed
-to be reproduced exactly.
-
-Elapsed time moves the short wave strokes. Automatic rough periods add another
-wave component and more strokes. **T** toggles additional wind; automatic rough
-weather may still occur when this manual override is off. **P or Space** pauses
-animation time. **B** toggles an optional sailing boat, initially hidden. This
-boat is an optional new element, not part of the observed historical scene.
+An original palm island cycles through day, dusk and night every 36 seconds.
+The sky changes every 12 seconds, with moving clouds, a setting sun,
+reflections and a crescent moon with stars. 1/2/3 holds the chosen light
+while the sea continues. A restores the cycle. P or Space pauses the clock.
+B adds a boat. T adds wind, moving the water and swaying the palms. Automatic
+gusts in the last third of each cycle are independent of the lighting hold.
 
 `PROCislandSea` redraws a bounded sea region, restores the island/palms and adds
 the boat when selected. `PROCislandBoat` retains its bounded repeating motion
@@ -141,12 +175,13 @@ Full SDL checks and visual inspection cover the resulting scene composition.
 
 ## PLANETS
 
-The default view shows **three rotating wire spheres** of different sizes.
-Latitude and longitude curves are projected with a fixed tilt; only segments
-on the near hemisphere are drawn, with breaks where a curve passes behind the
-sphere. A circular outline and masked overlaps reinforce depth. The broad wire
-sphere motif follows provisionally attributed historical stills; the new scene
-is not an identified reconstruction of their sequence.
+The sphere view shows projected grids, stars and a moon that makes one
+orbit in 12 simulated seconds. A mask hides the far moon behind the nearer
+globe. Press 1 or 2 to freeze a near or far pass. Up/down tilts the view
+in five-degree steps from 0 to 40 degrees. Compare the far pass at the
+default 15 degrees with 40 degrees, where part of the moon becomes visible.
+G toggles the path. Left/right in either view pauses and steps half a
+simulated second. The animation repeats at 48 seconds.
 
 **V** switches to the retained orbit view: four illustrative bodies travel on
 flattened ellipses around a central star. Bodies and star are ordered from
@@ -158,6 +193,7 @@ model of the solar system.
 resets animation time while preserving view, pause and speed selections. Paused
 elapsed time is discarded, avoiding a jump on resume.
 
+`PROCwireProject` applies the selected tilt. The fixed-angle test interface
 `PROCwirePoint` preserves the rotated radius and supplies projected coordinates
 and depth; `PROCwireSphere` clips drawing to the near hemisphere.
 `PROCorbitPoint`, `PROCplanetsUpdate` and `PROCplanetOrder` retain their existing
@@ -166,13 +202,18 @@ input testable without graphics.
 
 ## Verification
 
+The art suites exercise shape previews, erasing, cursor restoration, fan
+generation, sky controls and projection. SDL pixel checks distinguish the
+visible, obscured and partly visible moon. Music tests cover both key maps
+and mixed rhythmic values. The launcher also exercises shared time.
+
 | Test file | Contract exercised |
 | --- | --- |
-| [electron-starter-graphics.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
-| [electron-starter-sketch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
-| [electron-starter-music.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
-| [electron-starter-sdl.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
-| [electron-starter-launch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
+| [electron-starter-graphics.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
+| [electron-starter-sketch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
+| [electron-starter-music.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
+| [electron-starter-sdl.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
+| [electron-starter-launch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
 
 These checks establish the stated modern implementation contracts. They do not
 establish historical timing, pixel identity or original-hardware execution.

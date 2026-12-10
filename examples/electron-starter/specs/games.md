@@ -32,8 +32,10 @@ procedures used by the interactive games.
 ## DODGEMS — Circuit Courier
 
 A white player car and red rival drive on green roads. The independently drawn
-street lattice has 19 by 13 positions, with vertical roads every six positions
-and horizontal roads every four. The player begins at the lower-left and the
+street lattice has 19 by 13 positions, with four vertical roads and four horizontal
+roads. The first board uses a spacing of six by four. Shifting the two inner
+streets on each axis gives three repeating layouts, all with 112 road cells
+and 111 dots. The player begins at the lower-left and the
 rival at the upper-right. Each unvisited road dot scores **one point**; clearing
 all dots adds **one point** and resets the roads for the next board. The starting
 cell has no dot. Best score survives R within the current activity session.
@@ -44,13 +46,15 @@ the selected speed and best score. Higher numbers mean shorter step intervals;
 the interval is bounded below at seven centiseconds. Pausing freezes positions,
 collision checks and scoring, and resuming discards elapsed paused time.
 
-**WASD or arrows** queue a turn, which happens at the first road position where
+**WASD, arrows or Z/X and colon/slash** queue a turn, which happens at the first road position where
 it is legal. Cars remain within the roads and grid. A shared cell or exchanged
 edge is a collision. The rival chooses a non-reversing valid direction that
 reduces its Manhattan distance to the player, with deterministic tie-breaking.
 It moves every second player step initially, on two of three steps from board
-4, and every step from board 8. The road pattern and rival strategy are new;
-the guide's forced-turn behaviour at excessive speed is not implemented.
+4, and every step from board 8. At speeds 7–9, an approach to an intersection after the starting
+step forces a perpendicular turn. A legal queued turn takes priority, then
+left, then right. B brakes to speed 5. The independently designed street
+grid and rule differ from the cassette's nested tracks and lane changes.
 
 The screen shows score, best, board, remaining dots, selected speed and a speed
 gauge. Collision leaves a restart prompt over the board. Tests cover bounds,
@@ -64,7 +68,9 @@ colours follow the observed motif; terrain vertices, craft geometry and screen
 text are newly authored. Two pads occupy x=220..410 at height 170 and
 x=805..1020 at height 225. The yellow pad marks the next scoring destination.
 
-**Y/X**, **A/D** or left/right rotate the craft; **Space**, **W** or up requests
+**Z** or **Y** turns left and **X** turns right. The cassette and guide
+disagree about the left key. Both work, along with **A/D** and the arrows.
+Dropping through 20 units of fuel gives an audible warning. **Space**, **W** or up requests
 thrust. **0** levels the hull. Tilt is limited to 65 degrees in either direction.
 **P** pauses physics and flight controls. **H** opens a flight guide, freezing
 the simulation; closing it restores the prior pause state. P is ignored while
@@ -104,6 +110,14 @@ fuel, and swept terrain contacts.
 
 ## BUGZAP — Bugzap
 
+**C** starts a ten-try challenge or returns to endless mode. A row of
+markers tracks completed attempts. A plus marks a hit and a minus a miss.
+The tenth attempt must finish before the result is graded. The report shows
+hits, longest streak and score. Each speed remembers its best completed score
+and corresponding hit count until exit, separately from the endless best.
+A breach before completion ends the round without a challenge record.
+R repeats the chosen mode and 1–3 starts it at a different speed.
+
 A small white launcher, outlined bug and long white beam appear on a sparse
 black field. **Z/X**, **A/D** or left/right move the launcher; **Space**, **W** or
 up fires. One beam may be active at a time. **P** freezes movement, firing and
@@ -135,8 +149,11 @@ changes, shot accounting and retained best score.
 
 ## GOMOKU — Fivefold
 
-Twenty green grid lines enclose **19 by 19 cells**. Red human and white computer
-counters occupy cell centres. Coordinates A–S and 1–19, a move count, a cursor
+Twenty grid lines enclose **19 by 19 cells**. C cycles Classic, Night and
+Paper in setup or during play. Human counters are solid and computer
+counters are rings. Both occupy cell centres. U takes play back through
+the last human move, including a subsequent reply. A computer opening
+is preserved. Z/X and colon/slash are additional movement keys. Coordinates A–S and 1–19, a move count, a cursor
 and a last-move marker help the player follow the board. This follows the
 observed board/counter convention while retaining newly drawn geometry.
 

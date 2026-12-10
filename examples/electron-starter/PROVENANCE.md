@@ -6,7 +6,21 @@ instructions, procedural geometry and sound choices use the repository's
 [BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/LICENSE). This is an independent project with its
 own presentation, not an Acorn release or an authorised edition of the cassette.
 
-## Implementation improvement — 10 December 2026
+## Current work — 10 December 2026
+
+The third pass on PR #156 used the English UEF image as an external input
+to Electron emulators. We operated the keyboard and tape transport, observed
+the display and tested specific user commands. The [observation notes](WORKFLOWS.md)
+and [replay record](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/validation/electron-starter-workflows-20261210/README.md)
+document the scope, versions, frame hashes and limitations. No historical
+listing, disassembly or extracted graphics were used. No original media or
+emulator code is distributed with this collection. All gallery pictures
+show our independently authored programs.
+
+Earlier stages are retained below in order to distinguish their sources and
+methods from this subsequent emulation pass.
+
+## First implementation improvement — 10 December 2026
 
 This update used the recorded 9 December visual observations and the externally
 visible instructions in [User Guide chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html).
@@ -20,7 +34,7 @@ The new SDL output was captured and viewed. Those images are our own program
 output and may be included in this repository; they are not historical
 screenshots. The [updated visual status](VISUAL-REVIEW.md) keeps implemented
 motifs separate from unobserved timing, AI, original source compatibility and
-remaining historical gaps. The physical tape edition and BYE sequence remain
+remaining historical gaps. At that stage the physical edition and BYE sequence were
 unverified. This record describes independent authorship, not a formal legal
 certification of a clean-room process.
 
@@ -104,11 +118,9 @@ alone proves legal independence.
 
 ## Scope and dependencies
 
-Nineteen names are now identified: the English INTRO menu shows fifteen main
-entries, including BYE, and descriptive sources identify four book activities.
-Only eighteen are implemented; BYE remains absent. This reconciles the name
-count without asserting a verified physical tape edition or complete directory.
-The screenshot review supplies the visual references for this correction.
+All fifteen main programs and four companion-book entries have new
+implementations. This count describes the names identified and exercised in
+the English image. The physical release and pressing remain unverified.
 
 The suite includes no historical recordings, ROMs, extracted character sets,
 binary assets or third-party BASIC code. All pictures are constructed by the

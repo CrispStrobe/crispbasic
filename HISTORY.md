@@ -4,6 +4,26 @@ This history covers the compiler, runtime and delivery work recorded through 10 
 
 ## Electron-inspired starter collection
 
+### 10 December 2026 — cassette and book tours
+
+The third pass on PR #156 used actual [cassette workflows](examples/electron-starter/WORKFLOWS.md)
+observed in Electron emulation. Repeated the 19 starting positions and checked
+57 frame hashes. The package now has 19 independently written programs,
+including BYE, plus 18 generated return companions. In a running session INTRO
+remembers visits and time. The main tour leads through the side change to
+a closing recap. The book tour teaches a greeting, previews crossings, draws
+on a grid and compares a manual maze walk with the shortest path.
+
+The six keyboard lessons include timed search and layout-specific practice.
+SKETCH gained seven inks and shape previews, PIANO two layouts and mixed
+durations, and PATTERNS two-digit designs. The date and clock activities now
+have staged entry and interactive displays. PLANETS demonstrates occlusion,
+ISLAND changes light and weather, and all four games gained controls or
+challenges. [Validation](validation/electron-starter-workflows-20261210/README.md)
+includes the optional emulator protocol, new screenshots and both packaged
+journeys. Hardware, physical release identification and browser execution
+remain separate questions.
+
 ### 10 December: discovery, composing and guided experimentation
 
 PR #156 gained a second substantial pass across eight activities. INTRO now

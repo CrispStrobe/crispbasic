@@ -1,22 +1,20 @@
 # Electron-inspired starter programs
 
-Eighteen independently written BBC BASIC activities: games, drawing and music
-tools, animated demonstrations and keyboard lessons. Browse with the arrow
-keys, read an activity card, then play, draw, compose or explore a puzzle.
-Quit an activity to return to the same selection and continue your session.
+Press **G** for a guided tour from INTRO through BYE, or **Space** to browse
+all 19 programs. Each activity card shows the controls, a small challenge and
+the source file to edit.
 
-![Current SDL screens](https://raw.githubusercontent.com/CrispStrobe/crispbasic/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/preview.png)
+![Eight current SDL screens](https://raw.githubusercontent.com/CrispStrobe/crispbasic/a60b3d68f52ca7f3386a4a6441b17cad634b0712/validation/electron-starter-workflows-20261210/preview.png)
 
-These are BSD-3-Clause implementations inspired by the Acorn Electron
-Introductory Cassette. The code, instructions, geometry and sounds are newly
-authored. They remain adaptations rather than verified reproductions of every
-historical screen or rule. [Authorship](PROVENANCE.md) ·
-[Observed differences and current status](VISUAL-REVIEW.md) ·
-[Qualification](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/README.md)
+These independently written BSD-3-Clause activities draw on the Acorn Electron
+Introductory Cassette. We ran the archived English programs in emulation to
+check their workflows. Our version adds keyboard shortcuts, undo, optional
+hints and room to experiment. See [what we observed](WORKFLOWS.md),
+[authorship](PROVENANCE.md) and [24 new screenshots and test results](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/validation/electron-starter-workflows-20261210/README.md).
 
 ## Start here
 
-Use Node.js 22 or later and the [host build tools](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/PORTABILITY.md).
+Use Node.js 22 or later and the [host build tools](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/PORTABILITY.md).
 From the repository root, build both runtimes once and generate the collection:
 
 ```sh
@@ -29,17 +27,33 @@ node .build/electron-starter/run.mjs
 The native console runtime supplies the tokenizer. Full BBCSDL supplies the
 interactive window, graphics, keyboard and sound.
 
-At the welcome screen, press a key. **Up/down** selects an activity;
-**left/right** changes page; **Return** starts the selection. **Tab** opens its
-card with controls and a small challenge. Return or Space starts it from that
-card; another key returns to browsing.
+### Take a tour
 
-You can also type a **number or complete name**, such as `piano`, followed by
-Return. Names ignore case and work from either page. `?piano` or `?3` opens its
-card; **H** shows a suggested first tour, **N/P** changes page, **D** repeats the
-welcome and **T** sets the shared clock using `HH:MM:SS`. Typed commands need
-Return. **Q returns from the standalone activities to the selected menu entry;
-Q at the menu or welcome exits the collection.**
+1. Press **G** at the welcome screen. **T** lets you set a time now and
+   see it running when you reach CLOCK. Enter `12:34:56` or type `12`, `34`,
+   `56` with Return after each number. **2** jumps to side B.
+2. Press **Space** for the first activity card. Left/right browses the
+   cards. **Return** or **Space** launches one.
+3. Press **Q** in the activity to finish that stop. At a typing prompt
+   follow Q with Return. The next card offers **R** to replay the previous
+   program. **Q** on a card returns to the browser.
+4. In MESSAGE press **Space** to turn the cassette and again to continue.
+   BYE counts how many different activities you tried. Press **N** to see
+   another idea for a code change, then **Space** for the farewell.
+
+### Choose freely
+
+**Space** at the welcome screen opens the browser. Use up/down to select,
+left/right to change page, **Tab** to see the card and **Return** to launch.
+**Q** in a program brings you back to the same entry. The browser marks the
+programs you have visited.
+
+You can also type a name, number or command followed by **Return** from
+either page. Try `piano`, `3`, `?piano` or `?3`. Use **G** for the cassette
+tour, **B** for the four book exercises, **H** for help, **N/P** for pages,
+**D** for the welcome, **T** for the clock and **Q** to exit.
+
+### Launch one program
 
 Start a standalone activity directly:
 
@@ -80,44 +94,45 @@ standalone runtime or an original-Electron tape image.
 
 | Activity | What it offers | Main controls |
 | --- | --- | --- |
-| **INTRO** | Keyboard browsing, activity cards and challenges, launch by name, remembered selection and shared clock. | Arrows select; Return play; Tab info; typed name/number or H/N/P/D/T/Q + Return. |
-| **KEYBOARD** | Three lessons: find keys, match letter case, type a sentence. A drawn key guide highlights the next key; results show accuracy, mistakes and typing speed. | 1/2/3 select; Space starts/continues; R repeats; Tab returns to lessons. |
-| **SKETCH** | Three inks, pen-up travel, adjustable steps and 512 retained strokes with undo/redo. | WASD/arrows move; P pen; 1/2/3 ink; +/- step; U undo; Y redo; C clear. |
-| **PIANO** | Five starting octaves, 24 note/rest slots, adjustable tempo, score editing and playback highlighting. | A W S E D F T G Y H U J K play; [ / ] octave; Space rest; +/- tempo; Z/Backspace delete last; N printing; P playback; C clear. |
-| **DODGEMS** | Collect every dot while avoiding a rival. Choose speed, pause, complete boards and keep a session best. Starts paused so you can read the controls. | WASD/arrows steer; 1–9 or +/- speed; P/Space pause; R restart. |
-| **BIORHYTHMS** | Gregorian date validation and three illustrative sine curves. A mathematics exercise, with no health-prediction claim. | Enter dates; R repeat. |
-| **CLOCK** | Analogue and digital views with elapsed-time and midnight handling. Reuses time set in INTRO while other activities run. | R sets a new time. |
-| **GOMOKU** | A 19 × 19 cell board, red/white counters, choice of first player, tactical opponent and a flashing winning line. | Choose first player as labelled; WASD/arrows move; Space/Return place; R rematch; F choose starter again. |
-| **MESSAGE** | An original explanation of cassette sides and the modern collection. | Key to continue. |
-| **PATTERNS** | Bounded eightfold geometric designs. | N new pattern; R reseed. |
-| **MARSLANDER** | Fuel gauge, altitude, drift, landing-speed feedback and pad guidance. Make deliveries, refuel, fly on and learn from specific crash messages. | Y/X or A/D tilt; Space/W thrust; 0 level hull; N take off; H guide; P pause; R restart. |
-| **BUGZAP** | Swept-collision beam, three speeds, consecutive-hit bonuses, hit effects, accuracy and best score. | Z/X or A/D move; Space/W fire; 1/2/3 speed and restart; H guide; P pause; R restart. |
-| **ISLAND** | A compact palm island, cyan sky and dark-blue sea that changes with time. | P pause; T add wind; B show/hide the optional boat. |
-| **PLANETS** | Rotating wire spheres plus an orbit view with correctly ordered overlap. Sizes and speeds are illustrative. | V view; P pause; +/- speed; R reset animation. |
-| **GREETER** | A scripted conversation toy with a remembered name and greeting style. | Follow its numbered/letter choices. |
-| **RIVERGAME** | Drawn characters, optional next-move hints, crossing history and undo, including after a loss. | 0 empty boat; F/C/G cargo; U undo; H hint; R restart. |
-| **TURTLE** | A small drawing language: aliases, semicolon sequences, repeat blocks, three inks, recipes and whole-command undo. | F/B distance; L/R angle; U/D pen; INK 1/2/3; REPEAT; SQUARE/STAR/SPIRAL; HOME; Z undo; C clear; H help. |
-| **SOLVER** | Three editable mazes; watch the search frontier, pause it and inspect one cell at a time. | WASD/arrows move; Space wall; B/E endpoints; P run/pause; N step; X stop; 1/2/3 layout; C clear; R reset. |
+| **INTRO** | Guided cassette and book tours, challenges, remembered visits and a running clock. | G starts the main tour. Space opens the browser. |
+| **KEYBOARD** | Six lessons including symbols, Caps Lock and a timed hunt with per-key and average times. | L cycles UK, US and German guides. Choose 1–6. Space continues, Tab returns to lessons. |
+| **SKETCH** | Seven inks, eraser, free movement, row fill and shape previews. | Arrows move. 1–7 ink, 0 erase, 8 travel. L/B/O preview a line, box or oval. Space fills shapes. Return draws, X cancels. U/Y undo/redo. H helps. |
+| **PIANO** | Switch keyboards without losing a tune. The last 24 notes and rests keep their lengths and octaves. | Tab switches. Arrows change octave, 2/4/8 set length, Space rests, +/- changes tempo. Return plays/stops, Backspace undoes, 0 clears, ? helps. |
+| **DODGEMS** | Three street plans, a pursuing car and turns forced at high speed. | P starts. Arrows queue a turn. 1–9 chooses speed. B slows to 5. R retries. |
+| **BIORHYTHMS** | Date arithmetic and three sine waves. A maths exercise with no health prediction. | Return for a sample or enter two dates. Arrows browse, 1–3 isolate, 0 restores all. Z zooms, J jumps, H explains, R edits. |
+| **CLOCK** | A numbered dial, large digital display or both. | Return at hours for noon. 1/2/3 selects a view. Space cycles and 4 resets. |
+| **GOMOKU** | Choose the first player and board colours. Try to make five on a 19 × 19 board. | C changes colours. Arrows or Z/X and colon/slash move. Space places, U takes back, R restarts. |
+| **MESSAGE** | Turn over the cassette and see what comes next. | Space flips and continues. B turns back. |
+| **PATTERNS** | Generate crossed fans or radial designs and change them as they draw. | Type two digits. Arrows tune, M mirrors, C recolours, P pauses, Space steps, Return replays, V hides controls, N changes family. |
+| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | Z or Y tilts left, X right. Space thrusts, 0 levels, N takes off, H explains. |
+| **BUGZAP** | Choose endless play or a ten-try challenge with a record for each speed. | C switches modes. Z/X moves, Space plays, 1–3 changes speed and starts over. P pauses, H helps. |
+| **ISLAND** | Watch the changing sky and reflections, palm movement, waves and a sailboat. | 1/2/3 holds day, dusk or night. A resumes cycling. T adds wind, B toggles the boat, P pauses. |
+| **PLANETS** | Follow a moon in front of and behind a rotating globe or explore a system of orbits. | 1/2 freezes a near/far pass. Up/down tilts, left/right steps, G toggles the path, P runs, V switches view. |
+| **BYE** | Review the session and pick a coding experiment. | N changes idea, Space shows the closing screen. Any key returns. |
+| **GREETER** | Teach up to eight visitors individual greetings, then visit again. | Blank name enters guided chat. N changes visitor, T teaches, S changes voice, M asks about mood, F forgets with confirmation. |
+| **RIVERGAME** | Try seven safe crossings. Check who would be left behind before committing. | B switches guided and quick play. 0 travels alone, F/C/G chooses cargo. Space confirms each stage. X cancels, T traces, H hints, U undoes. |
+| **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. H lists commands. |
+| **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | T switches to walking. Turn left/right, Up advances, H hints, U undoes. In edit mode Space toggles a wall, B/E changes ends. P runs, N steps. |
 
-**Q exits every activity.** For TURTLE and line-entry prompts, press Return too.
-For games, high scores last for the current activity run, including its
-restarts; they are not saved to disk. Piano uses an even eighth-note grid at the
-selected tempo; it does not record keystroke timing. Sketch and Turtle each keep
-512 strokes and report full storage. Rivergame keeps 128 crossings for undo;
-Turtle keeps the last 32 changed commands. These bounds keep longer sessions
-predictable.
+**Q** exits an activity. At a text prompt press Return as well. Session data
+stays in memory. Names in GREETER, game records, drawings and tunes last only
+for that run of the activity.
 
-## A first tour
+## Try a few experiments
 
-1. **KEYBOARD:** choose lesson 1, then try the case-matching lesson.
-2. **SKETCH:** draw a few lines in different inks. Press U, move with the pen
-   lifted, then press Y to restore the stroke with its original ink.
-3. **PIANO:** play `A S D`, insert a Space rest, then play `F G`. Press P to
-   hear the phrase, adjust the tempo, and remove the last entry with Z.
-4. **RIVERGAME:** aim for seven safe crossings. U lets you recover from a
-   mistake; H reveals only the next move and leaves the puzzle unchanged.
-5. **SOLVER:** choose layout 3, press N several times, then P to let the search
-   continue. The dots are queued cells; filled squares have been explored.
+- **PIANO** opens the Electron layout on the tour. Try `C V B N M` and
+  Return. **O** switches recording off and **P** on. Press Tab for the
+  Studio layout, also the default outside the tour. There, play `A S D F G`,
+  press N to toggle recording and P to replay. Use Return in either layout.
+- **SKETCH** starts with arrows or WASD. Space outside a preview switches
+  to arrow movement with D for drawing and F for row fill. Try a filled
+  oval, then clear with C and immediately press U to restore it.
+- **TURTLE** opens in GRID during the book tour. Type `F 3; R 90; F 5` to
+  reach (6,4). Try the [long spellings](WORKFLOWS.md#replay-a-short-example)
+  used in the book exercises. Type `FREE` before the examples below.
+- **SOLVER** starts in the maze editor. Press 3 and T to walk through the
+  gates. Can you finish in 22 steps? Try H, then N to see a search step.
+  T returns to your trail.
 
 In **TURTLE**, enter these commands one line at a time:
 
@@ -152,7 +167,7 @@ practice sentences. Change one thing, run it, and compare what you expected
 with what you see. Keep a copy of the working source before experimenting.
 
 The package keeps every canonical `.bas` byte-for-byte, with a matching `.bbc`
-that decodes exactly to its prepared source. It also contains **17 generated
+that decodes exactly to its prepared source. It also contains **18 generated
 `menu/` source/token pairs**, whose small return adapter serves the launcher.
 They are alternate entry points for the same activities, not extra activities.
 Keeping that adapter separate preserves standalone compilation for the
@@ -171,17 +186,14 @@ npm run test:electron-starter:launcher
 The Linux x64 checks execute the real BASIC rules and interactive SDL entry
 points, inspect populated frames, record piano audio, round-trip both kinds of
 packaged source and exercise real relocated launcher journeys. Tests also
-check that all **17 standalone activities emit successfully for
+check that all **18 standalone activities emit successfully for
 `wasm32-brickwright`**. Emission does not by itself qualify compiled execution
 or browser input/audio. Browser runtime work is tracked in
 [PR #152](https://github.com/CrispStrobe/crispbasic/pull/152).
 
-The [manifest](manifest.json) keeps **19 identified historical names** distinct
-from **18 implemented activities**. **BYE is still unimplemented**: its name is
-known, but its original closing sequence needs observation. Other outstanding
-work includes cassette-specific DODGEMS topology, historical timing/physics,
-remaining teaching/demo observations, consumer adoption and platform coverage.
-The [visual status](VISUAL-REVIEW.md) and [active plan](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/PLAN.md) name the gaps.
+The [manifest](manifest.json) includes all 15 main names and the four book
+activities. Differences in timing, rules and presentation remain. See
+the [observed workflows](WORKFLOWS.md) and [visual review](VISUAL-REVIEW.md).
 
 The collection has not been qualified for BBC BASIC II, a 32 KB Electron,
 CrispBASIC Compact, or a new cassette image. No Acorn ROMs, extracted fonts,

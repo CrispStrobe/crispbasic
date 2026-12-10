@@ -34,16 +34,13 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ### Electron-inspired starter collection
 
-The [current 10 December record](validation/electron-starter-polish-20261210/README.md)
-covers keyboard browsing, activity cards, turtle commands/undo, piano composing,
-puzzle hints/stepping, arcade feedback and the returning launcher. The
-[earlier record](validation/electron-starter-20261210/README.md) covers the first
-activity upgrade and shared clock. Completed work is in [HISTORY.md](HISTORY.md).
+All 19 names have independent implementations. See [observed workflows](examples/electron-starter/WORKFLOWS.md),
+[replay and screenshots](validation/electron-starter-workflows-20261210/README.md)
+and [completed work](HISTORY.md).
 
-- [ ] **Observe and implement BYE.** Record its visible closing sequence and exit behaviour, independently author the activity, and qualify standalone and menu launch/exit. Keep the physical tape edition unverified until separately established.
-- [ ] **Close the remaining game comparison gaps.** Obtain a cassette-specific DODGEMS screen and observe its high-speed forced-turn rule. Compare GOMOKU AI/win timing and MARSLANDER/BUGZAP movement, collisions and scoring with visible behaviour. Write bounded briefs before changing the new implementations; preserve the distinction between documented rules and invented physics. [Current gap matrix](examples/electron-starter/VISUAL-REVIEW.md)
-- [ ] **Finish the teaching/demo observation matrix.** Establish CLOCK, BIORHYTHMS, MESSAGE, GREETER and SOLVER references; resolve the turtle-family screen identity and PLANETS attribution. Compare the complete Electron keyboard lesson, PIANO key/score controls and SKETCH palette. Give every identified name a verified observation or an explicit remaining gap.
-- [ ] **Qualify browser execution and Brickwright adoption.** Coordinate with [browser sound #152](https://github.com/CrispStrobe/crispbasic/pull/152) and the existing consumer-adoption work. Pin the qualified supplier; run/edit/stop/restart keyboard, piano and games in the Code tab; check project save/reopen and audio cancellation. Seventeen standalone sources already emit for the WASM application target; qualify actual compiled execution separately.
+- [ ] **Measure historical game behaviour.** Record a controlled sequence at two DODGEMS speeds, GOMOKU responses to a few opening moves, and visible score changes and timing in MARSLANDER and BUGZAP. Document which rules to retain in our own games. Keep our independently authored tracks and art.
+- [ ] **Extend the cassette replay.** Finish both long graphics loads in the scripted emulator and add representative interaction traces for each keyboard stage and remaining book commands. Accept when each trace has compared input and display results, with incomplete screens explicitly labelled.
+- [ ] **Qualify browser execution and Brickwright adoption.** Coordinate with [browser sound #152](https://github.com/CrispStrobe/crispbasic/pull/152) and the existing consumer-adoption work. Pin the qualified supplier; run/edit/stop/restart keyboard, piano and games in the Code tab; check project save/reopen and audio cancellation. Eighteen standalone sources already emit for the WASM application target; qualify actual compiled execution separately.
 - [ ] **Qualify an original-Electron edition.** Establish BBC BASIC II compatibility, memory budgets and responsive gameplay for every program, then generate and test a new cassette image. Record hardware/emulator and ROM provenance; modern SDL checks do not qualify original hardware.
 
 ### Other consumer and backend work

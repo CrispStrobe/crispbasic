@@ -12,43 +12,33 @@ BASIC procedures/functions below it. Pure state operations can be exercised by
 the native interpreter without entering an interactive loop. Full interactive
 programs target BBC BASIC for SDL: MODE 1 uses the 1280 by 1024 logical graphics
 space and 40-column text; MODE 6 provides 40-column text. Q exits an activity;
-when launched through the packaged menu, it returns to that menu.
-
-## Design update — 10 December 2026
-
-The update uses the User Guide behaviour and the already-inspected visual
-observations recorded in the comparison above. KEYBOARD gains staged practice
-and a keyboard guide; INTRO and CLOCK share an entered time. Further original
-usability work adds an activity browser and help cards, a small TURTLE drawing
-language, optional river-puzzle hints and undo, and a controllable maze search.
-The exercises, key geometry, interface text and implementation remain original.
-These additions, menu return and timed feedback are design decisions, not
-claims about unobserved historical interaction or timing.
+when launched through INTRO it returns to the browser or next tour card.
 
 ## INTRO
 
-An original framed welcome offers a geometric drawing and a three-note sound
-demonstration. Two pages list the eighteen activities, nine per page, with a
-visible selection and a short description for each. Up/Down moves the selection
-by one, wrapping through the complete collection. Left/Right moves by nine to
-the corresponding entry on the other page. Return with an empty input line
-launches the selected activity.
+The welcome includes geometric drawing and a short sound. G opens a guided
+index, Space opens the browser and Q exits. The browser has two pages of
+nine and ten programs. Up/down wraps through all 19 names and left/right
+changes page, clamping the last row if needed. The highlighted entry has
+a short description, controls and a visit marker after the first return.
 
-Complete activity names are accepted case-insensitively, as are whole numeric
-indices 1–18, from either page. Typed commands are followed by Return: N/P
-changes page, H opens a short getting-started guide, T sets the collection
-clock, D repeats the welcome, and Q exits. The welcome is also entry 18 or
-`intro`; it is shown directly without chaining into itself. Input accepts up to
-36 characters with Backspace, strips surrounding spaces, and rejects unknown
-choices with a message. Arrows clear the partial input and move immediately.
+Type a full name or number from 1 to 19 followed by Return on either page.
+Empty Return starts the selection. N/P changes page, H opens help, T sets
+the collection clock, D repeats the welcome, G opens the main tour, B opens
+the book tour and Q exits. INTRO remains number 18 and BYE is 19. The input
+accepts up to 36 characters and Backspace, trims spaces and reports an
+unrecognised name. Arrows discard partial text. Tab opens a card immediately.
+`?`, `?3` and `?piano` plus Return show a card with controls, an exercise and
+the source filename. Space or Return launches, any other key goes back.
 
-Tab immediately opens the selected activity's card. `?`, `?3`, or `?piano`
-followed by Return opens a card for the current selection, number or complete
-name. Each card gives controls, an original suggestion to try, and the readable
-`.bas` filename. Return or Space launches that activity; another key returns to
-the list. The getting-started guide also returns with any key. Card text fits
-the native 40-column screen. After an activity, both the page and the selected
-entry are restored.
+The main tour follows the observed INTRO index. Its 14 launch cards begin
+with KEYBOARD and end with BYE. The index accepts T to set the clock and
+2 to skip to PATTERNS on side B. The book tour visits GREETER, RIVERGAME,
+TURTLE and SOLVER. Space or Return opens the first card. At a tour card,
+left/right or P/N browses with wrap, R repeats the last launch if available,
+Q returns to the browser and Space or Return launches. Finishing a program
+advances the tour or returns to the browser at the last stop. Progress marks
+indicate visits, including when a learner leaves an activity early.
 
 INTRO launches `menu/name.bbc` beneath its own directory. The packager produces
 these menu companions with a guarded return to `@dir$+"intro.bbc"` after the
@@ -66,13 +56,16 @@ The collection reserves static integer variables across CHAIN:
 | State | Contract |
 | --- | --- |
 | `Z%` | Launcher cookie `&454C53`; only this value enables a generated return. Clear it when leaving the collection. |
-| `Y%` | Menu page, restored as `ABS(Y%) MOD 2` after an activity. |
-| `U%` | Selected activity index, 0–17. Restore it only if it belongs to the saved page; otherwise select that page's first entry. |
+| `S%` | Visited bit mask indexed by browser position. Marked on return. |
+| `T%` | 0 for free browsing, 1–14 for the main tour, 15–18 for the book. |
+| `U%` | Selected index 0–18. Restoring it determines the page. |
+| `Y%` | Page saved with the launch. |
 | `V%` | Clock cookie `&434C4B`; identifies valid shared clock state. |
 | `W%` | TIME tick corresponding to the stored whole second. |
 | `X%` | Seconds since midnight, constrained to 0–86399. |
 
-T accepts exactly `HH:MM:SS`, with hours 00–23 and minutes/seconds 00–59.
+T accepts `HH:MM:SS` or three fields with Return after each. Hours range
+from 0 to 23 and minutes and seconds from 0 to 59.
 Invalid entries prompt again; Q leaves the previous time unchanged. CLOCK
 restores valid shared state only for a menu-launched session, adds elapsed
 TIME, and stores the result when leaving. The saved tick preserves fractional
@@ -88,65 +81,123 @@ is exercised through `PROCclockRestore(tick%)` and `PROCclockStore(tick%)`.
 
 ## KEYBOARD
 
-The menu offers three lessons. Press 1/2/3 to select one or Space to begin the
-sequence:
+Choose 1–6 at the menu. Space starts at 1. Press L to cycle the guide between
+UK QWERTY, US QWERTY and German QWERTZ. The choice changes key positions,
+shifted digit pairs and the semicolon hint. The guide shows the keys used in
+the lessons and leaves the operating system's actual input layout unchanged.
 
 | Lesson | Exercise and feedback |
 | --- | --- |
-| FIND | Follow highlighted home-row keys, a semicolon and the digits. |
-| CASE | Match an original mixed-case sequence using Shift or Caps Lock; the guide highlights Shift for an uppercase target. |
-| TYPE | Copy one of four original sentences, with elapsed time, errors, accuracy and correct characters per minute. |
+| 1 FIND | Follow the teal key through the home row, a semicolon and the digits. |
+| 2 CASE | Alternate small and capital letters. The guide shows when to hold and release Shift. |
+| 3 TYPE | Copy one of four sentences. Compare accuracy and correct characters per minute. |
+| 4 SYMBOLS | Type a digit, then its shifted symbol. The highlighted key and Shift prompt follow the selected layout. |
+| 5 HUNT | Find twelve distinct letters or digits, one at a time, without a highlighted answer. Either case works. |
+| 6 LOCK | Type a lower-case letter, switch Caps Lock on for a run of capitals, then switch it off. The guide reports the case it received. |
 
-A four-row keyboard drawing highlights the next required key in teal. A wrong
-key is marked in amber and counts as one error without advancing the target.
-Case matching is exact. The diagram is an independently drawn teaching guide,
-not an assertion that a particular Electron keyboard layout has been reproduced.
-Case feedback follows the character received; it does not inspect the host's
-physical modifier or Caps Lock state.
+Lessons 1–4 and 6 match case exactly. Each error leaves the current target in
+place. Amber feedback identifies mistakes, including a space and an unexpected
+capital. Tab returns to the menu, Q exits, and R at a result repeats the same
+exercise. Space advances through 1 → 2 → 3 and 6 → 4 → 5. At a TYPE result,
+Space selects the next sentence. At a HUNT result it draws a new set of keys.
 
-Q exits at the menu, during practice and after a result. Tab returns to the
-lesson menu. After completion, R repeats the lesson and Space advances; after
-TYPE it selects the next sentence. Empty, multi-character and control input
-does not count as typing. Lessons reserve Q for exit and contain no Q target.
-Timing uses elapsed centiseconds, handles the signed TIME boundary and uses a
-safe denominator for a zero-duration result. Drawings and state updates remain
-separate so native tests can exercise the actual lesson rules.
+HUNT gives feedback after each attempt. A match shows the search time and
+running mean. A miss compares the requested key with the input and lights
+both on the diagram where possible. Press Space to continue or retry. Search
+times include retries and exclude the wait on feedback screens. The mean uses
+the active time through the last successful search divided by successful
+searches, rounded to a hundredth of a second. The timing code handles signed
+TIME rollover and a zero-duration result. Empty and control input is ignored
+by the scoring code. Every exercise reserves Q for quitting.
 
-Public logic: `PROCkeyboardLesson(stage%,exercise%)`, `PROCtypeReset(target$)`,
-`PROCtypeKey(key$)`, `FNtypingAccuracy`, `FNtypingRate(centiseconds%)`, and
-`FNtypingElapsed(now%,then%)`. Rendering uses `PROCkeyboardMenu` and
-`PROCkeyboardDraw(elapsed%,finished%)`.
+The modifier exercise and timed key search draw on observed interactions.
+The modern layout guides, particular sequences and choice of twelve timed
+targets are original decisions. The guide interprets the characters the host
+sends. It cannot detect a physical Caps Lock toggle without a typed letter.
+
+`PROCkeyboardLesson` selects the targets. `PROCtypeTimed`, `PROChuntKey`,
+`PROChuntContinue` and `FNmeanTime` isolate attempts and timing from rendering.
+The native tests in `tests/electron-starter-lessons.test.mjs` exercise these
+rules, including the distinction between repeat and reset. The corresponding
+`tests/electron-starter-lessons-sdl.test.mjs` checks the interactive guide,
+layout changes, a wrong Space and the displayed timing results.
 
 ## BIORHYTHMS
 
-A date-arithmetic and sine-curve demonstration explicitly says that the
-historical biorhythm idea does not predict health, ability or the future.
-It accepts a birth date and a later reference date with Gregorian validation
-for years 1 through 9999, including the 100-year and 400-year leap-year rules.
-An ordinal-day function starts 1 January 1 at day zero. Three labelled curves
-use periods of 23, 28 and 33 days and show 31 days centred on the reference
-date. Invalid dates and a reference date before the birth date prompt again.
-Q exits and R repeats with new dates.
+Press Return at the first prompt to explore 1 January–29 February 2000.
+Alternatively, enter a start date and a reference date. Use `DD/MM/YYYY`,
+eight digits, or type day, month and year separately, pressing Return after
+each. Years 1–9999 use the Gregorian leap-year rules. An invalid date or a
+reference before the start prompts again for that date.
 
-Public logic: `FNleap(year%)`, `FNmonthDays(month%,year%)`,
-`FNdateValid(day%,month%,year%)`, `FNdayNumber(day%,month%,year%)`, and
-`FNcycle(elapsed%,period%)`.
+The separate fields follow the observed input sequence. For example, enter
+`1`, `2`, `1980`, `2`, `3`, `1988`. The guide reports 2,952 elapsed days.
+Space draws the three waves in turn. The SDL tests also check 5 March 1960
+to 10 June 1983, a span of 8,497 days. Full dates and the sample open the
+interactive chart directly.
+
+| Chart control | Result |
+| --- | --- |
+| Left / Right | Move back or forward one day. |
+| Up / Down | Move forward or back one week. |
+| 1 / 2 / 3 | Isolate the 23-, 28- or 33-day wave and show the phase in days. |
+| N | Advance one full cycle of the isolated wave. Compare its value before and after. |
+| 0 | Restore all three waves. |
+| Z | Cycle the window through 7, 30 and 15 days either side of the pointer. |
+| J | Enter a new pointer date. |
+| Return | Restore the original reference day, keeping the current zoom and wave selection. |
+| H | Read the elapsed days, historical labels and next zero crossings. Space returns. |
+| R | Edit the dates. Return keeps each offered value. |
+| Q | Exit. In a date field follow Q with Return. |
+
+The dotted centre line marks the selected day. The key above the plot lists
+each period and its sine value to two decimals. The date range is clipped to
+the chosen start and 31 December 9999. A crossing occurs every half period,
+so odd periods have some crossings at noon. Historical labels give context
+only. The waves have no predictive value for health or abilities.
+
+`FNdayNumber` assigns day zero to 1 January 1. `FNdateLabel$` locates the
+year by binary search and then finds the month. `PROCdateKey` keeps the
+start, reference and current pointer separate. `FNnextZero$` uses half-day
+units to find the next crossing strictly after the selected midnight. The
+native lesson tests sample month ends across the full supported year range
+and check movement, zoom, cycle jumps and crossing times.
 
 ## MESSAGE
 
-An original explanation describes why cassette collections once asked users to
-change sides and explains that these modern files are selected directly. A key
-continues between two small pages; Q exits. No historical text is reproduced.
+Space turns an original cassette illustration over and reveals the five
+following demonstrations. B or left turns it back. Space again finishes,
+or Q returns directly. The tour continues at PATTERNS.
+
+## BYE
+
+Count the distinct visited entries 0–16. The welcome and farewell are
+excluded. With no recorded visits show a general invitation to experiment.
+N cycles four ideas. Space or Return shows the farewell until a key is
+pressed. Q leaves directly. The last main tour stop returns to free browsing.
 
 ## GREETER
 
-A small rule-based conversation toy remembers the entered name and one of
-three greeting styles for the current run. It identifies itself as a scripted
-toy, accepts bounded text, offers fresh greetings, permits changing the name or
-style, and exits on Q. It does not claim understanding or artificial
-intelligence.
+This scripted visitor book stores eight names (up to 24 printable ASCII
+characters), a greeting of up to 34 characters, voice and visit count for
+the duration of the activity. Names match without regard to case. A blank
+first name switches to guided chat, also the default on the book tour.
+Choose a mood or skip it, enter a name and teach new visitors a phrase.
+A return visit uses their saved reply. Mood is specific to the visit.
+
+N changes visitor, A starts guided chat, G greets again, S changes style
+and M asks about the day. T edits the phrase. A blank keeps it and a
+single hyphen clears it. F then Y forgets the entry. A full visitor book
+does not silently replace an existing visitor. Closing clears all entries.
 
 ## RIVERGAME
+
+B switches between quick and guided play. Guided play is the book tour
+default. Choose cargo, select a destination with 1/2, left/right or Space
+for the opposite bank, inspect the preview, then press Space to sail and
+again to land. A dangerous choice is explained before landing. X or U
+cancels an unfinished crossing. Only landing commits a move. T compares
+the bank contents before and after the proposed or completed crossing.
 
 The farmer must take a fox, chicken and grain across a river. The boat carries
 the farmer alone or the farmer with exactly one item already on the same bank.
@@ -189,6 +240,21 @@ with 0 near/1 far; `riverStatus%` is 0 for rejected, 1 for safe, 2 for loss and
 `riverHintSteps%` is the number of remaining crossings in the suggested route.
 
 ## TURTLE
+
+GRID and FREE retain separate pictures, positions, headings, pens, colours,
+512-stroke buffers and 32-command undo histories. The book tour opens in
+GRID and other launches start in FREE. Switching pages needs a line of its
+own. In GRID the turtle starts at (1,1) facing north. Use whole steps and
+multiples of 90 degrees on the 30 × 20 field. HOME returns to (1,1).
+SQUARE draws with side 5. STAR and SPIRAL require FREE. NEXT cycles five
+goals. A question mark suggests a route without moving.
+
+The GRID parser also recognises `PROCFORWARD(n)`, `PROCLEFT(n)`,
+`PROCRIGHT(n)`, `PROCPENUP` and `PROCPENDOWN`. It translates these spellings
+into the same validated commands before any strokes change. The examples
+in the [observation record](../WORKFLOWS.md) exercise these exact inputs.
+
+### Free drawing and common commands
 
 An original small drawing language combines movement, retained coloured ink,
 sequences, bounded repetition and undo. Commands are case-insensitive, permit
@@ -272,6 +338,17 @@ input acceptance; `turtleClipped%` and `turtleFull%` report execution limits.
 
 ## SOLVER
 
+T switches between editing and walking. The turtle starts at S facing north.
+Left/right turns by 90 degrees, down reverses and up or Space moves forward
+one cell. WASD also works. The screen reports the cell ahead, heading, last
+action, trail and steps compared with a shortest solution. A wall blocks
+movement. H shows a direction without moving. U undoes one action, retaining
+the last 512. R resets just the walk. P runs the search and N steps it.
+T resumes the walk after a search. A layout, wall or endpoint change starts
+a fresh walk. These constraints and layouts are independently designed.
+
+### Editing and search
+
 An original 17 by 11 maze lets the user edit walls and endpoints and inspect a
 breadth-first search. The 15 by 9 interior is editable; the outer walls remain
 fixed. Start and exit remain open and distinct. Three layouts offer contrasting
@@ -319,17 +396,19 @@ count is one less. State procedures have no waits, key reads or drawing.
 
 ## Validation
 
-The tests exercise the shipped BASIC procedures, rather than a second
-implementation of their rules:
+The tests exercise the shipped BASIC procedures. The lessons, greeter, boat
+and grid suites each have native and SDL checks. The puzzles suite exercises
+walking, changing the maze, blocked routes and undo. The launcher suite runs
+both tours from start to finish.
 
 | Test file | Covered behavior |
 | --- | --- |
-| [`electron-starter-teaching.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-teaching.test.mjs) | Strict menu/time input, case-insensitive activity lookup, selection wrapping and card widths; keyboard lesson/error/rate/timer logic; Gregorian boundaries; basic river legality, turtle movement and maze reachability. |
-| [`electron-starter-turtle.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-turtle.test.mjs) | Complete sequence validation, aliases, repeat closure, retained ink, HOME, recipes, grouped undo, history rollover, clipping, 512-stroke capacity, useful undo after a refused full move, and absence of stale ink after clearing or undoing the last stroke. |
-| [`electron-starter-turtle-sdl.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-turtle-sdl.test.mjs) | Real `PROCmain` keyboard input beyond 37 columns, Backspace editing, a malformed later token leaving the picture unchanged, overflow refusing a valid prefix, and recovery after deleting excess input. |
-| [`electron-starter-puzzles.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-puzzles.test.mjs) | River undo after loss/win, bounded history, shortest hints from every safe arrangement without moving pieces, a complete hint-guided solution, maze pause/step/edit transitions, all three layouts, exact frontier/expanded accounting, and repeated reset without growing array storage. |
-| [`electron-starter-sdl.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, input/exit journeys and populated graphics frames. |
-| [`electron-starter-launch.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-launch.test.mjs) | Relocated generated launchers, standalone exit versus menu return, name/arrow/card navigation, restored selection/page and clock, and missing-companion recovery. |
+| [`electron-starter-teaching.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-teaching.test.mjs) | Strict menu/time input, case-insensitive activity lookup, selection wrapping and card widths; keyboard lesson/error/rate/timer logic; Gregorian boundaries; basic river legality, turtle movement and maze reachability. |
+| [`electron-starter-turtle.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-turtle.test.mjs) | Complete sequence validation, aliases, repeat closure, retained ink, HOME, recipes, grouped undo, history rollover, clipping, 512-stroke capacity, useful undo after a refused full move, and absence of stale ink after clearing or undoing the last stroke. |
+| [`electron-starter-turtle-sdl.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-turtle-sdl.test.mjs) | Real `PROCmain` keyboard input beyond 37 columns, Backspace editing, a malformed later token leaving the picture unchanged, overflow refusing a valid prefix, and recovery after deleting excess input. |
+| [`electron-starter-puzzles.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-puzzles.test.mjs) | River undo after loss/win, bounded history, shortest hints from every safe arrangement without moving pieces, a complete hint-guided solution, maze pause/step/edit transitions, all three layouts, exact frontier/expanded accounting, and repeated reset without growing array storage. |
+| [`electron-starter-sdl.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, input/exit journeys and populated graphics frames. |
+| [`electron-starter-launch.test.mjs`](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-launch.test.mjs) | Relocated generated launchers, standalone exit versus menu return, name/arrow/card navigation, restored selection/page and clock, and missing-companion recovery. |
 
 The source checks verify entry structure, licensing and standalone WASM
 application C emission. Packaging checks verify exact source/tokenized round

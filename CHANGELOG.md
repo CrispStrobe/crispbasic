@@ -9,13 +9,13 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
-- Substantially improve eleven [Electron starter activities](examples/electron-starter/README.md):
-  returning launcher and shared clock, staged keyboard lessons, piano octaves
-  and retained score/playback, sketch undo/step controls, a 19-by-19 Gomoku board,
-  adjustable Dodgems speed, continuous lander flights, a swept-collision Bugzap
-  beam, palm-island animation and rotating wire spheres. Generated menu
-  companions preserve the canonical standalone sources and their WASM application
-  compilation route. [Qualification](validation/electron-starter-20261210/README.md)
+- Complete the [Electron starter collection](examples/electron-starter/README.md)
+  with BYE and guided cassette and book tours. Add visitor memory, a turnable
+  cassette, manual maze walking, Turtle grid commands, seven-ink sketching,
+  two piano layouts, six keyboard lessons, interactive plots, a clock with
+  three views, new game challenges and interactive scenes. The package keeps
+  direct launches, menu return and a running clock. [Emulator comparison
+  and new SDL output](validation/electron-starter-workflows-20261210/README.md)
 
 - Compiler refusals for interactive graphics on text-console targets now name
   the construct (`INKEY$ reads the keyboard while the program runs`, `SOUND
