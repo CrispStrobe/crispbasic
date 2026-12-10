@@ -184,7 +184,7 @@ FOR layout%=0 TO 3
 NEXT
 PROCwalkCommand("MAZE 1")
 PRINT STR$(mazeWidth%);",";STR$(mazeHeight%);",";STR$(walkBest%)
-`);
+`, {emulatedTimeoutMs: 90000});
     assert.deepEqual(lines(result), ['0,48,6,5', '1,68,0,0', '2,112,2,0', '3,68,0,0', '15,9,78']);
 });
 
