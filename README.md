@@ -1,6 +1,6 @@
 # CrispBASIC
 
-CrispBASIC is a BBC BASIC development kit. It builds on Richard Russell’s
+CrispBASIC is a BBC-BASIC-compatible development kit. It builds on Richard Russell’s
 [BBC BASIC for SDL (BBCSDL)](https://github.com/rtrussell/BBCSDL) interpreter
 and adds an [independent compiler](COMPILER.md), a [command-line interface](CLI.md),
 [embeddable runtimes](ARCHITECTURE.md), and tools for shipping and debugging
