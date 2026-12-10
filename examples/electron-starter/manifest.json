@@ -34,7 +34,7 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "See the welcome demonstration",
-      "controls": "G guided tour. Space browse. Q quit.",
+      "controls": "G tour. Space browse. L EN/DE. Q quit.",
       "try": "Set a clock and check it at stop 6."
     },
     {
@@ -78,8 +78,8 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Collect dots; choose your speed",
-      "controls": "Arrows steer. B brake. P pause/start.",
-      "try": "Start slowly; queue your next turn."
+      "controls": "Arrows steer. T rings. P pause/start.",
+      "try": "Try T, then 3 and I before starting."
     },
     {
       "id": "biorhythms",
@@ -111,7 +111,7 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Make five on a 19 by 19 board",
-      "controls": "Arrows move. Space place. C colours.",
+      "controls": "Arrows move. Space place. H hint.",
       "try": "Block four before making your five."
     },
     {
@@ -144,7 +144,7 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Read the instruments; land safely",
-      "controls": "Z or Y left. X right. Space thrust.",
+      "controls": "Z/Y left. X right. Space puff. B full.",
       "try": "Watch your drift before touchdown."
     },
     {
@@ -156,7 +156,7 @@
       "status": "implemented",
       "summary": "Aim, fire and build a hit streak",
       "controls": "Z/X move. Space fire. C ten tries.",
-      "try": "Set a ten-try record at each speed."
+      "try": "On 1, line up with V before firing."
     },
     {
       "id": "island",
@@ -221,7 +221,7 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "Draw with commands and repeats",
-      "controls": "F/B steps. L/R angle. GRID or FREE.",
+      "controls": "F/B steps. L/R turn. GRID or FREE.",
       "try": "A square: REPEAT 4 [F 140; L 90]"
     },
     {
@@ -232,8 +232,8 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "Build a maze; step through search",
-      "controls": "T walk. H hint on foot. P search.",
-      "try": "Walk a route, then compare its length."
+      "controls": "T walk. Enter commands. G free. P run.",
+      "try": "Try MAZE 7 at the command prompt."
     }
   ]
 }

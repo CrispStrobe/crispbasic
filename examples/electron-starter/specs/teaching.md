@@ -40,8 +40,14 @@ Q returns to the browser and Space or Return launches. Finishing a program
 advances the tour or returns to the browser at the last stop. Progress marks
 indicate visits, including when a learner leaves an activity early.
 
-INTRO launches `menu/name.bbc` beneath its own directory. The packager produces
-these menu companions with a guarded return to `@dir$+"intro.bbc"` after the
+Press L at the welcome, either tour index or a tour card to switch between
+English and German. In the browser enter L, EN or DE with Return. A switch
+reloads the matching INTRO and restores the selection, progress and clock.
+It never marks the selected activity as visited. Program names and command
+keys remain stable. Inside an activity first quit to its parent screen.
+
+INTRO launches `menu/name.bbc` or `menu/de-name.bbc` beneath its own directory. The packager produces
+these menu companions with a guarded return to `intro.bbc` or `de-intro.bbc` after the
 activity finishes. BBCSDL keeps `@dir$` at the initial INTRO directory across
 CHAIN; the return must not climb to its parent. The package includes the
 corresponding generated `.bas` source so
@@ -55,11 +61,11 @@ The collection reserves static integer variables across CHAIN:
 
 | State | Contract |
 | --- | --- |
-| `Z%` | Launcher cookie `&454C53`; only this value enables a generated return. Clear it when leaving the collection. |
+| `Z%` | Only the launcher cookie `&454C53` enables a generated activity return. A language switch uses `&454C54`. Clear it when leaving the collection. |
 | `S%` | Visited bit mask indexed by browser position. Marked on return. |
 | `T%` | 0 for free browsing, 1–14 for the main tour, 15–18 for the book. |
 | `U%` | Selected index 0–18. Restoring it determines the page. |
-| `Y%` | Page saved with the launch. |
+| `Y%` | Page saved with an activity launch. During a language switch, -1 identifies the welcome, -2/-3 the tour indexes, 0 the browser, 1–18 the exact tour card. |
 | `V%` | Clock cookie `&434C4B`; identifies valid shared clock state. |
 | `W%` | TIME tick corresponding to the stored whole second. |
 | `X%` | Seconds since midnight, constrained to 0–86399. |

@@ -1,0 +1,17 @@
+{
+  "CLOCK - set a time": "CLOCK - Uhr stellen",
+  "Hours, minutes, seconds then Return.": "Stunde, Minute, Sekunde. Jeweils Enter.",
+  "Return now for 12:00:00. Q to finish.": "Enter fuer 12:00:00. Q beendet.",
+  "Hours (0-23): ": "Stunde (0-23): ",
+  "Minutes (0-59): ": "Minute (0-59): ",
+  "Seconds (0-59): ": "Sekunde (0-59): ",
+  "Use a whole number in the range.": "Ganze Zahl im Bereich eingeben.",
+  "CLOCK - follow the hands": "CLOCK - Folge den Zeigern",
+  "1 hands   2 digits   3 both   4 set": "1 Zeiger  2 Ziffern  3 beide  4 Zeit",
+  "Hour": "Stunde",
+  "Second": "Sekunde",
+  "Space cycle   R reset   Q finish": "Leer wechseln   R stellen   Q Ende",
+  "HOURS": "STUNDEN",
+  "MINUTES": "MINUTEN",
+  "SECONDS": "SEKUNDEN"
+}

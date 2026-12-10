@@ -65,7 +65,7 @@ const compilerRefusals = new Map([
     ...[...starterGraphicsFiles].map(([filename, location]) => [`file:${filename}`,
         {code: 'unsupported-graphics-target', ...location, token: 'graphics host'}]),
     ['file:examples/electron-starter/intro.bas',
-        {code: 'unsupported-chain', line: 315, column: 1, token: 'native SDL renderer'}],
+        {code: 'unsupported-chain', line: 334, column: 1, token: 'native SDL renderer'}],
     // Revision-5 OS commands: native programs read host values locally, so
     // the first native refusal is the filesystem command without file I/O;
     // board targets stop at the first host value, which needs the graphics host.

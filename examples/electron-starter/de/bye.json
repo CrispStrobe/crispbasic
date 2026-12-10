@@ -1,0 +1,20 @@
+{
+  "END OF THE TAPE": "BANDENDE",
+  "From a key press to a line of code": "Vom Tastendruck zum Programm",
+  "Activities visited   ": "Programme besucht   ",
+  "A picture, a tune, a puzzle...": "Ein Bild, ein Lied, ein Raetsel...",
+  "What would you change?": "Was wuerdest du aendern?",
+  "ONE EDIT TO TRY    ": "PROBIER ES AUS    ",
+  "In piano.bas, set pianoTempo% to 90.": "Setze in de-piano.bas pianoTempo%=90.",
+  "How does the same melody feel?": "Wie klingt die Melodie jetzt?",
+  "In clock.bas, shorten the red hand.": "In de-clock.bas roten Zeiger kuerzen.",
+  "Which hand now looks the longest?": "Welcher Zeiger ist nun am laengsten?",
+  "In sketch.bas, halve sketchStep%.": "Halbiere sketchStep% in de-sketch.bas",
+  "Can you draw a smaller staircase?": "Gelingt dir eine kleinere Treppe?",
+  "In keyboard.bas, write a sentence": "Schreib in de-keyboard.bas einen Satz",
+  "for someone else to practise.": "zum Ueben fuer jemand anderen.",
+  "N another idea    Space farewell": "N andere Idee    Leertaste Abschied",
+  "Q finish": "Q Ende",
+  "See you at the keys!": "Bis zum naechsten Mal!",
+  "Press any key to finish": "Eine Taste zum Beenden"
+}

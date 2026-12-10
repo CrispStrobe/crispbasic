@@ -231,3 +231,66 @@ test('book tour teaches a phrase, lands the chicken, draws a route and walks a m
     assert.match(text, /At \(6,4\) East[\s\S]*On target!/);
     assert.match(text, /TURTLE +X 1 +Y 2[\s\S]*Hint[\s\S]*Tour complete/);
 });
+
+const germanFarewell = /Danke und bis zum naechsten Mal!/;
+
+test('L at welcome round-trips, and the selected language follows the running clock and visited page', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'Ll T\r12:34:56\rN\rL\rDE\r1\rQEN\r1\rQQ\r');
+    assert.match(text, /WELCOME TO ELECTRON STARTER[\s\S]*WILLKOMMEN BEI ELECTRON STARTER[\s\S]*WELCOME TO ELECTRON STARTER/);
+    const menus = text.split('PROGRAMM WAEHLEN').slice(1);
+    assert.equal(menus.length, 3);
+    assert.match(menus[0], /^\s+2\/2/);
+    assert.doesNotMatch(menus[0], /besucht/);
+    assert.match(menus[1], /CLOCK - Folge den Zeigern[\s\S]*12:3[45]:\d\d/);
+    assert.match(menus[2], /besucht[\s\S]*visited[\s\S]*CLOCK - follow the hands[\s\S]*12:3[45]:\d\d/);
+    assert.doesNotMatch(text, /Unknown choice|Unbekannt|Ladefehler|Cannot load|Menu unavailable/);
+});
+
+test('switching at tour index and between stops preserves the current card and replay target', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'GL  QLRQ QLQQ\r', germanFarewell);
+    assert.match(text, /CASSETTE TOUR[\s\S]*KASSETTEN-TOUR[\s\S]*1  Tasten finden/);
+    assert.match(text, /Quelle  de-sketch.bas[\s\S]*R replay KEYBOARD[\s\S]*Source  sketch.bas[\s\S]*1  Find the keys/);
+    assert.match(text, /SKETCH - make your own picture[\s\S]*Quelle  de-piano.bas/);
+});
+
+test('a German standalone binary does not require a menu and language load errors are recoverable', async t => {
+    const direct = await runBinary(t, 'keyboard', join(packaged.outputDir, 'de-keyboard.bbc'),
+        'LL3Heute gehe ich ein wenig weiter. Q', /Geschafft/);
+    assert.doesNotMatch(direct.text, /PROGRAMM WAEHLEN|CHOOSE AN ACTIVITY/);
+    const incomplete = join(directory, 'missing translation');
+    await cp(packaged.outputDir, incomplete, {recursive: true});
+    await rm(join(incomplete, 'de-intro.bbc'));
+    const {text} = await launch(t, incomplete, ' L\rxQ\r');
+    assert.match(text, /Language unavailable\. Press a key\.[\s\S]*CHOOSE AN ACTIVITY/);
+});
+
+test('the German cassette tour runs every translated menu companion including all four games', {timeout: 45000}, async t => {
+    const inputs = ['Q','ddQ','CVOZPQ','TI4 Q','Q\r','Q','1HQ','  ','34Q','HQ','1HQ','B3TQ','2GVQ',' Q'];
+    const {text} = await runBinary(t, 'intro', join(packaged.outputDir, 'de-intro.bbc'),
+        'GT12:00:00\r ' + inputs.map(input => ' ' + input).join('') + 'Q\r', germanFarewell);
+    assert.deepEqual([...text.matchAll(/Quelle  de-([a-z]+)\.bas/g)].map(m => m[1]),
+        ['keyboard','sketch','piano','dodgems','biorhythms','clock','gomoku',
+            'message','patterns','marslander','bugzap','island','planets','bye']);
+    for (const expected of ['Tasten finden', 'Bruecke: I rein', 'CLOCK - Folge den Zeigern',
+        'Tipp: Mitte besetzen', 'Weiter geht es mit PATTERNS', 'MARSKURIER / FLUGHILFE',
+        'BUGZAP / ANLEITUNG', 'UMLAUFBAHNEN', 'BANDENDE', 'Tour beendet']) {
+        assert.ok(text.includes(expected), expected);
+    }
+    assert.match(text, /Programme besucht\s+13 \/ 17/);
+    assert.doesNotMatch(text, /Menu unavailable|Menue fehlt|Cannot load|Fehler bei |STARTER_OK/);
+});
+
+test('German book tour keeps names, typed commands, paint, blank Return and safe mode intact', {timeout: 45000}, async t => {
+    const inputs = ['2Maya\rHallo Welt!\rN1Maya\rQ', 'C   Q',
+        'PROCCHANGEPAINT("X")\rF 3:R 90:F 5\rQ\r',
+        '\rPROCGETMAZE(7)\rFREE\rR 45:F 1\rSAFE\r\rQ'];
+    const {text} = await launch(t, packaged.outputDir,
+        ' B\rL ' + inputs.map(input => ' ' + input).join('') + 'Q\r', germanFarewell);
+    assert.deepEqual([...text.matchAll(/Quelle  de-([a-z]+)\.bas/g)].map(m => m[1]),
+        ['greeter', 'rivergame', 'turtle', 'solver']);
+    assert.match(text, /Ich kenne dich schon![\s\S]*Hallo Welt!/);
+    assert.match(text, /B Schnellspiel[\s\S]*Fahrten 1/);
+    assert.match(text, /Bei \(6,4\) Ost[\s\S]*Im Ziel!/);
+    assert.match(text, /FREE   Waende offen[\s\S]*Kuerzester Weg[\s\S]*Tour beendet/);
+    assert.doesNotMatch(text, /Unbekannter Befehl|Fehler bei |Menue fehlt/);
+});

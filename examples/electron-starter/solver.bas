@@ -8,7 +8,7 @@ LOCAL key$
 MODE 1
 PROCmazePalette
 PROCmazeInit
-mazeQuit%=0:walkHelp%=FALSE:walkPrompt%=FALSE:walkPrevious$=""
+mazeQuit%=0
 REPEAT
   PROCmazeDraw(mazeCursorX%,mazeCursorY%)
   IF walkPrompt% THEN
@@ -110,6 +110,7 @@ IF NOT mazeAllocated% THEN
   DIM walkGlyph%(16,10),walkOldGlyph%(511),walkOldPen%(511),walkOldMark%(511)
   DIM walkOps%(15),walkArgs%(15)
   mazeWalking%=FALSE:walkReady%=FALSE
+  walkHelp%=FALSE:walkPrompt%=FALSE:walkPrevious$=""
   mazeAllocated%=TRUE
 ENDIF
 ENDPROC

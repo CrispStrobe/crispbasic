@@ -1,0 +1,97 @@
+{
+  "intro": {
+    "summary": "Die Sammlung kennenlernen",
+    "controls": "G Tour. Leer Auswahl. L EN/DE. Q Ende.",
+    "try": "Stell die Uhr. Pruefe sie an Halt 6."
+  },
+  "keyboard": {
+    "summary": "Tasten finden und schneller tippen",
+    "controls": "1-6 Lektion. L Layout. Leer Start.",
+    "try": "Wiederhole die Lektion auf Zeit."
+  },
+  "sketch": {
+    "summary": "In Farbe zeichnen und korrigieren",
+    "controls": "Pfeile. 1-7 Farbe. 0 Radierer. H Hilfe",
+    "try": "Zeichne ein Haus. Teste U und Y."
+  },
+  "piano": {
+    "summary": "Eine Melodie spielen und aufnehmen",
+    "controls": "Tab Layout. Pfeile Oktave. ? Hilfe.",
+    "try": "Spiele A S D F G. Mit Enter abspielen."
+  },
+  "dodgems": {
+    "summary": "Punkte sammeln und Tempo wechseln",
+    "controls": "Pfeile. T Ringe. P Start/Pause.",
+    "try": "Vergleiche Spurwechsel bei 4 und 5."
+  },
+  "biorhythms": {
+    "summary": "Daten und Sinuskurven erkunden",
+    "controls": "Enter Demo. Pfeile Datum. 1-3 Kurve.",
+    "try": "Teste 28/02/2000 und 01/03/2000."
+  },
+  "clock": {
+    "summary": "Eine Uhr mit Zeigern und Ziffern",
+    "controls": "1 Zeiger. 2 Ziffern. 3 beide. 4 Zeit.",
+    "try": "Starte um 23:59:55 und warte ab."
+  },
+  "gomoku": {
+    "summary": "Fuenf in einer Reihe auf 19 x 19",
+    "controls": "Pfeile. Leer setzen. H Tipp. C Farben.",
+    "try": "Blockiere eine Viererreihe."
+  },
+  "message": {
+    "summary": "Die Kassette auf Seite B drehen",
+    "controls": "Leer wenden. Noch einmal zum Beenden.",
+    "try": "Finde die fuenf Demos auf Seite B."
+  },
+  "patterns": {
+    "summary": "Ein eigenes Kaleidoskop gestalten",
+    "controls": "Zwei Ziffern. V Vollbild. P Pause.",
+    "try": "Wo erkennst du eine Spiegelachse?"
+  },
+  "marslander": {
+    "summary": "Instrumente lesen und sicher landen",
+    "controls": "Z(Y)/X drehen. Leer kurz. B Vollschub.",
+    "try": "Achte vor der Landung auf die Drift."
+  },
+  "bugzap": {
+    "summary": "Zielen und Treffer in Serie landen",
+    "controls": "Z/X zielen. Leer feuern. C 10 Versuche",
+    "try": "Ziele bei Tempo 1 auf das V."
+  },
+  "island": {
+    "summary": "Palmen und Wellen in Bewegung",
+    "controls": "1-3 Licht. A Wechsel. T Wind. B Boot.",
+    "try": "Segle unter den Sternen."
+  },
+  "planets": {
+    "summary": "Umlaufbahnen und Tiefe erkunden",
+    "controls": "1/2 nah/fern. Auf/ab neigen. V Sicht.",
+    "try": "Bei 2 neigen, bis der Mond erscheint."
+  },
+  "bye": {
+    "summary": "Rueckblick und neue Ideen",
+    "controls": "Leer weiter. Q Ende.",
+    "try": "Welche Zeile willst du aendern?"
+  },
+  "greeter": {
+    "summary": "Gruesse fuer acht Gaeste lernen",
+    "controls": "N Gast. T Gruss. M Laune. F vergessen.",
+    "try": "Komm mit demselben Namen wieder."
+  },
+  "rivergame": {
+    "summary": "Alle sicher ans andere Ufer bringen",
+    "controls": "0/F/C/G Fracht. B Boot. T Protokoll.",
+    "try": "Schaffst du es in sieben Fahrten?"
+  },
+  "turtle": {
+    "summary": "Mit Befehlen und Schleifen zeichnen",
+    "controls": "F/B Schritte. L/R Winkel. GRID/FREE.",
+    "try": "Quadrat mit REPEAT 4 [F 140; L 90]"
+  },
+  "solver": {
+    "summary": "Ein Labyrinth bauen und loesen",
+    "controls": "T gehen. G frei. Enter Befehle. P Weg.",
+    "try": "Probiere MAZE 7 nach Enter."
+  }
+}

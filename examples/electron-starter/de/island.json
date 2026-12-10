@@ -1,0 +1,18 @@
+{
+  "1 day   2 dusk   3 night   A cycle": "1 Tag   2 Abend   3 Nacht   A Wechsel",
+  "P pause   T add wind   B boat   Q quit": "P Pause   T Wind   B Boot   Q Ende",
+  "Day": "Tag",
+  "Dusk": "Abend",
+  "Night": "Nacht",
+  "Cycle": "Wechsel",
+  "Fixed": "Fest",
+  "Running": "Laeuft",
+  "Paused": "Pause",
+  "Calm": "Ruhig",
+  "Gusts": "Boeen",
+  "Wind on": "Wind an",
+  "Sea: ": "Meer: ",
+  "Boat: ": "Boot: ",
+  "on": "an",
+  "off": "aus"
+}

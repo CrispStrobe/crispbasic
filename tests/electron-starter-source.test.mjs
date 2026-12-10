@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import test from 'node:test';
+import {germanStarterSource} from '../scripts/electron-starter-locale.mjs';
 import {prepareSource} from '../src/source.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
 
@@ -55,3 +56,17 @@ for (const program of manifest.programs.filter(p => p.id !== 'intro')) {
         assert.doesNotThrow(() => compileSource(source, {filename: program.file, target: 'wasm32-brickwright'}));
     });
 }
+
+// Exercise both editions without relying on a native build or generated files.
+test('German activities keep standalone WASM emission and the same BASIC statements', async () => {
+    const cards = JSON.parse(await readFile(new URL('de/activities.json', root), 'utf8'));
+    const skeleton = source => source.replace(/"(?:[^"\r\n]|"")*"/g, '""');
+    for (const {id, file} of manifest.programs) {
+        const source = await readFile(new URL(file, root), 'utf8');
+        const dictionary = JSON.parse(await readFile(new URL(`de/${id}.json`, root), 'utf8'));
+        const translated = germanStarterSource(source, id, dictionary, manifest.programs, cards);
+        assert.notEqual(translated, source, id);
+        assert.equal(skeleton(translated), skeleton(source), id);
+        if (id !== 'intro') compileSource(translated, {filename: 'de-' + file, target: 'wasm32-brickwright'});
+    }
+});

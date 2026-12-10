@@ -4,30 +4,39 @@ PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,choice$,choice%,quit%,returning%,info%
+LOCAL key$,choice$,choice%,quit%,returning%,switching%,info%
 PROCmenuInit
 REM Static integers survive CHAIN. Reserve S..Z for this collection only.
 REM S = visited mask; T = guided position; U/Y = selection/page; Z = launcher; V/W/X = clock cookie/tick/seconds.
 returning%=(Z%=&454C53)
-IF returning% THEN
+REM A language change preserves progress but does not complete an activity.
+switching%=(Z%=&454C54)
+IF returning% OR switching% THEN
   IF U%>=0 AND U%<19 THEN
     menuSelection%=U%:menuPage%=FNmenuPage(U%)
-    S%=S% OR (1 << U%)
+    IF returning% S%=S% OR (1 << U%)
   ENDIF
 ENDIF
-IF NOT returning% V%=0:T%=0:S%=0
+IF NOT (returning% OR switching%) V%=0:T%=0:S%=0
+Z%=0
 PROCmenuPalette
-IF NOT returning% THEN
-  PROCwelcome
-  key$=GET$
-  IF key$="q" OR key$="Q" THEN Z%=0:ON:ENDPROC
-  IF FNmenuUpper$(key$)="G" PROCtourIndex(1)
+IF switching% AND Y%<>-1 THEN
+  REM On language switches Y holds the screen to resume, not a page number.
+  IF Y%=-2 PROCtourIndex(1)
+  IF Y%=-3 PROCtourIndex(15)
+  IF Y%>=1 AND Y%<=18 PROCtourBrowse(Y%)
 ELSE
-  IF T%>0 AND T%<=18 THEN
-    IF T%=14 OR T%=18 THEN
-      T%=0:menuNotice$="Tour complete. Choose another activity."
-    ELSE
-      PROCtourBrowse(T%+1)
+  IF NOT returning% THEN
+    key$=FNwelcomeKey$
+    IF key$="q" OR key$="Q" THEN Z%=0:ON:ENDPROC
+    IF FNmenuUpper$(key$)="G" PROCtourIndex(1)
+  ELSE
+    IF T%>0 AND T%<=18 THEN
+      IF T%=14 OR T%=18 THEN
+        T%=0:menuNotice$="Tour complete. Choose another activity."
+      ELSE
+        PROCtourBrowse(T%+1)
+      ENDIF
     ENDIF
   ENDIF
 ENDIF
@@ -39,6 +48,10 @@ REPEAT
   IF choice$="Q" quit%=TRUE
   IF choice$="N" OR choice$="P" PROCmenuMove(9)
   IF choice$="T" PROCmenuSetClock
+  IF choice$="L" OR choice$="EN" OR choice$="DE" THEN
+    IF choice$<>menuLang$ PROCswitchLanguage(0)
+    choice$=""
+  ENDIF
   IF choice$="H" PROCmenuHelp
   IF choice$="G" PROCtourIndex(1)
   IF choice$="B" PROCtourIndex(15)
@@ -58,7 +71,7 @@ REPEAT
   IF choice%>0 THEN
     menuSelection%=choice%-1:menuPage%=FNmenuPage(menuSelection%)
     IF choice%=18 THEN
-      PROCwelcome:key$=GET$
+      key$=FNwelcomeKey$
       IF key$="q" OR key$="Q" quit%=TRUE
       IF FNmenuUpper$(key$)="G" PROCtourIndex(1)
     ELSE
@@ -77,6 +90,10 @@ ON
 ENDPROC
 
 DEF PROCmenuInit
+menuLang$="EN"
+menuOtherLanguage$="Deutsch"
+menuPrefix$="":menuOther$="de-intro.bbc"
+IF menuLang$="DE" menuPrefix$="de-":menuOther$="intro.bbc"
 DIM menuNames$(18),menuNotes$(18),menuControls$(18),menuTry$(18),tourOrder%(18)
 menuNames$(0)="clock":menuNotes$(0)="Hands, digits and a shared time"
 menuControls$(0)="1 hands. 2 digits. 3 both. 4 set."
@@ -88,19 +105,19 @@ menuNames$(2)="piano":menuNotes$(2)="Play, record and replay a tune"
 menuControls$(2)="Tab layout. Arrows octave. ? help."
 menuTry$(2)="Play A S D F G. Return to replay."
 menuNames$(3)="marslander":menuNotes$(3)="Read the instruments; land safely"
-menuControls$(3)="Z or Y left. X right. Space thrust."
+menuControls$(3)="Z/Y left. X right. Space puff. B full."
 menuTry$(3)="Watch your drift before touchdown."
 menuNames$(4)="keyboard":menuNotes$(4)="Find keys, match case, build speed"
 menuControls$(4)="1-6 lessons. L layout. Space begin."
 menuTry$(4)="Repeat one lesson and beat your rate."
 menuNames$(5)="dodgems":menuNotes$(5)="Collect dots; choose your speed"
-menuControls$(5)="Arrows steer. B brake. P pause/start."
-menuTry$(5)="Start slowly; queue your next turn."
+menuControls$(5)="Arrows steer. T rings. P pause/start."
+menuTry$(5)="Try T, then 3 and I before starting."
 menuNames$(6)="biorhythms":menuNotes$(6)="Explore dates and sine curves"
 menuControls$(6)="Return demo. Arrows browse. 1-3 focus."
 menuTry$(6)="Try 28/02/2000 and 01/03/2000."
 menuNames$(7)="gomoku":menuNotes$(7)="Make five on a 19 by 19 board"
-menuControls$(7)="Arrows move. Space place. C colours."
+menuControls$(7)="Arrows move. Space place. H hint."
 menuTry$(7)="Block four before making your five."
 menuNames$(8)="message":menuNotes$(8)="Flip the cassette for side B"
 menuControls$(8)="Space flip. Space finish. Q return."
@@ -110,7 +127,7 @@ menuControls$(9)="Two digits. V full view. P pause."
 menuTry$(9)="Notice symmetry as the picture grows."
 menuNames$(10)="bugzap":menuNotes$(10)="Aim, fire and build a hit streak"
 menuControls$(10)="Z/X move. Space fire. C ten tries."
-menuTry$(10)="Set a ten-try record at each speed."
+menuTry$(10)="On 1, line up with V before firing."
 menuNames$(11)="island":menuNotes$(11)="Palm trees and an animated sea"
 menuControls$(11)="1-3 sky. A auto. T wind. B boat. P."
 menuTry$(11)="Sail the boat under the stars."
@@ -124,13 +141,13 @@ menuNames$(14)="rivergame":menuNotes$(14)="Cross safely; undo or ask a hint"
 menuControls$(14)="0/F/C/G cargo. B guide. T trace."
 menuTry$(14)="Find a safe route in seven crossings."
 menuNames$(15)="turtle":menuNotes$(15)="Draw with commands and repeats"
-menuControls$(15)="F/B steps. L/R angle. GRID or FREE."
+menuControls$(15)="F/B steps. L/R turn. GRID or FREE."
 menuTry$(15)="A square: REPEAT 4 [F 140; L 90]"
 menuNames$(16)="solver":menuNotes$(16)="Build a maze; step through search"
-menuControls$(16)="T walk. H hint on foot. P search."
-menuTry$(16)="Walk a route, then compare its length."
+menuControls$(16)="T walk. Enter commands. G free. P run."
+menuTry$(16)="Try MAZE 7 at the command prompt."
 menuNames$(17)="intro":menuNotes$(17)="See the welcome demonstration"
-menuControls$(17)="G guided tour. Space browse. Q quit."
+menuControls$(17)="G tour. Space browse. L EN/DE. Q quit."
 menuTry$(17)="Set a clock and check it at stop 6."
 menuNames$(18)="bye":menuNotes$(18)="Look back and choose your next idea"
 menuControls$(18)="Space continue. Q return."
@@ -144,6 +161,7 @@ DEF PROCmenuDraw
 LOCAL index%,row%,group$
 CLS
 COLOUR 2:PRINT TAB(1,0);"ELECTRON STARTER"
+COLOUR 2:PRINT TAB(20,0);menuLang$;"   L ";menuOtherLanguage$
 COLOUR 3:PRINT TAB(1,1);"19 activities to play, learn and edit"
 COLOUR 1:PRINT TAB(1,3);"CHOOSE AN ACTIVITY             ";menuPage%+1;"/2"
 FOR index%=menuPage%*9 TO menuPage%*9+8+menuPage%
@@ -169,6 +187,7 @@ COLOUR 1:PRINT TAB(1,21);menuControls$(menuSelection%)
 GCOL 0,1:LINE 32,284,1240,284
 COLOUR 3:PRINT TAB(1,24);"Arrows browse   Return play   Tab info"
 PRINT TAB(1,25);"G tour   B book   H help   T clock"
+PRINT TAB(1,26);"L language / Sprache   EN / DE"
 COLOUR 1:PRINT TAB(1,27);"Type name, number or Q then Return"
 COLOUR 2:PRINT TAB(1,30);menuNotice$
 menuNotice$=""
@@ -249,7 +268,7 @@ ENDIF
 COLOUR 1:PRINT TAB(1,14);"TRY THIS"
 COLOUR 3:PRINT TAB(1,16);menuTry$(index%)
 COLOUR 1:PRINT TAB(1,19);"EXPLORE THE CODE"
-COLOUR 3:PRINT TAB(1,21);menuNames$(index%);".bas"
+COLOUR 3:PRINT TAB(1,21);menuPrefix$;menuNames$(index%);".bas"
 PRINT TAB(1,23);"Change one number and run it again."
 COLOUR 2:PRINT TAB(1,27);"Return/Space play. Any other key back."
 key$=GET$
@@ -312,7 +331,7 @@ DEF PROClaunch(name$)
 LOCAL key$
 ON ERROR LOCAL Z%=0:T%=0:PRINT TAB(0,30);"Cannot load ";name$;". Press a key.";:key$=GET$:ENDPROC
 Z%=&454C53
-CHAIN @dir$+"menu/"+name$+".bbc"
+CHAIN @dir$+"menu/"+menuPrefix$+name$+".bbc"
 ENDPROC
 
 DEF FNmenuClockValid(text$)
@@ -373,6 +392,22 @@ REPEAT
 UNTIL FNmenuField(value$,59)
 =RIGHT$("0"+value$,2)
 
+DEF PROCswitchLanguage(resume%)
+LOCAL key$
+ON ERROR LOCAL Z%=0:PRINT TAB(1,30);"Language unavailable. Press a key.";:key$=GET$:ENDPROC
+U%=menuSelection%:Y%=resume%:Z%=&454C54
+CHAIN @dir$+menuOther$
+ENDPROC
+
+DEF FNwelcomeKey$
+LOCAL key$
+REPEAT
+  PROCwelcome
+  key$=FNmenuUpper$(GET$)
+  IF key$="L" PROCswitchLanguage(-1)
+UNTIL key$<>"L"
+=key$
+
 DEF PROCwelcome
 LOCAL ring%,point%,angle,radius,x%,y%
 CLS
@@ -389,15 +424,15 @@ FOR ring%=1 TO 9
   FOR point%=0 TO 12
     angle=point%*PI/6+ring%*PI/36
     x%=640+radius*COS(angle)
-    y%=500+radius*SIN(angle)
+    y%=520+radius*SIN(angle)
     IF point%=0 THEN MOVE x%,y% ELSE DRAW x%,y%
   NEXT
 NEXT
 SOUND 17,-8,53,2
 SOUND 1,-8,69,2
 SOUND 1,-8,81,3
-COLOUR 3
-PRINT TAB(4,25);"19 activities    Q exits"
+COLOUR 2:PRINT TAB(4,23);menuLang$;"    L  ";menuOtherLanguage$
+COLOUR 3:PRINT TAB(4,25);"19 activities    Q exits"
 PRINT TAB(4,27);"G guided tour    Space browse"
 ENDPROC
 
@@ -434,8 +469,11 @@ REPEAT
   ENDIF
   COLOUR 2:PRINT TAB(1,27);"Space start   Q menu"
   IF first%=1 PRINT TAB(1,29);"2 jump to side B"
+  PRINT TAB(23,27);"L ";menuOtherLanguage$
   key$=FNmenuUpper$(GET$)
   IF key$="Q" ENDPROC
+  IF key$="L" AND first%=1 PROCswitchLanguage(-2)
+  IF key$="L" AND first%=15 PROCswitchLanguage(-3)
   IF key$="T" AND first%=1 PROCmenuSetClock
   IF key$="2" AND first%=1 PROCtourBrowse(9):ENDPROC
 UNTIL key$=" " OR key$=CHR$(13)
@@ -451,6 +489,7 @@ REPEAT
   PROCtourCard(stop%,first%,last%,index%)
   key$=FNmenuUpper$(GET$)
   IF key$="Q" OR key$="M" T%=0:ENDPROC
+  IF key$="L" PROCswitchLanguage(stop%)
   IF key$="R" AND T%>=first% AND T%<=last% THEN
     stop%=T%:index%=tourOrder%(stop%):key$=CHR$(13)
   ENDIF
@@ -497,5 +536,6 @@ PRINT TAB(1,20);"Q in the program ends this stop."
 IF T%>=first% AND T%<=last% PRINT TAB(1,22);"R replay ";FNmenuUpper$(menuNames$(tourOrder%(T%)))
 COLOUR 2:PRINT TAB(1,25);"Return or Space to start"
 COLOUR 3:PRINT TAB(1,27);"Left/Right browse   Q menu"
-PRINT TAB(1,29);"Source  ";menuNames$(index%);".bas"
+PRINT TAB(28,25);"L ";menuOtherLanguage$
+PRINT TAB(1,29);"Source  ";menuPrefix$;menuNames$(index%);".bas"
 ENDPROC

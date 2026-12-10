@@ -75,3 +75,11 @@ test('SOLVER refuses an overlong valid prefix and allows correction before Retur
     });
     assert.match(text, /Too long. Limit 120 characters.[\s\S]*TURTLE +X 3 +Y 1 +Facing East/);
 });
+
+test('SOLVER draws a walk directly after maze initialization without the main input loop', async t => {
+    const {text} = await runSDL(t, 'solver', `
+MODE 1:PROCmazePalette:PROCmazeInit
+PROCmazeKey("T"):PROCmazeDraw(mazeCursorX%,mazeCursorY%)
+`);
+    assert.match(text, /TURTLE +X 1 +Y 1[\s\S]*Return type/);
+});
