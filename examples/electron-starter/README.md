@@ -47,6 +47,19 @@ The download includes both languages. Change `lang%=0` to `lang%=1`
 near the top and run it to see German. The editor keeps separate drafts
 for the two starting languages until the page reloads.
 
+### Start with a question
+
+Select an activity and try the button next to its suggested experiment.
+Each shortcut starts an unedited listing and types the keys below for you.
+
+| Activity | Keys | First experiment |
+| --- | --- | --- |
+| DODGEMS | T J I L | Press F. At which step do the rivals disagree? Compare B, N and V. Press E to take over and try a different turn. |
+| MARSLANDER | E M | Pick a creditable pad. Compare descent at 20 and 25. Lower the fuel reserve with F. How much of the bonus fits? |
+| BUGZAP | T M | Try six presses of J, then Space and six more J presses. Return advances. Beat your first three timings on a shorter mirrored lap. |
+| KEYBOARD | 9 S | Set your own daily target and review intervals. Enter saves. |
+| RIVERGAME | D K 00157 Return | Both banks look safe at the start and finish. Can you remove one rule to make the crossing possible? |
+
 ### Practise with a learner profile
 
 Choose **Learner 1, 2 or 3** above the activity list before starting a
@@ -58,9 +71,19 @@ keys. Try **8** to start the ten-stage finger course.
 On the progress screen, **F** ranks finger performance by the intended
 key and layout. Select a finger and press Enter to drill it. A keyboard
 cannot tell which finger you actually used. **H** charts 28 active days.
-Left and Right inspect individual days. **7** puts due keys first. Correct
-recall spaces reviews by 1, 3, 7, 14, 30 and then 60 days. Missed keys
-return the next day. Extra successful practice cannot postpone a due date.
+Left and Right inspect individual days. **7** puts due keys first. The default
+review gaps are 1, 3, 7, 14, 30 and 60 days. A miss restarts the sequence.
+Extra successful practice cannot postpone a due date. Use **9 → S** to edit
+the intervals and your daily lesson goal. Select a row with Up or Down,
+adjust with Left or Right, then press Enter. Tab cancels. R restores defaults
+in the editor. Changing the plan leaves existing due dates in place.
+
+After practice, stop KEYBOARD and choose **Compare & print progress**.
+Compare the last 7, 28, 90 or 365 calendar days with the preceding period.
+The report also shows 12 weeks of results and today's goal. **Print / Save PDF**
+opens the browser print dialog. The player can retain up to 730 calendar
+days of numeric daily results per learner. Gaps in the record stay visible.
+The BASIC chart still shows the last 28 active days.
 
 The browser keeps numbers for KEYBOARD, GREETER and RIVERGAME in local
 storage. This includes the keyboard layout, per-character results, course
@@ -78,7 +101,18 @@ programs keep their progress for one run. Edited BASIC runs separately
 without access to the score book. Use **Touch layout** to switch the key
 positions manually in a KEYBOARD draft.
 
-### Keep a tune or a drawing
+### Save and exchange projects
+
+* In **GREETER** enter a name, press Return and design a reply with D.
+  Choose **Save rules**. Stop, switch languages and choose **Open rules…**.
+  Enter a new name. The first visitor receives the saved voice, four
+  mood actions and three priority rules. Check the text of the replies
+  before sharing. The visitor name, private greeting and visit counts
+  stay out of the file.
+* In **RIVERGAME**, choose **Save puzzle** in the maker (D) to keep even
+  an impossible draft. During play this saves the initial challenge.
+  Confirm or cancel any code entry first. **Open puzzle…** sends the
+  challenge back to the maker. Try solving a friend's design from scratch.
 
 * In **PIANO** play a tune. Choose **Save tune** while it is running. The
   JSON file holds the notes, rests, lengths, register of each note, keyboard
@@ -235,7 +269,7 @@ standalone runtime or an original-Electron tape image.
 | **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a small maze, 8/9/0 a large one. T walks. LAB compares 24 robots. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
 
 **Q** exits most activities. In KEYBOARD custom typing, coaching and finger drills use **Tab**, then **Q**. At a text prompt press Return as well. Names in GREETER and game records last for the current visit.
-Use the browser project buttons before leaving PIANO or SKETCH to keep your work.
+Use the project buttons before leaving PIANO, SKETCH, GREETER or RIVERGAME to keep your work.
 
 ## Six things to try in the new workshops
 
@@ -396,11 +430,15 @@ and command-line help still use [manifest.json](manifest.json) and
 If you change a card in INTRO, update the corresponding host metadata.
 Tests compare all 57 pairs.
 
-The 19 bilingual originals contain 1,813 translation calls. The longest
+The 19 bilingual originals contain 1,902 translation calls. The longest
 tokenized source record in this build was 206 bytes out of 255. Even
 the longest listings fit the modern interpreter, so a separate numbered
 DATA table would add indirection without solving a current size limit.
-The 34,330-byte SOLVER token file alone exceeds a 32 KiB Electron's RAM.
+KEYBOARD (36,092 bytes) and SOLVER (34,330 bytes) exceed a 32 KiB
+Electron's RAM even before allocating working space. Two small, bilingual
+BASIC II experiments ran in an emulated Electron with 8,704 bytes between
+PAGE and HIMEM in MODE 1. See the memory report in
+`validation/electron-starter-followup-20261210/memory` for measurements.
 
 The native package keeps each canonical source byte-for-byte and includes
 a matching tokenized file. The `de-` copy changes the initial flag to 1.
@@ -423,17 +461,17 @@ The Linux x64 checks execute the real BASIC rules and interactive SDL entry
 points, inspect populated frames, record piano audio, round-trip both kinds of
 packaged source and exercise real relocated launcher journeys. The additional validation scripts build, link and run **all 36 standalone
 editions** with the independent wasm32-brickwright compiler and Node host.
-Chromium runs the interpreter in both served and offline versions. The
-Brickwright runner and React preview also accepted all 36 journeys when
-supplied with this branch’s runtime. [Brickwright PR #2644](https://github.com/CrispStrobe/brickwright/pull/2644)
-selects a 40 × 32 canvas for MODE 1 and 9. All 36 sampled journeys drew
-below row 16 without unsupported-operation warnings on that branch.
-Earlier 40 × 16 previews still clip. In the
-[coordinated IDE build](https://github.com/CrispStrobe/brickwright/tree/integration/electron-runtime-dec10),
+Chromium runs the interpreter in both served and offline versions. In the packaged IDE from
+[Brickwright PR #2646](https://github.com/CrispStrobe/brickwright/pull/2646),
 choose **Code → BASIC → CrispBASIC (in app) → Electron examples…**.
 Pick a language and program, then **Run → Direct keys**. Esc or Shift+Tab
-returns keyboard focus. Each listing stays editable. These checks use the
-integration branch, which has its own runtime pin.
+returns keyboard focus. The production browser run exercised all 36 editions
+and the 40 × 32 display. Select a learner for KEYBOARD, GREETER or RIVERGAME
+before Run. Reopen the unmodified lesson from the picker with that number to
+resume after a language change or reload. Edits and Circuit runs disable
+progress updates. Storage belongs to that browser and origin. The standalone
+player provides the printable comparisons and workshop project files.
+The integration branch has its own runtime pin and has yet to reach main.
 
 The [manifest](manifest.json) includes all 15 main names and the four book
 activities. Differences in timing, rules and presentation remain. See
