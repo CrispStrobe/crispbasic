@@ -37,7 +37,7 @@
   "gomoku": {
     "summary": "Fünf in einer Reihe auf 19 x 19",
     "controls": "Pfeile. Leer setzen. H Tipp. C Farben.",
-    "try": "Blockiere eine Viererreihe."
+    "try": "T für Taktik. V zeigt Gewinnzüge."
   },
   "message": {
     "summary": "Die Kassette auf Seite B drehen",
@@ -52,12 +52,12 @@
   "marslander": {
     "summary": "Instrumente lesen und sicher landen",
     "controls": "Z(Y)/X drehen. Leer kurz. B Vollschub.",
-    "try": "Achte vor der Landung auf die Drift."
+    "try": "T zeigt den Flug. S startet die Karte."
   },
   "bugzap": {
     "summary": "Zielen und Treffer in Serie landen",
     "controls": "Z/X zielen. Leer feuern. C 10 Versuche",
-    "try": "Ziele bei Tempo 1 auf das V."
+    "try": "B startet Sturm. Weiche dem Blitz aus!"
   },
   "island": {
     "summary": "Palmen und Wellen in Bewegung",
@@ -86,12 +86,12 @@
   },
   "turtle": {
     "summary": "Mit Befehlen und Schleifen zeichnen",
-    "controls": "F/B Schritte. L/R Winkel. GRID/FREE.",
+    "controls": "F/B Schritte. GRID/FREE. LIST Figuren.",
     "try": "Quadrat mit REPEAT 4 [F 140; L 90]"
   },
   "solver": {
     "summary": "Ein Labyrinth bauen und lösen",
     "controls": "T gehen. G frei. Enter Befehle. P Weg.",
-    "try": "Probiere MAZE 7 nach Enter."
+    "try": "Enter, dann MAZE 7, dann LAB."
   }
 }

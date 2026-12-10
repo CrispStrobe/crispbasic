@@ -44,11 +44,11 @@ const graphicsFiles = new Map([
 // explicit so additions, removals and changed source boundaries require review.
 const starterGraphicsFiles = new Map([
     ['biorhythms', 35, 12], ['bugzap', 19, 8], ['bye', 19, 8], ['clock', 40, 20],
-    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 310, 24],
+    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 311, 24],
     ['island', 14, 23], ['keyboard', 20, 12], ['marslander', 19, 8],
     ['message', 17, 8], ['patterns', 18, 24], ['piano', 20, 8],
     ['planets', 25, 24], ['rivergame', 15, 10], ['sketch', 23, 23],
-    ['solver', 19, 12], ['turtle', 450, 8]
+    ['solver', 16, 12], ['turtle', 602, 8]
 ].map(([name, line, column]) => [`examples/electron-starter/${name}.bas`, {line, column}]));
 const starterSDLFiles = new Set([...starterGraphicsFiles.keys(), 'examples/electron-starter/intro.bas']);
 // These source fixtures exercise an explicitly linked SDK. Without the
