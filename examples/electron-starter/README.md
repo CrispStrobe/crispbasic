@@ -1,6 +1,6 @@
 # Electron-inspired starter programs
 
-Press **L** for German or English, **G** for a guided tour from INTRO through BYE, or **Space** to browse
+In the native launcher press **L** for German or English, **G** for a guided tour from INTRO through BYE, or **Space** to browse
 all 19 programs. Each activity card shows the controls, a small challenge and
 the source file to edit.
 
@@ -12,7 +12,38 @@ check their workflows. Our version adds keyboard shortcuts, undo, optional
 hints and room to experiment. See [what we observed](WORKFLOWS.md),
 [authorship](PROVENANCE.md) and [31 screenshots and test results](https://github.com/CrispStrobe/crispbasic/blob/111dc46599ecbe8a0a2b9d997c4c07ca0ca8ac1f/validation/electron-starter-workflows-20261210/README.md).
 
-## Start here
+## Play and edit in a web browser
+
+Build one file from the repository root with Node 22+, the project dependencies
+and the pinned Emscripten toolchain.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:wasm
+npm run package:electron-starter:web
+```
+
+Open `.build/Electron-Starter.html` in Chromium. It works offline. Choose an
+activity or use the arrows. **Deutsch / English** switches languages between
+runs. Press **Start**. Play PIANO by clicking the keys in the picture, or
+use the computer keyboard. **Q** finishes most activities. At a prompt,
+add Return. **Stop** cancels a run. Shift+Tab moves focus out of the screen.
+
+In TURTLE try the sample buttons in order. In SOLVER press Return before
+sending a command. Each button loads an editable line. Use **Type…** to
+open a text field on a touch device. Select **Edit BASIC** below the display
+to change the whole program. Start runs your version. Try changing the first
+`pianoTempo%=150` to `pianoTempo%=90` and replaying the same tune. Use
+**Restore** to undo your changes or **Save .bas** to download the listing.
+Each language has its own drafts in memory until the page reloads.
+
+The web selector launches the 18 standalone programs and counts distinct
+completed visits. Use native INTRO for the guided tours, file-based CHAIN
+and shared clock. Each web run has a ten-minute limit and a 32 MiB display
+budget. For development serve the built checkout from its root over HTTP
+and open `examples/electron-starter/web/index.html?activity=solver&lang=de`.
+
+## Start the native collection
 
 Use Node.js 22 or later and the [host build tools](https://github.com/CrispStrobe/crispbasic/blob/111dc46599ecbe8a0a2b9d997c4c07ca0ca8ac1f/PORTABILITY.md).
 From the repository root, build both runtimes once and generate the collection:
@@ -30,7 +61,7 @@ interactive window, graphics, keyboard and sound.
 ### Switch languages
 
 The package starts in English. Tap **L** at the welcome, a tour index or
-any tour card to switch immediately. In the browser type **L**, **EN** or
+any tour card to switch immediately. In the native program list type **L**, **EN** or
 **DE** and press Return. The clock, selected entry, visited programs and
 tour position survive the switch. While playing, **Q** returns to the
 launcher where you can change language before starting another activity.
@@ -52,7 +83,9 @@ node .build/electron-starter/run.mjs --lang de turtle
 ```
 
 Game keys, program names and commands like `GRID` and `FREE` stay the same.
-BASIC screen text spells umlauts as ae, oe and ue, and sharp s as ss.
+German text uses ÄÖÜäöüß. GREETER accepts those letters in names and
+greetings. Jörg and JÖRG refer to the same visitor. Source files use UTF-8.
+Tokenized strings use a single Latin-1 byte per German letter.
 Choose `--lang de` on each German launch. The launcher writes no preferences.
 
 ### Take a tour
@@ -129,24 +162,45 @@ standalone runtime or an original-Electron tape image.
 | **DODGEMS** | Choose streets or three linked rings. A circle previews your destination. | T while paused changes course. P starts. Arrows steer on streets. I/O queues an inward/outward crossing, K cancels. 1–9 adjusts speed. |
 | **BIORHYTHMS** | Date arithmetic and three sine waves. A maths exercise with no health prediction. | Return for a sample or enter two dates. Arrows browse, 1–3 isolate, 0 restores all. Z zooms, J jumps, H explains, R edits. |
 | **CLOCK** | A numbered dial, large digital display or both. | Return at hours for noon. 1/2/3 selects a view. Space cycles and 4 resets. |
-| **GOMOKU** | Choose the first player and board colours. Try to make five on a 19 × 19 board. | C changes colours. Arrows or Z/X and colon/slash move. Space places, H explains a move, U takes back, R restarts. Wins and draws persist across rematches. |
+| **GOMOKU** | Choose the first player and board colours. Try to make five on a 19 × 19 board. | T opens six tactical positions. V marks wins. C changes palette, D/O the pieces in setup. Arrows or Z/X and colon/slash move. Space places, H explains a move, U takes back, R restarts. Wins and draws persist across rematches. |
 | **MESSAGE** | Turn over the cassette and see what comes next. | Space flips and continues. B turns back. |
 | **PATTERNS** | Generate crossed fans or radial designs and change them as they draw. | Type two digits. Arrows tune, M mirrors, C recolours, P pauses, Space steps, Return replays, V hides controls, N changes family. |
-| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. |
-| **BUGZAP** | Choose endless play or a ten-try challenge with a record for each speed. | C switches modes. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps. |
+| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. |
+| **BUGZAP** | Choose endless play, ten tries or Storm. | B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps. |
 | **ISLAND** | Watch the changing sky and reflections, palm movement, waves and a sailboat. | 1/2/3 holds day, dusk or night. A resumes cycling. T adds wind, B toggles the boat, P pauses. |
 | **PLANETS** | Follow a moon in front of and behind a rotating globe or explore a system of orbits. | 1/2 freezes a near/far pass. Up/down tilts, left/right steps, G toggles the path, P runs, V switches view. |
 | **BYE** | Review the session and pick a coding experiment. | N changes idea, Space shows the closing screen. Any key returns. |
 | **GREETER** | Teach up to eight visitors individual greetings, then visit again. | Blank name enters guided chat. N changes visitor, T teaches, S changes voice, M asks about mood, F forgets with confirmation. |
 | **RIVERGAME** | Try seven safe crossings. Check who would be left behind before committing. | B switches guided and quick play. 0 travels alone, F/C/G chooses cargo. Space confirms each stage. X cancels, T traces, H hints, U undoes. |
-| **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. PAINT X stamps each step. H lists commands. |
-| **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a maze. T walks. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
+| **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. PAINT X stamps each step. TO and DO define and run shapes. LIST shows them. |
+| **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a small maze, 8/9/0 a large one. T walks. LAB compares 24 robots. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
 
 **Q** exits an activity. At a text prompt press Return as well. Session data
 stays in memory. Names in GREETER, game records, drawings and tunes last only
 for that run of the activity.
 
-## Try a few experiments
+## Five challenges
+
+1. **MARSLANDER** — Press T and watch three graded landings. Press T again
+   to take over at the current speed and fuel level. R starts a scored run.
+   Try S for a survey. When the white arrow reaches a yellow site, try V.
+   You still control the vertical descent.
+2. **BUGZAP** — Press B for Storm. Compare the next award before and after
+   a miss. Escape the marked spot to build an evasion bonus.
+3. **GOMOKU** — At setup press T three times, then V. Try J10. Can you
+   finish after the opponent closes one of the two gaps? H offers a hint.
+4. **TURTLE** — Enter `TO BOX REPEAT 4 [F N; R 90]` on a line of its own.
+   Try `DO BOX 3` in GRID or `DO BOX 120` in FREE. Type `EDIT BOX` and change
+   the angle. Return saves, Down cancels. A second shape may call the first.
+5. **SOLVER** — Press Return and enter `MAZE 7`, `RULE RFLB`, then `GO`.
+   Compare the loop with `RESET`, `RULE LFRB`, `GO`. Type `LAB` to see all
+   24 results. Close with Space. Try `BIG 2`, `RULE BEST`, `GO` for a
+   112-step route through the tunnels.
+
+See the [flight log, tactical trials and book exercises](https://github.com/CrispStrobe/crispbasic/blob/df3c30fb4f22499d44bbfad2a951dc49d389c289/validation/electron-starter-depth-20261210/README.md)
+for worked examples, historical results and repeatable tests.
+
+## More experiments
 
 - **DODGEMS** starts paused. Press `T`, `4`, `I` and look for the destination
   circle. Try `5` before pressing Space. At speeds 1–4 the car can cross
@@ -204,7 +258,7 @@ own. The [game](specs/games.md), [graphics/music](specs/graphics.md) and
 [teaching](specs/teaching.md) specifications explain those interfaces and bounds.
 
 Try a focused edit: change the turn in Turtle's spiral recipe, compare the
-seven Solver layouts, change Bugzap's streak-bonus cap, or adjust the keyboard
+small and large Solver layouts, change Bugzap's streak-bonus cap, or adjust the keyboard
 practice sentences. Change one thing, run it, and compare what you expected
 with what you see. Keep a copy of the working source before experimenting.
 
@@ -236,11 +290,13 @@ npm run test:electron-starter:launcher
 
 The Linux x64 checks execute the real BASIC rules and interactive SDL entry
 points, inspect populated frames, record piano audio, round-trip both kinds of
-packaged source and exercise real relocated launcher journeys. Tests also
-check that all **18 standalone activities in both languages emit for
-`wasm32-brickwright`**. Emission does not by itself qualify compiled execution
-or browser input/audio. The WASM sound backend landed in
-[PR #152](https://github.com/CrispStrobe/crispbasic/pull/152).
+packaged source and exercise real relocated launcher journeys. The additional validation scripts build, link and run **all 36 standalone
+editions** with the independent wasm32-brickwright compiler and Node host.
+Chromium runs the interpreter in both served and offline versions. The
+Brickwright runner and React preview also accepted all 36 journeys when
+supplied with this branch’s runtime. Its stock 40 × 16 display still clips
+text and omits drawing operations. The starter canvas renders 40 × 32.
+The full Brickwright IDE has separate runtime pins.
 
 The [manifest](manifest.json) includes all 15 main names and the four book
 activities. Differences in timing, rules and presentation remain. See

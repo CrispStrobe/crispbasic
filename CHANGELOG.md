@@ -9,6 +9,15 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Add a [single-file bilingual player and BASIC editor](examples/electron-starter/README.md#play-and-edit-in-a-web-browser).
+  Connect all three tone oscillators to their gain nodes and flush incomplete
+  screens before timed keyboard waits. Exercise both language editions in
+  Chromium, the Brickwright runner and the independent compiled WASM host.
+- Add surveys and a three-leg flight tutor, Storm, six tactics exercises,
+  editable drawing procedures and a robot lab with 24 strategies across
+  eleven boards. Use German letters in the launcher, activities and guest
+  book. Record [174 more historical checkpoints](validation/electron-starter-depth-20261210/README.md).
+
 - Complete the [Electron starter collection](examples/electron-starter/README.md)
   with BYE and guided cassette and book tours. Add visitor memory, a turnable
   cassette, manual maze walking, Turtle grid commands, seven-ink sketching,
@@ -17,7 +26,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   direct launches, menu return and a running clock. Switch all 19 activities
   between English and German with L in INTRO or start with `--lang de`.
   Try the three-ring driving course, tactical hints, braking cues, a moving
-  aim guide, paint commands and seven mazes with optional free walking. [Emulator comparison
+  aim guide, paint commands and optional free walking. [Emulator comparison
   and new SDL output](validation/electron-starter-workflows-20261210/README.md)
 
 - The restricted WASM backend now runs `SOUND`, `SOUND OFF`, `ENVELOPE` and

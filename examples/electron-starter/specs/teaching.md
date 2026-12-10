@@ -184,9 +184,9 @@ pressed. Q leaves directly. The last main tour stop returns to free browsing.
 
 ## GREETER
 
-This scripted visitor book stores eight names (up to 24 printable ASCII
-characters), a greeting of up to 34 characters, voice and visit count for
-the duration of the activity. Names match without regard to case. A blank
+This scripted visitor book stores eight names (up to 24 characters, including
+ÄÖÜäöüß and printable ASCII), a greeting of up to 34 characters, voice and visit count for
+the duration of the activity. Names ignore case for ASCII and umlauts. ß stays distinct from SS. A blank
 first name switches to guided chat, also the default on the book tour.
 Choose a mood or skip it, enter a name and teach new visitors a phrase.
 A return visit uses their saved reply. Mood is specific to the visit.
@@ -246,6 +246,21 @@ with 0 near/1 far; `riverStatus%` is 0 for rejected, 1 for safe, 2 for loss and
 `riverHintSteps%` is the number of remaining crossings in the suggested route.
 
 ## TURTLE
+
+### Procedures and counted loops
+
+Use `TO BOX REPEAT 4 [F N; R 90]` followed by `DO BOX 3`. The eight slots
+are shared by both pages and survive CLEAR until exit. Names contain one
+to ten letters. N defaults to 1. Stored definitions can call other shapes.
+Direct and indirect recursion is rejected. LIST shows the slots. EDIT BOX
+loads a complete definition into the input line. Arrows and Backspace edit,
+Return saves and Down cancels. DROP BOX releases the slot. A call to a
+missing definition leaves the picture intact.
+
+GRID accepts `FOR I=1 TO 5:PROCFORWARD(I):PROCRIGHT(90):NEXT` and equality
+guards such as `FOR I=1 TO 6:IF I=3 THEN F I:NEXT`. Arithmetic accepts
+addition, subtraction and multiplication. Validation expands at most 576
+actions before drawing. A single undo reverses the whole operation.
 
 GRID and FREE retain separate pictures, positions, headings, pens, colours,
 512-stroke buffers and 32-command undo histories. The book tour opens in
@@ -353,6 +368,18 @@ input acceptance; `turtleClipped%` and `turtleFull%` report execution limits.
 
 ## SOLVER
 
+### Automatic walks
+
+In the prompt, LAB compares every permutation of forward, right, back and
+left from S facing north. A repeated position and heading identifies a cycle.
+Space dismisses the comparison. RULE RFLB tries right, forward, left, then
+back. RULE BEST uses breadth-first search from the current position. STEP
+makes a single decision. GO runs until the exit, a cycle, a dead end or a
+pause. Press a key to pause. GO resumes. RESET restarts the walk. Use SAFE
+to leave the unrestricted manual mode before using a robot.
+
+### Manual walks
+
 T switches between editing and walking. The turtle starts at S facing north.
 Left/right turns by 90 degrees, down reverses and up or Space moves forward
 one cell. WASD also works. The screen reports the cell ahead, heading, last
@@ -374,6 +401,8 @@ A valid route stops on reaching the exit, a blocking wall or the outer edge.
 
 | Command | Effect |
 | --- | --- |
+| `BIG 0` to `BIG 3` | Load a blank 30 × 20 board, Weirs, Tunnels or Courtyards. |
+| `FOR I=1 TO 3:F I:NEXT` | Take successively longer legs. Validate all iterations before moving. |
 | `MAZE 4` or `PROCGETMAZE(4)` | Load a fresh maze from 1 to 7, clearing edits. |
 | `F 2`, `R 90`, `L 90` | Advance or turn. Accepts FORWARD, RIGHT and LEFT, including the parenthesised PROC spellings used by TURTLE. |
 | `PU`, `PD` | Lift or lower the pen. PENUP, PENDOWN, PROCPENUP and PROCPENDOWN also work. |
@@ -383,7 +412,7 @@ A valid route stops on reaching the exit, a blocking wall or the outer edge.
 | `SAFE` | Leave FREE and restart the walk with wall checks, hints and scoring. |
 
 Join turns, steps and pen commands with `:` or `;`. Enter other commands on
-their own. Use positive integer arguments up to three digits. Turns take
+their own. Short moves use positive integer arguments up to three digits. Parenthesized PROCFORWARD accepts 2.5 as two steps. Turns take
 multiples of 90 degrees through 360, or 45 degrees through 360 in FREE.
 As in GRID, input is uppercased. Type `MAZE 4`, then `F 2`, then
 `R 90:F 9:L 90:F 4:L 90:F 7` for a shortest path. Try the
@@ -393,7 +422,7 @@ movement resets the trail so shortcuts cannot affect the score.
 
 ### Editing and search
 
-An original 17 by 11 maze lets the user edit walls and endpoints and inspect a
+The small 17 by 11 maze lets the user edit walls and endpoints and inspect a
 breadth-first search. The 15 by 9 interior is editable; the outer walls remain
 fixed. Start and exit remain open and distinct. Choosing a layout resets
 the cursor to its start, restores the preset endpoints and clears the search.
@@ -402,19 +431,20 @@ to (6,8). Layouts 6 and 7 go from (1,5) to (15,5).
 
 | Key | Action |
 | --- | --- |
-| Arrows or `W/A/S/D` | Move the editor cursor inside x 1..15, y 1..9. |
+| Arrows or `W/A/S/D` | Move within 15 × 9 or 30 × 20 editable cells. |
 | Space | Toggle an interior wall unless the cursor is on an endpoint. |
 | `B`, `E` | Set the beginning or exit at the cursor, opening that cell; refuse to overlap the other endpoint. The display labels these cells S and E. |
 | `P` | Start a fresh search when no search is running; otherwise pause/resume the current search. |
 | `N` | Expand exactly one queued cell and leave the search paused; start a fresh search first if necessary. |
 | `X` | Stop and clear the search, retaining the maze, endpoints and cursor. |
 | `1` or `R` | Restore the original long-corridor layout. |
-| `2` or `C` | Clear interior walls and restore the default endpoints/cursor. |
+| `2` or `C` | 2 loads the empty small board. C clears at the current scale. |
 | `3` | Load the gates layout. |
 | `4` | Walk around a single long wall. |
 | `5` | Steer through a slalom of narrow gaps. |
 | `6` | Explore a field of pillars with an open central aisle. |
 | `7` | Compare two equally short outer routes. |
+| `8`, `9`, `0` | Weirs, Tunnels and Courtyards. Their shortest paths have 68, 112 and 68 steps respectively. |
 | `Q` | Exit, including during search. |
 
 A running, unpaused search expands one queued cell per main-loop tick. Pause
@@ -427,7 +457,7 @@ The display distinguishes queued frontier cells, expanded cells, the currently
 expanded cell, the shortest reconstructed route and the editor cursor. It
 reports explored count, remaining frontier count, paused/running state, and the
 shortest route length in steps. Each cell is enqueued at most once. Searches and
-route reconstruction are bounded by the 187 cells; a blocked route reports
+route reconstruction are bounded by the 135 or 600 interior cells. On either board a blocked route reports
 failure instead of looping. The queue/board arrays are allocated once and
 reused by clear, reset and layout changes.
 

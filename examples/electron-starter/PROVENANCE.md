@@ -136,3 +136,12 @@ its fonts. BBCSDL's existing notices remain applicable.
 Original Electron execution, exact historical timings and pixel-identical
 output are not established by modern SDL execution. Track each qualification
 separately in the manifest and README.
+
+## Further observations on 10 December
+
+A [second set of keyboard trials](https://github.com/CrispStrobe/crispbasic/blob/df3c30fb4f22499d44bbfad2a951dc49d389c289/validation/electron-starter-depth-20261210/README.md)
+records user inputs, display hashes and observations for MARSLANDER,
+BUGZAP, GOMOKU, TURTLE and SOLVER. The practice pilot, survey routes,
+Storm, teaching positions, drawing procedures, rule lab, generated mazes
+and browser interface are original work. The offline player embeds the
+current CrispBASIC WASM interpreter, its dependencies and their notices.

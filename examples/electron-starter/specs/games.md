@@ -79,6 +79,18 @@ limits, pause, and restart persistence.
 
 ## MARSLANDER — Mars Courier
 
+**T** starts a three-stop practice route through the normal physics loop.
+Press T again to fly from the current state. Practice never updates the
+record. **R** starts the scored two-pad run. **S** cycles three four-site
+surveys with horizontal wrap and minimum distances of 230, 350 and 500.
+Yellow sites qualify. White sites permit a landing and launch without
+credit. A credited survey stop adds 30 fuel up to 100, with another 10
+for the softest grade. Each newly visited site in a set adds 500 points.
+**V** brakes lateral drift with a 63-degree counter-burn. The arrow estimates
+the stopping position. Vertical control remains with the pilot.
+
+### Standard delivery
+
 A small yellow craft flies over filled red terrain under a black sky. These
 colours follow the observed motif; terrain vertices, craft geometry and screen
 text are newly authored. Two pads occupy x=220..410 at height 170 and
@@ -140,6 +152,12 @@ fuel, and swept terrain contacts.
 
 ## BUGZAP — Bugzap
 
+**B** starts Storm. A miss costs a drop and each drop adds five to the
+next award. A spark targets the marked location. Evading it adds ten to the
+next hit, capped at thirty. A hit clears any incoming spark. D, R and E show
+the drop, streak and evasion components. Each speed has a separate Storm
+record. **B** returns to the standard game.
+
 **C** starts a ten-try challenge or returns to endless mode. A row of
 markers tracks completed attempts. A plus marks a hit and a minus a miss.
 The tenth attempt must finish before the result is graded. The report shows
@@ -187,6 +205,13 @@ hits and misses, bounded streak bonuses, defeat, help/pause state, difficulty
 changes, shot accounting and retained best score.
 
 ## GOMOKU — Fivefold
+
+**T** at setup starts six tactics exercises. T advances and R retries.
+**H** offers a move. **V** reveals immediate wins for each side, even when
+one square serves both players. Try position 3 for a crossing fork or 5 for
+competing wins. The opening objective earns credit once. Undo permits another
+line of play. Puzzle results stay separate from match totals. In setup **D**
+and **O** change individual marker colours and avoid a colour clash.
 
 Twenty grid lines enclose **19 by 19 cells**. C cycles Classic, Night and
 Paper in setup or during play. Human counters are solid and computer

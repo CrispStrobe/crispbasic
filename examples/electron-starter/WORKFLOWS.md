@@ -40,8 +40,8 @@ The book exercises are described in Masoud Yazdani,
 [*Start Programming with the Electron*](https://archive.org/details/addison-wesley-start-programming-with-the-electron),
 Addison-Wesley, 1983, chapter 6, p. 46 for the maze example. At the historical
 SOLVER prompt we typed `PROCGETMAZE(1)` and used movement commands. We saw
-additional layouts with 2 and 7. Our solver uses seven independent layouts and
-interactive steps.
+additional layouts with 2 and 7. Our solver offers seven small boards, three large puzzles and
+an empty 30 × 20 field. All support interactive steps.
 
 In our TURTLE, select `GRID` first (automatic on the book tour). Enter each
 of the following lines with Return. These are user inputs tested on the
@@ -81,3 +81,26 @@ trial with this driver. No conversion to hardware seconds is assumed.
 | BUGZAP, `fire-10`, `fire-20`, `fire-35`, `fire-55` | Wait 10, 20, 35 or 55 ticks after starting. Hold X for 45, then use the same three Space holds. Final scores were 0, 20, 70 and 50 respectively. Positive runs flagged a new record. These are totals across the input sequence, not known per-hit awards. | At speed 1 follow the aim marker. Compare an early hit with a lower one. The score display separates the drop and streak bonuses. |
 | TURTLE and SOLVER, `turtle-paint` and `solver-paint` | The programs accepted `PROCCHANGEPAINT("X")`, colon-separated turns and moves, and 45-degree turns. In SOLVER a pen-up diagonal entered a wall. Another command marked a wall cell. | Try a paint stamp in GRID. In SOLVER, use Return then FREE for unrestricted walking. SAFE restarts the scored route. The walls in the editor stay intact. |
 | ISLAND and PLANETS | The later captures show water down to the lower edge and two full overlapping foreground globes. Subsequent frames show the waves change and the small yellow object move. | Pause the sea or freeze a moon pass and change the tilt. |
+
+## Follow-up runs and exercises
+
+The [second series](https://github.com/CrispStrobe/crispbasic/blob/df3c30fb4f22499d44bbfad2a951dc49d389c289/validation/electron-starter-depth-20261210/README.md)
+adds 18 trials with 174 repeatable display checkpoints. Use the linked
+inputs and hashes to test these observations independently.
+
+* **MARSLANDER** gave 10, 20, 30, 40 and 50 points on successive credited
+  landings, with fuel readings of 112, 129, 146, 163 and 180. A separate
+  vertical hop returned too close and left the score at 10. Net fuel
+  includes consumption. The 35 m/s impact at the end failed.
+* **BUGZAP** gave 0, 20, 50 and 70 after individual bursts with at most
+  one visible contact each. During the long miss, the early descent samples
+  were usually six callbacks apart, the last four or five. With no firing
+  the target was still on row 2 at callback 437. The archive shows final
+  totals. An exact internal award formula remains undetermined.
+* **GOMOKU** blocked broken fours on K10 and L10. In a separate race K5
+  finished its own five. Playing the E7 fork immediately lost to P3. Blocking
+  P3 first, then playing E7 after R1, allowed E8 to win after F7.
+* **Book activities** accepted selected arithmetic and counted loop forms.
+  An IF inside one archived FOR line left the position unchanged. Our TURTLE
+  checks the guard on each iteration. SOLVER offers an optional FREE mode,
+  editable large maps and automation alongside its default wall checks.

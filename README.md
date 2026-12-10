@@ -51,9 +51,16 @@ The [starter collection](examples/electron-starter/README.md) covers all
 book. Build the native and full SDL runtimes, run `npm run package:electron-starter`
 and launch `node .build/electron-starter/run.mjs`. Add `--lang de` to start
 in German. **L** switches English and German at the welcome or during tour
-selection. In the browser use **L** then Return. Press **G** for a guided tour
+selection. In the program list use **L** then Return. Press **G** for a guided tour
 from INTRO through BYE or **Space** to choose an activity. Try a keyboard hunt,
 draw in seven inks, record a tune or walk a maze before watching the search.
+
+For **offline browser play and editing**, install the development dependencies
+and run `npm run build:wasm` followed by `npm run package:electron-starter:web`.
+Open `.build/Electron-Starter.html` in Chromium. Try T for the MARSLANDER
+practice flight or GOMOKU tactics, B for BUGZAP Storm, and LAB at the SOLVER
+prompt. The [worked examples and replay evidence](validation/electron-starter-depth-20261210/README.md)
+include editable TURTLE procedures, 30 × 20 mazes and bilingual runtime checks.
 
 These independently written BSD-3-Clause programs target modern BBCSDL.
 [Emulator observations](examples/electron-starter/WORKFLOWS.md) describe how

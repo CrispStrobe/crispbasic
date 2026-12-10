@@ -52,3 +52,10 @@ in 22 steps including the two steps taken before the wall.
 These new layouts, rule choices and parsers are independent. Neither activity
 runs arbitrary BASIC from its prompt. See the [teaching
 specification](specs/teaching.md) for controls and limits.
+
+## More experiments
+
+[Further prompt trials and exercises](https://github.com/CrispStrobe/crispbasic/blob/df3c30fb4f22499d44bbfad2a951dc49d389c289/validation/electron-starter-depth-20261210/book.md)
+cover arithmetic, fractional distances, counted loops, guard conditions and
+maze selection. Try defining a shape that calls another one. In SOLVER compare
+the shortest path on BIG 1 before and after closing the gate at (29,7).
