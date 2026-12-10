@@ -82,6 +82,22 @@ export async function playStarter(page, url) {
                     const sample = x => context.getImageData(x, 271, 1, 2).data;
                     return sample(300)[0] === 255 && sample(300)[4] === 0 && sample(20)[0] === 0;
                 });
+                // Undo the span, restore line mode and try the drawing lesson.
+                // The interpreter streams VDU bytes, so the canvas must check
+                // blank seeds and flood four independent regions itself.
+                for (const k of [...'ufrrr++6tkkk', 'Enter', ...'8nn5g', 'Enter']) await press(k);
+                const panes = painted => {
+                    const ctx = document.querySelector('canvas').getContext('2d');
+                    const rgb = (x,y) => ctx.getImageData(x,y,1,1).data.slice(0,3).join(',');
+                    return rgb(320,256) === '78,222,218' && rgb(160,160) === '0,0,0' &&
+                        [[300,251],[340,251],[300,291],[340,291]].every(([x,y]) =>
+                            rgb(x,y) === (painted ? '238,132,229' : '0,0,0'));
+                };
+                await page.waitForFunction(panes, true);
+                await press('u');
+                await page.waitForFunction(panes, false);
+                await press('y');
+                await page.waitForFunction(panes, true);
             } else if (id === 'solver') {
                 await press('9');
                 await press('Enter');

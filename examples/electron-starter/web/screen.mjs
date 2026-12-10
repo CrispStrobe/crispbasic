@@ -66,6 +66,36 @@ export function createScreen(canvas) {
         while (right < 639 && blank(right + 1)) right++;
         ctx.fillRect(left, y, right - left + 1, 1);
     }
+    // PLOT 133 fills the four-connected background at the seed. As with
+    // PLOT 77, SKETCH uses black paper. Mark spans in a private snapshot
+    // so revisiting a region never requires another canvas readback.
+    function bucket(x, y) {
+        if (x < 0 || x >= 640 || y < 0 || y >= 512) return;
+        const pixels = ctx.getImageData(0, 0, 640, 512).data;
+        const blank = i => !(pixels[4 * i] || pixels[4 * i + 1] || pixels[4 * i + 2]);
+        const pending = [640 * y + x];
+        while (pending.length) {
+            const seed = pending.pop();
+            if (!blank(seed)) continue;
+            const row = Math.floor(seed / 640), start = row * 640;
+            let left = seed, right = seed;
+            while (left > start && blank(left - 1)) left--;
+            while (right < start + 639 && blank(right + 1)) right++;
+            ctx.fillRect(left - start, row, right - left + 1, 1);
+            let above = false, below = false;
+            for (let i = left; i <= right; i++) {
+                pixels[4 * i] = 1;
+                // Queue just one seed per adjoining run, including any
+                // run that may extend past either end of this span.
+                const up = row > 0 && blank(i - 640);
+                const down = row < 511 && blank(i + 640);
+                if (up && !above) pending.push(i - 640);
+                if (down && !below) pending.push(i + 640);
+                above = up;
+                below = down;
+            }
+        }
+    }
     function plot([op, xl, xh, yl, yh]) {
         const x = signed(xl, xh) + (op & 4 ? 0 : gx);
         const y = signed(yl, yh) + (op & 4 ? 0 : gy);
@@ -84,6 +114,7 @@ export function createScreen(canvas) {
                 ctx.closePath(); ctx.fill(); break;
             case 96:
                 ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1); break;
+            case 128: bucket(Math.floor(x1), Math.floor(y1)); break;
             case 144: case 152:
                 ctx.arc(x0, y0, Math.hypot(x1 - x0, y1 - y0), 0, 2 * Math.PI);
                 if (op & 8) ctx.fill(); else ctx.stroke();
@@ -102,6 +133,7 @@ export function createScreen(canvas) {
         const [n, m, red, green, blue] = params;
         switch (code) {
         case 0: case 6: case 7: break;
+        case 1: break; // VDU 1 sends one byte to the printer without changing the display.
         case 4: graphics = false; break;
         case 5: graphics = true; break;
         case 8: col = Math.max(0, col - 1); break;

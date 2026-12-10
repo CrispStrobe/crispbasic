@@ -23,6 +23,7 @@ REPEAT
   key$=FNsketchUpper$(INKEY$(5))
   IF key$<>"" AND key$<>"Q" PROCsketchAction(key$)
 UNTIL key$="Q"
+IF NOT sketchHelp% AND sketchShape%>0 PROCsketchCancel:PROCsketchStatus
 IF NOT sketchHelp% PROCsketchReplay
 ON
 ENDPROC
@@ -30,7 +31,7 @@ ENDPROC
 DEF PROCsketchInit
 PRIVATE allocated%
 sketchLimit%=512
-IF NOT allocated% DIM sketchLines%(511,5):allocated%=TRUE
+IF NOT allocated% DIM sketchLines%(511,7):allocated%=TRUE
 sketchX%=640:sketchY%=480
 sketchAnchorX%=sketchX%:sketchAnchorY%=sketchY%
 sketchOldX%=sketchX%:sketchOldY%=sketchY%
@@ -38,7 +39,8 @@ sketchPen%=TRUE:sketchColour%=1:sketchStep%=16
 sketchMark%=FALSE:sketchRedraw%=FALSE:sketchCount%=0:sketchStored%=0
 sketchShape%=0:sketchFilled%=FALSE:sketchHelp%=FALSE:sketchCleared%=0
 sketchTape%=FALSE:sketchSpan%=FALSE:sketchTravel%=FALSE
-sketchNotice$="Space: cassette keys. H: drawing guide."
+sketchMirror%=0:sketchBrush%=0:sketchStream%=FALSE
+sketchNotice$="Enter makes a dot. H shows a lesson."
 ENDPROC
 
 DEF FNsketchClamp(value%,minimum%,maximum%)
@@ -72,15 +74,20 @@ REM One history slot per gesture, including an entire filled shape.
 sketchLines%(sketchCount%,0)=x%:sketchLines%(sketchCount%,1)=y%
 sketchLines%(sketchCount%,2)=sketchX%:sketchLines%(sketchCount%,3)=sketchY%
 sketchLines%(sketchCount%,4)=sketchColour%:sketchLines%(sketchCount%,5)=kind%
+sketchLines%(sketchCount%,6)=sketchMirror%:sketchLines%(sketchCount%,7)=sketchBrush%
 sketchCount%+=1:sketchStored%=sketchCount%:sketchCleared%=0
 sketchMark%=TRUE
 ENDPROC
 
 DEF FNsketchKind
+REM Keep history codes 0..6 stable. 7 bucket, 8/9 outline/solid triangle.
+IF sketchShape%=5 =7
+IF sketchShape%=4 =8+ABS(sketchFilled%)
 IF sketchFilled% AND sketchShape%>1 =sketchShape%+2
 =sketchShape%
 
 DEF FNsketchReady
+IF sketchShape%=5 =sketchColour%>0
 IF sketchShape%=1 =sketchX%<>sketchAnchorX% OR sketchY%<>sketchAnchorY%
 =sketchX%<>sketchAnchorX% AND sketchY%<>sketchAnchorY%
 
@@ -95,6 +102,7 @@ sketchNotice$="Move to size. Enter draws. X cancels."
 ENDPROC
 
 DEF PROCsketchFinish
+IF sketchShape%=5 AND sketchColour%=0 sketchNotice$="Choose an ink from 1 to 7 first.":ENDPROC
 IF NOT FNsketchReady THEN
   sketchNotice$="Move across AND down or up for area."
   IF sketchShape%=1 sketchNotice$="Move away from the start of the line."
@@ -159,14 +167,21 @@ IF INSTR("01234567",key$)>0 THEN
 ENDIF
 IF key$="+" OR key$="=" OR key$="]" sketchStep%=FNsketchClamp(sketchStep%*2,4,64)
 IF key$="-" OR key$="[" sketchStep%=FNsketchClamp(sketchStep% DIV 2,4,64)
-kind%=INSTR("LBO",key$)
+IF key$="R" sketchMirror%=(sketchMirror%+1) MOD 4:sketchNotice$="R cycles symmetry. U undoes one mark."
+IF key$="E" sketchBrush%=(sketchBrush%+1) MOD 3:sketchNotice$="E sets the width of lines and dots."
+kind%=INSTR("LBOTG",key$)
 IF kind%>0 PROCsketchStart(kind%)
 IF sketchShape%<>0 THEN
-  IF key$=" " AND sketchShape%>1 sketchFilled%=NOT sketchFilled%
+  IF key$=" " AND sketchShape%>1 AND sketchShape%<5 sketchFilled%=NOT sketchFilled%
   IF code%=13 PROCsketchFinish
   IF key$="X" OR code%=8 OR code%=127 PROCsketchCancel
   IF key$="U" OR key$="Y" OR key$="C" sketchNotice$="Enter to finish first, or X to cancel."
   ENDPROC
+ENDIF
+IF code%=13 THEN
+  IF sketchCount%>=sketchLimit% sketchNotice$="Picture full: U undo, C clear, P lift.":ENDPROC
+  PROCsketchRecord(sketchX%,sketchY%,0)
+  sketchNotice$="Dot placed. E changes its size."
 ENDIF
 IF key$="U" PROCsketchUndo
 IF key$="Y" PROCsketchRedo
@@ -255,22 +270,50 @@ NEXT
 REM A preview uses the actual ink, even when erasing a filled area.
 IF sketchShape%>0 AND FNsketchReady THEN
   GCOL 0,sketchColour%
-  PROCsketchPlot(sketchAnchorX%,sketchAnchorY%,sketchX%,sketchY%,FNsketchKind)
+  PROCsketchStamp(sketchAnchorX%,sketchAnchorY%,sketchX%,sketchY%,FNsketchKind,sketchMirror%,sketchBrush%)
 ENDIF
 ENDPROC
 
 DEF PROCsketchStroke(index%)
 IF index%<0 OR index%>=sketchCount% ENDPROC
 GCOL 0,sketchLines%(index%,4)
-PROCsketchPlot(sketchLines%(index%,0),sketchLines%(index%,1),sketchLines%(index%,2),sketchLines%(index%,3),sketchLines%(index%,5))
+PROCsketchStamp(sketchLines%(index%,0),sketchLines%(index%,1),sketchLines%(index%,2),sketchLines%(index%,3),sketchLines%(index%,5),sketchLines%(index%,6),sketchLines%(index%,7))
 ENDPROC
 
-DEF PROCsketchPlot(x%,y%,endX%,endY%,kind%)
+DEF PROCsketchStamp(x%,y%,ex%,ey%,kind%,mirror%,brush%)
+REM Preview and replay use the same reflections about x=640 and y=480.
+PROCsketchPlot(x%,y%,ex%,ey%,kind%,brush%)
+IF (mirror% AND 1)<>0 PROCsketchPlot(1280-x%,y%,1280-ex%,ey%,kind%,brush%)
+IF (mirror% AND 2)<>0 PROCsketchPlot(x%,960-y%,ex%,960-ey%,kind%,brush%)
+IF mirror%=3 PROCsketchPlot(1280-x%,960-y%,1280-ex%,960-ey%,kind%,brush%)
+ENDPROC
+
+DEF FNsketchBlank(x%,y%)
+REM BBCSDL can start a flood BESIDE a seed on ink. Check it first.
+REM A write-only VDU reports 255. Its canvas checks the seed instead.
+IF sketchStream% =TRUE
+ON ERROR LOCAL IF ERR=255 THEN sketchStream%=TRUE:=TRUE ELSE RESTORE ERROR:ERROR ERR,REPORT$
+=POINT(x%,y%)=0
+
+DEF PROCsketchPlot(x%,y%,endX%,endY%,kind%,brush%)
 LOCAL width%,height%
 REM Fill a horizontal span only as far as existing ink (or the frame).
 IF kind%=6 PLOT 77,endX%,endY%:ENDPROC
+IF kind%=7 THEN
+  IF FNsketchBlank(endX%,endY%) PLOT 133,endX%,endY%
+  ENDPROC
+ENDIF
+IF kind%>=8 THEN
+  MOVE x%,y%
+  IF kind%=9 THEN
+    MOVE endX%,y%:PLOT 85,x%,endY%
+  ELSE
+    DRAW endX%,y%:DRAW x%,endY%:DRAW x%,y%
+  ENDIF
+  ENDPROC
+ENDIF
 IF kind%<2 THEN
-  MOVE x%,y%:DRAW endX%,endY%
+  PROCsketchLine(x%,y%,endX%,endY%,brush%)
   ENDPROC
 ENDIF
 width%=ABS(endX%-x%):height%=ABS(endY%-y%)
@@ -282,11 +325,47 @@ IF kind%=3 ELLIPSE x%+width%/2,y%+height%/2,width%/2,height%/2
 IF kind%=5 ELLIPSE FILL x%+width%/2,y%+height%/2,width%/2,height%/2
 ENDPROC
 
+DEF PROCsketchLine(x%,y%,ex%,ey%,brush%)
+LOCAL radius%,length,sideX%,sideY%
+IF brush%=0 THEN
+  IF x%=ex% AND y%=ey% PLOT 69,x%,y%:ENDPROC
+  MOVE x%,y%:DRAW ex%,ey%
+  ENDPROC
+ENDIF
+REM Round caps plus two triangles. The perpendicular keeps a diagonal
+REM stroke as wide as a horizontal one, independent of the step size.
+radius%=brush%*6
+CIRCLE FILL x%,y%,radius%
+IF x%=ex% AND y%=ey% ENDPROC
+length=SQR((ex%-x%)^2+(ey%-y%)^2)
+sideX%=INT((ey%-y%)*radius%/length+0.5)
+sideY%=INT((x%-ex%)*radius%/length+0.5)
+MOVE x%+sideX%,y%+sideY%:MOVE x%-sideX%,y%-sideY%
+PLOT 85,ex%+sideX%,ey%+sideY%:PLOT 85,ex%-sideX%,ey%-sideY%
+CIRCLE FILL ex%,ey%,radius%
+ENDPROC
+
 DEF FNsketchName$(ink%)
 =MID$("ERASE  RED    GREEN  YELLOW BLUE   MAGENTACYAN   WHITE  ",ink%*7+1,7)
 
 DEF PROCsketchStatus
-LOCAL pen$,i%,label$,column%,tool$,message$
+LOCAL pen$,i%,label$,column%,tool$,message$,mirror$,brush$
+COLOUR 6
+PRINT TAB(0,1);SPC(39)
+IF sketchShape%=0 THEN
+  PRINT TAB(0,1);"G bucket    T triangle    Enter dot"
+ELSE
+  PRINT TAB(0,1);"Preview    Enter draws    X cancels"
+ENDIF
+mirror$="off"
+IF sketchMirror%=1 mirror$="left-right"
+IF sketchMirror%=2 mirror$="top-bottom"
+IF sketchMirror%=3 mirror$="both axes"
+brush$="fine"
+IF sketchBrush%=1 brush$="medium"
+IF sketchBrush%=2 brush$="bold"
+PRINT TAB(0,5);SPC(39)
+PRINT TAB(0,5);"R mirror ";mirror$;TAB(21,5);"E line ";brush$
 COLOUR 7
 PRINT TAB(0,2);SPC(39)
 PRINT TAB(0,2);"X ";sketchX%;"  Y ";sketchY%;"  STEP ";sketchStep%;"  MARKS ";sketchCount%;"/512"
@@ -306,16 +385,23 @@ IF sketchShape%=0 THEN
     PRINT TAB(9,3);"WASD/arrows F fill Space: tape"
   ENDIF
 ELSE
-  tool$="LINE"
-  IF sketchShape%=2 tool$="BOX"
-  IF sketchShape%=3 tool$="OVAL"
-  PRINT TAB(0,3);tool$;" ";ABS(sketchX%-sketchAnchorX%);" x ";ABS(sketchY%-sketchAnchorY%)
-  IF sketchShape%>1 THEN
-    label$="Space to fill"
-    IF sketchFilled% label$="Space for outline"
-    PRINT TAB(20,3);label$
+  IF sketchShape%=5 THEN
+    PRINT TAB(0,3);"BUCKET   Move onto black. Pick 1-7."
+    message$="Check the area before pressing Enter."
+    IF sketchColour%=0 message$="Choose an ink from 1 to 7 first."
+  ELSE
+    tool$="LINE"
+    IF sketchShape%=2 tool$="BOX"
+    IF sketchShape%=3 tool$="OVAL"
+    IF sketchShape%=4 tool$="TRIANGLE"
+    PRINT TAB(0,3);tool$;" ";ABS(sketchX%-sketchAnchorX%);" x ";ABS(sketchY%-sketchAnchorY%)
+    IF sketchShape%>1 THEN
+      label$="Space to fill"
+      IF sketchFilled% label$="Space for outline"
+      PRINT TAB(20,3);label$
+    ENDIF
+    IF FNsketchReady message$="0-7 ink. Arrows adjust the preview."
   ENDIF
-  IF FNsketchReady message$="Enter draws   X cancels   0-7 ink"
 ENDIF
 COLOUR 7
 PRINT TAB(0,4);message$
@@ -339,10 +425,15 @@ ENDPROC
 
 DEF PROCsketchCursor
 REM Black surround and white tips stay visible on any of the seven inks.
+IF (sketchMirror% AND 1)<>0 AND sketchX%<>640 PROCsketchEcho(1280-sketchX%,sketchY%)
+IF (sketchMirror% AND 2)<>0 AND sketchY%<>480 PROCsketchEcho(sketchX%,960-sketchY%)
+IF sketchMirror%=3 AND sketchX%<>640 AND sketchY%<>480 PROCsketchEcho(1280-sketchX%,960-sketchY%)
 GCOL 0,0
 IF sketchShape%>0 RECTANGLE sketchAnchorX%-8,sketchAnchorY%-8,16,16
-RECTANGLE FILL sketchX%-12,sketchY%-2,24,4
-RECTANGLE FILL sketchX%-2,sketchY%-12,4,24
+RECTANGLE FILL sketchX%-12,sketchY%-2,8,4
+RECTANGLE FILL sketchX%+4,sketchY%-2,8,4
+RECTANGLE FILL sketchX%-2,sketchY%-12,4,8
+RECTANGLE FILL sketchX%-2,sketchY%+4,4,8
 GCOL 0,7
 IF sketchShape%>0 RECTANGLE sketchAnchorX%-10,sketchAnchorY%-10,20,20
 LINE sketchX%-12,sketchY%,sketchX%-4,sketchY%
@@ -352,6 +443,11 @@ LINE sketchX%,sketchY%+4,sketchX%,sketchY%+12
 GCOL 0,sketchColour%
 ENDPROC
 
+DEF PROCsketchEcho(x%,y%)
+GCOL 0,0:CIRCLE x%,y%,12
+GCOL 0,3:CIRCLE x%,y%,8
+ENDPROC
+
 DEF PROCsketchGuide
 CLS
 COLOUR 6
@@ -359,23 +455,26 @@ PRINT TAB(1,1);"SKETCH    /    Drawing with the keys"
 COLOUR 7
 PRINT TAB(1,3);"Arrows move. +/- changes step size."
 PRINT TAB(1,4);"J K up-left/right, N M down-left/right"
-PRINT TAB(1,6);"0 erases. 1-7 draw in colour."
-PRINT TAB(1,7);"8 moves until you choose an ink."
-PRINT TAB(1,8);"P lifts or lowers the pen manually."
-PRINT TAB(1,10);"F fills a row between drawn edges."
-PRINT TAB(1,11);"Press F again for lines with WASD."
-PRINT TAB(1,12);"Space switches to cassette controls."
-PRINT TAB(1,13);"There D draws lines. F fills rows."
+PRINT TAB(1,5);"0 erases. 1-7 draw in colour."
+PRINT TAB(1,6);"8 moves until you choose an ink."
+PRINT TAB(1,7);"P lifts or lowers the pen manually."
+PRINT TAB(1,8);"E changes width. Enter adds a dot."
+PRINT TAB(1,9);"R mirrors marks at the gold circles."
+PRINT TAB(1,10);"F fills a row. F again draws lines."
+PRINT TAB(1,11);"Space switches to cassette controls."
+PRINT TAB(1,12);"There D draws lines. F fills rows."
 COLOUR 3
-PRINT TAB(1,15);"Try a window"
+PRINT TAB(1,14);"Make a stained glass window"
 COLOUR 7
-PRINT TAB(1,17);"1. Press B to mark a corner."
-PRINT TAB(1,18);"2. Move diagonally to size the box."
-PRINT TAB(1,19);"3. Pick 6 for cyan. Space swaps"
-PRINT TAB(4,20);"between outline and filled shapes."
-PRINT TAB(1,21);"4. Enter draws. X backs out."
-PRINT TAB(1,23);"Try O for an oval or L for a line."
-PRINT TAB(1,24);"Shapes work even with the pen up."
+PRINT TAB(1,15);"1. Start at centre. Press R 3 times."
+PRINT TAB(1,16);"2. Try + + 6 T K K K and Enter."
+PRINT TAB(1,17);"3. Press 8 N N to move inside."
+PRINT TAB(1,18);"4. Try 5 G to preview a bucket fill."
+PRINT TAB(1,19);"5. Enter paints all four panes."
+PRINT TAB(1,21);"G only spreads through black."
+PRINT TAB(1,22);"X cancels and goes back to the start."
+PRINT TAB(1,23);"B box, O oval, T triangle or L line."
+PRINT TAB(1,24);"Space fills shapes or outlines them."
 PRINT TAB(1,26);"U undoes a mark. Y redoes it."
 PRINT TAB(1,27);"C clears. U restores before you draw."
 COLOUR 6

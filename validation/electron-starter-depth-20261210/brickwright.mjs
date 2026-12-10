@@ -71,7 +71,7 @@ export async function checkConsumer(page, origin) {
     };
     const pitches = {piano: [53, 61], bugzap: [176], gomoku: [140]};
     const checkpoints = {
-        piano: [/Backspace undo/, /Rücktaste löscht/],
+        piano: [/Backspace delete/, /Rücktaste löscht/],
         sketch: [/ROW FILL/, /FÜLLEN/],
         clock: [/HOURS/, /STUNDEN/],
         patterns: [/Fans 34/, /Fächer 34/],

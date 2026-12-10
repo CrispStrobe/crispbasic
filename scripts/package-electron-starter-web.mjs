@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // One self-contained browser player. Source and worker are built from the same
-// checkout. No text substitution in BASIC or fetch interception at runtime.
+// checkout. The guided launcher adapts CHAIN in bundled listings only.
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {readFile, rename, writeFile} from 'node:fs/promises';
@@ -30,9 +30,9 @@ export async function packageStarterWeb() {
         throw Error('WASM runtime does not match its build receipt. Run npm run build:wasm.');
     }
     const files = {'manifest.json': manifest, 'de/activities.json': cards};
-    const inputs = await Promise.all(manifest.programs.filter(p => p.id !== 'intro').map(async ({id, file}) => {
+    const inputs = await Promise.all(manifest.programs.map(async ({id, file}) => {
         const [source, dictionary] = await Promise.all([read(base + file), json(base + 'de/' + id + '.json')]);
-        germanStarterSource(source.toString(), id, dictionary);
+        germanStarterSource(source.toString(), id, dictionary, manifest.programs, cards);
         return {[file]: source.toString(), ['de/' + id + '.json']: dictionary};
     }));
     for (const input of inputs) Object.assign(files, input);

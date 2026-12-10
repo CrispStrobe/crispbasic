@@ -101,9 +101,9 @@ test('MESSAGE shows the reverse side and lets the reader flip back', async t => 
 
 test('PIANO keeps the score across layouts and explains both rows when asked', async t => {
     const {text} = await runSDL(t, 'piano', '', {main: true, keys: 'A\t4C?xOZP\tQ'});
-    assert.match(text, /Studio[\s\S]*Electron[\s\S]*Print ON  2\/24  1\/4[\s\S]*Note C4/);
-    assert.match(text, /ONE TUNE, TWO KEYBOARDS[\s\S]*Print OFF  2\/24[\s\S]*Note A3/);
-    assert.match(text, /Studio[\s\S]*Print ON  2\/24/);
+    assert.match(text, /Studio[\s\S]*Electron[\s\S]*Print ON  2\/96  1\/4[\s\S]*Note C4/);
+    assert.match(text, /ONE TUNE, TWO KEYBOARDS[\s\S]*Print OFF  2\/96[\s\S]*Note A3/);
+    assert.match(text, /Studio[\s\S]*Print ON  2\/96/);
 });
 
 test('SOLVER lets a turtle navigate gates, inspect a hint and resume after search', async t => {

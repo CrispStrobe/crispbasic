@@ -405,6 +405,7 @@ REPEAT
   PROCwelcome
   key$=FNmenuUpper$(GET$)
   IF key$="L" PROCswitchLanguage(-1)
+  IF key$="B" PROCtourIndex(15)
 UNTIL key$<>"L"
 =key$
 
@@ -433,7 +434,7 @@ SOUND 1,-8,69,2
 SOUND 1,-8,81,3
 COLOUR 2:PRINT TAB(4,23);menuLang$;"    L  ";menuOtherLanguage$
 COLOUR 3:PRINT TAB(4,25);"19 activities    Q exits"
-PRINT TAB(4,27);"G guided tour    Space browse"
+PRINT TAB(4,27);"G tour   B book   Space browse"
 ENDPROC
 
 DEF PROCtourIndex(first%)
@@ -468,7 +469,7 @@ REPEAT
     ENDIF
   ENDIF
   COLOUR 2:PRINT TAB(1,27);"Space start   Q menu"
-  IF first%=1 PRINT TAB(1,29);"2 jump to side B"
+  IF first%=1 PRINT TAB(1,29);"2 jump to side B";TAB(21,29);"H first steps"
   PRINT TAB(23,27);"L ";menuOtherLanguage$
   key$=FNmenuUpper$(GET$)
   IF key$="Q" ENDPROC
@@ -476,6 +477,7 @@ REPEAT
   IF key$="L" AND first%=15 PROCswitchLanguage(-3)
   IF key$="T" AND first%=1 PROCmenuSetClock
   IF key$="2" AND first%=1 PROCtourBrowse(9):ENDPROC
+  IF key$="H" AND first%=1 PROCfirstTape
 UNTIL key$=" " OR key$=CHR$(13)
 PROCtourBrowse(first%)
 ENDPROC
@@ -538,4 +540,80 @@ COLOUR 2:PRINT TAB(1,25);"Return or Space to start"
 COLOUR 3:PRINT TAB(1,27);"Left/Right browse   Q menu"
 PRINT TAB(28,25);"L ";menuOtherLanguage$
 PRINT TAB(1,29);"Source  ";menuPrefix$;menuNames$(index%);".bas"
+ENDPROC
+
+REM An optional tape lesson. M returns to the index at every decision.
+DEF PROCfirstTape
+LOCAL key$,manual%,i%,x%
+CLS
+COLOUR 2:PRINT TAB(1,1);"FIRST STEPS    Who stops the tape?"
+GCOL 0,1:RECTANGLE 124,510,1032,360
+FOR i%=0 TO 1
+  x%=388+i%*504
+  GCOL 0,1:CIRCLE x%,690,122
+  GCOL 0,3:CIRCLE x%,690,96-i%*34
+  GCOL 0,2:CIRCLE FILL x%,690,20
+NEXT
+GCOL 0,3:LINE 388,594,892,628
+COLOUR 3:PRINT TAB(1,18);"Some recorders let the computer"
+PRINT TAB(1,19);"start and stop the motor. Others"
+PRINT TAB(1,20);"needed someone at the buttons."
+COLOUR 1:PRINT TAB(1,23);"1  I control the recorder"
+PRINT TAB(1,25);"2  The computer controls it"
+COLOUR 2:PRINT TAB(1,29);"M index"
+REPEAT
+  key$=FNmenuUpper$(GET$)
+  IF key$="M" OR key$="Q" ENDPROC
+UNTIL key$="1" OR key$="2"
+manual%=(key$="1")
+CLS
+COLOUR 2:PRINT TAB(1,2);"FIRST STEPS    A loading exercise"
+COLOUR 3:PRINT TAB(1,6);"INTRO is ready. If the tape keeps"
+PRINT TAB(1,7);"moving we may miss the next file."
+IF manual% THEN
+  COLOUR 1:PRINT TAB(1,10);"Press S to stop the tape."
+  REPEAT
+    key$=FNmenuUpper$(GET$)
+    IF key$="M" OR key$="Q" ENDPROC
+  UNTIL key$="S"
+ELSE
+  COLOUR 1:PRINT TAB(1,10);"The computer stops the motor."
+ENDIF
+COLOUR 3:PRINT TAB(1,13);"The tape can wait while we explore."
+PRINT TAB(1,16);"Q usually ends an activity. At a"
+PRINT TAB(1,17);"text prompt follow Q with Return."
+COLOUR 1:PRINT TAB(1,20);"Practise now. Press Q."
+COLOUR 2:PRINT TAB(1,29);"M index"
+REPEAT
+  key$=FNmenuUpper$(GET$)
+  IF key$="M" ENDPROC
+UNTIL key$="Q"
+CLS
+COLOUR 2:PRINT TAB(1,2);"FIRST STEPS    The clock"
+COLOUR 3:PRINT TAB(1,7);"Try 8:30 in the evening."
+PRINT TAB(1,10);"8 + 12 gives 20 on a 24-hour clock."
+PRINT TAB(1,12);"Enter 20:30:00 or 20 then 30 then 0."
+PRINT TAB(1,15);"At stop six, check how much time"
+PRINT TAB(1,16);"has passed while you played."
+COLOUR 1:PRINT TAB(1,21);"T set time    Space skip    M index"
+REPEAT
+  key$=FNmenuUpper$(GET$)
+  IF key$="M" OR key$="Q" ENDPROC
+UNTIL key$="T" OR key$=" "
+IF key$="T" PROCmenuSetClock
+CLS
+COLOUR 2:PRINT TAB(1,2);"FIRST STEPS    Next file"
+COLOUR 3:PRINT TAB(1,8);"Ready for KEYBOARD?"
+IF manual% THEN
+  COLOUR 1:PRINT TAB(1,12);"P play the tape    M index"
+ELSE
+  COLOUR 1:PRINT TAB(1,12);"Space start motor    M index"
+ENDIF
+REPEAT
+  key$=FNmenuUpper$(GET$)
+  IF key$="M" OR key$="Q" ENDPROC
+UNTIL (manual% AND key$="P") OR (NOT manual% AND key$=" ")
+U%=tourOrder%(1):T%=1:Y%=FNmenuPage(U%)
+menuSelection%=U%:menuPage%=Y%
+PROClaunch(menuNames$(U%))
 ENDPROC

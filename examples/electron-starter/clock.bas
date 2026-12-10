@@ -39,6 +39,11 @@ PROCclockAdvance(TIME)
 IF clockSeconds%<>shown% PROCclockDraw:shown%=clockSeconds%
 key$=FNclockUpper$(INKEY$(5))
 IF key$>="1" AND key$<="3" clockView%=VAL(key$):shown%=-1
+IF key$="L" THEN
+  PROCclockLesson
+  shown%=-1
+  IF lessonQuit% key$="Q"
+ENDIF
 IF key$="4" key$="R"
 IF key$=" " clockView%=clockView% MOD 3+1:shown%=-1
 UNTIL key$="Q" OR key$="R"
@@ -113,7 +118,6 @@ DEF FNclockText$
 =FNclockTwo$(clockSeconds% DIV 3600)+":"+FNclockTwo$((clockSeconds% DIV 60) MOD 60)+":"+FNclockTwo$(clockSeconds% MOD 60)
 
 DEF PROCclockDraw
-LOCAL i%,r%,angle,hours,minutes,seconds,x%,y%,label$
 CLS
 COLOUR 2
 PRINT TAB(1,0);"CLOCK - follow the hands"
@@ -123,6 +127,16 @@ IF clockView%=2 THEN
   PROCclockDigital
 ELSE
   IF clockView%<>1 COLOUR 2:PRINT TAB(16,4);FNclockText$
+  PROCclockFace(clockSeconds%,TRUE)
+  COLOUR 1:PRINT TAB(2,28);"Hour"
+  COLOUR 2:PRINT TAB(12,28);"Minute"
+  COLOUR 3:PRINT TAB(25,28);"Second"
+ENDIF
+COLOUR 1:PRINT TAB(0,30);"Space cycle   L lesson   R set   Q quit"
+ENDPROC
+
+DEF PROCclockFace(value%,showSecond%)
+LOCAL i%,r%,angle,hours,minutes,seconds,x%,y%,label$
   GCOL 0,2
   CIRCLE 640,480,332
   FOR i%=0 TO 59
@@ -141,18 +155,13 @@ ELSE
     MOVE x%,y%:PRINT label$;
   NEXT
   VDU 4
-  seconds=clockSeconds% MOD 60
-  minutes=(clockSeconds% DIV 60) MOD 60+seconds/60
-  hours=(clockSeconds% DIV 3600) MOD 12+minutes/60
+  seconds=value% MOD 60
+  minutes=(value% DIV 60) MOD 60+seconds/60
+  hours=(value% DIV 3600) MOD 12+minutes/60
   PROCclockHand(hours*PI/6,152,1)
   PROCclockHand(minutes*PI/30,224,2)
-  PROCclockHand(seconds*PI/30,284,3)
+  IF showSecond% PROCclockHand(seconds*PI/30,284,3)
   GCOL 0,1:CIRCLE FILL 640,480,11
-  COLOUR 1:PRINT TAB(2,28);"Hour"
-  COLOUR 2:PRINT TAB(12,28);"Minute"
-  COLOUR 3:PRINT TAB(25,28);"Second"
-ENDIF
-COLOUR 1:PRINT TAB(2,30);"Space cycle   R reset   Q finish"
 ENDPROC
 
 DEF PROCclockDigital
@@ -201,3 +210,125 @@ DEF FNclockUpper$(key$)
 IF LEN(key$)<>1 =key$
 IF ASC(key$)>=97 AND ASC(key$)<=122 =CHR$(ASC(key$)-32)
 =key$
+
+REM Each exercise uses a separate dial. The collection clock never pauses.
+DEF PROCclockLesson
+LOCAL key$
+PROClessonStart(0)
+REPEAT
+  PROClessonDraw
+  key$=FNclockUpper$(GET$)
+  PROClessonAct(key$)
+UNTIL lessonQuit% OR lessonExit%
+ENDPROC
+
+DEF PROClessonStart(offset%)
+lessonScore%=0:lessonQuit%=FALSE:lessonExit%=FALSE
+lessonOffset%=offset% MOD 12
+PROClessonRound(1)
+ENDPROC
+
+DEF PROClessonRound(round%)
+lessonRound%=round%:lessonTyped$="":lessonHint%=FALSE
+lessonChecked%=FALSE:lessonRight%=FALSE:lessonTries%=0:lessonInvalid%=FALSE
+lessonDelta%=0:lessonSet%=FALSE:lessonRevealed%=FALSE
+CASE round% OF
+  WHEN 1:lessonStart%=9*60+15:lessonSet%=TRUE
+  WHEN 2:lessonStart%=14*60+35
+  WHEN 3:lessonStart%=12*60+50:lessonDelta%=25
+  WHEN 4:lessonStart%=6*60+7:lessonDelta%=-20
+  WHEN 5:lessonStart%=18*60+53:lessonSet%=TRUE
+  WHEN 6:lessonStart%=23*60+48:lessonDelta%=37
+  OTHERWISE:ENDPROC
+ENDCASE
+IF round%<6 lessonStart%=(lessonStart%+lessonOffset%*60) MOD 1440
+lessonAnswer%=(1440+lessonStart%+lessonDelta%) MOD 1440
+lessonGuess%=(lessonStart% DIV 60)*60
+ENDPROC
+
+DEF FNlessonTime$(minutes%)
+=FNclockTwo$(minutes% DIV 60)+":"+FNclockTwo$(minutes% MOD 60)
+
+DEF PROClessonAct(key$)
+LOCAL change%,h%,m%,code%
+IF key$="Q" lessonQuit%=TRUE:ENDPROC
+IF key$="L" lessonExit%=TRUE:ENDPROC
+IF lessonRound%=7 THEN
+  IF key$=" " OR key$=CHR$(13) PROClessonStart(lessonOffset%+1)
+  ENDPROC
+ENDIF
+IF key$="N" OR ((key$=" " OR key$=CHR$(13)) AND lessonRight%) PROClessonRound(lessonRound%+1):ENDPROC
+IF lessonRight% OR key$="" ENDPROC
+IF key$="H" lessonHint%=NOT lessonHint%:ENDPROC
+IF key$="A" THEN
+  lessonRevealed%=TRUE:lessonGuess%=lessonAnswer%:lessonTyped$=""
+  lessonRight%=TRUE:lessonChecked%=TRUE:lessonInvalid%=FALSE:ENDPROC
+ENDIF
+code%=ASC(key$):change%=0
+IF code%=136 change%=-1
+IF code%=137 change%=1
+IF code%=138 change%=-60
+IF code%=139 change%=60
+IF change%<>0 THEN
+  lessonGuess%=(lessonGuess%+1440+change%) MOD 1440
+  lessonTyped$="":lessonInvalid%=FALSE:lessonChecked%=FALSE:ENDPROC
+ENDIF
+IF code%=8 OR code%=127 THEN
+  IF LEN(lessonTyped$)>0 lessonTyped$=LEFT$(lessonTyped$,LEN(lessonTyped$)-1)
+  lessonInvalid%=FALSE:lessonChecked%=FALSE:ENDPROC
+ENDIF
+IF INSTR("0123456789",key$)>0 THEN
+  IF LEN(lessonTyped$)=4 lessonTyped$=""
+  lessonTyped$+=key$:lessonInvalid%=FALSE:lessonChecked%=FALSE:ENDPROC
+ENDIF
+IF key$<>CHR$(13) AND key$<>" " ENDPROC
+IF LEN(lessonTyped$)>0 THEN
+  h%=VAL(LEFT$(lessonTyped$,2)):m%=VAL(RIGHT$(lessonTyped$,2))
+  lessonInvalid%=(LEN(lessonTyped$)<>4 OR NOT FNclockValid(h%,m%,0))
+  IF lessonInvalid% ENDPROC
+  lessonGuess%=60*h%+m%:lessonTyped$=""
+ENDIF
+lessonTries%+=1:lessonChecked%=TRUE
+lessonRight%=(lessonAnswer%=lessonGuess%)
+IF lessonRight% AND lessonTries%=1 lessonScore%+=1
+ENDPROC
+
+DEF PROClessonDraw
+LOCAL dial%,label$,words$
+CLS
+COLOUR 2:PRINT TAB(1,0);"CLOCK LAB    ";lessonScore%;" / 6"
+IF lessonRound%=7 THEN
+  COLOUR 1:PRINT TAB(2,9);"Six rounds complete."
+  PRINT TAB(2,12);"First try";"   ";lessonScore%;" / 6"
+  COLOUR 2:PRINT TAB(2,17);"Space for six more    L live time"
+  ENDPROC
+ENDIF
+COLOUR 1:PRINT TAB(26,0);"Round ";lessonRound%;"/6"
+label$="AM"
+IF lessonStart%>=720 label$="PM"
+words$="Read the dial"
+IF lessonDelta%>0 words$=STR$(lessonDelta%)+" minutes later"
+IF lessonDelta%<0 words$=STR$(-lessonDelta%)+" minutes earlier"
+IF lessonSet% THEN
+  dial%=lessonGuess%:words$="Set the hands to "+FNlessonTime$(lessonAnswer%)
+ELSE
+  dial%=lessonStart%:words$=words$+"   ("+label$+")"
+ENDIF
+PRINT TAB(1,2);words$
+IF lessonHint% THEN
+  COLOUR 2:PRINT TAB(1,3);"One mark = 1 min. One number = 5 min."
+ELSE
+  PRINT TAB(1,3);"Type HHMM or use arrows. Enter checks."
+ENDIF
+COLOUR 2:PRINT TAB(1,4);"Guess  ";
+IF LEN(lessonTyped$)>0 THEN PRINT LEFT$(lessonTyped$+"____",4); ELSE PRINT FNlessonTime$(lessonGuess%);
+IF lessonInvalid% COLOUR 3:PRINT TAB(16,4);"Use 0000 to 2359"
+IF lessonChecked% AND NOT lessonRight% COLOUR 3:PRINT TAB(16,4);"Try again"
+IF lessonRight% THEN
+  IF lessonRevealed% THEN PRINT TAB(16,4);"Answer. Enter next" ELSE PRINT TAB(16,4);"Correct! Enter next"
+ENDIF
+PROCclockFace(dial%*60,FALSE)
+COLOUR 1:PRINT TAB(1,28);"Up/down hours   Left/right minutes"
+COLOUR 2:PRINT TAB(1,29);"H hint   A answer   N skip"
+COLOUR 1:PRINT TAB(1,30);"L live time   Q finish"
+ENDPROC

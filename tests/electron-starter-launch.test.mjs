@@ -294,3 +294,17 @@ test('German book tour keeps names, typed commands, paint, blank Return and safe
     assert.match(text, /FREE   Wände offen[\s\S]*Kürzester Weg[\s\S]*Tour beendet/);
     assert.doesNotMatch(text, /Unbekannter Befehl|Fehler bei |Menü fehlt/);
 });
+
+test('manual recorder practice opens KEYBOARD, carries the evening time to CLOCK and returns', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'GH1SQT20\r30\r00\rPQnnnn QQQ\r');
+    assert.match(text, /Press S[\s\S]*Press Q[\s\S]*Ready for KEYBOARD[\s\S]*1  Find the keys/);
+    assert.match(text, /R replay KEYBOARD[\s\S]*CLOCK - follow the hands[\s\S]*20:30:/);
+});
+
+test('German automatic motor practice and the direct book shortcut both reach their first activities', async t => {
+    const {text} = await runBinary(t, 'intro', join(packaged.outputDir, 'de-intro.bbc'),
+        'GH2Q  QQQ\r', germanFarewell);
+    assert.match(text, /Computer hält den Motor an[\s\S]*Bereit für KEYBOARD[\s\S]*Tasten finden/);
+    const book = await launch(t, packaged.outputDir, 'B  QQQ\r');
+    assert.match(book.text, /BOOK TOUR[\s\S]*Source  greeter.bas[\s\S]*Source  rivergame.bas/);
+});

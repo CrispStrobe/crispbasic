@@ -63,8 +63,12 @@ an unfinished preview.
 | **P** | Manually raise or lower the pen. A manually raised pen stays up when ink changes. |
 | **J K / N M** | Move diagonally up-left, up-right, down-left or down-right. |
 | **+ / −** or **[ / ]** | Set the step to 4, 8, 16, 32 or 64. |
-| **L B O** | Anchor a straight line, box or oval. Move the opposite endpoint to size the preview. |
-| **Space during a box or oval** | Switch between outline and solid fill. |
+| **L B O T** | Anchor a straight line, box, oval or right triangle. The triangle's right angle stays at the anchor. |
+| **Space during a box, oval or triangle** | Switch between outline and solid fill. |
+| **G** | Preview a bucket fill. Steer the crosshair onto black, choose 1–7 and inspect the area before confirming. |
+| **R** | Cycle reflections through left/right, top/bottom, both and off. Gold circles mark the reflected cursor positions. |
+| **E** | Cycle fine, medium and bold widths for freehand strokes, lines and dots, including erasing. |
+| **Enter outside a preview** | Stamp a dot at the cursor. |
 | **Enter / X** | Commit the preview as one mark or cancel and return to its anchor. Backspace also cancels. |
 | **U / Y** | Undo a mark or redo it with the original geometry and ink. |
 | **C** | Clear the picture and discard redo. U restores the cleared picture until a new mark is made. |
@@ -75,18 +79,30 @@ endpoint. Existing ink or the frame bounds it on each side. It leaves adjacent
 rows alone. For example, press **+ + 6 B K K K Enter** to draw a cyan box.
 Press **8 N N 2 F** and then the up arrow to fill a green row inside it.
 
-An explicit shape works with the pen raised. Boxes and ovals require two
+For the bucket, try the same box followed by **8 N N 2 G Enter**. The whole
+connected black interior turns green. An open boundary lets the colour spread
+to the frame. Move during the preview to try another region or press **X**
+to back out. The bucket leaves existing ink alone. Confirming a bucket over
+ink still stores the gesture, even when no pixels change.
+
+For a four-pane window, start a fresh sketch and press **R R R + + 6 T K K K
+Enter**, then **8 N N 5 G Enter**. Undo removes the fill in all four panes
+together. Press R to turn off reflection and fill individual panes instead.
+
+An explicit shape works with the pen raised. Boxes, ovals and triangles require two
 nonzero dimensions. A line needs distinct endpoints. Preview, cancelled
 edits and pen-up travel consume no slots and keep the redo branch. Each
-committed mark occupies one of **512 slots** for endpoints, ink and shape.
+committed mark occupies one of **512 slots** for endpoints, ink, shape,
+reflection and width. All reflected copies share that slot.
 A new branch replaces redo. At capacity, new marks are refused before they
 can alter the picture. Undo returns to the start of the removed mark.
 
 `PROCsketchKey` and `PROCsketchMove` update state without drawing.
 `PROCsketchReplay` redraws stored marks in order before the preview and cursor.
 Rebuilding the canvas prevents trails on software renderers that ignore XOR.
-The art tests check the actual pixels around a bounded row fill and compare
-the whole canvas after a sequence of edits with a direct drawing.
+The art and studio tests check actual pixels around a bounded row fill,
+connected regions, reflected shapes and wide erasers. They compare the
+whole canvas after a sequence of edits with a direct drawing.
 
 ## PIANO
 
@@ -97,16 +113,37 @@ O stops recording and P enables it. The default elsewhere is Studio with
 13 chromatic keys `A W S E D F T G Y H U J K`, starting at C. N toggles
 recording, Z deletes, C clears and P plays or stops.
 
-On either layout, **Return** plays or stops, **?** opens help, **0** clears
-and Backspace or Delete undoes the last slot. Arrows or brackets shift the
-starting octave within 3–7 for Studio and 4–7 for Electron. The highest key
-reaches C♯8, pitch 249. The active key is highlighted where visible.
-Playing with recording disabled leaves the score alone.
+**Up/down** or brackets shift the starting octave within 3–7 for Studio
+and 4–7 for Electron. The highest key reaches C♯8, pitch 249. The active
+key is highlighted where visible. With recording off, playing a key or
+pressing Space leaves the tune untouched. Existing notes remain visible.
 
-**2/4/8** selects half, quarter or eighth notes. **Space** enters a rest of
-that duration. Each of the last 24 slots retains pitch or rest, octave and
-length. New slots displace the oldest when full. Undo cannot recover a
-displaced entry. The staff shows pitch class and an explicit octave digit.
+**2/4/8** chooses a half, quarter or eighth note. **Space** enters a rest of
+that duration. The score holds 96 notes and rests, each with its own octave
+and duration. A full score still accepts replacements. Additional entries
+sound without displacing anything. Two staves show a moving window of 24
+entries. The upper counter gives the total and the line below gives the
+visible interval. Ledger lines distinguish low and high notes between C3
+and B5. Above B5 the pitch class appears in the fifth octave. The number
+under every note gives its sounding octave.
+
+| Keys | Effect in the editor |
+| --- | --- |
+| Left/right | Move one slot and listen. An outline marks the editing position. |
+| 1 / 9 | Go to the first note or resume appending at the end. |
+| R | Switch between replacing the selected slot and inserting before it. Playing a note or rest advances the cursor. |
+| 2 / 4 / 8 | When recording, also change the selected slot's length in place. |
+| Backspace / Delete | Remove the selected slot, or the last slot at the end. |
+| 0 / 5 | Clear the tune, or undo and redo the last edit, including clearing. A new edit replaces that one saved state. |
+| 6 | Mark a phrase boundary. Move in either direction to select an inclusive range. Press 6 again to deselect. |
+| Return / 7 | Play once or loop. Either key stops playback. Without a mark the range goes from the cursor to the end. At the append position it covers the entire tune. |
+| 3 | Listen to the same range with the notes hidden. Reproduce each pitch and rest at your own speed. Backspace gives a hint. Return replays or stops. 9 retries and 3 restores the editor. |
+| ? / Q | Read the guide or leave the activity. |
+
+Pitch matching accepts equivalent keys on either keyboard. It counts
+misses and hints separately and gives directional feedback. Rehearsal
+preserves the tune, cursor, selected range and undo state. See the
+[worked phrase and cassette trials](https://github.com/CrispStrobe/crispbasic/blob/feat/electron-starter-upgrade-20261210/validation/electron-starter-studio-20261210/piano.md).
 
 **+ / -** changes tempo by 10 BPM within 40–240, initially 150. Each eighth
 note lasts `3000 / BPM` centiseconds. Quarter and half notes last two and
@@ -114,10 +151,10 @@ four times as long. The active slot stays highlighted throughout its duration.
 New tempo takes effect after the current slot. Notes, rests and deletion
 interrupt playback. Q silences the instrument. It uses one synthesis channel.
 Rests and stop operations flush that voice to zero amplitude without closing
-and reopening the mixer. SOUND's 1/20-second durations round upward; each grid
+and reopening the mixer. SOUND's 1/20-second durations round upward. Each grid
 boundary flushes the old voice. Fractional centisecond deadlines avoid
 cumulative rounding drift, handle signed TIME wrap, and space notes after a
-stalled frame rather than releasing a backlog in a burst.
+stalled frame.
 
 `PROCpianoRecord`, `PROCpianoStore`, `PROCpianoUndo`, `PROCpianoTempo`,
 `PROCpianoPlayStart`, `PROCpianoPlayAt`, `PROCpianoPlayStep`, `PROCpianoSound`
@@ -146,17 +183,40 @@ TIME. Both restore the controls. The three radial families use quarter turns
 about (640,496) in the control view, within radius 336. Left/right changes
 the turn increment. Mirroring adds the reflected quarter turns.
 
+**F** cycles through all eight families. **D** displays the complete preset
+for the current family. **J** tries a fresh variation of that family, keeping
+the digit pair if one is in use. **H** pauses drawing to offer an experiment
+in English or German. F can also change the family from the lesson.
+
+| Family | Left/right | Up/down |
+| --- | --- | --- |
+| Pinwheel, Braids, Petals | Angle per group | Radial modulation rate |
+| Fans | Origin spread | Sweep ripple |
+| Lissajous | Horizontal frequency | Vertical frequency |
+| Rose | Turns around the centre | Radius oscillations |
+| Twin wheels | Revolutions of the long arm | Counter-rotations of the short arm |
+| Chord wheel | Multiplier on a ring of 160 points | Additional steps around the ring |
+
+**G** pauses and draws construction lines on the last group. Press **Space**
+to advance a group and **U** to go back one. Space after group 160 restarts
+at group 1. **S** bookmarks the current recipe and construction step in
+memory. **B** swaps the bookmark with the current drawing and pauses.
+Both drawings retain their geometry, palette and mirror setting. A second
+S replaces the bookmark. The current view size and guide settings apply to
+both versions. Q discards the session.
+
 `PROCpatternControl` handles the digit buffer and control state.
-`PROCpatternGroup` constructs four or eight lines from the group number and
-current parameters. It consumes no randomness while drawing, so replaying
-groups after a view or palette change preserves their geometry.
-The main loop draws four groups between input polls. `PROCpatternAdvance`
-caps each call at sixteen groups, and `PROCpatternBatch` uses that limit.
-Each finished design holds at **160 groups** until the next action.
+`PROCpatternGroup` constructs four or eight lines for radial designs and
+fans. The curves and chord wheel use one segment plus an optional reflection.
+The drawing procedures consume no randomness, so repainting a partial
+design preserves its geometry. The main loop draws four groups between
+input polls. `PROCpatternAdvance` caps each call at sixteen groups, and
+`PROCpatternBatch` uses that limit. Each finished design holds at **160
+groups** until the next action.
 
 The crossed fans and two-key interaction draw on the [observed
 workflow](../WORKFLOWS.md). The formulas, palettes, parameter controls,
-animation speed and radial alternatives are independent choices.
+animation speed, presets and additional families are independent choices.
 
 ## ISLAND
 
@@ -180,25 +240,37 @@ orbit in 12 simulated seconds. A mask hides the far moon behind the nearer
 globe. Press 1 or 2 to freeze a near or far pass. Up/down tilts the view
 in five-degree steps from 0 to 40 degrees. Compare the far pass at the
 default 15 degrees with 40 degrees, where part of the moon becomes visible.
-G toggles the path. Left/right in either view pauses and steps half a
-simulated second. The animation repeats at 48 seconds.
+G toggles the path. **J** stops on the first hundredth of a simulated
+second at which the two discs change between separate, overlapping and
+fully nested. The gap readout gives projected centre distance. Overlap
+measures the common lens as a percentage of the moon disc. Full overlap
+hides the moon only when it is behind the planet.
 
-**V** switches to the retained orbit view: four illustrative bodies travel on
-flattened ellipses around a central star. Bodies and star are ordered from
-farthest to nearest, with stable index ordering for depth ties. Back and front
-orbit sections retain their respective drawing order. Neither view is a scale
-model of the solar system.
+**V** switches to four model planets orbiting a fixed star. Select a planet
+with **1–4**. **E** cycles its eccentricity from 0 to 0.5 in steps of 0.1.
+**A** pauses at the closest point and **F** at the farthest. The distance
+and speed gauges use unprojected model units and simulated seconds. Up/down
+changes the projected height of the orbital plane in ten percentage point
+steps from edge-on to 40%. **G** toggles dots at equal time intervals along
+the selected orbit. Changing the view angle can distort their apparent
+spacing.
 
-**P or Space** pauses animation. **+ / −** select speeds from 1x to 4x; **R**
-resets animation time while preserving view, pause and speed selections. Paused
-elapsed time is discarded, avoiding a jump on resume.
+**H** suspends animation for a short experiment. V on the lesson page switches
+topics. H returns to the selected simulation. **P or Space** pauses or resumes.
+**+ / −** select speeds from 1x to 4x. **R** resets time and left/right pause
+and step half a second. The animation repeats at 48 seconds. Time spent paused
+or reading help is discarded.
 
 `PROCwireProject` applies the selected tilt. The fixed-angle test interface
 `PROCwirePoint` preserves the rotated radius and supplies projected coordinates
-and depth; `PROCwireSphere` clips drawing to the near hemisphere.
-`PROCorbitPoint`, `PROCplanetsUpdate` and `PROCplanetOrder` retain their existing
-orbit interfaces. `PROCplanetsAdvance` and `PROCplanetsControl` keep timing and
-input testable without graphics.
+and depth. `PROCwireSphere` clips drawing to the near hemisphere.
+`PROCorbitAt` solves Kepler's equation by Newton iteration for the current
+eccentricity. The periods of 12, 16, 24 and 48 seconds determine the
+semi-major axes using the same gravitational parameter. Each body responds
+only to the central star. The displayed sizes are illustrative.
+`PROCplanetOrder` sorts bodies including the star by depth with stable ties.
+The [worked experiments](https://github.com/CrispStrobe/crispbasic/blob/feat/electron-starter-upgrade-20261210/validation/electron-starter-studio-20261210/explore.md)
+cover both the geometry and the projected views.
 
 ## Verification
 
@@ -211,7 +283,7 @@ and mixed rhythmic values. The launcher also exercises shared time.
 | --- | --- |
 | [electron-starter-graphics.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
 | [electron-starter-sketch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
-| [electron-starter-music.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
+| [electron-starter-music.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot viewport, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
 | [electron-starter-sdl.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
 | [electron-starter-launch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/a60b3d68f52ca7f3386a4a6441b17cad634b0712/tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
 

@@ -34,15 +34,19 @@ IF pianoSoundPitch%>=0 SOUND 17,-12,pianoSoundPitch%,FNpianoDuration
 ENDPROC
 
 DEF PROCpianoInit
+REM The two staves are a movable 24-slot window on a 96-slot score.
+DIM pianoScore%(95),pianoBackup%(95)
 DIM pianoNotes%(23),pianoOctaves%(23),pianoLengths%(23)
 pianoWide%=FALSE:pianoHelp%=FALSE:pianoLength%=1:pianoUnits%=1
 pianoOctave%=4:pianoPrint%=TRUE:pianoTempo%=150
 pianoQuit%=FALSE:pianoChanged%=TRUE
+pianoInsert%=FALSE:pianoBlind%=FALSE:pianoSaved%=FALSE
 PROCpianoClear
 ENDPROC
 
 DEF PROCpianoClear
-pianoCount%=0:pianoDropped%=0
+pianoCount%=0:pianoDropped%=0:pianoTotal%=0:pianoCursor%=0
+pianoMark%=-1:pianoLoop%=FALSE
 pianoLast%=-1:pianoLastOctave%=pianoOctave%:pianoLastRest%=FALSE
 pianoPlaying%=FALSE:pianoPlayIndex%=0:pianoActive%=-1
 pianoSoundPitch%=-1:pianoChanged%=TRUE:pianoSilence%=TRUE
@@ -57,7 +61,7 @@ key$=FNpianoUpper$(key$):code%=ASC(key$)
 IF key$="Q" pianoQuit%=TRUE:pianoPlaying%=FALSE:pianoSilence%=TRUE:ENDPROC
 IF pianoHelp% pianoHelp%=FALSE:pianoChanged%=TRUE:ENDPROC
 IF key$="?" THEN
-  pianoHelp%=TRUE:pianoChanged%=TRUE:pianoSilence%=TRUE:pianoPlaying%=FALSE
+  PROCpianoStop:pianoHelp%=TRUE
   ENDPROC
 ENDIF
 IF code%=9 THEN
@@ -65,13 +69,56 @@ IF code%=9 THEN
   IF pianoWide% AND pianoOctave%<4 pianoOctave%=4
   ENDPROC
 ENDIF
-IF key$="[" OR code%=136 OR code%=138 PROCpianoOctave(-1)
-IF key$="]" OR code%=137 OR code%=139 PROCpianoOctave(1)
+IF key$="[" OR code%=138 PROCpianoOctave(-1)
+IF key$="]" OR code%=139 PROCpianoOctave(1)
 IF key$="+" OR key$="=" PROCpianoTempo(10)
 IF key$="-" PROCpianoTempo(-10)
-IF key$="8" OR key$="4" OR key$="2" pianoLength%=8 DIV VAL(key$):pianoChanged%=TRUE
+IF key$="3" THEN
+  PROCpianoStop
+  pianoBlind%=NOT pianoBlind%
+  IF pianoBlind% THEN PROCpianoLesson ELSE PROCpianoSeek(pianoCursor%)
+  ENDPROC
+ENDIF
+IF pianoBlind% THEN
+  IF key$="9" PROCpianoLesson:ENDPROC
+  IF code%=8 OR code%=127 PROCpianoHint:ENDPROC
+  IF code%=13 THEN
+    IF pianoPlaying% THEN PROCpianoStop ELSE PROCpianoPlayStart
+    ENDPROC
+  ENDIF
+  IF pianoTry%>pianoTo% ENDPROC
+  IF key$=" " PROCpianoStop:PROCpianoGuess(-1):ENDPROC
+  IF pianoWide% THEN
+    note%=INSTR("ZSXCFVGBNJMK,L./:",key$)
+    IF note%>0 PROCpianoStrike(note%-4)
+  ELSE
+    note%=FNpianoIndex(key$)
+    IF note%>=0 PROCpianoStrike(note%)
+  ENDIF
+  ENDPROC
+ENDIF
+IF key$="5" PROCpianoRestore:ENDPROC
+IF key$="6" PROCpianoMark:ENDPROC
+IF key$="7" THEN
+  IF pianoPlaying% THEN
+    PROCpianoStop
+  ELSE
+    PROCpianoPlayStart:pianoLoop%=pianoPlaying%
+  ENDIF
+  ENDPROC
+ENDIF
+IF key$="1" PROCpianoSeek(0):ENDPROC
+IF key$="9" PROCpianoSeek(pianoTotal%):ENDPROC
+IF code%=136 PROCpianoSeek(pianoCursor%-1):ENDPROC
+IF code%=137 PROCpianoSeek(pianoCursor%+1):ENDPROC
+IF key$="R" pianoInsert%=NOT pianoInsert%:pianoChanged%=TRUE:ENDPROC
+IF key$="8" OR key$="4" OR key$="2" PROCpianoLength(8 DIV VAL(key$)):ENDPROC
 IF code%=8 OR code%=127 PROCpianoUndo:ENDPROC
-IF key$="0" PROCpianoClear:ENDPROC
+IF key$="0" OR (NOT pianoWide% AND key$="C") THEN
+  IF pianoTotal%>0 PROCpianoSave
+  PROCpianoClear
+  ENDPROC
+ENDIF
 IF key$=" " THEN
   pianoPlaying%=FALSE:pianoActive%=-1:pianoSilence%=TRUE
   pianoLast%=-1:pianoLastRest%=TRUE:pianoUnits%=pianoLength%
@@ -86,13 +133,12 @@ IF pianoWide% THEN
 ELSE
   IF key$="N" pianoPrint%=NOT pianoPrint%:pianoChanged%=TRUE:ENDPROC
   IF key$="Z" PROCpianoUndo:ENDPROC
-  IF key$="C" PROCpianoClear:ENDPROC
   note%=FNpianoIndex(key$)
   IF note%>=0 PROCpianoStrike(note%):ENDPROC
 ENDIF
 IF key$="P" OR code%=13 THEN
   IF pianoPlaying% THEN
-    pianoPlaying%=FALSE:pianoActive%=-1
+    PROCpianoStop
   ELSE
     PROCpianoPlayStart
   ENDIF
@@ -109,8 +155,41 @@ pianoPlaying%=FALSE:pianoActive%=-1:pianoSilence%=TRUE
 pianoLastRest%=FALSE:pianoUnits%=pianoLength%
 pianoLast%=note%:pianoLastOctave%=octave%
 pianoSoundPitch%=FNpianoPitchAt(note%,octave%)
-PROCpianoStoreAt(note%,octave%)
+IF pianoBlind% THEN PROCpianoGuess(pianoSoundPitch%) ELSE PROCpianoStoreAt(note%,octave%)
 pianoChanged%=TRUE
+ENDPROC
+
+DEF PROCpianoLesson
+PROCpianoPlayStart
+pianoTry%=pianoFrom%:pianoMiss%=0:pianoHints%=0
+pianoReply$="Play the phrase back."
+ENDPROC
+
+DEF FNpianoTarget
+LOCAL item%
+item%=pianoScore%(pianoTry%)
+=FNpianoPitchAt(item% MOD 16-1,item% DIV 16 MOD 16)
+
+DEF PROCpianoGuess(pitch%)
+LOCAL target%
+target%=FNpianoTarget
+IF pitch%=target% THEN
+  pianoTry%+=1:pianoReply$="Right! Next sound?"
+ELSE
+  pianoMiss%+=1
+  IF pitch%<target% THEN pianoReply$="Try higher." ELSE pianoReply$="Try lower."
+  IF pitch%=-1 pianoReply$="Play a note."
+  IF target%=-1 pianoReply$="Rest here. Press Space."
+ENDIF
+ENDPROC
+
+DEF PROCpianoHint
+IF pianoTry%>pianoTo% ENDPROC
+PROCpianoStop
+PROCpianoSelect(pianoTry%)
+pianoSoundPitch%=FNpianoTarget:pianoHints%+=1
+pianoReply$="Listen for "+FNpianoLabel$(pianoLast%,pianoLastOctave%)
+IF pianoLastRest% pianoReply$="Rest here. Press Space."
 ENDPROC
 
 DEF PROCpianoOctave(change%)
@@ -137,18 +216,107 @@ REM SOUND lasts in 1/20-second units. Round upward; the next grid boundary
 REM flushes this voice, so adjacent notes and rests keep the exact grid.
 =-INT(-600*pianoUnits%/pianoTempo%)
 
-DEF PROCpianoUndo
-pianoPlaying%=FALSE:pianoSilence%=TRUE:pianoActive%=-1
-IF pianoCount%>0 pianoCount%-=1
-pianoLast%=-1:pianoLastRest%=FALSE
-IF pianoCount%>0 THEN
-  pianoActive%=pianoCount%-1
-  pianoLast%=pianoNotes%(pianoActive%)
-  pianoLastOctave%=pianoOctaves%(pianoActive%)
-  pianoLastRest%=(pianoLast%=-1)
-  pianoUnits%=pianoLengths%(pianoActive%)
+DEF PROCpianoStop
+pianoPlaying%=FALSE:pianoLoop%=FALSE:pianoSilence%=TRUE
+pianoSoundPitch%=-1:pianoActive%=-1:pianoChanged%=TRUE
+PROCpianoWindow(pianoCursor%)
+ENDPROC
+
+DEF PROCpianoWindow(slot%)
+LOCAL i%,item%
+REM pianoDropped% counts slots to the left. Moving back recovers them.
+IF slot%>=pianoTotal% slot%=pianoTotal%-1
+IF slot%<0 slot%=0
+IF slot%<pianoDropped% pianoDropped%=slot%
+IF slot%>=pianoDropped%+24 pianoDropped%=slot%-23
+pianoCount%=pianoTotal%-pianoDropped%
+IF pianoCount%>24 pianoCount%=24
+IF pianoCount%=0 ENDPROC
+FOR i%=0 TO pianoCount%-1
+  item%=pianoScore%(pianoDropped%+i%)
+  pianoNotes%(i%)=item% MOD 16-1
+  pianoOctaves%(i%)=item% DIV 16 MOD 16
+  pianoLengths%(i%)=item% DIV 256
+NEXT
+ENDPROC
+
+DEF PROCpianoSelect(slot%)
+LOCAL i%
+PROCpianoWindow(slot%)
+pianoActive%=slot%:i%=slot%-pianoDropped%
+pianoLast%=pianoNotes%(i%):pianoLastOctave%=pianoOctaves%(i%)
+pianoLastRest%=(pianoLast%=-1):pianoUnits%=pianoLengths%(i%)
+ENDPROC
+
+DEF PROCpianoSeek(slot%)
+PROCpianoStop
+IF slot%<0 slot%=0
+IF slot%>pianoTotal% slot%=pianoTotal%
+pianoCursor%=slot%
+IF slot%=pianoTotal% THEN
+  pianoLast%=-1:pianoLastRest%=FALSE
+  PROCpianoWindow(slot%)
+  ENDPROC
 ENDIF
-pianoChanged%=TRUE
+PROCpianoSelect(slot%)
+pianoSoundPitch%=FNpianoPitchAt(pianoLast%,pianoLastOctave%)
+ENDPROC
+
+DEF PROCpianoMark
+PROCpianoStop
+IF pianoMark%>=0 pianoMark%=-1:ENDPROC
+IF pianoTotal%=0 ENDPROC
+pianoMark%=pianoCursor%
+IF pianoMark%=pianoTotal% pianoMark%-=1
+ENDPROC
+
+DEF PROCpianoSave
+LOCAL i%
+pianoSaved%=TRUE:pianoOldTotal%=pianoTotal%
+pianoOldCursor%=pianoCursor%:pianoOldMark%=pianoMark%
+IF pianoTotal%=0 ENDPROC
+FOR i%=0 TO pianoTotal%-1
+  pianoBackup%(i%)=pianoScore%(i%)
+NEXT
+ENDPROC
+
+DEF PROCpianoRestore
+LOCAL i%,temp%
+IF NOT pianoSaved% ENDPROC
+REM Swap so 5 works as redo too. A new edit replaces the saved state.
+FOR i%=0 TO 95
+  temp%=pianoBackup%(i%):pianoBackup%(i%)=pianoScore%(i%):pianoScore%(i%)=temp%
+NEXT
+temp%=pianoTotal%:pianoTotal%=pianoOldTotal%:pianoOldTotal%=temp%
+temp%=pianoCursor%:pianoCursor%=pianoOldCursor%:pianoOldCursor%=temp%
+temp%=pianoMark%:pianoMark%=pianoOldMark%:pianoOldMark%=temp%
+PROCpianoSeek(pianoCursor%)
+ENDPROC
+
+DEF PROCpianoLength(units%)
+pianoLength%=units%:pianoChanged%=TRUE
+IF pianoCursor%=pianoTotal% OR NOT pianoPrint% ENDPROC
+IF pianoScore%(pianoCursor%) DIV 256=units% ENDPROC
+PROCpianoSave
+pianoScore%(pianoCursor%)=pianoScore%(pianoCursor%) MOD 256+256*units%
+PROCpianoSeek(pianoCursor%)
+ENDPROC
+
+DEF PROCpianoUndo
+LOCAL i%
+PROCpianoStop
+IF pianoTotal%=0 ENDPROC
+PROCpianoSave
+IF pianoCursor%=pianoTotal% pianoCursor%-=1
+pianoTotal%-=1:pianoMark%=-1
+IF pianoCursor%<pianoTotal% THEN
+  FOR i%=pianoCursor% TO pianoTotal%-1
+    pianoScore%(i%)=pianoScore%(i%+1)
+  NEXT
+ENDIF
+pianoLast%=-1:pianoLastRest%=FALSE
+IF pianoCursor%<pianoTotal% PROCpianoSelect(pianoCursor%):ENDPROC
+IF pianoTotal%>0 THEN PROCpianoSelect(pianoTotal%-1) ELSE PROCpianoWindow(0)
 ENDPROC
 
 DEF PROCpianoRecord(note%)
@@ -163,26 +331,40 @@ ENDPROC
 DEF PROCpianoStoreAt(note%,octave%)
 LOCAL i%
 IF NOT pianoPrint% OR note%< -1 OR note%>12 ENDPROC
-REM -1 is a silent rest. Every entry keeps its recorded length and octave.
-REM Keep the latest 24 slots. Octaves travel with notes during a scroll.
-IF pianoCount%=24 THEN
-  FOR i%=0 TO 22
-    pianoNotes%(i%)=pianoNotes%(i%+1)
-    pianoOctaves%(i%)=pianoOctaves%(i%+1)
-    pianoLengths%(i%)=pianoLengths%(i%+1)
-  NEXT
-  pianoCount%=23:pianoDropped%+=1
+REM Pack one slot in an integer. The low nibble is zero for a rest,
+REM then 1..13 for notes. The second nibble stores the octave.
+IF pianoInsert% OR pianoCursor%=pianoTotal% THEN
+  IF pianoTotal%=96 ENDPROC
+  PROCpianoSave
+  IF pianoCursor%<pianoTotal% THEN
+    FOR i%=pianoTotal% TO pianoCursor%+1 STEP -1
+      pianoScore%(i%)=pianoScore%(i%-1)
+    NEXT
+  ENDIF
+  pianoTotal%+=1
+ELSE
+  PROCpianoSave
 ENDIF
-pianoNotes%(pianoCount%)=note%
-pianoOctaves%(pianoCount%)=octave%
-pianoLengths%(pianoCount%)=pianoLength%
-pianoActive%=pianoCount%:pianoCount%+=1
+pianoScore%(pianoCursor%)=note%+1+16*octave%+256*pianoLength%
+pianoActive%=pianoCursor%:pianoCursor%+=1:pianoMark%=-1
+PROCpianoWindow(pianoCursor%)
+ENDPROC
+
+DEF PROCpianoRange
+LOCAL temp%
+pianoFrom%=pianoCursor%:pianoTo%=pianoTotal%-1
+IF pianoFrom%=pianoTotal% pianoFrom%=0
+IF pianoMark%<0 ENDPROC
+pianoFrom%=pianoMark%
+IF pianoCursor%<pianoTotal% pianoTo%=pianoCursor%
+IF pianoTo%<pianoFrom% temp%=pianoTo%:pianoTo%=pianoFrom%:pianoFrom%=temp%
 ENDPROC
 
 DEF PROCpianoPlayStart
-pianoPlaying%=(pianoCount%>0)
-pianoPlayIndex%=0:pianoActive%=-1:pianoSoundPitch%=-1
-pianoClockStarted%=FALSE:pianoSilence%=TRUE
+PROCpianoRange
+pianoPlaying%=(pianoTotal%>0):pianoLoop%=FALSE
+pianoPlayIndex%=pianoFrom%:pianoActive%=-1:pianoSoundPitch%=-1
+pianoClockStarted%=FALSE:pianoSilence%=TRUE:pianoChanged%=TRUE
 ENDPROC
 
 DEF PROCpianoPlayAt(now%)
@@ -205,15 +387,12 @@ ENDPROC
 DEF PROCpianoPlayStep
 pianoSoundPitch%=-1
 IF NOT pianoPlaying% ENDPROC
-IF pianoPlayIndex%>=pianoCount% THEN
-  pianoPlaying%=FALSE:pianoActive%=-1:pianoSilence%=TRUE:pianoChanged%=TRUE
-  ENDPROC
+IF pianoPlayIndex%>pianoTo% THEN
+  IF NOT pianoLoop% PROCpianoStop:ENDPROC
+  pianoPlayIndex%=pianoFrom%
 ENDIF
-pianoActive%=pianoPlayIndex%
-pianoUnits%=pianoLengths%(pianoPlayIndex%)
-pianoLast%=pianoNotes%(pianoPlayIndex%)
-pianoLastOctave%=pianoOctaves%(pianoPlayIndex%)
-pianoLastRest%=(pianoLast%=-1):pianoSilence%=TRUE
+PROCpianoSelect(pianoPlayIndex%)
+pianoSilence%=TRUE
 pianoSoundPitch%=FNpianoPitchAt(pianoLast%,pianoLastOctave%)
 pianoPlayIndex%+=1:pianoChanged%=TRUE
 ENDPROC
@@ -262,41 +441,28 @@ IF index%<0 OR index%>12 =FALSE
 =(index%=1 OR index%=3 OR index%=6 OR index%=8 OR index%=10)
 
 DEF PROCpianoDraw(note%)
-LOCAL i%,row%,x%,y%,step%,white%,index%,name$,state$
+LOCAL name$,state$
 CLS
 COLOUR 1
 IF pianoHelp% PROCpianoGuide:ENDPROC
+IF pianoBlind% PROCpianoTutor:ENDPROC
 IF pianoWide% THEN
   PRINT TAB(0,0);"P I A N O     Electron     Tab switch"
   PRINT TAB(0,2);"Up/Down octave  +/- tempo  P on O off"
   PRINT TAB(0,3);"Return play/stop  Space rest  0 clear"
 ELSE
   PRINT TAB(0,0);"P I A N O     Studio       Tab switch"
-  PRINT TAB(0,2);"[ ] octave  +/- tempo  N print on/off"
-  PRINT TAB(0,3);"P play/stop  Space rest  Z undo  C wipe"
+  PRINT TAB(0,2);"Up/down octave  +/- tempo  N record"
+  PRINT TAB(0,3);"P play/stop Space rest Z delete C wipe"
 ENDIF
-PRINT TAB(0,4);"2/4/8 length  Backspace undo  ? help"
+PRINT TAB(0,4);"2/4/8 length  Backspace delete  ? help"
+PRINT TAB(0,5);"1 first  9 end  Left/right edit  5 undo"
 state$="OFF"
 IF pianoPrint% state$="ON"
-PRINT TAB(0,6);"C";pianoOctave%;"  ";pianoTempo%;" BPM  Print ";state$;"  ";pianoCount%;"/24  1/";8 DIV pianoLength%
-FOR row%=0 TO 1
-  FOR i%=0 TO 4
-    GCOL 0,1
-    LINE 48,682-row%*200+i%*24,1232,682-row%*200+i%*24
-  NEXT
-NEXT
-IF pianoCount%>0 THEN
-  FOR i%=0 TO pianoCount%-1
-    x%=80+(i% MOD 12)*96:y%=658-(i% DIV 12)*200
-    pianoDrawUnits%=pianoLengths%(i%)
-    PROCpianoScoreNote(pianoNotes%(i%),pianoOctaves%(i%),x%,y%,i%=pianoActive%)
-  NEXT
-ENDIF
-IF pianoCount%=0 THEN
-  COLOUR 2
-  PRINT TAB(3,10);"Play notes or SPACE for a rest."
-  PRINT TAB(3,17);"Return plays. Backspace removes."
-ENDIF
+PRINT TAB(0,6);"C";pianoOctave%;"  ";pianoTempo%;" BPM  Print ";state$;"  ";pianoTotal%;"/96  1/";8 DIV pianoLength%
+PROCpianoBar
+PROCpianoStaves
+COLOUR 1
 IF pianoWide% THEN
   PROCpianoKeys("ZXCVBNM,./","S FG JKL :",note%)
   name$="C is the root. Z and X reach below it."
@@ -306,9 +472,102 @@ ELSE
 ENDIF
 IF note%>=0 name$="Note "+FNpianoLabel$(note%,pianoLastOctave%)+"   Pitch "+STR$(FNpianoPitchAt(note%,pianoLastOctave%))
 IF pianoLastRest% name$="REST   1/"+STR$(8 DIV pianoUnits%)
-IF pianoPlaying% name$="Playing "+STR$(pianoPlayIndex%)+"/"+STR$(pianoCount%)+"  "+STR$(pianoTempo%)+" BPM  Return stops"
+IF pianoPlaying% name$="Playing "+STR$(pianoPlayIndex%)+"/"+STR$(pianoTotal%)+"  "+STR$(pianoTempo%)+" BPM  Return stops"
 PRINT TAB(0,30);name$
-PRINT TAB(0,31);"Digits show octave.         Q finish";
+COLOUR 2
+PRINT TAB(0,31);"6 mark   7 loop   3 ear test   Q exit";
+ENDPROC
+
+DEF PROCpianoTutor
+COLOUR 2
+PRINT TAB(0,0);"PLAY BY EAR    3 score    Q finish"
+COLOUR 1
+IF pianoWide% THEN
+  PRINT TAB(0,2);"Electron    Tab switch    Up/down C";pianoOctave%
+  PROCpianoKeys("ZXCVBNM,./","S FG JKL :",-1)
+ELSE
+  PRINT TAB(0,2);"Studio      Tab switch    Up/down C";pianoOctave%
+  PROCpianoKeys("ASDFGHJK","WE TYU  ",-1)
+ENDIF
+IF pianoTotal%=0 THEN
+  PRINT TAB(2,9);"Press 3 to return to the score."
+  PRINT TAB(2,11);"Record a few notes, then press 3."
+  ENDPROC
+ENDIF
+PRINT TAB(0,4);"Return listen/stop    +/- ";pianoTempo%;" BPM"
+PRINT TAB(0,5);"Backspace hint    9 start again"
+COLOUR 2
+PRINT TAB(2,8);"Correct ";pianoTry%-pianoFrom%;"/";pianoTo%-pianoFrom%+1
+GCOL 0,2
+RECTANGLE 64,696,1152,24
+IF pianoTry%>pianoFrom% RECTANGLE FILL 64,696,1152*(pianoTry%-pianoFrom%) DIV (pianoTo%-pianoFrom%+1),24
+COLOUR 1
+PRINT TAB(2,11);"Misses ";pianoMiss%;"    Hints ";pianoHints%
+COLOUR 3
+IF pianoPlaying% THEN
+  PRINT TAB(2,14);"Listen..."
+ELSE
+  IF pianoTry%>pianoTo% THEN
+    PRINT TAB(2,14);"Phrase complete! 9 to try again."
+  ELSE
+    PRINT TAB(2,14);pianoReply$
+  ENDIF
+ENDIF
+COLOUR 1
+PRINT TAB(2,17);"Match pitch and rests at any speed."
+PRINT TAB(2,18);"Your score stays as you left it."
+PRINT TAB(0,30);"Space rest    3 return to the score"
+ENDPROC
+
+DEF PROCpianoBar
+LOCAL state$
+COLOUR 2
+state$="Add"
+IF pianoCursor%<pianoTotal% THEN
+  state$="Replace"
+  IF pianoInsert% state$="Insert"
+  state$=state$+" "+STR$(pianoCursor%+1)
+ENDIF
+IF NOT pianoPrint% state$="Listen"
+IF pianoPrint% AND pianoTotal%=96 AND (pianoCursor%=96 OR pianoInsert%) state$="Full"
+IF pianoPlaying% THEN
+  state$="Play"
+  IF pianoLoop% state$="Loop"
+ENDIF
+PRINT TAB(0,7);state$;
+IF pianoCount%>0 PRINT "  ";pianoDropped%+1;"-";pianoDropped%+pianoCount%;
+IF pianoMark%>=0 THEN
+  PROCpianoRange
+  PRINT "  * ";pianoFrom%+1;"-";pianoTo%+1;"  6 reset"
+ELSE
+  IF pianoInsert% THEN PRINT "   R replace" ELSE PRINT "   R insert"
+ENDIF
+ENDPROC
+
+DEF PROCpianoStaves
+LOCAL i%,row%,x%,y%,slot%
+FOR row%=0 TO 1
+  FOR i%=0 TO 4
+    GCOL 0,2
+    y%=680-row%*200+i%*12
+    LINE 32,y%,1248,y%
+  NEXT
+NEXT
+IF pianoCount%=0 THEN
+  COLOUR 2
+  PRINT TAB(3,12);"Play notes or SPACE for a rest."
+  PRINT TAB(3,18);"Return plays. Backspace removes."
+  ENDPROC
+ENDIF
+PROCpianoRange
+FOR i%=0 TO pianoCount%-1
+  slot%=i%+pianoDropped%
+  x%=80+(i% MOD 12)*96:y%=668-(i% DIV 12)*200
+  pianoDrawUnits%=pianoLengths%(i%)
+  IF pianoMark%>=0 AND slot%>=pianoFrom% AND slot%<=pianoTo% GCOL 0,2:RECTANGLE FILL x%-46,y%-97,92,4
+  IF NOT pianoPlaying% AND slot%=pianoCursor% GCOL 0,3:RECTANGLE x%-47,y%-90,94,188
+  PROCpianoScoreNote(pianoNotes%(i%),pianoOctaves%(i%),x%,y%,slot%=pianoActive%)
+NEXT
 ENDPROC
 
 DEF PROCpianoKeys(white$,black$,note%)
@@ -346,61 +605,87 @@ COLOUR 1
 PRINT TAB(1,4);"Tab switches layouts, keeps the score."
 PRINT TAB(1,6);"Studio     A S D F G H J K"
 PRINT TAB(1,7);"Electron   C V B N M , . /"
-PRINT TAB(1,9);"Both rows play a C scale. Try them!"
-PRINT TAB(1,10);"The dark keys add sharps in between."
-PRINT TAB(1,12);"Up/down shifts the next notes by an"
-PRINT TAB(1,13);"octave. Each digit marks its octave."
+PRINT TAB(1,8);"Both rows play a C scale. Try them!"
+PRINT TAB(1,9);"The dark keys add sharps in between."
+PRINT TAB(1,10);"Up/down shifts the next octave."
+PRINT TAB(1,11);"O or N stops adding notes. P or N"
+PRINT TAB(1,12);"records again. 3 trains your ear."
 COLOUR 2
-PRINT TAB(1,16);"MAKE A RHYTHM"
+PRINT TAB(1,14);"EDIT A TUNE   96 slots, 24 in view"
 COLOUR 1
-PRINT TAB(1,18);"8 eighth   4 quarter   2 half note"
-PRINT TAB(1,19);"Space adds a rest of the same length."
-PRINT TAB(1,21);"Try 8 A S 4 D 2 G in Studio."
-PRINT TAB(1,22);"Return plays or stops. +/- sets BPM."
-PRINT TAB(1,24);"Only the latest 24 slots stay."
-PRINT TAB(1,25);"Print off plays without recording."
+PRINT TAB(1,16);"8 eighth   4 quarter   2 half note"
+PRINT TAB(1,17);"Space adds a rest of the same length."
+PRINT TAB(1,18);"Left/right selects. 1 first, 9 append."
+PRINT TAB(1,19);"Play to replace. R inserts instead."
+PRINT TAB(1,20);"2/4/8 retimes a selected note."
+PRINT TAB(1,21);"Backspace deletes. 5 undoes or redoes."
+PRINT TAB(1,22);"Return plays from here, 7 loops."
+PRINT TAB(1,23);"6 marks a start. Move to the end."
+PRINT TAB(1,24);"Try 1 6 Right Right 7. Return stops."
+PRINT TAB(1,25);"6 clears the mark. 9 resumes adding."
+PRINT TAB(1,26);"Above B5 read the octave digit."
 COLOUR 2
 PRINT TAB(1,28);"Any key back   Q finish"
 ENDPROC
 
+DEF FNpianoStaff(index%,octave%)
+LOCAL step%
+step%=FNpianoStep(index%)
+IF index%=12 octave%+=1:step%=0
+IF octave%>5 octave%=5
+=step%+(octave%-4)*7
+
 DEF PROCpianoScoreNote(note%,octave%,x%,base%,active%)
-LOCAL y%,step%,colour%
+LOCAL y%,step%,colour%,side%,i%
 IF note%< -1 OR note%>12 ENDPROC
 colour%=1
 IF active% colour%=3
 GCOL 0,colour%
-IF active% AND pianoPlaying% RECTANGLE x%-40,base%-48,80,176
+IF active% AND pianoPlaying% RECTANGLE x%-47,base%-90,94,188
 IF note%=-1 THEN
   CIRCLE FILL x%+10,base%+60,8
   LINE x%+16,base%+60,x%-4,base%+12
   LINE x%-4,base%+12,x%-12,base%+8
-  VDU 5:MOVE x%-24,base%-30:PRINT "-";8 DIV pianoDrawUnits%;:VDU 4
+  VDU 5:MOVE x%-24,base%-60:PRINT "-";8 DIV pianoDrawUnits%;:VDU 4
   ENDPROC
 ENDIF
-step%=FNpianoStep(note%):y%=base%+step%*12
-IF step%<2 LINE x%-24,base%,x%+24,base%
-IF pianoDrawUnits%=4 THEN CIRCLE x%,y%,12 ELSE CIRCLE FILL x%,y%,12
-LINE x%+12,y%,x%+12,y%+48
+step%=FNpianoStaff(note%,octave%):y%=base%+step%*6
+GCOL 0,2
+IF step%<=0 THEN
+  FOR i%=0 TO step% STEP -2
+    LINE x%-20,base%+6*i%,x%+20,base%+6*i%
+  NEXT
+ENDIF
+IF step%>=12 LINE x%-20,base%+72,x%+20,base%+72
+IF pianoDrawUnits%=4 THEN
+  GCOL 0,0:CIRCLE FILL x%,y%,9
+  GCOL 0,colour%:CIRCLE x%,y%,9
+ELSE
+  GCOL 0,colour%:CIRCLE FILL x%,y%,9
+ENDIF
+side%=1
+IF step%>=6 side%=-1
+LINE x%+9*side%,y%,x%+9*side%,y%+38*side%
 IF pianoDrawUnits%=1 THEN
-  LINE x%+12,y%+48,x%+28,y%+36
-  LINE x%+28,y%+36,x%+24,y%+20
+  LINE x%+9*side%,y%+38*side%,x%+9*side%+14,y%+26*side%
+  LINE x%+9*side%+14,y%+26*side%,x%+9*side%+10,y%+16*side%
 ENDIF
 IF FNpianoBlack(note%) THEN
-  LINE x%-28,y%-16,x%-28,y%+16
-  LINE x%-40,y%-16,x%-40,y%+16
-  LINE x%-46,y%-5,x%-22,y%-5
-  LINE x%-46,y%+7,x%-22,y%+7
+  LINE x%-26,y%-12,x%-26,y%+12
+  LINE x%-36,y%-12,x%-36,y%+12
+  LINE x%-42,y%-4,x%-20,y%-4
+  LINE x%-42,y%+4,x%-20,y%+4
 ENDIF
 IF note%=12 octave%+=1
 VDU 5
-MOVE x%-12,base%-30
+MOVE x%-12,base%-60
 PRINT STR$(octave%);
 VDU 4
 ENDPROC
 
 DEF PROCpianoNote(note%)
 pianoDrawUnits%=1
-PROCpianoScoreNote(note%,pianoOctave%,608,658,TRUE)
+PROCpianoScoreNote(note%,pianoOctave%,608,668,TRUE)
 ENDPROC
 
 DEF FNpianoUpper$(key$)

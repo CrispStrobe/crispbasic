@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {createWasmSession, createWebAudioSoundPlayer} from '../../../browser.mjs';
 import {germanStarterSource} from '../../../scripts/electron-starter-locale.mjs';
+import {openTour, prepareTour, nextStop, tourSource} from './tour.mjs';
 import {createScreen} from './screen.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -10,7 +11,9 @@ const offline = $('#offline') ? JSON.parse($('#offline').textContent) : null;
 const url = new URL(location.href);
 let de = url.searchParams.get('lang') === 'de';
 let wide = false, guide = false;
-let listing, current, cards, programs, audio, running;
+let listing, current, cards, programs, all, slots, audio, running, tour, clock;
+const routes = document.querySelectorAll('nav button');
+const editions = new Map();
 const tr = (english, german) => de ? german : english;
 async function load(path) {
     if (offline) return offline.files[path];
@@ -86,13 +89,13 @@ form.onsubmit = event => {
 function keypad(id) {
     if (!running) { $('#pad').replaceChildren(); return; }
     const sets = {
-        piano: (wide ? 'ZSXCFVGBNJMK,L./:OP' : 'AWSEDFTGYHUJKNP') + '842+-?0', gomoku: '12THVURFCDO', bugzap: 'BZXCH123PR',
+        intro: 'GBT2LNRPHSM0123456789?', piano: (wide ? 'ZSXCFVGBNJMK,L./:OP' : 'AWSEDFTGYHUJKNP') + '1234567890R+-?', gomoku: '12THVURFCDO', bugzap: 'BZXCH123PR',
         marslander: 'TSVZX0BNHPR', dodgems: 'TIOK123456789PHR', solver: '1234567890TBECPGNHXRU',
-        sketch: '123456780DFLBOPXHCUY+-', rivergame: '0FCGBHTUX', clock: '1234', biorhythms: '1230ZJHR',
-        patterns: '0123456789VMCPNRX', island: '123ATBP', planets: '12VGP', message: 'B', bye: 'N',
+        sketch: '123456780DFLBOTGREPJKNMXHCUY+-', rivergame: '012FCGBHTUXR', clock: 'L0123456789HANR', biorhythms: '1230ZJHR',
+        patterns: '0123456789VMCPNRXFDHSBUJG', island: '123ATBP', planets: '1234VGPHEAFJ+-R', message: 'B', bye: 'N',
         greeter: 'GNSTMFAY0123', keyboard: '123456LR'
     };
-    const keys = [...(sets[id] || ''), ...Object.keys(codes).slice(0,4), ' ', 'Enter', 'Tab', 'Backspace', 'Q'];
+    const keys = [...new Set(sets[id] || ''), ...Object.keys(codes).slice(0,4), ' ', 'Enter', 'Tab', 'Backspace', 'Q'];
     const labels = {ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
         ' ': tr('Space','Leer'), Backspace: '⌫'};
     $('#pad').replaceChildren(...keys.map(value => {
@@ -101,7 +104,7 @@ function keypad(id) {
         button.onclick = () => { if (key(value)) canvas.focus(); };
         return button;
     }));
-    if (['solver', 'turtle', 'greeter', 'keyboard'].includes(id)) {
+    if (['intro', 'solver', 'turtle', 'greeter', 'keyboard'].includes(id)) {
         const type = document.createElement('button');
         type.textContent = tr('Type…', 'Tippen…');
         type.id = 'type';
@@ -110,9 +113,25 @@ function keypad(id) {
     }
 }
 function controls() {
-    stop.disabled = !running;
+    const busy = !!running || !!tour;
+    stop.disabled = !busy;
+    for (const button of routes) button.disabled = busy || !slots;
+    $('#trip').hidden = !tour;
+    $('#picker').hidden = $('#steps').hidden = $('#editor').hidden = start.hidden = !!tour;
+    $('#stop').textContent = tour ? tr('Exit tour', 'Tour beenden') : tr('Stop', 'Stopp');
+    $('#photo').textContent = tr('Save picture · PNG', 'Bild speichern · PNG');
+    $('#photo').hidden = $('#cover').hidden === false;
+    $('#play').textContent = tr('▶ Play', '▶ Spielen');
+    $('#tape').textContent = tr('Cassette', 'Kassette');
+    $('#book').textContent = tr('Book', 'Buch');
+    $('#sideB').textContent = tr('Side B', 'Seite B');
+    $('#route').textContent = tour ? tr('Q returns · Esc leaves the tour', 'Q zurück · Esc beendet die Tour') :
+        tr('Take a tour or choose a program below', 'Tour starten oder unten ein Programm wählen');
+    document.documentElement.lang = de ? 'de' : 'en';
+    language.textContent = de ? 'English' : 'Deutsch';
+    entry.setAttribute('aria-label', tr('Enter a line', 'Zeile eingeben'));
     editorState();
-    activity.disabled = language.disabled = $('#prev').disabled = $('#next').disabled = !!running;
+    activity.disabled = language.disabled = $('#prev').disabled = $('#next').disabled = busy;
     $('#prev').setAttribute('aria-label', tr('Previous activity','Vorheriges Programm'));
     $('#next').setAttribute('aria-label', tr('Next activity','Nächstes Programm'));
     $('#dismiss').setAttribute('aria-label', tr('Cancel','Abbrechen'));
@@ -127,7 +146,7 @@ function editorState() {
     const changed = drafts.has(edition());
     editor.readOnly = !!running || !original;
     $('#edits').textContent = changed ? tr('· edited', '· geändert') : '';
-    $('#test').disabled = start.disabled = !!running || !listing.trim();
+    $('#play').disabled = $('#test').disabled = start.disabled = !!tour || !!running || !listing.trim();
     $('#download').disabled = !listing;
     $('#restore').disabled = !!running || !changed || !original;
     $('#position').textContent = tr('Line ', 'Zeile ') + editor.value.slice(0, editor.selectionStart).split('\n').length;
@@ -184,7 +203,8 @@ function examples(id) {
            'Im Editor Enter drücken. Zeilen einzeln senden. Leer schließt LAB.') :
         tr('Send these lines in order. Edit a command before sending to change the picture.',
            'Sende diese Zeilen nacheinander. Ändere vor dem Senden einen Wert und beobachte das Bild.');
-    const commands = maze ? ['BIG 2', 'LAB', 'RULE BEST', 'STEP', 'GO'] :
+    const commands = maze ? ['BIG 2', 'LAB', 'RULE BEST', 'STEP', 'GO'] : tour?.stop === 17 ?
+        ['F 3; R 90; F 5', 'TO BOX REPEAT 4 [F N; R 90]', 'DO BOX 3', 'FREE'] :
         ['TO BOX REPEAT 4 [F N; R 90]', 'DO BOX 120', 'R 45; INK 3; DO BOX 85', 'EDIT BOX'];
     panel.querySelector('div').replaceChildren(...commands.map(command => {
         const button = document.createElement('button');
@@ -194,22 +214,49 @@ function examples(id) {
         return button;
     }));
 }
+// Tour handoffs can only launch the original, packaged entries. Cache both
+// languages separately. Draft code never takes part in the launcher protocol.
+async function stock(id, german) {
+    const name = (german ? 'de-' : 'en-') + id;
+    if (!editions.has(name)) {
+        const [source, dictionary] = await Promise.all([load(id + '.bas'), german && load('de/' + id + '.json')]);
+        editions.set(name, german ? germanStarterSource(source, id, dictionary, all, cards) : source);
+    }
+    return editions.get(name);
+}
+function showCard() {
+    const {id} = current;
+    const card = de ? cards[id] : current;
+    $('#title').textContent = card.summary;
+    $('#keys').textContent = card.controls;
+    $('#tip').textContent = card.try;
+    if (tour) {
+        if (id === 'intro') {
+            $('#keys').textContent = tr('Follow the screen. Use Enter after a menu name or number.',
+                'Folge den Hinweisen. Bestätige Namen oder Nummern mit Enter.');
+            $('#tip').textContent = tr('H at the cassette index teaches loading and time entry. L switches languages on a card.',
+                'H im Kassettenverzeichnis erklärt Laden und Uhrzeit. L wechselt die Sprache auf einer Karte.');
+        }
+        if (tour.stop === 3 && id === 'piano') $('#tip').textContent =
+            tr('Play C V B N M, then Enter. Try 1, 6, Right, Right, 7 to loop the first three.',
+                'Spiele C V B N M, dann Enter. Mit 1, 6, rechts, rechts, 7 wiederholst du die ersten drei.');
+        if (tour.stop === 17 && id === 'turtle') $('#tip').textContent =
+            tr('Enter F 3; R 90; F 5. Did you reach (6,4)?', 'Gib F 3; R 90; F 5 ein. Bist du bei (6,4)?');
+        $('#trip').textContent = id.toUpperCase() + ' · ' + visits.size + tr(' visited', ' besucht');
+    }
+    canvas.setAttribute('aria-label', id.toUpperCase() + ' · ' + $('#keys').textContent);
+}
 let request = 0;
 async function select() {
     const version = ++request;
     const id = activity.value;
     current = programs.find(program => program.id === id);
-    const card = de ? cards[id] : current;
     original = listing = editor.value = '';
-    controls();
-    document.documentElement.lang = de ? 'de' : 'en';
     $('#cover').hidden = false;
     $('#cover strong').textContent = id.toUpperCase();
-    $('#cover span').textContent = tr('Press Start to play','Mit Start geht es los');
-    $('#title').textContent = card.summary;
     $('#choose').textContent = tr('Activity', 'Programm');
-    $('#keys').textContent = card.controls;
-    $('#tip').textContent = card.try;
+    showCard();
+    controls();
     $('#sourceLabel').textContent = tr('Edit BASIC', 'BASIC bearbeiten');
     $('#draftNote').textContent = tr('Start runs your changes. Drafts stay separate by activity and language until you reload. Save a copy to keep them.',
         'Start führt den geänderten Code aus. Entwürfe bleiben je Programm und Sprache bis zum Neuladen erhalten. Sichere eine Kopie zum Behalten.');
@@ -217,14 +264,11 @@ async function select() {
     $('#download').textContent = tr('Save .bas', '.bas speichern');
     $('#restore').textContent = tr('Restore', 'Zurücksetzen');
     $('#warning').textContent = '';
-    language.textContent = de ? 'English' : 'Deutsch';
-    canvas.setAttribute('aria-label', id.toUpperCase() + ' · ' + card.controls);
-    entry.setAttribute('aria-label', tr('Enter a line', 'Zeile eingeben'));
     status.textContent = tr('Loading…','Lädt…');
     try {
-        const [source, dictionary] = await Promise.all([load(id + '.bas'), de && load('de/' + id + '.json')]);
+        const source = await stock(id, de);
         if (version !== request) return;
-        original = de ? germanStarterSource(source, id, dictionary, programs, cards) : source;
+        original = source;
         listing = editor.value = drafts.get(edition()) ?? original;
         url.searchParams.set('lang', de ? 'de' : 'en');
         url.searchParams.set('activity', id);
@@ -233,13 +277,14 @@ async function select() {
         controls();
     } catch (error) { if (version === request) failure(error); }
 }
-start.onclick = async () => {
-    if (running || !listing) return;
-    wide = guide = false;
+async function play(source) {
+    guide = false;
+    wide = tour?.stop === 3 && current.id === 'piano';
     const screen = createScreen(canvas);
     $('#cover').hidden = true;
     $('#warning').textContent = '';
-    status.textContent = tr('Playing · click the screen to type', 'Aktiv · zum Tippen ins Bild klicken');
+    status.textContent = tour ? tr('Playing the bundled edition', 'Programm der Sammlung aktiv') :
+        tr('Playing · click the screen to type', 'Aktiv · zum Tippen ins Bild klicken');
     let sound = false;
     try {
         audio ??= new AudioContext();
@@ -260,15 +305,16 @@ start.onclick = async () => {
     controls();
     canvas.focus();
     try {
-        const result = await session.run(listing, {filename: current.file, interactive: true});
-        if (result.status === 'completed') visits.add(current.id);
-        locate(result.error);
+        const result = await session.run(source, {filename: current.file, interactive: true});
+        if (result.status === 'completed' && current.id !== 'intro') visits.add(current.id);
+        if (!tour) locate(result.error);
         status.textContent = result.error?.message || ({
             completed: tr('Finished', 'Fertig'), cancelled: tr('Stopped','Gestoppt'),
             timeout: tr('10 minute limit reached','10 Minuten erreicht'),
             'output-limit': tr('Display limit reached', 'Ausgabelimit erreicht')
         })[result.status] || result.status;
-    } catch (error) { failure(error); locate(error); }
+        return result;
+    } catch (error) { failure(error); if (!tour) locate(error); }
     finally {
         running = null;
         $('#pad').hidden = false;
@@ -278,8 +324,46 @@ start.onclick = async () => {
         await session.dispose();
         controls();
     }
+}
+start.onclick = () => { if (!running && !tour && listing) play(listing); };
+$('#play').onclick = () => start.click();
+$('#photo').onclick = () => {
+    const link = document.createElement('a');
+    link.download = edition() + '.png';
+    link.href = canvas.toDataURL();
+    link.click();
 };
-stop.onclick = () => running?.cancel();
+
+let leaving = false;
+async function journey(page) {
+    if (tour || running) return;
+    request++;
+    leaving = false;
+    tour = openTour(page, visits, slots, clock);
+    controls();
+    try {
+        while (tour && !leaving) {
+            const source = await stock(tour.id, de);
+            if (leaving) break;
+            current = all.find(p => p.id === tour.id);
+            if (current.id !== 'intro') activity.value = current.id;
+            showCard();
+            const result = await play(tourSource(source, tour));
+            if (leaving || result?.status !== 'completed') break;
+            tour = nextStop(tour, slots, result.output);
+            if (tour?.resume) de = !de;
+            if (tour) clock = tour.clock;
+        }
+    } catch (error) { failure(error); }
+    finally {
+        tour = null;
+        const message = leaving ? tr('Tour stopped', 'Tour beendet') : status.textContent;
+        await select();
+        if (original) status.textContent = message;
+    }
+}
+for (const button of routes) button.onclick = () => journey(button.id);
+stop.onclick = () => { leaving = true; running?.cancel(); };
 activity.onchange = select;
 language.disabled = true;
 language.onclick = () => { de = !de; select(); };
@@ -290,8 +374,9 @@ try {
     }
     const [manifest, german] = await Promise.all([load('manifest.json'), load('de/activities.json')]);
     cards = german;
-    // CHAIN needs native file access. Each standalone run gets a new worker.
-    programs = manifest.programs.filter(program => program.id !== 'intro');
+    all = manifest.programs;
+    slots = prepareTour(await stock('intro', false), all);
+    programs = all.filter(program => program.id !== 'intro');
     for (const {id} of programs) activity.add(new Option(id.toUpperCase(), id));
     activity.value = url.searchParams.get('activity') || 'piano';
     if (!activity.value) activity.value = 'piano';

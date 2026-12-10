@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: a two-key kaleidoscope and symmetry workshop.
+REM Original new work: a two-key kaleidoscope and a geometry studio.
 PROCmain
 END
 
@@ -16,13 +16,19 @@ seed%=RND(-1-ABS(TIME MOD 1000000))
 PROCpatternNew
 REPEAT
   key$=FNpatternUpper$(INKEY$(3))
-  IF key$<>"" PROCpatternKey(key$)
-  IF NOT patternPaused% AND patternGroups%<160 PROCpatternAdvance(4)
+  IF key$<>"" AND key$<>"Q" PROCpatternKey(key$)
+  IF key$<>"Q" AND NOT patternHelp% AND NOT patternPaused% AND patternGroups%<160 PROCpatternAdvance(4)
 UNTIL key$="Q"
 ON
 ENDPROC
 
 DEF PROCpatternInit
+patternSaved%=FALSE:patternHelp%=FALSE:patternNotice$=""
+PROCpatternRandom
+ENDPROC
+
+DEF PROCpatternRandom
+patternGuide%=FALSE
 patternPalette%=RND(4)
 patternFamily%=RND(3)
 patternOuter=280+RND(56)
@@ -42,7 +48,7 @@ ENDPROC
 DEF PROCpatternPair(pair$)
 LOCAL oldPalette%,full%
 oldPalette%=patternPalette%:full%=patternFull%
-PROCpatternInit
+PROCpatternRandom
 REM The two keys nudge a new random design. The same pair can vary.
 patternPair$=pair$:patternFamily%=4:patternFull%=full%
 patternTurn%+=VAL(LEFT$(pair$,1))
@@ -50,11 +56,84 @@ patternRipple%+=VAL(RIGHT$(pair$,1))
 IF patternPalette%=oldPalette% patternPalette%=1+oldPalette% MOD 4
 ENDPROC
 
+REM The bookmark stores a recipe and the exact construction step.
+REM The display size belongs to the viewer and stays as it is.
+DEF PROCpatternSave
+savedFamily%=patternFamily%:savedTurn%=patternTurn%:savedRipple%=patternRipple%
+savedPalette%=patternPalette%:savedMirror%=patternMirror%
+savedPair$=patternPair$:savedGroups%=patternGroups%
+savedPhase=patternPhase:savedOuter=patternOuter
+patternSaved%=TRUE:patternPaused%=TRUE:patternNotice$="Saved. B to compare"
+ENDPROC
+
+DEF PROCpatternCompare
+IF NOT patternSaved% patternNotice$="Save first with S":ENDPROC
+SWAP savedFamily%,patternFamily%:SWAP savedTurn%,patternTurn%
+SWAP savedRipple%,patternRipple%:SWAP savedPalette%,patternPalette%
+SWAP savedMirror%,patternMirror%:SWAP savedPair$,patternPair$
+SWAP savedGroups%,patternGroups%:SWAP savedPhase,patternPhase:SWAP savedOuter,patternOuter
+patternBatches%=(patternGroups%+15) DIV 16
+patternPaused%=TRUE:patternRefresh%=TRUE
+ENDPROC
+
+DEF PROCpatternVary
+LOCAL first%,second%
+patternGuide%=FALSE
+IF patternPair$<>"" PROCpatternPair(patternPair$):ENDPROC
+first%=patternTurn%:second%=patternRipple%
+REPEAT
+  patternTurn%=RND(11):patternRipple%=RND(13)
+UNTIL (patternTurn%<>first% OR patternRipple%<>second%) AND patternTurn%<>patternRipple%
+patternPhase=RND(1)*2*PI:patternPalette%=1+(patternPalette%+RND(3)-1) MOD 4
+patternDigit$="":patternGroups%=0:patternBatches%=0:patternPaused%=FALSE
+ENDPROC
+
+DEF PROCpatternPreset
+patternPhase=PI/6:patternOuter=318:patternPalette%=1
+patternMirror%=patternFamily%<5
+patternTurn%=7:patternRipple%=9
+IF patternFamily%=5 patternTurn%=3:patternRipple%=2
+IF patternFamily%=6 patternTurn%=1:patternRipple%=5
+IF patternFamily%=7 patternTurn%=2:patternRipple%=7
+IF patternFamily%=8 patternTurn%=2:patternRipple%=1
+patternPair$="":patternRefresh%=TRUE
+ENDPROC
+
 DEF PROCpatternControl(key$)
 LOCAL code%,seed%
 patternRefresh%=FALSE:patternStepOnce%=FALSE
 IF LEN(key$)<>1 ENDPROC
 key$=FNpatternUpper$(key$):code%=ASC(key$)
+IF key$="H" patternHelp%=NOT patternHelp%:patternRefresh%=TRUE:ENDPROC
+IF patternHelp% THEN
+  IF key$="F" THEN
+    patternFamily%=1+patternFamily% MOD 8
+    patternDigit$="":patternNotice$="":PROCpatternPreset
+  ELSE
+    patternHelp%=FALSE:patternRefresh%=TRUE
+  ENDIF
+  ENDPROC
+ENDIF
+patternNotice$=""
+IF key$="G" THEN
+  patternGuide%=NOT patternGuide%:patternRefresh%=TRUE:patternPaused%=TRUE
+  IF patternGuide% AND patternGroups%=0 patternGroups%=1:patternBatches%=1
+  ENDPROC
+ENDIF
+IF key$="J" PROCpatternVary:patternRefresh%=TRUE:ENDPROC
+IF key$="S" patternDigit$="":PROCpatternSave:ENDPROC
+IF key$="B" patternDigit$="":PROCpatternCompare:ENDPROC
+IF key$="F" OR key$="D" THEN
+  IF key$="F" patternFamily%=1+patternFamily% MOD 8
+  patternDigit$="":PROCpatternPreset
+  IF patternGroups%=0 OR key$="D" patternGroups%=160:patternBatches%=10
+  ENDPROC
+ENDIF
+IF key$="U" THEN
+  IF patternGroups%>0 patternGroups%-=1
+  patternBatches%=(patternGroups%+15) DIV 16
+  patternRefresh%=TRUE:patternPaused%=TRUE:ENDPROC
+ENDIF
 IF code%>=48 AND code%<=57 THEN
   IF patternDigit$="" THEN
     patternDigit$=key$
@@ -67,10 +146,11 @@ ENDIF
 IF code%=8 OR code%=127 OR key$="X" patternDigit$="":ENDPROC
 IF key$="N" OR key$="R" THEN
   IF key$="R" seed%=RND(-1-ABS(TIME MOD 1000000))
-  PROCpatternInit
+  PROCpatternRandom
   patternRefresh%=TRUE
   ENDPROC
 ENDIF
+IF (key$="P" OR code%=13) AND patternGuide% patternGuide%=FALSE:patternRefresh%=TRUE
 IF key$="P" AND patternGroups%<160 patternPaused%=NOT patternPaused%
 IF code%=13 OR (key$=" " AND patternGroups%=160) OR (key$="P" AND patternGroups%=160) THEN
   patternGroups%=0:patternBatches%=0:patternPaused%=FALSE:patternRefresh%=TRUE
@@ -90,6 +170,11 @@ ENDPROC
 
 DEF PROCpatternKey(key$)
 PROCpatternControl(key$)
+IF patternHelp% PROCpatternGuide:ENDPROC
+IF patternGuide% AND patternStepOnce% THEN
+  patternGroups%+=1:patternBatches%=(patternGroups%+15) DIV 16
+  patternRefresh%=TRUE:patternStepOnce%=FALSE
+ENDIF
 IF patternRefresh% THEN
   PROCpatternScreen
 ELSE
@@ -119,6 +204,70 @@ CASE patternPalette% OF
 ENDCASE
 ENDPROC
 
+DEF FNpatternFamily$
+CASE patternFamily% OF
+  WHEN 1:="Pinwheel"
+  WHEN 2:="Braids"
+  WHEN 3:="Petals"
+  WHEN 4:="Fans"
+  WHEN 5:="Lissajous"
+  WHEN 6:="Rose"
+  WHEN 7:="Twin wheels"
+ENDCASE
+="Chord wheel"
+
+DEF PROCpatternGuide
+CLS
+COLOUR 8
+PRINT TAB(0,0);"PATTERNS / LAB"
+PRINT TAB(0,2);patternFamily%;"/8 ";FNpatternFamily$
+COLOUR 7
+CASE patternFamily% OF
+  WHEN 1,2,3
+    PRINT TAB(0,5);"One line turns through four corners."
+    PRINT TAB(0,7);"M adds a reflection at each turn."
+    PRINT TAB(0,9);"Try a turn of 10, then 9 degrees."
+    PRINT TAB(0,11);"How often does each angle repeat?"
+  WHEN 4
+    PRINT TAB(0,5);"Four fans sweep across the page."
+    PRINT TAB(0,7);"Spread moves two of their origins."
+    PRINT TAB(0,9);"Look for the waves in the other ends."
+    PRINT TAB(0,11);"Type two digits for a fresh design."
+  WHEN 5
+    PRINT TAB(0,5);"A dot swings across and up and down."
+    PRINT TAB(0,7);"Turn counts horizontal swings."
+    PRINT TAB(0,9);"Ripple counts vertical swings."
+    PRINT TAB(0,11);"Compare 3 and 2 with 6 and 4."
+  WHEN 6
+    PRINT TAB(0,5);"Turn counts laps around the centre."
+    PRINT TAB(0,7);"Ripple counts the changes in radius."
+    PRINT TAB(0,9);"Set turn to 1. Try ripple 5 then 6."
+    PRINT TAB(0,11);"How many petals can you count?"
+  WHEN 7
+    PRINT TAB(0,5);"Two arms rotate in opposite ways."
+    PRINT TAB(0,7);"Turn drives the longer arm."
+    PRINT TAB(0,9);"Ripple drives the shorter arm."
+    PRINT TAB(0,11);"Try 2 and 7. Then 3 and 6."
+  WHEN 8
+    PRINT TAB(0,5);"Number 160 points around a circle."
+    PRINT TAB(0,7);"Join each to its number times turn,"
+    PRINT TAB(0,9);"plus ripple, wrapping around at 160."
+    PRINT TAB(0,11);"Compare turn 2, 3 and 4."
+ENDCASE
+COLOUR 9
+PRINT TAB(0,14);"D preset    F next family"
+PRINT TAB(0,16);"Return redraw    U back one group"
+COLOUR 7
+PRINT TAB(0,18);"J varies this design at random."
+PRINT TAB(0,20);"S keeps a drawing at this step."
+PRINT TAB(0,21);"Change it. B swaps the two versions."
+PRINT TAB(0,23);"S replaces your bookmark."
+PRINT TAB(0,25);"N random radial   R new random seed"
+PRINT TAB(0,27);"G shows how each step is built."
+COLOUR 8
+PRINT TAB(0,29);"H back    F change family    Q quit"
+ENDPROC
+
 DEF PROCpatternScreen
 LOCAL i%,parameter$
 PROCpatternColours
@@ -134,21 +283,33 @@ ELSE
   parameter$="turn"
   IF patternFamily%=4 parameter$="spread"
   PRINT TAB(0,2);FNpatternUpper$(LEFT$(parameter$,1));MID$(parameter$,2);" ";patternTurn%;"   Ripple ";patternRipple%;
-  IF patternMirror% THEN PRINT TAB(23,2);"8 lines / group" ELSE PRINT TAB(23,2);"4 lines / group"
+  IF patternFamily%<5 THEN
+    IF patternMirror% THEN PRINT TAB(23,2);"8 lines / group" ELSE PRINT TAB(23,2);"4 lines / group"
+  ELSE
+    IF patternMirror% THEN PRINT TAB(23,2);"2 lines / group" ELSE PRINT TAB(23,2);"1 line / group"
+  ENDIF
   PRINT TAB(0,4);patternColours$
   FOR i%=1 TO 6
     GCOL 0,i%:RECTANGLE FILL 192+(i%-1)*52,874,44,14
   NEXT
+  PRINT TAB(0,1);"F family  D preset  J vary  U back  H ?"
   PRINT TAB(0,27);"Left/right ";parameter$;TAB(21,27);"Up/down ripple"
   PRINT TAB(0,28);"M mirror   C colours   Return replay"
   PRINT TAB(0,29);"P pause   Space step   V full screen"
-  PRINT TAB(0,30);"N radial   R reseed   X cancel digit"
+  PRINT TAB(0,30);"S save   B swap   N radial   X cancel"
+  COLOUR 8
+  IF patternGuide% THEN
+    PRINT TAB(0,31);"G hide guide   Space next   U back";
+  ELSE
+    PRINT TAB(0,31);"Type two digits for fans   G guide";
+  ENDIF
 ENDIF
 REM Repaint exactly the same groups after editing a paused drawing.
 IF patternGroups%>0 THEN
   FOR i%=0 TO patternGroups%-1
     PROCpatternGroup(i%)
   NEXT
+  IF patternGuide% PROCpatternInspect(patternGroups%-1)
 ENDIF
 PROCpatternStatus
 ENDPROC
@@ -156,8 +317,9 @@ ENDPROC
 DEF PROCpatternStatus
 LOCAL message$,state$
 IF patternFull% ENDPROC
-message$="Fans: type 2 digits"
+message$=FNpatternFamily$+"  00-99"
 IF patternPair$<>"" message$="Fans "+patternPair$+"   Next: __"
+IF patternNotice$<>"" message$=patternNotice$
 IF patternDigit$<>"" message$="Second digit: "+patternDigit$+"_"
 COLOUR 9
 PRINT TAB(11,0);message$;SPC(21-LEN(message$))
@@ -228,11 +390,100 @@ FOR reflection%=0 TO -patternMirror%
 NEXT
 ENDPROC
 
+REM A complete turn consists of 160 samples. Use integer frequencies
+REM so that the final segment always meets the first.
+DEF PROCcurvePoint(sample%)
+LOCAL angle,turn,ripple,radius
+angle=2*PI*sample%/160
+turn=patternTurn%*angle:ripple=patternRipple%*angle
+CASE patternFamily% OF
+  WHEN 5
+    patternX=patternOuter*SIN(turn+patternPhase)
+    patternY=patternOuter*SIN(ripple)
+  WHEN 6
+    radius=patternOuter*COS(ripple)
+    PROCpatternPoint(radius,turn)
+  WHEN 7
+    patternX=patternOuter*(0.65*COS(turn)+0.35*COS(ripple+patternPhase))
+    patternY=patternOuter*(0.65*SIN(turn)-0.35*SIN(ripple+patternPhase))
+  WHEN 8
+    PROCpatternPoint(patternOuter,angle)
+ENDCASE
+ENDPROC
+
+DEF PROCpatternSegment(group%,scale)
+LOCAL stretch,x,y
+stretch=scale
+IF patternFamily%=5 stretch=scale*1.25
+PROCcurvePoint(group%)
+x=stretch*patternX:y=scale*patternY
+IF patternFamily%=8 THEN
+  PROCcurvePoint((group%*patternTurn%+patternRipple%) MOD 160)
+ELSE
+  PROCcurvePoint(group%+1)
+ENDIF
+patternX1=x:patternY1=y
+patternX2=stretch*patternX:patternY2=scale*patternY
+ENDPROC
+
+DEF PROCpatternCurve(group%,scale,cy)
+PROCpatternSegment(group%,scale)
+GCOL 0,1+(group% DIV 8) MOD 6
+LINE 640+patternX1,cy+patternY1,640+patternX2,cy+patternY2
+IF patternMirror% LINE 640-patternX1,cy+patternY1,640-patternX2,cy+patternY2
+ENDPROC
+
+REM Rebuild the last step from its sample number, without recording a trail.
+DEF PROCpatternInspect(group%)
+LOCAL scale,cy,x,y,t,jointX,jointY
+scale=1:cy=496
+IF patternFull% scale=1.5:cy=512
+GCOL 0,8
+IF patternFamily%=4 THEN
+  t=group%/159
+  PROCpatternRay(0,0,0.15+0.85*t,1,FALSE)
+  PROCpatternRay(0,0,1,0.18+0.82*t,FALSE)
+  GCOL 0,9
+  IF patternMirror% PROCpatternRay(0,0,0.15+0.85*t,1,TRUE)
+  IF patternMirror% PROCpatternRay(0,0,1,0.18+0.82*t,TRUE)
+  ENDPROC
+ENDIF
+IF patternFamily%<4 THEN
+  PROCpatternEnds(group%)
+  patternX1*=scale:patternY1*=scale
+  patternX2*=scale:patternY2*=scale
+ELSE
+  PROCpatternSegment(group%,scale)
+ENDIF
+x=640+patternX2:y=cy+patternY2
+CASE patternFamily% OF
+  WHEN 5
+    LINE 640,cy,x,cy:LINE x,cy,x,y
+    LINE 640,cy,640,y:LINE 640,y,x,y
+  WHEN 6
+    LINE 640,cy,x,y
+  WHEN 7
+    t=2*PI*patternTurn%*(group%+1)/160
+    jointX=640+0.65*patternOuter*scale*COS(t)
+    jointY=cy+0.65*patternOuter*scale*SIN(t)
+    LINE 640,cy,jointX,jointY
+    CIRCLE jointX,jointY,8
+    LINE jointX,jointY,x,y
+  OTHERWISE
+    LINE 640,cy,640+patternX1,cy+patternY1
+    LINE 640,cy,x,y
+ENDCASE
+GCOL 0,9
+LINE 640+patternX1,cy+patternY1,x,y
+CIRCLE FILL x,y,7
+ENDPROC
+
 DEF PROCpatternGroup(group%)
 LOCAL turn%,reflection%,startX,startY,scale,cy
 IF patternFamily%=4 PROCpatternFans(group%):ENDPROC
 scale=1:cy=496
 IF patternFull% scale=1.5:cy=512
+IF patternFamily%>=5 PROCpatternCurve(group%,scale,cy):ENDPROC
 PROCpatternEnds(group%)
 GCOL 0,1+(group% DIV 8) MOD 6
 FOR reflection%=0 TO -patternMirror%
