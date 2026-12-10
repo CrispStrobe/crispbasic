@@ -10,7 +10,7 @@ OFF
 PROCsetup
 PROCchooseFirst
 IF quit% THEN ON:ENDPROC
-PROCnew
+PROCrestart
 PROCdraw
 flashtime%=TIME
 REPEAT
@@ -20,27 +20,33 @@ REPEAT
     code%=ASC(key$)
     IF key$="q" OR key$="Q" quit%=TRUE
     IF key$="r" OR key$="R" THEN
-      PROCnew
+      PROCrestart
       refresh%=TRUE
     ENDIF
     IF key$="f" OR key$="F" THEN
       PROCchooseFirst
-      IF NOT quit% PROCnew
+      IF NOT quit% PROCrestart
       refresh%=TRUE
     ENDIF
+    IF lesson%>0 AND (key$="t" OR key$="T") THEN
+      lesson%=lesson% MOD 6+1:PROCrestart:refresh%=TRUE
+    ENDIF
+    IF key$="v" OR key$="V" THEN
+      view%=NOT view%:refresh%=TRUE
+    ENDIF
     IF state%<>0 AND key$=" " THEN
-      PROCnew:refresh%=TRUE:key$="":code%=0
+      PROCrestart:refresh%=TRUE:key$="":code%=0
     ENDIF
     IF state%=0 AND turn%=1 THEN
       PROCfiveMove(key$)
       message$=""
       IF key$="h" OR key$="H" PROChint
       IF key$=" " OR code%=13 THEN
-        PROCplace(cursorx%,cursory%,1)
+        PROCtryMove
         IF accepted% THEN
           SOUND 1,-9,140,2
         ELSE
-          message$="That cell is occupied. Choose another."
+          IF message$="" message$="That cell is occupied. Choose another."
           SOUND 1,-7,44,2
         ENDIF
       ENDIF
@@ -87,24 +93,40 @@ CASE palette% OF
   WHEN 0
     COLOUR 0,12,16,30
     COLOUR 1,50,175,95
-    COLOUR 2,255,105,105
-    COLOUR 3,240,240,225
-    paletteName$="Classic":humanInk$="red":cpuInk$="white"
+    paletteName$="Classic"
   WHEN 1
     COLOUR 0,0,0,0
     COLOUR 1,143,166,192
-    COLOUR 2,255,200,62
-    COLOUR 3,98,240,255
-    paletteName$="Night":humanInk$="gold":cpuInk$="cyan"
+    paletteName$="Night"
   WHEN 2
     COLOUR 0,255,251,228
     COLOUR 1,78,91,102
-    COLOUR 2,0,65,173
-    COLOUR 3,30,22,16
-    paletteName$="Paper":humanInk$="blue":cpuInk$="black"
+    paletteName$="Paper"
 ENDCASE
+PROCpieceInk(2,dot%)
+PROCpieceInk(3,ring%)
 COLOUR 128:COLOUR 3
 ENDPROC
+
+DEF PROCpieceInk(pen%,choice%)
+LOCAL ink$
+REM All three colours in a palette contrast with that board's background.
+CASE palette%*3+choice% OF
+  WHEN 0,5:COLOUR pen%,255,105,105:ink$="red"
+  WHEN 1:COLOUR pen%,240,240,225:ink$="white"
+  WHEN 2,4:COLOUR pen%,98,240,255:ink$="cyan"
+  WHEN 3:COLOUR pen%,255,200,62:ink$="gold"
+  WHEN 6:COLOUR pen%,0,65,173:ink$="blue"
+  WHEN 7:COLOUR pen%,30,22,16:ink$="black"
+  WHEN 8:COLOUR pen%,158,0,48:ink$="red"
+ENDCASE
+IF pen%=2 THEN humanInk$=ink$ ELSE cpuInk$=ink$
+ENDPROC
+
+DEF FNnextInk(current%,other%)
+current%=(current%+1) MOD 3
+IF current%=other% current%=(current%+1) MOD 3
+=current%
 
 DEF PROCfiveCounter(x%,y%,who%)
 GCOL 0,who%+1
@@ -136,24 +158,31 @@ PRINT TAB(2,7);"Longer lines count too."
 PROCfiveLegend(10)
 PRINT TAB(2,12);"C colours   ";paletteName$;"   (press to cycle)"
 COLOUR 1
+PRINT TAB(2,13);"D dot colour   O ring colour"
 PRINT TAB(2,15);"WHO GOES FIRST?"
 COLOUR 3
 PRINT TAB(2,17);"Y / 1 / Space   You"
 PRINT TAB(2,18);"N / 2           Computer"
+PRINT TAB(2,19);"T tactics   6 guided positions"
 PRINT TAB(2,21);"Move with arrows or WASD."
 PRINT TAB(2,22);"Z left   X right   : up   / down"
 PRINT TAB(2,24);"Space or Return places a counter."
 PRINT TAB(2,25);"U takes back your move and the reply."
 PRINT TAB(2,26);"H suggests a move and explains it."
+PRINT TAB(2,27);"V marks winning cells for each side."
 PRINT TAB(2,28);"R rematch   F choose first   Q quit"
 ENDPROC
 
 DEF PROCchooseFirst
 LOCAL key$
+lesson%=0
 PROCfiveOptions
 REPEAT
   key$=INKEY$(5)
   IF key$="q" OR key$="Q" THEN quit%=TRUE:ENDPROC
+  IF key$="T" OR key$="t" THEN lesson%=1:ENDPROC
+  IF key$="D" OR key$="d" THEN dot%=FNnextInk(dot%,ring%):PROCfiveOptions
+  IF key$="O" OR key$="o" THEN ring%=FNnextInk(ring%,dot%):PROCfiveOptions
   IF key$="C" OR key$="c" THEN
     palette%=(palette%+1) MOD 3
     PROCfiveOptions
@@ -164,9 +193,10 @@ IF key$="2" OR key$="n" OR key$="N" first%=2
 ENDPROC
 
 DEF PROCsetup
-size%=19:palette%=0
+size%=19:palette%=0:dot%=0:ring%=1
 DIM board%(18,18),dx%(3),dy%(3),historyX%(360),historyY%(360)
-DIM results%(3)
+DIM results%(3),solved%(6)
+lesson%=0:completed%=0
 dx%()=1,0,1,1
 dy%()=0,1,1,-1
 quit%=FALSE:first%=1
@@ -182,7 +212,79 @@ NEXT
 cursorx%=size% DIV 2:cursory%=size% DIV 2
 moves%=0:recorded%=0:turn%=first%:state%=0:accepted%=FALSE
 winlen%=0:flash%=1:message$=""
-lastx%=-1:lasty%=-1
+lastx%=-1:lasty%=-1:view%=FALSE
+ENDPROC
+
+DEF PROCrestart
+LOCAL i%,other%,side%
+PROCnew
+IF lesson%=0 ENDPROC
+REM Seed stones never enter the undo history. Every lesson is yours to move.
+turn%=1
+IF lesson%=3 OR lesson%=4 THEN
+  side%=1:IF lesson%=4 side%=2
+  other%=3-side%
+  FOR i%=1 TO 4
+    IF i%<>2 THEN
+      board%(9+i%,9)=side%:board%(9,9+i%)=side%
+    ENDIF
+  NEXT
+  board%(14,9)=other%:board%(9,14)=other%
+  board%(5,8)=other%:board%(7,5)=other%
+  board%(6,13)=other%:board%(13,6)=other%
+  moves%=12
+  goal$="Create two winning replies."
+  IF lesson%=4 goal$="Prevent a fork at the crossing."
+  cursorx%=11:cursory%=11
+  ENDPROC
+ENDIF
+IF lesson%=6 THEN
+  FOR i%=0 TO 4
+    IF i%<>3 board%(i%,4-i%)=2
+    IF i%<>2 board%(12+i%,16)=1
+  NEXT
+  moves%=8:goal$="Which gap wins the race?"
+  cursorx%=3:cursory%=1
+  ENDPROC
+ENDIF
+side%=1:IF lesson%=2 side%=2
+other%=3-side%
+FOR i%=0 TO 4
+  IF i%<>2 board%(8+i%,9)=side%
+NEXT
+board%(10,6)=other%:board%(10,7)=other%:board%(10,8)=other%
+board%(13,5)=other%
+goal$="Complete the broken four."
+IF lesson%=2 goal$="Block the broken four."
+IF lesson%=5 THEN
+  board%(13,5)=0:board%(10,5)=2
+  goal$="They have two wins. Beat them."
+ENDIF
+moves%=8:cursorx%=9:cursory%=10
+ENDPROC
+
+DEF PROCtryMove
+LOCAL ok%
+accepted%=FALSE
+IF board%(cursorx%,cursory%)<>0 ENDPROC
+IF lesson%>0 AND recorded%=0 THEN
+  REM Grade the actual position, not a stored coordinate or a particular hint.
+  ok%=FNwouldwin(cursorx%,cursory%,1)
+  CASE lesson% OF
+    WHEN 2:ok%=FNwouldwin(cursorx%,cursory%,2)
+    WHEN 3:ok%=FNvalue(cursorx%,cursory%,1)>=1000000
+    WHEN 4:ok%=FNvalue(cursorx%,cursory%,2)>=1000000
+  ENDCASE
+  IF NOT ok% THEN
+    message$="Try again. Look for a gap."
+    IF lesson%=3 OR lesson%=4 message$="Try a cell shared by two lines."
+    IF lesson%>=5 message$="Win now instead of defending."
+    ENDPROC
+  ENDIF
+  IF NOT solved%(lesson%) completed%+=1
+  solved%(lesson%)=TRUE:view%=TRUE
+ENDIF
+PROCplace(cursorx%,cursory%,1)
 ENDPROC
 
 DEF FNinside(x%,y%)
@@ -203,7 +305,7 @@ IF FNwin(x%,y%,who%) THEN
 ENDIF
 IF state%=0 AND moves%=size%*size% state%=3
 IF state%=0 turn%=3-who%
-IF state%<>0 results%(state%)+=1
+IF state%<>0 AND lesson%=0 results%(state%)+=1
 ENDPROC
 
 DEF PROCtakeBack
@@ -219,7 +321,7 @@ IF target%<0 THEN
   ENDPROC
 ENDIF
 cursorx%=historyX%(target%):cursory%=historyY%(target%)
-IF state%<>0 results%(state%)-=1
+IF state%<>0 AND lesson%=0 results%(state%)-=1
 WHILE recorded%>target%
   recorded%-=1:moves%-=1
   board%(historyX%(recorded%),historyY%(recorded%))=0
@@ -410,6 +512,28 @@ DEF FNboardX(x%)
 DEF FNboardY(y%)
 =848-y%*36-18
 
+DEF PROCwinningCells
+LOCAL x%,y%,gx%,gy%
+REM Distinct symbols survive a change of palette. One cell can show both.
+FOR y%=0 TO size%-1
+  FOR x%=0 TO size%-1
+    IF board%(x%,y%)=0 THEN
+      gx%=FNboardX(x%):gy%=FNboardY(y%)
+      IF FNwouldwin(x%,y%,1) THEN
+        GCOL 0,2
+        LINE gx%-10,gy%,gx%+10,gy%
+        LINE gx%,gy%-10,gx%,gy%+10
+      ENDIF
+      IF FNwouldwin(x%,y%,2) THEN
+        GCOL 0,3
+        LINE gx%-10,gy%-10,gx%+10,gy%+10
+        LINE gx%-10,gy%+10,gx%+10,gy%-10
+      ENDIF
+    ENDIF
+  NEXT
+NEXT
+ENDPROC
+
 DEF PROCdraw
 LOCAL x%,y%,gx%,gy%,i%,last$
 PROCfivePalette
@@ -431,6 +555,7 @@ FOR y%=0 TO size%-1
     ENDIF
   NEXT
 NEXT
+IF view% AND state%=0 PROCwinningCells
 last$="--"
 IF lastx%>=0 THEN
   last$=CHR$(65+lastx%)+STR$(lasty%+1)
@@ -464,15 +589,40 @@ VDU 4
 COLOUR 1
 PRINT TAB(12,0);"F I V E F O L D"
 COLOUR 3
-PRINT TAB(4,1);"Wins: you ";results%(1);"  CPU ";results%(2);"  Draws ";results%(3)
+IF lesson%=0 THEN
+  PRINT TAB(4,1);"Wins: you ";results%(1);"  CPU ";results%(2);"  Draws ";results%(3)
+ELSE
+  PRINT TAB(1,1);"Tactics ";lesson%;"/6   Solved ";completed%;"/6"
+  IF recorded%>0 PRINT TAB(28,1);"Correct!"
+ENDIF
 PROCfiveLegend(2)
 PRINT TAB(2,3);"Cell ";CHR$(65+cursorx%);cursory%+1;TAB(15,3);"Moves ";moves%;TAB(28,3);"Last ";last$
-PRINT TAB(1,28);"Arrows WASD ZX:/ move   Space places"
+IF state%>0 THEN
+  PRINT TAB(1,28);"U takes back the last exchange."
+ELSE
+  IF view% THEN
+    PRINT TAB(1,28);"Winning cells: + you   X CPU   V hide"
+  ELSE
+    PRINT TAB(1,28);"Arrows move   Space places   V wins"
+  ENDIF
+ENDIF
 PRINT TAB(1,29);"H hint  U undo  C colours  ";paletteName$
-PRINT TAB(1,30);"R rematch     F choose first   Q quit"
+IF lesson%=0 THEN
+  PRINT TAB(1,30);"R rematch   F setup/tactics   Q quit"
+ELSE
+  PRINT TAB(1,30);"T next   R retry   F setup   Q quit"
+ENDIF
+IF lesson%>0 AND state%>0 THEN
+  IF state%=1 PRINT TAB(1,27);"You win! Space repeats the puzzle."
+  IF state%=2 PRINT TAB(1,27);"CPU wins. Space repeats the puzzle."
+  IF state%=3 PRINT TAB(1,27);"Draw. Space repeats the puzzle."
+  ENDPROC
+ENDIF
 CASE state% OF
   WHEN 0:
-    IF turn%=1 AND message$="" PRINT TAB(3,27);"Your move. Find a line of five."
+    IF turn%=1 AND message$="" THEN
+      IF lesson%>0 AND recorded%=0 THEN PRINT TAB(2,27);goal$ ELSE PRINT TAB(3,27);"Your move. Find a line of five."
+    ENDIF
     IF turn%=2 PRINT TAB(5,27);"Computer is considering a move..."
     IF message$<>"" PRINT TAB(1,27);message$
   WHEN 1:COLOUR 2:PRINT TAB(5,27);"YOU WIN! SPACE: play again"

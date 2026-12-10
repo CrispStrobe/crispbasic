@@ -108,7 +108,7 @@ NEXT
 ${pose}
 PROCturtleCommand("Z")
 ${pose}
-DATA "PROCLEFT(23)","PROCFORWARD(2+3)","PROCBACK(1)","PROCLEFT()","PROCLEFT(90","PROCPENUP(1)"
+DATA "PROCLEFT(23)","PROCFORWARD(2+*3)","PROCBACK(1)","PROCLEFT()","PROCLEFT(90","PROCPENUP(1)"
 `);
     assert.deepEqual(lines(result), ['6,4,0,2,1,-1,2', '6,7,90,2,2,0,2', '6,9,90,3,3,-1,2',
         '6,9,90,3,3,-1,2', '6,7,90,2,2,0,2']);
@@ -173,7 +173,7 @@ PROCwalkCommand("R 90:F 9:L 90:F 4:L 90:F 7")
 PRINT STR$(walkSteps%);",";STR$(FNwalkWon);",";walkNotice$
 PROCwalkCommand("Z"):PROCwalkCommand("F 10:R 90")
 PRINT STR$(walkSteps%);",";walkNotice$
-DATA "F 2:PROCRIGHT(45)","L 90;F 2+3","R 1","MAZE 2:F 1","F 1:MAZE 2","MAZE 8","F 3:","PU 1","PROCFORWARD()","PAINT XX"
+DATA "F 2:PROCRIGHT(45)","L 90;F 2+*3","R 1","MAZE 2:F 1","F 1:MAZE 2","MAZE 8","F 3:","PU 1","PROCFORWARD()","PAINT XX"
 `);
     assert.deepEqual(lines(result), [
         '1,78', '2,22', '3,22', '4,22', '5,30', '6,14', '7,22', '0,0,2',

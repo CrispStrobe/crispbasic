@@ -291,6 +291,6 @@ test('German book tour keeps names, typed commands, paint, blank Return and safe
     assert.match(text, /Ich kenne dich schon![\s\S]*Hallo Welt!/);
     assert.match(text, /B Schnellspiel[\s\S]*Fahrten 1/);
     assert.match(text, /Bei \(6,4\) Ost[\s\S]*Im Ziel!/);
-    assert.match(text, /FREE   Waende offen[\s\S]*Kuerzester Weg[\s\S]*Tour beendet/);
+    assert.match(text, /FREE   Wände offen[\s\S]*Kürzester Weg[\s\S]*Tour beendet/);
     assert.doesNotMatch(text, /Unbekannter Befehl|Fehler bei |Menü fehlt/);
 });

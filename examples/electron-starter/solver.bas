@@ -12,8 +12,19 @@ mazeQuit%=0
 REPEAT
   PROCmazeDraw(mazeCursorX%,mazeCursorY%)
   IF walkPrompt% THEN
-    PROCwalkCommand(FNwalkInput$)
-    IF walkHelp% PROCwalkHelp
+    IF robotRunning% THEN
+      key$=INKEY$(8)
+      IF key$="Q" OR key$="q" mazeQuit%=TRUE
+      IF key$<>"" THEN
+        robotRunning%=FALSE:walkNotice$="Paused. GO resumes or STEP once."
+      ELSE
+        PROCrobotStep
+      ENDIF
+    ELSE
+      PROCwalkCommand(FNwalkInput$)
+      IF walkHelp% PROCwalkHelp
+      IF robotLab% PROCrobotLab
+    ENDIF
   ELSE
     REPEAT
       key$=INKEY$(3)
@@ -108,7 +119,9 @@ IF NOT mazeAllocated% THEN
   DIM maze%(16,10),mazeSeen%(16,10),mazePath%(16,10),mazeParent%(16,10)
   DIM mazeQueueX%(186),mazeQueueY%(186),walkPaint%(16,10),walkHistory%(511)
   DIM walkGlyph%(16,10),walkOldGlyph%(511),walkOldPen%(511),walkOldMark%(511)
-  DIM walkOps%(15),walkArgs%(15)
+  DIM walkOps%(575),walkArgs%(575)
+  DIM robotSeen%(747),robotTrial%(747),robotOrders$(23),robotScores%(23)
+  robotRule$="BEST":robotRunning%=FALSE:robotLab%=FALSE
   mazeWalking%=FALSE:walkReady%=FALSE
   walkHelp%=FALSE:walkPrompt%=FALSE:walkPrevious$=""
   mazeAllocated%=TRUE
@@ -260,6 +273,7 @@ ENDPROC
 
 DEF PROCwalkReset
 LOCAL x%,y%
+PROCrobotStop
 FOR y%=0 TO 10
   FOR x%=0 TO 16
     walkPaint%(x%,y%)=0:walkGlyph%(x%,y%)=0
@@ -377,6 +391,7 @@ ENDPROC
 
 DEF PROCwalkKey(key$)
 LOCAL code%
+PROCrobotStop
 IF key$="R" THEN PROCwalkReset:ENDPROC
 IF key$="U" THEN PROCwalkUndo:ENDPROC
 IF key$="G" THEN PROCwalkMode(NOT walkFree%):ENDPROC
@@ -465,8 +480,31 @@ FOR i%=1 TO LEN(text$)
 NEXT
 =VAL(text$)
 
+REM Read at most three digits per operand and keep intermediates bounded.
+DEF FNwalkValue(text$,index%)
+LOCAL start%,pos%,op$,c$,item$,value%,sum%,term%
+sum%=0:term%=0:start%=1:op$="+"
+FOR pos%=1 TO LEN(text$)+1
+  c$=MID$(text$+"+",pos%,1)
+  IF INSTR("+-*",c$)>0 THEN
+    item$=FNwalkTrim$(MID$(text$,start%,pos%-start%))
+    IF item$="I" THEN value%=index% ELSE value%=FNwalkNumber(item$)
+    IF value%<0 THEN =-1
+    IF op$="*" THEN
+      term%*=value%
+    ELSE
+      sum%+=term%:term%=value%
+      IF op$="-" term%=-term%
+    ENDIF
+    IF ABS(term%)>999 OR ABS(sum%)>999 THEN =-1
+    op$=c$:start%=pos%+1
+  ENDIF
+NEXT
+IF sum%+term%>999 THEN =-1
+=sum%+term%
+
 DEF PROCwalkParse(part$)
-LOCAL pos%,word$,arg$,n%,op%
+LOCAL pos%,word$,arg$,n%,op%,dot%
 part$=FNwalkTrim$(part$)
 op%=0:n%=0:arg$="":word$=part$
 IF LEFT$(part$,4)="PROC" THEN
@@ -501,7 +539,12 @@ ELSE
   IF op%=4 OR op%=5 THEN
     IF arg$<>"" walkValid%=FALSE:walkNotice$="PU and PD take no number.":ENDPROC
   ELSE
-    n%=FNwalkNumber(arg$)
+    REM The book form truncates a positive decimal distance to whole cells.
+    IF op%=1 AND LEFT$(part$,4)="PROC" THEN
+      dot%=INSTR(arg$,".")
+      IF dot%>1 AND FNwalkNumber(LEFT$(arg$,dot%-1))>=0 AND FNwalkNumber(MID$(arg$,dot%+1))>=0 arg$=LEFT$(arg$,dot%-1)
+    ENDIF
+    n%=FNwalkValue(arg$,walkIndex%)
     IF n%<1 walkValid%=FALSE:walkNotice$="Use a whole number. Try F 3.":ENDPROC
     IF op%=7 AND (n%>7 OR walkSize%>0 OR walkMore%) walkValid%=FALSE:walkNotice$="Use MAZE 1 to MAZE 7 on its own.":ENDPROC
     IF op%=2 OR op%=3 THEN
@@ -515,31 +558,55 @@ walkSize%+=1
 ENDPROC
 
 DEF PROCwalkCommand(text$)
-LOCAL pos%,colon%,part$,i%,n%
+LOCAL pos%,colon%,part$,i%,n%,times%,body$,parts%
 walkValid%=TRUE
 IF LEN(text$)>120 walkValid%=FALSE:walkNotice$="Too long. Limit 120 characters.":ENDPROC
 text$=FNwalkTrim$(text$)
-IF text$="" walkPrompt%=FALSE:ENDPROC
+IF text$="STEP" OR text$="GO" THEN
+  IF walkFree% walkNotice$="Type SAFE before using the robot.":ENDPROC
+  IF FNwalkWon walkNotice$="Try RESET, Z or another MAZE.":ENDPROC
+  robotRunning%=(text$="GO")
+  PROCrobotStep
+  ENDPROC
+ENDIF
+IF text$="LAB" PROCrobotCompare:robotLab%=TRUE:ENDPROC
+IF text$="H" walkHelp%=TRUE:ENDPROC
+IF LEFT$(text$,5)="RULE " PROCrobotChoose(FNwalkTrim$(MID$(text$,6))):ENDPROC
+IF text$="" PROCrobotStop:walkPrompt%=FALSE:ENDPROC
 IF text$="Q" mazeQuit%=TRUE:ENDPROC
-IF text$="FREE" OR text$="SAFE" PROCwalkMode(text$="FREE"):ENDPROC
-IF text$="UNDO" OR text$="Z" PROCwalkUndo:ENDPROC
+IF text$="FREE" OR text$="SAFE" PROCrobotStop:PROCwalkMode(text$="FREE"):ENDPROC
+IF text$="UNDO" OR text$="Z" PROCrobotStop:PROCwalkUndo:ENDPROC
 IF text$="RESET" PROCwalkReset:ENDPROC
 IF text$="?" THEN
   IF NOT FNwalkWon PROCwalkHint
   ENDPROC
 ENDIF
-IF text$="H" walkHelp%=TRUE:ENDPROC
-walkPrevious$=text$:walkSize%=0
-REPEAT
-  pos%=INSTR(text$,";"):colon%=INSTR(text$,":")
-  IF colon%>0 AND (pos%=0 OR colon%<pos%) pos%=colon%
-  walkMore%=(pos%>0)
-  part$=text$
-  IF walkMore% part$=LEFT$(text$,pos%-1):text$=MID$(text$,pos%+1)
-  IF walkSize%=16 walkValid%=FALSE:walkNotice$="Limit 16 commands per line.":ENDPROC
-  PROCwalkParse(part$)
-  IF NOT walkValid% ENDPROC
-UNTIL NOT walkMore%
+walkPrevious$=text$:walkSize%=0:walkIndex%=-1:times%=1
+IF LEFT$(text$,11)="FOR I=1 TO " AND RIGHT$(text$,5)=":NEXT" THEN
+  pos%=INSTR(text$,":")
+  IF pos%<13 OR pos%>=LEN(text$)-5 walkValid%=FALSE:walkNotice$="Try FOR I=1 TO 3:F I:NEXT":ENDPROC
+  times%=FNwalkNumber(FNwalkTrim$(MID$(text$,12,pos%-12)))
+  IF times%<1 OR times%>36 walkValid%=FALSE:walkNotice$="Use 1 to 36 repeats.":ENDPROC
+  text$=MID$(text$,pos%+1,LEN(text$)-pos%-5):walkIndex%=1
+ENDIF
+body$=text$
+FOR i%=1 TO times%
+  text$=body$:parts%=0
+  REPEAT
+    pos%=INSTR(text$,";"):colon%=INSTR(text$,":")
+    IF colon%>0 AND (pos%=0 OR colon%<pos%) pos%=colon%
+    walkMore%=(pos%>0)
+    part$=text$
+    IF walkMore% part$=LEFT$(text$,pos%-1):text$=MID$(text$,pos%+1)
+    parts%+=1
+    IF parts%>16 walkValid%=FALSE:walkNotice$="Limit 16 commands per line.":ENDPROC
+    IF walkIndex%>0 walkMore%=TRUE
+    PROCwalkParse(part$)
+    IF NOT walkValid% ENDPROC
+  UNTIL pos%=0
+  IF walkIndex%>0 walkIndex%+=1
+NEXT
+PROCrobotStop
 walkBlocked%=FALSE:i%=0
 WHILE i%<walkSize% AND NOT walkBlocked%
   n%=walkArgs%(i%)
@@ -598,7 +665,10 @@ PRINT
 PRINT "16 actions, 120 characters per line."
 PRINT "Backspace edits. Up recalls a line."
 PRINT "Empty Return switches to key controls."
-PRINT
+PRINT "Try FOR I=1 TO 3:F I:NEXT"
+PRINT "LAB tests 24 rules on this maze."
+PRINT "RULE RFLB   STEP once   GO run"
+PRINT "RULE BEST uses a shortest path."
 COLOUR 2
 PRINT "Q quits. Any other key goes back."
 key$=GET$
@@ -629,8 +699,13 @@ COLOUR 2
 PRINT TAB(0,27);walkNotice$
 COLOUR 3
 IF walkPrompt% THEN
+  IF robotRunning% THEN
+    PRINT TAB(0,28);"Robot ";robotRule$;"   ";walkAction$
+    PRINT TAB(0,29);"Q quits. Any other key pauses."
+    ENDPROC
+  ENDIF
   PRINT TAB(0,28);"H help   Z undo   Up recall   Q quit"
-  PRINT TAB(0,29);"Empty Return goes back to keys"
+  PRINT TAB(0,29);"LAB  RULE ";robotRule$;"  STEP GO  Enter keys"
   ENDPROC
 ENDIF
 PRINT TAB(0,28);"H hint  U undo  R reset  Return type"
@@ -738,4 +813,144 @@ COLOUR 3:IF walkReady% THEN
 ELSE
   PRINT TAB(0,30);"T turtle  Return type  C clear  Q quit"
 ENDIF
+ENDPROC
+
+REM A rule ranks relative choices. Test each neighbour without moving the pen.
+DEF PROCrobotStop
+robotRunning%=FALSE:robotSeen%()=0
+ENDPROC
+
+DEF PROCrobotChoose(order$)
+LOCAL i%
+walkValid%=FALSE:walkNotice$="Use BEST or each of R F L B once."
+IF order$<>"BEST" THEN
+  IF LEN(order$)<>4 ENDPROC
+  FOR i%=1 TO 4
+    IF INSTR(order$,MID$("RFLB",i%,1))=0 ENDPROC
+  NEXT
+ENDIF
+PROCrobotStop
+robotRule$=order$:walkValid%=TRUE:walkNotice$="STEP once or GO until the exit."
+ENDPROC
+
+DEF FNrobotChoice(x%,y%,heading%,order$)
+LOCAL i%,dir%,dx%,dy%
+FOR i%=1 TO 4
+  dir%=(heading%+INSTR("FRBL",MID$(order$,i%,1))-1) MOD 4
+  dx%=0:dy%=0
+  CASE dir% OF
+    WHEN 0:dy%=1
+    WHEN 1:dx%=1
+    WHEN 2:dy%=-1
+    WHEN 3:dx%=-1
+  ENDCASE
+  IF maze%(x%+dx%,y%+dy%)=0 THEN =dir%
+NEXT
+=-1
+
+REM Position plus heading determine every subsequent rule decision.
+DEF PROCrobotStep
+LOCAL state%,next%,turn%,action$
+IF walkFree% OR FNwalkWon robotRunning%=FALSE:ENDPROC
+state%=(walkY%*17+walkX%)*4+walkHeading%
+IF robotSeen%(state%) THEN
+  robotRunning%=FALSE:walkNotice$="Loop! RESET and try a new RULE."
+  ENDPROC
+ENDIF
+robotSeen%(state%)=1
+IF robotRule$="BEST" THEN
+  PROCwalkRoute:next%=walkHint%
+ELSE
+  next%=FNrobotChoice(walkX%,walkY%,walkHeading%,robotRule$)
+ENDIF
+IF next%<0 robotRunning%=FALSE:walkNotice$="No route. T returns to the editor.":ENDPROC
+turn%=(next%-walkHeading%+4) MOD 4
+IF turn%=3 turn%=-1
+action$=""
+IF turn%<>0 PROCwalkTurn(turn%*90):action$=walkAction$+":"
+PROCwalkStep
+walkAction$=action$+"F 1"
+IF FNwalkWon THEN
+  robotRunning%=FALSE
+ELSE
+  walkNotice$=robotRule$+"  "+walkAction$+"  "+FNwalkFace$(walkHeading%)
+ENDIF
+ENDPROC
+
+REM Run from S facing north. Trials use their own scratch space, never undo.
+DEF FNrobotTrial(order$)
+LOCAL x%,y%,direction%,state%,steps%
+x%=mazeStartX%:y%=mazeStartY%:direction%=0:steps%=0
+robotTrial%()=0
+REPEAT
+  state%=(y%*17+x%)*4+direction%
+  IF robotTrial%(state%) THEN =-1
+  robotTrial%(state%)=1
+  direction%=FNrobotChoice(x%,y%,direction%,order$)
+  CASE direction% OF
+    WHEN 0:y%+=1
+    WHEN 1:x%+=1
+    WHEN 2:y%-=1
+    WHEN 3:x%-=1
+    OTHERWISE:=-2
+  ENDCASE
+  steps%+=1
+UNTIL x%=mazeEndX% AND y%=mazeEndY%
+=steps%
+
+DEF PROCrobotCompare
+LOCAL a%,b%,c%,d%,n%,order$
+robotSolved%=0:robotOptimal%=0:n%=0
+FOR a%=1 TO 4
+  FOR b%=1 TO 4
+    FOR c%=1 TO 4
+      IF a%<>b% AND a%<>c% AND b%<>c% THEN
+        d%=10-a%-b%-c%
+        order$=MID$("RFLB",a%,1)+MID$("RFLB",b%,1)+MID$("RFLB",c%,1)+MID$("RFLB",d%,1)
+        robotOrders$(n%)=order$:robotScores%(n%)=FNrobotTrial(order$)
+        IF robotScores%(n%)>0 THEN
+          robotSolved%+=1
+          IF robotScores%(n%)=walkBest% robotOptimal%+=1
+        ENDIF
+        n%+=1
+      ENDIF
+    NEXT
+  NEXT
+NEXT
+ENDPROC
+
+DEF PROCrobotLab
+LOCAL n%,x%,y%,key$,score%
+CLS:COLOUR 2
+PRINT "SOLVER    24 robots from S facing north"
+COLOUR 3
+PRINT "Each checks four directions in order."
+PRINT "F forward  R right  L left  B back"
+PRINT "RFLB tries right, then forward, then"
+PRINT "left. It turns back at a dead end."
+PRINT "Numbers count moves to E. * shortest"
+FOR n%=0 TO 23
+  x%=(n% DIV 12)*20:y%=7+n% MOD 12
+  score%=robotScores%(n%)
+  COLOUR 3:PRINT TAB(x%,y%);robotOrders$(n%);"  ";
+  IF score%<0 THEN
+    COLOUR 1
+    IF score%=-1 THEN PRINT "loop" ELSE PRINT "trapped"
+  ELSE
+    COLOUR 2:PRINT STR$(score%);
+    IF score%=walkBest% PRINT "*";
+  ENDIF
+NEXT
+COLOUR 2
+PRINT TAB(0,20);"Solved ";robotSolved%;"/24   Optimal ";robotOptimal%
+COLOUR 3
+PRINT "Predict your first move in maze 7."
+PRINT "Try RULE RFLB then STEP then GO."
+PRINT "RESET. Compare with RULE LFRB."
+PRINT "Can you make both rules loop?"
+PRINT "RULE BEST can use the entire map."
+PRINT
+PRINT "Q quits. Any other key goes back."
+key$=GET$:robotLab%=FALSE
+IF key$="q" OR key$="Q" mazeQuit%=TRUE
 ENDPROC
