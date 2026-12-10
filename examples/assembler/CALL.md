@@ -116,5 +116,14 @@ Run `node --test tests/assembler.test.mjs tests/assembler-call.test.mjs`
 with a WASM C toolchain. The [execution tests](../../tests/assembler-call.test.mjs)
 compare guest bytes with independently specified vectors, exercise both
 compiled profiles and workers, and check aliases, scope, boundary sizes and
-corrupt descriptors. These are specification-based checks. Execution
-against an original BBC Micro ROM remains unverified.
+corrupt descriptors.
+
+The [Model B comparison](../../qualification/assembler-6502/README.md)
+runs five original programs in a separate BBC Micro emulator and the
+compiled WASI host. Four programs matched across 515 invocations after
+normalizing storage addresses and capacities. BASIC II used a capacity of
+four for the four-character test string. This profile reserves 255. In a
+fifth test, the BASIC expression `2^exponent%` gave different low bits
+for 252 of 510 inputs before entering machine code. Exact scaling by
+halving and doubling agreed across all 510. These results do not establish
+general floating-point or allocation compatibility.

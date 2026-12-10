@@ -5,7 +5,9 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ## Inline assembly
 
-- [ ] **Qualify the [compiled 6502 guest](examples/assembler/README.md).** Run `npm run test:assembler:wasm` with EMCC or WASI_CC. Verify the 253 input pairs, both result triples, changed bytes and failure controls. Track existing machines, parameter blocks, interpreter integration and live debugging in the [assembler roadmap](docs/assembler-roadmap.md).
+- [x] **Qualify the [compiled 6502 guest](examples/assembler/README.md).** A WASI SDK build passed all 253 input pairs. Compare each return against the [source interpreter](examples/assembler/INTERPRETER.md), including memory and CPU traces, with `npm run test:assembler:wasm`.
+- [x] **Debug editable source offline.** Rebuild and exercise the [single-file lab](examples/assembler/README.md#offline-6502-lab) with `npm run test:assembler:browser`. Test [structured CALL](examples/assembler/CALL.md) and existing [machine listings](examples/assembler/EXISTING.md) on their own routes.
+- [ ] **Adopt the worker in Brickwright's Code tab.** Pin a qualified supplier, select the profile explicitly and verify the edited project after an offline save and reopen. See [ASM-06](docs/assembler-roadmap.md) for the editor and debugger acceptance tests.
 
 ## Compact EM and compiler compatibility
 

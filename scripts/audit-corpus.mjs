@@ -73,6 +73,13 @@ const assemblyFiles = new Map([
     hosted: {code: 'unsupported-assembler', line, column, token: 'assembler operands'},
     other: {code: 'unsupported-memory-profile', line: dimLine, column: dimColumn, token: 'DIM of a memory block'}
 }]));
+for (const [name, line] of [['probe', 11], ['alias', 7], ['lifetime', 4], ['reals', 3], ['power', 3]]) {
+    assemblyFiles.set('qualification/assembler-6502/' + name + '.bas', {
+        hosted: {code: 'unsupported-assembler', line, column: 7, token: 'assembler operands'},
+        other: {code: 'unsupported-memory-profile', line: 1, column: 5, token: 'DIM of a memory block'}
+    });
+}
+export const isAssemblyFixture = sourcePath => assemblyFiles.has(sourcePath);
 const compilerRefusals = new Map([
     ...[...assemblyFiles].map(([file, diagnostic]) => [`file:${file}`, diagnostic]),
     ...[...sortProviderFixtures].map(id => [id, {code: 'undefined-procedure', line: 1, token: 'undefined FNclsortafter'}]),
@@ -174,7 +181,7 @@ function expectedOutcome(fixture, backend) {
 }
 
 export async function referenceRun(fixture, backend, options) {
-    if (assemblyFiles.has(fixture.sourcePath)) return {status: 'unavailable-host-feature',
+    if (isAssemblyFixture(fixture.sourcePath)) return {status: 'unavailable-host-feature',
         reason: 'Requires the matching assembler and CPU. Run the profile-specific checks in examples/assembler/EXISTING.md ' +
             'or the explicitly selected NMOS 6502 guest. The generic audit must never execute a listing on a different CPU.'};
     if (starterSDLFiles.has(fixture.sourcePath)) return {status: 'unavailable-host-feature',

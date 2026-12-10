@@ -321,26 +321,22 @@ npm run test:compiler:graphics
 npm run test:sdl-interaction:browser
 ```
 
-The package's application verifier includes `--error-trapping` and builds
-38 real modules: ten console fixtures for
-both targets, plus one independently anchored GPIO/input/time fixture for
-each of the 18 logical profiles. The console fixtures include the unchanged
-ABS, unary, CHR$ and numeric-assignment ownership counterexamples alongside
-the earlier local/global error-handler program. It compares twenty console executions with
-Node's independent WASI host, checks fixed expected bytes and complete board
-traces, and executes each application twice in both production direct and
-worker hosts. The browser verifier repeats those 152 executions in each of
-Chromium, Firefox and Linux WebKit, and checks browser C generation against
-Node for all 35 compiler targets. Linux WebKit is separate from the macOS
-Safari application and iOS. Independent
-small WASM fixtures test malformed ABI, bounds, EOF, limits, traps and worker
-cancellation. These counts describe the verifier's contract; observed passing
-results and source/artifact hashes are retained in its JSON receipts.
+The package verifier uses `--error-trapping` and builds 68 modules. It
+compiles 25 console fixtures for both targets and one GPIO, input and
+time fixture for each of the 18 logical board profiles. It compares the
+50 console programs with Node's independent WASI host. Every application
+runs twice in each production host, giving 272 direct and worker runs.
+The browser verifier repeats those runs per engine and checks C generation
+for all 38 targets. Linux WebKit and macOS Safari are separate environments.
 
-Calling the scripts directly without `--error-trapping` selects the separate
-nontrapping contract: 28 modules, ten Node-WASI comparisons and 112 direct/worker
-executions per host. A toolchain that does not support the trapping route must
-not treat that smaller run as qualification for BASIC error handlers.
+The fresh build also runs `npm run test:assembler:wasm`'s two test files.
+The [guest application checks](examples/assembler/README.md) are separate
+from the 68-module manifest. To test their browser execution, set `EMCC`
+or `WASI_CC` and run `npm run test:assembler:browser`.
+
+Calling the verification scripts directly without `--error-trapping`
+selects 44 modules, 26 Node WASI comparisons and 176 direct and worker runs.
+That smaller set leaves BASIC error handlers untested.
 
 To execute the exact saved modules on another supported Node host without a
 C toolchain, copy `.build/compiled-wasm-applications/` and run:

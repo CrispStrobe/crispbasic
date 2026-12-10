@@ -89,33 +89,61 @@ compiler's [host routines](../src/compiler/host-routines.mjs) implement a
 limited native OPT/NOP path. The [restricted WASM profile](../src/wasm-capabilities.mjs)
 has separate rules. Neither baseline constitutes portable assembler support.
 
-### First implementation and reproducible checks
+### Execution results, 10 December 2026
 
-- **ASM-00a** has [six lessons](../examples/assembler/EXISTING.md).
-  The source census for that change passed [on GitHub](https://github.com/CrispStrobe/crispbasic/actions/runs/48617737281).
-  **00b** remains partial. Both Z80 lessons ran with two operands on the
-  standalone runner and a cold-booted CP/M machine. The CPC ROMs built.
-  Native, CPC and PicoBB execution need separate results for these files.
-- **ASM-01a, 02a, 02b and 04a** have [supplier code and focused tests](https://github.com/CrispStrobe/bw-board/pull/862).
-  The encoder round-tripped 151 forms in V8. Eight guest test bodies
-  passed, including 1,518 calls. The focused runs used an assertion adapter
-  after a local build-host interruption. Check Node CI separately.
-- **ASM-01b, 03a/b, 04b, 05a and 09a** have an opt-in
-  [compiled guest path](../examples/assembler/README.md).
-  `node --test tests/assembler.test.mjs tests/assembler-worker.test.mjs`
-  checks the supplier snapshot, both target profiles, host bounds, source
-  locations and worker isolation. All 151 instruction forms parsed through
-  the mixed frontend and yielded the expected 321 bytes in a V8 host test.
-  Run `npm run test:assembler:wasm` with a WASM C toolchain to check actual
-  application execution. The GitHub WASM job runs this during the build
-  portion of `npm run verify:compiled-wasm`. Keep the compiled milestones
-  open until that suite passes. The profile detects a label moving across
-  passes. It does not iterate layout until zero-page sizes converge.
-- **ASM-04c, 05b and 06** remain open. The guest supplies synchronous
-  instruction observations and a [terminal stepping example](../examples/assembler/README.md#step-from-basic-into-the-loop).
-  A separate V8 replay of the parsed acceptance loop drove the actual
-  guest host with 253 inputs and checked 1,518 results, stored bytes and
-  the changing ADC operand. That replay exercised the AST and CPU without
-  compiling WASM. The full WASM suite also checks a mixed debug session.
-  The restricted interpreter profile and Brickwright editor integration
-  require separate work. All subsequent processor and machine rows remain open.
+- **ASM-00a/b** passed on the [seven existing routes](../examples/assembler/EXISTING.md).
+  The six listings passed 20 combinations of machine and operand, then
+  20 runs reading back all 324 expected bytes. Linux x86-64 ran directly.
+  Both ARM Linux targets, the BBCZ80 runner, CP/M, CPC 6128 and RP2040
+  used emulation. No physical boards or graphics paths were exercised.
+- **ASM-01a, 02a/b and 04a** use the [bw-board implementation](https://github.com/CrispStrobe/bw-board/pull/862)
+  at `3fc6a191`. [Supplier CI passed](https://github.com/CrispStrobe/bw-board/actions/runs/48617433922).
+  The [assembler lock](../src/assembler/bw-board.lock.json) pins the MIT
+  sources separately from the board catalog.
+- **ASM-01b, 03a/b, 04b, 05a and 09a** passed the
+  [compiled guest checks](../examples/assembler/README.md) with Node
+  24.22.3 and WASI SDK 25. `npm run test:assembler:wasm` passed 16 tests.
+  They cover all 151 documented encodings, all eight OPT modes,
+  procedure emission, offset assembly, modified code, failure cases
+  and the mixed debugger. A checked pass reports label drift if a
+  forward operand shrinks to zero page. Layout does not iterate.
+  Across 253 input pairs the source interpreter and compiled application
+  agreed on text, assembly and CPU traces, and all 65,536 bytes of RAM at
+  each of 1,518 returns. They share the parser and CPU. Separate expected
+  results check the changed operand and products.
+- **ASM-04c** has [structured CALL](../examples/assembler/CALL.md) on both
+  compiled targets. Tests cover aliased arguments, type and length checks,
+  cleanup and rejection of malformed descriptors. The [Model B comparison](../qualification/assembler-6502/README.md)
+  matched 515 invocations across four programs after normalizing addresses
+  and capacities. BASIC II allocated four bytes for the tested four-byte
+  string. The guest reserves 255. A fifth program found 252 low-bit
+  differences in 510 arguments computed with the power operator before
+  machine code ran. Whole-array syntax is an extension. Malformed descriptors
+  were tested only on the portable profile.
+- **ASM-05b** has a separate opt-in [source interpreter](../examples/assembler/INTERPRETER.md).
+  `npm test` exercises worker cancellation, budgets, isolation, debugging
+  and restart. This subset supports integers, bytes, strings and arrays.
+  Use compiled WASM for reals. The original restricted interpreter and SDL
+  web policies are unchanged. Their full runtime refusal suites still need
+  a separate run.
+- **ASM-06a/b** passed the [standalone lab](../examples/assembler/README.md#offline-6502-lab)
+  workflow in Chromium 141 with the network disabled. With `WASI_CC` set,
+  `npm run test:assembler:browser` also ran the multiplication and parameter
+  programs directly and in module workers on both compiled targets.
+  The general `npm run verify:compiled-wasm` and
+  `npm run test:compiled-wasm:browser` runs separately covered 68 modules
+  and 272 executions each in Node and Chromium.
+
+### Next integration
+
+**ASM-06 remains open in Brickwright.** Pin the tested CrispBASIC revision
+and expose an explicit BASIC + NMOS 6502 profile. Bundle the
+[`/assembler/session`](../src/assembler/session.mjs) module worker and
+[`/assembler/editor`](../src/assembler/editor.mjs) helpers offline.
+Keep existing profiles as they are. Repeat the line 22, LDA, write to
+&201F and line 23 trace inside the Code tab. Verify that an edited
+operand and the profile survive a saved and reopened `.sb3` project,
+including a switch away from the profile while a worker is running.
+
+ASM-07, 08a/b, 09b, 10, 11 and 12 remain open. Existing Z80 and Thumb
+interpreter lessons establish reference results for the portable profiles.

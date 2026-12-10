@@ -111,3 +111,53 @@ test('single file lab runs and debugs edited programs without a network', {timeo
     assert.deepEqual(errors, []);
     assert.deepEqual(requests, []);
 });
+
+// A lab build needs only esbuild. With a C toolchain explicitly selected,
+// also run the compiled lessons against the regular browser host and worker.
+if (process.env.WASI_CC || process.env.EMCC || process.env.WASI_SDK_PATH) {
+    test('compiled 6502 lessons run in a browser and module workers on both targets', {timeout: 90000}, async t => {
+        const {compileSource} = await import('../src/compiler/index.mjs');
+        const {buildCompiledC} = await import('../src/compiler-targets.mjs');
+        const {mkdtemp, writeFile, rm} = await import('node:fs/promises');
+        const {join} = await import('node:path');
+        const {tmpdir} = await import('node:os');
+        const dir = await mkdtemp(join(tmpdir(), 'guest-browser-'));
+        t.after(() => rm(dir, {recursive: true, force: true}));
+        const browser = await chromium.launch({executablePath: process.env.CRISP_BASIC_CHROMIUM || undefined});
+        t.after(() => browser.close());
+        const page = await browser.newPage();
+        // Fulfil only this checkout's client modules in memory. No external server.
+        const origin = 'https://crispbasic.invalid';
+        await page.route('**/*', async route => {
+            const url = new URL(route.request().url());
+            if (url.origin !== origin) return route.abort();
+            if (url.pathname === '/') return route.fulfill({contentType: 'text/html', body: '<title>CrispBASIC</title>'});
+            if (!/^\/(?:browser\.mjs|src\/[\w/-]+\.(?:m?js|json))$/.test(url.pathname)) return route.abort();
+            const body = await readFile(new URL('..' + url.pathname, import.meta.url));
+            await route.fulfill({contentType: url.pathname.endsWith('.json') ? 'application/json' : 'text/javascript', body});
+        });
+        await page.goto(origin);
+        for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+            for (const lesson of ['multiply', 'parameters']) {
+                const source = await readFile(new URL('../examples/assembler/nmos6502/' + lesson + '.bas', import.meta.url), 'utf8');
+                const sourcePath = join(dir, 'program.c'), output = join(dir, 'program.wasm');
+                await writeFile(sourcePath, compileSource(source, {target, assembler: 'nmos6502'}).c);
+                await buildCompiledC({sourcePath, target, output});
+                const result = await page.evaluate(async encoded => {
+                    const {runCompiledWasm, runCompiledWasmInWorker} = await import('/browser.mjs');
+                    const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+                    const assembler = 'nmos6502', writes = [];
+                    const direct = await runCompiledWasm(bytes, {assembler,
+                        onGuestStep: step => { for (const write of step.writes) writes.push(write.address); }});
+                    const worker = await runCompiledWasmInWorker(bytes, {assembler});
+                    return {direct: direct.text, worker: worker.text, writes, codes: [direct.exitCode, worker.exitCode]};
+                }, (await readFile(output)).toString('base64'));
+                assert.deepEqual(result.codes, [0, 0]);
+                assert.equal(result.direct, result.worker);
+                assert.deepEqual(result.direct.trim().split(/\s+/), lesson === 'multiply' ?
+                    ['42', '70', '0', '54', '90', '0'] : ['Sum:', '42', '42']);
+                assert.ok(result.writes.includes(lesson === 'multiply' ? 0x201f : 0x700));
+            }
+        }
+    });
+}

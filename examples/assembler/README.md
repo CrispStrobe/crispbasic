@@ -6,7 +6,46 @@ USR returns the product in the low byte. With X=10, CALL writes it to the
 last byte of the DIM block. The third call exercises the forward branch
 that skips the loop when X=0.
 
-## Try it
+## Offline 6502 Lab
+
+After installing the development dependencies, build the lab once.
+
+```sh
+npm ci
+npm run package:assembler
+```
+
+Open `.build/CrispBASIC-6502-Lab.html` directly in a browser. The file
+contains its own worker, CPU, parser, examples and license notices. It runs
+the [integer and string subset](INTERPRETER.md) without a compiler or
+network connection. The lab is a standalone client of the worker API.
+Brickwright's Code tab has a separate integration milestone.
+
+1. Select **Trace multiply**. BASIC pauses on physical line 22 after
+   assembling the routine. The operand byte at `&2008` is `07`.
+2. Select **Step into** to execute LDA. Open **Stack** to inspect page
+   one. Select **Continue** to catch the first write of 42 at `&201F`.
+   **Next BASIC** returns to line 23. Select **Reset** to remove stops.
+3. Change `base%=7` to `base%=30` and run. Expect 180, 44, 0, 192, 64 and
+   0. Save the modified source with **Save .bas**. Use **Open** to reload it.
+4. Select **CALL parameters** and enter `0700` as the watch address.
+   At the stop, guest RAM holds 42 and BASIC still shows zero. Step back
+   to BASIC and inspect the updated number, string and array. The
+   [parameter guide](CALL.md) explains the memory layout.
+
+Click a line number for a BASIC breakpoint or a listing address for a CPU
+stop. Click the bytes to navigate back to the corresponding source. The
+listing retains up to 2,048 distinct destinations. A star marks bytes changed
+after assembly. Use **Ctrl+Space** inside brackets for mnemonics or labels.
+Cycle ranges in the editor come from running the instruction against the
+pinned CPU with different flags and page crossings. F5 runs or resumes,
+F11 steps, F10 returns to BASIC and Esc stops the current worker.
+
+The other lessons cover changed instructions, nested subroutines and
+numeric input. Switching lessons keeps edits in this window. Download
+a copy to keep an edit after closing the page.
+
+## Compile the program to WASM
 
 Use Node 22 or later from the repository root. To build the application, put
 Emscripten's `emcc` on PATH or set `WASI_CC` to a WASI SDK clang. The emitted
@@ -42,7 +81,7 @@ generated C without a toolchain, use `--emit-c -o multiply.c`.
 Build the example with debug hooks and start the [terminal debugger](debug.mjs).
 
 ```sh
-node bin/crispbasic.mjs compile examples/assembler/nmos6502/multiply.bas \\
+node bin/crispbasic.mjs compile examples/assembler/nmos6502/multiply.bas \
     --target wasm32-wasi --assembler nmos6502 --debug -o multiply-debug.wasm
 node examples/assembler/debug.mjs multiply-debug.wasm
 ```
@@ -102,9 +141,10 @@ retain their own behavior. See the [native, Z80 and Pico lessons](EXISTING.md).
   BASIC's input register variables.
 - The guest CPU supports execution of documented NMOS instructions except
   BRK, which needs an interrupt provider. The assembler emits a single
-  byte for BRK. No MOS, ROM, I/O device, interrupt service, CALL parameter
-  block, linked library, DIM LOCAL, CMOS extension or native code execution
-  is supplied by this profile. A guest fault stops the host invocation.
+  byte for BRK. The [CALL table](CALL.md) starts at `&0600`. Reserve
+  `&0600` through `&1FFF` for calls. The profile has no MOS, ROM, I/O
+  device, interrupt service, linked library, DIM LOCAL, CMOS extension
+  or native code execution. A guest fault stops the host invocation.
 
 ## Tracing and limits
 
@@ -129,11 +169,17 @@ the listed JS files from the same bw-board commit's src directory and
 LICENSE from its root, update commit and blob IDs, then run the tests.
 
 ```sh
-node --test tests/assembler.test.mjs tests/assembler-worker.test.mjs
+npm test
 npm run test:assembler:wasm
+npm run test:assembler:browser
 ```
 
 The second command builds real WASM and tests 253 input pairs, two memory
 blocks, self-modification, procedure emission, all 151 opcode forms and
-offset assembly. See [the roadmap](../../docs/assembler-roadmap.md) for
+offset assembly. It also checks structured argument writeback and every
+OPT value. The last command needs Playwright Chromium. Set
+`CRISP_BASIC_CHROMIUM` to an installed executable if necessary. With
+`WASI_CC`, `WASI_SDK_PATH` or `EMCC` set, the browser test also executes both
+compiled lessons on both WASM targets, directly and in workers.
+See [the roadmap](../../docs/assembler-roadmap.md) for
 qualification status and the remaining debugger and machine milestones.

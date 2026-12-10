@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {compileFixture, discoverCorpus} from '../../scripts/audit-corpus.mjs';
+import {compileFixture, discoverCorpus, isAssemblyFixture} from '../../scripts/audit-corpus.mjs';
 import {CompileError, compileSource} from '../../src/compiler/index.mjs';
 import {prepareSource} from '../../src/source.mjs';
 
@@ -30,7 +30,7 @@ export async function discoverEmCorpus(target) {
         } catch (error) {
             if (!(error instanceof CompileError) || expected.has(id)) throw error;
             const diagnostic = error.diagnostics[0];
-            if (id.startsWith('file:examples/assembler/') || id === 'file:examples/electron-starter/intro.bas') {
+            if (isAssemblyFixture(sourcePath) || id === 'file:examples/electron-starter/intro.bas') {
                 // Require the exact reviewed diagnostic and position for these
                 // machine-specific examples, including the SDL launcher.
                 const reviewed = compileFixture({id, filename, source}, {target});
