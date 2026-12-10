@@ -44,7 +44,7 @@ const graphicsFiles = new Map([
 // explicit so additions, removals and changed source boundaries require review.
 const starterGraphicsFiles = new Map([
     ['biorhythms', 35, 12], ['bugzap', 19, 8], ['bye', 20, 8], ['clock', 40, 20],
-    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 318, 24],
+    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 319, 24],
     ['island', 14, 23], ['keyboard', 21, 12], ['marslander', 19, 8],
     ['message', 18, 40], ['patterns', 18, 24], ['piano', 20, 8],
     ['planets', 28, 24], ['rivergame', 15, 10], ['sketch', 23, 23],
