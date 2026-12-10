@@ -62,6 +62,12 @@ namespace when the application uses them. Both application targets use fixed
 16 MiB linear memory and a 64 KiB stack by default. Existing native/firmware
 build receipts and their separate build-only classification are unchanged.
 
+Both targets support the opt-in [NMOS 6502 profile](examples/assembler/README.md).
+Compile with `--assembler nmos6502` and pass `assembler: 'nmos6502'` when
+running the module. Guest applications use the `crispbasic_6502` import
+namespace and private 64 KiB RAM. Keep the modules in `src/assembler/` and
+their [MIT notice](src/assembler/bw-board/LICENSE) with the host.
+
 Both targets may additionally import `crispbasic_graphics.request` when using
 interactive display/input/timing/sound syntax. This requires an explicit
 `onGraphics` provider. Ordinary VDU-only and console applications retain their

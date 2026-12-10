@@ -29,6 +29,18 @@ export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstru
     const memory = new Uint8Array(65536);
     const view = new DataView(memory.buffer);
     const source = new Map();
+    const allocations = [];
+    // Allocations are contiguous and ascend. An instruction or directive
+    // must fit entirely inside its destination block.
+    function allocation(p) {
+        let lo = 0, hi = allocations.length;
+        while (lo < hi) {
+            const mid = (lo + hi) >>> 1;
+            if (allocations[mid][1] <= p) lo = mid + 1;
+            else hi = mid;
+        }
+        return p >= start ? allocations[lo] : undefined;
+    }
     let top = start;
 
     function alloc(last) {
@@ -36,6 +48,7 @@ export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstru
             throw new RangeError('6502 DIM exceeds guest arena');
         const base = top;
         top += last + 1;
+        allocations.push([base, top]);
         return base;
     }
     function load(base, offset, width) {
@@ -68,7 +81,8 @@ export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstru
             }
             address(pc, bytes.length);
             address(dest, bytes.length);
-            if (dest < start || dest + bytes.length > top)
+            const block = allocation(dest);
+            if (!block || dest + bytes.length > block[1])
                 throw new RangeError('Assembler output outside DIM arena');
             memory.set(bytes, dest);
             const row = {pc, dest, opt, line, basicLine, column, bytes};
@@ -81,7 +95,7 @@ export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstru
     }
     function call(pc, a, x, y, c, line) {
         if (pc < start || pc >= top) throw new RangeError('Guest entry outside DIM arena at line ' + line);
-        const cpu = createNMOS6502Call({memory, pc, a, x, y, c, maxInstructions, executable: [[start, top]]});
+        const cpu = createNMOS6502Call({memory, pc, a, x, y, c, maxInstructions, executable: allocations});
         const result = cpu.run(onGuestStep && (step => {
             const row = source.get(step.before.pc);
             const current = row && row.bytes.length === step.bytes.length &&

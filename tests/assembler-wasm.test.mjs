@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {NMOS6502_OPCODES} from '../src/assembler/bw-board/nmos6502.js';
+import {disasm6502} from '../src/assembler/bw-board/w65c02-disasm.js';
 import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
@@ -73,4 +75,47 @@ ENDPROC`;
     assert.deepEqual(output(result), [42, -1, 52, 2, 13, 18, 58]);
     assert.equal(trace[0].source.line, 18);
     assert.equal(trace[2].source, null);
+});
+
+test('compiled Brickwright profile emits the 151 documented forms in order', async t => {
+    let pc = 0x2000;
+    const expected = [], instructions = [];
+    for (const op of NMOS6502_OPCODES) {
+        const row = disasm6502(a => [op, 0xd4, 0x83][a - pc], pc);
+        const bytes = op === 0 ? [0] : row.bytes;
+        instructions.push(op === 0 ? 'BRK' : row.text.replaceAll('$', '&'));
+        expected.push(...bytes);
+        pc += bytes.length;
+    }
+    const source = ['DIM c% 511', 'P%=c%', '[OPT 2', ...instructions, ']', 'PRINT P%-c%', 'END'].join('\n');
+    const bytes = await build(t, source, 'wasm32-brickwright');
+    const emitted = [];
+    const result = await runCompiledWasm(bytes, {assembler, onAssembly: r => emitted.push(...r.bytes)});
+    assert.deepEqual(output(result), [expected.length]);
+    assert.deepEqual(emitted, expected);
+});
+
+test('offset assembly uses logical branch addresses and reports unstable passes', async t => {
+    const bytes = await build(t, `DIM code% 31
+INPUT ""shift%
+FOR pass%=0 TO 2 STEP 2
+P%=&4000+shift%*pass%:O%=code%
+[OPT pass%+4
+.entry LDX #2
+.loop DEX:BNE loop:RTS
+]
+NEXT
+PRINT P%
+PRINT O%-code%
+PRINT USR(code%) AND &FF00
+END`);
+    const rows = [];
+    const result = await runCompiledWasm(bytes, {assembler, input: '0\n', onAssembly: row => rows.push(row)});
+    assert.deepEqual(output(result), [0x4006, 6, 0]);
+    const branch = rows.find(r => r.opt === 6 && r.pc === 0x4003);
+    assert.equal(branch.dest, 0x2003);
+    assert.deepEqual([...branch.bytes], [0xd0, 0xfd]);
+    const failure = await runCompiledWasm(bytes, {assembler, input: '1\n'});
+    assert.notEqual(failure.exitCode, 0);
+    assert.match(Buffer.from(failure.stderr).toString(), /label moved between passes/);
 });

@@ -152,9 +152,14 @@ export function guestStatement(gen, {t, value}) {
         case 'open': break;
         case 'close': gen.emit('cb_guest_opt = 3;'); break;
         case 'opt': gen.emit('cb_guest_option(' + gen.expression(value) + ');'); break;
-        case 'label':
-            gen.emit('cb_set(&' + gen.name({name: t.label, indices: null}) + ', cb_get(' + pc + '));');
+        case 'label': {
+            // Compare the first checked definition to the last layout pass
+            // at this site. A subsequent independent OPT 2 block can relocate.
+            const phase = gen.fresh('phase');
+            gen.emit('static int32_t ' + phase + ' = -1;');
+            gen.emit('cb_guest_label(&' + gen.name({name: t.label, indices: null}) + ', ' + pc + ', &' + phase + ');');
             break;
+        }
         case 'emit': {
             const offset = '&' + gen.name({name: 'O%', indices: null});
             gen.emit('cb_guest_deferred = 0;');

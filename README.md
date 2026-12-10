@@ -13,6 +13,9 @@ BASIC programs.
   WebAssembly, retrocomputer programs or microcontroller firmware. The
   compiler supports a [documented subset](COMPILER.md#supported-language) of
   BBC BASIC, with [target-specific limits](COMPILER.md#refusals-and-current-boundaries).
+- **Write inline assembly** with [native, Z80 and Pico examples](examples/assembler/EXISTING.md)
+  or the experimental [NMOS 6502 guest](examples/assembler/README.md)
+  for compiled WebAssembly.
 - **Edit and debug** in [native builds of SDLIDE and TouchIDE](docs/ide-build-status.md).
   CrispBASIC also provides a [source debugger](docs/debug-protocol.md) for
   independently compiled code.

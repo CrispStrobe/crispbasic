@@ -21,6 +21,15 @@ static cb_value cb_guest_symbol(cb_var *v) {
     }
     return cb_get(v);
 }
+static void cb_guest_label(cb_var *label, cb_var *p, int32_t *phase) {
+    int32_t pc = cb_guest_int(cb_get(p));
+    if (pc < 0 || pc > 65535) cb_fail("assembler label outside guest memory");
+    if (cb_guest_opt & 2) {
+        if (*phase >= 0 && *phase != pc) cb_fail("assembler label moved between passes");
+        *phase = -1;
+    } else *phase = pc;
+    cb_set(label, cb_integer_value(pc));
+}
 static void cb_guest_option(cb_value v) {
     cb_guest_opt = cb_guest_int(v);
     if (cb_guest_opt < 0 || cb_guest_opt > 7) cb_fail("expected OPT 0 to 7");

@@ -88,3 +88,30 @@ Baseline at CrispBASIC `dccd5608` and bw-board `6cda6322`. The independent
 compiler's [host routines](../src/compiler/host-routines.mjs) implement a
 limited native OPT/NOP path. The [restricted WASM profile](../src/wasm-capabilities.mjs)
 has separate rules. Neither baseline constitutes portable assembler support.
+
+### First implementation and reproducible checks
+
+- **ASM-00a** has [six lessons](../examples/assembler/EXISTING.md).
+  The source census for that change passed [on GitHub](https://github.com/CrispStrobe/crispbasic/actions/runs/48617737281).
+  **00b** remains partial. Both Z80 lessons ran with two operands on the
+  standalone runner and a cold-booted CP/M machine. The CPC ROMs built.
+  Native, CPC and PicoBB execution need separate results for these files.
+- **ASM-01a, 02a, 02b and 04a** have [supplier code and focused tests](https://github.com/CrispStrobe/bw-board/pull/862).
+  The encoder round-tripped 151 forms in V8. Eight guest test bodies
+  passed, including 1,518 calls. The focused runs used an assertion adapter
+  after a local build-host interruption. Check Node CI separately.
+- **ASM-01b, 03a/b, 04b, 05a and 09a** have an opt-in
+  [compiled guest path](../examples/assembler/README.md).
+  `node --test tests/assembler.test.mjs tests/assembler-worker.test.mjs`
+  checks the supplier snapshot, both target profiles, host bounds, source
+  locations and worker isolation. All 151 instruction forms parsed through
+  the mixed frontend and yielded the expected 321 bytes in a V8 host test.
+  Run `npm run test:assembler:wasm` with a WASM C toolchain to check actual
+  application execution. The GitHub WASM job runs this during the build
+  portion of `npm run verify:compiled-wasm`. Keep the compiled milestones
+  open until that suite passes. The profile detects a label moving across
+  passes. It does not iterate layout until zero-page sizes converge.
+- **ASM-04c, 05b and 06** remain open. The guest supplies synchronous
+  instruction observations. Live suspension across a BASIC call, the
+  restricted interpreter profile and the editor integration require their
+  own tests. All subsequent processor and machine rows remain open.
