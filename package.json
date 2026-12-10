@@ -36,8 +36,8 @@
   },
   "scripts": {
     "build:native": "node scripts/build-native.mjs",
-    "test": "node --test tests/source.test.mjs tests/detokenize.test.mjs tests/file-source.test.mjs tests/cli-options.test.mjs tests/simulation-host.test.mjs tests/simulation-bridge.test.mjs tests/native-targets.test.mjs tests/board-targets.test.mjs tests/board-target-cli.test.mjs tests/board-target-pins.test.mjs tests/stage-release.test.mjs tests/bundle.test.mjs tests/serve-bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/corpus-audit.test.mjs tests/picobb-library.test.mjs tests/external-corpus-audit.test.mjs tests/vdu-replay.test.mjs tests/toolchain-command.test.mjs tests/compiler-browser-catalog.test.mjs tests/compiled-wasm-host.test.mjs tests/compiled-wasm-session.test.mjs tests/compiled-wasm-adversarial.test.mjs tests/sdl-stream.test.mjs tests/compiled-wasm-streaming.test.mjs tests/compiled-graphics.test.mjs tests/compiler-graphics-core.test.mjs tests/sdl-desktop.test.mjs tests/sdl-launcher-signal.test.mjs tests/release-verify.test.mjs tests/run-sdl-native.test.mjs tests/sdl-build-routing.test.mjs tests/ide-resources.test.mjs tests/sdl-reference-fonts.test.mjs tests/ide-process-lifecycle.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-entry-launcher.test.mjs tests/sdl-package-namespace.test.mjs",
-    "test:native": "node --test tests/runtime.test.mjs tests/cli.test.mjs tests/file-source-native.test.mjs tests/native-corpus.test.mjs tests/bundle-native.test.mjs tests/parser-native.test.mjs",
+    "test": "node --test tests/source.test.mjs tests/detokenize.test.mjs tests/file-source.test.mjs tests/cli-options.test.mjs tests/simulation-host.test.mjs tests/simulation-bridge.test.mjs tests/native-targets.test.mjs tests/board-targets.test.mjs tests/board-target-cli.test.mjs tests/board-target-pins.test.mjs tests/stage-release.test.mjs tests/bundle.test.mjs tests/serve-bundle.test.mjs tests/bundle-sdl-web.test.mjs tests/corpus-audit.test.mjs tests/picobb-library.test.mjs tests/external-corpus-audit.test.mjs tests/vdu-replay.test.mjs tests/toolchain-command.test.mjs tests/compiler-browser-catalog.test.mjs tests/compiled-wasm-host.test.mjs tests/compiled-wasm-session.test.mjs tests/compiled-wasm-adversarial.test.mjs tests/sdl-stream.test.mjs tests/compiled-wasm-streaming.test.mjs tests/compiled-graphics.test.mjs tests/compiler-graphics-core.test.mjs tests/sdl-desktop.test.mjs tests/sdl-launcher-signal.test.mjs tests/release-verify.test.mjs tests/run-sdl-native.test.mjs tests/sdl-build-routing.test.mjs tests/ide-resources.test.mjs tests/sdl-reference-fonts.test.mjs tests/ide-process-lifecycle.test.mjs tests/sdl-app-symlink.test.mjs tests/sdl-entry-launcher.test.mjs tests/sdl-package-namespace.test.mjs tests/electron-starter-source.test.mjs",
+    "test:native": "node --test tests/runtime.test.mjs tests/cli.test.mjs tests/file-source-native.test.mjs tests/native-corpus.test.mjs tests/bundle-native.test.mjs tests/parser-native.test.mjs tests/electron-starter-graphics.test.mjs tests/electron-starter-games.test.mjs tests/electron-starter-teaching.test.mjs tests/electron-starter-package.test.mjs",
     "test:all": "npm test && npm run test:native && npm run test:wasm && npm run test:parity && npm run test:compiler && npm run test:compiler:parity && npm run test:compiler:wasm-parity && npm run test:external-corpus:parity && npm run audit:corpus",
     "start": "node bin/crispbasic.mjs",
     "build:wasm": "node scripts/build-wasm.mjs",
@@ -52,7 +52,7 @@
     "build:sdl:native": "node scripts/build-sdl-native.mjs",
     "build:sdl:web": "node scripts/build-sdl-web.mjs",
     "run:sdl": "node scripts/run-sdl-native.mjs",
-    "test:bundle:sdl-native": "node --import ./tests/helpers/sdl-macos-headless.mjs --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs tests/sdl-child-launch.test.mjs tests/ide-resources-native.test.mjs tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs",
+    "test:bundle:sdl-native": "node --import ./tests/helpers/sdl-macos-headless.mjs --test tests/bundle-sdl.test.mjs tests/vdu-replay-sdl.test.mjs tests/sdl-child-launch.test.mjs tests/ide-resources-native.test.mjs tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs tests/electron-starter-sdl.test.mjs",
     "test:bundle:sdl-web": "node scripts/test-sdl-web-browser.mjs",
     "test:external-corpus:parity": "CRISPBASIC_TEST_EXTERNAL_ORACLES=1 node --test tests/external-corpus-audit.test.mjs",
     "audit:external": "node scripts/audit-external-corpus.mjs",
@@ -82,7 +82,11 @@
     "test:compact-z80": "sh compact/tests/run-z80.sh",
     "bench:compact-z80": "node compact/bench/run-bench.mjs compact/build/cpc-banked",
     "test:compact-c64": "sh compact/hal/host/build.sh && sh compact/hal/c64/build.sh && node compact/tests/run-c64.mjs && node compact/tests/c64-keywords.mjs",
-    "bench:compact-c64": "node compact/bench/run-bench-c64.mjs"
+    "bench:compact-c64": "node compact/bench/run-bench-c64.mjs",
+    "package:electron-starter": "node scripts/package-electron-starter.mjs",
+    "test:electron-starter": "node --test tests/electron-starter-source.test.mjs tests/electron-starter-graphics.test.mjs tests/electron-starter-games.test.mjs tests/electron-starter-teaching.test.mjs tests/electron-starter-package.test.mjs",
+    "test:electron-starter:sdl": "node --import ./tests/helpers/sdl-macos-headless.mjs --test tests/electron-starter-sdl.test.mjs",
+    "test:electron-starter:launcher": "node --import ./tests/helpers/sdl-macos-headless.mjs --test tests/electron-starter-launch.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
