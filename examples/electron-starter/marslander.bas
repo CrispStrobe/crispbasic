@@ -4,7 +4,7 @@ PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,now%,last%,debt%,steps%,paint%,before%
+LOCAL key$,now%,last%,debt%,steps%,paint%,before%,wasLow%
 MODE 1
 OFF
 COLOUR 0,0,0,0
@@ -45,11 +45,12 @@ REPEAT
   last%=now%
   IF debt%>20 debt%=20
   steps%=0
-  before%=status%
+  before%=status%:wasLow%=(fuel<20)
   WHILE debt%>=2 AND steps%<10
     PROCphysics(0.02)
     debt%-=2:steps%+=1
   ENDWHILE
+  IF NOT wasLow% AND fuel<20 AND status%=0 SOUND 17,-8,45,4
   IF status%<>before% THEN
     IF status%=1 OR status%=3 THEN
       SOUND 17,-10,101,4
@@ -105,7 +106,7 @@ DEF PROCcontrol(key$)
 LOCAL code%
 IF LEN(key$)=0 OR status%<>0 OR paused% ENDPROC
 code%=ASC(key$)
-IF key$="a" OR key$="A" OR key$="y" OR key$="Y" OR code%=136 angle-=7
+IF key$="a" OR key$="A" OR key$="y" OR key$="Y" OR key$="z" OR key$="Z" OR code%=136 angle-=7
 IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 angle+=7
 IF angle< -65 angle=-65
 IF angle>65 angle=65
@@ -321,7 +322,7 @@ ENDIF
 IF status%=1 PRINT TAB(0,29);"Delivery +";award%;". N: take off"
 IF status%=2 PRINT TAB(0,29);crash$
 IF status%=3 PRINT TAB(0,29);"No new delivery. N: take off"
-PRINT TAB(0,30);"Y/X tilt SPACE burn 0 level H help"
+PRINT TAB(0,30);"Z or Y/X tilt SPACE burn 0 level H help"
 PRINT TAB(0,31);"P pause R restart Q quit";
 IF paused% AND NOT help% THEN
   GCOL 0,0:RECTANGLE FILL 256,520,768,96
@@ -336,7 +337,7 @@ GCOL 0,2:RECTANGLE 64,264,1152,616
 COLOUR 2
 PRINT TAB(4,5);"MARS COURIER / FLIGHT GUIDE"
 COLOUR 3
-PRINT TAB(4,8);"Y/X or arrows tilt. 0 levels hull."
+PRINT TAB(4,8);"Z or Y left. X right. 0 levels."
 PRINT TAB(4,10);"SPACE or W gives a short burn."
 PRINT TAB(4,12);"Brake early: gravity never stops."
 PRINT TAB(4,14);"Two feet on the yellow pad:"

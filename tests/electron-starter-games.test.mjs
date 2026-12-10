@@ -327,3 +327,43 @@ PRINT state%=1 AND winx%=14 AND winy%=18 AND winlen%=5
 `);
     assert.deepEqual(lines(result), Array(6).fill('-1'));
 });
+
+test('courier runs three connected street plans with distinct road positions, then cycles', async t => {
+    const r = await runBasic(t, 'dodgems', `
+PROCsetup:PROCnew
+FOR level%=1 TO 4
+  PROCdistrict
+  PRINT remaining%;",";avenue%(1);",";street%(1);",";FNroad(6,1)
+  legal%=TRUE
+  FOR i%=1 TO 350
+    tick%+=1:PROCrival
+    IF NOT FNroad(ex%,ey%) legal%=FALSE
+  NEXT
+  PRINT legal%
+NEXT
+`);
+    assert.deepEqual(lines(r), ['111,6,4,-1', '-1', '111,4,5,0', '-1', '111,7,3,0', '-1', '111,6,4,-1', '-1']);
+});
+
+test('courier fast approach forces a legal turn, honours the queue and lets you brake before it', async t => {
+    const r = await runBasic(t, 'dodgems', `
+PROCsetup:PROCnew:PROCcontrol("7")
+PROCstep:PRINT px%;",";py%
+px%=6:py%=4:pd%=0:want%=0:PRINT FNsteer
+PROCturn("/"):PRINT FNsteer
+PROCturn(":"):PRINT FNsteer
+PROCturn("X"):PROCcontrol("B"):PRINT speed%;",";FNsteer
+PROCturn("Z"):PRINT FNsteer
+PROCsetSpeed(9):px%=18:py%=12:pd%=0:want%=1:ex%=0:ey%=0:PROCstep
+PRINT px%;",";py%;",";pd%;",";want%
+`);
+    assert.deepEqual(lines(r), ['1,0','1','3','1','5,0','2','18,11,3,3']);
+});
+
+test('lander accepts Z from the cassette instructions as well as Y from the manual', async t => {
+    const r = await runBasic(t, 'marslander', `
+PROCsetup:PROCnew
+PROCcontrol("Z"):PROCcontrol("y"):PROCcontrol("X"):PRINT angle
+`);
+    assert.deepEqual(lines(r), ['-7']);
+});

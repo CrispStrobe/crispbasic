@@ -7,10 +7,6 @@ DEF PROCmain
 LOCAL key$,code%,refresh%,flashtime%
 MODE 1
 OFF
-COLOUR 0,12,16,30
-COLOUR 1,50,175,95
-COLOUR 2,245,80,80
-COLOUR 3,240,240,225
 PROCsetup
 PROCchooseFirst
 IF quit% THEN ON:ENDPROC
@@ -36,14 +32,7 @@ REPEAT
       PROCnew:refresh%=TRUE:key$="":code%=0
     ENDIF
     IF state%=0 AND turn%=1 THEN
-      IF key$="a" OR key$="A" OR code%=136 cursorx%-=1
-      IF key$="d" OR key$="D" OR code%=137 cursorx%+=1
-      IF key$="w" OR key$="W" OR code%=139 cursory%-=1
-      IF key$="s" OR key$="S" OR code%=138 cursory%+=1
-      IF cursorx%<0 cursorx%=0
-      IF cursorx%>=size% cursorx%=size%-1
-      IF cursory%<0 cursory%=0
-      IF cursory%>=size% cursory%=size%-1
+      PROCfiveMove(key$)
       message$=""
       IF key$=" " OR code%=13 THEN
         PROCplace(cursorx%,cursory%,1)
@@ -56,13 +45,18 @@ REPEAT
       ENDIF
       refresh%=TRUE
     ENDIF
+    IF key$="u" OR key$="U" THEN
+      PROCtakeBack:refresh%=TRUE
+    ENDIF
+    IF key$="c" OR key$="C" THEN
+      palette%=(palette%+1) MOD 3:refresh%=TRUE
+    ENDIF
   ENDIF
   IF state%>0 AND state%<3 AND TIME-flashtime%>=25 THEN
     flash%=1-flash%:flashtime%=TIME:refresh%=TRUE
   ENDIF
   IF refresh% PROCdraw
   IF state%=0 AND turn%=2 AND NOT quit% THEN
-    PROCdraw
     PROCcomputer
     SOUND 1,-9,116,2
     PROCdraw
@@ -73,32 +67,103 @@ CLS
 PRINT "Fivefold board closed."
 ENDPROC
 
-DEF PROCchooseFirst
-LOCAL key$
+DEF PROCfiveMove(key$)
+LOCAL code%
+IF LEN(key$)<>1 OR state%<>0 OR turn%<>1 ENDPROC
+code%=ASC(key$)
+IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 cursorx%-=1
+IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 cursorx%+=1
+IF key$="w" OR key$="W" OR key$=":" OR code%=139 cursory%-=1
+IF key$="s" OR key$="S" OR key$="/" OR code%=138 cursory%+=1
+IF cursorx%<0 cursorx%=0
+IF cursorx%>=size% cursorx%=size%-1
+IF cursory%<0 cursory%=0
+IF cursory%>=size% cursory%=size%-1
+ENDPROC
+
+DEF PROCfivePalette
+CASE palette% OF
+  WHEN 0
+    COLOUR 0,12,16,30
+    COLOUR 1,50,175,95
+    COLOUR 2,255,105,105
+    COLOUR 3,240,240,225
+    paletteName$="Classic":humanInk$="red":cpuInk$="white"
+  WHEN 1
+    COLOUR 0,0,0,0
+    COLOUR 1,143,166,192
+    COLOUR 2,255,200,62
+    COLOUR 3,98,240,255
+    paletteName$="Night":humanInk$="gold":cpuInk$="cyan"
+  WHEN 2
+    COLOUR 0,255,251,228
+    COLOUR 1,78,91,102
+    COLOUR 2,0,65,173
+    COLOUR 3,30,22,16
+    paletteName$="Paper":humanInk$="blue":cpuInk$="black"
+ENDCASE
+COLOUR 128:COLOUR 3
+ENDPROC
+
+DEF PROCfiveCounter(x%,y%,who%)
+GCOL 0,who%+1
+CIRCLE FILL x%,y%,12
+IF who%=2 THEN
+  GCOL 0,0
+  CIRCLE FILL x%,y%,6
+ENDIF
+ENDPROC
+
+DEF PROCfiveLegend(row%)
+COLOUR 2
+PRINT TAB(3,row%);"You ";humanInk$;" dot"
+COLOUR 3
+PRINT TAB(21,row%);"CPU ";cpuInk$;" ring"
+PROCfiveCounter(56,1008-row%*32,1)
+PROCfiveCounter(632,1008-row%*32,2)
+ENDPROC
+
+DEF PROCfiveOptions
+PROCfivePalette
 CLS
 COLOUR 1
 PRINT TAB(12,2);"F I V E F O L D"
 COLOUR 3
-PRINT TAB(3,5);"Make five counters in a straight line."
-PRINT TAB(3,7);"Horizontal, vertical or diagonal."
-PRINT TAB(3,8);"Longer lines count too."
-PRINT TAB(3,11);"19 by 19 cells. You use red counters."
-PRINT TAB(3,14);"Y / 1 / SPACE: you play first"
-PRINT TAB(3,16);"N / 2: computer plays first"
-PRINT TAB(3,20);"WASD / arrows move the square cursor."
-PRINT TAB(3,21);"SPACE / RETURN places your counter."
-PRINT TAB(3,24);"R rematch   F choose first   Q quit"
+PRINT TAB(2,5);"Make five in a row on a 19 x 19 grid."
+PRINT TAB(2,6);"Horizontal, vertical or diagonal."
+PRINT TAB(2,7);"Longer lines count too."
+PROCfiveLegend(10)
+PRINT TAB(2,12);"C colours   ";paletteName$;"   (press to cycle)"
+COLOUR 1
+PRINT TAB(2,15);"WHO GOES FIRST?"
+COLOUR 3
+PRINT TAB(2,17);"Y / 1 / Space   You"
+PRINT TAB(2,18);"N / 2           Computer"
+PRINT TAB(2,21);"Move with arrows or WASD."
+PRINT TAB(2,22);"Z left   X right   : up   / down"
+PRINT TAB(2,24);"Space or Return places a counter."
+PRINT TAB(2,25);"U takes back your move and the reply."
+PRINT TAB(2,28);"R rematch   F choose first   Q quit"
+ENDPROC
+
+DEF PROCchooseFirst
+LOCAL key$
+PROCfiveOptions
 REPEAT
   key$=INKEY$(5)
   IF key$="q" OR key$="Q" THEN quit%=TRUE:ENDPROC
+  IF key$="C" OR key$="c" THEN
+    palette%=(palette%+1) MOD 3
+    PROCfiveOptions
+  ENDIF
 UNTIL key$="1" OR key$="2" OR key$="y" OR key$="Y" OR key$="n" OR key$="N" OR key$=" " OR key$=CHR$(13)
 first%=1
 IF key$="2" OR key$="n" OR key$="N" first%=2
 ENDPROC
 
 DEF PROCsetup
-size%=19
-DIM board%(18,18),dx%(3),dy%(3)
+size%=19:palette%=0
+DIM board%(18,18),dx%(3),dy%(3),historyX%(360),historyY%(360)
 dx%()=1,0,1,1
 dy%()=0,1,1,-1
 quit%=FALSE:first%=1
@@ -112,7 +177,7 @@ FOR y%=0 TO size%-1
   NEXT
 NEXT
 cursorx%=size% DIV 2:cursory%=size% DIV 2
-moves%=0:turn%=first%:state%=0:accepted%=FALSE
+moves%=0:recorded%=0:turn%=first%:state%=0:accepted%=FALSE
 winlen%=0:flash%=1:message$=""
 lastx%=-1:lasty%=-1
 ENDPROC
@@ -126,6 +191,7 @@ IF state%<>0 OR who%<>turn% ENDPROC
 IF NOT FNinside(x%,y%) ENDPROC
 IF board%(x%,y%)<>0 ENDPROC
 board%(x%,y%)=who%
+historyX%(recorded%)=x%:historyY%(recorded%)=y%:recorded%+=1
 moves%+=1:accepted%=TRUE
 lastx%=x%:lasty%=y%
 IF FNwin(x%,y%,who%) THEN
@@ -134,6 +200,31 @@ IF FNwin(x%,y%,who%) THEN
 ENDIF
 IF state%=0 AND moves%=size%*size% state%=3
 IF state%=0 turn%=3-who%
+ENDPROC
+
+DEF PROCtakeBack
+LOCAL target%
+accepted%=FALSE
+target%=recorded%-1
+REM A computer opening has no human move before it. Leave it in place.
+IF target%>=0 THEN
+  IF board%(historyX%(target%),historyY%(target%))=2 target%-=1
+ENDIF
+IF target%<0 THEN
+  message$="No move of yours to take back."
+  ENDPROC
+ENDIF
+cursorx%=historyX%(target%):cursory%=historyY%(target%)
+WHILE recorded%>target%
+  recorded%-=1:moves%-=1
+  board%(historyX%(recorded%),historyY%(recorded%))=0
+ENDWHILE
+lastx%=-1:lasty%=-1
+IF recorded%>0 THEN
+  lastx%=historyX%(recorded%-1):lasty%=historyY%(recorded%-1)
+ENDIF
+state%=0:winlen%=0:flash%=1:turn%=1
+message$="Move taken back. Try another cell."
 ENDPROC
 
 DEF PROCstart(who%)
@@ -288,7 +379,8 @@ DEF FNboardY(y%)
 =848-y%*36-18
 
 DEF PROCdraw
-LOCAL x%,y%,gx%,gy%,i%,ink%
+LOCAL x%,y%,gx%,gy%,i%,last$
+PROCfivePalette
 CLS
 GCOL 0,1
 FOR x%=0 TO size%
@@ -303,15 +395,17 @@ REM Twenty lines enclose nineteen cells. Counters occupy cell centres.
 FOR y%=0 TO size%-1
   FOR x%=0 TO size%-1
     IF board%(x%,y%)<>0 THEN
-      ink%=board%(x%,y%)+1
-      GCOL 0,ink%
-      CIRCLE FILL FNboardX(x%),FNboardY(y%),12
+      PROCfiveCounter(FNboardX(x%),FNboardY(y%),board%(x%,y%))
     ENDIF
   NEXT
 NEXT
+last$="--"
 IF lastx%>=0 THEN
-  GCOL 0,0
-  CIRCLE FILL FNboardX(lastx%),FNboardY(lasty%),4
+  last$=CHR$(65+lastx%)+STR$(lasty%+1)
+  gx%=FNboardX(lastx%):gy%=FNboardY(lasty%)
+  GCOL 0,2
+  LINE gx%-12,gy%-16,gx%+12,gy%-16
+  LINE gx%-12,gy%+16,gx%+12,gy%+16
 ENDIF
 IF winlen%>0 AND flash% THEN
   GCOL 0,3
@@ -338,13 +432,14 @@ VDU 4
 COLOUR 1
 PRINT TAB(12,0);"F I V E F O L D"
 COLOUR 3
-PRINT TAB(3,2);"You: red  Computer: white  Five wins"
-PRINT TAB(7,3);"CELL ";CHR$(65+cursorx%);cursory%+1;"    MOVES ";moves%
-PRINT TAB(1,28);"WASD/arrows move SPACE/RETURN place"
-PRINT TAB(3,30);"R rematch  F choose first  Q quit"
+PROCfiveLegend(2)
+PRINT TAB(2,3);"Cell ";CHR$(65+cursorx%);cursory%+1;TAB(15,3);"Moves ";moves%;TAB(28,3);"Last ";last$
+PRINT TAB(1,28);"Arrows WASD ZX:/ move   Space places"
+PRINT TAB(1,29);"U take back     C colours   ";paletteName$
+PRINT TAB(1,30);"R rematch     F choose first   Q quit"
 CASE state% OF
   WHEN 0:
-    IF turn%=1 PRINT TAB(3,27);"Your move. Find a line of five."
+    IF turn%=1 AND message$="" PRINT TAB(3,27);"Your move. Find a line of five."
     IF turn%=2 PRINT TAB(5,27);"Computer is considering a move..."
     IF message$<>"" PRINT TAB(1,27);message$
   WHEN 1:COLOUR 2:PRINT TAB(5,27);"YOU WIN! SPACE: play again"

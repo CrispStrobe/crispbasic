@@ -4,27 +4,88 @@ PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,cargo%,quit%
+LOCAL key$
 MODE 1
 PROCriverPalette
 PROCriverReset
-quit%=0
+riverGuided%=(Z%=&454C53 AND T%>0)
 REPEAT
   PROCriverDraw
   REPEAT
     key$=INKEY$(10)
   UNTIL key$<>""
-  IF key$="q" OR key$="Q" THEN quit%=-1
-  IF key$="r" OR key$="R" THEN PROCriverReset
-  IF key$="u" OR key$="U" THEN PROCriverUndo
-  IF key$="h" OR key$="H" THEN PROCriverHint
-  cargo%=-1
-  IF key$="0" THEN cargo%=0
-  IF key$="f" OR key$="F" THEN cargo%=1
-  IF key$="c" OR key$="C" THEN cargo%=2
-  IF key$="g" OR key$="G" THEN cargo%=3
-  IF cargo%>=0 AND riverStatus%<>2 AND riverStatus%<>3 THEN PROCriverMove(cargo%)
-UNTIL quit%
+  PROCriverKey(key$)
+UNTIL riverQuit%
+ON
+ENDPROC
+
+DEF PROCriverKey(key$)
+LOCAL cargo%,guided%,trace%
+IF LEN(key$)<>1 ENDPROC
+IF ASC(key$)>=97 AND ASC(key$)<=122 key$=CHR$(ASC(key$)-32)
+CASE key$ OF
+  WHEN "Q":riverQuit%=TRUE
+  WHEN "H":PROCriverHint
+  WHEN "T":riverTrace%=NOT riverTrace%
+  WHEN "B"
+    PROCriverCancel
+    riverGuided%=NOT riverGuided%
+  WHEN "X":PROCriverCancel
+  WHEN "U"
+    IF riverStage%>0 THEN PROCriverCancel ELSE PROCriverUndo
+  WHEN "R"
+    guided%=riverGuided%:trace%=riverTrace%
+    PROCriverReset
+    riverGuided%=guided%:riverTrace%=trace%
+  WHEN " ",CHR$(13)
+    IF riverStage%=1 THEN
+      PROCriverDestination(1-bank%(0))
+    ELSE
+      IF riverStage%=2 THEN
+        riverStage%=3
+      ELSE
+        IF riverStage%=3 THEN
+          cargo%=riverAboard%
+          PROCriverCancel
+          PROCriverMove(cargo%)
+        ENDIF
+      ENDIF
+    ENDIF
+  WHEN "1",CHR$(136):PROCriverDestination(0)
+  WHEN "2",CHR$(137):PROCriverDestination(1)
+  OTHERWISE
+    cargo%=INSTR("0FCG",key$)-1
+    IF cargo%>=0 AND riverStatus%<2 THEN
+      IF riverGuided% THEN PROCriverBoard(cargo%) ELSE PROCriverMove(cargo%)
+    ENDIF
+ENDCASE
+ENDPROC
+
+REM A preview never touches the banks or history until the landing.
+DEF PROCriverCancel
+riverStage%=0:riverAboard%=-1:riverPreview%=-1
+riverHint$="":riverHintSteps%=0:riverHintCargo%=-1:riverFeedback$=""
+ENDPROC
+
+DEF PROCriverBoard(cargo%)
+IF cargo%<0 OR cargo%>3 OR riverStatus%>=2 OR riverStage%=3 ENDPROC
+PROCriverCancel
+IF bank%(cargo%)<>bank%(0) THEN
+  riverFeedback$="That passenger is on the other bank."
+  ENDPROC
+ENDIF
+riverAboard%=cargo%:riverStage%=1:riverStatus%=1
+riverPreview%=FNriverCrossing(FNriverState,cargo%)
+ENDPROC
+
+DEF PROCriverDestination(side%)
+IF riverStage%<>1 ENDPROC
+IF side%<0 OR side%>1 ENDPROC
+IF side%=bank%(0) THEN
+  riverFeedback$="Already here. Pick the opposite bank."
+ELSE
+  riverFeedback$="":riverStage%=2
+ENDIF
 ENDPROC
 
 DEF PROCriverPalette
@@ -48,7 +109,8 @@ FOR item%=0 TO 3
   bank%(item%)=0
 NEXT
 riverStatus%=1:riverMoves%=0:riverHistoryCount%=0
-riverHintCargo%=-1:riverHintSteps%=0:riverHint$="":riverFeedback$=""
+riverTrace%=FALSE:riverGuided%=FALSE:riverQuit%=FALSE
+PROCriverCancel
 ENDPROC
 
 DEF FNriverSafe
@@ -77,8 +139,8 @@ chicken%=(state% DIV 4) MOD 2:grain%=(state% DIV 8) MOD 2
 IF farmer%=chicken% THEN =-1
 =(fox%<>chicken% AND chicken%<>grain%)
 
-DEF FNriverNext(state%,cargo%)
-LOCAL mask%,next%
+DEF FNriverCrossing(state%,cargo%)
+LOCAL mask%
 IF state%<0 OR state%>15 OR cargo%<0 OR cargo%>3 THEN =-1
 mask%=0
 IF cargo%=1 mask%=2
@@ -87,14 +149,20 @@ IF cargo%=3 mask%=8
 IF mask%>0 THEN
   IF (state% DIV mask%) MOD 2<>state% MOD 2 THEN =-1
 ENDIF
-next%=state% EOR 1 EOR mask%
+=state% EOR 1 EOR mask%
+
+DEF FNriverNext(state%,cargo%)
+LOCAL next%
+next%=FNriverCrossing(state%,cargo%)
+IF next%<0 =-1
 IF NOT FNriverSafeState(next%) THEN =-1
 =next%
 
 DEF PROCriverMove(cargo%)
 LOCAL item%
 IF riverStatus%=2 OR riverStatus%=3 THEN ENDPROC
-riverStatus%=0:riverFeedback$="":riverHint$="":riverHintCargo%=-1
+PROCriverCancel
+riverStatus%=0
 IF cargo%<0 OR cargo%>3 THEN ENDPROC
 IF cargo%>0 THEN
   IF bank%(cargo%)<>bank%(0) THEN ENDPROC
@@ -118,7 +186,7 @@ IF FNriverWon THEN riverStatus%=3
 ENDPROC
 
 DEF PROCriverUndo
-riverHint$="":riverHintCargo%=-1
+PROCriverCancel
 IF riverHistoryCount%=0 THEN riverFeedback$="No crossings to undo yet.":ENDPROC
 riverHistoryCount%-=1
 PROCriverState(riverHistory%(riverHistoryCount%))
@@ -179,6 +247,13 @@ NEXT
 
 DEF FNriverMessage$
 IF riverFeedback$<>"" THEN =riverFeedback$
+IF riverStage%=1 THEN ="1 Near / 2 Far / Space for opposite"
+IF riverStage%=2 THEN
+  IF FNriverSafeState(riverPreview%) THEN ="Safe. SPACE to cross, X to cancel."
+  IF (riverPreview% DIV 2) MOD 2=(riverPreview% DIV 4) MOD 2 THEN ="Risk: fox eats chicken! SPACE / X"
+  ="Risk: chicken eats grain! SPACE / X"
+ENDIF
+IF riverStage%=3 THEN ="Docked. SPACE to land, X to cancel."
 IF riverStatus%=0 THEN ="Choose someone on the farmer's bank."
 IF riverStatus%=2 THEN
   IF bank%(1)=bank%(2) THEN ="Fox and chicken alone! U undoes."
@@ -188,15 +263,49 @@ IF riverStatus%=3 THEN
   IF riverMoves%=7 THEN ="SAFE ACROSS! A shortest solution."
   ="SAFE ACROSS! Can you do it in seven?"
 ENDIF
+IF riverGuided% THEN ="Board one passenger, or choose 0."
 ="Choose a passenger, or cross alone."
 
+DEF FNriverBank$(state%,side%)
+LOCAL item%,result$
+result$=""
+FOR item%=0 TO 3
+  IF state% MOD 2=side% result$+=MID$("MFCG",item%+1,1)
+  state%=state% DIV 2
+NEXT
+IF result$="" result$="-"
+=result$
+
+DEF PROCriverTrace
+LOCAL before%,after%,label$
+before%=FNriverState:after%=before%:label$="Now"
+IF riverStage%>0 THEN
+  after%=riverPreview%:label$="Plan"
+ELSE
+  IF riverHistoryCount%>0 before%=riverHistory%(riverHistoryCount%-1)
+ENDIF
+PRINT TAB(0,2);"Before   ";FNriverBank$(before%,0);TAB(18,2);"M=farmer";TAB(29,2);FNriverBank$(before%,1)
+PRINT TAB(0,3);label$;TAB(9,3);FNriverBank$(after%,0);TAB(29,3);FNriverBank$(after%,1)
+ENDPROC
+
 DEF PROCriverDraw
-LOCAL item%,x%,y%,wave%
+LOCAL item%,x%,y%,wave%,side%
+
 CLS
-COLOUR 2:PRINT TAB(0,0);"R I V E R G A M E    plan each crossing"
+COLOUR 2:PRINT TAB(0,0);"RIVERGAME"
+IF riverGuided% THEN
+  PRINT TAB(11,0);"B Quick play"
+ELSE
+  PRINT TAB(11,0);"B Guided boat"
+ENDIF
+PRINT TAB(30,0);"T Trace"
 COLOUR 3
-PRINT TAB(0,2);"Fox + chicken / chicken + grain need"
-PRINT TAB(0,3);"the farmer nearby. Boat: one passenger."
+IF riverTrace% THEN
+  PROCriverTrace
+ELSE
+  PRINT TAB(0,2);"Fox + chicken / chicken + grain need"
+  PRINT TAB(0,3);"the farmer nearby. Boat: one passenger."
+ENDIF
 PRINT TAB(3,5);"NEAR BANK":PRINT TAB(28,5);"FAR BANK"
 GCOL 0,1
 RECTANGLE FILL 48,256,416,560
@@ -210,17 +319,30 @@ FOR wave%=0 TO 9
   MOVE 696,y%+24:DRAW 728,y%+32:DRAW 760,y%+24
 NEXT
 FOR item%=1 TO 3
-  x%=256+bank%(item%)*768:y%=732-(item%-1)*168
-  PROCriverIcon(item%,x%,y%)
-  COLOUR 3
-  IF item%=1 THEN PRINT TAB(x% DIV 32-2,(1024-y%+64) DIV 32);"F FOX"
-  IF item%=2 THEN PRINT TAB(x% DIV 32-4,(1024-y%+64) DIV 32);"C CHICKEN"
-  IF item%=3 THEN PRINT TAB(x% DIV 32-3,(1024-y%+64) DIV 32);"G GRAIN"
+  IF item%<>riverAboard% THEN
+    x%=256+bank%(item%)*768:y%=732-(item%-1)*168
+    PROCriverIcon(item%,x%,y%)
+    COLOUR 3
+    IF item%=1 THEN PRINT TAB(x% DIV 32-2,(1024-y%+64) DIV 32);"F FOX"
+    IF item%=2 THEN PRINT TAB(x% DIV 32-4,(1024-y%+64) DIV 32);"C CHICKEN"
+    IF item%=3 THEN PRINT TAB(x% DIV 32-3,(1024-y%+64) DIV 32);"G GRAIN"
+  ENDIF
 NEXT
-x%=548+bank%(0)*184
+side%=bank%(0)
+IF riverStage%=3 side%=1-side%
+x%=548+side%*184
 GCOL 0,2
-MOVE x%-72,328:MOVE x%-44,288:PLOT 85,x%+44,288
-MOVE x%-72,328:MOVE x%+44,288:PLOT 85,x%+72,328
+IF riverStage%>0 THEN
+  REM The ferry changes sides, carrying the chosen icon.
+  x%=544+side%*192
+  MOVE x%-144,328:MOVE x%-118,284:PLOT 85,x%+118,284
+  MOVE x%-144,328:MOVE x%+118,284:PLOT 85,x%+144,328
+  IF riverAboard%>0 PROCriverIcon(riverAboard%,x%+54,382)
+  x%-=88
+ELSE
+  MOVE x%-72,328:MOVE x%-44,288:PLOT 85,x%+44,288
+  MOVE x%-72,328:MOVE x%+44,288:PLOT 85,x%+72,328
+ENDIF
 GCOL 0,3
 CIRCLE FILL x%,408,16
 RECTANGLE FILL x%-8,344,16,48
@@ -233,12 +355,21 @@ ELSE
   MOVE 712,796:DRAW 568,796:DRAW 592,820:MOVE 568,796:DRAW 592,772
 ENDIF
 COLOUR 2
-PRINT TAB(0,25);"Crossings ";riverMoves%;"   Undo ";riverHistoryCount%;"   Goal 7"
+CASE riverStage% OF
+  WHEN 1:PRINT TAB(0,25);"1 BOARD   ";FNriverPassenger$(riverAboard%);"   X cancel"
+  WHEN 2:PRINT TAB(0,25);"2 CHECK   ";FNriverPassenger$(riverAboard%);"   Space sails"
+  WHEN 3:PRINT TAB(0,25);"3 ARRIVE  ";FNriverPassenger$(riverAboard%);"   X cancel"
+  OTHERWISE:PRINT TAB(0,25);"Crossings ";riverMoves%;"   Undo ";riverHistoryCount%;"   Goal 7"
+ENDCASE
 COLOUR 3
 PRINT TAB(0,26);FNriverMessage$
 IF riverHint$<>"" THEN COLOUR 2:PRINT TAB(0,27);riverHint$
 COLOUR 3
-PRINT TAB(0,28);"0 Alone  F Fox  C Chicken  G Grain"
+IF riverStage%=3 THEN
+  IF bank%(0)=0 THEN PRINT TAB(0,28);"Near -> Far" ELSE PRINT TAB(0,28);"Far -> Near"
+ELSE
+  PRINT TAB(0,28);"0 Alone  F Fox  C Chicken  G Grain"
+ENDIF
 PRINT TAB(0,29);"U Undo   H Hint   R Restart   Q Quit"
 COLOUR 2:PRINT TAB(0,30);FNriverTrail$
 ENDPROC

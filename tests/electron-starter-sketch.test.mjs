@@ -75,10 +75,10 @@ PROCsketchReplay
 `);
     const bytes = Buffer.from(result.output);
     // Raw VDU 18 selects ink; VDU 25 moves/draws absolute coordinates.
-    const white = Buffer.from([18, 0, 1, 25, 4, 128, 2, 224, 1, 25, 5, 144, 2, 224, 1]);
-    const cyan = Buffer.from([18, 0, 2, 25, 4, 144, 2, 224, 1, 25, 5, 144, 2, 240, 1]);
-    assert.ok(bytes.includes(white), 'first retained stroke is drawn in white');
-    assert.ok(bytes.includes(cyan), 'second retained stroke is drawn in cyan');
+    const red = Buffer.from([18, 0, 1, 25, 4, 128, 2, 224, 1, 25, 5, 144, 2, 224, 1]);
+    const green = Buffer.from([18, 0, 2, 25, 4, 144, 2, 224, 1, 25, 5, 144, 2, 240, 1]);
+    assert.ok(bytes.includes(red), 'first retained stroke is drawn in red');
+    assert.ok(bytes.includes(green), 'second retained stroke is drawn in green');
     assert.equal(bytes.includes(Buffer.from([18, 0, 3])), false, 'removed yellow stroke is not redrawn');
 });
 

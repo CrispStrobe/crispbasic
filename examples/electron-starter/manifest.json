@@ -9,19 +9,12 @@
   "historicalInventory": {
     "advertisedCount": 19,
     "identifiedCount": 19,
-    "implementedCount": 18,
+    "implementedCount": 19,
     "mainCount": 15,
     "bookCount": 4,
     "reconciled": true,
     "physicalTapeEditionVerified": false,
-    "identifiedButUnimplemented": [
-      {
-        "id": "bye",
-        "historicalName": "BYE",
-        "group": "main",
-        "status": "unimplemented"
-      }
-    ],
+    "identifiedButUnimplemented": [],
     "note": "The inspected English INTRO menu lists 15 main names, including BYE; four book activities bring the identified total to 19. This reconciles the names, but the exact physical tape edition has not been verified."
   },
   "targets": {
@@ -52,7 +45,7 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "Find keys, match case, build speed",
-      "controls": "1/2/3 lessons. Space begin. Tab menu.",
+      "controls": "1-6 lessons. L layout. Space begin.",
       "try": "Repeat one lesson and beat your rate."
     },
     {
@@ -63,7 +56,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Draw in colour; undo and redo",
-      "controls": "Arrows/WASD move. P pen. 1/2/3 ink.",
+      "controls": "Arrows. 1-7 ink. 8 move. 0 erase. H.",
       "try": "Draw a house, undo a line, redo it."
     },
     {
@@ -74,8 +67,8 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Play, record and replay a tune",
-      "controls": "A W S E D F T G Y H U J K play.",
-      "try": "Play A S D F G; press P to replay."
+      "controls": "Tab layout. Arrows octave. ? help.",
+      "try": "Play A S D F G. Return to replay."
     },
     {
       "id": "dodgems",
@@ -85,7 +78,7 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Collect dots; choose your speed",
-      "controls": "Arrows/WASD steer. +/- speed. P pause.",
+      "controls": "Arrows steer. B brake. P pause/start.",
       "try": "Start slowly; queue your next turn."
     },
     {
@@ -96,7 +89,7 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "Explore dates and sine curves",
-      "controls": "Enter dates as DD/MM/YYYY. R repeat.",
+      "controls": "Return demo. Arrows browse. 1-3 focus.",
       "try": "Try 28/02/2000 and 01/03/2000."
     },
     {
@@ -107,7 +100,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Hands, digits and a shared time",
-      "controls": "R set time. Q return.",
+      "controls": "1 hands. 2 digits. 3 both. 4 set.",
       "try": "Set 23:59:55; watch midnight pass."
     },
     {
@@ -118,7 +111,7 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Make five on a 19 by 19 board",
-      "controls": "Arrows move. Space place. F first.",
+      "controls": "Arrows move. Space place. C colours.",
       "try": "Block four before making your five."
     },
     {
@@ -128,9 +121,9 @@
       "group": "main",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Why a cassette had two sides",
-      "controls": "Any key: next page. Q return.",
-      "try": "Think about loading from a cassette."
+      "summary": "Flip the cassette for side B",
+      "controls": "Space flip. Space finish. Q return.",
+      "try": "Find the five demos on side B."
     },
     {
       "id": "patterns",
@@ -140,7 +133,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Make a new kaleidoscope",
-      "controls": "N new pattern. R reset. Q return.",
+      "controls": "Two digits. V full view. P pause.",
       "try": "Notice symmetry as the picture grows."
     },
     {
@@ -151,7 +144,7 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Read the instruments; land safely",
-      "controls": "Y/X tilt. Space thrust. P pause.",
+      "controls": "Z or Y left. X right. Space thrust.",
       "try": "Watch your drift before touchdown."
     },
     {
@@ -188,15 +181,26 @@
       "try": "Switch views; watch near/far objects."
     },
     {
+      "id": "bye",
+      "historicalName": "BYE",
+      "file": "bye.bas",
+      "group": "main",
+      "specification": "specs/teaching.md",
+      "status": "implemented",
+      "summary": "Look back and choose your next idea",
+      "controls": "Space continue. Q return.",
+      "try": "Pick one small edit to try next."
+    },
+    {
       "id": "greeter",
       "historicalName": "GREETER",
       "file": "greeter.bas",
       "group": "book",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Try a small conversation program",
-      "controls": "Type your name; try greeting styles.",
-      "try": "What rule makes each reply change?"
+      "summary": "Teach a greeting to eight visitors",
+      "controls": "N visitor. T teach. M mood. F forget.",
+      "try": "Teach a phrase, then revisit by name."
     },
     {
       "id": "rivergame",
@@ -206,7 +210,7 @@
       "specification": "specs/teaching.md",
       "status": "implemented",
       "summary": "Cross safely; undo or ask a hint",
-      "controls": "0 alone. F fox. C chicken. G grain.",
+      "controls": "0/F/C/G cargo. B guide. T trace.",
       "try": "Find a safe route in seven crossings."
     },
     {

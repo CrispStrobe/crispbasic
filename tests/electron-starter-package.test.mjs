@@ -92,7 +92,7 @@ test('starter package is reproducible and every shipped byte has a verified inte
     const second = await packageElectronStarter({sourceDir, outputDir: join(directory, 'second'), native: nativeOptions()});
     assert.deepEqual(second.manifest, first.manifest);
     const manifest = JSON.parse(await readFile(join(sourceDir, 'manifest.json'), 'utf8'));
-    assert.equal(manifest.programs.length, 18);
+    assert.equal(manifest.programs.length, 19);
     assert.equal(first.manifest.entryPoint, 'intro.bbc');
     assert.equal(first.manifest.tokenizer.nativeExecutableSha256,
         digest(await readFile(nativeOptions().executable)));
@@ -100,7 +100,7 @@ test('starter package is reproducible and every shipped byte has a verified inte
     assert.deepEqual(first.manifest.menuPrograms, menuPrograms.map(program => ({
         id: program.id, source: `menu/${program.id}.bas`, file: `menu/${program.id}.bbc`, standaloneSource: program.file
     })));
-    assert.equal(first.manifest.menuPrograms.length, 17);
+    assert.equal(first.manifest.menuPrograms.length, 18);
     assert.equal(first.manifest.files.filter(file => file.path.endsWith('.bbc')).length,
         manifest.programs.length + menuPrograms.length);
     const paths = first.manifest.files.map(file => file.path);

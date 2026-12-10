@@ -172,3 +172,44 @@ PRINT STR$(pianoPlayIndex%);",";STR$(pianoSoundPitch%)
 `);
     assert.deepEqual(lines(result), ['2,120', '2,-1', '3,69']);
 });
+
+test('Electron layout spans 17 chromatic keys, uses C for middle C, and separates print from play', async t => {
+    const r = await runBasic(t, 'piano', `
+PROCpianoInit:PROCpianoAction(CHR$(9))
+keys$="ZSXCFVGBNJMK,L./:"
+FOR i%=1 TO LEN(keys$)
+  PROCpianoAction(MID$(keys$,i%,1))
+  PRINT STR$(pianoSoundPitch%)
+NEXT
+PROCpianoAction("O"):PROCpianoAction("C")
+PRINT STR$(pianoPrint%);",";STR$(pianoCount%);",";STR$(pianoSoundPitch%)
+PROCpianoAction("P"):PROCpianoAction(CHR$(139)):PROCpianoAction("C")
+PRINT STR$(pianoPrint%);",";STR$(pianoCount%);",";STR$(pianoSoundPitch%)
+PROCpianoAction(CHR$(138)):PROCpianoAction(CHR$(138)):PROCpianoAction("Z")
+PRINT STR$(pianoOctave%);",";FNpianoLabel$(pianoLast%,pianoLastOctave%)
+PROCpianoOctave(40):PROCpianoAction(":")
+PRINT STR$(pianoSoundPitch%);",";FNpianoLabel$(pianoLast%,pianoLastOctave%)
+PROCpianoAction(CHR$(9)):PROCpianoAction(CHR$(13))
+PROCpianoPlayStep
+PRINT STR$(pianoSoundPitch%);",";STR$(pianoCount%)
+`);
+    assert.deepEqual(lines(r), [...Array.from({length: 17}, (_, i) => String(41 + 4 * i)),
+        '0,17,53', '-1,18,101', '4,A3', '249,C#8', '41,20']);
+});
+
+test('mixed note and rest lengths survive capture, playback, scrolling and undo', async t => {
+    const r = await runBasic(t, 'piano', `
+PROCpianoInit
+PROCpianoAction("A"):PROCpianoAction("4"):PROCpianoAction(" "):PROCpianoAction("2"):PROCpianoAction("K")
+PROCpianoAction("P")
+FOR i%=1 TO 3
+  PROCpianoPlayStep
+  PRINT STR$(pianoSoundPitch%);",";STR$(FNpianoTicks);",";STR$(FNpianoDuration)
+NEXT
+PROCpianoAction("8")
+FOR i%=1 TO 22:PROCpianoAction("S"):NEXT
+PROCpianoAction("Z")
+PRINT STR$(pianoCount%);",";STR$(pianoLengths%(0));",";STR$(pianoLengths%(1));",";STR$(pianoLengths%(22))
+`);
+    assert.deepEqual(lines(r), ['53,20,4','-1,40,8','101,80,16','23,2,4,1']);
+});

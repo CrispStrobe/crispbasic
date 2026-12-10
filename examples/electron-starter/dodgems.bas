@@ -40,7 +40,7 @@ PRINT "Courier parked. Thanks for driving."
 ENDPROC
 
 DEF PROCsetup
-DIM dot%(18,12),dx%(3),dy%(3)
+DIM dot%(18,12),dx%(3),dy%(3),avenue%(3),street%(3)
 dx%()=1,0,-1,0
 dy%()=0,1,0,-1
 quit%=FALSE:speed%=5:best%=0
@@ -57,6 +57,10 @@ ENDPROC
 DEF PROCdistrict
 LOCAL x%,y%
 remaining%=0
+REM Alternate the block sizes while preserving all 112 road cells.
+avenue%()=0,6,12,18:street%()=0,4,8,12
+IF level% MOD 3=2 avenue%()=0,4,14,18:street%()=0,5,8,12
+IF level% MOD 3=0 avenue%()=0,7,11,18:street%()=0,3,9,12
 FOR y%=0 TO 12
   FOR x%=0 TO 18
     dot%(x%,y%)=0
@@ -75,7 +79,13 @@ ENDPROC
 
 DEF FNroad(x%,y%)
 IF x%<0 OR x%>18 OR y%<0 OR y%>12 THEN =FALSE
-=(x% MOD 6=0 OR y% MOD 4=0)
+=FNavenue(x%) OR FNstreet(y%)
+
+DEF FNavenue(x%)
+=(x%=0 OR x%=avenue%(1) OR x%=avenue%(2) OR x%=18)
+
+DEF FNstreet(y%)
+=(y%=0 OR y%=street%(1) OR y%=street%(2) OR y%=12)
 
 DEF FNperiod
 LOCAL p%
@@ -97,6 +107,7 @@ IF key$="p" OR key$="P" OR key$=" " paused%=NOT paused%
 IF key$>="1" AND key$<="9" PROCsetSpeed(VAL(key$))
 IF key$="+" OR key$="=" PROCsetSpeed(speed%+1)
 IF key$="-" PROCsetSpeed(speed%-1)
+IF key$="b" OR key$="B" PROCsetSpeed(5)
 PROCturn(key$)
 ENDPROC
 
@@ -104,11 +115,23 @@ DEF PROCturn(key$)
 LOCAL code%
 IF LEN(key$)=0 ENDPROC
 code%=ASC(key$)
-IF key$="d" OR key$="D" OR code%=137 want%=0
-IF key$="w" OR key$="W" OR code%=139 want%=1
-IF key$="a" OR key$="A" OR code%=136 want%=2
-IF key$="s" OR key$="S" OR code%=138 want%=3
+IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 want%=0
+IF key$="w" OR key$="W" OR key$=":" OR code%=139 want%=1
+IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 want%=2
+IF key$="s" OR key$="S" OR key$="/" OR code%=138 want%=3
 ENDPROC
+
+DEF FNsteer
+LOCAL left%,right%
+IF speed%>=7 AND tick%>0 AND FNavenue(px%) AND FNstreet(py%) THEN
+  REM A fast approach requires a turn. Honour a legal queued turn first.
+  left%=(pd%+1) MOD 4:right%=(pd%+3) MOD 4
+  IF want%=right% AND FNroad(px%+dx%(right%),py%+dy%(right%)) THEN =right%
+  IF FNroad(px%+dx%(left%),py%+dy%(left%)) THEN =left%
+  =right%
+ENDIF
+IF FNroad(px%+dx%(want%),py%+dy%(want%)) THEN =want%
+=pd%
 
 DEF PROCstep
 LOCAL oldpx%,oldpy%,oldex%,oldey%,nx%,ny%,moveenemy%
@@ -119,7 +142,8 @@ IF px%=ex% AND py%=ey% THEN
   lost%=TRUE
   ENDPROC
 ENDIF
-IF FNroad(px%+dx%(want%),py%+dy%(want%)) pd%=want%
+pd%=FNsteer
+IF speed%>=7 AND tick%>0 AND FNavenue(px%) AND FNstreet(py%) want%=pd%
 nx%=px%+dx%(pd%):ny%=py%+dy%(pd%)
 IF FNroad(nx%,ny%) THEN
   px%=nx%:py%=ny%
@@ -167,23 +191,20 @@ ENDIF
 ENDPROC
 
 DEF PROCdraw
-LOCAL x%,y%,gx%,gy%,i%
+LOCAL x%,y%,gx%,gy%,i%,w%,h%,dir$
 CLS
-REM The street lattice is new geometry, not an asserted historical layout.
 GCOL 0,1
-FOR x%=0 TO 18 STEP 6
-  gx%=208+x%*48
-  RECTANGLE gx%-20,168,40,616
+FOR i%=0 TO 3
+  RECTANGLE 188+avenue%(i%)*48,168,40,616
+  RECTANGLE 188,168+street%(i%)*48,904,40
 NEXT
-FOR y%=0 TO 12 STEP 4
-  gy%=188+y%*48
-  RECTANGLE 188,gy%-20,904,40
-NEXT
-FOR y%=0 TO 8 STEP 4
-  FOR x%=0 TO 12 STEP 6
-    gx%=208+x%*48:gy%=188+y%*48
-    RECTANGLE gx%+64,gy%+56,160,80
-    LINE gx%+64,gy%+56,gx%+224,gy%+136
+FOR y%=0 TO 2
+  FOR x%=0 TO 2
+    gx%=248+avenue%(x%)*48:gy%=228+street%(y%)*48
+    w%=(avenue%(x%+1)-avenue%(x%))*48-80
+    h%=(street%(y%+1)-street%(y%))*48-80
+    RECTANGLE gx%,gy%,w%,h%
+    LINE gx%,gy%,gx%+w%,gy%+h%
   NEXT
 NEXT
 GCOL 0,3
@@ -207,8 +228,15 @@ COLOUR 1
 PRINT TAB(6,0);"C I R C U I T  C O U R I E R"
 COLOUR 3
 PRINT TAB(2,2);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
-PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9"
-PRINT TAB(2,27);"WASD/arrows: queue a junction turn"
+dir$=MID$("RIGHTUP   LEFT DOWN ",want%*5+1,5)
+PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9  QUEUE ";dir$
+IF speed%>=7 THEN
+  COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+ELSE
+  COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+ENDIF
+COLOUR 3
+PRINT TAB(1,27);"WASD/arrows or ZX:/ queue a turn"
 PRINT TAB(1,28);"1-9 / +/- speed  P/SPACE pause"
 PRINT TAB(1,30);"1 point/dot + 1/board  R reset Q quit"
 IF lost% THEN

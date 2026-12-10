@@ -6,20 +6,30 @@ END
 DEF PROCmain
 LOCAL key$,choice$,choice%,quit%,returning%,info%
 PROCmenuInit
-REM Static integers survive CHAIN. Reserve U..Z for this collection only.
-REM U/Y = selection/page; Z = launcher; V/W/X = clock cookie/tick/seconds.
+REM Static integers survive CHAIN. Reserve S..Z for this collection only.
+REM S = visited mask; T = guided position; U/Y = selection/page; Z = launcher; V/W/X = clock cookie/tick/seconds.
 returning%=(Z%=&454C53)
 IF returning% THEN
-  menuPage%=ABS(Y%) MOD 2
-  menuSelection%=menuPage%*9
-  IF U%>=menuPage%*9 AND U%<menuPage%*9+9 menuSelection%=U%
+  IF U%>=0 AND U%<19 THEN
+    menuSelection%=U%:menuPage%=FNmenuPage(U%)
+    S%=S% OR (1 << U%)
+  ENDIF
 ENDIF
-IF NOT returning% V%=0
+IF NOT returning% V%=0:T%=0:S%=0
 PROCmenuPalette
 IF NOT returning% THEN
   PROCwelcome
   key$=GET$
   IF key$="q" OR key$="Q" THEN Z%=0:ON:ENDPROC
+  IF FNmenuUpper$(key$)="G" PROCtourIndex(1)
+ELSE
+  IF T%>0 AND T%<=18 THEN
+    IF T%=14 OR T%=18 THEN
+      T%=0:menuNotice$="Tour complete. Choose another activity."
+    ELSE
+      PROCtourBrowse(T%+1)
+    ENDIF
+  ENDIF
 ENDIF
 quit%=FALSE
 REPEAT
@@ -30,6 +40,8 @@ REPEAT
   IF choice$="N" OR choice$="P" PROCmenuMove(9)
   IF choice$="T" PROCmenuSetClock
   IF choice$="H" PROCmenuHelp
+  IF choice$="G" PROCtourIndex(1)
+  IF choice$="B" PROCtourIndex(15)
   IF LEFT$(choice$,1)="?" THEN
     info%=FNmenuChoice(MID$(choice$,2))
     IF LEN(choice$)=1 info%=menuSelection%+1
@@ -44,18 +56,19 @@ REPEAT
   choice%=FNmenuChoice(choice$)
   IF choice$="D" choice%=18
   IF choice%>0 THEN
-    menuSelection%=choice%-1:menuPage%=menuSelection% DIV 9
+    menuSelection%=choice%-1:menuPage%=FNmenuPage(menuSelection%)
     IF choice%=18 THEN
       PROCwelcome:key$=GET$
       IF key$="q" OR key$="Q" quit%=TRUE
+      IF FNmenuUpper$(key$)="G" PROCtourIndex(1)
     ELSE
-      Y%=menuPage%:U%=menuSelection%
+      T%=0:Y%=menuPage%:U%=menuSelection%
       PROClaunch(menuNames$(menuSelection%))
     ENDIF
   ENDIF
-  IF choice%=0 AND choice$<>"" AND INSTR("|N|P|T|H|Q|","|"+choice$+"|")=0 AND LEFT$(choice$,1)<>"?" menuNotice$="Unknown choice. Try a name, 1-18 or H."
+  IF choice%=0 AND choice$<>"" AND INSTR("|N|P|T|H|Q|G|B|","|"+choice$+"|")=0 AND LEFT$(choice$,1)<>"?" menuNotice$="Unknown choice. Try a name, 1-19 or H."
 UNTIL quit%
-Z%=0:V%=0:U%=0:Y%=0
+Z%=0:V%=0:U%=0:Y%=0:T%=0:S%=0
 CLS
 COLOUR 3
 PRINT "Thanks for exploring Electron Starter."
@@ -64,88 +77,120 @@ ON
 ENDPROC
 
 DEF PROCmenuInit
-DIM menuNames$(17),menuNotes$(17),menuControls$(17),menuTry$(17)
+DIM menuNames$(18),menuNotes$(18),menuControls$(18),menuTry$(18),tourOrder%(18)
 menuNames$(0)="clock":menuNotes$(0)="Hands, digits and a shared time"
-menuNames$(1)="sketch":menuNotes$(1)="Draw in colour; undo and redo"
-menuNames$(2)="piano":menuNotes$(2)="Play, record and replay a tune"
-menuNames$(3)="marslander":menuNotes$(3)="Read the instruments; land safely"
-menuNames$(4)="keyboard":menuNotes$(4)="Find keys, match case, build speed"
-menuNames$(5)="dodgems":menuNotes$(5)="Collect dots; choose your speed"
-menuNames$(6)="biorhythms":menuNotes$(6)="Explore dates and sine curves"
-menuNames$(7)="gomoku":menuNotes$(7)="Make five on a 19 by 19 board"
-menuNames$(8)="message":menuNotes$(8)="Why a cassette had two sides"
-menuNames$(9)="patterns":menuNotes$(9)="Make a new kaleidoscope"
-menuNames$(10)="bugzap":menuNotes$(10)="Aim, fire and build a hit streak"
-menuNames$(11)="island":menuNotes$(11)="Palm trees and an animated sea"
-menuNames$(12)="planets":menuNotes$(12)="Orbits, wire spheres and depth"
-menuNames$(13)="greeter":menuNotes$(13)="Try a small conversation program"
-menuNames$(14)="rivergame":menuNotes$(14)="Cross safely; undo or ask a hint"
-menuNames$(15)="turtle":menuNotes$(15)="Draw with commands and repeats"
-menuNames$(16)="solver":menuNotes$(16)="Build a maze; step through search"
-menuNames$(17)="intro":menuNotes$(17)="See the welcome demonstration"
-menuControls$(0)="R set time. Q return."
-menuControls$(1)="Arrows/WASD move. P pen. 1/2/3 ink."
-menuControls$(2)="A W S E D F T G Y H U J K play."
-menuControls$(3)="Y/X tilt. Space thrust. P pause."
-menuControls$(4)="1/2/3 lessons. Space begin. Tab menu."
-menuControls$(5)="Arrows/WASD steer. +/- speed. P pause."
-menuControls$(6)="Enter dates as DD/MM/YYYY. R repeat."
-menuControls$(7)="Arrows move. Space place. F first."
-menuControls$(8)="Any key: next page. Q return."
-menuControls$(9)="N new pattern. R reset. Q return."
-menuControls$(10)="Arrows/A/D aim. Space fire. P pause."
-menuControls$(11)="T wind. B boat. P pause. Q return."
-menuControls$(12)="V view. +/- speed. P pause. R reset."
-menuControls$(13)="Type your name; try greeting styles."
-menuControls$(14)="0 alone. F fox. C chicken. G grain."
-menuControls$(15)="F/B distance. L/R angle. H help."
-menuControls$(16)="Arrows move. Space wall. P search."
-menuControls$(17)="A geometric drawing and a short tune."
+menuControls$(0)="1 hands. 2 digits. 3 both. 4 set."
 menuTry$(0)="Set 23:59:55; watch midnight pass."
+menuNames$(1)="sketch":menuNotes$(1)="Draw in colour; undo and redo"
+menuControls$(1)="Arrows. 1-7 ink. 8 move. 0 erase. H."
 menuTry$(1)="Draw a house, undo a line, redo it."
-menuTry$(2)="Play A S D F G; press P to replay."
+menuNames$(2)="piano":menuNotes$(2)="Play, record and replay a tune"
+menuControls$(2)="Tab layout. Arrows octave. ? help."
+menuTry$(2)="Play A S D F G. Return to replay."
+menuNames$(3)="marslander":menuNotes$(3)="Read the instruments; land safely"
+menuControls$(3)="Z or Y left. X right. Space thrust."
 menuTry$(3)="Watch your drift before touchdown."
+menuNames$(4)="keyboard":menuNotes$(4)="Find keys, match case, build speed"
+menuControls$(4)="1-6 lessons. L layout. Space begin."
 menuTry$(4)="Repeat one lesson and beat your rate."
+menuNames$(5)="dodgems":menuNotes$(5)="Collect dots; choose your speed"
+menuControls$(5)="Arrows steer. B brake. P pause/start."
 menuTry$(5)="Start slowly; queue your next turn."
+menuNames$(6)="biorhythms":menuNotes$(6)="Explore dates and sine curves"
+menuControls$(6)="Return demo. Arrows browse. 1-3 focus."
 menuTry$(6)="Try 28/02/2000 and 01/03/2000."
+menuNames$(7)="gomoku":menuNotes$(7)="Make five on a 19 by 19 board"
+menuControls$(7)="Arrows move. Space place. C colours."
 menuTry$(7)="Block four before making your five."
-menuTry$(8)="Think about loading from a cassette."
+menuNames$(8)="message":menuNotes$(8)="Flip the cassette for side B"
+menuControls$(8)="Space flip. Space finish. Q return."
+menuTry$(8)="Find the five demos on side B."
+menuNames$(9)="patterns":menuNotes$(9)="Make a new kaleidoscope"
+menuControls$(9)="Two digits. V full view. P pause."
 menuTry$(9)="Notice symmetry as the picture grows."
+menuNames$(10)="bugzap":menuNotes$(10)="Aim, fire and build a hit streak"
+menuControls$(10)="Arrows/A/D aim. Space fire. P pause."
 menuTry$(10)="Lead the target instead of chasing it."
+menuNames$(11)="island":menuNotes$(11)="Palm trees and an animated sea"
+menuControls$(11)="T wind. B boat. P pause. Q return."
 menuTry$(11)="Add wind; compare the wave shapes."
+menuNames$(12)="planets":menuNotes$(12)="Orbits, wire spheres and depth"
+menuControls$(12)="V view. +/- speed. P pause. R reset."
 menuTry$(12)="Switch views; watch near/far objects."
-menuTry$(13)="What rule makes each reply change?"
+menuNames$(13)="greeter":menuNotes$(13)="Teach a greeting to eight visitors"
+menuControls$(13)="N visitor. T teach. M mood. F forget."
+menuTry$(13)="Teach a phrase, then revisit by name."
+menuNames$(14)="rivergame":menuNotes$(14)="Cross safely; undo or ask a hint"
+menuControls$(14)="0/F/C/G cargo. B guide. T trace."
 menuTry$(14)="Find a safe route in seven crossings."
+menuNames$(15)="turtle":menuNotes$(15)="Draw with commands and repeats"
+menuControls$(15)="F/B distance. L/R angle. H help."
 menuTry$(15)="A square: REPEAT 4 [F 140; L 90]"
+menuNames$(16)="solver":menuNotes$(16)="Build a maze; step through search"
+menuControls$(16)="Arrows move. Space wall. P search."
 menuTry$(16)="N: one search step. Watch the queue."
+menuNames$(17)="intro":menuNotes$(17)="See the welcome demonstration"
+menuControls$(17)="A geometric drawing and a short tune."
 menuTry$(17)="Pick an activity, then edit its code."
+menuNames$(18)="bye":menuNotes$(18)="Look back and choose your next idea"
+menuControls$(18)="Space continue. Q return."
+menuTry$(18)="Pick one small edit to try next."
+REM Welcome at zero. Stops 1-14 follow the index. Book activities 15-18.
+tourOrder%()=17,4,1,2,5,6,0,7,8,9,3,10,11,12,18,13,14,15,16
 menuPage%=0:menuSelection%=0:menuNotice$=""
 ENDPROC
 
 DEF PROCmenuDraw
-LOCAL index%,row%
+LOCAL index%,row%,group$
 CLS
 COLOUR 2:PRINT TAB(1,0);"ELECTRON STARTER"
-COLOUR 3:PRINT TAB(1,1);"18 activities to play, learn and edit"
+COLOUR 3:PRINT TAB(1,1);"19 activities to play, learn and edit"
 COLOUR 1:PRINT TAB(1,3);"CHOOSE AN ACTIVITY             ";menuPage%+1;"/2"
-FOR index%=menuPage%*9 TO menuPage%*9+8
-  row%=5+(index% MOD 9)*2
-  COLOUR 2
-  IF index%=menuSelection% PRINT TAB(0,row%);">"
+FOR index%=menuPage%*9 TO menuPage%*9+8+menuPage%
+  row%=5+index%-menuPage%*9
+  group$="Side A"
+  IF index%=3 OR (index%>=9 AND index%<=12) OR index%=18 group$="Side B"
+  IF index%>=13 AND index%<=16 group$="Book"
+  IF index%=17 group$="Welcome"
+  COLOUR 3
+  IF index%=menuSelection% THEN
+    COLOUR 130:COLOUR 0
+    PRINT TAB(0,row%);">";SPC(38)
+  ENDIF
   PRINT TAB(1,row%);RIGHT$(" "+STR$(index%+1),2);"  ";FNmenuUpper$(menuNames$(index%))
-  COLOUR 3:PRINT TAB(5,row%+1);menuNotes$(index%)
+  PRINT TAB(19,row%);group$
+  IF (S% AND (1 << index%))<>0 PRINT TAB(30,row%);"visited"
+  COLOUR 128
 NEXT
-COLOUR 1:PRINT TAB(1,24);"Arrows browse   Return play   Tab info"
-PRINT TAB(1,25);"N/P page  H help  T clock  Q exit"
-COLOUR 3:PRINT TAB(1,27);"Or type a name, number or ?name:"
+GCOL 0,1:LINE 32,506,1240,506
+COLOUR 2:PRINT TAB(1,17);FNmenuUpper$(menuNames$(menuSelection%));"     Tab for a challenge"
+COLOUR 3:PRINT TAB(1,19);menuNotes$(menuSelection%)
+COLOUR 1:PRINT TAB(1,21);menuControls$(menuSelection%)
+GCOL 0,1:LINE 32,284,1240,284
+COLOUR 3:PRINT TAB(1,24);"Arrows browse   Return play   Tab info"
+PRINT TAB(1,25);"G tour   B book   H help   T clock"
+COLOUR 1:PRINT TAB(1,27);"Type name, number or Q then Return"
 COLOUR 2:PRINT TAB(1,30);menuNotice$
 menuNotice$=""
 COLOUR 3
 ENDPROC
 
+DEF FNmenuPage(index%)
+IF index%<9 =0
+=1
+
 DEF PROCmenuMove(delta%)
-menuSelection%=(menuSelection%+delta%+36) MOD 18
-menuPage%=menuSelection% DIV 9
+IF ABS(delta%)=9 THEN
+  IF menuSelection%<9 THEN
+    menuSelection%+=9
+  ELSE
+    menuSelection%-=9
+    IF menuSelection%>8 menuSelection%=8
+  ENDIF
+ELSE
+  menuSelection%=(menuSelection%+delta%+38) MOD 19
+ENDIF
+menuPage%=FNmenuPage(menuSelection%)
 ENDPROC
 
 DEF FNmenuRead$
@@ -175,7 +220,7 @@ LOCAL index%,choice%
 text$=FNmenuTrim$(FNmenuUpper$(text$))
 choice%=FNmenuNumber(text$)
 IF choice%>0 THEN =choice%
-FOR index%=0 TO 17
+FOR index%=0 TO 18
   IF text$=FNmenuUpper$(menuNames$(index%)) choice%=index%+1
 NEXT
 =choice%
@@ -224,7 +269,9 @@ COLOUR 3
 PRINT TAB(1,20);"Arrows browse; Return starts a program."
 PRINT TAB(1,22);"Tab or ?piano shows an activity card."
 PRINT TAB(1,24);"Names and numbers work on either page."
-PRINT TAB(1,26);"Q in an activity brings the menu back."
+PRINT TAB(1,25);"G cassette tour. B book. T set clock."
+PRINT TAB(1,26);"N/P turn page. D repeats the welcome."
+PRINT TAB(1,27);"Q in an activity returns to INTRO."
 COLOUR 2:PRINT TAB(1,29);"Press any key to return to the menu."
 key$=GET$
 ENDPROC
@@ -247,7 +294,7 @@ FOR i%=1 TO LEN(text$)
   IF digit%<48 OR digit%>57 THEN =0
 NEXT
 digit%=VAL(text$)
-IF digit%<1 OR digit%>18 THEN =0
+IF digit%<1 OR digit%>19 THEN =0
 =digit%
 
 DEF FNmenuUpper$(text$)
@@ -263,7 +310,7 @@ NEXT
 
 DEF PROClaunch(name$)
 LOCAL key$
-ON ERROR LOCAL Z%=0:PRINT TAB(0,30);"Cannot load ";name$;". Press a key.";:key$=GET$:ENDPROC
+ON ERROR LOCAL Z%=0:T%=0:PRINT TAB(0,30);"Cannot load ";name$;". Press a key.";:key$=GET$:ENDPROC
 Z%=&454C53
 CHAIN @dir$+"menu/"+name$+".bbc"
 ENDPROC
@@ -283,22 +330,48 @@ IF NOT valid% THEN =FALSE
 =(VAL(LEFT$(text$,2))<24 AND VAL(MID$(text$,4,2))<60 AND VAL(RIGHT$(text$,2))<60)
 
 DEF PROCmenuSetClock
-LOCAL value$
+LOCAL value$,minute$,second$
 CLS
 PRINT TAB(1,2);"SET THE COLLECTION CLOCK"
 PRINT TAB(1,5);"Enter HH:MM:SS, for example 14:30:00."
 PRINT TAB(1,7);"CLOCK keeps time while you explore."
-PRINT TAB(1,9);"Q returns without changing it."
+PRINT TAB(1,9);"Q cancels. Or enter just the hour,"
+PRINT TAB(1,10);"then minutes and seconds separately."
 REPEAT
   PRINT TAB(1,12);SPC(38)
   PRINT TAB(1,12);
   ON:INPUT LINE value$:OFF
   IF FNmenuUpper$(value$)="Q" ENDPROC
+  IF FNmenuField(value$,23) THEN
+    minute$=FNmenuTimePart$("Minutes",16)
+    IF minute$="" ENDPROC
+    second$=FNmenuTimePart$("Seconds",19)
+    IF second$="" ENDPROC
+    value$=RIGHT$("0"+value$,2)+":"+minute$+":"+second$
+  ENDIF
   IF NOT FNmenuClockValid(value$) PRINT TAB(1,15);"Use 00-23 hours and 00-59 min/sec."
 UNTIL FNmenuClockValid(value$)
 X%=VAL(LEFT$(value$,2))*3600+VAL(MID$(value$,4,2))*60+VAL(RIGHT$(value$,2))
 W%=TIME:V%=&434C4B
 ENDPROC
+
+DEF FNmenuField(text$,maximum%)
+LOCAL i%
+IF LEN(text$)<1 OR LEN(text$)>2 THEN =FALSE
+FOR i%=1 TO LEN(text$)
+  IF INSTR("0123456789",MID$(text$,i%,1))=0 THEN =FALSE
+NEXT
+=VAL(text$)<=maximum%
+
+DEF FNmenuTimePart$(prompt$,row%)
+LOCAL value$
+REPEAT
+  PRINT TAB(1,row%);SPC(38)
+  PRINT TAB(1,row%);prompt$;" (0-59) ";
+  ON:INPUT LINE value$:OFF
+  IF FNmenuUpper$(value$)="Q" THEN =""
+UNTIL FNmenuField(value$,59)
+=RIGHT$("0"+value$,2)
 
 DEF PROCwelcome
 LOCAL ring%,point%,angle,radius,x%,y%
@@ -324,6 +397,104 @@ SOUND 17,-8,53,2
 SOUND 1,-8,69,2
 SOUND 1,-8,81,3
 COLOUR 3
-PRINT TAB(4,25);"Play something. Learn something."
-PRINT TAB(4,27);"Press a key to explore. Q exits."
+PRINT TAB(4,25);"19 activities    Q exits"
+PRINT TAB(4,27);"G guided tour    Space browse"
+ENDPROC
+
+DEF PROCtourIndex(first%)
+LOCAL i%,key$,last%,row%
+last%=14
+IF first%=15 last%=18
+REPEAT
+  CLS
+  COLOUR 2
+  IF first%=1 THEN
+    PRINT TAB(1,1);"CASSETTE TOUR    INTRO"
+    COLOUR 1:PRINT TAB(1,3);"SIDE A"
+    PRINT TAB(1,13);"SIDE B"
+  ELSE
+    PRINT TAB(1,1);"BOOK TOUR    Four experiments"
+  ENDIF
+  FOR i%=first% TO last%
+    row%=4+i%-first%
+    IF first%=1 AND i%>=9 row%+=2
+    COLOUR 3
+    PRINT TAB(2,row%);RIGHT$("0"+STR$(i%-first%+1),2);"  ";FNmenuUpper$(menuNames$(tourOrder%(i%)))
+    IF (S% AND (1 << tourOrder%(i%)))<>0 COLOUR 1:PRINT TAB(23,row%);"visited"
+  NEXT
+  COLOUR 1:PRINT TAB(1,21);"Try each activity at your own pace."
+  COLOUR 3:PRINT TAB(1,22);"Q in a program brings up the next."
+  PRINT TAB(1,23);"Use Return too at a typing prompt."
+  IF first%=1 THEN
+    IF V%=&434C4B THEN
+      PRINT TAB(1,25);"Clock running. T to change the time."
+    ELSE
+      PRINT TAB(1,25);"T sets a time to check later in CLOCK."
+    ENDIF
+  ENDIF
+  COLOUR 2:PRINT TAB(1,27);"Space start   Q menu"
+  IF first%=1 PRINT TAB(1,29);"2 jump to side B"
+  key$=FNmenuUpper$(GET$)
+  IF key$="Q" ENDPROC
+  IF key$="T" AND first%=1 PROCmenuSetClock
+  IF key$="2" AND first%=1 PROCtourBrowse(9):ENDPROC
+UNTIL key$=" " OR key$=CHR$(13)
+PROCtourBrowse(first%)
+ENDPROC
+
+DEF PROCtourBrowse(stop%)
+LOCAL first%,last%,key$,index%
+first%=1:last%=14
+IF stop%>=15 first%=15:last%=18
+REPEAT
+  index%=tourOrder%(stop%)
+  PROCtourCard(stop%,first%,last%,index%)
+  key$=FNmenuUpper$(GET$)
+  IF key$="Q" OR key$="M" T%=0:ENDPROC
+  IF key$="R" AND T%>=first% AND T%<=last% THEN
+    stop%=T%:index%=tourOrder%(stop%):key$=CHR$(13)
+  ENDIF
+  IF key$=CHR$(13) OR key$=" " THEN
+    U%=index%:Y%=FNmenuPage(index%):T%=stop%
+    menuSelection%=U%:menuPage%=Y%
+    PROClaunch(menuNames$(index%))
+    ENDPROC
+  ENDIF
+  IF key$=CHR$(137) OR key$="N" stop%+=1
+  IF key$=CHR$(136) OR key$="P" stop%-=1
+  IF stop%>last% stop%=first%
+  IF stop%<first% stop%=last%
+UNTIL FALSE
+ENDPROC
+
+DEF PROCtourCard(stop%,first%,last%,index%)
+LOCAL i%,part$,x%
+CLS
+part$="SIDE A"
+IF stop%>=9 part$="SIDE B"
+IF stop%>=15 part$="BOOK"
+COLOUR 1
+PRINT TAB(1,1);part$;"    ";stop%-first%+1;" of ";last%-first%+1
+FOR i%=first% TO last%
+  x%=44+(i%-first%)*84
+  GCOL 0,1
+  RECTANGLE x%,898,64,18
+  IF (S% AND (1 << tourOrder%(i%)))<>0 RECTANGLE FILL x%,898,64,18
+  IF i%=stop% GCOL 0,2:RECTANGLE FILL x%,890,64,34
+NEXT
+COLOUR 2:PRINT TAB(1,6);FNmenuUpper$(menuNames$(index%))
+COLOUR 3:PRINT TAB(1,8);menuNotes$(index%)
+COLOUR 1:PRINT TAB(1,11);"KEYS"
+COLOUR 3:PRINT TAB(1,12);menuControls$(index%)
+COLOUR 1:PRINT TAB(1,15);"TRY THIS"
+COLOUR 3:IF index%=2 THEN
+  PRINT TAB(1,16);"Play C V B N M. Return to replay."
+ELSE
+  PRINT TAB(1,16);menuTry$(index%)
+ENDIF
+PRINT TAB(1,20);"Q in the program ends this stop."
+IF T%>=first% AND T%<=last% PRINT TAB(1,22);"R replay ";FNmenuUpper$(menuNames$(tourOrder%(T%)))
+COLOUR 2:PRINT TAB(1,25);"Return or Space to start"
+COLOUR 3:PRINT TAB(1,27);"Left/Right browse   Q menu"
+PRINT TAB(1,29);"Source  ";menuNames$(index%);".bas"
 ENDPROC

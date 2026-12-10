@@ -35,9 +35,9 @@ test('the corpus gate does not turn a new unsupported construct into a passing r
         source: 'END\n'}, compilerProfiles[0]), /refusal unexpectedly became accepted/);
 });
 
-test('all eighteen starter activities retain precise SDL boundaries in all census profiles', async () => {
+test('all nineteen starter activities retain precise SDL boundaries in all census profiles', async () => {
     const fixtures = (await discoverCorpus()).filter(fixture => fixture.sourcePath.startsWith('examples/electron-starter/'));
-    assert.equal(fixtures.length, 18);
+    assert.equal(fixtures.length, 19);
     for (const fixture of fixtures) {
         for (const profile of compilerProfiles) {
             const result = compileFixture(fixture, profile);

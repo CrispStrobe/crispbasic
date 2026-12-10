@@ -1,51 +1,134 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: dates and sine curves.
+REM Original new work: a calendar for exploring periodic motion.
 PROCmain
 END
 
 DEF PROCmain
-LOCAL birth%,reference%,quit%,key$
+LOCAL key$,birth%,reference%,quit%,demo%
 MODE 1
+COLOUR 0,14,18,31
+COLOUR 1,235,239,244
+COLOUR 2,80,215,180
+COLOUR 3,255,184,76
+COLOUR 128:COLOUR 1
+birth%=FNdayNumber(1,1,2000):reference%=FNdayNumber(29,2,2000)
+demo%=TRUE:quit%=FALSE
 REPEAT
-CLS
-PRINT "BIORHYTHMS - a historical maths idea"
-PRINT
-PRINT "People once linked repeating curves"
-PRINT "to events in their lives. These curves"
-PRINT "do not predict health, ability or the"
-PRINT "future. This is a date and sine demo."
-PRINT
-PRINT "Use DD/MM/YYYY, including zeroes."
-PRINT "Years: 0001 to 9999. Q + Return exits."
-PRINT
-birth%=FNreadDate("Birth date")
-IF birth%<0 THEN ENDPROC
-REPEAT
-reference%=FNreadDate("Reference date")
-IF reference%<0 THEN ENDPROC
-IF reference%<birth% THEN PRINT "Use a date on or after the birth date."
-UNTIL reference%>=birth%
-PROCcurves(reference%-birth%)
-PRINT TAB(0,27);"The middle line is the reference day."
-PRINT "Colours: 23, 28 and 33-day periods."
-PRINT "R: new dates               Q: exit"
-REPEAT
-key$=INKEY$(10)
-UNTIL key$="r" OR key$="R" OR key$="q" OR key$="Q"
-quit%=(key$="q" OR key$="Q")
+  dateFields%=FALSE
+  birth%=FNreadDate(1,birth%,0,demo%)
+  IF birth%<0 ENDPROC
+  IF NOT dateSample% THEN
+    IF reference%<birth% reference%=birth%
+    reference%=FNreadDate(2,reference%,birth%,FALSE)
+    IF reference%<0 ENDPROC
+  ENDIF
+  demo%=FALSE
+  OFF
+  PROCdateInit(birth%,reference%)
+  IF dateFields% THEN
+    IF NOT FNdateGuide THEN ON:ENDPROC
+    dateReveal%=TRUE
+  ENDIF
+  REPEAT
+    PROCdateDraw
+    REPEAT
+      key$=INKEY$(10)
+    UNTIL key$<>""
+    IF key$="j" OR key$="J" THEN
+      datePointer%=FNreadDate(3,datePointer%,birth%,FALSE)
+      IF datePointer%<0 ENDPROC
+      OFF
+    ELSE
+      IF key$="H" OR key$="h" THEN
+        IF NOT FNdateGuide THEN ON:ENDPROC
+      ELSE
+        PROCdateKey(key$)
+      ENDIF
+    ENDIF
+    quit%=(key$="Q" OR key$="q")
+  UNTIL quit% OR key$="r" OR key$="R"
+  ON
 UNTIL quit%
 ENDPROC
 
-DEF FNreadDate(prompt$)
-LOCAL date$,valid%
+DEF FNreadDate(field%,default%,birth%,demo%)
+LOCAL date$,valid%,value%,message$,label$,parts%
+label$="1 / Start date"
+IF field%=2 label$="2 / Reference date"
+IF field%=3 label$="Jump to a date"
+message$=""
 REPEAT
-PRINT prompt$;" (DD/MM/YYYY):"
-INPUT LINE date$
-IF date$="q" OR date$="Q" THEN =-1
-valid%=FNparseDate(date$)
-IF NOT valid% THEN PRINT "That date is not valid. Please retry."
+  CLS
+  COLOUR 2
+  PRINT TAB(1,1);"BIORHYTHMS    /    WAVES IN TIME"
+  COLOUR 1
+  PRINT TAB(1,4);"Three sine waves start at zero."
+  PRINT TAB(1,5);"How often does each return to zero?"
+  PRINT TAB(1,7);"A maths exercise. These waves cannot"
+  PRINT TAB(1,8);"predict health or future events."
+  COLOUR 2
+  PRINT TAB(1,11);label$
+  COLOUR 1
+  IF field%>1 PRINT TAB(1,13);"Start  ";FNdateLabel$(birth%)
+  PRINT TAB(1,15);"Type DD/MM/YYYY or eight digits."
+  PRINT TAB(1,16);"Or enter day, month and year one"
+  PRINT TAB(1,17);"at a time. Use years 0001 to 9999."
+  IF demo% THEN
+    PRINT TAB(1,19);"Return for the leap day example"
+    PRINT TAB(1,20);"01/01/2000 to 29/02/2000"
+  ELSE
+    PRINT TAB(1,19);"Return to keep ";FNdateLabel$(default%)
+  ENDIF
+  COLOUR 3
+  PRINT TAB(1,26);message$
+  COLOUR 1
+  PRINT TAB(1,30);"Q + Return quits"
+  PRINT TAB(1,23);
+  ON
+  INPUT LINE "> " date$
+  dateSample%=(demo% AND date$="")
+  IF date$="q" OR date$="Q" THEN =-1
+  IF date$="" THEN =default%
+  parts%=(LEN(date$)<=2 AND FNdateDigits(date$))
+  IF parts% THEN
+    date$=FNdateParts$(date$)
+    IF date$="" THEN =-1
+  ENDIF
+  valid%=FNentryDate(date$)
+  message$="Invalid date. Try DD/MM/YYYY."
+  IF valid% THEN
+    value%=FNdayNumber(dateDay%,dateMonth%,dateYear%)
+    IF value%<birth% valid%=FALSE:message$="Use the start date or a later date."
+  ENDIF
 UNTIL valid%
-=FNdayNumber(dateDay%,dateMonth%,dateYear%)
+IF parts% dateFields%=TRUE
+=value%
+
+DEF FNdateDigits(text$)
+LOCAL i%
+IF LEN(text$)=0 THEN =FALSE
+FOR i%=1 TO LEN(text$)
+  IF INSTR("0123456789",MID$(text$,i%,1))=0 THEN =FALSE
+NEXT
+=TRUE
+
+DEF FNdateParts$(day$)
+LOCAL month$,year$
+IF VAL(day$)<1 OR VAL(day$)>31 THEN ="invalid"
+PRINT TAB(1,24);
+INPUT LINE "Month 1-12   " month$
+IF month$="Q" OR month$="q" THEN =""
+IF LEN(month$)>2 OR NOT FNdateDigits(month$) THEN ="invalid"
+IF VAL(month$)<1 OR VAL(month$)>12 THEN ="invalid"
+PRINT TAB(1,25);
+INPUT LINE "Year 1-9999  " year$
+IF year$="Q" OR year$="q" THEN =""
+IF LEN(year$)>4 OR NOT FNdateDigits(year$) THEN ="invalid"
+=RIGHT$("0"+day$,2)+"/"+RIGHT$("0"+month$,2)+"/"+RIGHT$("000"+year$,4)
+
+DEF FNentryDate(text$)
+IF LEN(text$)=8 text$=LEFT$(text$,2)+"/"+MID$(text$,3,2)+"/"+RIGHT$(text$,4)
+=FNparseDate(text$)
 
 DEF FNparseDate(text$)
 LOCAL i%,character%
@@ -93,27 +176,163 @@ DEF FNcycle(elapsed%,period%)
 IF period%<1 THEN =0
 =SIN(2*PI*(elapsed% MOD period%)/period%)
 
-DEF PROCcurves(elapsed%)
-LOCAL cycle%,period%,offset%,x%,y%
+DEF FNdateLabel$(ordinal%)
+LOCAL low%,high%,middle%,month%,day%,days%
+IF ordinal%<0 OR ordinal%>3652058 THEN =""
+REM Find the last 1 January at or before the requested day.
+low%=1:high%=10000
+WHILE low%+1<high%
+  middle%=(low%+high%) DIV 2
+  IF FNdayNumber(1,1,middle%)<=ordinal% low%=middle% ELSE high%=middle%
+ENDWHILE
+day%=ordinal%-FNdayNumber(1,1,low%)+1
+month%=1:days%=FNmonthDays(month%,low%)
+WHILE day%>days%
+  day%-=days%:month%+=1:days%=FNmonthDays(month%,low%)
+ENDWHILE
+=RIGHT$("0"+STR$(day%),2)+"/"+RIGHT$("0"+STR$(month%),2)+"/"+RIGHT$("000"+STR$(low%),4)
+
+DEF FNwaveValue$(elapsed%,period%)
+LOCAL hundredths%,sign$,value$
+hundredths%=INT(100*FNcycle(elapsed%,period%)+0.5)
+sign$="+"
+IF hundredths%<0 sign$="-"
+IF hundredths%=0 sign$=" "
+hundredths%=ABS(hundredths%)
+value$=STR$(hundredths% DIV 100)+"."+RIGHT$("0"+STR$(hundredths% MOD 100),2)
+=sign$+value$
+
+DEF PROCdateInit(birth%,reference%)
+dateOrigin%=birth%:dateReference%=reference%:datePointer%=reference%
+dateFocus%=0:dateSpan%=15:dateReveal%=FALSE
+ENDPROC
+
+DEF PROCdateKey(key$)
+LOCAL code%,step%
+IF LEN(key$)<>1 ENDPROC
+code%=ASC(key$)
+step%=0
+IF code%=136 step%=-1
+IF code%=137 step%=1
+IF code%=138 step%=-7
+IF code%=139 step%=7
+IF key$="n" OR key$="N" THEN
+  IF dateFocus%>0 step%=18+dateFocus%*5
+ENDIF
+IF code%=13 datePointer%=dateReference%
+IF code%>=48 AND code%<=51 dateFocus%=code%-48
+IF key$="Z" OR key$="z" THEN
+  CASE dateSpan% OF
+    WHEN 15:dateSpan%=7
+    WHEN 7:dateSpan%=30
+    OTHERWISE:dateSpan%=15
+  ENDCASE
+ENDIF
+datePointer%+=step%
+IF datePointer%<dateOrigin% datePointer%=dateOrigin%
+IF datePointer%>3652058 datePointer%=3652058
+ENDPROC
+
+DEF FNnextZero$(origin%,pointer%,period%)
+LOCAL halfDays%,ordinal%,part$
+IF period%<1 THEN =""
+REM Sine reaches zero after every half period. Odd periods include noon.
+halfDays%=((2*(pointer%-origin%)) DIV period%+1)*period%
+ordinal%=origin%+halfDays% DIV 2
+IF ordinal%>3652058 THEN ="Beyond 9999"
+part$=" 00:00"
+IF halfDays% MOD 2 part$=" 12:00"
+=FNdateLabel$(ordinal%)+part$
+
+DEF FNdateGuide
+LOCAL key$
 CLS
-PRINT "BIORHYTHMS: sine-curve demonstration"
-PRINT "Days between dates: ";elapsed%
-PRINT "No prediction of health or events."
-GCOL 0,3
-MOVE 64,288:DRAW 1216,288:DRAW 1216,832:DRAW 64,832:DRAW 64,288
-MOVE 64,560:DRAW 1216,560
-MOVE 640,288:DRAW 640,832
-FOR cycle%=1 TO 3
-period%=18+cycle%*5
-GCOL 0,cycle%
-FOR offset%=-15 TO 15
-x%=640+offset%*36
-y%=560+INT(232*FNcycle(elapsed%+offset%,period%))
-IF offset%=-15 THEN MOVE x%,y% ELSE DRAW x%,y%
-NEXT
-COLOUR cycle%
-PRINT TAB((cycle%-1)*13,5);period%;" days"
-NEXT
+COLOUR 2
+PRINT TAB(1,1);"HOW TO READ THE WAVES"
+COLOUR 1
+PRINT TAB(1,4);"From ";FNdateLabel$(dateOrigin%);" to ";FNdateLabel$(datePointer%)
+PRINT TAB(1,5);"Elapsed days   ";datePointer%-dateOrigin%
+PRINT TAB(1,8);"A sine wave crosses zero twice in"
+PRINT TAB(1,9);"each cycle. Odd periods put some"
+PRINT TAB(1,10);"crossings halfway through a day."
+PRINT TAB(1,13);"Days   Old label    Next crossing"
+PRINT TAB(1,15);"23     Physical     ";FNnextZero$(dateOrigin%,datePointer%,23)
+COLOUR 2
+PRINT TAB(1,17);"28     Emotional    ";FNnextZero$(dateOrigin%,datePointer%,28)
 COLOUR 3
-PRINT TAB(1,24);"-15 days";TAB(20,24);"0";TAB(29,24);"+15 days"
+PRINT TAB(1,19);"33     Intellectual ";FNnextZero$(dateOrigin%,datePointer%,33)
+COLOUR 1
+PRINT TAB(1,22);"These historical labels describe"
+PRINT TAB(1,23);"a belief. The curves predict nothing"
+PRINT TAB(1,24);"about your body, feelings or skills."
+COLOUR 2
+PRINT TAB(1,28);"Space plots the waves     Q quits"
+REPEAT
+  key$=INKEY$(10)
+UNTIL key$=" " OR key$=CHR$(13) OR key$="Q" OR key$="q" OR key$="h" OR key$="H"
+=(key$<>"Q" AND key$<>"q")
+
+DEF PROCcurves(elapsed%)
+PROCdateInit(0,elapsed%)
+PROCdateDraw
+ENDPROC
+
+DEF PROCdateDraw
+LOCAL elapsed%,wave%,period%,x%,y%,first%,last%,offset%,hint$
+elapsed%=datePointer%-dateOrigin%
+first%=-dateSpan%:last%=dateSpan%
+IF elapsed%<dateSpan% first%=-elapsed%
+IF datePointer%+dateSpan%>3652058 last%=3652058-datePointer%
+CLS
+COLOUR 2
+PRINT TAB(1,0);"BIORHYTHMS   /   ";MID$("MonTueWedThuFriSatSun",1+3*(datePointer% MOD 7),3);" ";FNdateLabel$(datePointer%)
+COLOUR 1
+PRINT TAB(1,2);"Start ";FNdateLabel$(dateOrigin%);"     Day ";elapsed%
+PRINT TAB(0,6);"+1";TAB(1,12);"0";TAB(0,18);"-1"
+GCOL 0,1
+FOR x%=100 TO 1180 STEP 24
+  MOVE x%,624:DRAW x%+4,624
+NEXT
+FOR y%=432 TO 816 STEP 24
+  MOVE 640,y%:DRAW 640,y%+4
+NEXT
+FOR wave%=1 TO 3
+  IF dateFocus%=0 OR dateFocus%=wave% THEN
+    period%=18+wave%*5
+    COLOUR wave%
+    PRINT TAB(1+(wave%-1)*13,4);period%;"d ";FNwaveValue$(elapsed%,period%)
+    GCOL 0,wave%
+    FOR offset%=first% TO last%
+      x%=640+offset%*540/dateSpan%
+      y%=624+INT(192*FNcycle(elapsed%+offset%,period%))
+      IF offset%=first% MOVE x%,y% ELSE DRAW x%,y%
+      IF dateReveal% WAIT 1
+    NEXT
+    CIRCLE FILL 640,624+INT(192*FNcycle(elapsed%,period%)),10
+  ENDIF
+NEXT
+dateReveal%=FALSE
+COLOUR 1
+IF first%=-dateSpan% PRINT TAB(1,20);FNdateLabel$(datePointer%+first%)
+IF last%=dateSpan% PRINT TAB(29,20);FNdateLabel$(datePointer%+last%)
+PRINT TAB(15,20);"+/-";dateSpan%;" days"
+COLOUR 2
+hint$="1 2 3  Inspect one wave    0  Show all"
+IF dateFocus%>0 THEN
+  period%=18+dateFocus%*5
+  hint$="Phase "+STR$(elapsed% MOD period%)+"/"+STR$(period%)+"   N +"+STR$(period%)+" days   0 all"
+ENDIF
+PRINT TAB(1,22);hint$
+COLOUR 1
+PRINT TAB(1,24);"Left/Right -/+ day   Up/Down +/- week"
+PRINT TAB(1,25);"J jump   Z zoom      Return reset day"
+PRINT TAB(1,26);"R edit dates   H crossings    Q quit"
+COLOUR 3
+IF datePointer%=3652058 THEN
+  PRINT TAB(1,28);"At last day of year 9999."
+ELSE
+  IF datePointer%=dateOrigin% PRINT TAB(1,28);"At start. Right moves forward."
+ENDIF
+COLOUR 1
+PRINT TAB(1,30);"Sine waves only. No health forecast."
 ENDPROC

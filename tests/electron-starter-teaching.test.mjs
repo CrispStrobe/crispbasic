@@ -214,7 +214,7 @@ test('intro only accepts whole menu indices within the displayed list', async t 
 PRINT STR$(FNmenuNumber("1"));",";STR$(FNmenuNumber("18"));",";STR$(FNmenuNumber("0"));",";STR$(FNmenuNumber("19"))
 PRINT STR$(FNmenuNumber("1x"));",";STR$(FNmenuNumber("1.0"));",";STR$(FNmenuNumber(""));",";STR$(FNmenuNumber("../file"))
 `);
-    assert.deepEqual(lines(result), ['1,18,0,0', '0,0,0,0']);
+    assert.deepEqual(lines(result), ['1,18,0,19', '0,0,0,0']);
 });
 
 test('intro resolves complete names case-insensitively and keeps keyboard selection on the displayed page', async t => {
@@ -231,14 +231,14 @@ PRINT STR$(menuSelection%);",";STR$(menuPage%)
 PROCmenuMove(1)
 PRINT STR$(menuSelection%);",";STR$(menuPage%)
 `);
-    assert.deepEqual(lines(result), ['3,16,18', '0,0,0,0', '17,1', '9,1', '8,0', '9,1']);
+    assert.deepEqual(lines(result), ['3,16,18', '0,0,0,0', '18,1', '9,1', '8,0', '9,1']);
 });
 
 test('intro activity cards match the shipped catalog and fit the native 40-column screen', async t => {
     const manifest = JSON.parse(await readFile(new URL('manifest.json', suiteRoot), 'utf8'));
     const result = await runBasic(t, 'intro', `
 PROCmenuInit
-FOR i%=0 TO 17
+FOR i%=0 TO 18
 PRINT menuNames$(i%);"|";menuNotes$(i%);"|";menuControls$(i%);"|";menuTry$(i%)
 NEXT
 `);

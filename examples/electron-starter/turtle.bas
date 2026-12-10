@@ -29,15 +29,106 @@ REM Allocate once; clear and undo never repeatedly allocate drawing storage.
 IF NOT turtleAllocated% THEN
   DIM turtleFromX(511),turtleFromY(511),turtleToX(511),turtleToY(511)
   DIM turtleInk%(511),turtleHistory(31,5),turtleOps%(15),turtleArgs(15)
+  DIM otherFromX(511),otherFromY(511),otherToX(511),otherToY(511)
+  DIM otherInk%(511),otherHistory(31,5)
   turtleAllocated%=TRUE
 ENDIF
-turtleLimit%=512:turtleHistoryCount%=0
-turtleX=640:turtleY=576:turtleAngle=0:turtlePen%=TRUE:turtleColour%=2
+turtleLimit%=512:turtleGrid%=FALSE
+otherX=1:otherY=1:otherAngle=90:otherPen%=TRUE:otherColour%=2
+otherLines%=0:otherHistoryCount%=0:otherLast$=""
+PROCturtleTarget(0)
+PROCturtleFresh
+ENDPROC
+
+DEF PROCturtleHome
+IF turtleGrid% THEN
+  turtleX=1:turtleY=1:turtleAngle=90
+ELSE
+  turtleX=640:turtleY=576:turtleAngle=0
+ENDIF
+ENDPROC
+
+DEF PROCturtleFresh
+PROCturtleHome
+turtleHistoryCount%=0:turtlePen%=TRUE:turtleColour%=2
 turtleOldX=turtleX:turtleOldY=turtleY:turtleClipped%=FALSE
 turtleLines%=0:turtleFull%=FALSE:turtleQuit%=FALSE:turtleHelp%=FALSE
-turtleNotice$="Try SQUARE, STAR or SPIRAL, then Z."
+turtleNotice$="Try GRID to draw in whole steps."
 turtleLast$="":turtleValid%=TRUE
 ENDPROC
+
+REM Each page has its own lines, pose, pen and undo stack.
+DEF PROCturtlePage(grid%)
+IF turtleGrid%<>grid% THEN
+  SWAP turtleFromX(),otherFromX()
+  SWAP turtleFromY(),otherFromY()
+  SWAP turtleToX(),otherToX()
+  SWAP turtleToY(),otherToY()
+  SWAP turtleInk%(),otherInk%()
+  SWAP turtleHistory(),otherHistory()
+  SWAP turtleLines%,otherLines%
+  SWAP turtleHistoryCount%,otherHistoryCount%
+  SWAP turtleX,otherX:SWAP turtleY,otherY:SWAP turtleAngle,otherAngle
+  SWAP turtlePen%,otherPen%:SWAP turtleColour%,otherColour%
+  SWAP turtleLast$,otherLast$
+  turtleGrid%=grid%
+  turtleOldX=turtleX:turtleOldY=turtleY
+ENDIF
+turtleValid%=TRUE
+IF turtleGrid% THEN
+  turtleNotice$="Try ? to see a path to the marker."
+  IF turtleX=1 AND turtleY=1 AND turtleAngle=90 AND turtleTarget%=0 turtleNotice$="Try F 3; R 90; F 5 to reach (6,4)."
+ELSE
+  turtleNotice$="Free drawing. GRID keeps both pages."
+ENDIF
+ENDPROC
+
+DEF PROCturtleTarget(index%)
+turtleTarget%=index% MOD 5
+CASE turtleTarget% OF
+  WHEN 0:turtleGoalX%=6:turtleGoalY%=4
+  WHEN 1:turtleGoalX%=21:turtleGoalY%=15
+  WHEN 2:turtleGoalX%=30:turtleGoalY%=1
+  WHEN 3:turtleGoalX%=1:turtleGoalY%=20
+  WHEN 4:turtleGoalX%=15:turtleGoalY%=10
+ENDCASE
+ENDPROC
+
+DEF FNturtleAtGoal
+=(turtleX=turtleGoalX% AND turtleY=turtleGoalY%)
+
+DEF FNturtleHeading$
+CASE turtleAngle OF
+  WHEN 0:="East"
+  WHEN 90:="North"
+  WHEN 180:="West"
+  OTHERWISE:="South"
+ENDCASE
+
+DEF FNturtleLeg$(heading%,direction%,steps%)
+LOCAL turn%,leg$
+IF steps%=0 THEN =""
+turn%=(direction%-heading%+360) MOD 360
+leg$=""
+IF turn%=90 leg$="L 90; "
+IF turn%=180 leg$="R 180; "
+IF turn%=270 leg$="R 90; "
+=leg$+"F "+STR$(ABS(steps%))
+
+REM Plan a vertical leg then a horizontal one, without changing the drawing.
+DEF FNturtleRoute$
+LOCAL dx%,dy%,heading%,direction%,route$
+IF FNturtleAtGoal THEN ="On target! NEXT changes the goal."
+heading%=turtleAngle
+dx%=turtleGoalX%-turtleX:dy%=turtleGoalY%-turtleY
+direction%=90
+IF dy%<0 direction%=270
+route$=FNturtleLeg$(heading%,direction%,dy%)
+IF dy%<>0 heading%=direction%
+IF dx%<>0 AND dy%<>0 route$+="; "
+direction%=0
+IF dx%<0 direction%=180
+=route$+FNturtleLeg$(heading%,direction%,dx%)
 
 DEF PROCturtleCommand(command$)
 LOCAL repeat%,operation%,i%,stop%,beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%
@@ -48,16 +139,29 @@ IF LEN(command$)>120 THEN
 ENDIF
 command$=FNupper$(FNtrim$(command$))
 IF command$="" ENDPROC
+IF command$="GRID" PROCturtlePage(TRUE):ENDPROC
+IF command$="FREE" PROCturtlePage(FALSE):ENDPROC
+IF turtleGrid% AND (command$="?" OR command$="NEXT") THEN
+  IF command$="NEXT" PROCturtleTarget(turtleTarget%+1)
+  turtleValid%=TRUE:turtleNotice$="Reach the marker. ? suggests a path."
+  IF command$="?" turtleNotice$=FNturtleRoute$
+  ENDPROC
+ENDIF
 turtleLast$=command$:turtleValid%=TRUE
 IF command$="Q" OR command$="QUIT" turtleQuit%=TRUE:ENDPROC
 IF command$="H" OR command$="HELP" turtleHelp%=TRUE:ENDPROC
 IF command$="Z" OR command$="UNDO" PROCturtleUndo:ENDPROC
 IF command$="C" OR command$="CLEAR" THEN
-  PROCturtleReset
-  turtleNotice$="New page. Undo history cleared."
+  PROCturtleFresh
+  turtleNotice$="Active page and its history cleared."
   ENDPROC
 ENDIF
-IF command$="SQUARE" command$="REPEAT 4 [F 140; L 90]"
+IF command$="SQUARE" THEN
+  IF turtleGrid% THEN command$="REPEAT 4 [F 5; R 90]" ELSE command$="REPEAT 4 [F 140; L 90]"
+ENDIF
+IF command$="STAR" AND turtleGrid% THEN
+  turtleValid%=FALSE:turtleNotice$="Use FREE for SPIRAL and STAR.":ENDPROC
+ENDIF
 IF command$="STAR" command$="REPEAT 5 [F 220; R 144]"
 PROCturtleParse(command$)
 IF NOT turtleValid% ENDPROC
@@ -73,7 +177,7 @@ WHILE repeat%<turtleRepeats% AND NOT stop%
       WHEN 3:turtlePen%=FALSE
       WHEN 4:turtlePen%=TRUE
       WHEN 5:turtleColour%=turtleArgs(operation%)
-      WHEN 6:turtleX=640:turtleY=576:turtleAngle=0
+      WHEN 6:PROCturtleHome
       WHEN 7
         i%=0
         WHILE i%<32 AND NOT turtleFull% AND NOT turtleClipped%
@@ -91,6 +195,7 @@ IF turtleX<>beforeX OR turtleY<>beforeY OR turtleAngle<>beforeAngle OR turtlePen
   PROCturtleRemember(beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%)
 ENDIF
 turtleNotice$="Done. Z undoes the whole command."
+IF turtleGrid% AND FNturtleAtGoal turtleNotice$="On target! NEXT changes the goal."
 IF turtleClipped% turtleNotice$="Stopped at the edge. Z undoes it."
 IF turtleFull% turtleNotice$="512 strokes full. Z undo or C clear."
 ENDPROC
@@ -159,6 +264,17 @@ REPEAT
       IF argument$<>"" turtleValid%=FALSE:turtleNotice$="That command takes no number."
     ENDIF
   ENDIF
+  IF turtleGrid% AND turtleValid% THEN
+    IF opcode%=1 AND value<>INT(value) THEN
+      turtleValid%=FALSE:turtleNotice$="GRID uses whole steps. Try F 3."
+    ENDIF
+    IF opcode%=2 AND value/90<>INT(value/90) THEN
+      turtleValid%=FALSE:turtleNotice$="GRID turns by 90, 180 or 270 degrees."
+    ENDIF
+    IF opcode%=7 THEN
+      turtleValid%=FALSE:turtleNotice$="Use FREE for SPIRAL and STAR."
+    ENDIF
+  ENDIF
   IF turtleValid% THEN
     IF turtleOpCount%>=16 THEN
       turtleValid%=FALSE:turtleNotice$="Use at most 16 commands in a line."
@@ -225,6 +341,19 @@ ENDPROC
 DEF PROCturtleMove(distance)
 LOCAL dx,dy,fraction,limit
 turtleOldX=turtleX:turtleOldY=turtleY
+IF turtleGrid% THEN
+  dx=0:dy=0
+  CASE turtleAngle OF
+    WHEN 0:dx=distance
+    WHEN 90:dy=distance
+    WHEN 180:dx=-distance
+    WHEN 270:dy=-distance
+  ENDCASE
+  turtleX=FNbound(turtleOldX+dx,1,30)
+  turtleY=FNbound(turtleOldY+dy,1,20)
+  turtleClipped%=(turtleX<>turtleOldX+dx OR turtleY<>turtleOldY+dy)
+  ENDPROC
+ENDIF
 dx=distance*COS(turtleAngle*PI/180)
 dy=distance*SIN(turtleAngle*PI/180)
 IF ABS(dx)<0.000000001 THEN dx=0
@@ -328,26 +457,72 @@ COLOUR 1
 PRINT TAB(1+LEN(RIGHT$(text$,37)),30);
 ENDPROC
 
+DEF PROCturtleGuide
+LOCAL column%,row%,x%,y%,label$
+COLOUR 2
+PRINT TAB(0,0);"GRID   30 x 20     FREE switches page"
+COLOUR 1
+PRINT TAB(0,1);"F steps   L/R 90   ? route   NEXT goal"
+GCOL 0,2
+RECTANGLE 144,272,992,672
+GCOL 0,1
+FOR row%=1 TO 20
+  y%=272+32*row%
+  IF row%=1 OR row% MOD 5=0 THEN
+    label$=STR$(row%)
+    PRINT TAB(3-LEN(label$),23-row%);label$
+  ENDIF
+  FOR column%=1 TO 30
+    x%=144+32*column%
+    PLOT 69,x%,y%
+  NEXT
+NEXT
+FOR column%=1 TO 30
+  IF column%=1 OR column% MOD 5=0 THEN
+    label$=STR$(column%)
+    PRINT TAB(5+column%-LEN(label$),24);label$
+  ENDIF
+NEXT
+x%=144+turtleGoalX%*32:y%=272+turtleGoalY%*32
+GCOL 0,3
+MOVE x%,y%+18:DRAW x%+18,y%:DRAW x%,y%-18:DRAW x%-18,y%:DRAW x%,y%+18
+ENDPROC
+
 DEF PROCturtleCanvas
 LOCAL line%,pen$
 CLS
-COLOUR 2
-PRINT TAB(0,0);"TURTLE - draw by giving commands"
-COLOUR 1
-PRINT TAB(0,1);"Try REPEAT 4 [F 140; L 90]"
-PRINT TAB(0,2);"SQUARE STAR SPIRAL   H help   Q quit"
-GCOL 0,1
-RECTANGLE 32,224,1216,704
+IF turtleGrid% THEN
+  PROCturtleGuide
+ELSE
+  COLOUR 2
+  PRINT TAB(0,0);"TURTLE    GRID opens a second page"
+  COLOUR 1
+  PRINT TAB(0,1);"Try REPEAT 4 [F 140; L 90]"
+  PRINT TAB(0,2);"SQUARE STAR SPIRAL   H help   Q quit"
+  GCOL 0,1
+  RECTANGLE 32,224,1216,704
+ENDIF
 line%=0
 WHILE line%<turtleLines%
   GCOL 0,turtleInk%(line%)
-  MOVE turtleFromX(line%),turtleFromY(line%)
-  DRAW turtleToX(line%),turtleToY(line%)
+  IF turtleGrid% THEN
+    MOVE 144+32*turtleFromX(line%),272+32*turtleFromY(line%)
+    DRAW 144+32*turtleToX(line%),272+32*turtleToY(line%)
+  ELSE
+    MOVE turtleFromX(line%),turtleFromY(line%)
+    DRAW turtleToX(line%),turtleToY(line%)
+  ENDIF
   line%+=1
 ENDWHILE
 PROCturtleCursor
 COLOUR 1
-PRINT TAB(0,25);"X ";INT(turtleX);"  Y ";INT(turtleY);"  Angle ";INT(turtleAngle)
+IF turtleGrid% THEN
+  COLOUR 3
+  PRINT TAB(0,25);"At (";turtleX;",";turtleY;") ";FNturtleHeading$;TAB(21,25);"Goal (";turtleGoalX%;",";turtleGoalY%;")"
+  COLOUR 1
+ELSE
+  PRINT TAB(0,25);"X ";INT(turtleX);"  Y ";INT(turtleY);"  Angle ";INT(turtleAngle)
+ENDIF
 pen$="up"
 IF turtlePen% pen$="down"
 PRINT TAB(0,26);"Pen ";pen$;"  Ink ";turtleColour%;"  Lines ";turtleLines%;"/512"
@@ -356,7 +531,11 @@ IF NOT turtleValid% COLOUR 3
 PRINT TAB(0,27);LEFT$(turtleNotice$,39)
 COLOUR 1
 PRINT TAB(0,28);LEFT$(turtleLast$,39)
-PRINT TAB(0,29);"Z undo  C clear  INK 1/2/3  HOME"
+IF turtleGrid% THEN
+  PRINT TAB(0,29);"Z undo  C clear  HOME   H help  Q quit"
+ELSE
+  PRINT TAB(0,29);"Z undo  C clear  INK 1/2/3  HOME"
+ENDIF
 ENDPROC
 
 DEF PROCturtleCursor
@@ -366,8 +545,13 @@ FOR point%=0 TO 3
   angle=turtleAngle
   IF point%=1 THEN angle+=140
   IF point%=2 THEN angle-=140
-  x=FNbound(turtleX+16*COS(angle*PI/180),32,1248)
-  y=FNbound(turtleY+16*SIN(angle*PI/180),224,928)
+  IF turtleGrid% THEN
+    x=144+turtleX*32+16*COS(angle*PI/180)
+    y=272+turtleY*32+16*SIN(angle*PI/180)
+  ELSE
+    x=FNbound(turtleX+16*COS(angle*PI/180),32,1248)
+    y=FNbound(turtleY+16*SIN(angle*PI/180),224,928)
+  ENDIF
   IF point%=0 THEN MOVE x,y ELSE DRAW x,y
 NEXT
 ENDPROC
@@ -390,12 +574,19 @@ PRINT "L / LEFT number: turn left"
 PRINT "R / RIGHT number: turn right"
 PRINT "U / PENUP    D / PENDOWN"
 PRINT "INK 1 white / 2 teal / 3 amber"
-PRINT "HOME: centre and face right, no line"
+PRINT "HOME: return to start without drawing"
 PRINT "Z / UNDO: undo one complete command"
-PRINT "C / CLEAR: new page and empty history"
+PRINT "CLEAR resets only the active page."
+COLOUR 2
+PRINT "GRID and FREE keep separate pictures."
+COLOUR 1
+PRINT "GRID starts north at (1,1). Try"
+PRINT "F 3; R 90; F 5 to arrive at (6,4)."
+PRINT "Use whole steps and right angles."
+PRINT "? suggests a route. NEXT moves goal."
 PRINT
 COLOUR 2
-PRINT "Separate steps with semicolons:"
+PRINT "FREE: centre start facing east"
 COLOUR 1
 PRINT "  F 100; L 90; F 100"
 PRINT "Repeat a block (1 to 36 times):"

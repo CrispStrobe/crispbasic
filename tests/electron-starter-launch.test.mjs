@@ -155,9 +155,67 @@ test('INTRO arrows, activity cards and Return launch the selected program and re
 test('INTRO accepts complete names, edits input, and reports unknown names without launching them', {timeout: 30000}, async t => {
     const {text} = await launch(t, packaged.outputDir,
         'xmissing\r?missing\r PiAnOx\b \rQH\rxQ\r');
-    assert.match(text, /Unknown choice\. Try a name, 1-18 or H\./);
+    assert.match(text, /Unknown choice\. Try a name, 1-19 or H\./);
     assert.match(text, /Try \?3 or \?piano for activity help\./);
     assert.match(text, /P I A N O/);
     assert.match(text, /YOUR FIRST FIVE MINUTES/);
     assert.doesNotMatch(text, /Cannot load |Menu unavailable/);
+});
+
+test('tour follows the index, replays the last stop and returns to that selection', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'G  QrQ ddQQ\tqQ\r');
+    assert.match(text, /CASSETTE TOUR/);
+    assert.match(text, /R replay KEYBOARD/);
+    assert.ok(text.indexOf('1  Find the keys') < text.indexOf('SKETCH - make your own picture'));
+    assert.equal(text.match(/1  Find the keys/g)?.length, 2);
+    assert.match(text, /R replay SKETCH/);
+    assert.match(text, /Draw a house, undo a line, redo it/);
+    assert.doesNotMatch(text, /Cannot load |Unknown choice/);
+});
+
+test('tour side B shortcut, forward navigation, and the closing page run in the relocated package', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'xG\r2 Qnnnn n kQ\r');
+    assert.match(text, /SIDE B/);
+    assert.match(text, /R replay PATTERNS/);
+    assert.match(text, /END OF THE TAPE/);
+    assert.match(text, /Activities visited\s+1 \/ 17/);
+    assert.match(text, /See you at the keys!/);
+    assert.match(text, /Tour complete/);
+    assert.deepEqual(pages(text), [1, 2]);
+});
+
+test('book tour can start at Solver and return to the browser', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'xB\r p QQ\r');
+    assert.match(text, /BOOK TOUR/);
+    assert.match(text, /Source  solver.bas/);
+    assert.match(text, /Tour complete/);
+    assert.deepEqual(pages(text), [1, 2]);
+});
+
+test('last menu row is accessible by arrow and number, and the final card can be revisited', async t => {
+    const up = String.fromCharCode(139);
+    const {text} = await launch(t, packaged.outputDir, 'x' + up + '\rQ19\rQ\tqQ\r');
+    assert.equal(text.match(/END OF THE TAPE/g)?.length, 2);
+    assert.match(text, /bye.bas/);
+    assert.doesNotMatch(text, /Unknown choice|Cannot load/);
+});
+
+test('three-field clock entry survives a cancelled edit and a guided trip to CLOCK', async t => {
+    const {text} = await launch(t, packaged.outputDir, 'GT12\r65\r34\r56\rT2\rQ\r nnnnn QQQ\r');
+    assert.match(text, /Minutes \(0-59\)[\s\S]*Minutes \(0-59\)[\s\S]*Seconds \(0-59\)/);
+    assert.match(text, /CLOCK - follow the hands[\s\S]*12:3[45]:\d\d/);
+    assert.doesNotMatch(text, /CLOCK - set a time|Unknown choice|Cannot load/);
+});
+
+test('a complete cassette tour launches every main program, flips sides and returns from BYE', {timeout: 45000}, async t => {
+    const stops = ['Q','Q','CVOZPQ','Q','Q\r','Q','Q','  ','34Q','Q','Q','Q','Q',' Q'];
+    const {text} = await launch(t, packaged.outputDir, 'GT12:00:00\r ' + stops.map(input => ' ' + input).join('') + 'Q\r');
+    const sources = [...text.matchAll(/Source  ([a-z]+)\.bas/g)].map(m => m[1]);
+    assert.deepEqual(sources, ['keyboard','sketch','piano','dodgems','biorhythms','clock','gomoku',
+        'message','patterns','marslander','bugzap','island','planets','bye']);
+    assert.match(text, /P I A N O     Electron[\s\S]*Note C4/);
+    assert.match(text, /Next on your tour is PATTERNS/);
+    assert.match(text, /Activities visited\s+13 \/ 17/);
+    assert.match(text, /Tour complete/);
+    assert.doesNotMatch(text, /Menu unavailable|Cannot load |Unknown choice|STARTER_OK/);
 });

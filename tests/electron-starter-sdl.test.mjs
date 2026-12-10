@@ -10,7 +10,7 @@ const journeys = {
     dodgems: 'dwasrQ', marslander: 'hph0awdpprQ', bugzap: '1ad hph3x2pprQ', gomoku: 'd w rQ',
     clock: '99\r23\r59\r58\rR0\r0\r0\rQ',
     biorhythms: '29/02/1900\r29/02/2000\r01/03/2000\rQ',
-    message: 'xQ', patterns: 'nrQ', island: 'Q', planets: 'Q',
+    message: 'xQ', bye: 'nn x', patterns: 'nrQ', island: 'Q', planets: 'Q',
     greeter: 'Chris\rGS3GQ', rivergame: 'h0uchc0fcg0cuhRQ',
     turtle: 'repeat 4 [f 140; l 90]\rink 3\rstar\rz\rh\r HOME\rspiral\rq\r', solver: '3npnpnx2n pQ'
 };
@@ -84,4 +84,24 @@ SOUND OFF
     const samples = new Set();
     for (let offset = 0; offset + 1 < tail.length; offset += 2) samples.add(tail.readInt16LE(offset));
     assert.equal(samples.size, 1, 'the rest leaves a constant silence baseline instead of a continuing tone');
+});
+
+test('CLOCK switches between dial, large digits and both, and resets with the fourth choice', async t => {
+    const {text} = await runSDL(t, 'clock', '', {main: true, keys: '\r1234' + '7\r8\r9\rQ'});
+    assert.match(text, /12:00:0\d[\s\S]*HOURS[\s\S]*MINUTES[\s\S]*SECONDS[\s\S]*12:00:0\d/);
+    assert.match(text, /07:08:0?9|07:08:10/);
+});
+
+test('MESSAGE shows the reverse side and lets the reader flip back', async t => {
+    const {text} = await runSDL(t, 'message', '', {main: true, keys: ' b  '});
+    assert.equal(text.match(/SIDE A/g)?.length, 2);
+    assert.equal(text.match(/SIDE B/g)?.length, 2);
+    assert.match(text, /PATTERNS[\s\S]*MARSLANDER[\s\S]*BUGZAP[\s\S]*ISLAND[\s\S]*PLANETS/);
+});
+
+test('PIANO keeps the score across layouts and explains both rows when asked', async t => {
+    const {text} = await runSDL(t, 'piano', '', {main: true, keys: 'A\t4C?xOZP\tQ'});
+    assert.match(text, /Studio[\s\S]*Electron[\s\S]*Print ON  2\/24  1\/4[\s\S]*Note C4/);
+    assert.match(text, /ONE TUNE, TWO KEYBOARDS[\s\S]*Print OFF  2\/24[\s\S]*Note A3/);
+    assert.match(text, /Studio[\s\S]*Print ON  2\/24/);
 });
