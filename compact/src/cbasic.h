@@ -33,8 +33,12 @@ typedef int s32;
 #ifndef ARENA_SIZE
 #define ARENA_SIZE 9216
 #endif
+#ifndef MAXVARS
 #define MAXVARS 128
+#endif
+#ifndef NAMESZ
 #define NAMESZ 640
+#endif
 #define VSTK 16
 #define FORSTK 8
 #define GOSTK 24
@@ -76,6 +80,10 @@ void f_cos(u8 *p);
 void f_exp(u8 *p);
 void f_log(u8 *p);
 void f_pow(u8 *a, const u8 *b);
+#ifdef CB_LOCO
+void f_atn(u8 *p);                        /* fmath.c */
+void f_fixround(u8 *p, s16 n, u8 round);  /* FIX; ROUND to n decimals */
+#endif
 
 /* ---- errors ---- */
 enum { E_SYNTAX = 1, E_TYPE, E_DIV0, E_OVERFLOW, E_MEM, E_LINE, E_NEXT,
@@ -85,6 +93,7 @@ void error(u8 code);
 /* ---- tokens ---- */
 #define T_NUM   0x01   /* + 5 byte float */
 #define T_LINE  0x02   /* + u16 line number */
+#define T_BYTE  0x03   /* CB_LOCO: + u8, an integer constant 0..255 */
 #define T_NVAR  0x10   /* + var index */
 #define T_SVAR  0x11
 #define T_NARR  0x12
@@ -94,13 +103,14 @@ enum {
   K_GOTO, K_GOSUB, K_RETURN, K_END, K_STOP, K_INPUT, K_DIM, K_REM, K_LIST,
   K_RUN, K_NEW, K_CLS,
   K_MODE, K_INK, K_BORDER, K_PEN, K_PAPER, K_PLOT, K_DRAW, K_MOVE, K_LOCATE,
-  K_SOUND,
+  K_SOUND, K_ENV, K_ENT,
   K_AND, K_OR, K_NOT, K_MOD,
   K_SIN, K_COS, K_SQR, K_INT, K_ABS, K_SGN, K_EXP, K_LOG,
   K_LEN, K_LEFT, K_RIGHT, K_MID, K_CHR, K_STR, K_VAL, K_ASC,
   K_TIME, K_INKEY,
   K_LE, K_GE, K_NE,
   K_POKE, K_PEEK,      /* only tokenized with HAL_HAS_PEEKPOKE */
+  K_EXT,               /* CB_LOCO: + one byte, an X_ keyword (loco.c) */
   K_LAST
 };
 #define K_FIRSTFN K_SIN
@@ -128,11 +138,19 @@ extern u8 arena[ARENA_SIZE];
 extern u8 *prog_end;   /* first byte after program (terminating 0 line) */
 extern u8 *arr_top;
 extern u8 *str_bot;
-#define STR_TOP (arena + ARENA_SIZE - (LINEMAX + 1))
-#define DBUF STR_TOP   /* direct-mode line lives at the top of the arena */
+#define DBUF (arena + ARENA_SIZE - (LINEMAX + 1))  /* the direct-mode line: top of the arena */
+#ifdef CB_LOCO
+extern u8 *str_top;    /* top of the string heap: DBUF, or lower after MEMORY */
+#define STR_TOP str_top
+#else
+#define STR_TOP DBUF
+#endif
 
 extern u8 vars[MAXVARS][5];
 extern u8 vkind[MAXVARS];
+#ifdef CB_LOCO
+extern u8 vint[MAXVARS];
+#endif
 extern u8 nvars;
 extern char names[NAMESZ];
 
@@ -183,8 +201,55 @@ extern u8 running;
 u8   toklen(const u8 *p);
 
 /* screen, graphics, sound and clock keywords (machine.c) */
-void do_machine(u8 tok);   /* MODE .. SOUND; tp after the token */
+void do_machine(u8 tok);   /* MODE .. ENT; tp after the token */
 void fn_machine(u8 tok);   /* TIME, INKEY$: pushes the value */
+
+#ifdef CB_LOCO
+/* Locomotive BASIC extensions (loco.c, cold): keywords stored as K_EXT
+   followed by X_FIRST + their index in the extension table */
+enum {
+  X_FIRST = 0x80,
+  /* statements */
+  X_DATA = X_FIRST, X_READ, X_RESTORE, X_ON, X_WHILE, X_WEND, X_DEF, X_RANDOMIZE,
+  X_DEFINT, X_DEFREAL, X_DEFSTR, X_CLEAR, X_KEY, X_SYMBOL, X_AFTER, X_EVERY,
+  X_DI, X_EI, X_WINDOW, X_ORIGIN, X_DRAWR, X_PLOTR, X_MOVER, X_CLG,
+  X_GRAPHICS, X_TAG, X_TAGOFF, X_FILL, X_FRAME, X_SPEED, X_CALL, X_CURSOR,
+  X_MEMORY, X_ZONE, X_TRON, X_TROFF, X_ERASE, X_LINE, X_DEG, X_RAD,
+  X_RELEASE, X_ERROR, X_RESUME, X_WAIT, X_OUT, X_MASK,
+  /* functions (and words used inside other statements) */
+  X_RND, X_INKEY, X_JOY, X_TEST, X_TESTR, X_XPOS, X_YPOS, X_REMAIN,
+  X_ATN, X_TAN, X_FIX, X_ROUND, X_MAX, X_MIN, X_PI, X_STRING,
+  X_SPACE, X_INSTR, X_UPPER, X_LOWER, X_HEX, X_BIN, X_TAB, X_SPC,
+  X_USING, X_POS, X_VPOS, X_SQ, X_FN, X_CINT, X_CREAL, X_HIMEM,
+  X_FRE, X_ERR, X_ERL, X_XOR, X_UNT, X_COPYCHR,
+  X_LAST
+};
+#define X_FIRSTFN X_RND
+#define E_DATA  (E_BREAK + 1)   /* DATA exhausted */
+#define E_WEND  (E_BREAK + 2)   /* Unexpected WEND */
+#define E_WHILE (E_BREAK + 3)   /* WEND missing */
+#define E_FN    (E_BREAK + 4)   /* Unknown user function */
+void loco_stmt(void);          /* tp after K_EXT */
+void loco_fn(void);            /* tp after K_EXT: pushes the value */
+void loco_print(void);         /* TAB/SPC/USING inside PRINT; tp at K_EXT */
+void loco_events(void);        /* EVERY/AFTER timers due: GOSUB */
+void loco_reset(void);         /* RUN, CLEAR */
+void loco_stream0(void);       /* back to stream #0 after a statement */
+void loco_stream(void);        /* "#n[,]" before a statement's arguments */
+u8  *loco_find(u8 *p, u8 x);   /* next K_EXT x token from p, across lines */
+u8   gosub_push(u8 *ret);      /* stmt.c: push a GOSUB frame returning to ret; the new depth */
+void loco_gra(u8 op);
+const char *loco_num(const char *s, u8 *out);   /* &hex/&X binary or decimal */          /* x,y[,pen[,ink mode]]: 0 move 1 plot 2 line, +4 relative */
+void goto_line(u16 n);         /* stmt.c */
+extern u8 ev_armed;            /* nonzero while an EVERY/AFTER timer runs */
+extern u8 ev_depth;            /* GOSUB depth + 1 inside an event handler, else 0 */
+extern u8 cur_stream;          /* stream a statement selected with #n */
+extern u8 deg_mode;            /* DEG: SIN/COS/TAN/ATN in degrees */
+extern u16 err_goto;           /* ON ERROR GOTO line, 0 = none */
+extern u8 err_busy;            /* 1: an error was trapped, 2: its handler runs */
+void loco_trap(u8 code);       /* record an error for ON ERROR GOTO */
+void loco_mid(void);           /* MID$(...)= */
+#endif
 
 /* cold statements and the REPL (repl.c) */
 void do_input(void);

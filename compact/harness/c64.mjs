@@ -47,8 +47,15 @@ export function loadImage(dir) {
   const prg = new Uint8Array(fs.readFileSync(path.join(dir, 'cbasic.prg')));
   const lbl = fs.readFileSync(path.join(dir, 'cbasic.lbl'), 'utf8');
   const sym = (n) => { const m = lbl.match(new RegExp('^al ([0-9A-F]+) \\.' + n + '$', 'm')); return m ? parseInt(m[1], 16) : -1; };
-  return { prg, mark: sym('_hal_mark'), sym };
+  return { prg, mark: sym('_hal_mark'), waiting: sym('_hal_waiting'), sym };
 }
+
+// the HAL's hal_waiting flag (builds without it: always)
+const canType = (img, h) => img.waiting < 0 || M._bw_mem_read(h, img.waiting) === 1;
+
+// waiting for input: the CPU in the KERNAL ROM (CHRIN), or Compact waiting
+// for a key with the bitmap still shown (hal_waiting set, outside the ROM)
+const inChrin = (img, h) => M._bw_cpu_reg(h, 0) >= 0xE000 || (img.waiting >= 0 && M._bw_mem_read(h, img.waiting) === 1);
 
 function toHeap(b) { const p = M._malloc(b.length || 1); M.HEAPU8.set(b, p); return p; }
 
@@ -121,8 +128,9 @@ function pass(img, text, { timing, fine, maxSeconds, keepScreen, stopKey = [], s
       if (slice === p) M._bw_key_down(h, 0x03);
       if (slice === p + 5) M._bw_key_up(h, 0x03);
     }
-    // keyboard: refill the 10-byte buffer when the KERNAL has emptied it
-    if (M._bw_mem_read(h, KEYCNT) === 0 && inPos < input.length) {
+    // keyboard: refill the 10-byte buffer when the KERNAL has emptied it and
+    // Compact is reading a line (not typed ahead into a running program)
+    if (M._bw_mem_read(h, KEYCNT) === 0 && inPos < input.length && canType(img, h)) {
       let n = 0;
       while (n < 10 && inPos < input.length) {
         const c = petscii(input[inPos++]);
@@ -154,7 +162,7 @@ function pass(img, text, { timing, fine, maxSeconds, keepScreen, stopKey = [], s
     // at 8 slice ends in a row (a running program spends only its 60 Hz
     // interrupts there)
     const waiting = inPos >= input.length && M._bw_mem_read(h, KEYCNT) === 0 &&
-      !presses.some(p => slice <= p + 10) && M._bw_cpu_reg(h, 0) >= 0xE000;
+      !presses.some(p => slice <= p + 10) && inChrin(img, h);
     idle = (!got && waiting) ? idle + 1 : 0;
     if (idle > 8) break;
     if (slice > maxSlices) { out.push(...Buffer.from('\n<<TIMEOUT>>\n')); break; }
@@ -182,4 +190,77 @@ export function runBasic(img, text, { maxSeconds = 1800, timing = true, screen =
     intervals.push((b.slice - a.slice - 1) * SLICE_TICKS + b.offset);
   }
   return { out: r1.out, intervals, screen: r1.screen };
+}
+
+// An interactive machine for keyword tests (tests/c64-keywords.mjs): Compact
+// running at its Ready prompt. Time advances only in run()/untilWaiting();
+// typed text goes through the KERNAL keyboard buffer one line at a time, as
+// in pass(). Also exposes RAM (under ROM and I/O), colour RAM, the rendered
+// frame and the audio samples.
+export function machine(img) {
+  const { h } = boot(img, { timing: false });
+  const out = [];
+  let input = [], slices = 0;
+  const m = {
+    h, M, out,
+    slice() {
+      if (M._bw_mem_read(h, KEYCNT) === 0 && input.length && canType(img, h)) {
+        let n = 0;
+        while (n < 10 && input.length) {
+          const c = input.shift();
+          M._bw_mem_write(h, KEYBUF + n++, c);
+          if (c === 13) break;
+        }
+        M._bw_mem_write(h, KEYCNT, n);
+      }
+      M._bw_exec(h, SLICE_US); slices++;
+      const head = M._bw_mem_read(h, CAP + 1);
+      let tail = M._bw_mem_read(h, CAP + 2);
+      const got = tail !== head;
+      while (tail !== head) { out.push(M._bw_mem_read(h, CAP_RING + tail)); tail = (tail + 1) & 127; }
+      M._bw_mem_write(h, CAP + 2, tail);
+      return got;
+    },
+    run(n) { for (let i = 0; i < n; i++) m.slice(); },
+    slices: () => slices,
+    // nothing left to type and Compact idle in CHRIN (as in pass())
+    untilWaiting(max = 3000) {
+      let idle = 0;
+      for (let i = 0; i < max; i++) {
+        const got = m.slice();
+        const w = !input.length && M._bw_mem_read(h, KEYCNT) === 0 && inChrin(img, h);
+        idle = (!got && w) ? idle + 1 : 0;
+        if (idle > 8) return true;
+      }
+      return false;
+    },
+    type(text) { for (const b of Buffer.from(text, 'latin1')) input.push(petscii(b)); },
+    // put one key straight into the keyboard buffer (as if typed now)
+    key(ch) { const n = M._bw_mem_read(h, KEYCNT); M._bw_mem_write(h, KEYBUF + n, petscii(ch.charCodeAt(0))); M._bw_mem_write(h, KEYCNT, n + 1); },
+    text: () => Buffer.from(out).toString('latin1').replace(/\r/g, ''),
+    cmd(line) { const s = out.length; m.type(line + '\n'); m.untilWaiting(); return Buffer.from(out.slice(s)).toString('latin1').replace(/\r/g, ''); },
+    ram: (a) => M.HEAPU8[M._bw_ram_ptr(h) + a],      // RAM, also under ROM and I/O
+    mem: (a) => M._bw_mem_read(h, a),                 // CPU view (colour RAM at $D800)
+    screen: () => screenText(h),
+    // rendered colour at (x, y) of the visible area as a C64 colour index
+    colourAt(x, y) {
+      const p = M._bw_rgba(h), w = M._bw_screen_width(h);
+      const o = p + (y * w + x) * 4;
+      const rgba = (M.HEAPU8[o] | M.HEAPU8[o + 1] << 8 | M.HEAPU8[o + 2] << 16 | M.HEAPU8[o + 3] << 24) >>> 0;
+      const pal = M._bw_palette_ptr(h) >> 2;
+      for (let i = 0; i < 16; i++) if (M.HEAPU32[pal + i] >>> 0 === rgba) return i;
+      return -1;
+    },
+    width: () => M._bw_screen_width(h), height: () => M._bw_screen_height(h),
+    // peak-to-peak of the audio samples since the last call
+    audioLevel() {
+      const n = M._bw_audio_count(h), p = M._bw_audio_ptr(h) >> 2;
+      let lo = Infinity, hi = -Infinity;
+      for (let i = 0; i < n; i++) { const v = M.HEAPF32[p + i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      M._bw_audio_clear(h);
+      return n ? hi - lo : 0;
+    },
+    destroy() { M._bw_destroy(h); },
+  };
+  return m;
 }

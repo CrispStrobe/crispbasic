@@ -6,13 +6,16 @@
         .globl  _hal_putc, _hal_getc, _hal_mark, _hal_inkey, _hal_time
         .globl  _hal_cls, _hal_mode, _hal_ink, _hal_border, _hal_pen, _hal_paper
         .globl  _hal_locate, _hal_gpen, _hal_move, _hal_plot, _hal_draw
-        .globl  _fw_sound_queue, _hal_waiting
+        .globl  _fw_sound_queue, _fw_envelope, _hal_break, _hal_waiting, _fw_peek
 
 KM_WAIT_CHAR    = 0xBB06
 KM_READ_CHAR    = 0xBB09
+KM_TEST_KEY     = 0xBB1E
 TXT_OUTPUT      = 0xBB5A
 TXT_CLEAR_WIN   = 0xBB6C
 TXT_SET_CURSOR  = 0xBB75
+TXT_CUR_ON      = 0xBB81
+TXT_CUR_OFF     = 0xBB84
 TXT_SET_PEN     = 0xBB90
 TXT_SET_PAPER   = 0xBB96
 GRA_MOVE_ABS    = 0xBBC0
@@ -20,9 +23,12 @@ GRA_SET_PEN     = 0xBBDE
 GRA_PLOT_ABS    = 0xBBEA
 GRA_LINE_ABS    = 0xBBF6
 SCR_SET_MODE    = 0xBC0E
+SCR_GET_MODE    = 0xBC11
 SCR_SET_INK     = 0xBC32
 SCR_SET_BORDER  = 0xBC38
 SOUND_QUEUE     = 0xBCAA
+SOUND_AMPL_ENV  = 0xBCBC
+SOUND_TONE_ENV  = 0xBCBF
 KL_TIME_PLEASE  = 0xBD0D
 
         .area   _DATA
@@ -35,24 +41,60 @@ _hal_waiting::  .ds 1
 _hal_putc:
         jp      TXT_OUTPUT
 
-;; int hal_getc(void): KM WAIT CHAR
+;; int hal_getc(void): KM WAIT CHAR, with the cursor blob shown while it
+;; waits (TXT CUR ON / TXT CUR OFF). ESC (&FC) is no input character: it
+;; stops a running program (hal_break) and is passed over here.
 _hal_getc:
         ld      a, #1
         ld      (_hal_waiting), a
-        call    KM_WAIT_CHAR
+        call    TXT_CUR_ON
+1$:     call    KM_WAIT_CHAR
+        cp      a, #0xFC
+        jr      z, 1$
+        push    af
+        call    TXT_CUR_OFF
+        pop     af
         ld      e, a
         ld      d, #0
         xor     a, a
         ld      (_hal_waiting), a
         ret
 
-;; int hal_inkey(void): KM READ CHAR, -1 if no key
+;; int hal_inkey(void): KM READ CHAR, -1 if no key (or ESC, &FC)
 _hal_inkey:
         call    KM_READ_CHAR
+        jr      nc, 1$
+        cp      a, #0xFC
+        jr      z, 1$
         ld      e, a
         ld      d, #0
-        ret     c
-        ld      de, #0xFFFF
+        ret
+1$:     ld      de, #0xFFFF
+        ret
+
+;; u8 hal_break(void): ESC (key 66) pauses the program, as documented for
+;; Locomotive BASIC: a second ESC breaks (returns 1), any other key carries
+;; on (returns 0). KM TEST KEY reads the firmware's last keyboard scan, so
+;; the check is cheap enough for every line.
+ESC_KEY = 66
+_hal_break:
+        ld      a, #ESC_KEY
+        call    KM_TEST_KEY
+        ld      a, #0
+        ret     z
+        call    2$                      ; paused: wait for ESC's release,
+3$:     call    KM_READ_CHAR            ; drop the keys the firmware buffered
+        jr      c, 3$                   ; (this ESC among them),
+1$:     call    KM_WAIT_CHAR            ; then wait for a key
+        cp      a, #0xFC
+        ld      a, #0
+        ret     nz                      ; not ESC: carry on
+        call    2$
+        ld      a, #1
+        ret
+2$:     ld      a, #ESC_KEY
+        call    KM_TEST_KEY
+        jr      nz, 2$
         ret
 
 ;; u32 hal_time(void): KL TIME PLEASE returns DEHL (DE high)
@@ -101,4 +143,37 @@ _fw_sound_queue:
         call    SOUND_QUEUE
         ld      a, #0
         rla
+        ret
+
+;; void fw_envelope(u8 *req): req[0] = 0 volume / 1 tone envelope, req[1] =
+;; number, req[2..17] = the envelope: SOUND AMPL / TONE ENVELOPE (A, HL)
+_fw_envelope:
+        ld      a, (hl)
+        inc     hl
+        ld      c, (hl)
+        inc     hl
+        or      a, a
+        ld      a, c
+        jp      z, SOUND_AMPL_ENV
+        jp      SOUND_TONE_ENV
+;; u8 fw_peek(u16 addr): the RAM byte at HL, also under the lower ROM and
+;; the upper ROM (PEEK reads RAM, as documented): both ROMs are switched out
+;; for the read (gate array mode/ROM byte: &80 + ROM disables + mode). This
+;; code is in RAM, so switching the ROMs out is safe.
+_fw_peek:
+        push    hl
+        call    SCR_GET_MODE
+        pop     hl
+        and     a, #3
+        ld      e, a
+        ld      bc, #0x7F00
+        di
+        or      a, #0x8C                ; both ROMs off
+        out     (c), a
+        ld      d, (hl)
+        ld      a, e
+        or      a, #0x80                ; both ROMs on again
+        out     (c), a
+        ei
+        ld      a, d
         ret

@@ -9,7 +9,8 @@ commit `84f96d0`) and Brickwright's character ROM.
 ```sh
 sh compact/hal/c64/build.sh                 # cc65 2.18+ on PATH (or /opt/homebrew/bin)
 BW_CHIPS=/path/to/chips/dist/web C64_ROMS=/dir/with/kernal.bin,basic.bin,chargen.bin \
-  npm run test:compact-c64                  # host + C64 build, 23 programs + C64 checks
+  npm run test:compact-c64                  # host + C64 build, the programs + C64 checks,
+                                            # tests/c64-keywords.mjs (screen, graphics, sound)
 BW_CHIPS=... C64_ROMS=... npm run bench:compact-c64
 ```
 
@@ -35,6 +36,96 @@ case character set and prints `CrispBASIC Compact` / `Ready`.
   $A000-$BFFF reads as RAM while Compact runs.
 - There is no command to return to Pascual's BASIC; reset the machine.
 
+## Screen, graphics, sound, clock
+
+The CPC keywords work with the same arguments, on the VIC-II, the SID and
+the KERNAL (`gfx_c64.c`, `bitmap.s`, `sound_c64.c`, `sound.s`, `kernal.s`):
+
+| keyword | on the C64 |
+|---|---|
+| `MODE 0`, `MODE 1` | text screen (40x25 in both), cleared |
+| `MODE 2` | hires bitmap, 320x200, cleared (the first `PLOT`/`DRAW` in text mode also switches to a cleared bitmap) |
+| `PLOT`, `DRAW`, `MOVE` x,y[,pen] | on the bitmap; the CPC's 640x400 logical coordinates (origin bottom left) are halved, points off the screen are skipped |
+| `CLS` | clears the text screen and, while it is shown, the bitmap |
+| `LOCATE col,row` | KERNAL PLOT ($FFF0); columns above 40 and rows above 25 are clamped |
+| `PEN n` | text colour ($0286): what PRINT writes into colour RAM |
+| `PAPER n` | background colour ($D021) of the whole screen |
+| `BORDER c` | border colour ($D020) |
+| `INK pen,c` | sets the pen's colour and recolours what shows it (see below) |
+| `SOUND ch,period[,duration[,volume[,env[,ent[,noise]]]]]` | SID voices 1/2/3 for channel bits 1/2/4; envelopes and noise below |
+| `ENV n,...`, `ENT [-]n,...` | amplitude and tone envelopes 1-15, stepped in the 60 Hz interrupt |
+| `TIME` | RDTIM ($FFDE) jiffies x 5: 1/300 s, as on the CPC |
+| `INKEY$` | GETIN ($FFE4): a key from the keyboard buffer or `""`, never waits |
+
+**Colours.** `INK` and `BORDER` take the CPC's colour numbers 0-26 and show
+the nearest of the C64's 16 colours (`cpc2c64` in `gfx_c64.c`: 0 black,
+1 blue, 2 light blue, 3/6 red, 4/5/7/8 purple, 9 green, 10/20/23 cyan,
+11/14 light blue, 12/15 orange, 13 grey, 16/17 light red, 18/19/22 light
+green, 21/24/25 yellow, 26 white). Pens 0-15 start with the CPC's default
+inks (pen 0 blue, 1 yellow, 2 cyan, 3 red, 4 white, 5 black, ...); the
+screen keeps the KERNAL's colours until a program changes them. The VIC-II
+stores colours, not pens, so `INK pen,c` changes the background if `pen` is
+the paper pen, the text colour if it is the text pen, and every colour-RAM
+and bitmap cell holding the pen's old colour: pens that share a colour
+change together. Flashing inks are not supported.
+
+**Bitmap.** Standard hires mode: each 8x8 cell has one foreground and one
+background colour. A point in another pen makes that pen the foreground of
+its whole cell (colour clash, as on the hardware); a point in the cell's
+background colour (normally pen 0, the paper) clears the pixel. The bitmap
+lives in VIC bank 3, entirely in RAM the program cannot otherwise use:
+
+| range | use |
+|---|---|
+| $D000-$D3E7 | colour matrix (RAM under the I/O area) |
+| $E000-$FF3F | bitmap (RAM under the KERNAL ROM) |
+
+`bitmap.s` reaches both with `$01 = $34` (all RAM) and interrupts off, a
+point at a time; the hardware NMI vector at $FFFA (RAM under the ROM) points
+at an `rti` for that window. Text keeps going to the text screen at $0400
+while the bitmap is shown, and the display returns to text whenever input
+is read by `INPUT`. When a program ends normally the picture stays at
+`Ready` until a key is typed (or RUN/STOP pressed): then the text screen
+comes back, with the key in it. After an error or a Break the text screen
+shows at once, with the message. `CLS` clears the bitmap and keeps it
+shown, `MODE 0`/`MODE 1` return to text. A line draws about 2,500 points
+per second.
+
+**Sound.** Each voice plays a pulse wave at 50% duty (the square wave of the
+CPC's AY chip). The CPC's tone period gives f = 1 MHz / (16 x period) =
+62500 / period Hz; the SID's frequency register for that on a PAL machine
+(985,248 Hz) is 1064276 / period (an NTSC C64 plays 3.8% sharp). Period 0
+is silence for the duration; periods below 17 play the highest SID
+frequency. A noise period 1-31 plays the SID's noise waveform instead (the
+SID cannot mix tone and noise on one voice): its generator shifts 16 times
+per oscillator cycle, so the register is 66517 / noise period, the CPC's
+62500 / n shifts per second. The volume is the voice's sustain level
+(attack 2 ms, decay 6 ms, the master volume 15), so the three voices keep
+their own volumes; the SID's envelope only decays towards a lower level, so
+a volume step upwards gates the voice again (2 ms up to full, 6 ms down to
+the new level).
+
+`sound.s` runs durations and envelopes in front of the KERNAL's 60 Hz
+interrupt (`$0314`), in 1/300 s, with the CPC firmware's rules:
+
+- duration > 0: in 1/100 s, the envelopes run and then hold; 0: as long as
+  the amplitude envelope (envelope 0 = constant volume for 2 s); < 0: the
+  amplitude envelope repeated -duration times.
+- `ENV`: sections of steps, step size (volume modulo 16), pause (1/100 s,
+  0 = 256); a step count of 0 sets the volume. A hardware section
+  `=shape,period` becomes the SID's own envelope over one cycle of the
+  CPC's (period x 256 us), at the nearest SID rate: shapes 0-3 and 8-11
+  decay, 4-7 and 12-15 attack; 11 and 13 end at full volume, the others
+  at 0. Repeating shapes play once.
+- `ENT`: sections of steps, step size (period, 12 bits), pause; `=period,pause`
+  sets the period; `ENT -n` repeats for as long as the sound lasts.
+- Like the CPC firmware's queue, `SOUND` waits while a voice it names is
+  still playing; channel bit 128 (flush) starts at once. The rendezvous and
+  hold bits are ignored.
+
+While no voice plays the interrupt costs a few cycles; the 480 bytes of
+`ENV`/`ENT` tables and the voice state are in BSS.
+
 ## Memory map
 
 | range | use |
@@ -42,10 +133,11 @@ case character set and prints `CrispBASIC Compact` / `Ready`.
 | $0002-$0032 | cc65 runtime and float-core zero page ($1C-$8F is free for it: BASIC's zero page is unused while Compact runs) |
 | $0090-$00FF, $0200-$03FF | KERNAL (unchanged); $033C-$03BF is used only by the test harness (see below) |
 | $0400-$07FF | screen |
-| $0801-$6C72 | program (PRG 25,754 bytes): BASIC stub, start-up, code (24.9 KB), constants, data |
-| $6C73-$CBFF | variables, value/FOR/GOSUB stacks and the **program arena: 21,778 bytes** for program text, arrays and strings (the CPC build has 9,216) |
+| $0801-$7F5E | program (PRG 30,598 bytes): BASIC stub, start-up, code (28.8 KB), constants, data |
+| $7F5F-$CBFF | variables, value/FOR/GOSUB stacks, the envelope tables and the **program arena: 16,290 bytes** for program text, arrays and strings (the CPC build has 9,216) |
 | $CC00-$CFFF | cc65 C stack (1 KiB) |
-| $D000-$DFFF | I/O; $E000-$FFFF KERNAL ROM |
+| $D000-$DFFF | I/O; underneath, $D000-$D3E7 is the bitmap's colour matrix |
+| $E000-$FFFF | KERNAL ROM; underneath, $E000-$FF3F is the bitmap, $FFFA the NMI vector used while it is drawn |
 
 cc65's start-up code banks the BASIC ROM out (`$01 = $36`) and would restore it
 on exit, which is how the arena reaches $CBFF. `build.sh` links twice, the
@@ -61,13 +153,14 @@ second time with `ARENA_SIZE` set so that the arena fills the gap exactly.
 | `hal_getc` | CHRIN ($FFCF), one screen-editor line at a time, mapped back to ASCII. For `INPUT` the cursor is put back (PLOT, $FFF0) where the typed text began, so the core's echo overwrites it instead of printing it twice |
 | `hal_mark` | `nop` + `rts`; the harness sets its breakpoint there |
 | `hal_time` (`HAL_HAS_TIME`) | RDTIM ($FFDE) jiffies x 5 (1/300 s) |
+| `hal_inkey` (`HAL_HAS_INKEY`) | GETIN ($FFE4), mapped to ASCII like `hal_getc` |
+| `hal_cls` ... `hal_draw` (`HAL_HAS_GRAPHICS`) | `gfx_c64.c` + `bitmap.s`, see above |
+| `hal_sound_env`, `hal_envelope` (`HAL_HAS_SOUND`, `HAL_HAS_ENVELOPES`) | `sound_c64.c` + `sound.s` (voices, envelopes, the interrupt), see above |
 | `hal_break` (`HAL_HAS_BREAK`) | RUN/STOP read from the keyboard matrix (CIA 1). Not the KERNAL's STOP ($FFE1): Pascual's KERNAL jumps from there into BASIC's break handler, and that ROM is banked out |
 | `hal_peek`, `hal_poke` (`HAL_HAS_PEEKPOKE`) | direct memory access |
 
 The NMI vector is pointed at an `rti` (RESTORE would otherwise warm-start the
-banked-out BASIC). Graphics and sound hooks (`HAL_HAS_GFX`, `HAL_HAS_SOUND`)
-are not implemented: the core does not call them yet, and `POKE` reaches the
-VIC-II and SID directly.
+banked-out BASIC). `POKE` still reaches the VIC-II and SID directly.
 
 ## Compiler: cc65
 
@@ -141,12 +234,24 @@ Pascual's column only.
   locals on its slow software stack), `vars[i]`/`vstk[i]` indexing (5- and
   6-byte elements: a runtime multiply each), the linear line search of
   `GOTO`/`GOSUB`, and `f_div`.
-- Size: 25.8 KB PRG, so the arena is 21.8 KB. Code under the I/O area or
+- Size: 30.6 KB PRG (29.4 KB before the SID envelopes, 26.4 KB without
+  screen, graphics and sound), so the arena is 16.3 KB (18.1 KB, 21.1 KB); the screen, graphics and sound
+  keywords cost about 4.1 KB of it (`gfx_c64.c` 0.95 KB, `bitmap.s` 0.5 KB,
+  `sound.s` + `sound_c64.c` 1.6 KB code and 0.6 KB tables and voice state,
+  the core's argument handling). Code under the I/O area or
   the KERNAL, or a cartridge build, would free more.
+- Screen: text is always 40x25 (`MODE 0` and `MODE 1` alike); one background
+  colour for the whole text screen; the bitmap is 320x200 with one
+  foreground colour per 8x8 cell, and text printed while it is shown goes to
+  the hidden text screen. Graphics coordinates beyond +-8000 are clamped.
+- Sound: one waveform per voice (noise or pulse), no rendezvous or hold,
+  no repeating hardware envelope shapes; pitch is exact on PAL only.
 - Typing: lines are limited to 80 characters by the screen editor; there is
   no line-number `RUN n`, `AUTO`, `RENUM` (core dialect limits, see
   `compact/README.md`).
-- The test harness types through the keyboard buffer ($0277/$C6) and reads
+- The test harness types through the keyboard buffer ($0277/$C6), only
+  while the HAL's `hal_waiting` flag says the screen editor waits for a new
+  line (so `INKEY$` in a running program never sees typed-ahead lines), and reads
   the output from a 128-byte ring in the cassette buffer that the HAL fills
   only when the harness has written the magic byte $C6 to $033C. Programs may
   use the cassette buffer freely otherwise.

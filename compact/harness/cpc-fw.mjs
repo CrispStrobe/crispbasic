@@ -7,7 +7,7 @@
 // keyboard scan and KM WAIT CHAR like a user's. Output is collected exactly
 // with a breakpoint on hal_putc (every character the interpreter sends to
 // TXT OUTPUT); the screen can also be read back, as text with the firmware
-// font or as raw mode 1 pixels from RAM bank 3.
+// font or as raw pixels (mode 0, 1 or 2) from RAM bank 3.
 //
 //   BW_CHIPS     directory with bw-chips.mjs (CrispStrobe/chips, bw-web, dist/web)
 //   CPC_FIRMWARE the firmware ROM (open-cpc-firmware build/cpc-firmware.rom)
@@ -87,20 +87,29 @@ export function boot(img) {
   const ram = () => M.HEAPU8.subarray(M._bw_ram_ptr(h), M._bw_ram_ptr(h) + 8 * 16384);
   // screen RAM (bank 3), read raw: the CPU sees the upper ROM at &C000
   const screenByte = (a) => ram()[3 * 16384 + (a - 0xC000)];
-  // mode 1 pixel x 0..319, y 0..199 from the bottom -> pen
-  function pixel(x, y) {
+  // pixel x, y 0..199 from the bottom -> pen, in screen mode `mode` (x up to
+  // 159, 319, 639), by the published layout: mode 2 pixel i = bit 7-i;
+  // mode 1 pen bits 0,1 = bits 7-i, 3-i; mode 0 (i = 0 left, 1 right) pen
+  // bits 0..3 = bits 7-i, 3-i, 5-i, 1-i
+  function pixel(x, y, mode = 1) {
     const row = 199 - y;
-    const b = screenByte(0xC000 + (row & 7) * 0x800 + (row >> 3) * 80 + (x >> 2));
-    const i = x & 3;
-    return ((b >> (7 - i)) & 1) | (((b >> (3 - i)) & 1) << 1);
+    const base = 0xC000 + (row & 7) * 0x800 + (row >> 3) * 80;
+    if (mode === 2) return (screenByte(base + (x >> 3)) >> (7 - (x & 7))) & 1;
+    if (mode === 1) {
+      const b = screenByte(base + (x >> 2)), i = x & 3;
+      return ((b >> (7 - i)) & 1) | (((b >> (3 - i)) & 1) << 1);
+    }
+    const b = screenByte(base + (x >> 1)), i = x & 1;
+    return ((b >> (7 - i)) & 1) | (((b >> (3 - i)) & 1) << 1) | (((b >> (5 - i)) & 1) << 2) | (((b >> (1 - i)) & 1) << 3);
   }
   // the 8x8 cell at text column col, row row (0-based) -> 8 rows of 8 pens
-  const cellPens = (col, row) => Array.from({ length: 8 }, (_, l) =>
-    Array.from({ length: 8 }, (_, i) => pixel(col * 8 + i, 199 - (row * 8 + l))));
+  // (a character cell is 8 pixels wide in every mode)
+  const cellPens = (col, row, mode = 1) => Array.from({ length: 8 }, (_, l) =>
+    Array.from({ length: 8 }, (_, i) => pixel(col * 8 + i, 199 - (row * 8 + l), mode)));
   // screen as text: a cell is the glyph whose set pixels are the cell's
   // pixels that differ from its first pixel's pen (any pen, any paper)
   let byRows = null;
-  function cellChar(col, row) {
+  function cellChar(col, row, mode = 1) {
     if (!FONT) throw new Error('set CPC_FONT to read the screen as text');
     if (!byRows) {
       byRows = new Map();
@@ -109,8 +118,8 @@ export function boot(img) {
         if (!byRows.has(key)) byRows.set(key, String.fromCharCode(c));
       }
     }
-    const pens = cellPens(col, row);
-    const count = [0, 0, 0, 0];
+    const pens = cellPens(col, row, mode);
+    const count = new Array(16).fill(0);
     for (const p of pens.flat()) count[p]++;
     const paper = count.indexOf(Math.max(...count));   // the most common pen
     const key = pens.map(r => r.reduce((v, p, i) => v | (p !== paper ? 0x80 >> i : 0), 0)).join(',');
@@ -118,6 +127,14 @@ export function boot(img) {
   }
   const screenText = () => Array.from({ length: 25 }, (_, r) =>
     Array.from({ length: 40 }, (_, c) => cellChar(c, r)).join('').replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+  // the audio samples produced since the last call (the buffer holds about
+  // 0.18 s)
+  function audio() {
+    const n = M._bw_audio_count(h), p = M._bw_audio_ptr(h) >> 2;
+    const s = Float32Array.from(M.HEAPF32.subarray(p, p + n));
+    M._bw_audio_clear(h);
+    return s;
+  }
   // standard deviation of the audio produced since the last call
   function audioLevel() {
     const n = M._bw_audio_count(h), p = M._bw_audio_ptr(h) >> 2;
@@ -135,7 +152,7 @@ export function boot(img) {
   }
   const text = () => Buffer.from(out).toString('latin1');
   return { M, h, run, frame, untilWaiting, waiting, press, type, pixel, cellPens, cellChar, screenText,
-    audioLevel, rgbaAt, out, text, frames: () => frames, destroy: () => M._bw_destroy(h) };
+    audio, audioLevel, rgbaAt, out, text, frames: () => frames, destroy: () => M._bw_destroy(h) };
 }
 
 // Types `text` line by line, each when the interpreter waits for input, and

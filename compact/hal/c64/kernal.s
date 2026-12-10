@@ -13,6 +13,7 @@ GETIN   = $FFE4
 PLOT    = $FFF0
 RDTIM   = $FFDE
 NMINV   = $0318         ; NMI vector (RESTORE key)
+NMIRAM  = $FFFA         ; hardware NMI vector, RAM under the KERNAL ROM
 
         .code
 
@@ -81,10 +82,14 @@ _k_nmi_off:
         sei
         sta NMINV
         stx NMINV+1
+        sta NMIRAM      ; the same while graphics code banks the ROM out
+        stx NMIRAM+1    ; (writes reach the RAM under the ROM)
         cli
         rts
 nmi_rti:
         rti
+
+        .code
 
 ; void hal_mark(void): breakpoint target of the test harness (run start/stop)
 _hal_mark:

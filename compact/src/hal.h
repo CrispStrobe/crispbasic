@@ -43,7 +43,28 @@
                        channel bits 1/2/4 = A/B/C, tone period 0..4095 as
                        the sound chip takes it, duration in 1/100 s,
                        volume 0..15. May wait while the channel is busy.
-                       SOUND.
+                       SOUND. Without HAL_HAS_ENVELOPES, SOUND's envelope
+                       and noise arguments are checked and ignored, and
+                       ENV and ENT do nothing.
+     HAL_HAS_ENVELOPES (with HAL_HAS_SOUND) envelopes and noise; the core
+                       then calls hal_sound_env instead of hal_sound:
+                         hal_sound_env(channel, period, duration, volume,
+                                       envelope, tone envelope, noise)
+                           as hal_sound, but duration 0 = as long as the
+                           volume envelope, < 0 = that envelope repeated
+                           -duration times; envelopes 0..15 (0 = none),
+                           noise period 0..31 (0 = none), tone period 0 =
+                           no tone; channel bits 8..128 (rendezvous, hold,
+                           flush) passed on.
+                         hal_envelope(tone, n, data)
+                           define volume (tone 0, ENV) or tone (tone 1,
+                           ENT) envelope n 1..15. data: 16 bytes, section
+                           count (bit 7: a tone envelope repeats), then up
+                           to 5 sections of 3 bytes: step count, step size,
+                           pause (1/100 s); ENV "=shape,period" sections as
+                           &80+shape, period (2); ENT "=period,pause" as
+                           &F0+period high, period low, pause. The layout
+                           the CPC firmware takes.
      HAL_ECHO          the console does not echo typed keys: the core echoes
                        each accepted character of an input line with
                        hal_putc and handles DEL/backspace (127 or 8) itself.
@@ -54,7 +75,31 @@
                        it should be cheap; prints "Break in <line>".
      HAL_HAS_PEEKPOKE  u8 hal_peek(u16 addr), void hal_poke(u16 addr, u8 v):
                        enable the PEEK(addr) function and the POKE addr,value
-                       statement (addresses 0..65535, also -32768..-1). */
+                       statement (addresses 0..65535, also -32768..-1).
+     HAL_HAS_LOCO      (with CB_LOCO and HAL_HAS_GRAPHICS) the Locomotive
+                       screen, graphics and sound extras of src/loco.c:
+                         hal_gra(op, x, y)     op 0 move, 1 plot, 2 line, 3 test,
+                                               +4 relative; returns the pen (test)
+                         hal_gpos(w)           graphics cursor x (0) / y (1)
+                         hal_origin(x, y)      ORIGIN; hal_gwin(l, r, t, b) its window
+                         hal_gpaper(p), hal_ginkmode(m) (0 normal 1 XOR 2 AND 3 OR),
+                         hal_clg()             clear the graphics window
+                         hal_fill(pen, buf, n) FILL from the graphics cursor, with
+                                               n bytes of scratch at buf
+                         hal_window(l, r, t, b) text window, columns/rows from 1
+                         hal_stream(s)         select text stream 0..7
+                         hal_tag(on)           text at the graphics cursor
+                         hal_frame()           wait for the frame flyback
+                         hal_key(n)            INKEY(n): -1 up, else 0, +32 Shift, +128 Ctrl
+                         hal_joy(n)            JOY(n)
+                         hal_ink2(pen, c1, c2) INK with its flash colour, pen 16 = border
+                         hal_flash(a, b)       SPEED INK periods (1/50 s)
+                         hal_symbol_after(n), hal_symbol(ch, rows) user characters;
+                                               0 if refused
+                         hal_sq(ch), hal_release(chs) SQ and RELEASE
+                         hal_call(addr, n, args) CALL: n arguments, args[0] the last
+                         hal_pos(w)            text column (0) / row (1), from 1
+                         hal_rdchar()          the character at the text cursor, -1 if unknown */
 #ifndef CBASIC_HAL_H
 #define CBASIC_HAL_H
 
@@ -86,12 +131,41 @@ void hal_draw(s16 x, s16 y);
 #ifdef HAL_HAS_SOUND
 void hal_sound(u8 channel, u16 period, u16 duration_cs, u8 volume);
 #endif
+#ifdef HAL_HAS_ENVELOPES
+void hal_sound_env(u8 channel, u16 period, s16 duration, u8 volume, u8 env, u8 ent, u8 noise);
+void hal_envelope(u8 tone, u8 n, const u8 *data);
+#endif
 #ifdef HAL_HAS_BREAK
 u8   hal_break(void);
 #endif
 #ifdef HAL_HAS_PEEKPOKE
 u8   hal_peek(u16 addr);
 void hal_poke(u16 addr, u8 v);
+#endif
+#ifdef HAL_HAS_LOCO
+u8   hal_gra(u8 op, s16 x, s16 y);
+s16  hal_gpos(u8 w);
+void hal_origin(s16 x, s16 y);
+void hal_gwin(s16 l, s16 r, s16 t, s16 b);
+void hal_gpaper(u8 pen);
+void hal_ginkmode(u8 mode);
+void hal_clg(void);
+u8   hal_fill(u8 pen, u8 *buf, u16 n);
+void hal_window(u8 l, u8 r, u8 t, u8 b);
+void hal_stream(u8 s);
+void hal_tag(u8 on);
+void hal_frame(void);
+s16  hal_key(u8 n);
+u8   hal_joy(u8 n);
+void hal_ink2(u8 pen, u8 c1, u8 c2);
+void hal_flash(u8 a, u8 b);
+u8   hal_symbol_after(u16 n);
+u8   hal_symbol(u8 ch, const u8 *rows);
+u8   hal_sq(u8 ch);
+void hal_release(u8 chs);
+void hal_call(u16 addr, u8 n, u16 *args);
+u8   hal_pos(u8 w);
+s16  hal_rdchar(void);
 #endif
 
 #endif
