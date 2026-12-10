@@ -30,9 +30,10 @@ test('bugzap fires one bolt with its SOUND and quits cleanly without an audio de
     // Fire, press fire again while the bolt is in flight (no new sound), quit.
     const {result, events, notes} = await run(t, source, {input: '   q'});
     assert.equal(result.status, 'completed', JSON.stringify(result.error));
-    assert.match(result.text, /Beacon guard signed off\./);
+    assert.match(result.text, /Bugzap signed off\./);
     assert.deepEqual(events.map(shape), [
-        {action: 'note', channel: 1, amplitude: -9, pitch: 176, duration: 2, hold: false, sync: 0}
+        {action: 'note', channel: 1, amplitude: -9, pitch: 176, duration: 2, hold: false, sync: 0},
+        {action: 'off'}
     ]);
     assert.ok(notes[0].at >= 0 && notes[0].at < 30000);
 });
