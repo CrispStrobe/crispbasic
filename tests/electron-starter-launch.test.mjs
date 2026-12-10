@@ -140,3 +140,24 @@ test('INTRO time entry is validated, retained after cancellation and reused acro
     assert.deepEqual(pages(text), [1, 1, 1, 1, 1, 1]);
     assert.doesNotMatch(text, /Cannot load |Menu unavailable|STARTER_OK/);
 });
+
+test('INTRO arrows, activity cards and Return launch the selected program and restore its selection', {timeout: 30000}, async t => {
+    const down = String.fromCharCode(138);
+    const {text} = await launch(t, packaged.outputDir, `x${down}\t\rddQ\tqQ\r`);
+    assert.match(text, /TRY THIS/);
+    assert.match(text, /Draw a house, undo a line, redo it\./);
+    assert.match(text, /SKETCH - make your own picture/);
+    assert.equal(text.match(/Draw a house, undo a line, redo it\./g)?.length, 2,
+        'Tab after the activity opens the same selected card');
+    assert.doesNotMatch(text, /Cannot load |Menu unavailable|Unknown choice/);
+});
+
+test('INTRO accepts complete names, edits input, and reports unknown names without launching them', {timeout: 30000}, async t => {
+    const {text} = await launch(t, packaged.outputDir,
+        'xmissing\r?missing\r PiAnOx\b \rQH\rxQ\r');
+    assert.match(text, /Unknown choice\. Try a name, 1-18 or H\./);
+    assert.match(text, /Try \?3 or \?piano for activity help\./);
+    assert.match(text, /P I A N O/);
+    assert.match(text, /YOUR FIRST FIVE MINUTES/);
+    assert.doesNotMatch(text, /Cannot load |Menu unavailable/);
+});

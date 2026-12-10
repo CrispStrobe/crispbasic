@@ -101,3 +101,73 @@ PROCcontrol("x"):PRINT direction%=1
 `);
     assert.deepEqual(lines(result), ['1,0', '1,1,100,25', '2,50', '-1', '0,0,0,25,100', '-1', '-1']);
 });
+
+test('starter lander: instruments and level shortcut reflect safe touchdown conditions', async t => {
+    const result = await runBasic(t, 'marslander', `
+PROCsetup:PROCnew
+PRINT FNaltitude;",";FNtargetX;",";FNlandingReady
+x=315:y=180:PRINT FNaltitude
+x=912:y=500:targetpad%=2:PRINT FNtargetX;",";FNaltitude
+angle=20:PRINT FNlandingReady
+PROCcontrol("0"):PRINT angle=0 AND FNlandingReady
+vx=-23:PRINT FNlandingReady
+vx=22:vy=-50:PRINT FNlandingReady
+vy=-49.9:PRINT FNlandingReady
+vy=1:PRINT FNlandingReady
+`);
+    assert.deepEqual(lines(result), ['634,315,-1', '0', '912,259', '0', '-1', '0', '0', '-1', '0']);
+});
+
+test('starter lander: help preserves paused state and restart retains the session best', async t => {
+    const result = await runBasic(t, 'marslander', `
+PROCsetup:PROCnew
+PROChelpToggle:PROCcontrol(" "):PROCphysics(1)
+PRINT help% AND paused% AND y=820 AND thrusttime=0
+PROChelpToggle:PRINT NOT help% AND NOT paused%
+paused%=TRUE:PROChelpToggle:PROChelpToggle:PRINT paused% AND NOT help%
+paused%=FALSE:x=315:y=187:vx=0:vy=-10
+PROCphysics(0.1):saved%=score%
+PROCnew:PRINT best%=saved% AND score%=0 AND NOT help% AND NOT paused%
+y=187:vy=-60:PROCphysics(0.1)
+PRINT status%=2 AND crash$="Reduce descent below 50."
+PROCnew:x=1270:y=750:vx=100:PROCphysics(0.2)
+PRINT status%=2 AND crash$="Flight boundary crossed."
+`);
+    assert.deepEqual(lines(result), Array(6).fill('-1'));
+});
+
+test('starter bugzap: consecutive hits reward aim, misses clear streak and bonus is bounded', async t => {
+    const result = await runBasic(t, 'bugzap', `
+PROCsetup:PROCnew
+FOR attempt%=1 TO 3
+  bugx=640:bugy=500:bugspeed=0:launcher=640
+  PROCfire:bolty=400:PROCphysics(0.3)
+  PRINT award%;",";streak%;",";score%
+NEXT
+PRINT flash>0 AND flashx=640 AND flashy=500
+bugx=140:bugspeed=0:PROCfire:boltx=1000:bolty=934:PROCphysics(0.02)
+PRINT streak%;",";score%;",";FNaccuracy
+streak%=100:PRINT FNstreakBonus
+streak%=0:PRINT FNstreakBonus
+PROCnew:PRINT streak%=0 AND flash=0 AND score%=0 AND best%=165
+`);
+    assert.deepEqual(lines(result), ['25,1,25', '55,2,80', '85,3,165', '-1', '0,165,75', '20', '0', '-1']);
+});
+
+test('starter bugzap: selectable speeds reset an attempt and help never advances it', async t => {
+    const result = await runBasic(t, 'bugzap', `
+PROCsetup:PROCnew:normal=bugspeed
+best%=120
+PROCdifficulty(1):PRINT bugspeed<normal AND difficulty%=1
+PROCdifficulty(3):PRINT bugspeed>normal AND difficulty%=3
+round%=1000:PROCround:PRINT bugspeed=318.75
+PROCdifficulty(0):PROCdifficulty(4):PRINT difficulty%=3 AND round%=1000
+PROCdifficulty(2):PRINT bugspeed=normal AND round%=1 AND best%=120 AND score%=0
+PROChelpToggle:savedy=bugy:savedx=bugx
+PROCfire:PROCcontrol("x"):PROCphysics(1)
+PRINT help% AND paused% AND NOT shot% AND bugx=savedx AND bugy=savedy AND launcher=640
+PROChelpToggle:PRINT NOT help% AND NOT paused%
+paused%=TRUE:PROChelpToggle:PROChelpToggle:PRINT paused% AND NOT help%
+`);
+    assert.deepEqual(lines(result), Array(8).fill('-1'));
+});

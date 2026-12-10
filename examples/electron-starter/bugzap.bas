@@ -24,7 +24,17 @@ REPEAT
     PROCdraw
   ENDIF
   IF key$="p" OR key$="P" THEN
-    paused%=NOT paused%
+    IF NOT help% paused%=NOT paused%
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
+  IF key$="h" OR key$="H" THEN
+    PROChelpToggle
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
+  IF key$="1" OR key$="2" OR key$="3" THEN
+    PROCdifficulty(VAL(key$))
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
@@ -56,10 +66,12 @@ ENDPROC
 DEF PROCsetup
 quit%=FALSE:best%=0
 beamlength=220
+difficulty%=2
 ENDPROC
 
 DEF PROCnew
-score%=0:round%=1:shots%=0:hits%=0
+score%=0:round%=1:shots%=0:hits%=0:streak%=0
+flash=0:award%=0:help%=FALSE
 launcher=640
 movetime=0:direction%=0
 lost%=FALSE:paused%=FALSE
@@ -73,8 +85,31 @@ IF round% MOD 2=0 THEN
 ENDIF
 bugspeed=90+round%*15
 IF bugspeed>255 bugspeed=255
+IF difficulty%=1 bugspeed*=0.65
+IF difficulty%=3 bugspeed*=1.25
 shot%=FALSE
 ENDPROC
+
+DEF PROCdifficulty(value%)
+IF value%<1 OR value%>3 ENDPROC
+difficulty%=value%
+PROCnew
+ENDPROC
+
+DEF PROChelpToggle
+IF help% THEN
+  help%=FALSE:paused%=helpPaused%
+ELSE
+  helpPaused%=paused%:help%=TRUE:paused%=TRUE
+ENDIF
+ENDPROC
+
+DEF FNstreakBonus
+LOCAL count%
+count%=streak%-1
+IF count%<0 count%=0
+IF count%>4 count%=4
+=count%*5
 
 DEF PROCcontrol(key$)
 LOCAL code%
@@ -128,6 +163,8 @@ NEXT
 DEF PROCphysics(dt)
 LOCAL active,oldbolt,oldbugx,oldbugy
 IF lost% OR dt<=0 OR paused% ENDPROC
+flash-=dt
+IF flash<0 flash=0
 active=dt
 IF active>movetime active=movetime
 IF active<0 active=0
@@ -148,32 +185,52 @@ IF shot% THEN
   oldbolt=bolty
   bolty+=620*dt
   IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN
-    score%+=25*round%:hits%+=1
+    streak%+=1:award%=25*round%+FNstreakBonus
+    score%+=award%:hits%+=1
+    flashx=bugx:flashy=bugy:flash=0.45
     IF score%>best% best%=score%
     round%+=1
     PROCround
   ELSE
-    IF bolty>935 shot%=FALSE
+    IF bolty>935 THEN shot%=FALSE:streak%=0
   ENDIF
 ENDIF
 IF bugy<=190 lost%=TRUE
 ENDPROC
 
 DEF PROCdraw
-LOCAL tail,leg%
+LOCAL tail,leg%,i%,starx%,stary%,radius,mode$,ready$
 CLS
-REM Sparse black playfield, small white craft and a long white beam.
-REM Screen positions, bug geometry and movement are original to this example.
+REM The rail and warning line make the space between shot and breach readable.
+GCOL 0,1
+FOR i%=0 TO 35
+  starx%=48+(i%*167 MOD 1184):stary%=240+(i%*109 MOD 592)
+  PLOT 69,starx%,stary%
+NEXT
+GCOL 0,2
+FOR i%=80 TO 1200 STEP 64
+  LINE i%,190,i%+24,190
+NEXT
 GCOL 0,3
+LINE 80,112,1200,112
+FOR i%=80 TO 1200 STEP 80
+  LINE i%,104,i%,112
+NEXT
 LINE launcher-20,122,launcher,148
 LINE launcher,148,launcher+20,122
 LINE launcher-20,122,launcher+20,122
 RECTANGLE FILL launcher-3,146,6,14
+IF NOT shot% AND NOT lost% THEN
+  GCOL 0,2
+  LINE launcher-6,165,launcher+6,165
+ENDIF
+GCOL 0,3
 IF shot% THEN
   tail=bolty-beamlength
   IF tail<156 tail=156
   LINE boltx,tail,boltx,bolty
 ENDIF
+IF bugy<330 THEN GCOL 0,2
 MOVE bugx-18,bugy
 DRAW bugx-9,bugy+12
 DRAW bugx+9,bugy+12
@@ -187,16 +244,61 @@ FOR leg%=-1 TO 1 STEP 2
 NEXT
 CIRCLE FILL bugx-6,bugy+3,2
 CIRCLE FILL bugx+6,bugy+3,2
-COLOUR 3
-PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%
-PRINT TAB(0,2);"BEST ";best%;"   HIT RATE ";FNaccuracy;"%"
-PRINT TAB(0,29);"Z/X move SPACE fire P pause R restart"
-PRINT TAB(0,30);"One beam at a time.             Q quit"
-IF lost% THEN
-  COLOUR 2
-  PRINT TAB(6,24);"FIELD BREACHED - R TO RESTART"
-  COLOUR 3
-  PRINT TAB(6,26);hits%;" hits from ";shots%;" shots."
+IF flash>0 THEN
+  GCOL 0,2
+  radius=18+(0.45-flash)*70
+  CIRCLE flashx,flashy,radius
+  FOR i%=0 TO 7
+    LINE flashx+radius*COS(i%*PI/4),flashy+radius*SIN(i%*PI/4),flashx+(radius+12)*COS(i%*PI/4),flashy+(radius+12)*SIN(i%*PI/4)
+  NEXT
 ENDIF
-IF paused% PRINT TAB(10,14);"PAUSED - P resumes"
+GCOL 0,0
+RECTANGLE FILL 0,864,1280,160
+RECTANGLE FILL 0,0,1280,96
+COLOUR 2
+PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%
+COLOUR 3
+PRINT TAB(0,1);"BEST ";best%;"  HIT RATE ";FNaccuracy;"%"
+IF difficulty%=1 THEN mode$="TRAINER"
+IF difficulty%=2 THEN mode$="NORMAL"
+IF difficulty%=3 THEN mode$="QUICK"
+IF shot% THEN ready$="BEAM IN FLIGHT" ELSE ready$="READY TO FIRE"
+COLOUR 2
+PRINT TAB(0,3);mode$;"  STREAK ";streak%;"  ";ready$
+IF flash>0 THEN
+  PRINT TAB(0,4);"HIT +";award%;"  Bonus ";FNstreakBonus
+ELSE
+  IF bugy<330 THEN PRINT TAB(0,4);"DANGER: stop the bug above the rail."
+ENDIF
+COLOUR 3
+PRINT TAB(0,29);"Z/X move SPACE fire P pause H help"
+PRINT TAB(0,30);"1/2/3 speed + restart  R retry Q quit"
+IF lost% THEN
+  GCOL 0,0:RECTANGLE FILL 96,256,1088,160
+  COLOUR 2
+  PRINT TAB(5,20);"FIELD BREACHED - R TO RESTART"
+  COLOUR 3
+  PRINT TAB(5,22);hits%;" hits from ";shots%;" shots."
+ENDIF
+IF paused% AND NOT help% THEN
+  GCOL 0,0:RECTANGLE FILL 256,520,768,96
+  COLOUR 2:PRINT TAB(9,13);"PAUSED - P resumes"
+ENDIF
+IF help% PROChelpDraw
+ENDPROC
+
+DEF PROChelpDraw
+GCOL 0,0:RECTANGLE FILL 64,264,1152,616
+GCOL 0,2:RECTANGLE 64,264,1152,616
+COLOUR 2
+PRINT TAB(4,5);"BUGZAP / RANGE GUIDE"
+COLOUR 3
+PRINT TAB(4,8);"Z/X or arrows move the launcher."
+PRINT TAB(4,10);"SPACE fires one long beam."
+PRINT TAB(4,12);"Aim ahead of the moving bug."
+PRINT TAB(4,14);"Each wall bounce drops the bug."
+PRINT TAB(4,16);"Consecutive hits add a bonus."
+PRINT TAB(4,18);"A miss resets only the streak."
+PRINT TAB(4,20);"1 trainer / 2 normal / 3 quick"
+PRINT TAB(4,22);"H returns. P pauses. Q quits."
 ENDPROC

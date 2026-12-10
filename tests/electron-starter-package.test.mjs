@@ -148,6 +148,33 @@ test('starter package is reproducible and every shipped byte has a verified inte
     assert.match(await readFile(join(first.outputDir, 'intro.bas'), 'utf8'), /CHAIN @dir\$\+"menu\/"\+name\$\+"\.bbc"/);
     assert.match(await readFile(join(first.outputDir, 'run.mjs'), 'utf8'), /scripts\/run-sdl-native\.mjs/);
 
+    // Discovery remains usable without the runtime or a repository nearby.
+    const inspect = args => {
+        const result = spawnSync(process.execPath, [join(first.outputDir, 'run.mjs'), ...args], {
+            cwd: directory, encoding: 'utf8', timeout: 10000,
+            env: {...process.env, CRISP_BASIC_ROOT: join(directory, 'no-runtime')}
+        });
+        assert.ifError(result.error);
+        return result;
+    };
+    const help = inspect(['--help']);
+    assert.equal(help.status, 0, help.stderr);
+    assert.match(help.stdout, /Usage: node run\.mjs/);
+    const list = inspect(['--list']);
+    assert.equal(list.status, 0, list.stderr);
+    assert.equal(list.stdout.trim().split('\n').length, manifest.programs.length);
+    for (const entry of manifest.programs) assert.match(list.stdout, new RegExp(`\\b${entry.id}\\b`));
+    const info = inspect(['--info', 'TURTLE.BAS']);
+    assert.equal(info.status, 0, info.stderr);
+    assert.match(info.stdout, /REPEAT 4 \[F 140; L 90\]/);
+    assert.match(info.stdout, /Source: turtle\.bas/);
+    for (const args of [['--info'], ['missing'], ['../turtle']]) {
+        const refused = inspect(args);
+        assert.equal(refused.status, 2);
+        assert.match(refused.stderr, /Unknown activity:.*Use --list/);
+        assert.doesNotMatch(refused.stderr, /\n\s+at /, 'give a useful CLI message without a stack trace');
+    }
+
     // Rebuilding an owned output replaces it deterministically.
     const rebuilt = await packageElectronStarter({sourceDir, outputDir: first.outputDir, native: nativeOptions()});
     assert.deepEqual(rebuilt.manifest, first.manifest);

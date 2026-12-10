@@ -24,7 +24,12 @@ REPEAT
     PROCdraw
   ENDIF
   IF key$="p" OR key$="P" THEN
-    paused%=NOT paused%
+    IF NOT help% paused%=NOT paused%
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
+  IF key$="h" OR key$="H" THEN
+    PROChelpToggle
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
@@ -69,12 +74,13 @@ tx()=0,120,220,410,535,670,805,1020,1120,1200,1280
 ty()=255,305,170,170,340,285,225,225,335,290,365
 quit%=FALSE
 mindistance=300
+best%=0:help%=FALSE
 ENDPROC
 
 DEF PROCnew
 score%=0:landing%=1:deliveries%=0
 lastlandx=-10000:targetpad%=1:landpad%=0
-paused%=FALSE:award%=0
+paused%=FALSE:award%=0:help%=FALSE
 PROCdescent
 ENDPROC
 
@@ -83,7 +89,7 @@ REM Initial descent is also a convenient standalone physics fixture.
 x=315:y=820:vx=0:vy=-8
 IF landing% MOD 2=0 x=912
 angle=0:fuel=100:thrusttime=0
-status%=0:burning%=FALSE
+status%=0:burning%=FALSE:crash$=""
 ENDPROC
 
 DEF PROCtakeoff
@@ -104,7 +110,29 @@ IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 angle+=7
 IF angle< -65 angle=-65
 IF angle>65 angle=65
 IF key$="w" OR key$="W" OR key$=" " OR code%=139 thrusttime=0.20
+IF key$="0" angle=0
 ENDPROC
+
+DEF PROChelpToggle
+IF help% THEN
+  help%=FALSE:paused%=helpPaused%
+ELSE
+  helpPaused%=paused%:help%=TRUE:paused%=TRUE
+ENDIF
+ENDPROC
+
+DEF FNaltitude
+LOCAL height
+height=y-16-FNground(x)
+IF height<0 height=0
+=INT(height)
+
+DEF FNtargetX
+IF targetpad%=1 THEN =315
+=912
+
+DEF FNlandingReady
+=(ABS(angle)<=10 AND ABS(vx)<=22 AND vy> -50 AND vy<=0)
 
 DEF FNground(gx)
 LOCAL i%,f
@@ -137,6 +165,7 @@ IF pad%=targetpad% AND ABS(x-lastlandx)>=mindistance THEN
   status%=1:deliveries%+=1
   award%=FNreward(vy,vx,angle)
   score%+=award%
+  IF score%>best% best%=score%
   fuel+=30
   IF fuel>100 fuel=100
   lastlandx=x:targetpad%=3-pad%
@@ -178,12 +207,20 @@ FOR i%=0 TO n%
     cx=oldx+(x-oldx)*f:cy=oldy+(y-oldy)*f
     IF cx+fx1<0 OR cx+fx2>1280 OR cy>940 THEN
       status%=2:hit%=TRUE
+      crash$="Flight boundary crossed."
       x=cx:y=cy
     ELSE
       IF cy+fy1<=FNground(cx+fx1) OR cy+fy2<=FNground(cx+fx2) THEN
         x=cx:y=cy
         pad1%=FNpad(cx+fx1):pad2%=FNpad(cx+fx2)
         status%=2
+        crash$="Both feet must reach one pad."
+        IF pad1%<>0 AND pad1%=pad2% THEN
+          crash$="Reduce descent below 50."
+          IF vy>0 crash$="Touch down while descending."
+          IF ABS(vx)>22 crash$="Reduce sideways speed below 22."
+          IF ABS(angle)>10 crash$="Level the hull within 10 degrees."
+        ENDIF
         IF pad1%<>0 AND pad1%=pad2% AND ABS(angle)<=10 AND ABS(vx)<=22 AND vy> -50 AND vy<=0 THEN
           PROCtouchdown(pad1%)
         ENDIF
@@ -195,8 +232,14 @@ NEXT
 ENDPROC
 
 DEF PROCdraw
-LOCAL i%,theta,ax,ay,bx,by,cx,cy,dx,dy,left%,width%,height%
+LOCAL i%,theta,ax,ay,bx,by,cx,cy,dx,dy,left%,width%,height%,starx%,stary%,padx%,target$,safe$
 CLS
+REM Deterministic stars keep the sky alive without changing game randomness.
+GCOL 0,3
+FOR i%=0 TO 35
+  starx%=32+(i%*211 MOD 1216):stary%=410+(i%*97 MOD 510)
+  PLOT 69,starx%,stary%
+NEXT
 REM Filled red land, black sky and a small yellow craft match observed motifs.
 REM The terrain vertices, hull, physics and all screen text are newly authored.
 GCOL 0,1
@@ -219,6 +262,9 @@ FOR i%=1 TO 2
   RECTANGLE FILL left%,height%-6,width%,6
   LINE left%,height%,left%,height%+30
   LINE left%+width%,height%,left%+width%,height%+30
+  COLOUR 3
+  IF i%=targetpad% COLOUR 2
+  PRINT TAB((left%+width%/2) DIV 32-1,(1024-height%) DIV 32-2);"0";i%
 NEXT
 theta=angle*PI/180
 ax=x+18*SIN(theta):ay=y+18*COS(theta)
@@ -242,18 +288,60 @@ IF status%=2 THEN
   LINE x-38,y-24,x+38,y+24
   LINE x-38,y+24,x+38,y-24
 ENDIF
-REM Keep telemetry above the sky and instructions on a solid black footer.
+REM Telemetry is fixed-width; the flight remains visible above the footer.
 GCOL 0,0
-RECTANGLE FILL 0,0,1280,128
+RECTANGLE FILL 0,0,1280,160
 RECTANGLE FILL 0,944,1280,80
 COLOUR 2
-PRINT TAB(0,0);"MARSLANDER  SCORE ";score%;"  TRIP ";landing%
+PRINT TAB(0,0);"MARSLANDER  SCORE ";score%;"  BEST ";best%
 COLOUR 3
-PRINT TAB(0,1);"FUEL ";INT(fuel);"  SIDE ";INT(ABS(vx));"/22 DOWN ";INT(-vy);"/50"
-PRINT TAB(0,28);"Y/X tilt SPACE thrust P pause R/Q"
-IF status%=0 PRINT TAB(0,30);"Yellow pad. Tilt within 10 degrees."
-IF status%=1 PRINT TAB(0,30);"Landed +";award%;". N: next yellow pad"
-IF status%=2 PRINT TAB(0,30);"Hard impact. R: restart   Q: quit"
-IF status%=3 PRINT TAB(0,30);"Safe return. N: fly to yellow pad"
-IF paused% PRINT TAB(12,14);"PAUSED - P resumes"
+PRINT TAB(0,1);"DELIVERY ";deliveries%+1;"   FUEL ";INT(fuel);"%"
+GCOL 0,3
+RECTANGLE 928,966,320,18
+GCOL 0,2
+IF fuel<20 GCOL 0,1
+IF fuel>0 RECTANGLE FILL 932,970,3.12*fuel,10
+COLOUR 3
+PRINT TAB(0,27);"ALT ";FNaltitude;"  DRIFT ";INT(vx);"  DOWN ";INT(-vy)
+COLOUR 2
+IF FNlandingReady THEN safe$="READY" ELSE safe$="ADJUST":COLOUR 1
+PRINT TAB(0,28);"TILT ";INT(angle);"  LANDING ";safe$;
+COLOUR 2
+IF FNtargetX<x THEN target$=" < PAD " ELSE target$=" > PAD "
+IF ABS(FNtargetX-x)<45 target$=" OVER PAD "
+PRINT target$;targetpad%
+COLOUR 3
+IF status%=0 THEN
+  IF fuel=0 THEN
+    PRINT TAB(0,29);"NO FUEL - coast to a pad."
+  ELSE
+    IF fuel<20 THEN PRINT TAB(0,29);"LOW FUEL - land to refuel." ELSE PRINT TAB(0,29);"Side <=22  Down <50  Tilt <=10"
+  ENDIF
+ENDIF
+IF status%=1 PRINT TAB(0,29);"Delivery +";award%;". N: take off"
+IF status%=2 PRINT TAB(0,29);crash$
+IF status%=3 PRINT TAB(0,29);"No new delivery. N: take off"
+PRINT TAB(0,30);"Y/X tilt SPACE burn 0 level H help"
+PRINT TAB(0,31);"P pause R restart Q quit";
+IF paused% AND NOT help% THEN
+  GCOL 0,0:RECTANGLE FILL 256,520,768,96
+  COLOUR 2:PRINT TAB(9,13);"PAUSED - P resumes"
+ENDIF
+IF help% PROChelpDraw
+ENDPROC
+
+DEF PROChelpDraw
+GCOL 0,0:RECTANGLE FILL 64,264,1152,616
+GCOL 0,2:RECTANGLE 64,264,1152,616
+COLOUR 2
+PRINT TAB(4,5);"MARS COURIER / FLIGHT GUIDE"
+COLOUR 3
+PRINT TAB(4,8);"Y/X or arrows tilt. 0 levels hull."
+PRINT TAB(4,10);"SPACE or W gives a short burn."
+PRINT TAB(4,12);"Brake early: gravity never stops."
+PRINT TAB(4,14);"Two feet on the yellow pad:"
+PRINT TAB(4,16);"drift <=22, down <50, tilt <=10."
+PRINT TAB(4,18);"New deliveries refuel 30 units."
+PRINT TAB(4,20);"N takes off for the other pad."
+PRINT TAB(4,22);"H returns. P pauses. Q quits."
 ENDPROC

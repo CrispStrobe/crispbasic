@@ -216,3 +216,40 @@ PRINT STR$(FNmenuNumber("1x"));",";STR$(FNmenuNumber("1.0"));",";STR$(FNmenuNumb
 `);
     assert.deepEqual(lines(result), ['1,18,0,0', '0,0,0,0']);
 });
+
+test('intro resolves complete names case-insensitively and keeps keyboard selection on the displayed page', async t => {
+    const result = await runBasic(t, 'intro', `
+PROCmenuInit
+PRINT STR$(FNmenuChoice(" piano "));",";STR$(FNmenuChoice("TURTLE"));",";STR$(FNmenuChoice("18"))
+PRINT STR$(FNmenuChoice("pian"));",";STR$(FNmenuChoice("../piano"));",";STR$(FNmenuChoice("piano.bas"));",";STR$(FNmenuChoice(""))
+PROCmenuMove(-1)
+PRINT STR$(menuSelection%);",";STR$(menuPage%)
+PROCmenuMove(1):PROCmenuMove(9)
+PRINT STR$(menuSelection%);",";STR$(menuPage%)
+PROCmenuMove(9):PROCmenuMove(8)
+PRINT STR$(menuSelection%);",";STR$(menuPage%)
+PROCmenuMove(1)
+PRINT STR$(menuSelection%);",";STR$(menuPage%)
+`);
+    assert.deepEqual(lines(result), ['3,16,18', '0,0,0,0', '17,1', '9,1', '8,0', '9,1']);
+});
+
+test('intro activity cards match the shipped catalog and fit the native 40-column screen', async t => {
+    const manifest = JSON.parse(await readFile(new URL('manifest.json', suiteRoot), 'utf8'));
+    const result = await runBasic(t, 'intro', `
+PROCmenuInit
+FOR i%=0 TO 17
+PRINT menuNames$(i%);"|";menuNotes$(i%);"|";menuControls$(i%);"|";menuTry$(i%)
+NEXT
+`);
+    const entries = lines(result).map(line => line.split('|'));
+    assert.equal(entries.length, manifest.programs.length);
+    for (const [id, summary, controls, tryThis] of entries) {
+        const program = manifest.programs.find(entry => entry.id === id);
+        assert.ok(program, id);
+        assert.deepEqual({summary, controls, try: tryThis},
+            {summary: program.summary, controls: program.controls, try: program.try}, id);
+        assert.ok(summary.length <= 35, `${id}: description fits after the list indent`);
+        assert.ok(controls.length <= 38 && tryThis.length <= 38, `${id}: card text fits`);
+    }
+});

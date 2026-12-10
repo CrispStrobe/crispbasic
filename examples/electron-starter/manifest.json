@@ -39,7 +39,10 @@
       "file": "intro.bas",
       "group": "main",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "See the welcome demonstration",
+      "controls": "A geometric drawing and a short tune.",
+      "try": "Pick an activity, then edit its code."
     },
     {
       "id": "keyboard",
@@ -47,7 +50,10 @@
       "file": "keyboard.bas",
       "group": "main",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Find keys, match case, build speed",
+      "controls": "1/2/3 lessons. Space begin. Tab menu.",
+      "try": "Repeat one lesson and beat your rate."
     },
     {
       "id": "sketch",
@@ -55,7 +61,10 @@
       "file": "sketch.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Draw in colour; undo and redo",
+      "controls": "Arrows/WASD move. P pen. 1/2/3 ink.",
+      "try": "Draw a house, undo a line, redo it."
     },
     {
       "id": "piano",
@@ -63,7 +72,10 @@
       "file": "piano.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Play, record and replay a tune",
+      "controls": "A W S E D F T G Y H U J K play.",
+      "try": "Play A S D F G; press P to replay."
     },
     {
       "id": "dodgems",
@@ -71,7 +83,10 @@
       "file": "dodgems.bas",
       "group": "main",
       "specification": "specs/games.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Collect dots; choose your speed",
+      "controls": "Arrows/WASD steer. +/- speed. P pause.",
+      "try": "Start slowly; queue your next turn."
     },
     {
       "id": "biorhythms",
@@ -79,7 +94,10 @@
       "file": "biorhythms.bas",
       "group": "main",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Explore dates and sine curves",
+      "controls": "Enter dates as DD/MM/YYYY. R repeat.",
+      "try": "Try 28/02/2000 and 01/03/2000."
     },
     {
       "id": "clock",
@@ -87,7 +105,10 @@
       "file": "clock.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Hands, digits and a shared time",
+      "controls": "R set time. Q return.",
+      "try": "Set 23:59:55; watch midnight pass."
     },
     {
       "id": "gomoku",
@@ -95,7 +116,10 @@
       "file": "gomoku.bas",
       "group": "main",
       "specification": "specs/games.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Make five on a 19 by 19 board",
+      "controls": "Arrows move. Space place. F first.",
+      "try": "Block four before making your five."
     },
     {
       "id": "message",
@@ -103,7 +127,10 @@
       "file": "message.bas",
       "group": "main",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Why a cassette had two sides",
+      "controls": "Any key: next page. Q return.",
+      "try": "Think about loading from a cassette."
     },
     {
       "id": "patterns",
@@ -111,7 +138,10 @@
       "file": "patterns.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Make a new kaleidoscope",
+      "controls": "N new pattern. R reset. Q return.",
+      "try": "Notice symmetry as the picture grows."
     },
     {
       "id": "marslander",
@@ -119,7 +149,10 @@
       "file": "marslander.bas",
       "group": "main",
       "specification": "specs/games.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Read the instruments; land safely",
+      "controls": "Y/X tilt. Space thrust. P pause.",
+      "try": "Watch your drift before touchdown."
     },
     {
       "id": "bugzap",
@@ -127,7 +160,10 @@
       "file": "bugzap.bas",
       "group": "main",
       "specification": "specs/games.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Aim, fire and build a hit streak",
+      "controls": "Arrows/A/D aim. Space fire. P pause.",
+      "try": "Lead the target instead of chasing it."
     },
     {
       "id": "island",
@@ -135,7 +171,10 @@
       "file": "island.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Palm trees and an animated sea",
+      "controls": "T wind. B boat. P pause. Q return.",
+      "try": "Add wind; compare the wave shapes."
     },
     {
       "id": "planets",
@@ -143,7 +182,10 @@
       "file": "planets.bas",
       "group": "main",
       "specification": "specs/graphics.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Orbits, wire spheres and depth",
+      "controls": "V view. +/- speed. P pause. R reset.",
+      "try": "Switch views; watch near/far objects."
     },
     {
       "id": "greeter",
@@ -151,7 +193,10 @@
       "file": "greeter.bas",
       "group": "book",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Try a small conversation program",
+      "controls": "Type your name; try greeting styles.",
+      "try": "What rule makes each reply change?"
     },
     {
       "id": "rivergame",
@@ -159,7 +204,10 @@
       "file": "rivergame.bas",
       "group": "book",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Cross safely; undo or ask a hint",
+      "controls": "0 alone. F fox. C chicken. G grain.",
+      "try": "Find a safe route in seven crossings."
     },
     {
       "id": "turtle",
@@ -167,7 +215,10 @@
       "file": "turtle.bas",
       "group": "book",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Draw with commands and repeats",
+      "controls": "F/B distance. L/R angle. H help.",
+      "try": "A square: REPEAT 4 [F 140; L 90]"
     },
     {
       "id": "solver",
@@ -175,7 +226,10 @@
       "file": "solver.bas",
       "group": "book",
       "specification": "specs/teaching.md",
-      "status": "implemented"
+      "status": "implemented",
+      "summary": "Build a maze; step through search",
+      "controls": "Arrows move. Space wall. P search.",
+      "try": "N: one search step. Watch the queue."
     }
   ]
 }

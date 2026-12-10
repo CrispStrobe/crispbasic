@@ -140,10 +140,39 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const id = args.shift() || 'intro';
+const selection = args.shift() || 'intro';
 const manifest = JSON.parse(readFileSync(join(here, 'manifest.json'), 'utf8'));
+const list = () => console.log(manifest.programs.map(entry =>
+    '  ' + entry.id.padEnd(13) + (entry.summary || entry.historicalName || entry.id)).join('\\n'));
+if (selection === '--help' || selection === '-h') {
+    console.log('Electron Starter: games, drawing, music and learning activities.\\n\\n' +
+        'Usage: node run.mjs [ACTIVITY] [SDL runner options]\\n' +
+        '       node run.mjs --list\\n' +
+        '       node run.mjs --info ACTIVITY\\n\\n' +
+        'No activity opens the collection menu. Names ignore case; .bas/.bbc is optional.\\n' +
+        'Try: node run.mjs piano\\n' +
+        '     node run.mjs --info turtle\\n\\n' +
+        'Q returns from a menu activity. A direct activity launch ends at the host.\\n' +
+        'Set CRISP_BASIC_ROOT when this collection is outside the CrispBASIC checkout.\\n\\nActivities:');
+    list();
+    process.exit(0);
+}
+if (selection === '--list') { list(); process.exit(0); }
+const info = selection === '--info';
+const requested = info ? (args.shift() || '') : selection;
+const id = requested.trim().replace(/\\.(bas|bbc)$/i, '').toLowerCase();
 const program = manifest.programs.find(entry => entry.id === id);
-if (!program) throw new Error('Unknown program: ' + id + '. Choose a manifest program id.');
+if (!program) {
+    console.error('Unknown activity: ' + (requested || '(missing)') + '. Use --list to see the choices.');
+    process.exit(2);
+}
+if (info) {
+    console.log((program.historicalName || program.id).toUpperCase() + '\\n' +
+        (program.summary || '') + '\\n\\nControls: ' + (program.controls || 'See the activity screen.') +
+        '\\nTry this: ' + (program.try || 'Explore the source and change one number.') +
+        '\\nSource: ' + program.file + '\\nLaunch: node run.mjs ' + program.id);
+    process.exit(0);
+}
 const candidates = process.env.CRISP_BASIC_ROOT ? [resolve(process.env.CRISP_BASIC_ROOT)] : [];
 for (const start of [here, process.cwd()]) {
     let current = resolve(start);
@@ -155,7 +184,10 @@ for (const start of [here, process.cwd()]) {
     }
 }
 const runner = candidates.map(candidate => join(candidate, 'scripts/run-sdl-native.mjs')).find(existsSync);
-if (!runner) throw new Error('Set CRISP_BASIC_ROOT to a CrispBASIC checkout with a built full SDL runtime.');
+if (!runner) {
+    console.error('Set CRISP_BASIC_ROOT to a CrispBASIC checkout with a built full SDL runtime.');
+    process.exit(1);
+}
 const child = spawn(process.execPath, [runner, join(here, program.file.replace(/\\.bas$/, '.bbc')), ...args],
     {cwd: here, stdio: 'inherit'});
 const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
