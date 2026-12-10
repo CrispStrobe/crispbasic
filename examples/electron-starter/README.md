@@ -5,18 +5,18 @@ tools, animated demonstrations and keyboard lessons. Browse with the arrow
 keys, read an activity card, then play, draw, compose or explore a puzzle.
 Quit an activity to return to the same selection and continue your session.
 
-![Current SDL screens](../../validation/electron-starter-polish-20261210/preview.png)
+![Current SDL screens](https://raw.githubusercontent.com/CrispStrobe/crispbasic/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/preview.png)
 
 These are BSD-3-Clause implementations inspired by the Acorn Electron
 Introductory Cassette. The code, instructions, geometry and sounds are newly
 authored. They remain adaptations rather than verified reproductions of every
 historical screen or rule. [Authorship](PROVENANCE.md) ·
 [Observed differences and current status](VISUAL-REVIEW.md) ·
-[Qualification](../../validation/electron-starter-polish-20261210/README.md)
+[Qualification](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/README.md)
 
 ## Start here
 
-Use Node.js 22 or later and the [host build tools](../../PORTABILITY.md).
+Use Node.js 22 or later and the [host build tools](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/PORTABILITY.md).
 From the repository root, build both runtimes once and generate the collection:
 
 ```sh
@@ -38,8 +38,8 @@ You can also type a **number or complete name**, such as `piano`, followed by
 Return. Names ignore case and work from either page. `?piano` or `?3` opens its
 card; **H** shows a suggested first tour, **N/P** changes page, **D** repeats the
 welcome and **T** sets the shared clock using `HH:MM:SS`. Typed commands need
-Return. **Q in an activity returns to the selected menu entry; Q at the menu
-exits the collection.**
+Return. **Q returns from the standalone activities to the selected menu entry;
+Q at the menu or welcome exits the collection.**
 
 Start a standalone activity directly:
 
@@ -181,7 +181,7 @@ from **18 implemented activities**. **BYE is still unimplemented**: its name is
 known, but its original closing sequence needs observation. Other outstanding
 work includes cassette-specific DODGEMS topology, historical timing/physics,
 remaining teaching/demo observations, consumer adoption and platform coverage.
-The [visual status](VISUAL-REVIEW.md) and [active plan](../../PLAN.md) name the gaps.
+The [visual status](VISUAL-REVIEW.md) and [active plan](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/PLAN.md) name the gaps.
 
 The collection has not been qualified for BBC BASIC II, a 32 KB Electron,
 CrispBASIC Compact, or a new cassette image. No Acorn ROMs, extracted fonts,

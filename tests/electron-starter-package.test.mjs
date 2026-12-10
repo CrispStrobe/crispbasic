@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createNativeSession} from '../src/native-session.mjs';
 import {detokenizeBbc, isTokenizedBbc} from '../src/detokenize.mjs';
@@ -108,6 +108,7 @@ test('starter package is reproducible and every shipped byte has a verified inte
     assert.deepEqual(await packagedPaths(first.outputDir), [...paths, 'package-manifest.json'].sort());
     for (const path of ['LICENSE', 'README.md', 'PROVENANCE.md', 'manifest.json', 'run.mjs',
         'specs/teaching.md', 'specs/graphics.md', 'specs/games.md']) assert.ok(paths.includes(path), path);
+    let relativeDocLinks = 0;
     for (const file of first.manifest.files) {
         const one = await readFile(join(first.outputDir, file.path));
         assert.deepEqual(await readFile(join(second.outputDir, file.path)), one, file.path);
@@ -116,7 +117,23 @@ test('starter package is reproducible and every shipped byte has a verified inte
         const details = await stat(join(first.outputDir, file.path));
         assert.equal(details.mtimeMs, 0, file.path);
         if (process.platform !== 'win32') assert.equal(details.mode & 0o777, Number.parseInt(file.mode, 8), file.path);
+        if (file.path.endsWith('.md')) {
+            // Inline links and images in the distributed docs must survive
+            // relocation. Repository-only resources use absolute web URLs.
+            for (const [, destination] of one.toString('utf8').matchAll(/\[[^\]\n]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+                if (/^(?:#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(destination)) continue;
+                const target = resolve(dirname(join(first.outputDir, file.path)),
+                    decodeURIComponent(destination.split(/[?#]/, 1)[0]));
+                const inside = relative(first.outputDir, target);
+                assert.ok(!isAbsolute(inside) && inside.split(sep)[0] !== '..',
+                    `${file.path}: link escapes the generated package: ${destination}`);
+                assert.ok(await stat(target).catch(() => false),
+                    `${file.path}: missing packaged link target: ${destination}`);
+                relativeDocLinks++;
+            }
+        }
     }
+    assert.ok(relativeDocLinks > 0, 'verify the shipped relative documentation links');
     assert.deepEqual(await readFile(join(first.outputDir, 'package-manifest.json')),
         await readFile(join(second.outputDir, 'package-manifest.json')));
     for (const program of manifest.programs) {

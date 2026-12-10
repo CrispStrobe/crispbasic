@@ -77,6 +77,12 @@ repeated-build equality, file inventory, modes, timestamps and failure recovery.
 Launcher tests run the real programs from relocated directories containing
 spaces, including outward/return failures and standalone launch cases.
 
+Repository-only links and the preview image in the distributed documentation
+use the published activity revision `5d1a7848438ccc736d338f9b48a8e694724b0eaa`.
+Links between shipped documents remain relative. The reproducible-package test
+also checks that every relative Markdown link stays inside the generated
+package and reaches an existing target.
+
 ## Reproduce
 
 Build the repository's pinned native and full SDL runtimes, then run:

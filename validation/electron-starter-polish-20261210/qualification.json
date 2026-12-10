@@ -65,7 +65,7 @@
         "todo": 0
       },
       "log": "logs/native.log",
-      "sha256": "cc909aba6f5f7b95b9c5e3172edc878875e785b8ae39f6fa8430947d4b4a7afb"
+      "sha256": "8a659905f48203743c62b82fafd1e1e8fd4bf76f9de513efbff4698ec0f655bb"
     },
     {
       "command": "npm run test:electron-starter",
@@ -78,7 +78,7 @@
         "todo": 0
       },
       "log": "logs/collection.log",
-      "sha256": "0eed98f6d0d545a6539f1ff72a35e13943c420c800f603c2fdf54d0ba13b34d2"
+      "sha256": "5b13aa82d0ea56710ba2f9ab3b719a4b90a8ff4fe3f5d1b4af26b62f9c0902d9"
     },
     {
       "command": "npm run test:electron-starter:sdl",
@@ -155,13 +155,14 @@
   "package": {
     "command": "npm run package:electron-starter",
     "manifest": "package-manifest.json",
-    "sha256": "542565c847722444c23abaadd0e02235f71602392cabf2644a140392e8f08409",
+    "sha256": "1214cc6f32b528d3cb7910e2cd0013a18adc71bc28e599ec4d84cf2d29e1b1f4",
     "hashedContentFiles": 79,
     "canonicalPrograms": 18,
     "generatedMenuPrograms": 17,
     "runtimeIncluded": false,
     "log": "logs/package.log",
-    "logSha256": "62876cc7be046d046c829b64f7603746be744ad5ba8f17a37be15918bb5c6ed3"
+    "logSha256": "62876cc7be046d046c829b64f7603746be744ad5ba8f17a37be15918bb5c6ed3",
+    "documentationLinkRevision": "5d1a7848438ccc736d338f9b48a8e694724b0eaa"
   },
   "screenshots": {
     "count": 12,
@@ -280,7 +281,7 @@
     "tests/electron-starter-graphics.test.mjs": "e471278d46fddfc7c73576bcde5dadc6c607d73898245ce4e63198fc9d1c44bf",
     "tests/electron-starter-launch.test.mjs": "32b5318d3c2c48f057c3e4a61abaf0052253fc8b52e34fbd0e6e486bd7b4d6d6",
     "tests/electron-starter-music.test.mjs": "8955bdac18518d7ed2af7e42cc8a9621b4bca9c2ecfef7cc3206268ad4b51382",
-    "tests/electron-starter-package.test.mjs": "e80ae7230e13a8c40d4494e87d501ebd3e7cba831716e86a336ee89da4856081",
+    "tests/electron-starter-package.test.mjs": "e61398da2352f652783e8d872dea83a9a0f12087d5ea411fa44a955ee96a0fe7",
     "tests/electron-starter-puzzles.test.mjs": "56f2b8f4c0684c4a13d7935963e7ae6210eb3d99c455ee17985c56bd0b124c8a",
     "tests/electron-starter-sdl.test.mjs": "556ad0882954effbf189ea5e37f706bfc262bb610b0795040ee1d64fa97c49cb",
     "tests/electron-starter-sketch.test.mjs": "72b73db1e2c6eae56ed6ce837c39ae6f1769dd17c4897ef80e501067309c2d3e",

@@ -168,11 +168,11 @@ input testable without graphics.
 
 | Test file | Contract exercised |
 | --- | --- |
-| [electron-starter-graphics.test.mjs](../../../tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
-| [electron-starter-sketch.test.mjs](../../../tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
-| [electron-starter-music.test.mjs](../../../tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
-| [electron-starter-sdl.test.mjs](../../../tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
-| [electron-starter-launch.test.mjs](../../../tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
+| [electron-starter-graphics.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
+| [electron-starter-sketch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
+| [electron-starter-music.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
+| [electron-starter-sdl.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
+| [electron-starter-launch.test.mjs](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
 
 These checks establish the stated modern implementation contracts. They do not
 establish historical timing, pixel identity or original-hardware execution.

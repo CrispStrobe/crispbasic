@@ -123,20 +123,20 @@
     },
     {
       "path": "PROVENANCE.md",
-      "bytes": 7400,
-      "sha256": "527db2863de242fd1abb033f0f629c857f3f0b272dd8a8ee9ae06b90cf32971a",
+      "bytes": 7518,
+      "sha256": "e1ff454d0c224a41e349e73de44aa66906365061162722f5c1ccba6b4056cfad",
       "mode": "0644"
     },
     {
       "path": "README.md",
-      "bytes": 10850,
-      "sha256": "2f52372a24c78b756a3dd25c436a8a43fe4e1c43961f4aa016f72f57bcacac05",
+      "bytes": 11215,
+      "sha256": "b6b018d6bcecd1aada1614a47c75a9f8e565b34c835d12ed8cc3ce89b9a5be3c",
       "mode": "0644"
     },
     {
       "path": "VISUAL-REVIEW.md",
-      "bytes": 15901,
-      "sha256": "01f70850c0cef7b326ad70177f0a8d07399a9a5f7225c2ae8901ff0124d9c85e",
+      "bytes": 15983,
+      "sha256": "9e9d8b37d43ff2a5b860fd0a0fc851891a43946f9f26622df636912b06319b7d",
       "mode": "0644"
     },
     {
@@ -567,14 +567,14 @@
     },
     {
       "path": "specs/graphics.md",
-      "bytes": 10873,
-      "sha256": "d82addc180041be42c4e3138e62a67f4b06f3cb5344efb5cef10d3b43889d62e",
+      "bytes": 11268,
+      "sha256": "1639e61aa77339ce2713f08660f9700bd8081453fe082e23cb397442ba34762d",
       "mode": "0644"
     },
     {
       "path": "specs/teaching.md",
-      "bytes": 20463,
-      "sha256": "ad5d8be45c4de2e125b5d790ec1c8fc04d3a14e7cd2609b4bfcd07305c35a111",
+      "bytes": 20937,
+      "sha256": "668b304b4862399267153d715da909f2cb94a0963ed51c38102154ac85ca936c",
       "mode": "0644"
     },
     {

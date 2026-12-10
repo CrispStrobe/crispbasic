@@ -3,7 +3,7 @@
 This directory contains new BBC BASIC implementations of educational activities
 described for the Acorn Electron Introductory Cassette. The new source,
 instructions, procedural geometry and sound choices use the repository's
-[BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/main/LICENSE). This is an independent project with its
+[BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/LICENSE). This is an independent project with its
 own presentation, not an Acorn release or an authorised edition of the cassette.
 
 ## Implementation improvement — 10 December 2026
@@ -37,7 +37,7 @@ They should not be attributed to the historical cassette.
 All new drawings use independently written BASIC geometry. The additional
 screenshots are captured from these programs by a reproducible script; the
 capture record includes source, runtime and image hashes. The
-[current qualification](../../validation/electron-starter-polish-20261210/README.md)
+[current qualification](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/README.md)
 retains the earlier report as a separate record and states which runtime was
 actually exercised.
 

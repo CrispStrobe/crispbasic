@@ -6,7 +6,7 @@ The table below supersedes the **current prototype** descriptions in the
 archived 9 December comparison. Changes use the recorded observations and
 [User Guide chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html),
 with newly written code, text and geometry. No historical image is shipped.
-[Current SDL captures and qualification](../../validation/electron-starter-polish-20261210/README.md)
+[Current SDL captures and qualification](https://github.com/CrispStrobe/crispbasic/blob/5d1a7848438ccc736d338f9b48a8e694724b0eaa/validation/electron-starter-polish-20261210/README.md)
 show the actual new output, not historical reference screens. The later
 usability pass adds independently designed teaching and composing controls;
 it supplies no new historical observations.
