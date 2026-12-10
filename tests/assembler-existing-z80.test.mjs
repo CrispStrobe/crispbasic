@@ -65,6 +65,24 @@ for (const run of [onRunner, onCpm, onCpc]) {
                 const output = await run(source);
                 const expected = name === 'multiply' ? [7 * n] : Array.from({length: 8}, (_, i) => (i + 1) * n);
                 assert.deepEqual(output.trim().split(/\r?\n/).map(line => line.trim()), expected.map(String));
+
+                // Repeat on a fresh machine. The extra BASIC lines can move
+                // table%, so check LD HL against the buffer in this same run.
+                const table = name === 'table';
+                const probe = source.replace(/\d+ END\s*$/, [
+                    ...(table ? ['180 PRINT ;table%'] : []),
+                    '190 FOR i%=0 TO ' + (table ? 12 : 15),
+                    '200 PRINT ;code%?i%', '210 NEXT', '220 END'
+                ].join('\n'));
+                const lines = (await run(probe)).trim().split(/\r?\n/).map(line => line.trim());
+                assert.deepEqual(lines.splice(0, expected.length), expected.map(String));
+                const address = table ? Number(lines.shift()) : 0;
+                if (table) assert.ok(Number.isInteger(address) && address > 0 && address <= 65535);
+                // SDASZ80 encodings, with the data address in little-endian order.
+                const bytes = table ?
+                    [0x21, address & 255, address >> 8, 6, 8, 0xaf, 0xc6, n, 0x77, 0x23, 0x10, 0xfa, 0xc9] :
+                    [6, n, 0x21, 0, 0, 0x11, 7, 0, 0x19, 0x10, 0xfd, 0xd9, 0x21, 0, 0, 0xc9];
+                assert.deepEqual(lines, bytes.map(String));
             });
         }
     }

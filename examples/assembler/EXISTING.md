@@ -26,6 +26,27 @@ testing for zero. The Pico example uses the aligned `entry` and `write`
 labels for its calls. It requires the console firmware. The logical pin
 simulation in a browser has a different host contract.
 
+## Find the edited instruction
+
+Read the bytes **after** `NEXT`. For example, insert `PRINT ~code%%?1` on
+x86-64 and check that the value changes from 6 to 9. The following offsets
+count bytes from the start of the routine. Each column shows the complete
+instruction in increasing address order, in hex.
+
+| Interpreter | Address | Instruction | Initial bytes | Edited bytes |
+| --- | --- | --- | --- | --- |
+| x86-64 | `code%%` | `MOV ECX,n%` | `B9 06 00 00 00` | `B9 09 00 00 00` |
+| AArch64 | `code%%` | `MOV W1,#n%` | `C1 00 80 52` | `21 01 80 52` |
+| ARMv7 | `code%` | `MOV R1,#n%` | `06 10 A0 E3` | `09 10 A0 E3` |
+| Z80 multiply | `code%` | `LD B,n%` | `06 06` | `06 09` |
+| Z80 table | `code%+6` | `ADD A,n%` | `C6 06` | `C6 09` |
+| PicoBB Thumb | `entry+4` | `ADDS R0,R0,#n%` | `02 30` | `05 30` |
+
+On AArch64 the immediate starts at bit 5. The edit changes two bytes.
+On the Pico, inspect the byte at `entry?4` even though the forward branch
+skips the second instruction. The skipped instruction still occupies two
+bytes in RAM.
+
 ## Run the checks
 
 The portable source test checks listing preparation and exact diagnostic
@@ -45,6 +66,21 @@ own allocation and instruction cache handling in the
 ```sh
 npm run build:native
 node --test tests/assembler-existing-native.test.mjs
+```
+
+To repeat the ARM checks on a Linux x86-64 host with the cross toolchains
+and QEMU installed, use these settings from the repository root.
+
+```sh
+check_arm_listing() {
+    CC="$2-gcc" CRISP_BASIC_TARGET="$1" npm run build:native || return
+    CRISP_BASIC_TEST_NATIVE_TARGET="$1" \
+    CRISP_BASIC_TEST_NATIVE_EXECUTABLE=".build/targets/$1/crispbasic-native" \
+    CRISP_BASIC_TEST_NATIVE_RUNNER="{\"executable\":\"$3\",\"args\":[\"-cpu\",\"$4\",\"-L\",\"/usr/$2\"]}" \
+        node --test tests/assembler-existing-native.test.mjs
+}
+check_arm_listing linux-armv7 arm-linux-gnueabihf qemu-arm cortex-a7
+check_arm_listing linux-arm64 aarch64-linux-gnu qemu-aarch64 cortex-a53
 ```
 
 The Z80 suite loads each numbered listing into three fresh machines. The
@@ -77,11 +113,32 @@ export PICOBB_UF2="$PWD/.build/picobb/bbcbasic_console_pico_filesystem.uf2"
 node --test tests/assembler-existing-pico.test.mjs
 ```
 
-## Evidence
+## Execution evidence, 10 December 2026
 
-The two Z80 examples passed with both operands on the BBCZ80 runner
-and a cold boot of CP/M 2.2 using [bw-board 6cda632](https://github.com/CrispStrobe/bw-board/tree/6cda6322fcdc2aee6be9e92efcb8ac74a9b23544)
-and [Brickwright 2cafeea](https://github.com/CrispStrobe/brickwright/tree/2cafeeaf57d398c1d2829b29e7c8d924c6951e47).
-These eight checks ran in V8 with the source modules and ROM bytes loaded
-directly. The new CPC ROM pair built successfully. Native, CPC and PicoBB
-execution of these exact files still require separate verification.
+All 20 combinations of program, operand and machine passed under Node
+24.22.3. Each ran again with extra BASIC lines to read back the machine
+code after execution. The 20 additional runs matched all 324 expected
+bytes, including branch displacements, returns and the Z80 table address
+allocated in each run. The original six listings are unchanged.
+
+| Route | Combinations | Output checked | Bytes per readback |
+| --- | ---: | --- | ---: |
+| Linux x86-64, direct execution | 2 | 42 and 63 | 15 |
+| Linux AArch64, QEMU Cortex-A53 | 2 | 42 and 63 | 24 |
+| Linux ARMv7 hard-float, QEMU Cortex-A7 | 2 | 42 and 63 | 24 |
+| BBCZ80 runner, CP/M 2.2 cold boot and CPC 6128 with two rebuilt upper ROMs | 12 | Both products and all eight table entries on each machine | 16 or 13 |
+| RP2040 emulator, PicoBB console firmware | 2 | Both USR returns and the 32-bit CALL store over UART | 12 |
+
+The Linux binaries used [the pinned BBCSDL sources](../../upstream.lock.json),
+GCC 14.2.0, NASM 2.16.03 and GNU binutils 2.44. The ARM runs used QEMU
+user mode 10.0.13. NASM, GNU as and SDASZ80 (SDCC 4.5.0) independently
+assembled equivalent instruction sequences to check the expected bytes.
+For the Thumb check, `ADDS R0,#n` selects PicoBB's two-operand encoding.
+
+Machine inputs came from [bw-board 6cda632](https://github.com/CrispStrobe/bw-board/tree/6cda6322fcdc2aee6be9e92efcb8ac74a9b23544),
+[Brickwright 2d9a529](https://github.com/CrispStrobe/brickwright/tree/2d9a52977a77d419cec02fa4acddeb0f28dc95f1)
+and the [Open CPC font](https://github.com/CrispStrobe/open-cpc-firmware/tree/2c16cff3e136ebace69c7a4cea888132231578b9).
+Both rp2040js 1.3.3 and 1.3.4 passed with the [LittleFS image](https://github.com/CrispStrobe/brickwright-media-lab/tree/acad5702f8fe1234807caedf4e784ad5762138d0/projects/picobb-rp2040)
+matching [the firmware lock](../../pico/picobb.lock.json).
+The ARM, Z80 and Pico results cover emulated execution. No physical
+boards or graphics paths were tested.

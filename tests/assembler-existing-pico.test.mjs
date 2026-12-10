@@ -17,10 +17,17 @@ test('PicoBB on RP2040 returns R0 twice, then stores R1 into a BASIC buffer', as
     assert.equal(createHash('sha256').update(uf2).digest('hex'), JSON.parse(lock).firmware.flash.sha256);
     for (const n of [2, 5]) {
         const source = listing.replace('n%=2', 'n%=' + n);
-        const run = runCrispBasicOnEmulatedPico({uf2, source});
-        assert.equal(run.finished, true, run.programOutput);
-        assert.deepEqual(run.commands, crispBasicPicoProgram(source).commands);
-        assert.deepEqual(run.programOutput.trim().split(/\r?\n/).map(s => s.trim()),
-            [String(40 + n), String(70 + n), '12345678']);
+        function check(program, bytes = []) {
+            const run = runCrispBasicOnEmulatedPico({uf2, source: program});
+            assert.equal(run.finished, true, run.programOutput);
+            assert.deepEqual(run.commands, crispBasicPicoProgram(program).commands);
+            assert.deepEqual(run.programOutput.trim().split(/\r?\n/).map(s => s.trim()),
+                [String(40 + n), String(70 + n), '12345678', ...bytes.map(String)]);
+        }
+        check(source);
+        // Six Thumb instructions, including the skipped MOVS and both returns.
+        // The encoding of ADDS R0,R0,#n here uses the compact two-operand form.
+        check(source.replace(/END\s*$/, 'FOR i%=0 TO 11\nPRINT entry?i%\nNEXT\nEND'),
+            [0, 0xe0, 0, 0x20, n, 0x30, 0x70, 0x47, 1, 0x60, 0x70, 0x47]);
     }
 });
