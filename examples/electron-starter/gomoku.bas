@@ -18,6 +18,8 @@ REPEAT
   refresh%=FALSE
   IF LEN(key$)>0 THEN
     code%=ASC(key$)
+    inspect%=FALSE
+    REM WEB BOARD POINT
     IF key$="q" OR key$="Q" quit%=TRUE
     IF key$="r" OR key$="R" THEN
       PROCrestart
@@ -40,6 +42,7 @@ REPEAT
     IF state%=0 AND turn%=1 THEN
       PROCfiveMove(key$)
       message$=""
+      IF key$="E" OR key$="e" PROCinspect
       IF key$="h" OR key$="H" PROChint
       IF key$=" " OR code%=13 THEN
         PROCtryMove
@@ -159,6 +162,7 @@ PROCfiveLegend(10)
 PRINT TAB(2,12);"C colours   ";paletteName$;"   (press to cycle)"
 COLOUR 1
 PRINT TAB(2,13);"D dot colour   O ring colour"
+PRINT TAB(2,14);"L opponent   ";FNstyle$
 PRINT TAB(2,15);"WHO GOES FIRST?"
 COLOUR 3
 PRINT TAB(2,17);"Y / 1 / Space   You"
@@ -170,6 +174,7 @@ PRINT TAB(2,24);"Space or Return places a counter."
 PRINT TAB(2,25);"U takes back your move and the reply."
 PRINT TAB(2,26);"H suggests a move and explains it."
 PRINT TAB(2,27);"V marks winning cells for each side."
+PRINT TAB(2,29);"E tests a move without playing it."
 PRINT TAB(2,28);"R rematch   F choose first   Q quit"
 ENDPROC
 
@@ -179,6 +184,11 @@ lesson%=0
 PROCfiveOptions
 REPEAT
   key$=INKEY$(5)
+  REM WEB BOARD MENU
+  IF key$="L" OR key$="l" THEN
+    skill%=skill% MOD 3+1
+    PROCfiveOptions
+  ENDIF
   IF key$="q" OR key$="Q" THEN quit%=TRUE:ENDPROC
   IF key$="T" OR key$="t" THEN lesson%=1:ENDPROC
   IF key$="D" OR key$="d" THEN dot%=FNnextInk(dot%,ring%):PROCfiveOptions
@@ -192,7 +202,13 @@ first%=1
 IF key$="2" OR key$="n" OR key$="N" first%=2
 ENDPROC
 
+DEF FNstyle$
+IF skill%=1 THEN ="1 Builder"
+IF skill%=2 THEN ="2 Guard"
+="3 Tactician"
+
 DEF PROCsetup
+skill%=3
 size%=19:palette%=0:dot%=0:ring%=1
 DIM board%(18,18),dx%(3),dy%(3),historyX%(360),historyY%(360)
 DIM results%(3),solved%(6)
@@ -212,7 +228,7 @@ NEXT
 cursorx%=size% DIV 2:cursory%=size% DIV 2
 moves%=0:recorded%=0:turn%=first%:state%=0:accepted%=FALSE
 winlen%=0:flash%=1:message$=""
-lastx%=-1:lasty%=-1:view%=FALSE
+lastx%=-1:lasty%=-1:view%=FALSE:inspect%=FALSE
 ENDPROC
 
 DEF PROCrestart
@@ -399,8 +415,41 @@ cursorx%=chosenx%:cursory%=choseny%
 message$="Hint: "+reason$
 ENDPROC
 
+REM Probe a move without entering it in history or touching the tally.
+DEF PROCinspect
+LOCAL x%,y%
+inspect%=FALSE
+IF state%<>0 OR turn%<>1 ENDPROC
+IF board%(cursorx%,cursory%)<>0 THEN message$="That cell is occupied. Choose another.":ENDPROC
+inspect%=TRUE:myCount%=0:theirCount%=0:mine$="":theirs$=""
+IF FNwouldwin(cursorx%,cursory%,1) THEN message$="That move wins now.":ENDPROC
+board%(cursorx%,cursory%)=1
+FOR y%=0 TO size%-1
+  FOR x%=0 TO size%-1
+    IF board%(x%,y%)=0 THEN
+      IF FNwouldwin(x%,y%,1) THEN
+        myCount%+=1
+        IF myCount%<=3 mine$+=CHR$(65+x%)+STR$(y%+1)+" "
+      ENDIF
+      IF FNwouldwin(x%,y%,2) THEN
+        theirCount%+=1
+        IF theirCount%<=3 theirs$+=CHR$(65+x%)+STR$(y%+1)+" "
+      ENDIF
+    ENDIF
+  NEXT
+NEXT
+board%(cursorx%,cursory%)=0
+message$="Neither side can finish in one."
+IF myCount%=1 message$="One threat. Expect a block."
+IF myCount%>=2 message$="Two wins or more. One block fails."
+IF theirCount%>0 message$="Careful! The CPU can win first."
+ENDPROC
+
 DEF PROCchoose(who%)
-LOCAL x%,y%,best%,value%,attack%,defence%,blockx%,blocky%
+LOCAL x%,y%,best%,value%,attack%,defence%,blockx%,blocky%,policy%
+REM Guided positions and hints always use the full tactical evaluation.
+policy%=3
+IF who%=2 AND lesson%=0 policy%=skill%
 IF moves%=0 THEN
   chosenx%=size% DIV 2:choseny%=size% DIV 2
   reason$="Control the centre."
@@ -418,10 +467,11 @@ FOR y%=0 TO size%-1
           ENDPROC
         ENDIF
         IF blockx%<0 THEN
-          IF FNwouldwin(x%,y%,3-who%) THEN
+          IF policy%>=2 AND FNwouldwin(x%,y%,3-who%) THEN
             blockx%=x%:blocky%=y%
           ELSE
-            attack%=FNvalue(x%,y%,who%):defence%=FNvalue(x%,y%,3-who%)
+            attack%=FNvalue(x%,y%,who%):defence%=0
+            IF policy%=3 defence%=FNvalue(x%,y%,3-who%)
             value%=attack%*6+defence%*5+50-ABS(size% DIV 2-x%)-ABS(size% DIV 2-y%)
             IF value%>best% THEN
               best%=value%:chosenx%=x%:choseny%=y%
@@ -588,6 +638,7 @@ NEXT
 VDU 4
 COLOUR 1
 PRINT TAB(12,0);"F I V E F O L D"
+IF lesson%=0 PRINT TAB(1,0);"CPU ";skill%
 COLOUR 3
 IF lesson%=0 THEN
   PRINT TAB(4,1);"Wins: you ";results%(1);"  CPU ";results%(2);"  Draws ";results%(3)
@@ -597,6 +648,14 @@ ELSE
 ENDIF
 PROCfiveLegend(2)
 PRINT TAB(2,3);"Cell ";CHR$(65+cursorx%);cursory%+1;TAB(15,3);"Moves ";moves%;TAB(28,3);"Last ";last$
+IF inspect% THEN
+  COLOUR 1:PRINT TAB(1,27);message$
+  COLOUR 3
+  PRINT TAB(1,28);"Your wins ";myCount%;TAB(20,28);mine$
+  PRINT TAB(1,29);"CPU wins ";theirCount%;TAB(20,29);theirs$
+  PRINT TAB(1,30);"Move, then E again. Space places."
+  ENDPROC
+ENDIF
 IF state%>0 THEN
   PRINT TAB(1,28);"U takes back the last exchange."
 ELSE
@@ -606,7 +665,7 @@ ELSE
     PRINT TAB(1,28);"Arrows move   Space places   V wins"
   ENDIF
 ENDIF
-PRINT TAB(1,29);"H hint  U undo  C colours  ";paletteName$
+PRINT TAB(1,29);"E test  H hint  U undo  C ";paletteName$
 IF lesson%=0 THEN
   PRINT TAB(1,30);"R rematch   F setup/tactics   Q quit"
 ELSE

@@ -118,8 +118,10 @@ export async function checkConsumer(page, origin) {
                     const data = ctx.getImageData(0, y, canvas.width, canvas.height - y).data;
                     return new Set(new Uint32Array(data.buffer)).size;
                 };
+                const stock = document.querySelector('[data-testid=bw-vdu-terminal] canvas');
                 return {
-                    stock: colours(document.querySelector('[data-testid=bw-vdu-terminal] canvas')),
+                    stock: colours(stock), size: [stock.width, stock.height],
+                    bottom: stock.height === 512 ? colours(stock, 256) : 0,
                     warnings: document.querySelector('[data-testid=bw-vdu-unsupported]')?.textContent || '',
                     starter: colours(window.alternate), lower: colours(window.alternate, 256),
                     unsupported: [...window.starter.unsupported],
@@ -128,6 +130,11 @@ export async function checkConsumer(page, origin) {
             });
             console.log(label, report);
             assert.ok(report.stock > 1, label + ' Brickwright preview was blank');
+            if (process.env.CRISP_BASIC_FULL_VDU === '1') {
+                assert.deepEqual(report.size, [640, 512], label);
+                assert.equal(report.warnings, '', label);
+                assert.ok(report.bottom > 1, label + ' lower half of Brickwright preview was blank');
+            }
             assert.ok(report.starter > 1, label + ' starter display was blank');
             assert.deepEqual(report.unsupported, [], label);
             assert.ok(report.lower > 1, label + ' lower 16 rows were blank');

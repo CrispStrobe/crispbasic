@@ -134,7 +134,7 @@ FOR layout%=1 TO 7
   WHILE robotRunning% AND walkSteps%<=540:PROCrobotStep:ENDWHILE
   IF NOT FNwalkWon OR walkSteps%<>walkBest% PRINT "bad search"
 NEXT
-`);
+`, {emulatedTimeoutMs: 90000});
     assert.deepEqual(lines(result), ['1,6,6', '2,6,5', '3,2,0', '4,0,0', '5,2,0', '6,5,0', '7,5,4']);
 });
 

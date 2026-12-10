@@ -34,3 +34,9 @@ test('Fivefold independently selects contrasting markers and carries both choice
     assert.match(text, /You cyan dot[\s\S]*CPU white ring[\s\S]*You cyan dot[\s\S]*CPU red ring/);
     assert.match(text, /Moves 0[\s\S]*You red dot[\s\S]*CPU gold ring[\s\S]*Night/);
 });
+
+test('Fivefold switches opponents and previews both future wins before the first move', async t => {
+    const {text} = await runSDL(t,'gomoku','',{main:true,keys:'llttthe q'});
+    assert.match(text,/3 Tactician[\s\S]*1 Builder[\s\S]*2 Guard/);
+    assert.match(text,/One block fails[\s\S]*Your wins 2[\s\S]*L10 J12[\s\S]*Solved 1\/6/);
+});

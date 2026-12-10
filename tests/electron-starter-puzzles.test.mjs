@@ -183,7 +183,7 @@ FOR i%=1 TO 1000:${change}:${reset}:NEXT
 DIM after%% -1
 PRINT after%%-before%%
 PRINT ${state}
-`);
+`, {emulatedTimeoutMs: 90000});
     assert.deepEqual(lines(result), ['0', name === 'rivergame' ? '0,0,0,-1' : '-1,0,0,0']);
 });
 

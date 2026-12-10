@@ -99,3 +99,43 @@ PRINT NOT lost% AND stormPhase%=0 AND stormBest%(2)=60 AND best%=0
     assert.deepEqual(lines(r), ['4,30,55', '1,0,742,60', '60,60,30,5,55',
         '0,0,0,1,0,60', '0,60,0', '-1,0', '-1']);
 });
+
+test('Fivefold compares a fork, a race and both ends of a four without altering a single stone', async t => {
+    const result = await runBasic(t, 'gomoku', `
+PROCsetup:lesson%=3:PROCrestart
+cursorx%=9:cursory%=9:PROCinspect
+PRINT mine$;"|";theirs$;"|";message$
+PRINT recorded%;",";board%(9,9);",";moves%;",";turn%
+lesson%=5:PROCrestart
+cursorx%=10:cursory%=9:PROCinspect
+PRINT message$
+cursorx%=10:cursory%=4:PROCinspect
+PRINT theirs$;"|";message$
+lesson%=0:PROCnew
+FOR i%=6 TO 9:board%(10,i%)=2:NEXT
+cursorx%=10:cursory%=5:PROCinspect:PRINT theirs$
+cursory%=10:PROCinspect:PRINT theirs$
+cursory%=7:PROCinspect:PRINT message$
+`);
+    assert.deepEqual(result.text.trim().split(/\r?\n/).map(s => s.replace(/ +/g,' ').trim()), [
+        'L10 J12 ||Two wins or more. One block fails.', '0,0,12,1','That move wins now.',
+        'K10 |Careful! The CPU can win first.', 'K11','K6','That cell is occupied. Choose another.'
+    ]);
+});
+
+test('Fivefold Builder, Guard and Tactician differ on blocking a four and preventing a fork', async t => {
+    const result = await runBasic(t,'gomoku', `
+PROCsetup
+FOR skill%=1 TO 3
+  lesson%=1:PROCrestart:lesson%=0:PROCchoose(2)
+  PRINT reason$
+  lesson%=3:PROCrestart:lesson%=0:PROCchoose(2)
+  PRINT reason$
+NEXT
+`);
+    assert.deepEqual(result.text.trim().split(/\r?\n/),[
+        'Make two winning threats.','Build an open line.',
+        'Block an immediate win.','Build an open line.',
+        'Block an immediate win.','Stop a double threat.'
+    ]);
+});

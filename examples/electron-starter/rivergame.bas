@@ -20,10 +20,12 @@ ON
 ENDPROC
 
 DEF PROCriverKey(key$)
-LOCAL cargo%,guided%,trace%
+LOCAL cargo%
 IF LEN(key$)<>1 ENDPROC
 IF ASC(key$)>=97 AND ASC(key$)<=122 key$=CHR$(ASC(key$)-32)
+IF riverPage%>0 THEN PROCriverLabKey(key$):ENDPROC
 CASE key$ OF
+  WHEN "L":riverPage%=1
   WHEN "Q":riverQuit%=TRUE
   WHEN "H":PROCriverHint
   WHEN "T":riverTrace%=NOT riverTrace%
@@ -33,10 +35,7 @@ CASE key$ OF
   WHEN "X":PROCriverCancel
   WHEN "U"
     IF riverStage%>0 THEN PROCriverCancel ELSE PROCriverUndo
-  WHEN "R"
-    guided%=riverGuided%:trace%=riverTrace%
-    PROCriverReset
-    riverGuided%=guided%:riverTrace%=trace%
+  WHEN "R":PROCriverPuzzle(riverPuzzle%)
   WHEN " ",CHR$(13)
     IF riverStage%=1 THEN
       PROCriverDestination(1-bank%(0))
@@ -99,27 +98,33 @@ ENDPROC
 
 DEF PROCriverReset
 PRIVATE riverAllocated%
-LOCAL item%
 IF NOT riverAllocated% THEN
   DIM bank%(3),riverHistory%(127),riverCargo%(127)
   DIM riverQueue%(15),riverSeen%(15),riverFirst%(15),riverDistance%(15)
+  DIM learn%(7)
+  REM LEARN LOAD
   riverAllocated%=TRUE
 ENDIF
-FOR item%=0 TO 3
-  bank%(item%)=0
-NEXT
-riverStatus%=1:riverMoves%=0:riverHistoryCount%=0
 riverTrace%=FALSE:riverGuided%=FALSE:riverQuit%=FALSE
+PROCriverPuzzle(1)
+ENDPROC
+
+DEF PROCriverPuzzle(number%)
+IF number%<1 OR number%>5 ENDPROC
+riverPuzzle%=number%:riverPage%=0:riverTest%=0:riverGoal%=15:riverPar%=7
+PROCriverState(0)
+IF number%=2 OR number%=3 riverPar%=5
+IF number%=4 riverGoal%=10:riverPar%=6
+IF number%=5 THEN riverGoal%=0:PROCriverState(15)
+riverStatus%=1:riverMoves%=0:riverHistoryCount%=0:riverCounted%=FALSE
 PROCriverCancel
 ENDPROC
 
 DEF FNriverSafe
-IF bank%(0)=bank%(2) THEN =-1
-IF bank%(1)=bank%(2) OR bank%(2)=bank%(3) THEN =0
-=-1
+=FNriverSafeState(FNriverState)
 
 DEF FNriverWon
-=(bank%(0)=1 AND bank%(1)=1 AND bank%(2)=1 AND bank%(3)=1)
+=(FNriverState=riverGoal%)
 
 DEF FNriverState
 =bank%(0)+2*bank%(1)+4*bank%(2)+8*bank%(3)
@@ -133,11 +138,18 @@ NEXT
 ENDPROC
 
 DEF FNriverSafeState(state%)
-LOCAL farmer%,fox%,chicken%,grain%
+=(FNriverRisk(state%)=0)
+
+REM Return the two independent hazards as bits. A boat can leave both behind.
+DEF FNriverRisk(state%)
+LOCAL farmer%,fox%,chicken%,grain%,risk%
 farmer%=state% MOD 2:fox%=(state% DIV 2) MOD 2
 chicken%=(state% DIV 4) MOD 2:grain%=(state% DIV 8) MOD 2
-IF farmer%=chicken% THEN =-1
-=(fox%<>chicken% AND chicken%<>grain%)
+IF farmer%=chicken% =0
+risk%=0
+IF fox%=chicken% AND riverPuzzle%<>3 risk%+=1
+IF chicken%=grain% AND riverPuzzle%<>2 risk%+=2
+=risk%
 
 DEF FNriverCrossing(state%,cargo%)
 LOCAL mask%
@@ -182,7 +194,19 @@ bank%(0)=1-bank%(0)
 IF cargo%>0 THEN bank%(cargo%)=bank%(0)
 riverMoves%+=1:riverStatus%=1
 IF NOT FNriverSafe THEN riverStatus%=2
-IF FNriverWon THEN riverStatus%=3
+PROCriverCount(2)
+IF riverStatus%=2 PROCriverCount(3)
+IF FNriverWon THEN
+  riverStatus%=3
+  REM Replaying a final step with undo cannot earn extra completions.
+  IF NOT riverCounted% THEN
+    riverCounted%=TRUE
+    PROCriverCount(0)
+    IF riverMoves%=riverPar% PROCriverCount(1)
+    learn%(7)=learn%(7) OR (1 << (riverPuzzle%-1))
+  ENDIF
+ENDIF
+PROCriverRecord
 ENDPROC
 
 DEF PROCriverUndo
@@ -195,35 +219,39 @@ riverFeedback$="Crossing undone. Try another passenger."
 ENDPROC
 
 DEF PROCriverHint
-LOCAL state%,head%,tail%,current%,cargo%,next%,item%
+PROCriverCount(6):PROCriverRecord
 riverHintCargo%=-1:riverHintSteps%=0:riverFeedback$=""
 IF riverStatus%=2 THEN riverHint$="U undoes the unsafe crossing.":ENDPROC
-IF FNriverWon THEN riverHint$="Seven crossings is the shortest route.":ENDPROC
+IF FNriverWon THEN
+  IF riverPar%=7 THEN riverHint$="Seven crossings is the shortest route." ELSE riverHint$="Fewest crossings: "+STR$(riverPar%)
+  ENDPROC
+ENDIF
+PROCriverSearch(FNriverState)
+riverHintCargo%=riverFirst%(riverGoal%):riverHintSteps%=riverDistance%(riverGoal%)
+riverHint$="Hint: "+FNriverPassenger$(riverHintCargo%)+"; "+STR$(riverHintSteps%)+" crossings left."
+ENDPROC
+
+DEF PROCriverSearch(state%)
+LOCAL head%,tail%,current%,cargo%,next%,item%
 FOR item%=0 TO 15
   riverSeen%(item%)=0:riverFirst%(item%)=-1:riverDistance%(item%)=0
 NEXT
-state%=FNriverState
 riverQueue%(0)=state%:riverSeen%(state%)=1:head%=0:tail%=1
 REM Breadth-first search reveals only the next safe move, never plays it.
-WHILE head%<tail% AND riverHintCargo%<0
+WHILE head%<tail% AND riverSeen%(riverGoal%)=0
   current%=riverQueue%(head%):head%+=1
-  IF current%=15 THEN
-    riverHintCargo%=riverFirst%(current%):riverHintSteps%=riverDistance%(current%)
-  ELSE
-    FOR cargo%=0 TO 3
-      next%=FNriverNext(current%,cargo%)
-      IF next%>=0 THEN
-        IF riverSeen%(next%)=0 AND tail%<16 THEN
-          riverSeen%(next%)=1:riverQueue%(tail%)=next%:tail%+=1
-          riverDistance%(next%)=riverDistance%(current%)+1
-          riverFirst%(next%)=riverFirst%(current%)
-          IF current%=state% riverFirst%(next%)=cargo%
-        ENDIF
+  FOR cargo%=0 TO 3
+    next%=FNriverNext(current%,cargo%)
+    IF next%>=0 THEN
+      IF riverSeen%(next%)=0 AND tail%<16 THEN
+        riverSeen%(next%)=1:riverQueue%(tail%)=next%:tail%+=1
+        riverDistance%(next%)=riverDistance%(current%)+1
+        riverFirst%(next%)=riverFirst%(current%)
+        IF current%=state% riverFirst%(next%)=cargo%
       ENDIF
-    NEXT
-  ENDIF
+    ENDIF
+  NEXT
 ENDWHILE
-riverHint$="Hint: "+FNriverPassenger$(riverHintCargo%)+"; "+STR$(riverHintSteps%)+" crossings left."
 ENDPROC
 
 DEF FNriverPassenger$(cargo%)
@@ -250,17 +278,18 @@ IF riverFeedback$<>"" THEN =riverFeedback$
 IF riverStage%=1 THEN ="1 Near / 2 Far / Space for opposite"
 IF riverStage%=2 THEN
   IF FNriverSafeState(riverPreview%) THEN ="Safe. SPACE to cross, X to cancel."
-  IF (riverPreview% DIV 2) MOD 2=(riverPreview% DIV 4) MOD 2 THEN ="Risk: fox eats chicken! SPACE / X"
+  IF FNriverRisk(riverPreview%) AND 1 THEN ="Risk: fox eats chicken! SPACE / X"
   ="Risk: chicken eats grain! SPACE / X"
 ENDIF
 IF riverStage%=3 THEN ="Docked. SPACE to land, X to cancel."
 IF riverStatus%=0 THEN ="Choose someone on the farmer's bank."
 IF riverStatus%=2 THEN
-  IF bank%(1)=bank%(2) THEN ="Fox and chicken alone! U undoes."
+  IF FNriverRisk(FNriverState) AND 1 THEN ="Fox and chicken alone! U undoes."
   ="Chicken and grain alone! U undoes."
 ENDIF
 IF riverStatus%=3 THEN
-  IF riverMoves%=7 THEN ="SAFE ACROSS! A shortest solution."
+  IF riverMoves%=riverPar% THEN ="SAFE ACROSS! A shortest solution."
+  IF riverPar%<>7 THEN ="SAFE ACROSS! Try for "+STR$(riverPar%)+" crossings."
   ="SAFE ACROSS! Can you do it in seven?"
 ENDIF
 IF riverGuided% THEN ="Board one passenger, or choose 0."
@@ -292,6 +321,7 @@ DEF PROCriverDraw
 LOCAL item%,x%,y%,wave%,side%
 
 CLS
+IF riverPage%>0 THEN PROCriverLabDraw:ENDPROC
 COLOUR 2:PRINT TAB(0,0);"RIVERGAME"
 IF riverGuided% THEN
   PRINT TAB(11,0);"B Quick play"
@@ -299,12 +329,18 @@ ELSE
   PRINT TAB(11,0);"B Guided boat"
 ENDIF
 PRINT TAB(30,0);"T Trace"
+PRINT TAB(0,1);"L Lab";TAB(10,1);FNriverTitle$(riverPuzzle%)
 COLOUR 3
 IF riverTrace% THEN
   PROCriverTrace
 ELSE
-  PRINT TAB(0,2);"Fox + chicken / chicken + grain need"
-  PRINT TAB(0,3);"the farmer nearby. Boat: one passenger."
+  IF riverPuzzle%=1 THEN
+    PRINT TAB(0,2);"Fox + chicken / chicken + grain need"
+    PRINT TAB(0,3);"the farmer nearby. Boat: one passenger."
+  ELSE
+    PRINT TAB(0,2);FNriverRule$
+    PRINT TAB(0,3);"Goal   ";FNriverBank$(riverGoal%,0);TAB(17,3);"M=farmer";TAB(29,3);FNriverBank$(riverGoal%,1)
+  ENDIF
 ENDIF
 PRINT TAB(3,5);"NEAR BANK":PRINT TAB(28,5);"FAR BANK"
 GCOL 0,1
@@ -359,7 +395,7 @@ CASE riverStage% OF
   WHEN 1:PRINT TAB(0,25);"1 BOARD   ";FNriverPassenger$(riverAboard%);"   X cancel"
   WHEN 2:PRINT TAB(0,25);"2 CHECK   ";FNriverPassenger$(riverAboard%);"   Space sails"
   WHEN 3:PRINT TAB(0,25);"3 ARRIVE  ";FNriverPassenger$(riverAboard%);"   X cancel"
-  OTHERWISE:PRINT TAB(0,25);"Crossings ";riverMoves%;"   Undo ";riverHistoryCount%;"   Goal 7"
+  OTHERWISE:PRINT TAB(0,25);"Crossings ";riverMoves%;"   Undo ";riverHistoryCount%;"   Goal ";riverPar%
 ENDCASE
 COLOUR 3
 PRINT TAB(0,26);FNriverMessage$
@@ -405,5 +441,157 @@ IF item%=3 THEN
     MOVE x%+offset%,y%+40:DRAW x%+offset%+16,y%+56
   NEXT
   GCOL 0,3:RECTANGLE FILL x%-48,y%-24,96,8
+ENDIF
+ENDPROC
+
+REM The lab reads the play state. Only puzzle selection or an explicit
+REM confirmation after a prediction can replace the current journey.
+DEF PROCriverCount(index%)
+IF learn%(index%)<9999 learn%(index%)+=1
+ENDPROC
+
+DEF PROCriverRecord
+REM LEARN SAVE
+ENDPROC
+
+DEF FNriverTitle$(number%)
+CASE number% OF
+  WHEN 1:="1 Everyone across"
+  WHEN 2:="2 Sealed grain"
+  WHEN 3:="3 Friendly fox"
+  WHEN 4:="4 Leave F + G far"
+  WHEN 5:="5 Everyone back"
+ENDCASE
+=""
+
+DEF FNriverRule$
+IF riverPuzzle%=2 ="Only fox + chicken need supervision."
+IF riverPuzzle%=3 ="Only chicken + grain need supervision."
+="Guard fox + chicken, chicken + grain."
+
+DEF FNriverWhy$(risk%)
+CASE risk% OF
+  WHEN 0:="Safe. Nobody here needs a guard."
+  WHEN 1:="The fox could catch the chicken."
+  WHEN 2:="The chicken could eat the grain."
+  WHEN 3:="Both pairs would be unguarded."
+ENDCASE
+=""
+
+DEF PROCriverLabKey(key$)
+LOCAL cargo%,choice%
+IF key$="Q" THEN riverQuit%=TRUE:ENDPROC
+IF key$="L" OR key$="X" THEN riverPage%=0:ENDPROC
+CASE riverPage% OF
+  WHEN 1
+    IF INSTR("12345",key$)>0 THEN PROCriverPuzzle(VAL(key$)):ENDPROC
+    IF key$="T" AND riverHistoryCount%>0 riverPage%=2:riverStep%=riverHistoryCount%-1
+    IF key$="C" AND riverStatus%<2 riverPage%=3
+  WHEN 2
+    IF (key$=CHR$(136) OR key$="1") AND riverStep%>0 riverStep%-=1
+    IF (key$=CHR$(137) OR key$="2") AND riverStep%+1<riverHistoryCount% riverStep%+=1
+    IF key$=" " riverPage%=1
+  WHEN 3
+    cargo%=INSTR("0FCG",key$)-1
+    IF FNriverCrossing(FNriverState,cargo%)>=0 THEN
+      riverTest%=cargo%:riverPage%=4
+    ENDIF
+  WHEN 4
+    IF INSTR("0123",key$)>0 THEN
+      choice%=VAL(key$)
+      riverAnswer%=choice%
+      PROCriverCount(5)
+      IF choice%=FNriverRisk(FNriverCrossing(FNriverState,riverTest%)) PROCriverCount(4)
+      PROCriverRecord
+      riverPage%=5
+    ENDIF
+  WHEN 5
+    IF key$="C" riverPage%=3
+    IF key$=" " OR key$=CHR$(13) THEN
+      riverPage%=0
+      PROCriverCancel
+      IF riverGuided% THEN PROCriverBoard(riverTest%) ELSE PROCriverMove(riverTest%)
+    ENDIF
+ENDCASE
+ENDPROC
+
+DEF PROCriverLabDraw
+LOCAL item%,before%,cargo%,after%,risk%
+COLOUR 2:PRINT TAB(1,1);"RIVER LAB";TAB(15,1);FNriverTitle$(riverPuzzle%)
+COLOUR 3:PRINT TAB(1,3);FNriverRule$
+IF riverPage%=1 THEN
+  COLOUR 2:PRINT TAB(1,5);"Start a new puzzle";TAB(30,5);"Solved"
+  FOR item%=1 TO 5
+    COLOUR 3:PRINT TAB(1,5+item%*2);FNriverTitle$(item%)
+    IF learn%(7) AND (1 << (item%-1)) THEN COLOUR 2:PRINT TAB(32,5+item%*2);"OK"
+  NEXT
+  COLOUR 2
+  IF riverHistoryCount%>0 THEN PRINT TAB(1,18);"T  Replay each decision" ELSE PRINT TAB(1,18);"T  Replay after your first crossing"
+  IF riverStatus%<2 THEN PRINT TAB(1,20);"C  Predict a crossing" ELSE PRINT TAB(1,20);"Undo or restart to predict again."
+  COLOUR 3
+  PRINT TAB(1,23);"Wins ";learn%(0);TAB(20,23);"Shortest ";learn%(1)
+  PRINT TAB(1,24);"Crossings ";learn%(2);TAB(20,24);"Unsafe ";learn%(3)
+  PRINT TAB(1,25);"Correct ";learn%(4);"/";learn%(5);TAB(20,25);"Hints ";learn%(6)
+ELSE
+  before%=FNriverState:cargo%=riverTest%
+  IF riverPage%=2 THEN
+    before%=riverHistory%(riverStep%):cargo%=riverCargo%(riverStep%)
+    PRINT TAB(1,5);"Replay crossing ";riverMoves%-riverHistoryCount%+riverStep%+1;"/";riverMoves%
+  ELSE
+    PRINT TAB(1,5);"Predict before you cross"
+  ENDIF
+  COLOUR 2
+  PRINT TAB(1,7);"M=farmer";TAB(14,7);"Near";TAB(28,7);"Far"
+  COLOUR 3
+  PRINT TAB(1,9);"Before";TAB(14,9);FNriverBank$(before%,0);TAB(28,9);FNriverBank$(before%,1)
+  IF riverPage%=3 THEN
+    PRINT TAB(1,12);"Who goes with the farmer?"
+    FOR item%=0 TO 3
+      IF FNriverCrossing(before%,item%)>=0 PRINT TAB(4,14+item%*2);FNriverPassenger$(item%)
+    NEXT
+  ELSE
+    after%=FNriverCrossing(before%,cargo%):risk%=FNriverRisk(after%)
+    PRINT TAB(1,11);"On board    ";FNriverPassenger$(cargo%)
+    IF riverPage%=4 THEN
+      PRINT TAB(1,14);"Which danger will you leave behind?"
+      PRINT TAB(4,17);"0  Safe"
+      PRINT TAB(4,19);"1  Fox + chicken"
+      PRINT TAB(4,21);"2  Chicken + grain"
+      PRINT TAB(4,23);"3  Both pairs"
+    ELSE
+      PROCriverExplain(before%,after%,risk%)
+    ENDIF
+  ENDIF
+ENDIF
+COLOUR 2:PRINT TAB(1,29);"L or X  Back to boat         Q Quit"
+ENDPROC
+
+DEF PROCriverExplain(before%,after%,risk%)
+LOCAL distance%
+PRINT TAB(1,13);"After";TAB(14,13);FNriverBank$(after%,0);TAB(28,13);FNriverBank$(after%,1)
+COLOUR 2
+IF riverPage%=5 THEN
+  IF riverAnswer%=risk% THEN PRINT TAB(1,15);"Correct!" ELSE PRINT TAB(1,15);"Check again. Answer ";risk%
+ENDIF
+PRINT TAB(1,17);"Left alone   ";FNriverBank$(after%,before% MOD 2)
+COLOUR 3
+PRINT TAB(1,19);FNriverWhy$(risk%)
+IF risk%=0 THEN
+  PROCriverSearch(before%):distance%=riverDistance%(riverGoal%)
+  PROCriverSearch(after%)
+  PRINT TAB(1,21);"Distance to goal ";distance%;" -> ";riverDistance%(riverGoal%)
+  IF riverDistance%(riverGoal%)<distance% THEN
+    PRINT TAB(1,23);"One step closer."
+  ELSE
+    PRINT TAB(1,23);"A safe detour. Try another passenger."
+  ENDIF
+ELSE
+  PRINT TAB(1,21);"Try taking the chicken away."
+ENDIF
+COLOUR 2
+IF riverPage%=2 THEN
+  PRINT TAB(1,26);"1/2 or arrows  Browse    Space  Lab"
+ELSE
+  IF riverGuided% THEN PRINT TAB(1,26);"Space  Board       C  Predict again" ELSE PRINT TAB(1,26);"Space  Cross       C  Predict again"
 ENDIF
 ENDPROC

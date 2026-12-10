@@ -242,18 +242,66 @@ animation speed, presets and additional families are independent choices.
 
 ## ISLAND
 
-An original palm island cycles through day, dusk and night every 36 seconds.
-The sky changes every 12 seconds, with moving clouds, a setting sun,
-reflections and a crescent moon with stars. 1/2/3 holds the chosen light
-while the sea continues. A restores the cycle. P or Space pauses the clock.
-B adds a boat. T adds wind, moving the water and swaying the palms. Automatic
-gusts in the last third of each cycle are independent of the lighting hold.
+The cove cycles through day, dusk and night every 36 seconds. The sky
+changes every 12 seconds. Look for passing birds, drifting clouds, a
+setting sun, reflections and a crescent moon. **1/2/3** holds a chosen
+light. **A** restores the cycle. **P** or **Space** pauses the animation.
+**B** adds a sailboat to the free scene. **T** adds wind. Automatic gusts
+in the last third of each cycle are independent of the lighting hold.
 
-`PROCislandSea` redraws a bounded sea region, restores the island/palms and adds
-the boat when selected. `PROCislandBoat` retains its bounded repeating motion
-API. `FNcoastY` shapes the sand and grass edges; `FNwaveY` gives the base
-height of each rendered wave, with an additional component in rough weather.
-Full SDL checks and visual inspection cover the resulting scene composition.
+**W** opens the wave lab and **S** opens sailing school. Press the same
+key again to return to the cove or the other key to switch directly.
+Both activities keep their settings when switching. **H** opens field
+notes, suspending time until you press a key. **Q** exits from any view.
+
+### Wave lab
+
+The turquoise curve shows an ideal travelling wave. Watch the white float
+at x = 160. It moves vertically while crests pass it. The turquoise ruler
+below spans one wavelength. Use **C** for a dashed gold comparison wave
+with amplitude 48, wavelength 480 and period 3.20 seconds. It starts in
+phase with your wave at the float. Try changing one setting at a time.
+
+| Keys | What changes |
+| --- | --- |
+| Up / Down | Amplitude from 0 to 96 in steps of 12. The crest is one amplitude above the centre line. |
+| Left / Right | Period from 0.80 to 6.40 seconds in steps of 0.40 seconds. |
+| + / − | Wavelength from 160 to 960 in steps of 80. |
+| N | Advance by exactly one quarter of your current period and pause. Four steps make one cycle. |
+| Enter | Check the current experiment. A wrong answer reveals a hint. |
+| R | Restore the original wave and restart the three experiments. |
+
+Try **P W**, then **Down Down Enter** to reach amplitude 24.
+Press **Right** eight times, then **Enter**. At length 480 and period
+6.40 seconds the speed is 75 graphics units per second. Try **+ + +**,
+then **Left** four times and **Enter**. Length 720 divided by 4.80 seconds
+restores the original speed of 150. Length 960 with a 6.40-second period
+works too. The display rounds speed. The checks use the full ratio.
+
+### Sailing school
+
+Steer the gold dot on the boat using the arrows. Visit each ring as it
+turns gold, then dock at the square. On course 2 check the drift forecast
+before every sideways move. A current can shift you one row up or down.
+Vertical moves stay in the same column. Course 3 adds triangular reefs.
+A blocked move leaves the boat and its log unchanged. Sailing is turn-based
+and remains available while the sky is paused.
+
+**G** suggests a first move and the shortest remaining distance to the
+current target. The search uses the same current and reef rules as the
+boat. **U** takes back a move, including any buoy reached. The log holds
+200 moves and the wake shows the most recent twelve. **R** restarts the
+course. **Enter** after docking advances to the next course, wrapping
+after course 3. Each course remembers its best result in the current run.
+Try to match the tested routes of 20, 18 and 18 moves.
+
+The open sea uses `FNcoastY`, `FNwaveY` and `PROCislandBoat`. The wave lab
+uses `FNwaveOffset` and `FNwaveSpeed`. Both the boat and the breadth-first
+hint search use `FNsailNext`. Native and SDL tests in
+`tests/electron-starter-island.test.mjs` and
+`tests/electron-starter-island-sdl.test.mjs` cover the three courses,
+experiments, blocked moves, undo, German controls and the float's actual
+pixel displacement after a quarter period.
 
 ## PLANETS
 

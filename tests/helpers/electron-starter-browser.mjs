@@ -42,6 +42,8 @@ export async function playStarter(page, url) {
         assert.equal(await page.textContent('#status'), status, id);
         assert.equal(await page.textContent('#warning'), '', id);
     };
+    // The served player fetches the manifest and menu after module startup.
+    await page.waitForSelector('#activity:enabled');
     const ids = await page.locator('#activity option').evaluateAll(options => options.map(o => o.value));
     assert.equal(new Set(ids).size, 18);
     await page.selectOption('#activity', ids[0]);
@@ -183,8 +185,11 @@ export async function workshops(page, url) {
             document.activeElement === document.querySelector('canvas'), id);
         assert.equal(await page.textContent('#warning'), '');
     };
+    await page.selectOption('#slot', '2');
     await page.click('#tape');
     await stopAt('INTRO');
+    assert.match(await page.textContent('#trip'),/Learner 2/);
+    assert.equal(await page.isDisabled('#slot'), true);
     await press('t');
     await page.fill('#entry','12:34:45');
     await press('Enter','Space','n','n','Space');

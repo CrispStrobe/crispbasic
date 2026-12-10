@@ -45,6 +45,29 @@ to change the whole program. Start runs your version. Try changing the first
 **Restore** to undo your changes or **Save .bas** to download the listing.
 Each language has its own drafts in memory until the page reloads.
 
+### Practise with a learner profile
+
+Choose **Learner 1, 2 or 3** above the activity list before starting a
+program or a tour. English and German share the same progress. In KEYBOARD
+try **1**, type `xa`, then press **Tab**, **9** and **Enter**. You just made
+and corrected one mistake on A. The coach now brings A back between other
+keys. Try **8** to start the ten-stage finger course.
+
+The browser keeps numbers for KEYBOARD, GREETER and RIVERGAME in local
+storage. This includes the keyboard layout, per-character results, course
+stage, completed river puzzles and prediction scores. Visitor names,
+phrases, the order of keystrokes and custom exercise text stay out of these
+records. Leave a typing exercise with **Tab** to record your latest attempts
+before closing the page. Select the program and learner while stopped and
+choose **Clear these results** to reset just that record.
+
+Use the same browser and location to resume. Moving an offline file or
+clearing site data may make records unavailable. If storage is blocked the
+page shows a warning and keeps results until reload. Standalone native
+programs keep their progress for one run. Edited BASIC runs separately
+without access to the score book. Use **Touch layout** to switch the key
+positions manually in a KEYBOARD draft.
+
 ### Keep a tune or a drawing
 
 * In **PIANO** play a tune. Choose **Save tune** while it is running. The
@@ -182,27 +205,41 @@ standalone runtime or an original-Electron tape image.
 | Activity | What it offers | Main controls |
 | --- | --- | --- |
 | **INTRO** | Guided cassette and book tours, recorder practice and a running clock. | G opens the index. H there teaches tape controls. B at welcome opens the book. Space opens the browser. |
-| **KEYBOARD** | Six lessons including symbols, Caps Lock and a timed hunt with per-key and average times. | L cycles UK, US and German guides. Choose 1–6. Space continues, Tab returns to lessons. |
+| **KEYBOARD** | Timed hunts, ten stages of touch typing and coaching for individual keys. | 1–6 lessons, 7 coach, 8 finger course, 9 progress, 0 custom text. L changes layout. Tab returns to lessons. |
 | **SKETCH** | Seven inks, mirrored strokes, variable brushes and live previews. | Arrows move. 1–7 ink, 0 erase, 8 travel. L/B/O/T line, box, oval, triangle. Space fills a shape. G previews a bucket fill, R mirrors, E sets width. Enter applies, X cancels, U/Y undo/redo, H helps. |
 | **PIANO** | Compose up to 96 notes and rests, edit phrases, practise by ear. | Tab switches keyboard. Up/down octave. Left/right selects a note. R inserts. 2/4/8 sets length, Space rests, 5 undoes. 6 marks a phrase, 7 loops it, 3 tests your ear. ? shows help. |
-| **DODGEMS** | Choose streets or three linked rings. A circle previews your destination. | T while paused changes course. P starts. Arrows steer on streets. I/O queues an inward/outward crossing, K cancels. 1–9 adjusts speed. |
+| **DODGEMS** | Cross three rings or navigate streets against a rival that switches to interception on board 4. | H teaches. P starts or pauses. T changes track and V changes rival while paused. Arrows steer, I/O queue a lane, 1–9 set speed. J next junction, N step, B brake, U rewind. |
 | **BIORHYTHMS** | Date arithmetic and three sine waves. A maths exercise with no health prediction. | Return for a sample or enter two dates. Arrows browse, 1–3 isolate, 0 restores all. Z zooms, J jumps, H explains, R edits. |
 | **CLOCK** | Live analogue and digital displays plus a separate six-round practice dial. | Return at hours for noon. 1/2/3 selects a view, 4 resets. L enters a lesson or returns to the running clock. Type four digits or use arrows, then Enter. |
-| **GOMOKU** | Choose the first player and board colours. Try to make five on a 19 × 19 board. | T opens six tactical positions. V marks wins. C changes palette, D/O the pieces in setup. Arrows or Z/X and colon/slash move. Space places, H explains a move, U takes back, R restarts. Wins and draws persist across rematches. |
-| **MESSAGE** | Turn over the cassette and see what comes next. | Space flips and continues. B turns back. |
+| **GOMOKU** | Play on a 19 × 19 board or solve six tactics puzzles. | L sets the opponent at setup. T opens puzzles. Tap a cell or move with arrows, E tests, Space plays. H suggests, V marks wins, U undoes. |
+| **MESSAGE** | Cue five demonstrations on a practice recorder. | Space flips the tape. L opens the deck. P plays, S stops, N chooses a target, F advances, R rewinds. |
 | **PATTERNS** | Eight families, construction guides and a comparison bookmark. | Two digits for fans. F family, D preset, J variation. G guides, Space step, U back, S save, B compare. H for help, V full view. |
-| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. |
-| **BUGZAP** | Choose endless play, ten tries or Storm. | B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps. |
-| **ISLAND** | Watch the changing sky and reflections, palm movement, waves and a sailboat. | 1/2/3 holds day, dusk or night. A resumes cycling. T adds wind, B toggles the boat, P pauses. |
+| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. L reviews landings. |
+| **BUGZAP** | Choose endless play, ten tries or Storm. | B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps, L reviews attempts. |
+| **ISLAND** | Change the weather, investigate waves or sail through three courses. | 1/2/3 sets the sky. A resumes, T adds wind, B shows a boat. W opens waves, S sailing, G suggests a route, H helps. |
 | **PLANETS** | Measure moon overlap or experiment with four elliptical orbits. | 1/2 near or far. J next contact. V switches to orbits. Select 1–4 and vary eccentricity with E. A/F nearest or farthest. Arrows step or tilt, H explains. |
-| **BYE** | Review the session and pick a coding experiment. | N changes idea, Space shows the closing screen. Any key returns. |
-| **GREETER** | Teach up to eight visitors individual greetings, then visit again. | Blank name enters guided chat. N changes visitor, T teaches, S changes voice, M asks about mood, F forgets with confirmation. |
-| **RIVERGAME** | Try seven safe crossings. Check who would be left behind before committing. | B switches guided and quick play. 0 travels alone, F/C/G chooses cargo. Space confirms each stage. X cancels, T traces, H hints, U undoes. |
+| **BYE** | Edit and perform a five-line farewell loop. | L opens the workshop. E edits, arrows change repeat count and pitch, 1–3 choose ink, S steps, R runs and U undoes. Enter performs. |
+| **GREETER** | Give eight visitors their own replies for four moods. Predict the result of a change. | Enter a name. N changes visitor, T teaches, S changes voice. L edits rules, G applies a mood, P tests a prediction. |
+| **RIVERGAME** | Solve five puzzles, explain unsafe moves and compare routes. | L opens the lab. Choose 1–5, C predicts, T replays. At the river 0 travels alone, F/C/G chooses cargo. Space confirms, H hints, U undoes. |
 | **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. PAINT X stamps each step. TO and DO define and run shapes. LIST shows them. |
 | **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a small maze, 8/9/0 a large one. T walks. LAB compares 24 robots. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
 
-**Q** exits an activity. At a text prompt press Return as well. Names in GREETER and game records last for the current visit.
+**Q** exits most activities. In KEYBOARD custom typing, coaching and finger drills use **Tab**, then **Q**. At a text prompt press Return as well. Names in GREETER and game records last for the current visit.
 Use the browser project buttons before leaving PIANO or SKETCH to keep your work.
+
+## Try a decision twice
+
+- **DODGEMS** — While paused switch to rings with **T**. Press **J I 4 N O**.
+  The current crossing is locked. OUT is queued for the next bridge. Rewind
+  with **U**, then try **5 J** for a shorter crossing. Rewinding makes this
+  a practice run.
+- **GREETER** — Type `Ada`, press Enter, then **L 2 T**. Enter a new phrase,
+  press Enter and **G**. Use **P** to predict how your rules will behave.
+- **RIVERGAME** — Press **L C 0** and predict who is at risk if you leave
+  alone. Use **X** to return without taking the trip. Compare with taking
+  the chicken. After a crossing **L T** walks through the consequences.
+- **GOMOKU** — Press **T T T H E**. Look for both winning continuations
+  after J10. Can the opponent block them both with one stone?
 
 ## Four experiments to start with
 
@@ -336,9 +373,10 @@ packaged source and exercise real relocated launcher journeys. The additional va
 editions** with the independent wasm32-brickwright compiler and Node host.
 Chromium runs the interpreter in both served and offline versions. The
 Brickwright runner and React preview also accepted all 36 journeys when
-supplied with this branch’s runtime. Its stock 40 × 16 display still clips
-text and omits drawing operations. The starter canvas renders 40 × 32.
-The full Brickwright IDE has separate runtime pins.
+supplied with this branch’s runtime. [Brickwright PR #2644](https://github.com/CrispStrobe/brickwright/pull/2644)
+selects a 40 × 32 canvas for MODE 1 and 9. All 36 sampled journeys drew
+below row 16 without unsupported-operation warnings on that branch.
+Earlier 40 × 16 previews still clip. The full IDE has separate runtime pins.
 
 The [manifest](manifest.json) includes all 15 main names and the four book
 activities. Differences in timing, rules and presentation remain. See

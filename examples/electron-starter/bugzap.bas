@@ -17,6 +17,11 @@ PROCdraw
 last%=TIME:debt%=0:paint%=TIME
 REPEAT
   key$=INKEY$(1)
+  IF key$="l" OR key$="L" THEN
+    PROCreview
+    PROCdraw
+    last%=TIME:paint%=last%
+  ENDIF
   IF key$="q" OR key$="Q" quit%=TRUE
   IF key$="c" OR key$="C" THEN
     storm%=FALSE:challenge%=NOT challenge%
@@ -76,13 +81,24 @@ PRINT "Bugzap signed off."
 ENDPROC
 
 DEF PROCsetup
+historyCount%=0:historyRun%=0
 quit%=FALSE:best%=0
 beamlength=220
 difficulty%=2:challenge%=FALSE:storm%=FALSE
+shot%=FALSE
+DIM tryRun%(23),tryMode%(23),tryLevel%(23),tryNumber%(23),tryRound%(23)
+DIM tryResult%(23),tryDrop%(23),tryRunBonus%(23),tryDodge%(23),tryTotal%(23)
 DIM record%(3),recordHits%(3),stormBest%(3)
 ENDPROC
 
 DEF PROCnew
+IF shot% THEN
+  IF NOT lost% PROCtryEntry(2)
+ENDIF
+historyRun%+=1
+historyMode%=0:historyLevel%=difficulty%
+IF challenge% historyMode%=1
+IF storm% historyMode%=2
 score%=0:round%=1:shots%=0:hits%=0:streak%=0
 flash=0:award%=0:help%=FALSE
 blocked%=FALSE:dodges%=0:lastDodge%=0
@@ -272,6 +288,7 @@ IF shot% THEN
   bolty+=620*dt
   IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN
     lastDrop%=dropBonus%:lastDodge%=dodgeBonus%
+    PROCtryEntry(1)
     award%=FNnextAward:streak%+=1
     score%+=award%:hits%+=1
     flashx=bugx:flashy=bugy:flash=0.45
@@ -286,6 +303,7 @@ IF shot% THEN
     PROCround
   ELSE
     IF bolty>935 THEN
+      PROCtryEntry(0)
       shot%=FALSE:streak%=0
       IF challenge% marks$+="-"
       IF storm% THEN
@@ -302,6 +320,7 @@ IF challenge% AND LEN(marks$)=10 THEN
 ELSE
   IF bugy<=190 lost%=TRUE
   IF storm% AND NOT lost% PROCstorm(dt)
+  IF lost% AND shot% PROCtryEntry(2)
 ENDIF
 ENDPROC
 
@@ -372,7 +391,7 @@ GCOL 0,0
 RECTANGLE FILL 0,864,1280,160
 RECTANGLE FILL 0,0,1280,96
 COLOUR 2
-PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%
+PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%;TAB(33,0);"L Log"
 COLOUR 3
 IF challenge% THEN
   PRINT TAB(0,1);"TEN TRIES  ";marks$;STRING$(10-LEN(marks$),".");"  BEST ";record%(difficulty%)
@@ -482,4 +501,76 @@ PRINT TAB(4,18);"on your next hit. It stops sparks."
 PRINT TAB(4,20);"C starts ten tries or endless."
 PRINT TAB(4,21);"1 trainer / 2 normal / 3 quick"
 PRINT TAB(4,22);"H returns. P pauses. Q quits."
+ENDPROC
+
+REM A modal reader suspends the simulation. Returning restores the exact
+REM prior pause/help state and excludes reading time from the accumulator.
+DEF PROCreview
+LOCAL key$,at%,oldest%
+at%=historyCount%:oldest%=historyCount%-24+1
+IF oldest%<1 oldest%=1
+REPEAT
+  PROCreviewDraw(at%)
+  key$=GET$
+  IF key$=CHR$(136) AND at%>oldest% at%-=1
+  IF key$=CHR$(137) AND at%<historyCount% at%+=1
+  IF key$="q" OR key$="Q" quit%=TRUE
+UNTIL key$="l" OR key$="L" OR key$=" " OR quit%
+ENDPROC
+
+REM Record potential points before the round advances or a miss ends a run.
+DEF PROCtryEntry(result%)
+LOCAL k%
+k%=historyCount% MOD 24:historyCount%+=1
+tryRun%(k%)=historyRun%:tryMode%(k%)=historyMode%:tryLevel%(k%)=historyLevel%
+tryNumber%(k%)=shots%:tryRound%(k%)=round%:tryResult%(k%)=result%
+tryDrop%(k%)=dropBonus%:tryRunBonus%(k%)=FNrunBonus(streak%):tryDodge%(k%)=dodgeBonus%
+tryTotal%(k%)=score%
+IF result%=1 tryTotal%(k%)+=FNnextAward
+ENDPROC
+
+DEF PROCreviewDraw(at%)
+LOCAL k%,value%,earned%,i%,first%,mode$
+CLS
+COLOUR 2:PRINT TAB(1,1);"BUGZAP / REVIEW";TAB(24,1);at%;"/";historyCount%
+COLOUR 3
+IF shot% AND NOT lost% PRINT TAB(1,3);"Current attempt still in flight."
+IF at%=0 THEN
+  PRINT TAB(1,9);"No attempts to review yet."
+  PRINT TAB(1,12);"Try C for ten attempts."
+  PRINT TAB(1,14);"Use L after the last one."
+ELSE
+  k%=(at%-1) MOD 24
+  mode$="Endless"
+  IF tryMode%(k%)=1 mode$="Ten tries"
+  IF tryMode%(k%)=2 mode$="Storm"
+  PRINT TAB(1,5);"Game ";tryRun%(k%);TAB(14,5);mode$;TAB(28,5);"Speed ";tryLevel%(k%)
+  PRINT TAB(1,7);"Try ";tryNumber%(k%);TAB(14,7);"Round ";tryRound%(k%)
+  value%=25*tryRound%(k%)+tryDrop%(k%)+tryRunBonus%(k%)+tryDodge%(k%)
+  earned%=0
+  COLOUR 2
+  CASE tryResult%(k%) OF
+    WHEN 1:PRINT TAB(1,9);"Hit":earned%=value%
+    WHEN 0:PRINT TAB(1,9);"Miss. Streak reset."
+    WHEN 2:PRINT TAB(1,9);"Interrupted before the result."
+  ENDCASE
+  COLOUR 3
+  PRINT TAB(1,12);"Base 25 x ";tryRound%(k%);TAB(25,12);25*tryRound%(k%)
+  PRINT TAB(1,13);"Drops";TAB(24,13);"+";tryDrop%(k%)
+  PRINT TAB(1,14);"Streak";TAB(24,14);"+";tryRunBonus%(k%)
+  PRINT TAB(1,15);"Dodges";TAB(24,15);"+";tryDodge%(k%)
+  PRINT TAB(1,17);"Value ";value%;TAB(21,17);"Earned ";earned%
+  COLOUR 2:PRINT TAB(1,19);"Score after try ";tryTotal%(k%)
+  IF tryResult%(k%)=0 AND tryMode%(k%)=2 PRINT TAB(1,21);"Storm miss adds one more drop."
+  first%=historyCount%-23
+  IF first%<1 first%=1
+  FOR i%=first% TO historyCount%
+    COLOUR 3
+    IF i%=at% THEN COLOUR 2:PRINT TAB(2+i%-first%,23);"v"
+    PRINT TAB(2+i%-first%,24);MID$("-+.",tryResult%((i%-1) MOD 24)+1,1);
+  NEXT
+  COLOUR 3:PRINT TAB(1,25);"+ hit    - miss    . interrupted"
+ENDIF
+COLOUR 3:PRINT TAB(1,27);"Left older   Right newer   Last 24"
+COLOUR 2:PRINT TAB(1,29);"L or Space back             Q quit"
 ENDPROC

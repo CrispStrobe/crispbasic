@@ -3,6 +3,7 @@ import {createWasmSession, createWebAudioSoundPlayer} from '../../../browser.mjs
 import {germanStarterSource} from '../../../scripts/electron-starter-locale.mjs';
 import {openTour, prepareTour, nextStop, tourSource} from './tour.mjs';
 import {supportsWork, saveKey, workshopSource, validateWork, captureWork, sketchPoint} from './projects.mjs';
+import {learningSource, progressBook, receiveProgress, teaches} from './learning.mjs';
 import {createScreen} from './screen.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -16,6 +17,41 @@ let listing, current, cards, programs, all, slots, audio, running, tour, clock;
 const routes = document.querySelectorAll('nav button');
 const file = $('#projectFile'), saveWork = $('#saveWork'), openWork = $('#openWork');
 let receiveWork;
+const book = progressBook(() => localStorage);
+const slot = $('#slot');
+let shift = false, caps = false, layout = 0;
+for (let i = 1; i <= 3; i++) slot.add(new Option(String(i), String(i)));
+slot.onchange = () => recordPanel();
+$('#erase').onclick = () => {
+    if (running || tour || !confirm(tr('Clear this activity for this learner?', 'Dieses Programm für diese Person zurücksetzen?'))) return;
+    book.write(current.id, slot.value, null);
+    recordPanel();
+};
+function recordPanel() {
+    const {id} = current;
+    slot.disabled = !!(running || tour);
+    for (const option of slot.options) option.text = tr('Learner ', 'Person ') + option.value;
+    slot.setAttribute('aria-label', tr('Learner', 'Person'));
+    $('#record').hidden = !teaches(id);
+    if (!teaches(id)) return;
+    const v = book.read(id, slot.value);
+    const lesson = id === 'keyboard';
+    // Edited programs have no progress hooks. Their touch layout is local
+    // to the run and can be changed independently of the saved course.
+    if (lesson && (tour || !drafts.has(edition()))) layout = v?.[7] || 0;
+    const stats = !v ? tr('Ready for your first try', 'Bereit für den ersten Versuch') :
+        lesson ? [tr('Lessons ', 'Übungen ') + v[0], tr('Hits ', 'Treffer ') + v[1], tr('Misses ', 'Fehler ') + v[2]].join(' · ') :
+        (id === 'rivergame' ? v[0] + tr(' solved',' gelöst') : tr('Visits ', 'Besuche ') + v[0]) +
+            ' · ' + v[4] + '/' + v[5] + tr(' predictions correct',' richtig vorhergesagt');
+    $('#numbers').textContent = stats;
+    $('#bookTitle').textContent = tr('My progress','Mein Fortschritt');
+    $('#privacy').textContent = !tour && drafts.has(edition()) ?
+        tr('Edits run separately. Progress is paused.', 'Eigener Code läuft ohne Speicherung.') :
+        book.persistent ? tr('Only scores and settings are kept in this browser.', 'Nur Zahlen und Einstellungen bleiben in diesem Browser.') :
+        tr('Storage unavailable. Progress lasts until reload.', 'Speichern gesperrt. Fortschritt gilt bis zum Neuladen.');
+    $('#erase').textContent = tr('Clear these results', 'Ergebnisse löschen');
+    $('#erase').hidden = !v || slot.disabled;
+}
 const editions = new Map();
 const tr = (english, german) => de ? german : english;
 async function load(path) {
@@ -82,6 +118,17 @@ function sample(event) {
     catch (error) { drag = null; failure(error); }
 }
 for (const name of ['pointermove','pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,sample);
+// The board uses 19 cells between 20 lines. Tapping only moves the cursor.
+// Both the setup and board loops consume the entire three-byte packet.
+canvas.addEventListener('pointerdown', event => {
+    if (!running || !canvas.classList.contains('board') || !event.isPrimary || event.button !== 0) return;
+    const [x,y] = position(event);
+    const col = Math.floor((x-298)/36), row = Math.floor((848-y)/36);
+    if (col < 0 || col >= 19 || row < 0 || row >= 19) return;
+    canvas.focus({preventScroll:true});
+    try { running.writeInput(String.fromCharCode(30,48+col,48+row)); }
+    catch (error) { failure(error); }
+});
 // The on-screen instrument uses the same key identifiers as the BASIC
 // keyboard drawing. Black keys take precedence over the underlying whites.
 canvas.addEventListener('pointerdown', event => {
@@ -146,14 +193,68 @@ function holdButton(button, value) {
         canvas.focus();
     };
 }
+// A real key per tap, including one-shot Shift and latched capitals.
+// Unlike line input this never adds an extra Return to a typing exercise.
+function typePad() {
+    const panel = document.createElement('div');
+    panel.id = 'keyboardPad';
+    const upper = shift !== caps;
+    const letters = layout === 2 ? ['qwertzuiop','asdfghjkl','yxcvbnm'] : ['qwertyuiop','asdfghjkl','zxcvbnm'];
+    const digits = shift ? ['!"3$%^&*()', '!@#$%^&*()', '!"3$%&/()='][layout] : '1234567890';
+    function row() {
+        const el = document.createElement('div');
+        panel.append(el);
+        return el;
+    }
+    function add(line, text, send, pressed) {
+        const button = document.createElement('button');
+        button.textContent = text;
+        if (text.length > 1) button.className = 'wide';
+        if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed));
+        button.onclick = () => {
+            if (send) { key(send); shift = false; }
+            else if (text === 'Shift') shift = !shift;
+            else caps = !caps;
+            panel.replaceWith(typePad());
+            canvas.focus({preventScroll:true});
+        };
+        line.append(button);
+    }
+    for (const keys of [digits, ...letters, ';,.-/?!:']) {
+        const line = row();
+        for (const code of keys) {
+            const value = upper ? code.toUpperCase() : code;
+            add(line, value, value);
+        }
+    }
+    const line = row();
+    add(line, 'Shift', null, shift);
+    add(line, 'Caps', null, caps);
+    add(line, tr('Space','Leer'), ' ');
+    add(line, '⌫', 'Backspace');
+    add(line, 'Enter', 'Enter');
+    add(line, 'Tab', 'Tab');
+    if (!tour && drafts.has(edition())) {
+        const choose = document.createElement('button');
+        choose.className = 'wide';
+        choose.textContent = tr('Touch layout', 'Tasten') + ' · ' + ['UK','US','DE'][layout];
+        choose.onclick = () => {
+            layout = (layout + 1) % 3;
+            panel.replaceWith(typePad());
+            canvas.focus({preventScroll:true});
+        };
+        row().append(choose);
+    }
+    return panel;
+}
 function keypad(id) {
     if (!running) { $('#pad').replaceChildren(); return; }
     const sets = {
-        intro: 'GBT2LNRPHSM0123456789?', piano: (wide ? 'ZSXCFVGBNJMK,L./:OP' : 'AWSEDFTGYHUJKNP') + '1234567890R+-?', gomoku: '12THVURFCDO', bugzap: 'BZXCH123PR',
-        marslander: 'TSVZX0BNHPR', dodgems: 'TIOK123456789PHR', solver: '1234567890TBECPGNHXRU',
-        sketch: 'LBOTGREUYH123456780DFPJKNMXC+-', rivergame: '012FCGBHTUXR', clock: 'L0123456789HANR', biorhythms: '1230ZJHR',
-        patterns: '0123456789VMCPNRXFDHSBUJG', island: '123ATBP', planets: '1234VGPHEAFJ+-R', message: 'B', bye: 'N',
-        greeter: 'GNSTMFAY0123', keyboard: '123456LR'
+        intro: 'GBT2LNRPHSM0123456789?', piano: (wide ? 'ZSXCFVGBNJMK,L./:OP' : 'AWSEDFTGYHUJKNP') + '1234567890R+-?', gomoku: '12TLEHVURFCDO', bugzap: 'BZXCH123PRL',
+        marslander: 'TSVZX0BNHPRL', dodgems: 'TIOK123456789PHRNJUVB', solver: '1234567890TBECPGNHXRU',
+        sketch: 'LBOTGREUYH123456780DFPJKNMXC+-', rivergame: '012345FCGBHTUXRL', clock: 'L0123456789HANR', biorhythms: '1230ZJHR',
+        patterns: '0123456789VMCPNRXFDHSBUJG', island: '123ATBPWSHNGCRU+-', planets: '1234VGPHEAFJ+-R', message: 'BLPNSRF', bye: 'NLESRUD123',
+        greeter: 'GNSTMFAYLP01234', keyboard: ''
     };
     const keys = [...new Set(sets[id] || ''), ...Object.keys(codes).slice(0,4), ' ', 'Enter', 'Tab', 'Backspace', 'Q'];
     const labels = {ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
@@ -169,12 +270,15 @@ function keypad(id) {
             G: tr('Guides','Linien'), J: tr('Vary','Variante'), U: tr('Back','Zurück')},
         planets: {J: tr('Contact','Kontakt'), V: tr('View','Ansicht'), E: tr('Ellipse','Ellipse'),
             A: tr('Nearest','Nah'), F: tr('Farthest','Fern')},
-        island: {T: tr('Wind','Wind'), B: tr('Boat','Boot')},
-        rivergame: {H: tr('Hint','Tipp'), T: tr('Trace','Protokoll'), U: tr('Undo','Zurück')},
-        bugzap: {B: tr('Storm','Sturm'), H: tr('Help','Hilfe'), P: tr('Pause','Pause')},
-        dodgems: {I: tr('In','Innen'), O: tr('Out','Außen'), K: tr('Cancel','Abbruch'), T: tr('Track','Strecke')},
-        gomoku: {T: tr('Tactics','Taktik'), H: tr('Hint','Tipp'), V: tr('Wins','Siege'), U: tr('Undo','Zurück')},
-        marslander: {T: tr('Coach','Training'), S: tr('Survey','Karte'), V: tr('Brake','Bremsen'), H: tr('Help','Hilfe')},
+        message: {L: tr('Deck','Rekorder'), S: tr('Stop','Stopp'), P: tr('Play','Start'), R: tr('Rewind','Zurück')},
+        bye: {L: tr('Lab','Labor'), E: tr('Edit','Ändern'), S: tr('Step','Schritt'), R: tr('Run','Start'), U: tr('Undo','Zurück')},
+        island: {G: tr('Hint','Tipp'), W: tr('Waves','Wellen'), S: tr('Sail','Segeln'), H: tr('Help','Hilfe'), T: tr('Wind','Wind'), B: tr('Boat','Boot')},
+        rivergame: {L: tr('Lab','Labor'), H: tr('Hint','Tipp'), T: tr('Trace','Protokoll'), U: tr('Undo','Zurück')},
+        bugzap: {L: tr('Log','Protokoll'), B: tr('Storm','Sturm'), H: tr('Help','Hilfe'), P: tr('Pause','Pause')},
+        greeter: {L: tr('Rules','Regeln'), P: tr('Predict','Vorhersage')},
+        dodgems: {N: tr('Step','Schritt'), J: tr('Junction','Kreuzung'), U: tr('Rewind','Zurück'), V: tr('Rival','Gegner'), B: tr('Brake','Bremse'), I: tr('In','Innen'), O: tr('Out','Außen'), K: tr('Cancel','Abbruch'), T: tr('Track','Strecke')},
+        gomoku: {L: tr('Opponent','Gegner'), E: tr('Test move','Zug prüfen'), T: tr('Tactics','Taktik'), H: tr('Hint','Tipp'), V: tr('Wins','Siege'), U: tr('Undo','Zurück')},
+        marslander: {L: tr('Log','Logbuch'), T: tr('Coach','Training'), S: tr('Survey','Karte'), V: tr('Brake','Bremsen'), H: tr('Help','Hilfe')},
         biorhythms: {Z: tr('Zoom','Zoom'), J: tr('Jump','Datum'), H: tr('Help','Hilfe')}
     };
     $('#pad').replaceChildren(...keys.map(value => {
@@ -196,12 +300,16 @@ function keypad(id) {
         } else button.onclick = () => { if (key(value)) canvas.focus(); };
         return button;
     }));
-    if (['intro', 'solver', 'turtle', 'greeter', 'keyboard'].includes(id)) {
+    if (id === 'keyboard') {
+        const pad = $('#pad');
+        pad.replaceChildren(typePad(), ...[...pad.children].filter(b => ['↑','↓','←','→'].includes(b.textContent)));
+    }
+    if (['intro', 'solver', 'turtle', 'greeter', 'keyboard', 'bye'].includes(id)) {
         const type = document.createElement('button');
         type.textContent = tr('Type…', 'Tippen…');
         type.id = 'type';
         type.onclick = () => showLine(true);
-        $('#pad').prepend(type);
+        $('#pad').append(type);
     }
 }
 function controls() {
@@ -238,6 +346,7 @@ const editor = $('#listing'), drafts = new Map();
 let original = '';
 function edition() { return (de ? 'de-' : 'en-') + current.id; }
 function editorState() {
+    recordPanel();
     const changed = drafts.has(edition());
     const studio = supportsWork(current.id) && (tour || (!changed && original));
     openWork.hidden = !studio || !!tour || !!running;
@@ -245,7 +354,11 @@ function editorState() {
     saveWork.disabled = !!receiveWork;
     const drawing = !!studio && !!running && current.id === 'sketch';
     canvas.classList.toggle('drawing', drawing);
-    $('#drawHint').hidden = !drawing;
+    const board = !!running && current.id === 'gomoku' && (!!tour || !changed);
+    canvas.classList.toggle('board', board);
+    $('#drawHint').hidden = !(drawing || board);
+    if (board) $('#drawHint').textContent = tr('Choose 1, 2 or T. Tap a cell, then E to test or Space to place.',
+        'Wähle 1, 2 oder T. Tippe auf ein Feld. E prüft, Leer setzt den Stein.');
     if (drawing) $('#drawHint').textContent = tr(
         'Pick ink on the screen. Drag to draw or choose a shape and drag. For a fill, choose G and tap inside.',
         'Tippe im Bild auf eine Farbe. Zeichne durch Ziehen, auch mit einer Form. Zum Füllen wähle G und tippe in die Fläche.');
@@ -384,7 +497,7 @@ function showCard() {
                 'Spiele C V B N M, dann Enter. Mit 1, 6, rechts, rechts, 7 wiederholst du die ersten drei.');
         if (tour.stop === 17 && id === 'turtle') $('#tip').textContent =
             tr('Enter F 3; R 90; F 5. Did you reach (6,4)?', 'Gib F 3; R 90; F 5 ein. Bist du bei (6,4)?');
-        $('#trip').textContent = id.toUpperCase() + ' · ' + visits.size + tr(' visited', ' besucht');
+        $('#trip').textContent = id.toUpperCase() + tr(' · Learner ', ' · Person ') + slot.value + ' · ' + visits.size + tr(' visited', ' besucht');
     }
     canvas.setAttribute('aria-label', id.toUpperCase() + ' · ' + $('#keys').textContent);
 }
@@ -426,7 +539,34 @@ async function play(source, project) {
         source = workshopSource(source, current.id, project);
     }
     wide = !!project?.wide || (tour?.stop === 3 && current.id === 'piano');
-    const screen = createScreen(canvas, receiveByte);
+    if (current.id === 'gomoku' && (tour || source === original)) {
+        source = source.replace('REM WEB BOARD MENU', 'IF key$=CHR$(30) THEN PROCwebCell(FALSE):key$=""')
+            .replace('REM WEB BOARD POINT', 'IF code%=30 PROCwebCell(TRUE)') + `
+DEF PROCwebCell(active%)
+LOCAL col%,row%
+col%=GET-48:row%=GET-48
+IF NOT active% ENDPROC
+IF state%=0 AND turn%=1 AND FNinside(col%,row%) THEN
+  cursorx%=col%:cursory%=row%
+ENDIF
+ENDPROC
+`;
+    }
+    let printer = receiveByte;
+    shift = caps = false;
+    layout = 0;
+    const {id} = current;
+    if (teaches(id) && (tour || source === original)) {
+        const learner = slot.value;
+        source = learningSource(source, id, book.read(id, learner));
+        printer = receiveProgress(id, values => {
+            const previous = layout;
+            book.write(id, learner, values);
+            recordPanel();
+            if (layout !== previous) $('#keyboardPad')?.replaceWith(typePad());
+        });
+    }
+    const screen = createScreen(canvas, printer);
     $('#cover').hidden = true;
     $('#warning').textContent = '';
     status.textContent = tour ? tr('Playing the bundled edition', 'Programm der Sammlung aktiv') :

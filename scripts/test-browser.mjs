@@ -747,3 +747,111 @@ test('offline SKETCH accepts palette taps, a drag and a bucket on a narrow touch
     await page.locator('#stop').tap();
     await page.waitForSelector('#start:enabled');
 });
+
+test('offline lessons resume after reload, keep learners apart and discard personal text', {timeout:45000}, async t => {
+    const {packageStarterWeb} = await import('./package-electron-starter-web.mjs');
+    const page = await pageFor(t);
+    await page.context().setOffline(true);
+    page.setDefaultTimeout(5000);
+    await page.goto(pathToFileURL(await packageStarterWeb()).href + '?activity=keyboard');
+    const key = async (...names) => { for (const name of names) await page.keyboard.press(name); };
+    const begin = async id => {
+        await page.selectOption('#activity',id);
+        await page.click('#start');
+        assert.equal(await page.isDisabled('#slot'),true);
+    };
+    const finish = async () => {
+        await page.waitForFunction(() => !document.querySelector('#start').disabled);
+        assert.match(await page.textContent('#status'), /^(Finished|Fertig)$/);
+        assert.equal(await page.textContent('#warning'), '');
+    };
+    const saved = id => page.evaluate(name => JSON.parse(localStorage.getItem('crisp-starter-v1-1-' + name)), id);
+    await begin('keyboard');
+    const tap = k => page.locator('#keyboardPad').getByText(k,{exact:true}).click();
+    for (const k of ['1','x','a','Tab','2','a','Shift','A','Tab','q']) await tap(k);
+    await finish();
+    assert.deepEqual((await saved('keyboard')).slice(1,3),[3,1]);
+    await page.reload();
+    await page.click('#language');
+    await page.waitForFunction(() => document.querySelector('#numbers').textContent.includes('Treffer 3'));
+    await page.selectOption('#slot','2');
+    assert.match(await page.textContent('#numbers'),/ersten Versuch/);
+    await page.selectOption('#slot','1');
+    await begin('keyboard');
+    await key('1','a','Tab','q');
+    await finish();
+    assert.deepEqual((await saved('keyboard')).slice(1,3),[4,1]);
+    await begin('keyboard');
+    await key('l','l','q');
+    await finish();
+    const beforeEdit = await saved('keyboard');
+    assert.equal(beforeEdit[7],2);
+    await page.locator('#editor summary').click();
+    await page.fill('#listing', (await page.inputValue('#listing')) + '\nREM edited\n');
+    await page.click('#test');
+    const topRow = page.locator('#keyboardPad div').nth(1);
+    assert.equal(await topRow.textContent(), 'qwertyuiop');
+    await tap('Tasten · UK');
+    await tap('Tasten · US');
+    assert.equal(await topRow.textContent(), 'qwertzuiop');
+    await key('q');
+    await finish();
+    assert.deepEqual(await saved('keyboard'),beforeEdit);
+    await page.locator('#editor summary').click();
+    await begin('greeter');
+    await key(...'Ada','Enter','l','2','t',...'Welcome','Enter','g','p','t','Space','q');
+    await finish();
+    const first = await saved('greeter');
+    assert.equal(first[3],1);
+    assert.equal(first[5],1);
+    await begin('greeter');
+    await key(...'Ada','Enter','q');
+    await finish();
+    assert.deepEqual((await saved('greeter')).slice(0,2),[2,0], 'the name was not remembered across runs');
+    await begin('rivergame');
+    await key(...'l5c0fcg0clq');
+    await finish();
+    const river = await saved('rivergame');
+    assert.deepEqual(river.slice(0,3),[1,1,7]);
+    assert.equal(river[7],16);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /Ada|Welcome/);
+    await page.locator('#editor summary').click();
+    await page.fill('#listing','VDU 1,211,1,76\nEND\n');
+    await page.click('#test');
+    await finish();
+    assert.deepEqual(await saved('rivergame'),river);
+    page.once('dialog', dialog => dialog.accept());
+    await page.click('#erase');
+    assert.equal(await saved('rivergame'),null);
+    assert.equal((await saved('greeter'))[0],2);
+});
+
+test('GOMOKU taps select, E previews and Space commits the winning gap', {timeout:30000}, async t => {
+    const page = await pageFor(t);
+    page.setDefaultTimeout(5000);
+    await page.goto(origin + '/examples/electron-starter/web/index.html?activity=gomoku');
+    await page.click('#start');
+    const board = page.locator('canvas.board');
+    const box = await board.boundingBox();
+    const tap = (col,row) => page.mouse.click(box.x + box.width * (316 + col*36)/1280,
+        box.y + box.height * (194 + row*36)/1024);
+    await tap(1,1); // If the packet leaks into the menu, this starts a normal match.
+    await page.keyboard.press('t');
+    await tap(10,9);
+    await page.keyboard.press('e');
+    const won = () => {
+        const ctx = document.querySelector('canvas').getContext('2d');
+        const rgb = (x,y) => ctx.getImageData(x,y,1,1).data.slice(0,3).join(',');
+        return rgb(338,258) === rgb(320,258) && rgb(338,258) !== rgb(0,0);
+    };
+    await page.waitForFunction(() => {
+        const ctx = document.querySelector('canvas').getContext('2d');
+        return ctx.getImageData(320,258,1,1).data[0] > 150;
+    });
+    assert.equal(await page.evaluate(won),false);
+    await page.keyboard.press('Space');
+    await page.waitForFunction(won);
+    await page.keyboard.press('q');
+    await page.waitForFunction(() => !document.querySelector('#start').disabled);
+    assert.equal(await page.textContent('#status'),'Finished');
+});

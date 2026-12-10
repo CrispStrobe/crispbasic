@@ -36,8 +36,10 @@ street lattice has 19 by 13 positions, with four vertical roads and four horizon
 roads. The first board uses a spacing of six by four. Shifting the two inner
 streets on each axis gives three repeating layouts, all with 112 road cells
 and 111 dots. The player begins at the lower-left and the
-rival at the upper-right. Each unvisited road dot scores **one point**; clearing
-all dots adds **one point** and resets the roads for the next board. The starting
+rival at the upper-right on streets. On rings the rival starts one cell
+west of that corner, already travelling left. This leaves an escape
+from the first bridge against a shortest-route pursuer. Each unvisited
+road dot scores **one point**. Clearing all dots adds **one point** and resets the roads for the next board. The starting
 cell has no dot. Best score survives R within the current activity session.
 
 The game opens paused. **P or Space** starts or pauses driving; **1–9** selects
@@ -47,11 +49,10 @@ the interval is bounded below at seven centiseconds. Pausing freezes positions,
 collision checks and scoring, and resuming discards elapsed paused time.
 
 **WASD, arrows or Z/X and colon/slash** queue a turn, which happens at the first road position where
-it is legal. Cars remain within the roads and grid. A shared cell or exchanged
-edge is a collision. The rival chooses a non-reversing valid direction that
-reduces its Manhattan distance to the player, with deterministic tie-breaking.
-It moves every second player step initially, on two of three steps from board
-4, and every step from board 8. At speeds 7–9, an approach to an intersection after the starting
+it is legal. **K** clears a turn request. Look at the next junction. Green
+arrows show available exits and the white one predicts where you will go.
+A red bar at the end of a road means you must choose another direction.
+At speeds 7–9, an approach to an intersection after the starting
 step forces a perpendicular turn. A legal queued turn takes priority, then
 left, then right. B brakes to speed 5. The independently designed street
 grid is the default course.
@@ -72,12 +73,50 @@ crossing applies at the next bridge. Each intervening cell can score a dot
 or cause a collision. The speed thresholds, steering, geometry and cue are
 choices for this game.
 
-The screen shows score, best, board, remaining dots, selected speed and a speed
-gauge. Collision leaves a restart prompt over the board. Tests cover bounds,
-queued turns, single dot consumption, both collision forms, progression, speed
-limits, pause, and restart persistence.
+### Drive school and campaign
+
+**H** opens a lesson for the current course. H again returns to pause.
+The road stays visible while paused. A red square shows where the rival
+will move next. The forecast warns about a crash before you commit the move,
+including cars swapping places along one edge. A car staying put can also
+cause a crash. With **N** you drive one step and pause. **J** plays every
+step to the next junction or bridge and pauses before you choose an exit.
+It stops early on a crash, a blocked street or a new board.
+
+Try **J 7** on streets. Watch the white arrow turn, then press **B** to
+keep going straight. On rings try **J I 4 N O**. The destination stays
+locked and OUT applies to the next bridge. **U** takes both cars back to
+the previous choice, restoring speed, dot positions, points and steering.
+Try **5 J** from the restored bridge and compare the shorter crossing.
+You may undo up to eight decisions on this board, even after a crash.
+Once you rewind, the rest of the run is practice and cannot set a new best.
+
+| Campaign board | Rival strategy | Pace |
+| --- | --- | --- |
+| 1 | Tail picks a legal move that minimizes Manhattan distance to your car. | Every second step |
+| 2–3 | Chase calculates shortest road distances to your car, excluding an immediate return through the rival's position. | Every second step |
+| 4–7 | Intercept uses the same search against your predicted position six steps ahead. It switches to direct pursuit within two cells. | Two steps out of three |
+| 8 onward | Intercept at full pace | Every step |
+
+The rival avoids reversing at junctions. Ties use a fixed direction order
+rotated by the step count. Its prediction uses the same steering rules as
+your car, including forced turns and locked bridges. Try changing your
+queued turn after the rival commits. **V** while paused or after a crash
+starts a new run, cycling through solo, Chase and Intercept practice, then
+back to the campaign. Practice never updates either course record.
+
+The campaign tests in `tests/electron-starter-courier.test.mjs` give
+replayable routes through eight consecutive boards on both courses. They
+drive the actual BASIC procedures once using J and once using individual
+steps. The runs reach board 9 with **896** points on streets and **1,120**
+on rings. These are checks of Circuit Courier's own rules.
 
 ## MARSLANDER — Mars Courier
+
+**L** opens the last twelve ground contacts, including crashes, uncredited
+returns and practice landings. Check descent speed, drift, tilt, points and
+refueling. Left/right steps through the log. L or Space returns with the
+previous pause state. The log survives a restart until the program exits.
 
 **T** starts a three-stop practice route through the normal physics loop.
 Press T again to fly from the current state. Practice never updates the
@@ -152,6 +191,11 @@ fuel, and swept terrain contacts.
 
 ## BUGZAP — Bugzap
 
+**L** reviews the last 24 attempts. Compare base value, drop bonus, streak
+and dodges with points actually earned. Misses and interrupted shots are
+marked separately. Left/right browses while play is frozen. L or Space
+restores play or pause. Restarting preserves the log until exit.
+
 **B** starts Storm. A miss costs a drop and each drop adds five to the
 next award. A spark targets the marked location. Evading it adds ten to the
 next hit, capped at thirty. A hit clears any incoming spark. D, R and E show
@@ -206,6 +250,16 @@ changes, shot accounting and retained best score.
 
 ## GOMOKU — Fivefold
 
+**L** at setup cycles opponents. Builder plays for its own lines. Guard also
+blocks an immediate win. Tactician, the default, weighs developing threats on
+both sides. Hints and guided puzzles always use the full evaluation.
+
+**E** tests a move without adding a stone to the board or the undo history.
+It reports an immediate win, counts winning replies and warns if the other
+side can finish first. Try **T T T H E**. Playing J10 threatens L10 and J12.
+In the stock browser player tap a cell to move the cursor and press Space
+to commit. Taps during setup leave the first-player choice intact.
+
 **T** at setup starts six tactics exercises. T advances and R retries.
 **H** offers a move. **V** reveals immediate wins for each side, even when
 one square serves both players. Try position 3 for a crossing fork or 5 for
@@ -239,7 +293,7 @@ accept it with Space or move elsewhere. Asking for advice never places a
 counter and does not enter the move history. The opponent explains its
 own decisions after each reply.
 
-The computer takes an immediate win before blocking an immediate human win.
+Tactician takes an immediate win before blocking an immediate human win.
 Otherwise it scores empty cells within two positions of existing counters.
 It counts distinct cells that could win on the following turn, checking
 both ends of each line and stones beyond a single empty space. This lets

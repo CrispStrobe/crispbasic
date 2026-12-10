@@ -17,6 +17,11 @@ PROCdraw
 last%=TIME:debt%=0:paint%=TIME
 REPEAT
   key$=INKEY$(1)
+  IF key$="l" OR key$="L" THEN
+    PROCreview
+    PROCdraw
+    last%=TIME:paint%=last%
+  ENDIF
   IF key$="q" OR key$="Q" quit%=TRUE
   IF key$="r" OR key$="R" THEN
     PROCnew
@@ -85,12 +90,17 @@ PRINT "Mars courier signed off."
 ENDPROC
 
 DEF PROCsetup
+historyCount%=0:historyRun%=0
+DIM flightRun%(11),flightSite%(11),flightCourse%(11),flightStatus%(11)
+DIM flightDown(11),flightDrift(11),flightTilt(11),flightFuel(11),flightGain(11)
+DIM flightAward%(11),flightTotal%(11),flightReason$(11),flightPractice%(11)
 DIM tx(12),ty(12),seen%(4)
 quit%=FALSE
 best%=0:help%=FALSE:course%=0
 ENDPROC
 
 DEF PROCnew
+historyRun%+=1
 localMap%=TRUE:tutor%=FALSE:practice%=FALSE
 lessonTick%=0:restTicks%=0
 waypoints%=10:sites%=2:visited%=0:course%=0
@@ -322,6 +332,8 @@ IF points%<0 points%=0
 =points%
 
 DEF PROCtouchdown(pad%)
+LOCAL reserve
+reserve=fuel
 landpad%=pad%:award%=0:crash$=""
 status%=3
 REM Returning to the launch site is safe but cannot manufacture points/fuel.
@@ -348,6 +360,7 @@ IF FNeligible(pad%) THEN
   score%+=award%
   IF NOT practice% AND score%>best% best%=score%
 ENDIF
+PROCflightEntry(pad%,reserve)
 angle=0:vx=0:vy=0:thrusttime=0:burning%=FALSE
 y=FNground(x)+16
 ENDPROC
@@ -411,6 +424,8 @@ NEXT
 IF NOT localMap% x=FNwrap(x)
 IF status%=2 THEN
   contactX=vx:contactY=vy:contactTilt=angle
+  IF pad1%<>pad2% pad1%=0
+  PROCflightEntry(pad1%,fuel)
   burning%=FALSE
 ENDIF
 IF driftBrake% AND ABS(vx)<=1.3 AND status%=0 PROCcutDrift
@@ -539,7 +554,7 @@ RECTANGLE FILL 0,944,1280,80
 COLOUR 2
 PRINT TAB(0,0);"MARSLANDER  SCORE ";score%;"  BEST ";best%
 COLOUR 3
-PRINT TAB(0,1);"DELIVERY ";deliveries%+1;"   FUEL ";INT(fuel);"%"
+PRINT TAB(0,1);"DELIVERY ";deliveries%+1;"   FUEL ";INT(fuel);"%";TAB(24,1);"L Log"
 GCOL 0,3
 RECTANGLE 928,966,320,18
 GCOL 0,2
@@ -616,4 +631,85 @@ PRINT TAB(4,19);"Yellow sites meet the MIN range."
 PRINT TAB(4,20);"New site +500. Soft stop +10 fuel"
 PRINT TAB(4,21);"at 20 down, 10 drift, 5 tilt max."
 PRINT TAB(4,22);"H returns. P pauses. Q quits."
+ENDPROC
+
+REM A modal reader suspends the simulation. Returning restores the exact
+REM prior pause/help state and excludes reading time from the accumulator.
+DEF PROCreview
+LOCAL key$,at%,oldest%
+at%=historyCount%:oldest%=historyCount%-12+1
+IF oldest%<1 oldest%=1
+REPEAT
+  PROCreviewDraw(at%)
+  key$=GET$
+  IF key$=CHR$(136) AND at%>oldest% at%-=1
+  IF key$=CHR$(137) AND at%<historyCount% at%+=1
+  IF key$="q" OR key$="Q" quit%=TRUE
+UNTIL key$="l" OR key$="L" OR key$=" " OR quit%
+ENDPROC
+
+REM Capture contact before the landing code zeroes velocity and tilt.
+DEF PROCflightEntry(site%,reserve)
+LOCAL k%
+k%=historyCount% MOD 12:historyCount%+=1
+flightRun%(k%)=historyRun%:flightSite%(k%)=site%:flightCourse%(k%)=course%
+flightStatus%(k%)=status%:flightPractice%(k%)=practice%
+flightDown(k%)=-vy:flightDrift(k%)=vx:flightTilt(k%)=angle
+flightFuel(k%)=reserve:flightGain(k%)=fuel-reserve
+flightAward%(k%)=award%:flightTotal%(k%)=score%:flightReason$(k%)=crash$
+ENDPROC
+
+DEF PROCflightCheck(row%,label$,value,limit$,good%)
+COLOUR 3
+PRINT TAB(1,row%);label$;TAB(10,row%);INT(value*100+0.5)/100;TAB(21,row%);limit$
+IF good% THEN COLOUR 2:PRINT TAB(34,row%);"OK" ELSE COLOUR 1:PRINT TAB(34,row%);"!"
+ENDPROC
+
+DEF PROCreviewDraw(at%)
+LOCAL k%,base%,down,drift,tilt
+CLS
+COLOUR 2:PRINT TAB(1,1);"MARS / FLIGHT LOG";TAB(24,1);at%;"/";historyCount%
+COLOUR 3
+IF at%=0 THEN
+  PRINT TAB(1,7);"No flights recorded yet."
+  PRINT TAB(1,10);"Try T to watch three landings."
+  PRINT TAB(1,12);"Then compare their speed and reward."
+ELSE
+  k%=(at%-1) MOD 12
+  down=flightDown(k%):drift=flightDrift(k%):tilt=flightTilt(k%)
+  PRINT TAB(1,3);"Run ";flightRun%(k%);TAB(13,3);
+  IF flightPractice%(k%) THEN
+    PRINT "Practice"
+  ELSE
+    IF flightCourse%(k%)=0 THEN PRINT "Courier" ELSE PRINT "Survey ";flightCourse%(k%)
+  ENDIF
+  COLOUR 2
+  IF flightSite%(k%)>0 PRINT TAB(28,3);"Pad ";flightSite%(k%)
+  CASE flightStatus%(k%) OF
+    WHEN 1:PRINT TAB(1,5);"Delivered"
+    WHEN 2:PRINT TAB(1,5);flightReason$(k%)
+    WHEN 3:PRINT TAB(1,5);"Safe, but outside the delivery goal."
+  ENDCASE
+  COLOUR 3:PRINT TAB(1,8);"Contact";TAB(10,8);"Reading";TAB(21,8);"Limits"
+  PROCflightCheck(10,"Down",down,"0 to <50",down>=0 AND down<50)
+  PROCflightCheck(12,"Drift",drift,"-22 .. 22",ABS(drift)<=22)
+  PROCflightCheck(14,"Tilt",tilt,"-10 .. 10",ABS(tilt)<=10)
+  COLOUR 3
+  PRINT TAB(1,17);"Fuel ";INT(flightFuel(k%)*10+0.5)/10;" + ";INT(flightGain(k%)*10+0.5)/10
+  PRINT TAB(1,19);"Points +";flightAward%(k%);TAB(21,19);"Total ";flightTotal%(k%)
+  COLOUR 2
+  IF flightStatus%(k%)=1 THEN
+    base%=FNreward(down,drift,tilt)
+    PRINT TAB(1,21);"Speed points ";base%;"   Map +";flightAward%(k%)-base%
+    PRINT TAB(1,24);"Less speed earns more points."
+  ELSE
+    IF flightStatus%(k%)=3 THEN
+      PRINT TAB(1,24);"Aim for a yellow pad next time."
+    ELSE
+      PRINT TAB(1,24);"Check every ! and both feet."
+    ENDIF
+  ENDIF
+ENDIF
+COLOUR 3:PRINT TAB(1,27);"Left older   Right newer   Last 12"
+COLOUR 2:PRINT TAB(1,29);"L or Space back             Q quit"
 ENDPROC

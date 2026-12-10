@@ -43,10 +43,10 @@ const graphicsFiles = new Map([
 // the census does not opt native C99 into the graphics pipe. Keep every file
 // explicit so additions, removals and changed source boundaries require review.
 const starterGraphicsFiles = new Map([
-    ['biorhythms', 35, 12], ['bugzap', 19, 8], ['bye', 19, 8], ['clock', 40, 20],
-    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 311, 24],
-    ['island', 14, 23], ['keyboard', 20, 12], ['marslander', 19, 8],
-    ['message', 17, 8], ['patterns', 18, 24], ['piano', 20, 8],
+    ['biorhythms', 35, 12], ['bugzap', 19, 8], ['bye', 20, 8], ['clock', 40, 20],
+    ['dodgems', 20, 8], ['gomoku', 17, 8], ['greeter', 318, 24],
+    ['island', 14, 23], ['keyboard', 21, 12], ['marslander', 19, 8],
+    ['message', 18, 40], ['patterns', 18, 24], ['piano', 20, 8],
     ['planets', 28, 24], ['rivergame', 15, 10], ['sketch', 23, 23],
     ['solver', 16, 12], ['turtle', 602, 8]
 ].map(([name, line, column]) => [`examples/electron-starter/${name}.bas`, {line, column}]));

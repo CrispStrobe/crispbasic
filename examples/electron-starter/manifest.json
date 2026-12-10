@@ -44,9 +44,9 @@
       "group": "main",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Find keys, match case, build speed",
-      "controls": "1-6 lessons. L layout. Space begin.",
-      "try": "Repeat one lesson and beat your rate."
+      "summary": "Train the keys you find tricky",
+      "controls": "7 coach. 8 course. 9 stats. 0 custom.",
+      "try": "Try 1, type xa, press Tab, then 9."
     },
     {
       "id": "sketch",
@@ -77,9 +77,9 @@
       "group": "main",
       "specification": "specs/games.md",
       "status": "implemented",
-      "summary": "Collect dots; choose your speed",
-      "controls": "Arrows steer. T rings. P pause/start.",
-      "try": "Try T, then 3 and I before starting."
+      "summary": "Outsmart a rival on two courses",
+      "controls": "P pause. J junction. U undo. H help.",
+      "try": "Try T, 4, I, J. Compare 5 next time."
     },
     {
       "id": "biorhythms",
@@ -110,9 +110,9 @@
       "group": "main",
       "specification": "specs/games.md",
       "status": "implemented",
-      "summary": "Make five on a 19 by 19 board",
-      "controls": "Arrows move. Space place. H hint.",
-      "try": "T for tactics. V shows winning moves."
+      "summary": "Test a move or play five in a row",
+      "controls": "L level. E test. Space place. V wins.",
+      "try": "Try T three times, then H and E."
     },
     {
       "id": "message",
@@ -121,9 +121,9 @@
       "group": "main",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Flip the cassette for side B",
-      "controls": "Space flip. Space finish. Q return.",
-      "try": "Find the five demos on side B."
+      "summary": "Learn the cassette controls",
+      "controls": "Space flip. L practise. Q finish.",
+      "try": "In the lab, stop before you flip."
     },
     {
       "id": "patterns",
@@ -143,9 +143,9 @@
       "group": "main",
       "specification": "specs/games.md",
       "status": "implemented",
-      "summary": "Read the instruments; land safely",
-      "controls": "Z/Y left. X right. Space puff. B full.",
-      "try": "T flies a lesson. S starts a survey."
+      "summary": "Read the instruments, land safely",
+      "controls": "Z/X rotate. Space puff. B burn. L log.",
+      "try": "Press T to ride along. L reviews."
     },
     {
       "id": "bugzap",
@@ -155,8 +155,8 @@
       "specification": "specs/games.md",
       "status": "implemented",
       "summary": "Aim, fire and build a hit streak",
-      "controls": "Z/X move. Space fire. C ten tries.",
-      "try": "B starts Storm. Dodge the spark!"
+      "controls": "Z/X move. Space fire. C test. L log.",
+      "try": "Try B for Storm, then L to compare."
     },
     {
       "id": "island",
@@ -165,9 +165,9 @@
       "group": "main",
       "specification": "specs/graphics.md",
       "status": "implemented",
-      "summary": "Palm trees and an animated sea",
-      "controls": "1-3 sky. A auto. T wind. B boat. P.",
-      "try": "Sail the boat under the stars."
+      "summary": "Explore waves and sail a course",
+      "controls": "W waves. S sail. T wind. H help.",
+      "try": "Pause, change the waves and step."
     },
     {
       "id": "planets",
@@ -187,9 +187,9 @@
       "group": "main",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Look back and choose your next idea",
-      "controls": "Space continue. Q return.",
-      "try": "Pick one small edit to try next."
+      "summary": "Code your own farewell",
+      "controls": "L lab. N ideas. Space farewell.",
+      "try": "In the lab edit, step, then run."
     },
     {
       "id": "greeter",
@@ -198,9 +198,9 @@
       "group": "book",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Teach a greeting to eight visitors",
-      "controls": "N visitor. T teach. M mood. F forget.",
-      "try": "Teach a phrase, then revisit by name."
+      "summary": "Teach and test a greeting",
+      "controls": "T teach. L rules. P predict. N next.",
+      "try": "Enter a name, then try L and 2."
     },
     {
       "id": "rivergame",
@@ -209,9 +209,9 @@
       "group": "book",
       "specification": "specs/teaching.md",
       "status": "implemented",
-      "summary": "Cross safely; undo or ask a hint",
-      "controls": "0/F/C/G cargo. B guide. T trace.",
-      "try": "Find a safe route in seven crossings."
+      "summary": "Five ways across the river",
+      "controls": "L lab. B guide. H hint. U undo.",
+      "try": "Press L and C to predict a crossing."
     },
     {
       "id": "turtle",

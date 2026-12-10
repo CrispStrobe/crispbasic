@@ -44,7 +44,6 @@
   "  Draws ": "  Remis ",
   "Moves ": "Züge ",
   "Last ": "Zuletzt ",
-  "H hint  U undo  C colours  ": "H Tipp  U zurück  C Farben ",
   "Your move. Find a line of five.": "Dein Zug. Bilde eine Fünferreihe.",
   "Computer is considering a move...": "Der Computer überlegt ...",
   "YOU WIN! SPACE: play again": "GEWONNEN! Leer für Revanche",
@@ -72,5 +71,19 @@
   "U takes back the last exchange.": "U nimmt Zug und Antwort zurück.",
   "You win! Space repeats the puzzle.": "Du gewinnst! Leer wiederholt.",
   "CPU wins. Space repeats the puzzle.": "CPU gewinnt. Leer wiederholt.",
-  "Draw. Space repeats the puzzle.": "Remis. Leer wiederholt."
+  "Draw. Space repeats the puzzle.": "Remis. Leer wiederholt.",
+  "L opponent   ": "L Gegner   ",
+  "1 Builder": "1 Aufbau",
+  "2 Guard": "2 Abwehr",
+  "3 Tactician": "3 Taktik",
+  "E tests a move without playing it.": "E prüft einen Zug vor dem Setzen.",
+  "That move wins now.": "Dieser Zug gewinnt sofort.",
+  "Neither side can finish in one.": "Noch kein direkter Gewinnzug.",
+  "One threat. Expect a block.": "Eine Drohung. Rechne mit Abwehr.",
+  "Two wins or more. One block fails.": "Mehrere Chancen. Ein Block scheitert.",
+  "Careful! The CPU can win first.": "Achtung! Die CPU gewinnt zuerst.",
+  "Your wins ": "Deine Chancen ",
+  "CPU wins ": "CPU-Chancen ",
+  "Move, then E again. Space places.": "Bewegen, dann E. Leer setzt.",
+  "E test  H hint  U undo  C ": "E Test H Tipp U zurück C "
 }

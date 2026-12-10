@@ -102,7 +102,7 @@ is exercised through `PROCclockRestore(tick%)` and `PROCclockStore(tick%)`.
 
 ## KEYBOARD
 
-Choose 1–6 at the menu. Space starts at 1. Press L to cycle the guide between
+Choose a number at the menu. Space starts at 1. Press L to cycle the guide between
 UK QWERTY, US QWERTY and German QWERTZ. The choice changes key positions,
 shifted digit pairs and the semicolon hint. The guide shows the keys used in
 the lessons and leaves the operating system's actual input layout unchanged.
@@ -115,8 +115,12 @@ the lessons and leaves the operating system's actual input layout unchanged.
 | 4 SYMBOLS | Type a digit, then its shifted symbol. The highlighted key and Shift prompt follow the selected layout. |
 | 5 HUNT | Find twelve distinct letters or digits, one at a time, without a highlighted answer. Either case works. |
 | 6 LOCK | Type a lower-case letter, switch Caps Lock on for a run of capitals, then switch it off. The guide reports the case it received. |
+| 7 COACH | Try a 16-character drill interleaving four keys. Space at the result recalculates the next drill. R repeats the same target. |
+| 8 FINGERS | Learn finger positions in ten stages from F and J through full sentences. Reach at least 95% accuracy to advance. Tab lets you leave and come back to your current stage. |
+| 9 PROGRESS | See totals and per-character results. Use P or Space to page, Up/Down to select, and Enter to practise the selected key. Press 7 for automatic coaching. X then Y clears results and keeps the layout. N cancels. |
+| 0 COPY | Write up to 36 characters using the displayed alphabet and punctuation. Backspace corrects the prompt. Enter starts a timed copy. R repeats it and Space returns to the menu. |
 
-Lessons 1–4 and 6 match case exactly. Each error leaves the current target in
+All typing drills except HUNT match case exactly. Each error leaves the current target in
 place. Amber feedback identifies mistakes, including a space and an unexpected
 capital. Tab returns to the menu, Q exits, and R at a result repeats the same
 exercise. Space advances through 1 → 2 → 3 and 6 → 4 → 5. At a TYPE result,
@@ -129,7 +133,9 @@ times include retries and exclude the wait on feedback screens. The mean uses
 the active time through the last successful search divided by successful
 searches, rounded to a hundredth of a second. The timing code handles signed
 TIME rollover and a zero-duration result. Empty and control input is ignored
-by the scoring code. Every exercise reserves Q for quitting.
+by the scoring code. Q exits from the menu, lessons 1–6 and the result
+screens. In 7, 8 and 0 both Q and q are ordinary characters during typing.
+Tab returns to the menu even when a drill is unfinished.
 
 The modifier exercise and timed key search draw on observed interactions.
 The modern layout guides, particular sequences and choice of twelve timed
@@ -142,6 +148,34 @@ The native tests in `tests/electron-starter-lessons.test.mjs` exercise these
 rules, including the distinction between repeat and reset. The corresponding
 `tests/electron-starter-lessons-sdl.test.mjs` checks the interactive guide,
 layout changes, a wrong Space and the displayed timing results.
+
+### How the coach chooses keys
+
+Try 1, type `x` instead of `a`, correct it with `a`, then press Tab and 9.
+The first row should report one hit, one miss and three reviews for `a`.
+Press Enter. The coach interleaves `a` with three other characters. A fresh
+first-try hit removes one review. Correcting the original error does not.
+A miss adds three reviews up to a maximum of twelve. The higher the count,
+the sooner that character returns. The coach then prioritises characters
+that take at least 1.75 seconds, unseen characters, and finally those
+with fewer than three hits. Within each group the slower keys come first.
+
+The time column weights the previous estimate by three quarters and the
+latest successful response by one quarter. The score card counts at most
+one minute per correct character, including retries. Live lesson timing
+remains uncapped. HUNT contributes letter results under lower case because
+it accepts either case. In the other drills lower and upper case have their
+own records. Best clean rate uses only flawless exercises with at least
+ten characters and a positive elapsed time.
+
+The BASIC array `learn%(0..327)` holds aggregate counts, time, next course
+stage, layout and per-character numbers. The learner’s own text and the
+order of keystrokes stay out of the profile. Standalone programs keep
+progress for the current run. The browser can restore the array once at
+startup and save it on lesson completion, leaving a lesson, changing the
+layout or confirming a reset. The practice logic runs in BASIC in both
+cases. See `tests/electron-starter-keyboard.test.mjs` and
+`tests/electron-starter-keyboard-sdl.test.mjs`.
 
 ## BIORHYTHMS
 
@@ -190,12 +224,45 @@ Space turns an original cassette illustration over and reveals the five
 following demonstrations. B or left turns it back. Space again finishes,
 or Q returns directly. The tour continues at PATTERNS.
 
+L opens a practice recorder while preserving the guide page. The moving
+reels and ruler use 40 teaching units per side. Each of the five side B
+demonstrations takes eight units on this model. These distances are invented
+for the exercise and do not describe the timings on the archived cassette.
+
+Try L at the end of side A. Press Space to turn the cassette, then P to
+start PATTERNS at 0. S stops playback. Try N to target MARSLANDER, then
+use F to advance eight units or left/right for single units. Press P
+exactly at 8. An OK on the ruler marks each successful start. The recorder
+also explains early, late and wrong-side attempts.
+
+R returns to the beginning of the current side. Turn the stopped cassette
+at any position and observe that the new position equals 40 minus the old
+one. Playback advances while waiting for input and stops at 40. L closes
+the recorder and restores the guide. The practice exercise does not
+redirect the tour.
+
 ## BYE
 
 Count the distinct visited entries 0–16. The welcome and farewell are
 excluded. With no recorded visits show a general invitation to experiment.
 N cycles four ideas. Space or Return shows the farewell until a key is
 pressed. Q leaves directly. The last main tour stop returns to free browsing.
+
+L opens a five-line BASIC workshop. E edits a farewell up to 22 characters
+long, with Backspace for corrections and Return to accept. A blank keeps the
+old line. Double quotes are excluded so that the displayed PRINT literal
+stays valid. Letters and punctuation are treated as text.
+
+Left/right changes the repeat count from 1 to 6. Up/down adjusts the note
+in steps of four pitch units between 53 and 129. Choose ink 1, 2 or 3.
+The displayed loop shares these values with the BASIC code that draws the
+preview and plays its notes. S steps by one pass. R runs the entire loop.
+Watch the pass count, printed lines and note position change together.
+D restores the original settings. U toggles the last edit and its inverse.
+
+Return from the workshop performs the edited loop on a separate farewell
+screen and waits for a final key. Space returns to the recap with the
+workshop settings intact. Its standard farewell remains available.
 
 ## GREETER
 
@@ -211,6 +278,32 @@ and M asks about the day. T edits the phrase. A blank keeps it and a
 single hyphen clears it. F then Y forgets the entry. A full visitor book
 does not silently replace an existing visitor. Closing clears all entries.
 
+### Try changing a rule
+
+On a visitor's card, press L. Each row pairs one mood with the response
+that the visitor will hear. Arrows preview the four rows without changing
+the card. Choose a row with 0–3, then choose a response with 0–3 or T to
+write one of up to 34 characters. A blank keeps the rule. Typing a single
+hyphen in the reply editor restores that mood's original response. G applies
+the selected mood to the card. Space leaves the lab without changing the
+active mood. Edits already made to the rules stay in the visitor's book.
+
+For example, enter Ada, press L, 2, T, type `Shall we build a boat?`,
+press Return and G. Visit another name, then return as ADA and choose M, 2.
+The custom reply should return. F followed by Y clears that visitor's four
+rules along with their name, phrase, voice and visit count.
+
+P on the card asks for a prediction about the actual visitor. Questions
+rotate between a mood rule, the next line in a three-line greeting cycle,
+and the voice attached to a case-insensitive name. Answer, inspect the
+reason, and press P to continue or Space to leave. A wrong answer ends
+the current streak. The simulation leaves all visitor data unchanged.
+
+Only eight aggregate values are eligible for browser progress storage.
+In order they count visits, repeat visits, taught phrases, edited rules,
+correct predictions, all predictions, best streak and rule trials. Names,
+phrases, feelings and custom replies stay in the current run.
+
 ## RIVERGAME
 
 B switches between quick and guided play. Guided play is the book tour
@@ -220,7 +313,7 @@ again to land. A dangerous choice is explained before landing. X or U
 cancels an unfinished crossing. Only landing commits a move. T compares
 the bank contents before and after the proposed or completed crossing.
 
-The farmer must take a fox, chicken and grain across a river. The boat carries
+In the opening puzzle the farmer takes a fox, chicken and grain across a river. The boat carries
 the farmer alone or the farmer with exactly one item already on the same bank.
 Leaving the fox with the chicken, or the chicken with the grain, without the
 farmer loses the round. Transporting all four to the far bank wins. Original
@@ -234,7 +327,8 @@ the latest seven crossings with directional arrows.
 | `F`, `C`, `G` | Take the fox, chicken or grain. |
 | `U` | Undo the latest accepted crossing, including a losing or winning move. |
 | `H` | Reveal one next safe move on a shortest remaining route and its remaining crossing count. |
-| `R` | Restart with everyone on the near bank; clear crossing count, history, hints and feedback. |
+| `R` | Restart the current puzzle. Clear its crossing count, history, hints and feedback. |
+| `L` | Open the River Lab. L or X returns to the boat. |
 | `Q` | Exit. |
 
 An unavailable passenger does not move the boat, increment the count or consume
@@ -246,10 +340,41 @@ position rather than at the initial bank. Reset reuses the allocated arrays.
 
 Hints are optional and never move a piece. A breadth-first search considers the
 sixteen possible arrangements, queuing each safe arrangement at most once. It
-returns one first move of a shortest safe route to the far bank. A lost round
-instead suggests undo; a won round identifies seven crossings as the shortest
-complete solution. Feedback names the unattended pair responsible for a loss
-and distinguishes a seven-crossing win from a longer solution.
+returns the first move of a shortest safe route to the current goal. After
+a loss H suggests undo. After a win it reports the puzzle's shortest route.
+
+### River Lab
+
+Choose 1–5 in the lab to begin a new puzzle, clearing the old journey.
+The table shows the goal arrangement and minimum number of crossings.
+M stands for the farmer. F, C and G are the fox, chicken and grain.
+
+| Puzzle | Rule | Near goal | Far goal | Minimum |
+| --- | --- | --- | --- | --- |
+| 1 Everyone across | Guard F+C and C+G | Empty | MFCG | 7 |
+| 2 Sealed grain | Only F+C need a guard | Empty | MFCG | 5 |
+| 3 Friendly fox | Only C+G need a guard | Empty | MFCG | 5 |
+| 4 Split delivery | Guard both pairs | MC | FG | 6 |
+| 5 Everyone back | Start on the far bank and guard both pairs | MFCG | Empty | 7 |
+
+Press L, C and choose one of the available passengers or 0. Predict the
+pair at risk after the crossing. 0 means safe, 1 means F+C, 2 means C+G
+and 3 means both pairs. Check the before and after arrangements, who stays
+behind and, for safe outcomes, how the distance to the goal changes.
+C tries another prediction. Space makes the crossing in quick play or
+starts boarding in guided play. X returns to the original boat, preserving
+even an unfinished preview.
+
+After a crossing, press L then T to replay each decision with its effects.
+1/2 or left/right steps through retained history without making or undoing
+moves. Space returns to the lab. Try C, 0 on the opening board, then compare
+the two moves. The second brings the farmer back, yet still shortens the
+remaining route.
+
+The eight progress fields are completed puzzles, shortest finishes,
+crossings, unsafe crossings, correct predictions, total predictions, hints
+and a bit mask with one bit per solved puzzle. Repeating the last crossing
+after undo counts as another crossing and awards no extra completion.
 
 Public logic: `PROCriverReset`, `FNriverSafe`, `FNriverWon`,
 `PROCriverMove(cargo%)`, `PROCriverUndo`, and `PROCriverHint`. Cargo 0 is an empty

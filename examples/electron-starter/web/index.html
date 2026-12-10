@@ -37,6 +37,7 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 section{min-width:0}
 figure{margin:0;position:relative;padding:12px;background:#192736;border-radius:11px}
 canvas{width:100%;display:block;aspect-ratio:5/4;background:#111c28}
+canvas.board{cursor:crosshair;touch-action:manipulation}
 canvas.drawing{cursor:crosshair;touch-action:none}
 #drawHint{margin-top:8px;color:#155952;font-weight:600;font-size:15px}
 #cover{position:absolute;inset:12px;display:grid;justify-items:center;align-content:center;gap:5%;color:#faf7e6;text-align:center;background:repeating-linear-gradient(#121f30 0 2px,#152439 2px 4px)}
@@ -83,6 +84,18 @@ pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 mo
   body.playing #pad{margin-top:8px}
   #pad button{padding:7px 9px;min-width:42px}
 }
+#record{border-top:1px solid #a9b8ae;padding:12px 0;font-size:15px}
+#slot{padding:5px 8px;min-height:38px;font-size:15px}
+#numbers{font-variant-numeric:tabular-nums;margin:6px 0;font-weight:650;color:#11665f}
+#privacy{font-size:14px}
+#erase{background:transparent;color:#953219;font-size:14px;border:0;padding:5px 0;text-decoration:underline}
+body.playing #record{grid-column:1/-1}
+#keyboardPad{display:grid;width:100%;gap:5px;margin:0 0 6px}
+#keyboardPad div{display:flex;justify-content:center;gap:3px}
+#pad #keyboardPad button{flex:1;min-width:0;padding:2px;max-width:10%;font:600 16px monospace}
+#pad #keyboardPad button.wide{max-width:none;font:600 14px system-ui}
+#keyboardPad [aria-pressed=true]{color:white;background:#126b62}
+@media(max-width:760px){body.playing #record{display:none}}
 </style>
 <header><strong>Electron Starter</strong><small>CrispBASIC</small><button id="language">Deutsch</button></header>
 <nav aria-label="INTRO">
@@ -90,6 +103,7 @@ pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 mo
 <button id="tape" disabled>Cassette</button>
 <button id="sideB" disabled>Side B</button>
 <button id="book" disabled>Book</button>
+<select id="slot" disabled aria-label="Learner"></select>
 <span id="route"></span></nav>
 <main>
 <aside>
@@ -104,6 +118,11 @@ pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 mo
 <p id="status" role="status">Loading…</p>
 <p id="tip"></p>
 <details id="prompts" hidden open><summary></summary><p></p><div></div></details>
+<div id="record" hidden>
+<strong id="bookTitle"></strong>
+<p id="numbers"></p><p id="privacy"></p>
+<button id="erase"></button>
+</div>
 </aside>
 <section>
 <figure>

@@ -10,6 +10,16 @@ only our new BBCSDL programs. The
 is additional context. These notes describe one archived image, without
 claiming that all physical releases agree.
 
+## Further controlled runs
+
+The 25 additional trials in `validation/electron-starter-lab-20261210`
+include the transition to board 2 in DODGEMS, a sixth credited landing,
+opposite blocks against a double-ended four, four BUGZAP trigger durations
+and individual teaching dialogues. See that directory's README for timings,
+limitations and reproduction instructions. Our own games use independent
+rules. In particular, the pursuit tiers and track layouts in
+[the games guide](specs/games.md) describe Circuit Courier.
+
 ## Visible behaviour to support
 
 | Program | What we could see or do in emulation | Direction for the new activity |

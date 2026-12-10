@@ -5,9 +5,9 @@
     "try": "Drücke G und H für den Einstieg."
   },
   "keyboard": {
-    "summary": "Tasten finden und schneller tippen",
-    "controls": "1-6 Lektion. L Layout. Leer Start.",
-    "try": "Wiederhole die Lektion auf Zeit."
+    "summary": "Schwierige Tasten gezielt üben",
+    "controls": "7 Coach. 8 Kurs. 9 Bilanz. 0 Text.",
+    "try": "Wähle 1, tippe xa, dann Tab und 9."
   },
   "sketch": {
     "summary": "In Farbe zeichnen und korrigieren",
@@ -20,9 +20,9 @@
     "try": "Spiele A S D F G. Mit Enter abspielen."
   },
   "dodgems": {
-    "summary": "Punkte sammeln und Tempo wechseln",
-    "controls": "Pfeile. T Ringe. P Start/Pause.",
-    "try": "Vergleiche Spurwechsel bei 4 und 5."
+    "summary": "Zwei Kurse und ein cleverer Gegner",
+    "controls": "P Pause. J Kreuzung. U zurück. H Hilfe",
+    "try": "Teste T, 4, I, J. Dann Tempo 5."
   },
   "biorhythms": {
     "summary": "Daten und Sinuskurven erkunden",
@@ -35,14 +35,14 @@
     "try": "Starte um 23:59:55 und warte ab."
   },
   "gomoku": {
-    "summary": "Fünf in einer Reihe auf 19 x 19",
-    "controls": "Pfeile. Leer setzen. H Tipp. C Farben.",
-    "try": "T für Taktik. V zeigt Gewinnzüge."
+    "summary": "Züge prüfen und fünf bilden",
+    "controls": "L Stufe. E Test. Leer setzt. V Siege.",
+    "try": "Dreimal T, dann H und E drücken."
   },
   "message": {
-    "summary": "Die Kassette auf Seite B drehen",
-    "controls": "Leer wenden. Noch einmal zum Beenden.",
-    "try": "Finde die fünf Demos auf Seite B."
+    "summary": "Den Kassettenrekorder bedienen",
+    "controls": "Leer wenden. L üben. Q Ende.",
+    "try": "Im Labor vor dem Wenden anhalten."
   },
   "patterns": {
     "summary": "Ein eigenes Kaleidoskop gestalten",
@@ -51,18 +51,18 @@
   },
   "marslander": {
     "summary": "Instrumente lesen und sicher landen",
-    "controls": "Z(Y)/X drehen. Leer kurz. B Vollschub.",
-    "try": "T zeigt den Flug. S startet die Karte."
+    "controls": "Z/X drehen. Leer kurz. B Schub. L Log.",
+    "try": "T fliegt vor. L zeigt die Landungen."
   },
   "bugzap": {
     "summary": "Zielen und Treffer in Serie landen",
-    "controls": "Z/X zielen. Leer feuern. C 10 Versuche",
-    "try": "B startet Sturm. Weiche dem Blitz aus!"
+    "controls": "Z/X zielen. Leer feuern. C Test. L Log",
+    "try": "B für Sturm. L vergleicht Versuche."
   },
   "island": {
-    "summary": "Palmen und Wellen in Bewegung",
-    "controls": "1-3 Licht. A Wechsel. T Wind. B Boot.",
-    "try": "Segle unter den Sternen."
+    "summary": "Wellen erkunden und segeln",
+    "controls": "W Wellen. S segeln. T Wind. H Hilfe.",
+    "try": "Pausiere und ändere die Wellen."
   },
   "planets": {
     "summary": "Umlaufbahnen und Tiefe erkunden",
@@ -70,19 +70,19 @@
     "try": "V, 4, fünfmal E. Vergleiche A und F."
   },
   "bye": {
-    "summary": "Rückblick und neue Ideen",
-    "controls": "Leer weiter. Q Ende.",
-    "try": "Welche Zeile willst du ändern?"
+    "summary": "Den Abschied selbst programmieren",
+    "controls": "L Labor. N Ideen. Leer Abschied.",
+    "try": "Im Labor ändern, testen und starten."
   },
   "greeter": {
-    "summary": "Grüße für acht Gäste lernen",
-    "controls": "N Gast. T Gruß. M Laune. F vergessen.",
-    "try": "Komm mit demselben Namen wieder."
+    "summary": "Begrüßungen erfinden und testen",
+    "controls": "T lehren. L Regeln. P raten. N neu.",
+    "try": "Gib einen Namen ein, dann L und 2."
   },
   "rivergame": {
-    "summary": "Alle sicher ans andere Ufer bringen",
-    "controls": "0/F/C/G Fracht. B Boot. T Protokoll.",
-    "try": "Schaffst du es in sieben Fahrten?"
+    "summary": "Fünf Wege über den Fluss",
+    "controls": "L Labor. B Hilfe. H Tipp. U zurück.",
+    "try": "Mit L und C eine Fahrt vorhersagen."
   },
   "turtle": {
     "summary": "Mit Befehlen und Schleifen zeichnen",

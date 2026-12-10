@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: Circuit Courier, a speed-controlled grid driving game.
+REM Original new work: Circuit Courier, road strategy and driving school.
 PROCmain
 END
 
@@ -41,14 +41,16 @@ ENDPROC
 
 DEF PROCsetup
 DIM dot%(18,12),dx%(3),dy%(3),avenue%(3),street%(3)
+DIM drive%(9,10),check%(7,3),parcelX%(139),parcelY%(139)
+DIM asphalt%(20,14),hops%(20,14),routeX%(246),routeY%(246)
 dx%()=1,0,-1,0
 dy%()=0,1,0,-1
 quit%=FALSE:speed%=5:best%=0
-rings%=FALSE:otherBest%=0
+rings%=FALSE:otherBest%=0:opponent%=0:help%=FALSE
 ENDPROC
 
 DEF PROCnew
-score%=0
+score%=0:practice%=(opponent%<>0)
 level%=1
 lost%=FALSE
 pickup%=FALSE:paused%=FALSE
@@ -58,6 +60,7 @@ ENDPROC
 DEF PROCdistrict
 LOCAL x%,y%
 remaining%=0
+history%=0:bookmark%=0:parcels%=0:asphalt%()=0
 REM Alternate the block sizes while preserving all 112 road cells.
 avenue%()=0,6,12,18:street%()=0,4,8,12
 IF level% MOD 3=2 avenue%()=0,4,14,18:street%()=0,5,8,12
@@ -66,13 +69,16 @@ FOR y%=0 TO 12
   FOR x%=0 TO 18
     dot%(x%,y%)=0
     IF FNroad(x%,y%) THEN
-      dot%(x%,y%)=1
+      dot%(x%,y%)=1:asphalt%(x%+1,y%+1)=TRUE
       remaining%+=1
     ENDIF
   NEXT
 NEXT
 px%=0:py%=0:pd%=0:want%=0
 ex%=18:ey%=12:ed%=2
+REM Start the ring pursuer one cell into its westward run. From the
+REM corner a shortest-route opening can block all three second exits.
+IF rings% ex%=17
 lane%=0:shift%=0:crossing%=0:destination%=0:leaving%=FALSE
 dot%(0,0)=0
 remaining%-=1
@@ -113,7 +119,20 @@ ENDPROC
 DEF PROCcontrol(key$)
 LOCAL saved%
 IF LEN(key$)=0 ENDPROC
-IF key$="q" OR key$="Q" quit%=TRUE
+IF key$="q" OR key$="Q" THEN quit%=TRUE:ENDPROC
+IF key$="h" OR key$="H" OR key$="?" THEN
+  help%=NOT help%:paused%=TRUE
+  ENDPROC
+ENDIF
+IF help% ENDPROC
+IF key$="u" OR key$="U" THEN PROCretry:ENDPROC
+IF key$="n" OR key$="N" THEN PROCdriveTo(FALSE):ENDPROC
+IF key$="j" OR key$="J" THEN PROCdriveTo(TRUE):ENDPROC
+IF (paused% OR lost%) AND (key$="V" OR key$="v") THEN
+  opponent%=(opponent%+1) MOD 4
+  PROCnew:paused%=TRUE
+  ENDPROC
+ENDIF
 IF (paused% OR lost%) AND (key$="T" OR key$="t") THEN
   rings%=NOT rings%
   saved%=best%:best%=otherBest%:otherBest%=saved%
@@ -138,6 +157,7 @@ IF rings% THEN
   IF key$="k" OR key$="K" OR code%=138 shift%=0
   ENDPROC
 ENDIF
+IF key$="K" OR key$="k" want%=pd%
 IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 want%=0
 IF key$="w" OR key$="W" OR key$=":" OR code%=139 want%=1
 IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 want%=2
@@ -194,15 +214,65 @@ ENDIF
 IF crossing%=0 pd%=FNalong(px%,py%,lane%)
 ENDPROC
 
-DEF PROCstep
-LOCAL oldpx%,oldpy%,oldex%,oldey%,nx%,ny%,moveenemy%
-IF lost% OR paused% ENDPROC
-pickup%=FALSE
-oldpx%=px%:oldpy%=py%:oldex%=ex%:oldey%=ey%
-IF px%=ex% AND py%=ey% THEN
-  lost%=TRUE
-  ENDPROC
-ENDIF
+REM Slots 8 and 9 predict the route and traffic. The other eight record
+REM choices, not time, so U still helps after a long straight or a crash.
+DEF PROCsaveCar(slot%)
+drive%(slot%,0)=px%:drive%(slot%,1)=py%:drive%(slot%,2)=pd%
+drive%(slot%,3)=want%:drive%(slot%,4)=lane%:drive%(slot%,5)=shift%
+drive%(slot%,6)=crossing%:drive%(slot%,7)=destination%:drive%(slot%,8)=leaving%
+drive%(slot%,9)=tick%:drive%(slot%,10)=speed%
+ENDPROC
+
+DEF PROCloadCar(slot%)
+px%=drive%(slot%,0):py%=drive%(slot%,1):pd%=drive%(slot%,2)
+want%=drive%(slot%,3):lane%=drive%(slot%,4):shift%=drive%(slot%,5)
+crossing%=drive%(slot%,6):destination%=drive%(slot%,7):leaving%=drive%(slot%,8)
+tick%=drive%(slot%,9):speed%=drive%(slot%,10)
+ENDPROC
+
+DEF FNdecision
+IF rings% THEN =(crossing%=0 AND NOT leaving% AND (px%=9 OR py%=6))
+=FNavenue(px%) AND FNstreet(py%)
+
+DEF PROCremember
+LOCAL last%
+last%=(bookmark%+7) MOD 8
+IF history%>0 AND drive%(last%,0)=px% AND drive%(last%,1)=py% ENDPROC
+PROCsaveCar(bookmark%)
+check%(bookmark%,0)=ex%:check%(bookmark%,1)=ey%
+check%(bookmark%,2)=ed%:check%(bookmark%,3)=parcels%
+bookmark%=(bookmark%+1) MOD 8
+IF history%<8 history%+=1
+ENDPROC
+
+DEF PROCretry
+IF history%=0 ENDPROC
+history%-=1:bookmark%=(bookmark%+7) MOD 8
+PROCloadCar(bookmark%)
+ex%=check%(bookmark%,0):ey%=check%(bookmark%,1):ed%=check%(bookmark%,2)
+WHILE parcels%>check%(bookmark%,3)
+  parcels%-=1
+  dot%(parcelX%(parcels%),parcelY%(parcels%))=1
+  score%-=1:remaining%+=1
+ENDWHILE
+lost%=FALSE:paused%=TRUE:pickup%=FALSE:practice%=TRUE
+ENDPROC
+
+REM Advance the actual simulation, stopping before choosing an exit.
+REM The longest segment is a double crossing then 15 outer-ring steps.
+DEF PROCdriveTo(junction%)
+LOCAL ox%,oy%,board%,steps%
+IF lost% ENDPROC
+board%=level%:steps%=0:paused%=FALSE
+REPEAT
+  ox%=px%:oy%=py%:PROCstep:steps%+=1
+UNTIL NOT junction% OR lost% OR level%<>board% OR FNdecision OR (px%=ox% AND py%=oy%) OR steps%>=19
+paused%=TRUE
+ENDPROC
+
+REM Shared by real steps, steering cues and the intercepting rival.
+DEF PROCadvance
+LOCAL nx%,ny%
 IF rings% THEN
   PROCfollowRing
 ELSE
@@ -214,14 +284,45 @@ ELSE
   ENDIF
 ENDIF
 tick%+=1
+ENDPROC
+
+REM One set of traffic rules for actual play and the pause forecast.
+DEF PROCtraffic
+LOCAL oldpx%,oldpy%,oldex%,oldey%,moveenemy%
+oldpx%=px%:oldpy%=py%:oldex%=ex%:oldey%=ey%
+IF opponent%<>1 AND px%=ex% AND py%=ey% THEN
+  lost%=TRUE
+  ENDPROC
+ENDIF
+PROCadvance
 moveenemy%=(tick% MOD 2=0)
 IF level%>=4 moveenemy%=(tick% MOD 3<>1)
 IF level%>=8 moveenemy%=TRUE
-IF moveenemy% PROCrival
-IF px%=ex% AND py%=ey% lost%=TRUE
-IF px%=oldex% AND py%=oldey% AND ex%=oldpx% AND ey%=oldpy% lost%=TRUE
+IF opponent%<>1 THEN
+  IF moveenemy% PROCrival
+  IF px%=ex% AND py%=ey% lost%=TRUE
+  IF px%=oldex% AND py%=oldey% AND ex%=oldpx% AND ey%=oldpy% lost%=TRUE
+ENDIF
+ENDPROC
+
+DEF PROCforecast
+LOCAL rx%,ry%,rd%
+PROCsaveCar(9)
+rx%=ex%:ry%=ey%:rd%=ed%
+PROCtraffic
+hazard%=lost%:lost%=FALSE
+redX%=ex%:redY%=ey%:ex%=rx%:ey%=ry%:ed%=rd%
+PROCloadCar(9)
+ENDPROC
+
+DEF PROCstep
+IF lost% OR paused% ENDPROC
+pickup%=FALSE
+IF tick%=0 OR FNdecision PROCremember
+PROCtraffic
 IF lost% ENDPROC
 IF dot%(px%,py%) THEN
+  parcelX%(parcels%)=px%:parcelY%(parcels%)=py%:parcels%+=1
   dot%(px%,py%)=0
   remaining%-=1
   score%+=1
@@ -232,22 +333,74 @@ IF remaining%=0 THEN
   level%+=1
   PROCdistrict
 ENDIF
-IF score%>best% best%=score%
+IF NOT practice% AND score%>best% best%=score%
+ENDPROC
+
+DEF FNstyle
+IF opponent%=1 THEN =0
+IF opponent%>1 THEN =opponent%
+IF level%>=4 THEN =3
+IF level%>=2 THEN =2
+=1
+
+REM Route search on actual roads. A one-cell border makes all four
+REM neighbours safe to read. Keep the rival's starting cell closed so
+REM the route cannot double straight back through its own entrance.
+DEF PROCdistances(tx%,ty%)
+LOCAL head%,tail%,x%,y%,d%,nx%,ny%
+hops%()=999
+head%=0:tail%=1
+routeX%(0)=tx%:routeY%(0)=ty%:hops%(tx%+1,ty%+1)=0
+WHILE head%<tail%
+  x%=routeX%(head%):y%=routeY%(head%):head%+=1
+  FOR d%=0 TO 3
+    nx%=x%+dx%(d%):ny%=y%+dy%(d%)
+    IF asphalt%(nx%+1,ny%+1) AND hops%(nx%+1,ny%+1)=999 AND (nx%<>ex% OR ny%<>ey%) THEN
+      hops%(nx%+1,ny%+1)=1+hops%(x%+1,y%+1)
+      routeX%(tail%)=nx%:routeY%(tail%)=ny%:tail%+=1
+    ENDIF
+  NEXT
+ENDWHILE
+ENDPROC
+
+DEF PROCtarget(style%)
+LOCAL i%
+aimX%=px%:aimY%=py%
+IF style%=3 AND ABS(ex%-px%)+ABS(ey%-py%)>2 THEN
+  REM Predict only what has already been queued. The driver can feint.
+  PROCsaveCar(8)
+  FOR i%=1 TO 6:PROCadvance:NEXT
+  IF px%<>ex% OR py%<>ey% aimX%=px%:aimY%=py%
+  PROCloadCar(8)
+ENDIF
+PROCdistances(aimX%,aimY%)
 ENDPROC
 
 DEF PROCrival
-LOCAL offset%,d%,nx%,ny%,value%,best%,chosen%
-best%=10000:chosen%=-1
-FOR offset%=0 TO 3
-  d%=(offset%+tick%) MOD 4
-  nx%=ex%+dx%(d%):ny%=ey%+dy%(d%)
-  IF FNroad(nx%,ny%) AND d%<>(ed%+2) MOD 4 THEN
-    value%=ABS(px%-nx%)+ABS(py%-ny%)
-    IF value%<best% THEN
-      best%=value%:chosen%=d%
-    ENDIF
+LOCAL offset%,d%,nx%,ny%,value%,lowest%,chosen%,options%,style%
+style%=FNstyle
+IF style%=0 ENDPROC
+options%=0:chosen%=-1
+FOR d%=0 TO 3
+  IF asphalt%(ex%+1+dx%(d%),ey%+1+dy%(d%)) AND d%<>(ed%+2) MOD 4 THEN
+    options%+=1:chosen%=d%
   ENDIF
 NEXT
+IF options%>1 THEN
+  IF style%>=2 PROCtarget(style%)
+  lowest%=10000
+  FOR offset%=0 TO 3
+    d%=(offset%+tick%) MOD 4
+    nx%=ex%+dx%(d%):ny%=ey%+dy%(d%)
+    IF asphalt%(nx%+1,ny%+1) AND d%<>(ed%+2) MOD 4 THEN
+      value%=ABS(px%-nx%)+ABS(py%-ny%)
+      IF style%>=2 value%=hops%(nx%+1,ny%+1)
+      IF value%<lowest% THEN
+        lowest%=value%:chosen%=d%
+      ENDIF
+    ENDIF
+  NEXT
+ENDIF
 IF chosen%<0 chosen%=(ed%+2) MOD 4
 nx%=ex%+dx%(chosen%):ny%=ey%+dy%(chosen%)
 IF FNroad(nx%,ny%) THEN
@@ -317,8 +470,81 @@ GCOL 0,3
 CIRCLE 208+tx%*48,188+ty%*48,15
 ENDPROC
 
+REM Mark available street exits and the exact turn the car will take.
+REM Simulate up to the next crossing so pending U-turns also preview
+REM correctly. The cues must never change timing, score or steering.
+DEF PROCsigns
+LOCAL x%,y%,d%,exit%,fast%,ox%,oy%
+PROCsaveCar(8)
+WHILE NOT FNdecision
+  PROCadvance
+ENDWHILE
+x%=208+px%*48:y%=188+py%*48
+exit%=FNsteer:fast%=(speed%>=7 AND tick%>0)
+blocked%=NOT FNroad(px%+dx%(exit%),py%+dy%(exit%))
+FOR d%=0 TO 3
+  IF FNroad(px%+dx%(d%),py%+dy%(d%)) AND (NOT fast% OR d% MOD 2<>pd% MOD 2) THEN
+    GCOL 0,1
+    IF d%=exit% OR blocked% GCOL 0,3
+    ox%=x%+dx%(d%)*34:oy%=y%+dy%(d%)*34
+    LINE ox%,oy%,ox%-dx%(d%)*10+dy%(d%)*9,oy%-dy%(d%)*10+dx%(d%)*9
+    LINE ox%,oy%,ox%-dx%(d%)*10-dy%(d%)*9,oy%-dy%(d%)*10-dx%(d%)*9
+    IF d%=exit% LINE ox%,oy%,ox%-dx%(d%)*14,oy%-dy%(d%)*14
+  ENDIF
+NEXT
+IF blocked% THEN
+  GCOL 0,2
+  LINE x%+dx%(exit%)*25+dy%(exit%)*14,y%+dy%(exit%)*25+dx%(exit%)*14,x%+dx%(exit%)*25-dy%(exit%)*14,y%+dy%(exit%)*25-dx%(exit%)*14
+ENDIF
+PROCloadCar(8)
+ENDPROC
+
+DEF PROCschool
+CLS
+COLOUR 1
+PRINT TAB(2,1);"CIRCUIT COURIER    /    DRIVE SCHOOL"
+COLOUR 3
+PRINT TAB(2,3);"White car = you. Avoid the red car."
+PRINT TAB(2,4);"Collect each dot once. Clear all"
+PRINT TAB(2,5);"for +1 and a faster board."
+COLOUR 1
+PRINT TAB(2,7);"TRY IT     N step   J next junction"
+COLOUR 3
+IF rings% THEN
+  PRINT TAB(2,9);"At a bridge, I goes in and O goes"
+  PRINT TAB(2,10);"out. K cancels before you cross."
+  PRINT TAB(2,11);"At the first bridge, try I then 4."
+  PRINT TAB(2,12);"Watch the white circle. Now try 5."
+  PRINT TAB(2,13);"N locks the crossing. You can plan"
+  PRINT TAB(2,14);"another shift while on the bridge."
+ELSE
+  PRINT TAB(2,9);"Queue WASD or arrows. K goes back"
+  PRINT TAB(2,10);"to straight. White shows your exit."
+  PRINT TAB(2,11);"A red bar means choose a turn."
+  PRINT TAB(2,12);"Try J then 7 at the first crossing."
+  PRINT TAB(2,13);"Which way will you turn? Now brake"
+  PRINT TAB(2,14);"with B and watch the arrow change."
+ENDIF
+COLOUR 1
+PRINT TAB(2,16);"CAMPAIGN   Watch the red car"
+COLOUR 3
+PRINT TAB(2,18);"1 closes the gap. 2 finds a route."
+PRINT TAB(2,19);"4 predicts six steps. Try a feint!"
+PRINT TAB(2,20);"8 moves every step you take."
+COLOUR 1
+PRINT TAB(2,22);"PRACTICE   No new records"
+COLOUR 3
+PRINT TAB(2,24);"U rewinds up to eight junctions,"
+PRINT TAB(2,25);"even after a crash. V starts fresh:"
+PRINT TAB(2,26);"solo, chase, intercept, campaign."
+PRINT TAB(2,27);"T starts the other course."
+COLOUR 1
+PRINT TAB(2,29);"H back to pause     Q quit"
+ENDPROC
+
 DEF PROCdraw
-LOCAL x%,y%,i%,dir$
+LOCAL x%,y%,i%,dir$,rival$
+IF help% THEN PROCschool:ENDPROC
 CLS
 GCOL 0,1
 IF rings% THEN PROCrings ELSE PROCstreets
@@ -328,8 +554,14 @@ FOR y%=0 TO 12
     IF dot%(x%,y%) CIRCLE FILL 208+x%*48,188+y%*48,4
   NEXT
 NEXT
+IF NOT rings% AND NOT lost% PROCsigns
+IF paused% AND NOT lost% AND opponent%<>1 THEN
+  PROCforecast
+  GCOL 0,2
+  IF ex%<>redX% OR ey%<>redY% RECTANGLE 194+redX%*48,174+redY%*48,28,28
+ENDIF
 PROCcar(px%,py%,pd%,3)
-PROCcar(ex%,ey%,ed%,2)
+IF opponent%<>1 PROCcar(ex%,ey%,ed%,2)
 REM A small gauge makes speed changes visible without obscuring the road.
 FOR i%=1 TO 9
   GCOL 0,1
@@ -340,20 +572,42 @@ FOR i%=1 TO 9
   ENDIF
 NEXT
 COLOUR 1
-PRINT TAB(6,0);"C I R C U I T  C O U R I E R"
+PRINT TAB(1,0);"CIRCUIT COURIER     H help    Q quit"
 COLOUR 3
-PRINT TAB(2,2);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
+PRINT TAB(1,1);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
+CASE FNstyle OF
+  WHEN 0:rival$="SOLO"
+  WHEN 1:rival$="TAIL"
+  WHEN 2:rival$="CHASE"
+  WHEN 3:rival$="INTERCEPT"
+ENDCASE
+IF practice% THEN PRINT TAB(1,2);"Practice " ELSE PRINT TAB(1,2);"Campaign "
+IF opponent%<>1 COLOUR 2
+PRINT TAB(10,2);rival$;
+COLOUR 3
+PRINT TAB(21,2);"Steps ";tick%
 IF rings% THEN
   PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"  RING ";lane%+1;" -> ";FNnextLane+1
   COLOUR 1
-  IF speed%<=4 THEN PRINT TAB(2,5);"Cross 2 lanes if possible. 5 for 1." ELSE PRINT TAB(2,5);"Auto turns. Speed 1-4 spans 2 lanes."
+  IF crossing%>0 THEN
+    PRINT TAB(2,5);"Locked ";crossing%;"  Next ";
+    IF shift%=0 PRINT "KEEP"
+    IF shift%=1 PRINT "IN"
+    IF shift%=-1 PRINT "OUT"
+  ELSE
+    IF speed%<=4 THEN PRINT TAB(2,5);"Cross 2 lanes if possible. 5 for 1." ELSE PRINT TAB(2,5);"Auto turns. Speed 1-4 spans 2 lanes."
+  ENDIF
 ELSE
   dir$=MID$("RIGHT UP    LEFT  DOWN  ",want%*6+1,6)
   PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9  QUEUE ";dir$
-  IF speed%>=7 THEN
-    COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+  IF blocked% AND NOT lost% THEN
+    COLOUR 2:PRINT TAB(2,5);"Road ends! Pick a white arrow."
   ELSE
-    COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+    IF speed%>=7 THEN
+      COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+    ELSE
+      COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+    ENDIF
   ENDIF
 ENDIF
 COLOUR 3
@@ -362,32 +616,31 @@ IF rings% THEN
 ELSE
   PRINT TAB(1,27);"WASD/arrows or ZX:/ queue a turn"
 ENDIF
-PRINT TAB(1,28);"1-9 / +/- speed  P/SPACE pause"
+PRINT TAB(1,28);"1-9 / +/- speed  N step  J junction"
 IF paused% OR lost% THEN
   IF rings% THEN PRINT TAB(1,29);"T new game on streets" ELSE PRINT TAB(1,29);"T new game on three rings"
+  PRINT TAB(30,29);"V rival"
 ELSE
-  IF rings% THEN PRINT TAB(1,29);"White circle marks your destination"
+  IF rings% THEN PRINT TAB(1,29);"White circle marks your destination" ELSE PRINT TAB(1,29);"White arrow = exit  K cancel turn"
 ENDIF
-PRINT TAB(1,30);"1 point/dot + 1/board  R reset Q quit"
-IF lost% THEN
-  GCOL 0,0
-  RECTANGLE FILL 260,438,760,140
-  GCOL 0,2
-  RECTANGLE 260,438,760,140
+PRINT TAB(1,30);"U rewind (";history%;")  R restart  H help"
+IF paused% AND NOT lost% AND opponent%<>1 THEN
   COLOUR 2
-  PRINT TAB(11,14);"BUMP! Road closed."
+  IF hazard% THEN
+    PRINT TAB(1,3);"Crash next step! Turn or rewind."
+  ELSE
+    IF ex%=redX% AND ey%=redY% THEN PRINT TAB(1,3);"Next step: red waits" ELSE PRINT TAB(1,3);"Next step: red moves to square"
+  ENDIF
   COLOUR 3
-  PRINT TAB(8,16);"R: try again   Q: quit"
+ENDIF
+IF lost% THEN
+  COLOUR 2
+  PRINT TAB(1,6);"BUMP! U retry junction or R restart"
 ELSE
   IF paused% THEN
-    GCOL 0,0
-    RECTANGLE FILL 244,396,792,192
-    GCOL 0,1
-    RECTANGLE 244,396,792,192
-    COLOUR 3
-    PRINT TAB(10,14);"PAUSED - choose speed"
-    PRINT TAB(10,16);"White: you  Red: rival"
-    PRINT TAB(10,18);"P or SPACE to drive"
+    PRINT TAB(1,6);"PAUSED    P or SPACE to drive"
+  ELSE
+    PRINT TAB(1,6);"P/SPACE pause   1 per dot + 1/board"
   ENDIF
 ENDIF
 ENDPROC
