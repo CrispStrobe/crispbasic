@@ -291,7 +291,7 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   of room. They were cross-bank calls from the run loop in ROM 2 too, so a
   `READ` or `WHILE` costs the same bank switch as before.
 - The fast `cpc-fw-asm` variant (SDCC's default allocator) fits again
-  (ROM 1 993, ROM 2 8,432, ROM 3 1,133 bytes free, with the file keywords)
+  (ROM 1 993, ROM 2 8,432, ROM 3 991 bytes free, with the file keywords)
   and runs the same tests;
   with two ROMs its ROM 2 came out about 600 bytes too large.
 - Loaders need all three ROMs: `slot0.rom`, `slot1.rom` and `slot2.rom` in
@@ -324,8 +324,8 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
 | `cpc-fw`: ROM 1 (slot 0) | 14,772 | hot core (with ATN/FIX/ROUND); **1,612 B free** |
 | `cpc-fw`: ROM 2 (slot 1) | 7,169 | cold code (`token.c`, `repl.c`), `--opt-code-size`; **9,215 B free** |
-| `cpc-fw`: ROM 3 (slot 2) | 14,543 | `machine.c`, `loco.c`, `files.c`, `hal_fwx.c`, `fwx.s` 12,706 + common copy 1,837; **1,841 B free** |
-| `cpc-fw`: common (RAM `&4000-&472C`) | 1,837 | firmware HAL, output, SDCC runtime, 59 stubs + trampolines; data from `&4800`, arena `&6180-&AC7F` (19,200 B) |
+| `cpc-fw`: ROM 3 (slot 2) | 14,686 | `machine.c`, `loco.c`, `files.c`, `hal_fwx.c`, `fwx.s` 12,825 + common copy 1,861; **1,698 B free** |
+| `cpc-fw`: common (RAM `&4000-&4744`) | 1,861 | firmware HAL, output, SDCC runtime, 59 stubs + trampolines; data from `&4800`, arena `&6180-&AC7F` (19,200 B) |
 | `cpc-fw` with two ROMs (before ROM 3) | 16,281 + 16,302 | ROM 1 (hot core + common copy 1,796) 103 B free, ROM 2 (cold code, `machine.c`, `loco.c`, hooks) 82 B free |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
