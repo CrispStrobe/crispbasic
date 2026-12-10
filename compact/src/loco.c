@@ -59,6 +59,7 @@ void loco_trap(u8 code)
 #define hal_call(a, n, b)       ((void)(a), (void)(n), (void)(b))
 #define hal_pos(w)              ((w) ? 1 : col + 1)
 #define hal_rdchar()            (-1)
+#define hal_owned(a, n)         ((void)(a), (void)(n), 0)
 #endif
 
 #ifndef HAL_HAS_TIME
@@ -628,6 +629,7 @@ void loco_stmt(void)
                 } else *--w = val_u16(v->b);
                 vsp--;
             }
+            if (hal_owned(addr, 1)) error(E_MEM);   /* into Compact's own code or data */
             hal_call(addr, n, w);
         }
         return;
@@ -636,6 +638,10 @@ void loco_stmt(void)
             u16 v = eval_u16n();
             p = v == 0xFFFF ? DBUF : (u8 *)(unsigned long)(v + 1UL);
         }
+#ifdef CB_NATIVE16
+        if (p < arena) return;                      /* below BASIC's RAM: accepted, HIMEM stays;
+                                                       POKE, CALL and LOAD into Compact's RAM fail */
+#endif
         if (!f_open) f_buf[0] = f_buf[1] = 0;       /* taken again below the new HIMEM */
         else for (i = 0; i < 2; i++) if (f_buf[i] && p > f_buf[i]) p = f_buf[i];   /* open files keep theirs */
         loco_reserve(0, p);

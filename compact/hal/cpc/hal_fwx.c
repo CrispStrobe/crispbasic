@@ -100,6 +100,19 @@ void hal_call(u16 addr, u8 n, u16 *args)
     R.ix = 0;
 }
 u8 hal_pos(u8 w) { fw(0xBB78); return w ? R.l : R.h; }   /* TXT GET CURSOR */
+
+/* Compact's own RAM: the common code and data from &4000, the arena up to
+   HIMEM (program, variables, strings, file buffers), and from the direct-
+   mode line (DBUF, &AB80) the stack up to &B0FF (hal/cpc/crt0_fw.s). RAM
+   below &4000 and between HIMEM and DBUF is the program's. */
+u8 hal_owned(u16 a, u16 n)
+{
+    u16 e;
+    if (!n) return 0;
+    e = a + n - 1;
+    if (e < a) e = 0xFFFF;
+    return (e >= 0x4000 && a < (u16)str_top) || (e >= (u16)DBUF && a < 0xB100);
+}
 s16 hal_rdchar(void) { fw(0xBB60); return CARRY ? R.a : -1; }   /* TXT RD CHAR */
 
 #ifdef HAL_HAS_FILES
@@ -135,6 +148,7 @@ u8 hal_fload(const u8 *name, u8 len, u16 addr, u8 *buf)
     if (e) return e;
     if (!FT_KIND || FT_KIND == 6) { fw(0xBC7D); return E_FTYPE; }   /* BASIC or ASCII */
     if (!addr) addr = (u16)GET_DE();            /* the address in the header */
+    if (hal_owned(addr, (u16)(R.c | ((u16)R.b << 8)))) { fw(0xBC7D); return E_MEM; }   /* over Compact */
     SET_HL(addr);
     fw(0xBC83);                                 /* CAS IN DIRECT */
     e = CARRY ? 0 : E_EOF;

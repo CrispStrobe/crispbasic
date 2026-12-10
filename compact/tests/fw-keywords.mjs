@@ -398,10 +398,24 @@ function machine() {
   m.cmd('10 REM a line');
   ok(m.cmd('A$="KEEP":B$=A$+"!":C=7:MEMORY &7FFF:PRINT A$;B$;C;HIMEM').startsWith('KEEPKEEP! 7  32767 '),
     'MEMORY &7FFF keeps the variables and sets HIMEM 32767');
-  ok(m.cmd('MEMORY &4010').startsWith('Memory full'), 'MEMORY below the program area (&6180): Memory full');
-  ok(m.cmd('MEMORY &6190').startsWith('Memory full'), 'MEMORY just above the program area start, below the program: Memory full');
+  ok(m.cmd('MEMORY &6190').startsWith('Memory full'), 'MEMORY in the program area, below the program: Memory full');
   ok(m.cmd('PRINT B$;HIMEM').startsWith('KEEP! 32767 '), 'after the refused MEMORY nothing changed');
   ok(m.cmd('MEMORY &AB7F:PRINT B$;HIMEM').startsWith('KEEP! 43903 '), 'MEMORY &AB7F: back to the 6128 HIMEM');
+  m.destroy();
+}
+
+{ // MEMORY below Compact's RAM (&4000-&617F: code and data) is accepted; writes into Compact's RAM are not
+  const m = machine();
+  m.cmd('10 A=1:FOR I=1 TO 3:A=A*2:NEXT:PRINT "ran";A');
+  ok(m.cmd('MEMORY &3FFF:PRINT HIMEM').startsWith(' 43903 '), 'MEMORY &3FFF is accepted (HIMEM stays)');
+  ok(m.cmd('RUN').startsWith('ran 8 '), 'and programs run normally after it');
+  ok(m.cmd('POKE &3000,42:PRINT PEEK(&3000)').startsWith(' 42 '), 'POKE into the free RAM below &4000 works');
+  ok(m.cmd('POKE &4000,1').startsWith('Memory full'), 'POKE &4000 (Compact\'s code): Memory full');
+  ok(m.cmd('POKE &6200,1').startsWith('Memory full'), 'POKE into the arena below HIMEM: Memory full');
+  ok(m.cmd('CALL &5000').startsWith('Memory full'), 'CALL into Compact\'s data: Memory full');
+  m.mountFiles({ 'B.BIN': { type: 2, addr: 0x3F00, data: [1, 2, 3] } });
+  ok(m.cmd('LOAD "B.BIN",&4000').startsWith('Memory full'), 'LOAD "file",&4000: Memory full');
+  ok(m.cmd('LOAD "B.BIN",&3E00:PRINT PEEK(&3E02)').startsWith(' 3 '), 'LOAD "file",&3E00 below &4000 works');
   m.destroy();
 }
 

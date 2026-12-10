@@ -100,6 +100,9 @@
                          hal_call(addr, n, args) CALL: n arguments, args[0] the last
                          hal_pos(w)            text column (0) / row (1), from 1
                          hal_rdchar()          the character at the text cursor, -1 if unknown
+                         hal_owned(a, n)       nonzero if a..a+n-1 touches the interpreter's own
+                                               RAM (code, data, arena below HIMEM, stack): POKE,
+                                               CALL and LOAD there are "Memory full"
      HAL_HAS_FILES     (with CB_LOCO) files for OPENIN/OPENOUT, stream #9, EOF,
                        LOAD, SAVE, RUN "file", CHAIN, MERGE and CAT (src/files.c).
                        One input and one output file at a time; names are
@@ -184,6 +187,7 @@ void hal_release(u8 chs);
 void hal_call(u16 addr, u8 n, u16 *args);
 u8   hal_pos(u8 w);
 s16  hal_rdchar(void);
+u8   hal_owned(u16 a, u16 n);
 #endif
 #ifdef HAL_HAS_FILES
 #ifndef HAL_FILE_BUF

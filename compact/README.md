@@ -79,8 +79,12 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
     `EVERY`/`AFTER t[,timer] GOSUB` with `REMAIN` and `DI`/`EI` (checked
     between lines), `CLEAR`, `MEMORY` (moves the top of the string space,
     so machine code can live above it; variables and strings stay, and only
-    an address below the program and its arrays is "Memory full"; on
-    `cpc-fw` real CPC addresses, HIMEM `&AB7F` at most), `HIMEM`,
+    an address in the arena below the program and its arrays is "Memory
+    full"; on `cpc-fw` real CPC addresses, HIMEM `&AB7F` at most, and an
+    address below the arena (`MEMORY &3FFF`) is accepted and leaves HIMEM as
+    it is: `POKE`, `CALL` and a binary `LOAD` into Compact's own RAM, `&4000`
+    up to HIMEM and `&AB80-&B0FF`, are "Memory full", RAM below `&4000` is
+    the program's), `HIMEM`,
     `FRE`, `CLEAR INPUT`, `RUN line`;
   - functions: `RND[(x)]` and `RANDOMIZE [n]` (without n: seeded from
     `TIME`, no prompt), `ATN TAN FIX ROUND(x[,n]) CINT UNT MAX MIN PI`,
