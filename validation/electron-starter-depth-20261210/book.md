@@ -70,7 +70,7 @@ The four letters must form a permutation of F, R, B and L. The default BEST
 uses breadth-first search from the current cell. Other rules see just the four
 adjacent cells. A repeated position **and heading** is sufficient to prove a
 cycle for these deterministic rules on a fixed map. There are at most 540
-such states in the 15 by 9 interior. LAB tries each order from S facing north,
+such states in the 15 by 9 interior and 2,400 in the 30 by 20 interior. LAB tries each order from S facing north,
 without moving the active turtle, changing its paint or consuming undo space.
 
 SOLVER also accepts arithmetic and counted lines such as
@@ -80,9 +80,33 @@ bounded to three digits. The parenthesized `PROCFORWARD(2.5)` moves two
 cells, as observed. The short form uses whole steps. Use FREE for 45-degree
 turns and SAFE to restore wall checks and scoring.
 
+## Switch to the full 30 by 20 grid
+
+Choose **8**, **9** or **0** in the editor, or press Return and type a BIG
+command. The editor shows the cursor coordinates. **C** clears the interior
+at the current scale. **1** through **7** load the smaller puzzles. Choosing
+a new layout or clearing replaces the current edits. All maps support wall
+and endpoint editing, animated search, manual walking, paint, undo, the
+24-rule LAB and automatic walks. The large grid uses half-size cells and
+a smaller direction marker, keeping the entire maze visible.
+
+| Editor | Prompt | Independent layout | Shortest walk | Rules reaching E |
+| --- | --- | --- | ---: | ---: |
+| C on a large board | `BIG 0` | Empty field for building a maze | 48 | 6 |
+| 8 | `BIG 1` | Weirs with a hidden shortcut | 68 | 0 |
+| 9 | `BIG 2` | A depth-first generator carves connected tunnels through 150 rooms using a fixed seed | 112 | 2 |
+| 0 | `BIG 3` | Offset gateways in concentric courtyards | 68 | 0 |
+
+Try **8** and follow the cursor readout to (29,7). Press Space to close the
+shortcut. **P** runs the search and **N** advances one cell when paused.
+The shortest distance from (4,2) to (6,14) grows from 68 to 104. Open
+the gate again. Press Return and type `RULE BEST`, then `GO`. Compare
+this with `BIG 2` and `LAB`. Can a rule reach the exit while seeing only
+the four neighbours? Can it match the route found by breadth-first search?
+
 The [native tests](../../tests/electron-starter-book.test.mjs) check all
-168 pairs of map and priority rule against actual robot walks, and run BEST
-on all seven maps. The [BBCSDL tests](../../tests/electron-starter-book-sdl.test.mjs)
+264 pairs of map and priority rule against actual robot walks, and run BEST
+on all eleven boards, including the blank large field. The [BBCSDL tests](../../tests/electron-starter-book-sdl.test.mjs)
 use the real keyboard paths for listing, editing, cancellation, pausing and
 switching strategies in English and German.
 
@@ -117,7 +141,7 @@ repository. No original code, images, ROMs or emulator are included.
 
 The bounded interpreters implement selected forms of these inputs. The new
 TURTLE loop deliberately checks its IF guard independently on each iteration,
-so the matching third iteration does move. Our SOLVER uses its own smaller
-maps, rejects MAZE 8 and starts with collision checks. The named shape editor,
+so the matching third iteration does move. Our SOLVER uses its own layouts at two
+scales, rejects MAZE 8 and starts with collision checks. The named shape editor,
 rule lab, cycle detection and route comparisons are independent extensions.
 These trials do not demonstrate full BBC BASIC command compatibility.

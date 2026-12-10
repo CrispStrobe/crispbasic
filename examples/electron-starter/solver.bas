@@ -82,13 +82,17 @@ IF key$="N" THEN
 ENDIF
 IF key$="X" THEN PROCmazeForget:ENDPROC
 IF key$="R" OR key$="1" THEN PROCmazeInit:ENDPROC
+IF key$="C" AND mazeWide% THEN PROCmazeBig(0):ENDPROC
 IF key$="C" OR key$="2" THEN PROCmazeClear:ENDPROC
+IF key$="8" PROCmazeBig(1):ENDPROC
+IF key$="9" PROCmazeBig(2):ENDPROC
+IF key$="0" PROCmazeBig(3):ENDPROC
 IF key$="3" THEN PROCmazeGates:ENDPROC
 IF code%>=52 AND code%<=55 PROCmazeExtra(code%-48):ENDPROC
-IF key$="W" OR code%=139 THEN IF mazeCursorY%<9 mazeCursorY%+=1
+IF key$="W" OR code%=139 THEN IF mazeCursorY%<mazeHeight% mazeCursorY%+=1
 IF key$="S" OR code%=138 THEN IF mazeCursorY%>1 mazeCursorY%-=1
 IF key$="A" OR code%=136 THEN IF mazeCursorX%>1 mazeCursorX%-=1
-IF key$="D" OR code%=137 THEN IF mazeCursorX%<15 mazeCursorX%+=1
+IF key$="D" OR code%=137 THEN IF mazeCursorX%<mazeWidth% mazeCursorX%+=1
 IF key$=" " THEN
   IF NOT FNmazeEndpoint(mazeCursorX%,mazeCursorY%) THEN
     maze%(mazeCursorX%,mazeCursorY%)=1-maze%(mazeCursorX%,mazeCursorY%)
@@ -116,11 +120,11 @@ ENDPROC
 DEF PROCmazeAllocate
 PRIVATE mazeAllocated%
 IF NOT mazeAllocated% THEN
-  DIM maze%(16,10),mazeSeen%(16,10),mazePath%(16,10),mazeParent%(16,10)
-  DIM mazeQueueX%(186),mazeQueueY%(186),walkPaint%(16,10),walkHistory%(511)
-  DIM walkGlyph%(16,10),walkOldGlyph%(511),walkOldPen%(511),walkOldMark%(511)
+  DIM maze%(31,21),mazeSeen%(31,21),mazePath%(31,21),mazeParent%(31,21)
+  DIM mazeQueueX%(703),mazeQueueY%(703),walkPaint%(31,21),walkHistory%(511)
+  DIM walkGlyph%(31,21),walkOldGlyph%(511),walkOldPen%(511),walkOldMark%(511)
   DIM walkOps%(575),walkArgs%(575)
-  DIM robotSeen%(747),robotTrial%(747),robotOrders$(23),robotScores%(23)
+  DIM robotSeen%(2815),robotTrial%(2815),robotOrders$(23),robotScores%(23)
   robotRule$="BEST":robotRunning%=FALSE:robotLab%=FALSE
   mazeWalking%=FALSE:walkReady%=FALSE
   walkHelp%=FALSE:walkPrompt%=FALSE:walkPrevious$=""
@@ -129,18 +133,108 @@ ENDIF
 ENDPROC
 
 DEF PROCmazeClear
+PROCmazeBoard(FALSE)
+ENDPROC
+
+REM Each board has an uneditable one-cell border around its interior.
+DEF PROCmazeBoard(wide%)
 LOCAL x%,y%
 PROCmazeAllocate
-FOR y%=0 TO 10
-FOR x%=0 TO 16
+mazeWide%=wide%
+IF wide% THEN
+  mazeWidth%=30:mazeHeight%=20:mazeCell%=32:mazeLeft%=128
+ELSE
+  mazeWidth%=15:mazeHeight%=9:mazeCell%=64:mazeLeft%=96
+ENDIF
+mazeStride%=mazeWidth%+2:mazeCapacity%=mazeStride%*(mazeHeight%+2)
+mazeHalf%=mazeCell% DIV 2:mazeUnit%=mazeCell% DIV 32
+FOR y%=0 TO mazeHeight%+1
+FOR x%=0 TO mazeWidth%+1
 maze%(x%,y%)=0
-IF x%=0 OR x%=16 OR y%=0 OR y%=10 THEN maze%(x%,y%)=1
+IF x%=0 OR x%=mazeWidth%+1 OR y%=0 OR y%=mazeHeight%+1 THEN maze%(x%,y%)=1
 NEXT
 NEXT
-mazeStartX%=1:mazeStartY%=1:mazeEndX%=15:mazeEndY%=9
+mazeStartX%=1:mazeStartY%=1:mazeEndX%=mazeWidth%:mazeEndY%=mazeHeight%
 mazeCursorX%=1:mazeCursorY%=1:mazePreset%=2
 mazeWalking%=FALSE:walkReady%=FALSE
 PROCmazeForget
+ENDPROC
+
+REM Three independent large puzzles. BIG 0 is a blank 30 by 20 canvas.
+DEF PROCmazeBig(layout%)
+LOCAL x%,y%,gap%,ring%,left%,right%,low%,high%
+PROCmazeBoard(TRUE):mazePreset%=10+layout%
+CASE layout% OF
+  WHEN 1
+    REM A sequence of weirs with staggered gates and blind side passages.
+    mazeStartX%=4:mazeStartY%=2:mazeEndX%=6:mazeEndY%=14
+    FOR y%=4 TO 16 STEP 3
+      gap%=25
+      IF y% MOD 2=1 gap%=3
+      FOR x%=1 TO 30
+        IF x%<>gap% maze%(x%,y%)=1
+        IF x% MOD 5=0 AND x%<>gap% maze%(x%,y%+1)=1
+      NEXT
+    NEXT
+    REM A long detour to a second gate rewards comparing routes.
+    maze%(29,7)=0
+    FOR x%=26 TO 30:maze%(x%,9)=1:NEXT
+    maze%(30,9)=0:maze%(26,9)=0
+  WHEN 2
+    PROCmazeCarve
+  WHEN 3
+    REM Concentric courtyards have offset doorways and a central exit.
+    mazeEndX%=16:mazeEndY%=10
+    FOR ring%=0 TO 3
+      left%=2+ring%*2:right%=31-left%
+      low%=left%:high%=21-low%
+      FOR x%=left% TO right%
+        maze%(x%,low%)=1:maze%(x%,high%)=1
+      NEXT
+      FOR y%=low% TO high%
+        maze%(left%,y%)=1:maze%(right%,y%)=1
+      NEXT
+      IF ring% MOD 2=0 THEN
+        maze%(left%,high%-1)=0:maze%(right%-2,low%)=0
+      ELSE
+        maze%(left%+1,low%)=0:maze%(right%,high%-2)=0
+      ENDIF
+    NEXT
+ENDCASE
+mazeCursorX%=mazeStartX%:mazeCursorY%=mazeStartY%
+ENDPROC
+
+REM Deterministic depth-first carving. Use the idle search queue as a stack.
+DEF PROCmazeCarve
+LOCAL x%,y%,top%,seed%,dir%,n%,dx%,dy%,moved%
+FOR y%=1 TO 20
+  FOR x%=1 TO 30:maze%(x%,y%)=1:NEXT
+NEXT
+top%=0:seed%=73:mazeQueueX%(0)=1:mazeQueueY%(0)=1:maze%(1,1)=0
+WHILE top%>=0
+  x%=mazeQueueX%(top%):y%=mazeQueueY%(top%)
+  seed%=(seed%*251+17) MOD 65521
+  dir%=seed% DIV 16381:n%=0:moved%=FALSE
+  WHILE n%<4 AND NOT moved%
+    dx%=0:dy%=0
+    CASE (dir%+n%) MOD 4 OF
+      WHEN 0:dx%=1
+      WHEN 1:dy%=1
+      WHEN 2:dx%=-1
+      WHEN 3:dy%=-1
+    ENDCASE
+    IF x%+dx%*2>=1 AND x%+dx%*2<=29 AND y%+dy%*2>=1 AND y%+dy%*2<=19 THEN
+      IF maze%(x%+dx%*2,y%+dy%*2) THEN
+        maze%(x%+dx%,y%+dy%)=0
+        x%+=2*dx%:y%+=2*dy%:maze%(x%,y%)=0
+        top%+=1:mazeQueueX%(top%)=x%:mazeQueueY%(top%)=y%:moved%=TRUE
+      ENDIF
+    ENDIF
+    n%+=1
+  ENDWHILE
+  IF NOT moved% top%-=1
+ENDWHILE
+maze%(30,19)=0:maze%(30,20)=0
 ENDPROC
 
 DEF PROCmazeInit
@@ -203,8 +297,8 @@ ENDPROC
 
 DEF PROCmazeForget
 LOCAL x%,y%
-FOR y%=0 TO 10
-FOR x%=0 TO 16
+FOR y%=0 TO mazeHeight%+1
+FOR x%=0 TO mazeWidth%+1
 mazeSeen%(x%,y%)=0:mazePath%(x%,y%)=0:mazeParent%(x%,y%)=-1
 NEXT
 NEXT
@@ -222,8 +316,8 @@ ENDPROC
 DEF PROCmazeSearchFrom(fromX%,fromY%)
 PROCmazeForget
 mazeSearch%=2
-IF fromX%<0 OR fromX%>16 OR fromY%<0 OR fromY%>10 THEN ENDPROC
-IF mazeEndX%<0 OR mazeEndX%>16 OR mazeEndY%<0 OR mazeEndY%>10 THEN ENDPROC
+IF fromX%<0 OR fromX%>mazeWidth%+1 OR fromY%<0 OR fromY%>mazeHeight%+1 THEN ENDPROC
+IF mazeEndX%<0 OR mazeEndX%>mazeWidth%+1 OR mazeEndY%<0 OR mazeEndY%>mazeHeight%+1 THEN ENDPROC
 IF maze%(fromX%,fromY%) OR maze%(mazeEndX%,mazeEndY%) THEN ENDPROC
 mazeQueueX%(0)=fromX%:mazeQueueY%(0)=fromY%
 mazeSeen%(fromX%,fromY%)=1:mazeTail%=1:mazeSearch%=0
@@ -247,11 +341,11 @@ IF direction%=0 THEN nextX%+=1
 IF direction%=1 THEN nextY%+=1
 IF direction%=2 THEN nextX%-=1
 IF direction%=3 THEN nextY%-=1
-IF nextX%>=0 AND nextX%<=16 AND nextY%>=0 AND nextY%<=10 THEN
+IF nextX%>=0 AND nextX%<=mazeWidth%+1 AND nextY%>=0 AND nextY%<=mazeHeight%+1 THEN
 IF maze%(nextX%,nextY%)=0 AND mazeSeen%(nextX%,nextY%)=0 THEN
-IF mazeTail%<187 THEN
+IF mazeTail%<mazeCapacity% THEN
 mazeSeen%(nextX%,nextY%)=1
-mazeParent%(nextX%,nextY%)=y%*17+x%
+mazeParent%(nextX%,nextY%)=y%*mazeStride%+x%
 mazeQueueX%(mazeTail%)=nextX%:mazeQueueY%(mazeTail%)=nextY%
 mazeTail%+=1
 ENDIF
@@ -267,15 +361,15 @@ x%=mazeEndX%:y%=mazeEndY%:mazeLength%=0
 REPEAT
 mazePath%(x%,y%)=1:mazeLength%+=1
 previous%=mazeParent%(x%,y%)
-IF previous%>=0 THEN x%=previous% MOD 17:y%=previous% DIV 17
-UNTIL previous%<0 OR mazeLength%>=187
+IF previous%>=0 THEN x%=previous% MOD mazeStride%:y%=previous% DIV mazeStride%
+UNTIL previous%<0 OR mazeLength%>=mazeCapacity%
 ENDPROC
 
 DEF PROCwalkReset
 LOCAL x%,y%
 PROCrobotStop
-FOR y%=0 TO 10
-  FOR x%=0 TO 16
+FOR y%=0 TO mazeHeight%+1
+  FOR x%=0 TO mazeWidth%+1
     walkPaint%(x%,y%)=0:walkGlyph%(x%,y%)=0
   NEXT
 NEXT
@@ -313,12 +407,12 @@ walkDistance%=-1:walkHint%=-1
 IF mazeSearch%=1 THEN
   walkDistance%=mazeLength%-1
   IF walkDistance%>0 THEN
-    cell%=mazeEndY%*17+mazeEndX%
+    cell%=mazeEndY%*mazeStride%+mazeEndX%
     REPEAT
       before%=cell%
-      cell%=mazeParent%(cell% MOD 17,cell% DIV 17)
-    UNTIL cell%=walkY%*17+walkX%
-    x%=before% MOD 17:y%=before% DIV 17
+      cell%=mazeParent%(cell% MOD mazeStride%,cell% DIV mazeStride%)
+    UNTIL cell%=walkY%*mazeStride%+walkX%
+    x%=before% MOD mazeStride%:y%=before% DIV mazeStride%
     IF y%>walkY% walkHint%=0
     IF x%>walkX% walkHint%=1
     IF y%<walkY% walkHint%=2
@@ -344,7 +438,7 @@ ENDPROC
 
 DEF PROCwalkRemember
 REM Pack cell and heading into one entry. Keep the most recent 512 actions.
-walkHistory%(walkTop%)=(walkY%*17+walkX%)*8+walkHeading%
+walkHistory%(walkTop%)=(walkY%*mazeStride%+walkX%)*8+walkHeading%
 walkOldGlyph%(walkTop%)=walkGlyph%(walkX%,walkY%)
 walkOldPen%(walkTop%)=walkPen%:walkOldMark%(walkTop%)=walkMark%
 walkTop%=(walkTop%+1) MOD 512
@@ -357,11 +451,11 @@ IF walkCount%=0 THEN walkNotice$="No earlier action to undo.":ENDPROC
 walkTop%=(walkTop%+511) MOD 512:walkCount%-=1
 previous%=walkHistory%(walkTop%):cell%=previous% DIV 8
 walkPen%=walkOldPen%(walkTop%):walkMark%=walkOldMark%(walkTop%)
-IF cell%<>walkY%*17+walkX% THEN
+IF cell%<>walkY%*mazeStride%+walkX% THEN
   IF walkPen% walkPaint%(walkX%,walkY%)-=1
   walkSteps%-=1
 ENDIF
-walkX%=cell% MOD 17:walkY%=cell% DIV 17:walkHeading%=previous% MOD 8
+walkX%=cell% MOD mazeStride%:walkY%=cell% DIV mazeStride%:walkHeading%=previous% MOD 8
 walkGlyph%(walkX%,walkY%)=walkOldGlyph%(walkTop%)
 walkAction$="UNDO":walkNotice$="One action undone."
 ENDPROC
@@ -418,7 +512,7 @@ DEF PROCwalkStep
 PROCwalkAhead
 walkBlocked%=TRUE
 IF walkFree% THEN
-  IF walkAheadX%<1 OR walkAheadX%>15 OR walkAheadY%<1 OR walkAheadY%>9 THEN
+  IF walkAheadX%<1 OR walkAheadX%>mazeWidth% OR walkAheadY%<1 OR walkAheadY%>mazeHeight% THEN
     walkNotice$="Edge of the map. Turn or undo.":ENDPROC
   ENDIF
 ELSE
@@ -562,6 +656,12 @@ LOCAL pos%,colon%,part$,i%,n%,times%,body$,parts%
 walkValid%=TRUE
 IF LEN(text$)>120 walkValid%=FALSE:walkNotice$="Too long. Limit 120 characters.":ENDPROC
 text$=FNwalkTrim$(text$)
+IF LEFT$(text$,4)="BIG " THEN
+  n%=FNwalkNumber(FNwalkTrim$(MID$(text$,5)))
+  IF n%<0 OR n%>3 walkValid%=FALSE:walkNotice$="Try BIG 1-3 or BIG 0 to edit.":ENDPROC
+  PROCmazeBig(n%):mazeWalking%=TRUE:PROCwalkReset
+  ENDPROC
+ENDIF
 IF text$="STEP" OR text$="GO" THEN
   IF walkFree% walkNotice$="Type SAFE before using the robot.":ENDPROC
   IF FNwalkWon walkNotice$="Try RESET, Z or another MAZE.":ENDPROC
@@ -642,7 +742,7 @@ PRINT "SOLVER    Type a line and press Return"
 COLOUR 3
 PRINT
 PRINT "MAZE 1-7 or PROCGETMAZE(4) loads a map."
-PRINT "Try MAZE 4 then F 2. See the wall?"
+PRINT "BIG 1-3 large maps. BIG 0 blank 30x20."
 PRINT "R 90 turns right. L 90 turns left."
 PRINT "Join actions with : or ; like this"
 PRINT "  R 90:F 9:L 90:F 4:L 90:F 7"
@@ -678,22 +778,28 @@ ENDPROC
 
 DEF PROCwalkDraw
 LOCAL x%,y%,dx%,dy%
-x%=128+walkX%*64:y%=224+walkY%*64
+x%=mazeLeft%+mazeHalf%+walkX%*mazeCell%:y%=192+mazeHalf%+walkY%*mazeCell%
 PROCwalkAhead
 dx%=walkAheadX%-walkX%:dy%=walkAheadY%-walkY%
 GCOL 0,2
-CIRCLE FILL x%,y%,18
-CIRCLE FILL x%-16,y%-16,5:CIRCLE FILL x%-16,y%+16,5
-CIRCLE FILL x%+16,y%-16,5:CIRCLE FILL x%+16,y%+16,5
-GCOL 0,3
-CIRCLE FILL x%+dx%*23,y%+dy%*23,7
-GCOL 0,0
-IF FNmazeEndpoint(walkX%,walkY%) THEN
-  MOVE x%-16,y%+16:VDU 5
-  IF FNwalkWon THEN PRINT "E"; ELSE PRINT "S";
-  VDU 4
+IF mazeWide% THEN
+  CIRCLE FILL x%,y%,12
+  GCOL 0,3:CIRCLE FILL x%+dx%*11,y%+dy%*11,4
+  GCOL 0,0:CIRCLE x%,y%,5
 ELSE
-  CIRCLE x%,y%,11
+  CIRCLE FILL x%,y%,18
+  CIRCLE FILL x%-16,y%-16,5:CIRCLE FILL x%-16,y%+16,5
+  CIRCLE FILL x%+16,y%-16,5:CIRCLE FILL x%+16,y%+16,5
+  GCOL 0,3
+  CIRCLE FILL x%+dx%*23,y%+dy%*23,7
+  GCOL 0,0
+  IF FNmazeEndpoint(walkX%,walkY%) THEN
+    MOVE x%-16,y%+16:VDU 5
+    IF FNwalkWon THEN PRINT "E"; ELSE PRINT "S";
+    VDU 4
+  ELSE
+    CIRCLE x%,y%,11
+  ENDIF
 ENDIF
 COLOUR 2
 PRINT TAB(0,27);walkNotice$
@@ -733,7 +839,7 @@ IF mazeWalking% THEN
     PRINT TAB(0,2);"Ahead ";walkAhead$;"  ";
     IF walkPen% THEN PRINT "Pen down "; ELSE PRINT "Pen up ";
     IF walkMark%>0 PRINT "[";CHR$(walkMark%);"]";
-    PRINT TAB(0,3);"MAZE 1-7  R 90:F 3  FREE/SAFE  ? hint"
+    PRINT TAB(0,3);"MAZE 1-7   BIG 0-3   FREE/SAFE   ? hint"
   ELSE
     PRINT TAB(0,2);"Left/Right turn   Up or Space advance"
     IF walkFree% THEN
@@ -743,7 +849,12 @@ IF mazeWalking% THEN
     ENDIF
   ENDIF
 ELSE
-  COLOUR 2:PRINT TAB(0,0);"S O L V E R      see how a search works"
+  COLOUR 2
+  IF mazeWide% THEN
+    PRINT TAB(0,0);"SOLVER  X ";cursorX%;TAB(15,0);"Y ";cursorY%;TAB(21,0);"C clear   1 small"
+  ELSE
+    PRINT TAB(0,0);"S O L V E R      see how a search works"
+  ENDIF
   COLOUR 3
   IF mazePreset%=1 PRINT TAB(0,1);"1 Long corridor - follow every turn"
   IF mazePreset%=2 PRINT TAB(0,1);"2 Open field - watch the wave spread"
@@ -752,38 +863,42 @@ ELSE
   IF mazePreset%=5 PRINT TAB(0,1);"5 Slalom - find each narrow gap"
   IF mazePreset%=6 PRINT TAB(0,1);"6 Pillars - weave or go around?"
   IF mazePreset%=7 PRINT TAB(0,1);"7 Two routes - above or below?"
+  IF mazePreset%=10 PRINT TAB(0,1);"30x20   Blank - build your own puzzle"
+  IF mazePreset%=11 PRINT TAB(0,1);"8  30x20   Weirs - find the shortcut"
+  IF mazePreset%=12 PRINT TAB(0,1);"9  30x20   Tunnels - avoid dead ends"
+  IF mazePreset%=13 PRINT TAB(0,1);"0  30x20   Courtyards - reach the core"
   PRINT TAB(0,2);"WASD/arrows move  SPACE wall  B/E ends"
-  PRINT TAB(0,3);"P run/pause  N step  X stop  Maze 1-7"
+  PRINT TAB(0,3);"P run/pause N step X stop 1-7 Big 8 9 0"
 ENDIF
-FOR y%=0 TO 10
-  FOR x%=0 TO 16
-    screenX%=96+x%*64:screenY%=192+y%*64
+FOR y%=0 TO mazeHeight%+1
+  FOR x%=0 TO mazeWidth%+1
+    screenX%=mazeLeft%+x%*mazeCell%:screenY%=192+y%*mazeCell%
     IF maze%(x%,y%) THEN
-      GCOL 0,3:RECTANGLE FILL screenX%+2,screenY%+2,60,60
+      GCOL 0,3:RECTANGLE FILL screenX%+2,screenY%+2,mazeCell%-4,mazeCell%-4
     ELSE
-      GCOL 0,1:RECTANGLE screenX%+2,screenY%+2,60,60
+      GCOL 0,1:RECTANGLE screenX%+2,screenY%+2,mazeCell%-4,mazeCell%-4
       IF mazeSeen%(x%,y%)=2 THEN
-        GCOL 0,1:RECTANGLE FILL screenX%+18,screenY%+18,28,28
+        GCOL 0,1:RECTANGLE FILL screenX%+9*mazeUnit%,screenY%+9*mazeUnit%,14*mazeUnit%,14*mazeUnit%
       ENDIF
       IF mazeSeen%(x%,y%)=1 THEN
-        GCOL 0,2:CIRCLE FILL screenX%+32,screenY%+32,8
+        GCOL 0,2:CIRCLE FILL screenX%+mazeHalf%,screenY%+mazeHalf%,4*mazeUnit%
       ENDIF
       IF mazePath%(x%,y%) THEN
-        GCOL 0,2:RECTANGLE FILL screenX%+10,screenY%+10,44,44
+        GCOL 0,2:RECTANGLE FILL screenX%+5*mazeUnit%,screenY%+5*mazeUnit%,22*mazeUnit%,22*mazeUnit%
       ENDIF
     ENDIF
     IF mazeWalking% AND walkGlyph%(x%,y%)=-1 THEN
-      GCOL 0,1:CIRCLE FILL screenX%+32,screenY%+32,12
+      GCOL 0,1:CIRCLE FILL screenX%+mazeHalf%,screenY%+mazeHalf%,6*mazeUnit%
     ENDIF
     IF mazeWalking% AND walkGlyph%(x%,y%)>32 THEN
-      GCOL 0,0:RECTANGLE FILL screenX%+12,screenY%+12,40,40
-      GCOL 0,2:MOVE screenX%+16,screenY%+48:VDU 5
+      GCOL 0,0:RECTANGLE FILL screenX%+mazeHalf%-16,screenY%+mazeHalf%-16,32,32
+      GCOL 0,2:MOVE screenX%+mazeHalf%-16,screenY%+mazeHalf%+16:VDU 5
       PRINT CHR$(walkGlyph%(x%,y%));
       VDU 4
     ENDIF
     IF FNmazeEndpoint(x%,y%) THEN
-      GCOL 0,0:RECTANGLE FILL screenX%+16,screenY%+12,32,40
-      GCOL 0,3:MOVE screenX%+16,screenY%+48:VDU 5
+      GCOL 0,0:RECTANGLE FILL screenX%+mazeHalf%-16,screenY%+mazeHalf%-16,32,32
+      GCOL 0,3:MOVE screenX%+mazeHalf%-16,screenY%+mazeHalf%+16:VDU 5
       IF x%=mazeStartX% AND y%=mazeStartY% THEN PRINT "S"; ELSE PRINT "E";
       VDU 4
     ENDIF
@@ -792,11 +907,11 @@ NEXT
 IF mazeWalking% THEN PROCwalkDraw:ENDPROC
 IF mazeSearch%=0 AND mazeCurrentX%>=0 THEN
   GCOL 0,3
-  CIRCLE 128+mazeCurrentX%*64,224+mazeCurrentY%*64,22
+  CIRCLE mazeLeft%+mazeHalf%+mazeCurrentX%*mazeCell%,192+mazeHalf%+mazeCurrentY%*mazeCell%,11*mazeUnit%
 ENDIF
 GCOL 0,2
-screenX%=96+cursorX%*64:screenY%=192+cursorY%*64
-RECTANGLE screenX%+4,screenY%+4,56,56
+screenX%=mazeLeft%+cursorX%*mazeCell%:screenY%=192+cursorY%*mazeCell%
+RECTANGLE screenX%+4,screenY%+4,mazeCell%-8,mazeCell%-8
 COLOUR 3
 IF mazeSearch%=-1 PRINT TAB(0,27);"READY: P run, or N one cell at a time."
 IF mazeSearch%=0 THEN
@@ -852,7 +967,7 @@ REM Position plus heading determine every subsequent rule decision.
 DEF PROCrobotStep
 LOCAL state%,next%,turn%,action$
 IF walkFree% OR FNwalkWon robotRunning%=FALSE:ENDPROC
-state%=(walkY%*17+walkX%)*4+walkHeading%
+state%=(walkY%*mazeStride%+walkX%)*4+walkHeading%
 IF robotSeen%(state%) THEN
   robotRunning%=FALSE:walkNotice$="Loop! RESET and try a new RULE."
   ENDPROC
@@ -883,7 +998,7 @@ LOCAL x%,y%,direction%,state%,steps%
 x%=mazeStartX%:y%=mazeStartY%:direction%=0:steps%=0
 robotTrial%()=0
 REPEAT
-  state%=(y%*17+x%)*4+direction%
+  state%=(y%*mazeStride%+x%)*4+direction%
   IF robotTrial%(state%) THEN =-1
   robotTrial%(state%)=1
   direction%=FNrobotChoice(x%,y%,direction%,order$)

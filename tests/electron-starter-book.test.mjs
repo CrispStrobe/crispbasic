@@ -156,3 +156,60 @@ PRINT STR$(robotSolved%);",";STR$(robotOptimal%);",";STR$(robotScores%(0));",";S
 `);
     assert.deepEqual(lines(result), ['0,RFLB', '2,5,2,0', '4,Loop! RESET and try a new RULE.', '3', '3,0', '0,0,-2,0,0']);
 });
+
+test('SOLVER large boards compare every live strategy with the lab and keep BEST inside the walls', async t => {
+    const result = await runBasic(t, 'solver', `
+${maze}
+FOR layout%=0 TO 3
+  PROCwalkCommand("BIG "+STR$(layout%))
+  PROCrobotCompare
+  PRINT STR$(layout%);",";STR$(walkBest%);",";STR$(robotSolved%);",";STR$(robotOptimal%)
+  FOR bot%=0 TO 23
+    PROCwalkCommand("RESET"):PROCwalkCommand("RULE "+robotOrders$(bot%))
+    PROCwalkCommand("GO")
+    WHILE robotRunning% AND walkSteps%<=2400:PROCrobotStep:ENDWHILE
+    IF robotRunning% PRINT "unbounded"
+    IF FNwalkWon THEN
+      IF walkSteps%<>robotScores%(bot%) OR walkSteps%<walkBest% PRINT "bad score"
+    ELSE
+      IF robotScores%(bot%)<>-1 PRINT "bad cycle"
+    ENDIF
+  NEXT
+  PROCwalkCommand("RESET"):PROCwalkCommand("RULE BEST"):PROCwalkCommand("GO")
+  WHILE robotRunning% AND walkSteps%<=600
+    IF maze%(walkX%,walkY%) PRINT "wall"
+    PROCrobotStep
+  ENDWHILE
+  IF NOT FNwalkWon OR walkSteps%<>walkBest% PRINT "bad search"
+NEXT
+PROCwalkCommand("MAZE 1")
+PRINT STR$(mazeWidth%);",";STR$(mazeHeight%);",";STR$(walkBest%)
+`);
+    assert.deepEqual(lines(result), ['0,48,6,5', '1,68,0,0', '2,112,2,0', '3,68,0,0', '15,9,78']);
+});
+
+test('SOLVER edits all 600 cells, preserves the border, reopens a shortcut and restores high coordinates', async t => {
+    const result = await runBasic(t, 'solver', `
+PROCmazeInit:PROCmazeKey("8"):PROCmazeKey("C")
+PROCmazeSearchStart
+WHILE mazeSearch%=0:PROCmazeSearchStep:ENDWHILE
+PRINT STR$(mazeVisited%);",";STR$(mazeTail%);",";STR$(mazeLength%)
+FOR i%=1 TO 32:PROCmazeKey("W"):PROCmazeKey("D"):NEXT
+PROCmazeKey(" "):PROCmazeKey("B")
+PRINT STR$(mazeCursorX%);",";STR$(mazeCursorY%);",";STR$(maze%(30,20));",";STR$(maze%(31,20));",";STR$(maze%(30,21))
+PROCmazeKey("A"):PROCmazeKey(" "):PROCmazeKey("B")
+PROCmazeKey(CHR$(13)):PROCwalkCommand("FREE"):PROCwalkCommand("PAINT X")
+PROCwalkCommand("R 90:F 1"):PROCwalkCommand("Z")
+PRINT STR$(walkX%);",";STR$(walkY%);",";STR$(walkHeading%);",";STR$(walkSteps%);",";STR$(walkGlyph%(29,20))
+PROCwalkCommand("BIG 1")
+PROCwalkCommand("BIG 4")
+PRINT STR$(walkValid%);",";STR$(mazePreset%);",";STR$(walkBest%)
+PROCwalkCommand(""):PROCmazeKey("T")
+mazeCursorX%=29:mazeCursorY%=7
+PROCmazeKey(" "):PROCmazeKey("T")
+PRINT STR$(walkBest%)
+PROCmazeKey("T"):PROCmazeKey(" "):PROCmazeKey("T")
+PRINT STR$(walkBest%)
+`);
+    assert.deepEqual(lines(result), ['600,600,49', '30,20,0,1,1', '29,20,1,0,0', '0,11,68', '104', '68']);
+});
