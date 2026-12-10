@@ -88,7 +88,9 @@ cmp "$v/frames.json" .build/electron-observation/frames.json
 
 Each case boots a fresh machine, skips forward using the tape transport,
 enters `CHAIN""` and supplies timed keystrokes. In the case table, numbers
-advance the emulated display, arrays hold key codes, strings type text and
+advance the emulated display, arrays tap key codes, strings type text,
+`hold(n, ...keys)` holds zero or more keys for n callbacks plus four released
+callbacks, and
 `!` records the current 640 × 512 RGBA display. For example, the BIORHYTHMS
 case enters day, month and year twice, then continues from the elapsed-day
 screen with Space. The independent calculation and the displayed result agree
@@ -98,17 +100,22 @@ SOLVER loads its first maze, tests a wall and reloads before going around it
 to reach the finish at (6,14) facing west. The runner observes the canvas, without reading the program
 listing, disassembling the image or inspecting guest variables.
 
-Both runs returned identical SHA-256 values for **57 capture points across
-19 starting positions**. Matching hashes demonstrate repeatability of those
-specific frames. A fixed wait can land on a loading screen or partway through
-a redraw. In particular the ISLAND and PLANETS samples in this script are
-partial. We also checked the running displays separately using a headless
-build of [Elkulator](https://github.com/stardot/elkulator/tree/6cab45aba68fc3d3bdaea4c28b5de4de0307e00e)
-with accelerated loading and sound disabled. That supplemental observation
-is outside the hash replay. No historical screenshots, emulator, tape, ROM,
-font or music data are included here.
+Two fresh runs returned identical SHA-256 values for **123 captures in
+33 replays from 19 tape positions**. The first 57-capture baseline is
+[available in the earlier revision](https://github.com/CrispStrobe/crispbasic/blob/dad5d526ba40c1e966f1b1262e05622e616a3dc1/validation/electron-starter-workflows-20261210/frames.json).
+The new script checks that ISLAND and PLANETS paint the lower 52 rows and
+change between two fully loaded samples. We inspected the frames to identify
+the changing sea and the yellow object beside the planets. The first capture
+now waits 3,745 callbacks after Y. The next waits 3,000 for ISLAND and 138
+for PLANETS. A 3,000-callback gap sampled the same phase twice in PLANETS.
+Elapsed counts are specific to this build and driver. Some GOMOKU captures
+show mixed display modes with residual text across the board. Using different
+piece colours makes the moves readable.
 
-Historical timing, score formulas, game AI and the complete book command set remain
-open to further investigation. This exercise establishes neither a specific
-physical tape pressing nor compatibility of the new programs with BBC BASIC II
-on a 32 KB Electron. Browser and Brickwright execution are separate checks.
+The [controlled comparisons](../../examples/electron-starter/WORKFLOWS.md#controlled-comparisons)
+include opening choices, turns, burns, timing, and paint commands for both
+grid programs. We have yet to establish a successful landing and departure
+in the historical flight script, a complete command grammar, the exact scoring
+formulas, or a particular physical pressing. These observations do not qualify
+BBC BASIC II compatibility on a 32 KB Electron. No historical screenshots,
+emulator, tape, ROM, font or music data are included here.

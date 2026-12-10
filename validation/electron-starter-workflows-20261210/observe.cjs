@@ -52,6 +52,15 @@ function type(text) {
 // Positions are counts of the emulator's forward button from rewind. They refer
 // only to the checked image. Each case starts a fresh virtual machine.
 const confirm = ['Y', 745, '!', [32], 830, '!'];
+// Elapsed units are callbacks in this specific emulator. Each held-key
+// interval, like a key press, also includes four release callbacks.
+const hold = (frames, ...keys) => ({frames, keys});
+const drive = keys => [238, 'Y', 745, [32], 465, '!', hold(114, ...keys), '!', 120, '!', 100, '!'];
+const opening = first => [350, 'Y', 745, [32], 830, '\r', 300, 'A', 80, '\r', 300, 'AA', 140,
+    '\r', 300, first, 640, '!', ...Array(4).fill(['X', 80, '\r', 850, '!']).flat()];
+const flight = inputs => [690, 'Y', 745, [32], 380, ...inputs, '!', 200, '!', 200, '!'];
+const fire = wait => [738, 'Y', 745, [32], wait, hold(45, 88), '!', hold(65, 32), '!',
+    hold(320, 32), '!', hold(1800, 32), '!'];
 const cases = [
     ['intro', 0, '!', 'Y', 3300, '!', [32], 600, '!', [27], 150, '!', [32], 80, '12\r34\r56\r', 100, '!'],
     ['keyboard', 40, 'Y', 600, [32], 200, '!', [32], 300, '!', [32], 300, '!', [32], 300, '!'],
@@ -71,7 +80,20 @@ const cases = [
         'PROCLEFT(90)\rPROCFORWARD(15)\r', 250, '!'],
     ['patterns', 666, ...confirm, [32], 220, '34', 500, '!'],
     ['marslander', 690, ...confirm], ['bugzap', 738, ...confirm],
-    ['island', 776, 'Y', 745, '!'], ['planets', 910, 'Y', 745, '!'],
+    ['island', 776, 'Y', 3745, '!', 3000, '!'], ['planets', 910, 'Y', 3745, '!', 138, '!'],
+    ['drive-coast', ...drive([])], ['drive-turn', ...drive([191])], ['drive-fast', ...drive([191, 32])],
+    ['computer-first', ...opening('Y')], ['player-first', ...opening('N')],
+    ['fall', ...flight([hold(55)])], ['burn', ...flight([hold(55, 32)])],
+    ['rotate', ...flight([hold(35, 90), hold(55, 32)])],
+    ...[10, 20, 35, 55].map(wait => ['fire-' + wait, ...fire(wait)]),
+    ['turtle-paint', 536, '!', 'PROCCHANGEPAINT("O")\r', 140, '!', 'PROCRIGHT(45):PROCFORWARD(5)\r', 140, '!',
+        'PROCCHANGEPAINT("R")\r', 140, '!', 'PROCLEFT(45):PROCFORWARD(2)\r', 140, '!',
+        'PROCRIGHT(135):PROCFORWARD(3)\r', 140, '!', 'PROCLEFT(225):PROCFORWARD(2)\r', 140, '!',
+        'PROCRIGHT(12)\r', 140, '!', 'PROCRIGHT(315)\r', 140, '!', 'PROCFORWARD(30)\r', 140, '!',
+        'PROCCHANGEPAINT("AB")\r', 140, '!'],
+    ['solver-paint', 588, '!', 'PROCGETMAZE(1)\r', 400, '!', 'PROCCHANGEPAINT("X")\r', 140, '!',
+        'PROCRIGHT(45):PROCFORWARD(3)\r', 140, '!', 'PROCPENUP:PROCFORWARD(3)\r', 140, '!',
+        'PROCPENDOWN:PROCLEFT(45):PROCFORWARD(1)\r', 140, '!'],
     ['bye', 1018, ...confirm, [32], 120, '!']
 ];
 const hashes = {};
@@ -91,9 +113,19 @@ for (const [id, position, ...steps] of cases) {
             const name = id + '-' + (++number);
             assert.equal(pixels.length, 640 * 512 * 4);
             hashes[name] = sha(pixels);
+            if (id === 'island' || id === 'planets') {
+                // The partial loads had a completely black strip below row 459.
+                let blue = 0;
+                for (let i = 460 * 640 * 4; i < pixels.length; i += 4) {
+                    if (pixels[i + 2] && !pixels[i]) blue++;
+                }
+                assert.ok(blue > 1000, name + ': expected water or a planet near the bottom');
+                if (number === 2) assert.notEqual(hashes[name], hashes[id + '-1'], id + ': expected motion');
+            }
             writeFileSync(join(output, name + '.rgba'), pixels);
         } else if (typeof step === 'number') advance(step);
         else if (Array.isArray(step)) key(step, 5);
+        else if (typeof step === 'object') key(step.keys, step.frames);
         else type(step);
     }
     console.log(id, number);

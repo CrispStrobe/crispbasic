@@ -18,7 +18,7 @@ claiming that all physical releases agree.
 | KEYBOARD | After the instructions, experiment with lock state, then use a keyboard map to find a character. A wrong Space is identified by name. Individual times and the running average are part of the lesson. | Teach modifiers and measure attempts. Use a keyboard that matches the learner's computer. |
 | SKETCH | Start with Space. Arrows move, seven numbers select inks, 8 moves without a mark, 0 erases. D and F change drawing and filling. C clears. | Provide equivalent tools with visible modes and a way back from a mistake. |
 | PIANO | Space opens two rows of playable keys. C plays middle C. Up/down change register. O hides notation, P enables it. A played melody accumulates on the stave. | Add a switchable two-row instrument. Preserve composition, score editing and playback. |
-| DODGEMS | The cassette shows nested tracks with gaps at the middle of each side. Its instructions describe single versus double lane changes depending on speed. | Keep our own street map and routes. Make speed affect manoeuvring and make the consequences clear. |
+| DODGEMS | The cassette shows nested tracks with gaps at the middle of each side. Its instructions describe single versus double lane changes depending on speed. | Offer streets and a three-ring route with a preview of the next lane change. |
 | BIORHYTHMS | Enter two sets of day/month/year fields. 1 February 1980 to 2 March 1988 gives 2,952 days. Space reveals a plot with a marked reference day. | Show dates and elapsed time, offer inspection of the curves. Keep this a maths exercise. |
 | CLOCK | Escape from the face brings up four choices. Hands, digits, both or a reset with three fields. The time advances during display changes. | Allow immediate switching without losing time, plus a readable dial and enlarged digits. |
 | GOMOKU | The setup lets the user cycle board and piece colours, accepting each with Return. The controls include Z/X and colon/slash. | Offer colour choices and alternate keys with distinguishable markers on our own board. |
@@ -32,7 +32,7 @@ claiming that all physical releases agree.
 | GREETER | After a question about the visitor's day, it asks for a name, learns a greeting for that person and invites another visitor. | Remember several visitors, let the learner change or forget replies. |
 | RIVERGAME | The opening explains both banks, boat and unsafe pairings. Figures and procedure traces appear during play. | Keep the independently drawn journey, optional hint and undo. |
 | TURTLE | Starts north at (1,1) on a numbered grid. Forward 3, right 90, forward 5 ends at (6,4) facing east. Pen up leaves a gap, pen down marks the next move. | Provide a 30 × 20 grid and the five observed movement and pen spellings alongside short commands, a route hint and independent free drawing. |
-| SOLVER | Starts on a similar grid. Loading maze 1 puts the cursor at (4,2). A sequence of turns and moves goes around a wall to the finish at (6,14). We could also cross a wall and overwrite part of it. | Allow a turtle walk through our own editable mazes. Report the cell ahead, block movement through walls, undo steps and compare the walk with a shortest path. |
+| SOLVER | Starts on a similar grid. Loading maze 1 puts the cursor at (4,2). A sequence of turns and moves goes around a wall to the finish at (6,14). We could also cross a wall and overwrite part of it. | Allow a turtle walk through our own editable mazes. Report the cell ahead, block walls by default, offer a free walk, undo steps and compare the walk with a shortest path. |
 
 ## Replay a short example
 
@@ -40,7 +40,7 @@ The book exercises are described in Masoud Yazdani,
 [*Start Programming with the Electron*](https://archive.org/details/addison-wesley-start-programming-with-the-electron),
 Addison-Wesley, 1983, chapter 6, p. 46 for the maze example. At the historical
 SOLVER prompt we typed `PROCGETMAZE(1)` and used movement commands. We saw
-additional layouts with 2 and 7. Our solver uses its own three layouts and
+additional layouts with 2 and 7. Our solver uses seven independent layouts and
 interactive steps.
 
 In our TURTLE, select `GRID` first (automatic on the book tour). Enter each
@@ -59,9 +59,25 @@ PROCFORWARD(2)
 ```
 
 Check for a gap from (6,4) to (6,7), then a mark ending at (6,9). In the new
-version use `Z` to undo the last move. The alias parser accepts just these
-five procedure names and literal arguments where required.
+version use `Z` to undo the last move. The extended command set also accepts paint stamps and multiple actions
+joined with a colon.
 
 We do not deduce algorithms, exact timings, full grammars, physics or AI from
 these screens. We did not list, disassemble or port the programs. The new
 activities use independent words, artwork, music choices, rules and code.
+
+## Controlled comparisons
+
+Each row below describes new trials on the same English image. Case names
+refer to the optional replay driver. Times count emulator callbacks, including
+a four-callback release after a held key. They are useful for reproducing a
+trial with this driver. No conversion to hardware seconds is assumed.
+
+| Trial | Observed on the archived program | What to try in the new activity |
+| --- | --- | --- |
+| DODGEMS, `drive-coast`, `drive-turn`, `drive-fast` | From the same top-left approach at 31 points, hold for 114 ticks. Coasting stayed on the outside and ended in a collision at 43. Slash (down) crossed two tracks at the top opening. Slash with Space crossed one. The two turns showed 40 and 49 points at release. | In the paused game choose T. Queue I to move in at the next bridge. Compare speed 3 with 5 from the outer ring. Look for the white destination circle. O requests an outward move and K cancels. |
+| GOMOKU, `computer-first`, `player-first` | Accept the grid, change one colour once and the other twice. Answer Y or N to the starting-player question. Repeat X then Return four times. With a head start, the computer extended a diagonal to five while the player made four along the bottom. In the other trial its second counter blocked the bottom row after two adjacent player stones. | Try both openings. Press H for a suggestion and its reason. U lets you try a different response. The trials illustrate two choices the program made and leave the full decision rule open. |
+| MARSLANDER, `fall`, `burn`, `rotate` | Starting 380 ticks after the Space tap, coast for 55 or hold Space for 55. The impact readouts were 215 and 281 m/s. Holding Z for 35 first and then Space for 55 yielded 211 m/s. That last burn also starts later. All three scored zero. | Compare a short Space burn with B for continuous thrust. Watch the braking cue, tilt, drift and final velocities. Our velocities, terrain, pads and rewards are independent. |
+| BUGZAP, `fire-10`, `fire-20`, `fire-35`, `fire-55` | Wait 10, 20, 35 or 55 ticks after starting. Hold X for 45, then use the same three Space holds. Final scores were 0, 20, 70 and 50 respectively. Positive runs flagged a new record. These are totals across the input sequence, not known per-hit awards. | At speed 1 follow the aim marker. Compare an early hit with a lower one. The score display separates the drop and streak bonuses. |
+| TURTLE and SOLVER, `turtle-paint` and `solver-paint` | The programs accepted `PROCCHANGEPAINT("X")`, colon-separated turns and moves, and 45-degree turns. In SOLVER a pen-up diagonal entered a wall. Another command marked a wall cell. | Try a paint stamp in GRID. In SOLVER, use Return then FREE for unrestricted walking. SAFE restarts the scored route. The walls in the editor stay intact. |
+| ISLAND and PLANETS | The later captures show water down to the lower edge and two full overlapping foreground globes. Subsequent frames show the waves change and the small yellow object move. | Pause the sea or freeze a moon pass and change the tilt. |
