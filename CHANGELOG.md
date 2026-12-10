@@ -9,6 +9,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- CrispBASIC Compact's `cpc-fw` test harness hosts files through Open CPC
+  firmware's own cassette entries and file doorbell (request block `&B580`,
+  CrispStrobe/open-cpc-firmware#9) instead of standing in for the entries
+  with a stub in RAM; `tests/fw-keywords.mjs` needs that firmware.
+
 - CrispBASIC CPC and the `cpc-fw` build of CrispBASIC Compact use the CPC
   6128's memory map, which Open CPC firmware now follows (its RAM from
   `&B100`, the high kernel jumpblock at `&B900`, the foreground ROM entered

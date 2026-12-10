@@ -115,8 +115,10 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
     the variables. The host reads and writes the current directory; the
     `cpc-fw` build calls the cassette entries (CAS IN/OUT OPEN, CHAR, DIRECT,
     CLOSE, TEST EOF, CATALOG), which AMSDOS redirects to the disc, with 2 KB
-    buffers taken below `HIMEM` when first needed. Open CPC firmware does not
-    have these entries yet, so there every file is "File not found".
+    buffers taken below `HIMEM` when first needed. Open CPC firmware has them
+    (from CrispStrobe/open-cpc-firmware#9) and keeps the files on the
+    emulator host through its file doorbell; with no host every file is
+    "File not found".
 
 ## Layout
 
@@ -269,10 +271,13 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
 - Files: CAS IN OPEN, CAS IN CHAR, CAS TEST EOF, CAS IN DIRECT, CAS IN
   CLOSE/ABANDON, CAS OUT OPEN, CAS OUT CHAR, CAS OUT DIRECT, CAS OUT
   CLOSE/ABANDON and CAS CATALOG, as SOFT 968 documents them. Open CPC
-  firmware does not have them; `harness/cpc-fw.mjs` can stand in for them
-  (`mountFiles`: the entries call a stub at `&BF00`, in the firmware's
-  start-up stack, which the harness serves between steps), and
-  `tests/fw-keywords.mjs` runs the file keywords that way.
+  firmware has them (CrispStrobe/open-cpc-firmware#9): it keeps files on the
+  emulator host through a request block at `&B580` (its README, "Files"),
+  as AMSDOS-style files (a 128-byte header record before anything but ASCII).
+  `harness/cpc-fw.mjs` is such a host (`mountFiles`: names to strings for
+  text files or `{ type, addr, data }` for binary ones; written files appear
+  in it), and `tests/fw-keywords.mjs` runs the file keywords on the
+  firmware's own entries.
 - Three ROMs: until December 2026 the build had two, and both were full
   (103 and 82 bytes free), which blocked new keywords. ROM 3 takes the
   machine keywords and their firmware hooks out of ROM 2 and the stored
