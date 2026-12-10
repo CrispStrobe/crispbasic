@@ -124,12 +124,12 @@ node compact/tests/accuracy.mjs # SIN/COS/SQR/EXP/LOG against IEEE doubles
 BW_CHIPS=/path/to/chips/dist/web npm run test:compact-z80      # release + banked images
 BW_CHIPS=... COMPACT_Z80_VARIANTS="asm banked-asm" npm run test:compact-z80   # fast compile
 sh compact/hal/cpc/build.sh banked && BW_CHIPS=... npm run bench:compact-z80
+sh compact/hal/cpc/build.sh cpc-fw && BW_CHIPS=... CPC_FIRMWARE=... npm run bench:compact-cpc-fw   # on the firmware
 
 # on Open CPC firmware (CrispStrobe/open-cpc-firmware: ./build.sh): adds the
 # cpc-fw build to the default variants and runs tests/fw-keywords.mjs on it
 BW_CHIPS=... CPC_FIRMWARE=.../build/cpc-firmware.rom CPC_FONT=.../font/charset.bin \
   npm run test:compact-z80
-sh compact/hal/cpc/build.sh cpc-fw && BW_CHIPS=... CPC_FIRMWARE=... npm run bench:compact-cpc-fw
 # Commodore 64 (cc65; C64_ROMS = dir with kernal.bin, basic.bin, chargen.bin)
 BW_CHIPS=... C64_ROMS=... npm run test:compact-c64
 ```
