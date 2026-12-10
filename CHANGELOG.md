@@ -22,6 +22,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   upper ROMs on the firmware jumpblock, common code in RAM below `&B800`)
   and gains `MODE`, `INK`, `BORDER`, `PEN`, `PAPER`, `LOCATE`, `PLOT`,
   `DRAW`, `MOVE`, `SOUND`, `TIME` and `INKEY$` behind optional HAL hooks.
+- The `cpc-fw` build of CrispBASIC Compact is three upper ROMs: ROM 3
+  (slot 2) holds the machine keywords, their firmware hooks and the stored
+  copy of the common code, so ROM 1 and ROM 2 have room for new keywords
+  (`compact/README.md`). Loaders need `slot2.rom` in upper ROM slot 2.
 - Add physical-line and BASIC-line breakpoints to the
   [compiled WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger).
 - Let compiled WASM programs delete closed files in their

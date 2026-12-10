@@ -78,6 +78,7 @@
     "bundle:ide": "node scripts/bundle-ide.mjs",
     "test:ide:bundle-native": "node --test tests/ide-bundle-native.test.mjs tests/ide-bundle-integrity.test.mjs",
     "test:cpc-rom": "node --test rom/cpc/test/cpc-rom.test.mjs",
+    "bench:compact-cpc-fw": "node compact/bench/run-bench-fw.mjs compact/build/cpc-fw",
     "test:compact": "sh compact/hal/host/build.sh && node compact/tests/run-tests.mjs host",
     "test:compact-z80": "sh compact/tests/run-z80.sh",
     "bench:compact-z80": "node compact/bench/run-bench.mjs compact/build/cpc-banked",
