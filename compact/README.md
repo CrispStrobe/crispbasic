@@ -193,13 +193,15 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
 
 | region | contents |
 |---|---|
-| lower ROM | the firmware: its interrupt handler at `&0038` and every jumpblock target; never switched off, so RAM `&0000-&3FFF` is not used |
+| lower ROM | the firmware: every jumpblock target; switched in by the jumpblock's LOW JUMPs while a firmware routine runs, off otherwise (the firmware enters ROM 1 so, as on a 6128). RAM `&0000-&3FFF` is not used: data passed to the firmware must lie in the central 32K |
 | ROM 1, upper slot 0 | foreground ROM header (type 0, entry `JP` at `&C006`), the hot core |
 | ROM 2, upper slot 1 | background ROM header (claims no memory), then the cold code: `token.c`, `repl.c`, `loco.c` (Locomotive extensions), `--opt-code-size` |
 | ROM 3, upper slot 2 | background ROM header (`crt0_fw_rom3.s`, claims no memory), the machine keywords (`machine.c`), the Locomotive extensions' firmware hooks (`hal_fwx.c`, `fwx.s`), and at its end a copy of the common code |
-| RAM `&4000-` | variables, program arena and strings (20 KB), the 2 KB user character table, then the stack down from the common code |
-| RAM `&B000-&B7FF` | common code (start-up, HAL, output, SDCC runtime, bank trampolines and stubs), copied from ROM 3 at start (`crt0_fw.s` copies a 15-byte loader to `&4000` and runs it, as ROM 3 replaces ROM 1 while it reads; `tools/bank.mjs split-fw` stores the block and patches its address and length into ROM 1's header at `&C009`) |
-| RAM `&B800-&BFFF` | the firmware's variables and jumpblock |
+| RAM `&4000-&47FF` | common code (start-up, HAL, output, SDCC runtime, bank trampolines and stubs), copied from ROM 3 at start (`crt0_fw.s` copies a 15-byte loader to `&4800` and runs it, as ROM 3 replaces ROM 1 while it reads; `tools/bank.mjs split-fw` stores the block and patches its address and length into ROM 1's header at `&C009`) |
+| RAM `&4800-` | variables, the 2 KB user character table and the other data |
+| RAM `&6180-&AC7F` | the program arena (programs, arrays, strings; 19,200 bytes), at a fixed address: its top 256 bytes, from `&AB80`, are the direct-mode line, so `HIMEM` is `&AB7F` after boot, as on a CPC 6128 without a disc ROM, and `MEMORY` takes real addresses |
+| RAM `&AC80-&B0FF` | the stack, in the static area `&AC00-&B0FF` the firmware leaves to the foreground program |
+| RAM `&B100-&BFFF` | the firmware's variables, jumpblocks and machine stack (the 6128 memory map) |
 
 - HAL (`hal/cpc/hal_fw.c`, `fw.s`): console through TXT OUTPUT and KM WAIT
   CHAR, `INKEY$` through KM READ CHAR, `TIME` through KL TIME PLEASE,
@@ -223,9 +225,9 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   `HAL_HAS_PEEKPOKE`): their firmware hooks are in `hal/cpc/hal_fwx.c`,
   which calls each documented entry through `fw_call` (`fwx.s`) with a
   register block, from ROM 3. `PEEK` reads RAM under the ROMs (switched
-  out for the read, from common RAM code); `POKE` writes RAM. `CALL`
-  passes A, IX and DE as Locomotive BASIC does. The program arena is 20 KB
-  (`ARENA_SIZE=20480`), with 200 variables. ESC pauses a running program;
+  out for the read, through the firmware's RAM LAM restart); `POKE` writes RAM. `CALL`
+  passes A, IX and DE as Locomotive BASIC does. The program arena is 19,200
+  bytes (`ARENA_SIZE=19200`, ending at `&AC80`), with 200 variables. ESC pauses a running program;
   a second ESC breaks, any other key carries on.
 - Firmware entries used beyond milestone 2 (Open CPC firmware has them
   from its Locomotive-gaps milestone): GRA SET ORIGIN, GRA WIN
@@ -242,8 +244,11 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   `tools/bank.mjs`: 74 stubs instead of 52); only the machine keywords and
   graphics/sound hooks live there, never the run loop, so the hot path is
   unchanged (`bench/run-bench-fw.mjs`, below). The common block grew to
-  1,936 bytes (`&B000-&B78F`), 112 bytes below the firmware's `&B800`: more
-  stubs need `COMMON` in `build.sh` moved down (data ends at `&A807`).
+  1,936 bytes (`&4000-&478F`), 112 bytes below the data at `&4800` (`DATA`
+  in `build.sh`). Until December 2026 it ran at `&B000-&B78F`, below the
+  firmware's old RAM at `&B800`, with a 20,480-byte arena wherever the linker
+  put it; the 6128 memory map moved the firmware down to `&B100` and the
+  arena to a fixed `&6180-&AC7F` (19,200 bytes, 1,280 fewer).
 - The fast `cpc-fw-asm` variant (SDCC's default allocator) fits again
   (ROM 1 1,299, ROM 2 939, ROM 3 12,524 bytes free) and runs the same tests;
   with two ROMs its ROM 2 came out about 600 bytes too large.
@@ -277,7 +282,7 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | `cpc-fw`: ROM 1 (slot 0) | 14,512 | hot core (with ATN/FIX/ROUND); **1,872 B free** |
 | `cpc-fw`: ROM 2 (slot 1) | 14,486 | cold code and `loco.c` (Locomotive extensions), `--opt-code-size`; **1,898 B free** |
 | `cpc-fw`: ROM 3 (slot 2) | 3,795 | `machine.c` + `hal_fwx.c` + `fwx.s` 1,859 + common copy 1,936; **12,589 B free** |
-| `cpc-fw`: common (RAM `&B000-&B78F`) | 1,936 | firmware HAL, output, SDCC runtime, 74 stubs + trampolines; data `&4000-&A807` (20 KB arena) |
+| `cpc-fw`: common (RAM `&4000-&478F`) | 1,936 | firmware HAL, output, SDCC runtime, 74 stubs + trampolines; data from `&4800`, arena `&6180-&AC7F` (19,200 B) |
 | `cpc-fw` with two ROMs (before ROM 3) | 16,281 + 16,302 | ROM 1 (hot core + common copy 1,796) 103 B free, ROM 2 (cold code, `machine.c`, `loco.c`, hooks) 82 B free |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |

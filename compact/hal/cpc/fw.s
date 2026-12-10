@@ -157,23 +157,8 @@ _fw_envelope:
         jp      z, SOUND_AMPL_ENV
         jp      SOUND_TONE_ENV
 ;; u8 fw_peek(u16 addr): the RAM byte at HL, also under the lower ROM and
-;; the upper ROM (PEEK reads RAM, as documented): both ROMs are switched out
-;; for the read (gate array mode/ROM byte: &80 + ROM disables + mode). This
-;; code is in RAM, so switching the ROMs out is safe.
+;; the upper ROM (PEEK reads RAM, as documented), through the firmware's
+;; RAM LAM restart, which reads RAM whatever the ROM state.
 _fw_peek:
-        push    hl
-        call    SCR_GET_MODE
-        pop     hl
-        and     a, #3
-        ld      e, a
-        ld      bc, #0x7F00
-        di
-        or      a, #0x8C                ; both ROMs off
-        out     (c), a
-        ld      d, (hl)
-        ld      a, e
-        or      a, #0x80                ; both ROMs on again
-        out     (c), a
-        ei
-        ld      a, d
+        rst     0x20                    ; RAM LAM: A = the RAM byte at HL
         ret
