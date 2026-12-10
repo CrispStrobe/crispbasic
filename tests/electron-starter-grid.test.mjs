@@ -90,3 +90,26 @@ PRINT STR$(turtleGoalX%);",";STR$(turtleGoalY%)
 `);
     assert.deepEqual(lines(result), ['F 3; R 90; F 5', '6,4']);
 });
+
+test('GRID accepts the five observed Turtle spellings and validates the whole line before moving', async t => {
+    const result = await runBasic(t, 'turtle', `
+PROCturtleReset:PROCturtleCommand("GRID")
+PROCturtleCommand("procforward(3); procright(90); PROCFORWARD(5)")
+${pose}
+PROCturtleCommand("PROCPENUP; PROCLEFT(90); PROCFORWARD(3)")
+${pose}
+PROCturtleCommand("PROCPENDOWN; PROCFORWARD(2)")
+${pose}
+FOR i%=1 TO 6
+  READ bad$
+  PROCturtleCommand("F 1; "+bad$)
+  IF turtleValid% PRINT "accepted "+bad$
+NEXT
+${pose}
+PROCturtleCommand("Z")
+${pose}
+DATA "PROCLEFT(23)","PROCFORWARD(2+3)","PROCBACK(1)","PROCLEFT()","PROCLEFT(90","PROCPENUP(1)"
+`);
+    assert.deepEqual(lines(result), ['6,4,0,2,1,-1,2', '6,7,90,2,2,0,2', '6,9,90,3,3,-1,2',
+        '6,9,90,3,3,-1,2', '6,7,90,2,2,0,2']);
+});

@@ -142,3 +142,61 @@ PRINT "bounded"
 `);
     assert.deepEqual(lines(result), ['bounded']);
 });
+
+test('planets: opposite passes reveal the rear moon as the camera tilts', async t => {
+    const result = await runBasic(t, 'planets', `
+PROCplanetsInit
+PROCplanetsControl("1"):PROCplanetsAdvance(200):PROCplanetsUpdate(planetTick%)
+PRINT planetTick%;",";moonLabel$;",";moonDepth>0;",";moonHidden%
+PROCplanetsControl("2"):PROCplanetsUpdate(planetTick%)
+PRINT planetTick%;",";moonLabel$;",";moonDepth<0;",";moonHidden%
+FOR i%=1 TO 12:PROCplanetsControl(CHR$(139)):NEXT
+PROCplanetsUpdate(planetTick%)
+PRINT planetTilt%;",";moonLabel$;",";moonHidden%;",";planetPaused%
+PROCplanetsControl("g"):PROCplanetsControl("1"):PROCplanetsControl(CHR$(136))
+PRINT planetTick%;",";planetGuide%
+PROCplanetsControl(CHR$(137))
+FOR i%=1 TO 12:PROCplanetsControl(CHR$(138)):NEXT
+PRINT planetTick%;",";planetTilt%;",";planetPaused%
+`);
+    assert.deepEqual(lines(result), ['0,Infront,-1,0', '600,Hiddenbehind,-1,-1',
+        '40,Partlyhidden,0,-1', '4750,0', '0,0,-1']);
+});
+
+test('planets: the moon follows a constant-radius orbit and never clips the instrument rows', async t => {
+    const result = await runBasic(t, 'planets', `
+PROCplanetsInit
+FOR planetTilt%=0 TO 40 STEP 5
+  FOR tick%=0 TO 1200 STEP 11
+    PROCmoonUpdate(tick%)
+    IF ABS((moonX-640)^2+(moonY-492)^2+moonDepth^2-344^2)>0.001 ERROR 100,"Radius changed"
+    IF moonY-76<172 OR moonY+76>832 ERROR 100,"Instrument row overlap"
+    IF moonHidden% AND moonDepth>0 ERROR 100,"Near moon hidden"
+  NEXT
+NEXT
+PRINT "bounded"
+`);
+    assert.deepEqual(lines(result), ['bounded']);
+});
+
+test('island: day, dusk and night follow the clock, with independent time and weather controls', async t => {
+    const result = await runBasic(t, 'island', `
+PROCislandInit
+PROCislandAdvance(1199)
+PRINT islandLight%;",";islandRough%;",";islandBoatVisible%
+PROCislandAdvance(1)
+PRINT islandLight%
+PROCislandControl("1"):PROCislandAdvance(1200)
+PRINT islandLight%;",";islandRough%
+PROCislandControl("A"):PROCislandControl("B"):PROCislandControl("P")
+PROCislandAdvance(3500)
+PRINT islandLight%;",";islandBoatVisible%;",";islandTick%
+PROCislandControl(" "):PROCislandAdvance(1200)
+PRINT islandLight%;",";islandRough%
+PROCislandControl("t"):PROCislandAdvance(25200)
+PRINT islandLight%;",";islandTick%;",";islandRough%
+PROCislandControl("t")
+PRINT islandRough%
+`);
+    assert.deepEqual(lines(result), ['1,0,0', '2', '1,-1', '3,-1,2400', '1,0', '1,0,-1', '0']);
+});

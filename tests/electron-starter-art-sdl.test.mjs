@@ -87,3 +87,43 @@ PROCpatternKey("V"):PROCpatternKey("V")
         assert.ok(colours.size >= 4, 'the fans extend to both sides of the screen');
     }
 });
+
+test('planets SDL: the yellow moon is visible, fully occluded, then partly occluded at high tilt', async t => {
+    async function moonPixels(keys, expected) {
+        const {frame, text} = await runSDL(t, 'planets', '', {main: true, keys: keys + 'Q', capture: true});
+        assert.match(text, expected);
+        const at = pixelReader(frame);
+        let visible = 0;
+        for (let y = 90; y < 410; y++) {
+            for (let x = 280; x <= 360; x++) {
+                const rgb = at(x, y);
+                if ((rgb >> 16) > 200 && ((rgb >> 8) & 255) > 140 && (rgb & 255) < 130) visible++;
+            }
+        }
+        return visible;
+    }
+    const front = await moonPixels('1', /In front/);
+    const behind = await moonPixels('2', /Hidden behind/);
+    const partial = await moonPixels('2' + String.fromCharCode(139).repeat(5), /Partly hidden/);
+    assert.ok(front > 100);
+    assert.equal(behind, 0);
+    assert.ok(partial > 0 && partial < front);
+});
+
+test('island SDL: daylight, sunset and starry night redraw while paused, with reflected light', async t => {
+    const {frame, text} = await runSDL(t, 'island', '', {main: true, keys: 'p12tb3Q', capture: true});
+    assert.match(text, /Day[\s\S]*Dusk[\s\S]*Night/);
+    assert.match(text, /Wind on/);
+    assert.match(text, /Paused/);
+    const at = pixelReader(frame);
+    const bright = rgb => (rgb >> 16) > 210 && (rgb & 255) > 210;
+    let stars = 0, reflection = 0;
+    for (let y = 340; y < 435; y++) {
+        for (let x = 10; x < 140; x++) if ((at(x, y) >> 16) > 130) stars++;
+    }
+    for (let y = 80; y < 250; y++) {
+        for (let x = 490; x < 590; x++) if (bright(at(x, y))) reflection++;
+    }
+    assert.ok(stars > 0 && stars < 150, 'stars remain visible above the horizon');
+    assert.ok(reflection > 200, 'moonlight reaches the water');
+});

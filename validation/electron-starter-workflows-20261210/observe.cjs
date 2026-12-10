@@ -45,7 +45,7 @@ function key(codes, hold = 4) {
     advance(4);
 }
 function type(text) {
-    for (const c of text) key(({'"': [16, 50], '\r': [13], '/': [191], ':': [222], ',': [188], '.': [190]})[c] ||
+    for (const c of text) key(({'"': [16, 50], '\r': [13], '/': [191], '(': [16, 56], ')': [16, 57], ':': [222], ',': [188], '.': [190]})[c] ||
         [c.charCodeAt(0)]);
 }
 
@@ -64,7 +64,11 @@ const cases = [
     ['message', 406, ...confirm],
     ['greeter', 424, '!', 'FINE\r', 100, '!', 'CHRIS\r', 130, '!', 'HELLO\r', 140, '!', 'SAD\rCHRIS\r', 200, '!'],
     ['rivergame', 438, '!', [32], 300, '!', 'C\rB\r', 150, '!'],
-    ['turtle', 536, '!'], ['solver', 588, '!'],
+    ['turtle', 536, '!', 'PROCFORWARD(3)\r', 120, '!', 'PROCRIGHT(90)\rPROCFORWARD(5)\r', 180, '!',
+        'PROCPENUP\rPROCLEFT(90)\rPROCFORWARD(3)\r', 130, '!', 'PROCPENDOWN\rPROCFORWARD(2)\r', 130, '!'],
+    ['solver', 588, '!', 'PROCGETMAZE(1)\r', 400, '!', 'PROCFORWARD(5)\r', 130, '!', 'PROCFORWARD(1)\rPROCRIGHT(90)\rPROCFORWARD(3)\r', 200, '!',
+        'PROCGETMAZE(1)\r', 400, 'PROCRIGHT(90)\rPROCFORWARD(17)\rPROCLEFT(90)\rPROCFORWARD(12)\r', 200,
+        'PROCLEFT(90)\rPROCFORWARD(15)\r', 250, '!'],
     ['patterns', 666, ...confirm, [32], 220, '34', 500, '!'],
     ['marslander', 690, ...confirm], ['bugzap', 738, ...confirm],
     ['island', 776, 'Y', 745, '!'], ['planets', 910, 'Y', 745, '!'],

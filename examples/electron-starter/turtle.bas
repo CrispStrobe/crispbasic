@@ -13,6 +13,7 @@ COLOUR 2,80,215,180
 COLOUR 3,255,184,76
 COLOUR 128:COLOUR 1
 PROCturtleReset
+IF Z%=&454C53 AND T%=17 PROCturtlePage(TRUE)
 REPEAT
   PROCturtleCanvas
   PRINT TAB(0,30);">";
@@ -233,7 +234,9 @@ REPEAT
   separator%=INSTR(text$,";")
   part$=text$
   IF separator%>0 part$=LEFT$(text$,separator%-1)
-  part$=FNtrim$(part$):space%=INSTR(part$," ")
+  part$=FNtrim$(part$)
+  IF turtleGrid% AND LEFT$(part$,4)="PROC" part$=FNgridWords$(part$)
+  space%=INSTR(part$," ")
   verb$=part$:argument$=""
   IF space%>0 verb$=LEFT$(part$,space%-1):argument$=FNtrim$(MID$(part$,space%+1))
   opcode%=0:value=0
@@ -561,6 +564,19 @@ IF value<minimum THEN =minimum
 IF value>maximum THEN =maximum
 =value
 
+REM Translate only the five supported GRID spellings to ordinary Turtle words.
+REM The existing numeric checks and atomic command validation still apply.
+DEF FNgridWords$(part$)
+LOCAL opening%,word$,number$
+IF part$="PROCPENUP" ="PENUP"
+IF part$="PROCPENDOWN" ="PENDOWN"
+opening%=INSTR(part$,"(")
+IF opening%<6 OR RIGHT$(part$,1)<>")" =part$
+word$=MID$(part$,5,opening%-5)
+IF word$<>"FORWARD" AND word$<>"LEFT" AND word$<>"RIGHT" =part$
+number$=FNtrim$(MID$(part$,opening%+1,LEN(part$)-opening%-1))
+=word$+" "+number$
+
 DEF PROCturtleHelp
 LOCAL key$
 CLS
@@ -584,7 +600,7 @@ PRINT "GRID starts north at (1,1). Try"
 PRINT "F 3; R 90; F 5 to arrive at (6,4)."
 PRINT "Use whole steps and right angles."
 PRINT "? suggests a route. NEXT moves goal."
-PRINT
+PRINT "Try PROCFORWARD(3) or PROCRIGHT(90)."
 COLOUR 2
 PRINT "FREE: centre start facing east"
 COLOUR 1

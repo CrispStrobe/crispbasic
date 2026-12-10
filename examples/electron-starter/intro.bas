@@ -109,14 +109,14 @@ menuNames$(9)="patterns":menuNotes$(9)="Make a new kaleidoscope"
 menuControls$(9)="Two digits. V full view. P pause."
 menuTry$(9)="Notice symmetry as the picture grows."
 menuNames$(10)="bugzap":menuNotes$(10)="Aim, fire and build a hit streak"
-menuControls$(10)="Arrows/A/D aim. Space fire. P pause."
-menuTry$(10)="Lead the target instead of chasing it."
+menuControls$(10)="Z/X move. Space fire. C ten tries."
+menuTry$(10)="Set a ten-try record at each speed."
 menuNames$(11)="island":menuNotes$(11)="Palm trees and an animated sea"
-menuControls$(11)="T wind. B boat. P pause. Q return."
-menuTry$(11)="Add wind; compare the wave shapes."
+menuControls$(11)="1-3 sky. A auto. T wind. B boat. P."
+menuTry$(11)="Sail the boat under the stars."
 menuNames$(12)="planets":menuNotes$(12)="Orbits, wire spheres and depth"
-menuControls$(12)="V view. +/- speed. P pause. R reset."
-menuTry$(12)="Switch views; watch near/far objects."
+menuControls$(12)="1/2 near/far. Up/down tilt. V view."
+menuTry$(12)="At 2, tilt until the moon returns."
 menuNames$(13)="greeter":menuNotes$(13)="Teach a greeting to eight visitors"
 menuControls$(13)="N visitor. T teach. M mood. F forget."
 menuTry$(13)="Teach a phrase, then revisit by name."
@@ -124,14 +124,14 @@ menuNames$(14)="rivergame":menuNotes$(14)="Cross safely; undo or ask a hint"
 menuControls$(14)="0/F/C/G cargo. B guide. T trace."
 menuTry$(14)="Find a safe route in seven crossings."
 menuNames$(15)="turtle":menuNotes$(15)="Draw with commands and repeats"
-menuControls$(15)="F/B distance. L/R angle. H help."
+menuControls$(15)="F/B steps. L/R angle. GRID or FREE."
 menuTry$(15)="A square: REPEAT 4 [F 140; L 90]"
 menuNames$(16)="solver":menuNotes$(16)="Build a maze; step through search"
-menuControls$(16)="Arrows move. Space wall. P search."
-menuTry$(16)="N: one search step. Watch the queue."
+menuControls$(16)="T walk. H hint on foot. P search."
+menuTry$(16)="Walk a route, then compare its length."
 menuNames$(17)="intro":menuNotes$(17)="See the welcome demonstration"
-menuControls$(17)="A geometric drawing and a short tune."
-menuTry$(17)="Pick an activity, then edit its code."
+menuControls$(17)="G guided tour. Space browse. Q quit."
+menuTry$(17)="Set a clock and check it at stop 6."
 menuNames$(18)="bye":menuNotes$(18)="Look back and choose your next idea"
 menuControls$(18)="Space continue. Q return."
 menuTry$(18)="Pick one small edit to try next."
@@ -487,11 +487,12 @@ COLOUR 3:PRINT TAB(1,8);menuNotes$(index%)
 COLOUR 1:PRINT TAB(1,11);"KEYS"
 COLOUR 3:PRINT TAB(1,12);menuControls$(index%)
 COLOUR 1:PRINT TAB(1,15);"TRY THIS"
-COLOUR 3:IF index%=2 THEN
-  PRINT TAB(1,16);"Play C V B N M. Return to replay."
-ELSE
-  PRINT TAB(1,16);menuTry$(index%)
-ENDIF
+COLOUR 3
+CASE index% OF
+  WHEN 2:PRINT TAB(1,16);"Play C V B N M. Return to replay."
+  WHEN 15:PRINT TAB(1,16);"GRID: F 3; R 90; F 5 reaches (6,4)."
+  OTHERWISE:PRINT TAB(1,16);menuTry$(index%)
+ENDCASE
 PRINT TAB(1,20);"Q in the program ends this stop."
 IF T%>=first% AND T%<=last% PRINT TAB(1,22);"R replay ";FNmenuUpper$(menuNames$(tourOrder%(T%)))
 COLOUR 2:PRINT TAB(1,25);"Return or Space to start"

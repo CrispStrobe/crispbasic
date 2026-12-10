@@ -28,6 +28,41 @@ const python = process.env.CRISP_BASIC_CAPTURE_PYTHON || process.env.CODEX_PRIMA
 // screenshots, historical reference images, or claims about a full user journey.
 const scenes = [
     {
+        "program": "solver",
+        "id": "walk",
+        "caption": "Solver  /  walk first, then compare the shortest route",
+        "body": "PROCmazePalette:PROCmazeInit\nkeys$=\"3TWDWWWWWWAWWH\"\nFOR i%=1 TO LEN(keys$):PROCmazeKey(MID$(keys$,i%,1)):NEXT\nPROCmazeDraw(mazeCursorX%,mazeCursorY%)",
+        "keys": ""
+    },
+    {
+        "program": "planets",
+        "id": "near",
+        "caption": "Planets  /  watch the moon cross in front",
+        "body": "PROCplanetsInit\nPROCplanetsControl(\"1\")\nPROCplanetsHeading:PROCplanetsUpdate(planetTick%):PROCplanetsDraw",
+        "keys": ""
+    },
+    {
+        "program": "island",
+        "id": "night",
+        "caption": "Island  /  sail at night",
+        "body": "PROCislandScene\nPROCislandControl(\"3\"):PROCislandControl(\"B\")\nPROCislandAdvance(270):PROCislandSea(islandTick%)",
+        "keys": ""
+    },
+    {
+        "program": "island",
+        "id": "dusk",
+        "caption": "Island  /  palms at dusk",
+        "body": "PROCislandScene\nPROCislandControl(\"2\"):PROCislandControl(\"B\")\nPROCislandAdvance(270):PROCislandSea(islandTick%)",
+        "keys": ""
+    },
+    {
+        "program": "bugzap",
+        "id": "ten",
+        "caption": "Bugzap  /  ten tries at trainer speed",
+        "body": "PROCsetup:challenge%=TRUE:PROCdifficulty(1)\nFOR i%=1 TO 10\n  bugx=640:bugy=500:bugspeed=0:PROCfire\n  IF i%=3 OR i%=5 OR i%=10 THEN boltx=90:bolty=930 ELSE boltx=640:bolty=490\n  PROCphysics(0.02)\nNEXT\nPROCdraw",
+        "keys": ""
+    },
+    {
         "program": "turtle",
         "id": "grid",
         "caption": "Turtle  /  a second page for grid challenges",
@@ -198,7 +233,7 @@ try {
             height: Math.abs(frame.readInt32LE(22)), body, bodySha256: digest(body)});
         console.log(`Captured ${scene.id}`);
     }
-    const contactIds = ['tour', 'sketch', 'piano', 'hunt', 'boat', 'patterns', 'curves', 'visitor'];
+    const contactIds = ['tour', 'sketch', 'piano', 'hunt', 'boat', 'patterns', 'near', 'dusk'];
     const conversion = JSON.parse(execFileSync(python, ['-c', `
 import json, platform, sys
 from pathlib import Path

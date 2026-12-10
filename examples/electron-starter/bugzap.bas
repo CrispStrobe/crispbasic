@@ -18,13 +18,19 @@ last%=TIME:debt%=0:paint%=TIME
 REPEAT
   key$=INKEY$(1)
   IF key$="q" OR key$="Q" quit%=TRUE
+  IF key$="c" OR key$="C" THEN
+    challenge%=NOT challenge%
+    PROCnew
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
   IF key$="r" OR key$="R" THEN
     PROCnew
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
   IF key$="p" OR key$="P" THEN
-    IF NOT help% paused%=NOT paused%
+    IF NOT help% AND NOT finished% paused%=NOT paused%
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
@@ -66,12 +72,14 @@ ENDPROC
 DEF PROCsetup
 quit%=FALSE:best%=0
 beamlength=220
-difficulty%=2
+difficulty%=2:challenge%=FALSE
+DIM record%(3),recordHits%(3)
 ENDPROC
 
 DEF PROCnew
 score%=0:round%=1:shots%=0:hits%=0:streak%=0
 flash=0:award%=0:help%=FALSE
+finished%=FALSE:marks$="":peak%=0
 launcher=640
 movetime=0:direction%=0
 lost%=FALSE:paused%=FALSE
@@ -113,7 +121,7 @@ IF count%>4 count%=4
 
 DEF PROCcontrol(key$)
 LOCAL code%
-IF LEN(key$)=0 OR lost% OR paused% ENDPROC
+IF LEN(key$)=0 OR lost% OR finished% OR paused% ENDPROC
 code%=ASC(key$)
 IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 THEN
   direction%=-1:movetime=0.18
@@ -125,7 +133,7 @@ IF key$=" " OR key$="w" OR key$="W" OR code%=139 PROCfire
 ENDPROC
 
 DEF PROCfire
-IF lost% OR shot% OR paused% ENDPROC
+IF lost% OR finished% OR shot% OR paused% ENDPROC
 shot%=TRUE:shots%+=1
 boltx=launcher:bolty=156
 ENDPROC
@@ -162,7 +170,7 @@ NEXT
 
 DEF PROCphysics(dt)
 LOCAL active,oldbolt,oldbugx,oldbugy
-IF lost% OR dt<=0 OR paused% ENDPROC
+IF lost% OR finished% OR dt<=0 OR paused% ENDPROC
 flash-=dt
 IF flash<0 flash=0
 active=dt
@@ -188,14 +196,26 @@ IF shot% THEN
     streak%+=1:award%=25*round%+FNstreakBonus
     score%+=award%:hits%+=1
     flashx=bugx:flashy=bugy:flash=0.45
-    IF score%>best% best%=score%
+    IF streak%>peak% peak%=streak%
+    IF score%>best% AND NOT challenge% best%=score%
+    IF challenge% marks$+="+"
     round%+=1
     PROCround
   ELSE
-    IF bolty>935 THEN shot%=FALSE:streak%=0
+    IF bolty>935 THEN
+      shot%=FALSE:streak%=0
+      IF challenge% marks$+="-"
+    ENDIF
   ENDIF
 ENDIF
-IF bugy<=190 lost%=TRUE
+IF challenge% AND LEN(marks$)=10 THEN
+  finished%=TRUE:flash=0
+  IF score%>record%(difficulty%) THEN
+    record%(difficulty%)=score%:recordHits%(difficulty%)=hits%
+  ENDIF
+ELSE
+  IF bugy<=190 lost%=TRUE
+ENDIF
 ENDPROC
 
 DEF PROCdraw
@@ -220,7 +240,7 @@ LINE launcher-20,122,launcher,148
 LINE launcher,148,launcher+20,122
 LINE launcher-20,122,launcher+20,122
 RECTANGLE FILL launcher-3,146,6,14
-IF NOT shot% AND NOT lost% THEN
+IF NOT shot% AND NOT lost% AND NOT finished% THEN
   GCOL 0,2
   LINE launcher-6,165,launcher+6,165
 ENDIF
@@ -258,21 +278,41 @@ RECTANGLE FILL 0,0,1280,96
 COLOUR 2
 PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%
 COLOUR 3
-PRINT TAB(0,1);"BEST ";best%;"  HIT RATE ";FNaccuracy;"%"
+IF challenge% THEN
+  PRINT TAB(0,1);"TEN TRIES  ";marks$;STRING$(10-LEN(marks$),".");"  BEST ";record%(difficulty%)
+ELSE
+  PRINT TAB(0,1);"BEST ";best%;"  HIT RATE ";FNaccuracy;"%"
+ENDIF
 IF difficulty%=1 THEN mode$="TRAINER"
 IF difficulty%=2 THEN mode$="NORMAL"
 IF difficulty%=3 THEN mode$="QUICK"
 IF shot% THEN ready$="BEAM IN FLIGHT" ELSE ready$="READY TO FIRE"
+IF finished% ready$="COMPLETE"
 COLOUR 2
 PRINT TAB(0,3);mode$;"  STREAK ";streak%;"  ";ready$
+IF finished% THEN
+  PRINT TAB(0,4);"+ hit   - miss"
+ELSE
 IF flash>0 THEN
   PRINT TAB(0,4);"HIT +";award%;"  Bonus ";FNstreakBonus
 ELSE
   IF bugy<330 THEN PRINT TAB(0,4);"DANGER: stop the bug above the rail."
 ENDIF
+ENDIF
 COLOUR 3
 PRINT TAB(0,29);"Z/X move SPACE fire P pause H help"
-PRINT TAB(0,30);"1/2/3 speed + restart  R retry Q quit"
+PRINT TAB(0,30);"1/2/3 speed R retry Q quit ";
+IF challenge% THEN PRINT "C endless" ELSE PRINT "C ten tries"
+IF finished% THEN
+  GCOL 0,0:RECTANGLE FILL 64,320,1152,416
+  GCOL 0,2:RECTANGLE 64,320,1152,416
+  COLOUR 2:PRINT TAB(4,11);"TEN TRIES   ";mode$
+  COLOUR 3:PRINT TAB(4,13);"Hits ";hits%;"/10   Longest streak ";peak%
+  PRINT TAB(4,15);"Score ";score%;"    Best ";record%(difficulty%)
+  PRINT TAB(4,17);"Best run had ";recordHits%(difficulty%);" hits."
+  COLOUR 2:PRINT TAB(4,19);"R try again    C endless"
+  PRINT TAB(4,20);"1/2/3 new speed    Q finish"
+ENDIF
 IF lost% THEN
   GCOL 0,0:RECTANGLE FILL 96,256,1088,160
   COLOUR 2
@@ -299,6 +339,7 @@ PRINT TAB(4,12);"Aim ahead of the moving bug."
 PRINT TAB(4,14);"Each wall bounce drops the bug."
 PRINT TAB(4,16);"Consecutive hits add a bonus."
 PRINT TAB(4,18);"A miss resets only the streak."
+PRINT TAB(4,19);"C starts ten tries or endless."
 PRINT TAB(4,20);"1 trainer / 2 normal / 3 quick"
 PRINT TAB(4,22);"H returns. P pauses. Q quits."
 ENDPROC

@@ -219,3 +219,15 @@ test('a complete cassette tour launches every main program, flips sides and retu
     assert.match(text, /Tour complete/);
     assert.doesNotMatch(text, /Menu unavailable|Cannot load |Unknown choice|STARTER_OK/);
 });
+
+test('book tour teaches a phrase, lands the chicken, draws a route and walks a maze', {timeout: 45000}, async t => {
+    const stops = ['2Maya\rFind the river!\rN1Maya\rQ', 'C   Q',
+        'PROCFORWARD(3)\rPROCRIGHT(90)\rPROCFORWARD(5)\rQ\r', '3TWHQ'];
+    const {text} = await launch(t, packaged.outputDir, ' B\r ' + stops.map(input => ' ' + input).join('') + 'Q\r');
+    assert.deepEqual([...text.matchAll(/Source  ([a-z]+)\.bas/g)].map(m => m[1]),
+        ['greeter', 'rivergame', 'turtle', 'solver']);
+    assert.match(text, /I remember you![\s\S]*Find the river!/);
+    assert.match(text, /B Quick play[\s\S]*Crossings 1/);
+    assert.match(text, /At \(6,4\) East[\s\S]*On target!/);
+    assert.match(text, /TURTLE +X 1 +Y 2[\s\S]*Hint[\s\S]*Tour complete/);
+});

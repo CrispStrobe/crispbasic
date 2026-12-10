@@ -105,3 +105,26 @@ test('PIANO keeps the score across layouts and explains both rows when asked', a
     assert.match(text, /ONE TUNE, TWO KEYBOARDS[\s\S]*Print OFF  2\/24[\s\S]*Note A3/);
     assert.match(text, /Studio[\s\S]*Print ON  2\/24/);
 });
+
+test('SOLVER lets a turtle navigate gates, inspect a hint and resume after search', async t => {
+    const {text} = await runSDL(t, 'solver', '', {
+        main: true, keys: '3t' + String.fromCharCode(139, 137) + 'wwwwwwawwhnturq'
+    });
+    assert.match(text, /TURTLE +X 1 +Y 1 +Facing North[\s\S]*Shortest 22/);
+    assert.match(text, /Last action R 90[\s\S]*Last action F 1/);
+    assert.match(text, /Hint +Move ahead North[\s\S]*PAUSED[\s\S]*TURTLE +X 7 +Y 4 +Facing North/);
+    assert.match(text, /One action undone[\s\S]*Steps 0/);
+});
+
+test('SOLVER reports a detour and lets the player undo a completed walk', async t => {
+    const {text} = await runSDL(t, 'solver', '', {main: true, keys: '2dEtwSwAwuwQ'});
+    assert.match(text, /Shortest 1/);
+    assert.match(text, /Ahead exit/);
+    assert.equal(text.match(/Finished! Extra steps 2/g)?.length, 2);
+    assert.match(text, /Finished! Extra steps 2[\s\S]*One action undone/);
+});
+
+test('Bugzap SDL switches between ten tries and endless play and resets the challenge', async t => {
+    const {text} = await runSDL(t, 'bugzap', '', {main: true, keys: 'c3 rcpq'});
+    assert.match(text, /TEN TRIES +\.{10}[\s\S]*QUICK[\s\S]*C endless[\s\S]*C ten tries/);
+});

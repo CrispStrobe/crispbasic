@@ -146,6 +146,7 @@ IF pianoCount%>0 THEN
   pianoLast%=pianoNotes%(pianoActive%)
   pianoLastOctave%=pianoOctaves%(pianoActive%)
   pianoLastRest%=(pianoLast%=-1)
+  pianoUnits%=pianoLengths%(pianoActive%)
 ENDIF
 pianoChanged%=TRUE
 ENDPROC
@@ -162,7 +163,7 @@ ENDPROC
 DEF PROCpianoStoreAt(note%,octave%)
 LOCAL i%
 IF NOT pianoPrint% OR note%< -1 OR note%>12 ENDPROC
-REM -1 is a silent eighth-note rest. Every entry keeps its recorded octave.
+REM -1 is a silent rest. Every entry keeps its recorded length and octave.
 REM Keep the latest 24 slots. Octaves travel with notes during a scroll.
 IF pianoCount%=24 THEN
   FOR i%=0 TO 22
@@ -305,7 +306,7 @@ ELSE
 ENDIF
 IF note%>=0 name$="Note "+FNpianoLabel$(note%,pianoLastOctave%)+"   Pitch "+STR$(FNpianoPitchAt(note%,pianoLastOctave%))
 IF pianoLastRest% name$="REST   1/"+STR$(8 DIV pianoUnits%)
-IF pianoPlaying% name$="Playing "+STR$(pianoPlayIndex%)+"/"+STR$(pianoCount%)+"  "+STR$(pianoTempo%)+" BPM  P stops"
+IF pianoPlaying% name$="Playing "+STR$(pianoPlayIndex%)+"/"+STR$(pianoCount%)+"  "+STR$(pianoTempo%)+" BPM  Return stops"
 PRINT TAB(0,30);name$
 PRINT TAB(0,31);"Digits show octave.         Q finish";
 ENDPROC

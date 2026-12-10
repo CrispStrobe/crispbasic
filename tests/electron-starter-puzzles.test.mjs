@@ -186,3 +186,65 @@ PRINT ${state}
 `);
     assert.deepEqual(lines(result), ['0', name === 'rivergame' ? '0,0,0,-1' : '-1,0,0,0']);
 });
+
+test('maze turtle respects walls and undoes turns and repeat visits one action at a time', async t => {
+    const result = await runBasic(t, 'solver', `
+PROCmazeInit:PROCmazeKey("t"):PROCwalkAhead
+PRINT FNwalkFace$(walkHeading%);",";walkAhead$;",";STR$(walkBest%)
+PROCmazeKey(CHR$(139)):PRINT walkNotice$;",";STR$(walkCount%)
+PROCmazeKey(CHR$(137)):PROCmazeKey(CHR$(139)):PROCmazeKey(CHR$(138)):PROCmazeKey(" ")
+PRINT STR$(walkSteps%);",";STR$(walkPaint%(1,1));",";STR$(walkPaint%(2,1));",";STR$(walkCount%)
+PROCmazeKey("U"):PROCmazeKey("u")
+PRINT STR$(walkX%);",";STR$(walkY%);",";FNwalkFace$(walkHeading%);",";STR$(walkSteps%);",";STR$(walkPaint%(1,1))
+PROCmazeKey("U"):PROCmazeKey(CHR$(136)):PROCmazeKey("W")
+PRINT STR$(walkSteps%);",";STR$(walkPaint%(2,1));",";walkNotice$
+`);
+    assert.deepEqual(lines(result), ['North,wall,78', 'Wall ahead. Turn or ask for a hint.,0',
+        '2,2,1,4', '2,1,East,1,1', '0,0,Wall ahead. Turn or ask for a hint.']);
+});
+
+test('maze turtle can follow individual hints to a shortest finish in every layout', async t => {
+    const result = await runBasic(t, 'solver', `
+FOR layout%=1 TO 3
+  PROCmazeKey(STR$(layout%)):PROCmazeKey("T")
+  bad%=0
+  FOR i%=1 TO walkBest%
+    PROCmazeKey("H")
+    IF walkSteps%<>i%-1 OR walkDistance%<>walkBest%-i%+1 OR mazeVisited%<>0 bad%+=1
+    CASE (walkHint%-walkHeading%+4) MOD 4 OF
+      WHEN 1:PROCmazeKey("D")
+      WHEN 2:PROCmazeKey("S")
+      WHEN 3:PROCmazeKey("A")
+    ENDCASE
+    PROCmazeKey("W")
+  NEXT
+  PROCmazeKey("W")
+  PRINT STR$(walkSteps%);",";STR$(bad%);",";STR$(FNwalkWon);",";walkNotice$
+  PROCmazeKey("U"):PROCwalkAhead
+  PRINT STR$(FNwalkWon);",";walkAhead$
+  PROCmazeKey("T")
+NEXT
+`);
+    assert.deepEqual(lines(result), [78, 22, 22].flatMap(length =>
+        [`${length},0,-1,Finished! A shortest route.`, '0,exit']));
+});
+
+test('maze turtle survives viewing the search but respects edited starts and disconnected goals', async t => {
+    const result = await runBasic(t, 'solver', `
+PROCmazeClear:PROCmazeKey("T"):PROCmazeKey("W"):PROCmazeKey("N")
+PRINT STR$(mazeWalking%);",";STR$(mazeVisited%);",";STR$(mazePaused%)
+PROCmazeKey("T")
+PRINT STR$(walkSteps%);",";STR$(walkY%);",";STR$(mazeVisited%)
+PROCmazeKey("T"):PROCmazeKey("D"):PROCmazeKey("B")
+PROCmazeKey("W"):PROCmazeKey(" "):PROCmazeKey("S")
+PROCmazeKey("A"):PROCmazeKey(" "):PROCmazeKey("D"):PROCmazeKey("D"):PROCmazeKey(" ")
+PROCmazeKey("T"):PROCmazeKey("H")
+PRINT STR$(walkX%);",";STR$(walkY%);",";STR$(walkSteps%);",";STR$(walkBest%);",";STR$(walkHint%);",";walkNotice$
+FOR i%=1 TO 520:PROCmazeKey("D"):NEXT
+PRINT STR$(walkCount%)
+FOR i%=1 TO 513:PROCmazeKey("U"):NEXT
+PRINT STR$(walkCount%);",";STR$(walkSteps%);",";walkNotice$
+`);
+    assert.deepEqual(lines(result), ['0,1,-1', '1,2,0', '2,1,0,-1,-1,No route. T returns to the editor.',
+        '512', '0,0,No earlier action to undo.']);
+});

@@ -206,10 +206,13 @@ FOR i%=1 TO 3
   PROCpianoPlayStep
   PRINT STR$(pianoSoundPitch%);",";STR$(FNpianoTicks);",";STR$(FNpianoDuration)
 NEXT
+PROCpianoUndo
+PRINT STR$(pianoLastRest%);",";STR$(FNpianoTicks)
+PROCpianoAction("K")
 PROCpianoAction("8")
 FOR i%=1 TO 22:PROCpianoAction("S"):NEXT
 PROCpianoAction("Z")
 PRINT STR$(pianoCount%);",";STR$(pianoLengths%(0));",";STR$(pianoLengths%(1));",";STR$(pianoLengths%(22))
 `);
-    assert.deepEqual(lines(r), ['53,20,4','-1,40,8','101,80,16','23,2,4,1']);
+    assert.deepEqual(lines(r), ['53,20,4','-1,40,8','101,80,16','-1,40','23,2,4,1']);
 });

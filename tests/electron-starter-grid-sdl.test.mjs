@@ -45,3 +45,9 @@ test('Turtle SDL renders a 30 by 20 dot grid and removes the entire drawn route 
     assert.ok(initial.some((v, i) => v !== drawn[i]));
     assert.deepEqual(undone, initial);
 });
+
+test('Turtle SDL accepts the emulated route, including a pen-up leg and a new mark', async t => {
+    const {text} = await runSDL(t, 'turtle', '', {main: true,
+        keys: 'GRID\rPROCFORWARD(3)\rPROCRIGHT(90)\rPROCFORWARD(5)\rPROCPENUP\rPROCLEFT(90)\rPROCFORWARD(3)\rPROCPENDOWN\rPROCFORWARD(2)\rQ\r'});
+    assert.match(text, /At \(6,4\) East[\s\S]*At \(6,7\) North[\s\S]*Pen up +Ink 2 +Lines 2[\s\S]*At \(6,9\) North[\s\S]*Pen down +Ink 2 +Lines 3/);
+});

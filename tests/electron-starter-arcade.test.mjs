@@ -171,3 +171,22 @@ paused%=TRUE:PROChelpToggle:PROChelpToggle:PRINT paused% AND NOT help%
 `);
     assert.deepEqual(lines(result), Array(8).fill('-1'));
 });
+
+test('Bugzap ten tries grades the last attempt only after it resolves and keeps records per speed', async t => {
+    const result = await runBasic(t, 'bugzap', `
+PROCsetup:challenge%=TRUE:PROCnew
+FOR i%=1 TO 10
+  bugx=640:bugy=500:bugspeed=0:PROCfire
+  IF i%=3 OR i%=5 OR i%=10 THEN boltx=90:bolty=930 ELSE boltx=640:bolty=490
+  IF i%=10 PRINT finished%;",";LEN(marks$);",";shots%
+  PROCphysics(0.02)
+NEXT
+PRINT marks$;",";finished%;",";hits%;",";peak%;",";score%;",";record%(2);",";best%
+PROCfire:PROCphysics(0.5):PRINT shots%;",";shot%;",";finished%
+PROCdifficulty(3):PRINT record%(3);",";LEN(marks$);",";finished%;",";peak%
+PROCdifficulty(2):PRINT recordHits%(2);",";record%(2)
+bugy=180:PROCphysics(0.02)
+PRINT lost%;",";finished%;",";record%(2)
+`);
+    assert.deepEqual(lines(result), ['0,9,10','++-+-++++-,-1,7,4,735,735,0','10,0,-1','0,0,0,0','7,735','-1,0,735']);
+});
