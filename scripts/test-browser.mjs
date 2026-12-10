@@ -657,3 +657,53 @@ test('browser SOUND and ENVELOPE render real Web Audio through the session playe
     assert.equal(actual.silent, 0);
     assert.equal(actual.defaultsToWebAudio, true);
 });
+
+test('Electron Starter plays in both languages with real canvas, input and Web Audio', {timeout: 120000}, async t => {
+    const {playStarter} = await import('../tests/helpers/electron-starter-browser.mjs');
+    await playStarter(await pageFor(t), origin + '/examples/electron-starter/web/index.html');
+});
+
+test('each tone channel separately reaches Web Audio at concert A, then falls silent', async t => {
+    const page = await pageFor(t);
+    const readings = await page.evaluate(async () => {
+        const results = [];
+        for (const channel of [1, 2, 3]) {
+            const context = new OfflineAudioContext(1, 24000, 48000);
+            const player = crispbasic.createWebAudioSoundPlayer({audioContext: context, latencyMs: 0});
+            const session = crispbasic.createWasmSession({sound: player});
+            try {
+                const run = await session.run('SOUND ' + channel + ',-15,89,4\nEND\n');
+                const data = (await context.startRendering()).getChannelData(0);
+                // 100 ms in the middle of the 200 ms tone should contain 44 periods.
+                let rises = 0;
+                for (let i = 2400; i < 7200; i++) if (data[i] < 0 && data[i+1] >= 0) rises++;
+                results.push({channel, status: run.status, rises, silent: !data.slice(14400).some(Boolean)});
+            } finally { await session.dispose(); }
+        }
+        return results;
+    });
+    for (const result of readings) {
+        assert.equal(result.status, 'completed');
+        assert.ok(Math.abs(result.rises - 44) <= 1, JSON.stringify(result));
+        assert.ok(result.silent, JSON.stringify(result));
+    }
+});
+
+if (process.env.CRISP_BASIC_BRICKWRIGHT) {
+    test('Brickwright runner and VduTerminal consume the German activities', {timeout: 60000}, async t => {
+        const {checkConsumer} = await import('../validation/electron-starter-depth-20261210/brickwright.mjs');
+        await checkConsumer(await pageFor(t), origin);
+    });
+}
+
+test('the standalone Electron Starter file plays without a server or network', {timeout: 120000}, async t => {
+    const {playStarter} = await import('../tests/helpers/electron-starter-browser.mjs');
+    const {packageStarterWeb} = await import('./package-electron-starter-web.mjs');
+    const page = await pageFor(t);
+    const requests = [];
+    page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
+    await page.context().setOffline(true);
+    await playStarter(page, pathToFileURL(await packageStarterWeb()).href);
+    assert.deepEqual(requests, []);
+    assert.match(await page.textContent('#credits pre'), /Richard T. Russell/);
+});
