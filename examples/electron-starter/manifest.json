@@ -21,7 +21,7 @@
     "bbcsdl-full-native": "linux-x64-validated",
     "original-electron": "unqualified",
     "browser": "chromium-18-standalone-en-de",
-    "brickwright": "three-runner-checks-pending-adoption",
+    "brickwright": "runner-18-en-de-partial-preview-pending-adoption",
     "crispbasic-compact": "unqualified",
     "independent-compiler": "unqualified"
   },

@@ -111,7 +111,7 @@ function keypad(id) {
 }
 function controls() {
     stop.disabled = !running;
-    start.disabled = !!running || !listing;
+    editorState();
     activity.disabled = language.disabled = $('#prev').disabled = $('#next').disabled = !!running;
     $('#prev').setAttribute('aria-label', tr('Previous activity','Vorheriges Programm'));
     $('#next').setAttribute('aria-label', tr('Next activity','Nächstes Programm'));
@@ -119,6 +119,48 @@ function controls() {
     progress();
     examples(current.id);
     keypad(current.id);
+}
+const editor = $('#listing'), drafts = new Map();
+let original = '';
+function edition() { return (de ? 'de-' : 'en-') + current.id; }
+function editorState() {
+    const changed = drafts.has(edition());
+    editor.readOnly = !!running || !original;
+    $('#edits').textContent = changed ? tr('· edited', '· geändert') : '';
+    $('#test').disabled = start.disabled = !!running || !listing.trim();
+    $('#download').disabled = !listing;
+    $('#restore').disabled = !!running || !changed || !original;
+    $('#position').textContent = tr('Line ', 'Zeile ') + editor.value.slice(0, editor.selectionStart).split('\n').length;
+}
+editor.oninput = () => {
+    listing = editor.value;
+    if (listing === original) drafts.delete(edition());
+    else drafts.set(edition(), listing);
+    editorState();
+};
+editor.onkeyup = editor.onclick = editorState;
+$('#test').onclick = () => start.click();
+$('#restore').onclick = () => {
+    if (!confirm(tr('Discard the edits for this edition?', 'Änderungen dieser Fassung verwerfen?'))) return;
+    editor.value = original;
+    editor.oninput();
+};
+$('#download').onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([listing], {type: 'text/plain;charset=utf-8'}));
+    link.download = edition() + '.bas';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+function locate(error) {
+    const line = error?.line;
+    if (!Number.isInteger(line) || line < 1) return;
+    $('#editor').open = true;
+    const lines = listing.split('\n');
+    const offset = lines.slice(0, line - 1).reduce((sum, text) => sum + text.length + 1, 0);
+    editor.focus();
+    editor.setSelectionRange(offset, offset + (lines[line - 1]?.length || 0));
+    editor.scrollTop = Math.max(line - 4, 0) * parseFloat(getComputedStyle(editor).lineHeight);
 }
 const visits = new Set();
 function progress() {
@@ -158,7 +200,7 @@ async function select() {
     const id = activity.value;
     current = programs.find(program => program.id === id);
     const card = de ? cards[id] : current;
-    listing = '';
+    original = listing = editor.value = '';
     controls();
     document.documentElement.lang = de ? 'de' : 'en';
     $('#cover').hidden = false;
@@ -168,8 +210,13 @@ async function select() {
     $('#choose').textContent = tr('Activity', 'Programm');
     $('#keys').textContent = card.controls;
     $('#tip').textContent = card.try;
-    $('#sourceLabel').textContent = tr('View BASIC', 'BASIC anzeigen');
-    $('#listing').textContent = $('#warning').textContent = '';
+    $('#sourceLabel').textContent = tr('Edit BASIC', 'BASIC bearbeiten');
+    $('#draftNote').textContent = tr('Start runs your changes. Drafts stay separate by activity and language until you reload. Save a copy to keep them.',
+        'Start führt den geänderten Code aus. Entwürfe bleiben je Programm und Sprache bis zum Neuladen erhalten. Sichere eine Kopie zum Behalten.');
+    $('#test').textContent = tr('Run', 'Ausführen');
+    $('#download').textContent = tr('Save .bas', '.bas speichern');
+    $('#restore').textContent = tr('Restore', 'Zurücksetzen');
+    $('#warning').textContent = '';
     language.textContent = de ? 'English' : 'Deutsch';
     canvas.setAttribute('aria-label', id.toUpperCase() + ' · ' + card.controls);
     entry.setAttribute('aria-label', tr('Enter a line', 'Zeile eingeben'));
@@ -177,8 +224,8 @@ async function select() {
     try {
         const [source, dictionary] = await Promise.all([load(id + '.bas'), de && load('de/' + id + '.json')]);
         if (version !== request) return;
-        listing = de ? germanStarterSource(source, id, dictionary, programs, cards) : source;
-        $('#listing').textContent = listing;
+        original = de ? germanStarterSource(source, id, dictionary, programs, cards) : source;
+        listing = editor.value = drafts.get(edition()) ?? original;
         url.searchParams.set('lang', de ? 'de' : 'en');
         url.searchParams.set('activity', id);
         if (location.protocol === 'http:' || location.protocol === 'https:') history.replaceState(null, '', url);
@@ -215,12 +262,13 @@ start.onclick = async () => {
     try {
         const result = await session.run(listing, {filename: current.file, interactive: true});
         if (result.status === 'completed') visits.add(current.id);
+        locate(result.error);
         status.textContent = result.error?.message || ({
             completed: tr('Finished', 'Fertig'), cancelled: tr('Stopped','Gestoppt'),
             timeout: tr('10 minute limit reached','10 Minuten erreicht'),
             'output-limit': tr('Display limit reached', 'Ausgabelimit erreicht')
         })[result.status] || result.status;
-    } catch (error) { failure(error); }
+    } catch (error) { failure(error); locate(error); }
     finally {
         running = null;
         $('#pad').hidden = false;

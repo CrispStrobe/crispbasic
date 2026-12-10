@@ -690,7 +690,7 @@ test('each tone channel separately reaches Web Audio at concert A, then falls si
 });
 
 if (process.env.CRISP_BASIC_BRICKWRIGHT) {
-    test('Brickwright runner and VduTerminal consume the German activities', {timeout: 60000}, async t => {
+    test('Brickwright runner and VduTerminal consume 18 activities in English and German', {timeout: 60000}, async t => {
         const {checkConsumer} = await import('../validation/electron-starter-depth-20261210/brickwright.mjs');
         await checkConsumer(await pageFor(t), origin);
     });

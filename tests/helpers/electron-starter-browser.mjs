@@ -55,7 +55,7 @@ export async function playStarter(page, url) {
             await choose(id);
             const press = key => page.keyboard.press(key);
             if (id === 'piano') {
-                if (de) assert.match(await page.textContent('#listing'), /Rücktaste löscht/);
+                if (de) assert.match(await page.inputValue('#listing'), /Rücktaste löscht/);
                 // First white key. A real pointer gesture must start the audio.
                 const box = await page.locator('canvas').boundingBox();
                 await page.mouse.click(box.x + box.width * 0.15, box.y + box.height * 0.85);
@@ -116,4 +116,29 @@ export async function playStarter(page, url) {
     await choose('island');
     await page.click('#stop');
     await finish('island', 'Gestoppt');
+
+    // Edits are held per language, executed by the worker and reversible.
+    const german = await page.inputValue('#listing');
+    await page.click('#editor summary');
+    const program = 'MODE 1\nCOLOUR 0,12,34,56\nCLS\nPRINT "Grüße"\nEND\n';
+    await page.fill('#listing', program);
+    await page.click('#language');
+    await page.waitForFunction(() => document.querySelector('#start').disabled === false);
+    assert.notEqual(await page.inputValue('#listing'), program);
+    await page.click('#language');
+    await page.waitForFunction(() => document.querySelector('#start').disabled === false);
+    assert.equal(await page.inputValue('#listing'), program);
+    await page.click('#test');
+    await finish('edited island', 'Fertig');
+    assert.deepEqual(await page.evaluate(() => Array.from(document.querySelector('canvas')
+        .getContext('2d').getImageData(100, 100, 1, 1).data)), [12,34,56,255]);
+    await page.fill('#listing', 'PRINT 1\nERROR 42,"Testing editor"\n');
+    await page.click('#test');
+    await page.waitForFunction(() => !document.querySelector('#start').disabled);
+    assert.match(await page.textContent('#status'), /Testing editor/);
+    assert.equal(await page.locator('#listing').evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)),
+        'ERROR 42,"Testing editor"');
+    page.once('dialog', dialog => dialog.accept());
+    await page.click('#restore');
+    assert.equal(await page.inputValue('#listing'), german);
 }

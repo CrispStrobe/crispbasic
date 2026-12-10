@@ -15,8 +15,12 @@ export async function checkConsumer(page, origin) {
             import {createRoot} from 'react-dom/client';
             import {createCrispBasicRunner} from './lib/crispbasic-runner.js';
             import VduTerminal from './components/tw-pseudocode/vdu-terminal.jsx';
-            const root = createRoot(document.body.appendChild(document.createElement('div')));
+            const host = document.body.appendChild(document.createElement('div'));
+            let root, sequence = 0;
             window.runActivity = source => {
+                root?.unmount();
+                root = createRoot(host);
+                const resetKey = ++sequence;
                 window.meters.length = 0;
                 const alternate = document.createElement('canvas');
                 alternate.width = 640;
@@ -31,7 +35,7 @@ export async function checkConsumer(page, origin) {
                     if (event.type === 'sound') window.notes.push(event.sound);
                     if (event.type === 'view') {
                         window.view = event;
-                        root.render(<VduTerminal output={event.rawOutput} resetKey={event.runId}/>);
+                        root.render(<VduTerminal output={event.rawOutput} resetKey={resetKey}/>);
                     }
                 }});
                 window.done = window.runner.run(source, {interactive:true}).then(r => {
@@ -55,43 +59,88 @@ export async function checkConsumer(page, origin) {
     await page.addScriptTag({type: 'module', content: outputFiles[0].text});
     await page.waitForFunction(() => window.runActivity);
     await page.mouse.click(20, 20);
-    for (const [id, keys, pitches] of [['piano', 'as', [53,61]], ['bugzap', '  ', [176]], ['gomoku', 'tvh ', [140]]]) {
-        await page.evaluate(async id => {
+    // Each string is a single key or one complete INPUT LINE response.
+    // GET/INKEY command prompts receive one key per acknowledgement.
+    const journeys = {
+        keyboard: [...'1a'], sketch: ['f', '\x89'], piano: [...'as'], dodgems: [...'t4i'],
+        biorhythms: ['\r', '1'], clock: ['12\r', '34\r', '56\r', '2'], gomoku: [...'tvh '],
+        message: [' '], patterns: [...'34p'], marslander: [...'sv'], bugzap: [' ', ' '],
+        island: ['b'], planets: ['v'], bye: ['n'], greeter: [...'Alex\r'], rivergame: ['h'],
+        turtle: [...'TO BOX REPEAT 4 [F N; R 90]\rDO BOX 120\r'],
+        solver: [...'9\rLAB\r \r']
+    };
+    const pitches = {piano: [53, 61], bugzap: [176], gomoku: [140]};
+    const checkpoints = {
+        piano: [/Backspace undo/, /Rücktaste löscht/],
+        sketch: [/ROW FILL/, /FÜLLEN/],
+        clock: [/HOURS/, /STUNDEN/],
+        patterns: [/Fans 34/, /Fächer 34/],
+        turtle: [/Lines 4\/512/, /Striche 4\/512/],
+        solver: [/Tunnels[\s\S]*24 robots/, /Tunnel mit Sackgassen[\s\S]*24 Roboter/]
+    };
+    const ids = await page.evaluate(async () => {
+        const manifest = await fetch('/examples/electron-starter/manifest.json').then(r => r.json());
+        return manifest.programs.map(p => p.id).filter(id => id !== 'intro');
+    });
+    assert.equal(ids.length, 18);
+    assert.deepEqual(ids.slice().sort(), Object.keys(journeys).sort());
+    for (const language of ['en', 'de']) for (const id of ids) {
+        const label = language + '/' + id;
+        await page.evaluate(async ({id, language}) => {
             const base = '/examples/electron-starter/';
             const {germanStarterSource} = await import('/scripts/electron-starter-locale.mjs');
             const [source, dictionary] = await Promise.all([fetch(base + id + '.bas').then(r => r.text()),
                 fetch(base + 'de/' + id + '.json').then(r => r.json())]);
-            window.runActivity(germanStarterSource(source, id, dictionary));
-        }, id);
-        const ready = () => page.waitForFunction(() => window.result || window.view.inputMethod === 'key');
-        await ready();
-        assert.equal(await page.evaluate(() => window.result), null);
-        if (id === 'piano') assert.match(await page.evaluate(() => window.view.output), /Rücktaste löscht/);
-        for (const key of keys) {
-            await page.evaluate(key => window.runner.writeInput(key), key);
-            await ready();
+            window.runActivity(language === 'de' ? germanStarterSource(source, id, dictionary) : source);
+        }, {id, language});
+        try {
+            const ready = async method => {
+                await page.waitForFunction(() => window.result || window.view.inputMethod, null, {timeout: 5000});
+                const state = await page.evaluate(() => window.result || window.view.inputMethod);
+                assert.equal(state, method, label + ' expected ' + method + ', got ' + JSON.stringify(state));
+            };
+            for (const input of journeys[id]) {
+                const line = (id === 'clock' || id === 'biorhythms') && input.endsWith('\r');
+                await ready(line ? 'line' : 'key');
+                assert.equal(await page.evaluate(value => window.runner.writeInput(value), input), true, label);
+            }
+            await ready('key');
+            if (checkpoints[id]) {
+                const output = await page.evaluate(() => window.view.output);
+                assert.match(output, checkpoints[id][language === 'de' ? 1 : 0], label);
+            }
+            if (pitches[id]) await page.waitForFunction(() => window.peak() > 0.005, null, {timeout: 3000});
+            const report = await page.evaluate(async () => {
+                // Wait for React to commit this run's canvas and warning banner.
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const colours = (canvas, y = 0) => {
+                    const ctx = canvas.getContext('2d');
+                    const data = ctx.getImageData(0, y, canvas.width, canvas.height - y).data;
+                    return new Set(new Uint32Array(data.buffer)).size;
+                };
+                return {
+                    stock: colours(document.querySelector('[data-testid=bw-vdu-terminal] canvas')),
+                    warnings: document.querySelector('[data-testid=bw-vdu-unsupported]')?.textContent || '',
+                    starter: colours(window.alternate), lower: colours(window.alternate, 256),
+                    unsupported: [...window.starter.unsupported],
+                    pitches: window.notes.filter(n => n.action === 'note').map(n => n.pitch)
+                };
+            });
+            console.log(label, report);
+            assert.ok(report.stock > 1, label + ' Brickwright preview was blank');
+            assert.ok(report.starter > 1, label + ' starter display was blank');
+            assert.deepEqual(report.unsupported, [], label);
+            assert.ok(report.lower > 1, label + ' lower 16 rows were blank');
+            if (pitches[id]) assert.deepEqual(report.pitches.slice(0, pitches[id].length), pitches[id], label);
+            const result = await page.evaluate(async quit => {
+                if (!window.runner.writeInput(quit)) throw Error('Quit input refused');
+                await window.done;
+                return window.result;
+            }, id === 'turtle' ? 'q\r' : 'q');
+            assert.equal(result.status, 'completed', label + ' ' + JSON.stringify(result));
+            assert.deepEqual(await page.evaluate(() => [...window.starter.unsupported]), [], label);
+        } finally {
+            await page.evaluate(() => window.runner.dispose());
         }
-        await page.waitForFunction(() => window.peak() > 0.005);
-        const report = await page.evaluate(() => {
-            const canvas = document.querySelector('canvas');
-            const ctx = canvas.getContext('2d');
-            const pixels = new Uint32Array(ctx.getImageData(0,0,canvas.width,canvas.height).data.buffer);
-            const allRows = window.alternate.getContext('2d').getImageData(0, 256, 640, 256);
-            return {lowerColours: new Set(new Uint32Array(allRows.data.buffer)).size,
-                unsupported: [...window.starter.unsupported], pitches: window.notes.filter(n => n.action === 'note').map(n => n.pitch),
-                colours: new Set(pixels).size, warnings: document.querySelector('[role=status]')?.textContent};
-        });
-        assert.deepEqual(report.pitches.slice(0, pitches.length), pitches);
-        assert.ok(report.colours > 1, id + ' canvas was blank');
-        assert.ok(report.lowerColours > 1, id + ' lower 16 rows were blank');
-        assert.deepEqual(report.unsupported, []);
-        console.log(id, report);
-        const result = await page.evaluate(async () => {
-            window.runner.writeInput('q');
-            await window.done;
-            await window.runner.dispose();
-            return window.result;
-        });
-        assert.equal(result.status, 'completed', JSON.stringify(result));
     }
 }

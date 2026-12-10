@@ -47,6 +47,9 @@ canvas{width:100%;display:block;aspect-ratio:5/4;background:#111c28}
 #send{margin-top:12px}
 [hidden]{display:none!important}
 details{padding:12px 0 24px}
+#edits{color:#953219;font-size:.9em}
+#draftNote{margin:8px 0;font-size:.9em}
+textarea{display:block;width:100%;resize:vertical;background:#fff;color:#172b3a;font:15px/1.5 monospace;padding:12px;tab-size:2;border:1px solid #7f8b8c;margin-bottom:10px}
 pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 monospace}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:15px}aside,section{width:100%}aside{gap:8px}header{margin-bottom:12px;padding:16px 0}header small{display:none}header button{margin-left:auto}#tip{padding:7px 10px}h1{font-size:21px}body{font-size:15px}}
 </style>
@@ -72,7 +75,11 @@ pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 mo
 <form id="send" hidden class="row"><input id="entry" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="240"><button>Enter</button><button id="dismiss" type="button" hidden>×</button></form>
 <div id="pad" class="row"></div>
 <p id="warning" role="alert"></p>
-<details><summary id="sourceLabel">View BASIC</summary><pre id="listing"></pre></details>
+<details id="editor"><summary><span id="sourceLabel">Edit BASIC</span> <span id="edits"></span></summary>
+<p id="draftNote"></p>
+<textarea id="listing" rows="15" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="BASIC"></textarea>
+<div class="row"><button id="test">Run</button><button id="download">Save .bas</button><button id="restore">Restore</button><span id="position"></span></div>
+</details>
 <details id="credits" hidden><summary>Licences · Lizenzen</summary><pre></pre></details>
 </section>
 </main>
