@@ -272,7 +272,7 @@ FOR shape%=0 TO 1
   rings%=(shape%=1):ok%=TRUE:stops%=0
   FOR board%=1 TO 9
     FOR rival%=1 TO 3
-      opponent%=1:PROCnew:level%=board%:PROCdistrict:paused%=TRUE
+      best%=0:opponent%=0:PROCnew:level%=board%:PROCdistrict:paused%=TRUE
       PROCcontrol("J"):PROCcontrol("L")
       IF rings% THEN PROCcontrol("I") ELSE PROCcontrol("W")
       shown%=rival%:PROCcontrol("0"):PROCcontrol("R"):PROCcompare
@@ -281,7 +281,7 @@ FOR shape%=0 TO 1
       start%=tick%:points%=score%:before%=remaining%
       PROCcontrol("E")
       IF lost% OR compare% OR NOT practice% OR NOT paused% OR FNstyle<>rival% ok%=FALSE
-      IF tick%<>start%+goal% OR best%<>0 OR remaining%<>before%+points%-score% ok%=FALSE
+      IF tick%<>start%+goal% OR best%<>points% OR remaining%<>before%+points%-score% ok%=FALSE
       IF px%<>trail%(goal%,0) OR py%<>trail%(goal%,1) ok%=FALSE
       IF ex%<>trail%(goal%,2) OR ey%<>trail%(goal%,3) ok%=FALSE
       IF goal%<16 THEN
@@ -307,5 +307,5 @@ remaining%=1:PROCcontrol("L"):PROCcontrol("E")
 PRINT level%;",";score%;",";best%;",";tick%;",";paused%;",";practice%
 PROCcontrol("R"):PRINT rehearse%;",";practice%;",";level%
 `);
-    assert.deepEqual(trace, ['15,0','0','4','8','12','0','2,2,0,0,-1,-1','0,0,1']);
+    assert.deepEqual(trace, ['15,0','0','4','8','12','0','2,2,6,0,-1,-1','0,0,1']);
 });
