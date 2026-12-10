@@ -20,7 +20,7 @@
   "targets": {
     "bbcsdl-full-native": "linux-x64-validated",
     "original-electron": "unqualified",
-    "browser": "chromium-18-standalone-en-de",
+    "browser": "chromium-intro-tours-18-standalone-en-de",
     "brickwright": "runner-18-en-de-partial-preview-pending-adoption",
     "crispbasic-compact": "unqualified",
     "independent-compiler": "unqualified"
@@ -35,7 +35,7 @@
       "status": "implemented",
       "summary": "See the welcome demonstration",
       "controls": "G tour. Space browse. L EN/DE. Q quit.",
-      "try": "Set a clock and check it at stop 6."
+      "try": "Press G then H for the first steps."
     },
     {
       "id": "keyboard",
@@ -56,7 +56,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Draw in colour; undo and redo",
-      "controls": "Arrows. 1-7 ink. 8 move. 0 erase. H.",
+      "controls": "1-7 ink. 8 move. R mirror. G fill. H.",
       "try": "Draw a house, undo a line, redo it."
     },
     {
@@ -67,7 +67,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Play, record and replay a tune",
-      "controls": "Tab layout. Arrows octave. ? help.",
+      "controls": "Tab layout. 1 edit. 3 ear test. ? help",
       "try": "Play A S D F G. Return to replay."
     },
     {
@@ -100,7 +100,7 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Hands, digits and a shared time",
-      "controls": "1 hands. 2 digits. 3 both. 4 set.",
+      "controls": "1 hands. 2 digits. 3 both. L lesson.",
       "try": "Set 23:59:55; watch midnight pass."
     },
     {
@@ -133,8 +133,8 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Make a new kaleidoscope",
-      "controls": "Two digits. V full view. P pause.",
-      "try": "Notice symmetry as the picture grows."
+      "controls": "F family. G guides. S save. B compare.",
+      "try": "Type 34, F twice, D. Count the petals."
     },
     {
       "id": "marslander",
@@ -177,8 +177,8 @@
       "specification": "specs/graphics.md",
       "status": "implemented",
       "summary": "Orbits, wire spheres and depth",
-      "controls": "1/2 near/far. Up/down tilt. V view.",
-      "try": "At 2, tilt until the moon returns."
+      "controls": "J contact. V orbits. E ellipse. H help",
+      "try": "Try V, 4, E five times. Compare A, F."
     },
     {
       "id": "bye",

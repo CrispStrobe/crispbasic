@@ -14,10 +14,10 @@ claiming that all physical releases agree.
 
 | Program | What we could see or do in emulation | Direction for the new activity |
 | --- | --- | --- |
-| INTRO | Answer a tape motor question, watch a welcome, press Space, see a 15-name index, practise Escape, see a 24-hour example, enter hours, minutes and seconds and choose whether to move on. | Make following that index possible. Keep fast access to everything. Explain the next step before the first activity, teach the return key and offer time entry. Simulated motor and loading delays would serve no purpose here. |
+| INTRO | Answer a tape motor question, watch a welcome, press Space, see a 15-name index, practise Escape, see a 24-hour example, enter hours, minutes and seconds and choose whether to move on. | Make following that index possible. Keep fast access to everything. Explain the next step before the first activity, teach the return key and offer time entry. Teach manual and automatic transport as optional steps with immediate transitions. |
 | KEYBOARD | After the instructions, experiment with lock state, then use a keyboard map to find a character. A wrong Space is identified by name. Individual times and the running average are part of the lesson. | Teach modifiers and measure attempts. Use a keyboard that matches the learner's computer. |
 | SKETCH | Start with Space. Arrows move, seven numbers select inks, 8 moves without a mark, 0 erases. D and F change drawing and filling. C clears. | Provide equivalent tools with visible modes and a way back from a mistake. |
-| PIANO | Space opens two rows of playable keys. C plays middle C. Up/down change register. O hides notation, P enables it. A played melody accumulates on the stave. | Add a switchable two-row instrument. Preserve composition, score editing and playback. |
+| PIANO | Space opens two rows of playable keys. C plays middle C. Up/down change register. O stops adding marks while preserving existing ones. P resumes notation. A played melody accumulates on the stave. | Add a switchable two-row instrument. Preserve composition, score editing and playback. |
 | DODGEMS | The cassette shows nested tracks with gaps at the middle of each side. Its instructions describe single versus double lane changes depending on speed. | Offer streets and a three-ring route with a preview of the next lane change. |
 | BIORHYTHMS | Enter two sets of day/month/year fields. 1 February 1980 to 2 March 1988 gives 2,952 days. Space reveals a plot with a marked reference day. | Show dates and elapsed time, offer inspection of the curves. Keep this a maths exercise. |
 | CLOCK | Escape from the face brings up four choices. Hands, digits, both or a reset with three fields. The time advances during display changes. | Allow immediate switching without losing time, plus a readable dial and enlarged digits. |
@@ -104,3 +104,23 @@ inputs and hashes to test these observations independently.
   An IF inside one archived FOR line left the position unchanged. Our TURTLE
   checks the guard on each iteration. SOLVER offers an optional FREE mode,
   editable large maps and automation alongside its default wall checks.
+
+
+## Recorder, clock and creative activities
+
+The [additional input logs and display hashes](https://github.com/CrispStrobe/crispbasic/tree/a465f533a13616dfa9d791faf221183a058eb9d5/validation/electron-starter-studio-20261210)
+cover 14 trials with 104 repeatable display checkpoints. Together with the
+earlier work we repeated 65 trials and matched all 401 sampled displays
+against their respective references.
+
+| Archived English program | Try in the bilingual version |
+| --- | --- |
+| INTRO needed an extra stop prompt and a further Space during manual loading. Both paths led to the same KEYBOARD opening. | Choose G, H and 1 or 2. Practise Q to return, set a time and begin. Esc on the web canvas exits the tour. |
+| CLOCK advanced through midnight while switching from reset to digits to the combined display. | Start at 23:59:45. Use 2 then 3. Enter a practice round with L, leave with L and check the live time. |
+| SKETCH added green on just one sampled row after F and Right. | Compare F with G, preview a reflected fill and undo the entire group with U. |
+| PIANO kept earlier notes visible after O. With spaced taps, note 19 opened a fresh stave. | Switch to the Electron layout. Play C V B, press O, try N M, then P and C. Return plays the recorded notes. Scroll back with 1 or the arrows. |
+| PATTERNS held the drawing until another pair of digits. Repeating 00, 34 or 99 gave a different picture in each trial. | Repeat a pair for a variation. Use Return for the same picture. Save a comparison with S and alternate with B. |
+
+These observations cover the displayed results of specific actions. For
+example, the number of visible notes does not establish how many notes the
+historical program could remember.

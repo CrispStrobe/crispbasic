@@ -158,3 +158,122 @@ export async function playStarter(page, url) {
     await page.click('#restore');
     assert.equal(await page.inputValue('#listing'), german);
 }
+
+// Real file downloads, local imports and keyboard control over worker handoffs.
+export async function workshops(page, url) {
+    const {readFile} = await import('node:fs/promises');
+    await page.goto(url);
+    page.setDefaultTimeout(10000);
+    const press = async (...keys) => { for (const name of keys) await page.keyboard.press(name); };
+    const end = async () => {
+        await page.click('#stop');
+        await page.waitForSelector('#start:enabled');
+    };
+    const saved = async () => {
+        const [file] = await Promise.all([page.waitForEvent('download'), page.click('#saveWork')]);
+        const buffer = await readFile(await file.path());
+        return {buffer, name:file.suggestedFilename(), mimeType:'application/json'};
+    };
+    const restore = async project => {
+        await page.setInputFiles('#projectFile', project);
+        await page.waitForSelector('#saveWork:visible');
+    };
+    const stopAt = async id => {
+        await page.waitForFunction(id => document.querySelector('#trip').textContent.startsWith(id) &&
+            document.activeElement === document.querySelector('canvas'), id);
+        assert.equal(await page.textContent('#warning'), '');
+    };
+    await page.click('#tape');
+    await stopAt('INTRO');
+    await press('t');
+    await page.fill('#entry','12:34:45');
+    await press('Enter','Space','n','n','Space');
+    await stopAt('PIANO');
+    await press('c','v','4','b','Space','+');
+    const song = await saved();
+    assert.equal(song.name, 'piano.json');
+    const data = JSON.parse(song.buffer);
+    assert.deepEqual(data.items, [[0,4,1],[2,4,1],[4,4,2],[-1,4,2]]);
+    assert.equal(data.tempo, 160);
+    assert.equal(data.wide, 1);
+    await press('q');
+    await stopAt('INTRO');
+    await press('l');
+    await page.waitForFunction(() => document.documentElement.lang === 'de' &&
+        document.activeElement === document.querySelector('canvas'));
+    await press('n','n','Space');
+    await stopAt('CLOCK');
+    await press('l','0','9','1','5','Enter','l','q');
+    await stopAt('INTRO');
+    assert.match(await page.textContent('#trip'), /2 besucht/);
+    await end();
+    await page.selectOption('#activity','piano');
+    await page.waitForSelector('#openWork:visible');
+    await restore(song);
+    await press('1','ArrowRight','m');
+    const changed = JSON.parse((await saved()).buffer);
+    assert.deepEqual(changed.items, [[0,4,1],[7,4,1],[4,4,2],[-1,4,2]]);
+    await end();
+    await page.selectOption('#activity','sketch');
+    await page.waitForSelector('#openWork:visible');
+    await page.setInputFiles('#projectFile', song);
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('SKETCH-Datei'));
+    assert.equal(await page.isEnabled('#start'), true);
+    await page.click('#play');
+    await press(...'rrr++6tkkk','Enter',...'8nn5g','Enter');
+    const picture = await saved();
+    assert.equal(picture.name, 'sketch.json');
+    assert.equal(JSON.parse(picture.buffer).items.length, 2);
+    await end();
+    await page.click('#language');
+    await page.waitForSelector('#openWork:visible');
+    await restore(picture);
+    await page.waitForFunction(() => {
+        const ctx = document.querySelector('canvas').getContext('2d');
+        return ctx.getImageData(345,245,1,1).data[0] === 238;
+    });
+    const [png] = await Promise.all([page.waitForEvent('download'), page.click('#photo')]);
+    assert.equal(png.suggestedFilename(), 'en-sketch.png');
+    const bytes = await readFile(await png.path());
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [640,512]);
+    await press('u');
+    const undone = JSON.parse((await saved()).buffer);
+    assert.deepEqual(undone.items, JSON.parse(picture.buffer).items.slice(0,1));
+    // Pick blue from the BASIC palette. Draw a box and fill it with a tap.
+    await press('c');
+    await page.locator('canvas').scrollIntoViewIfNeeded();
+    const box = await page.locator('canvas').boundingBox();
+    const point = (x,y) => [box.x + box.width * x / 1280, box.y + box.height * (1-y/1024)];
+    await page.mouse.click(...point(650,112));
+    await press('b');
+    await page.mouse.move(...point(300,700));
+    await page.mouse.down();
+    await page.mouse.move(...point(900,250), {steps:5});
+    await page.mouse.up();
+    await press('2','g');
+    await page.mouse.click(...point(620,490));
+    const drawn = JSON.parse((await saved()).buffer);
+    assert.deepEqual(drawn.items.map(row => row.slice(4,6)), [[4,2],[2,7]]);
+    assert.ok(drawn.items[0].slice(0,4).every((v,i) => Math.abs(v-[300,700,900,250][i]) <= 4));
+    await page.waitForFunction(() => {
+        const ctx = document.querySelector('canvas').getContext('2d');
+        return ctx.getImageData(250,240,1,1).data[1] === 222 && ctx.getImageData(90,240,1,1).data[1] === 0;
+    });
+    await press('u');
+    await page.mouse.move(...point(400,350));
+    await page.mouse.down();
+    await page.mouse.move(...point(600,400));
+    await page.mouse.up();
+    const line = JSON.parse((await saved()).buffer);
+    assert.deepEqual(line.items.map(row => row.slice(4,6)), [[4,2],[2,0]]);
+    await end();
+    await page.click('#book');
+    await stopAt('INTRO');
+    await press('Space','n','n','Space');
+    await stopAt('TURTLE');
+    await page.locator('#prompts button').first().click();
+    assert.equal(await page.inputValue('#entry'), 'F 3; R 90; F 5');
+    await press('Enter','q','Enter');
+    await stopAt('INTRO');
+    await end();
+}

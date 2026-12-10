@@ -46,6 +46,18 @@ The main test interfaces are `FNclockDigits`, `FNclockValid`, `PROCclockSet`,
 The store/restore contract preserves the tick of the last whole second, so
 repeated menu transitions do not discard fractions.
 
+### Reading and setting a dial
+
+Press L to practise on a separate dial. Two questions ask the learner to
+set hands, one asks for the time in 24-hour notation and three ask for an
+earlier or later time. The last question crosses midnight. Up/down moves an
+hour and left/right moves one minute with 24-hour wrap. Alternately enter
+four digits. Return or Space checks the answer. Invalid fields allow
+correction without using an attempt. H shows a scale hint, A reveals
+the answer, N skips and L returns to the live view. Only first-try correct
+answers add to the score. After round six, Space shifts the earlier examples
+by an hour. Q ends CLOCK. Only the live clock is shared with INTRO.
+
 ## SKETCH
 
 **Space** switches between two sets of controls on the canvas. The default
@@ -104,6 +116,16 @@ The art and studio tests check actual pixels around a bounded row fill,
 connected regions, reflected shapes and wide erasers. They compare the
 whole canvas after a sequence of edits with a direct drawing.
 
+In the web player a tap selects ink on the palette, places a dot, applies
+a bucket or moves the lifted pen. Dragging sizes a selected shape from the
+point where the drag began. The preview commits on release. A tap with a
+shape selected uses the existing anchor. Freehand drags record a series
+of segments. Each segment can be undone individually. Pointer coordinates
+are scaled from the displayed canvas into BASIC coordinates and bounded by
+the frame. The unmodified web edition passes each sample into the BASIC
+drawing procedures. Saved projects therefore include both keyboard and
+pointer marks. An edited listing keeps its own input handling.
+
 ## PIANO
 
 **Tab** switches keyboards without losing the score. The cassette tour opens
@@ -143,7 +165,7 @@ under every note gives its sounding octave.
 Pitch matching accepts equivalent keys on either keyboard. It counts
 misses and hints separately and gives directional feedback. Rehearsal
 preserves the tune, cursor, selected range and undo state. See the
-[worked phrase and cassette trials](https://github.com/CrispStrobe/crispbasic/blob/feat/electron-starter-upgrade-20261210/validation/electron-starter-studio-20261210/piano.md).
+[worked phrase and cassette trials](https://github.com/CrispStrobe/crispbasic/blob/a465f533a13616dfa9d791faf221183a058eb9d5/validation/electron-starter-studio-20261210/piano.md).
 
 **+ / -** changes tempo by 10 BPM within 40–240, initially 150. Each eighth
 note lasts `3000 / BPM` centiseconds. Quarter and half notes last two and
@@ -269,7 +291,7 @@ eccentricity. The periods of 12, 16, 24 and 48 seconds determine the
 semi-major axes using the same gravitational parameter. Each body responds
 only to the central star. The displayed sizes are illustrative.
 `PROCplanetOrder` sorts bodies including the star by depth with stable ties.
-The [worked experiments](https://github.com/CrispStrobe/crispbasic/blob/feat/electron-starter-upgrade-20261210/validation/electron-starter-studio-20261210/explore.md)
+The [worked experiments](https://github.com/CrispStrobe/crispbasic/blob/a465f533a13616dfa9d791faf221183a058eb9d5/validation/electron-starter-studio-20261210/explore.md)
 cover both the geometry and the projected views.
 
 ## Verification

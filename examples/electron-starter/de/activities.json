@@ -2,7 +2,7 @@
   "intro": {
     "summary": "Die Sammlung kennenlernen",
     "controls": "G Tour. Leer Auswahl. L EN/DE. Q Ende.",
-    "try": "Stell die Uhr. Prüfe sie an Halt 6."
+    "try": "Drücke G und H für den Einstieg."
   },
   "keyboard": {
     "summary": "Tasten finden und schneller tippen",
@@ -11,12 +11,12 @@
   },
   "sketch": {
     "summary": "In Farbe zeichnen und korrigieren",
-    "controls": "Pfeile. 1-7 Farbe. 0 Radierer. H Hilfe",
+    "controls": "1-7 Farbe. 8 bewegen. R Achse. G füllt",
     "try": "Zeichne ein Haus. Teste U und Y."
   },
   "piano": {
     "summary": "Eine Melodie spielen und aufnehmen",
-    "controls": "Tab Layout. Pfeile Oktave. ? Hilfe.",
+    "controls": "Tab Layout. 1 ändern. 3 Hörtest. ?",
     "try": "Spiele A S D F G. Mit Enter abspielen."
   },
   "dodgems": {
@@ -31,7 +31,7 @@
   },
   "clock": {
     "summary": "Eine Uhr mit Zeigern und Ziffern",
-    "controls": "1 Zeiger. 2 Ziffern. 3 beide. 4 Zeit.",
+    "controls": "1 Zeiger. 2 Ziffern. 3 beide. L Übung.",
     "try": "Starte um 23:59:55 und warte ab."
   },
   "gomoku": {
@@ -46,8 +46,8 @@
   },
   "patterns": {
     "summary": "Ein eigenes Kaleidoskop gestalten",
-    "controls": "Zwei Ziffern. V Vollbild. P Pause.",
-    "try": "Wo erkennst du eine Spiegelachse?"
+    "controls": "F Form. G Linien. S merken. B Tausch.",
+    "try": "34, zweimal F, D. Zähle die Blätter."
   },
   "marslander": {
     "summary": "Instrumente lesen und sicher landen",
@@ -66,8 +66,8 @@
   },
   "planets": {
     "summary": "Umlaufbahnen und Tiefe erkunden",
-    "controls": "1/2 nah/fern. Auf/ab neigen. V Sicht.",
-    "try": "Bei 2 neigen, bis der Mond erscheint."
+    "controls": "J Kontakt. V Bahn. E Ellipse. H Hilfe",
+    "try": "V, 4, fünfmal E. Vergleiche A und F."
   },
   "bye": {
     "summary": "Rückblick und neue Ideen",

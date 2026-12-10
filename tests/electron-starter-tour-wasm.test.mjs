@@ -91,3 +91,51 @@ test('side B shortcut, midnight fractions and malformed destinations', async () 
     assert.throws(() => nextStop({...state, id:'piano'},slots, new Uint8Array()), /Missing/);
     assert.throws(() => openTour('other',new Set(),slots), /Unknown/);
 });
+
+test('workshop files round-trip all 96 slots and 512 gestures through the actual interpreter', async () => {
+    const {captureWork, workshopSource, saveKey, validateWork} = await import('../examples/electron-starter/web/projects.mjs');
+    for (const id of ['piano','sketch']) {
+        const source = await load(id + '.bas');
+        const items = id === 'piano' ? Array.from({length:96}, (_, i) => [i%14-1,4,[1,2,4][i%3]]) :
+            Array.from({length:512}, (_, i) => [64+i,160,65+i,161,i%8,0,i%4,0]);
+        const data = {format:'CrispBASIC Electron Starter 1', activity:id, items,
+            ...(id === 'piano' ? {tempo:240, wide:1} : {})};
+        const session = createWasmSession({sound:false});
+        try {
+            const result = await session.run(workshopSource(source, id, data), {input:saveKey + 'Q'});
+            assert.equal(result.status, 'completed', JSON.stringify(result.error));
+            // Find the complete printer transfer, separated from display bytes.
+            const packet = result.text.match(/(?:\x01[\s\S]){100,}/g);
+            assert.equal(packet?.length, 1);
+            const receive = captureWork(id);
+            let saved;
+            for (let i = 1; i < packet[0].length; i += 2) saved = receive(packet[0].charCodeAt(i));
+            assert.deepEqual(saved, data);
+        } finally { await session.dispose(); }
+        assert.throws(() => validateWork(id, {...data,items:[...items,items[0]]}));
+        for (const bad of [null, 1.1, 65536, '1:END', ['1']]) {
+            const changed = structuredClone(data);
+            changed.items[0][0] = bad;
+            assert.throws(() => workshopSource(source, id, changed), /Invalid workshop file/);
+        }
+    }
+});
+
+test('empty workshop files preserve settings and read no DATA rows', async () => {
+    const {workshopSource, saveKey} = await import('../examples/electron-starter/web/projects.mjs');
+    for (const id of ['piano', 'sketch']) {
+        const source = await load(id + '.bas');
+        const data = {format:'CrispBASIC Electron Starter 1', activity:id, items:[],
+            ...(id === 'piano' ? {tempo:130, wide:1} : {})};
+        const session = createWasmSession({sound:false});
+        try {
+            const result = await session.run(workshopSource(source, id, data), {input:saveKey + 'Q'});
+            assert.equal(result.status, 'completed', JSON.stringify(result.error));
+            const packet = id === 'piano' ? [0,0,130,0,1,0] : [0,0];
+            const bytes = packet.flatMap(byte => [1,byte]);
+            const offset = Buffer.from(result.output).indexOf(Buffer.from(bytes));
+            assert.ok(offset >= 0);
+            assert.notEqual(result.output[offset + bytes.length], 1);
+        } finally { await session.dispose(); }
+    }
+});

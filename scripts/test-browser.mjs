@@ -86,8 +86,8 @@ after(async () => {
     }
 });
 
-async function pageFor(t) {
-    const page = await browser.newPage();
+async function pageFor(t, options = {}) {
+    const page = await browser.newPage(options);
     const errors = [];
     const activeWorkers = new Set();
     page.on('pageerror', error => errors.push(error.message));
@@ -706,4 +706,44 @@ test('the standalone Electron Starter file plays without a server or network', {
     await playStarter(page, pathToFileURL(await packageStarterWeb()).href);
     assert.deepEqual(requests, []);
     assert.match(await page.textContent('#credits pre'), /Richard T. Russell/);
+});
+
+test('Electron Starter tours preserve projects across languages offline', {timeout:60000}, async t => {
+    const {workshops} = await import('../tests/helpers/electron-starter-browser.mjs');
+    const {packageStarterWeb} = await import('./package-electron-starter-web.mjs');
+    const page = await pageFor(t);
+    await page.context().setOffline(true);
+    await workshops(page, pathToFileURL(await packageStarterWeb()).href);
+});
+
+test('offline SKETCH accepts palette taps, a drag and a bucket on a narrow touch display', {timeout:30000}, async t => {
+    const {packageStarterWeb} = await import('./package-electron-starter-web.mjs');
+    const page = await pageFor(t, {hasTouch:true, isMobile:true, viewport:{width:390,height:844}});
+    await page.context().setOffline(true);
+    await page.goto(pathToFileURL(await packageStarterWeb()).href + '?activity=sketch&lang=de');
+    await page.locator('#play').tap();
+    const canvas = page.locator('canvas.drawing');
+    await canvas.waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    const point = async (x,y) => {
+        const box = await canvas.boundingBox();
+        return [box.x + box.width*x/1280, box.y + box.height*(1-y/1024)];
+    };
+    const tap = async (x,y) => page.touchscreen.tap(...await point(x,y));
+    await tap(650,112);
+    await page.locator('#pad button').filter({hasText:'Rechteck'}).tap();
+    const touch = await page.context().newCDPSession(page);
+    for (const [type,x,y] of [['touchStart',300,600],['touchMove',500,520],['touchMove',850,350],['touchEnd',850,350]]) {
+        const [left,top] = await point(x,y);
+        await touch.send('Input.dispatchTouchEvent', {type, touchPoints:type==='touchEnd'?[]:[{x:left,y:top,id:7}]});
+    }
+    await touch.detach();
+    await tap(390,112);
+    await page.locator('#pad button').filter({hasText:'Eimer'}).tap();
+    await tap(550,430);
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#saveWork').tap()]);
+    const data = JSON.parse(await readFile(await file.path(),'utf8'));
+    assert.deepEqual(data.items.map(row => row.slice(4,6)), [[4,2],[2,7]]);
+    await page.locator('#stop').tap();
+    await page.waitForSelector('#start:enabled');
 });

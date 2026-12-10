@@ -1,10 +1,10 @@
 # Electron-inspired starter programs
 
-In the native launcher press **L** for German or English, **G** for a guided tour from INTRO through BYE, or **Space** to browse
+In INTRO press **L** for German or English, **G** for a guided tour from INTRO through BYE, or **Space** to browse
 all 19 programs. Each activity card shows the controls, a small challenge and
 the source file to edit.
 
-![Eight current SDL screens](https://raw.githubusercontent.com/CrispStrobe/crispbasic/111dc46599ecbe8a0a2b9d997c4c07ca0ca8ac1f/validation/electron-starter-workflows-20261210/preview.png)
+![Eight earlier SDL screens](https://raw.githubusercontent.com/CrispStrobe/crispbasic/111dc46599ecbe8a0a2b9d997c4c07ca0ca8ac1f/validation/electron-starter-workflows-20261210/preview.png)
 
 These independently written BSD-3-Clause activities draw on the Acorn Electron
 Introductory Cassette. We ran the archived English programs in emulation to
@@ -23,8 +23,16 @@ npm run build:wasm
 npm run package:electron-starter:web
 ```
 
-Open `.build/Electron-Starter.html` in Chromium. It works offline. Choose an
-activity or use the arrows. **Deutsch / English** switches languages between
+Open `.build/Electron-Starter.html` in Chromium. It works offline.
+For the whole experience choose **INTRO**, then **G**. At the cassette
+index press **H** to practise loading and set a time. **Cassette** jumps
+straight to that index. **Side B** begins at PATTERNS and **Book** opens
+the four programming exercises. The browser runs the same BASIC menu,
+tour cards and programs as the native collection. **Q** returns to the next
+card. Use **R** there to replay, **L** to switch languages or **Q** to
+browse. **Exit tour** or Esc on the canvas returns to the web selector.
+
+For a quick start, choose any of the 18 programs in the selector. **Deutsch / English** switches languages between
 runs. Press **Start**. Play PIANO by clicking the keys in the picture, or
 use the computer keyboard. **Q** finishes most activities. At a prompt,
 add Return. **Stop** cancels a run. Shift+Tab moves focus out of the screen.
@@ -37,10 +45,28 @@ to change the whole program. Start runs your version. Try changing the first
 **Restore** to undo your changes or **Save .bas** to download the listing.
 Each language has its own drafts in memory until the page reloads.
 
-The web selector launches the 18 standalone programs and counts distinct
-completed visits. Use native INTRO for the guided tours, file-based CHAIN
-and shared clock. Each web run has a ten-minute limit and a 32 MiB display
-budget. For development serve the built checkout from its root over HTTP
+### Keep a tune or a drawing
+
+* In **PIANO** play a tune. Choose **Save tune** while it is running. The
+  JSON file holds the notes, rests, lengths, register of each note, keyboard
+  layout and tempo. Stop, choose **Open tune** and select the file to keep
+  composing. Press **1** to listen to the first note, or **9** to append.
+* In **SKETCH** tap a colour on the palette and drag to draw. Choose **B**
+  and drag a box, then tap another colour, **G** and the inside of the box.
+  With the keyboard, finish a preview with Enter. Use **Save drawing**. Open
+  the file with **Open drawing**. Try **U** to remove a gesture and **Y**
+  to put it back. The file keeps committed marks with ink, geometry, brush
+  and reflections. It leaves out unconfirmed previews and the redo history.
+* Save from a tour or a direct launch. Open from the stopped program in the
+  selector in either language. **Start** always begins a fresh session.
+  These project controls appear for the unmodified programs. The separate
+  **Save .bas** button exports code. **Save picture** exports the current
+  640 × 512 canvas as a PNG, including any visible labels.
+
+The tours use the bundled listings and keep your editor drafts separate.
+The web launcher carries the selected stop, language, visited mask and
+running clock between workers. File-based CHAIN is native. The web limit is
+ten minutes and 32 MiB of display output per worker. For development serve the built checkout from its root over HTTP
 and open `examples/electron-starter/web/index.html?activity=solver&lang=de`.
 
 ## Start the native collection
@@ -90,7 +116,7 @@ Choose `--lang de` on each German launch. The launcher writes no preferences.
 
 ### Take a tour
 
-1. Press **G** at the welcome screen. **T** lets you set a time now and
+1. Press **G** at the welcome screen. **H** offers a tape lesson. Choose 1 to operate the recorder yourself or 2 to have the computer run the motor. **T** at the index lets you set a time now and
    see it running when you reach CLOCK. Enter `12:34:56` or type `12`, `34`,
    `56` with Return after each number. **2** jumps to side B.
 2. Press **Space** for the first activity card. Left/right browses the
@@ -155,31 +181,45 @@ standalone runtime or an original-Electron tape image.
 
 | Activity | What it offers | Main controls |
 | --- | --- | --- |
-| **INTRO** | Guided cassette and book tours, challenges, remembered visits and a running clock. | G starts the main tour. Space opens the browser. |
+| **INTRO** | Guided cassette and book tours, recorder practice and a running clock. | G opens the index. H there teaches tape controls. B at welcome opens the book. Space opens the browser. |
 | **KEYBOARD** | Six lessons including symbols, Caps Lock and a timed hunt with per-key and average times. | L cycles UK, US and German guides. Choose 1–6. Space continues, Tab returns to lessons. |
-| **SKETCH** | Seven inks, eraser, free movement, row fill and shape previews. | Arrows move. 1–7 ink, 0 erase, 8 travel. L/B/O preview a line, box or oval. Space fills shapes. Return draws, X cancels. U/Y undo/redo. H helps. |
-| **PIANO** | Switch keyboards without losing a tune. The last 24 notes and rests keep their lengths and octaves. | Tab switches. Arrows change octave, 2/4/8 set length, Space rests, +/- changes tempo. Return plays/stops, Backspace undoes, 0 clears, ? helps. |
+| **SKETCH** | Seven inks, mirrored strokes, variable brushes and live previews. | Arrows move. 1–7 ink, 0 erase, 8 travel. L/B/O/T line, box, oval, triangle. Space fills a shape. G previews a bucket fill, R mirrors, E sets width. Enter applies, X cancels, U/Y undo/redo, H helps. |
+| **PIANO** | Compose up to 96 notes and rests, edit phrases, practise by ear. | Tab switches keyboard. Up/down octave. Left/right selects a note. R inserts. 2/4/8 sets length, Space rests, 5 undoes. 6 marks a phrase, 7 loops it, 3 tests your ear. ? shows help. |
 | **DODGEMS** | Choose streets or three linked rings. A circle previews your destination. | T while paused changes course. P starts. Arrows steer on streets. I/O queues an inward/outward crossing, K cancels. 1–9 adjusts speed. |
 | **BIORHYTHMS** | Date arithmetic and three sine waves. A maths exercise with no health prediction. | Return for a sample or enter two dates. Arrows browse, 1–3 isolate, 0 restores all. Z zooms, J jumps, H explains, R edits. |
-| **CLOCK** | A numbered dial, large digital display or both. | Return at hours for noon. 1/2/3 selects a view. Space cycles and 4 resets. |
+| **CLOCK** | Live analogue and digital displays plus a separate six-round practice dial. | Return at hours for noon. 1/2/3 selects a view, 4 resets. L enters a lesson or returns to the running clock. Type four digits or use arrows, then Enter. |
 | **GOMOKU** | Choose the first player and board colours. Try to make five on a 19 × 19 board. | T opens six tactical positions. V marks wins. C changes palette, D/O the pieces in setup. Arrows or Z/X and colon/slash move. Space places, H explains a move, U takes back, R restarts. Wins and draws persist across rematches. |
 | **MESSAGE** | Turn over the cassette and see what comes next. | Space flips and continues. B turns back. |
-| **PATTERNS** | Generate crossed fans or radial designs and change them as they draw. | Type two digits. Arrows tune, M mirrors, C recolours, P pauses, Space steps, Return replays, V hides controls, N changes family. |
+| **PATTERNS** | Eight families, construction guides and a comparison bookmark. | Two digits for fans. F family, D preset, J variation. G guides, Space step, U back, S save, B compare. H for help, V full view. |
 | **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. |
 | **BUGZAP** | Choose endless play, ten tries or Storm. | B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps. |
 | **ISLAND** | Watch the changing sky and reflections, palm movement, waves and a sailboat. | 1/2/3 holds day, dusk or night. A resumes cycling. T adds wind, B toggles the boat, P pauses. |
-| **PLANETS** | Follow a moon in front of and behind a rotating globe or explore a system of orbits. | 1/2 freezes a near/far pass. Up/down tilts, left/right steps, G toggles the path, P runs, V switches view. |
+| **PLANETS** | Measure moon overlap or experiment with four elliptical orbits. | 1/2 near or far. J next contact. V switches to orbits. Select 1–4 and vary eccentricity with E. A/F nearest or farthest. Arrows step or tilt, H explains. |
 | **BYE** | Review the session and pick a coding experiment. | N changes idea, Space shows the closing screen. Any key returns. |
 | **GREETER** | Teach up to eight visitors individual greetings, then visit again. | Blank name enters guided chat. N changes visitor, T teaches, S changes voice, M asks about mood, F forgets with confirmation. |
 | **RIVERGAME** | Try seven safe crossings. Check who would be left behind before committing. | B switches guided and quick play. 0 travels alone, F/C/G chooses cargo. Space confirms each stage. X cancels, T traces, H hints, U undoes. |
 | **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. PAINT X stamps each step. TO and DO define and run shapes. LIST shows them. |
 | **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a small maze, 8/9/0 a large one. T walks. LAB compares 24 robots. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
 
-**Q** exits an activity. At a text prompt press Return as well. Session data
-stays in memory. Names in GREETER, game records, drawings and tunes last only
-for that run of the activity.
+**Q** exits an activity. At a text prompt press Return as well. Names in GREETER and game records last for the current visit.
+Use the browser project buttons before leaving PIANO or SKETCH to keep your work.
 
-## Five challenges
+## Four experiments to start with
+
+1. **PIANO** — In Studio play A S D F G. Press **1**, **6**, Right, Right,
+   then **7**. Listen for the three-note loop. Return stops it. Press **3**
+   to play the phrase back by ear, then Backspace for a hint. Press **3**
+   again to return to the untouched score.
+2. **SKETCH** — From the centre press **R R R + + 6 T K K K Enter**,
+   then **8 N N 5 G**. Check the four panes before you press Enter. Undo
+   once to leave only the outlines.
+3. **PATTERNS** — Type **34 F F D** without spaces. Count the petals, press
+   **S**, then Up. Press **B** to compare five petals with twelve.
+4. **PLANETS** — Press **V**, **4** and **E** five times. Compare **A**
+   and **F**. At the far point the distance triples and the body moves
+   at one third of its near-point speed.
+
+## Five more challenges
 
 1. **MARSLANDER** — Press T and watch three graded landings. Press T again
    to take over at the current speed and fuel level. R starts a scored run.
@@ -286,6 +326,8 @@ with the same inputs and tokenizer are reproducible.
 npm run test:electron-starter
 npm run test:electron-starter:sdl
 npm run test:electron-starter:launcher
+node --test tests/electron-starter-tour-wasm.test.mjs
+npm run test:browser
 ```
 
 The Linux x64 checks execute the real BASIC rules and interactive SDL entry

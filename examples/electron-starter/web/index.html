@@ -37,6 +37,8 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 section{min-width:0}
 figure{margin:0;position:relative;padding:12px;background:#192736;border-radius:11px}
 canvas{width:100%;display:block;aspect-ratio:5/4;background:#111c28}
+canvas.drawing{cursor:crosshair;touch-action:none}
+#drawHint{margin-top:8px;color:#155952;font-weight:600;font-size:15px}
 #cover{position:absolute;inset:12px;display:grid;justify-items:center;align-content:center;gap:5%;color:#faf7e6;text-align:center;background:repeating-linear-gradient(#121f30 0 2px,#152439 2px 4px)}
 #cassette{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;position:relative;width:74%;aspect-ratio:1.78;background:#2a4050;border:2px solid #587282;box-shadow:0 10px 0 #09101a;border-radius:5%;padding:2.5% 4% 6%}
 #cassette:after{content:"";position:absolute;bottom:0;width:60%;height:16%;background:radial-gradient(circle at 10% 60%,#0c1924 5%,transparent 6%),radial-gradient(circle at 90% 60%,#0c1924 5%,transparent 6%),#1b3041;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
@@ -52,12 +54,15 @@ nav button{font-size:15px;padding:6px 12px;min-height:38px;background:transparen
 #route{font-size:15px;margin-left:auto}
 #trip{font:700 17px monospace;color:#126b62;letter-spacing:.07em}
 #photo{margin-left:auto}
+#saveWork,#openWork{font-weight:650;color:#126b62}
 #pad button{touch-action:manipulation;user-select:none}
 @media(max-width:760px){nav{margin-bottom:10px;gap:4px}nav button{flex:auto;padding:5px;font-size:14px}#route{display:none}#cover button{min-height:36px;font-size:14px;padding:5px 12px}}
 
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #pad{margin:12px 0;gap:5px}
 #pad button{font:600 16px monospace;min-width:40px;box-shadow:0 2px #acb2ac}
+#pad small{font:600 14px system-ui;color:#11665f;margin-left:6px}
+#pad button.swatch{border-bottom:5px solid var(--ink)}
 #entry{min-width:6em;flex:1}
 #send{margin-top:12px}
 [hidden]{display:none!important}
@@ -67,10 +72,21 @@ details{padding:12px 0 24px}
 textarea{display:block;width:100%;resize:vertical;background:#fff;color:#172b3a;font:15px/1.5 monospace;padding:12px;tab-size:2;border:1px solid #7f8b8c;margin-bottom:10px}
 pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 monospace}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:15px}aside,section{width:100%}aside{gap:8px}header{margin-bottom:12px;padding:16px 0}header small{display:none}header button{margin-left:auto}#tip{padding:7px 10px}h1{font-size:21px}body{font-size:15px}}
+@media(max-width:760px){
+  body.playing :is(nav,header,#steps,#picker,#start){display:none}
+  body.playing main{margin-top:12px;gap:10px}
+  body.playing aside{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  body.playing aside>.row{grid-area:1/2}
+  body.playing aside>:is(#keys,#status,#tip,#prompts){grid-column:1/-1}
+  body.playing h1{font-size:18px}
+  body.playing #trip:not([hidden])~h1{display:none}
+  body.playing #pad{margin-top:8px}
+  #pad button{padding:7px 9px;min-width:42px}
+}
 </style>
 <header><strong>Electron Starter</strong><small>CrispBASIC</small><button id="language">Deutsch</button></header>
 <nav aria-label="INTRO">
-<button id="intro" disabled>▶ INTRO</button>
+<button id="intro" disabled>▶︎ INTRO</button>
 <button id="tape" disabled>Cassette</button>
 <button id="sideB" disabled>Side B</button>
 <button id="book" disabled>Book</button>
@@ -95,8 +111,14 @@ pre{padding:18px;max-height:350px;overflow:auto;background:#fff;font:14px/1.5 mo
 <div id="cover"><div id="cassette"><strong>PIANO</strong><div aria-hidden="true" id="reels"><i></i><b></b><i></i></div></div><button id="play" disabled>▶ Start</button></div>
 </figure>
 <form id="send" hidden class="row"><input id="entry" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="240"><button>Enter</button><button id="dismiss" type="button" hidden>×</button></form>
+<p id="drawHint" hidden></p>
 <div id="pad" class="row"></div>
-<div class="row"><button id="photo" hidden>PNG</button></div>
+<div class="row">
+<input id="projectFile" type="file" accept=".json,application/json" hidden>
+<button id="openWork" hidden>Open work</button>
+<button id="saveWork" hidden>Save work</button>
+<button id="photo" hidden>PNG</button>
+</div>
 <p id="warning" role="alert"></p>
 <details id="editor"><summary><span id="sourceLabel">Edit BASIC</span> <span id="edits"></span></summary>
 <p id="draftNote"></p>

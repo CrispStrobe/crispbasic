@@ -2,6 +2,7 @@
 import {createWasmSession, createWebAudioSoundPlayer} from '../../../browser.mjs';
 import {germanStarterSource} from '../../../scripts/electron-starter-locale.mjs';
 import {openTour, prepareTour, nextStop, tourSource} from './tour.mjs';
+import {supportsWork, saveKey, workshopSource, validateWork, captureWork, sketchPoint} from './projects.mjs';
 import {createScreen} from './screen.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -13,6 +14,8 @@ let de = url.searchParams.get('lang') === 'de';
 let wide = false, guide = false;
 let listing, current, cards, programs, all, slots, audio, running, tour, clock;
 const routes = document.querySelectorAll('nav button');
+const file = $('#projectFile'), saveWork = $('#saveWork'), openWork = $('#openWork');
+let receiveWork;
 const editions = new Map();
 const tr = (english, german) => de ? german : english;
 async function load(path) {
@@ -44,6 +47,41 @@ canvas.addEventListener('keydown', event => {
     if (event.key === 'Escape') { stop.click(); return; }
     if (key(event.key)) event.preventDefault();
 });
+// Send one short packet per sample. A shape receives only one final Enter,
+// even when it crosses the canvas edge or is reflected in both axes.
+let drag;
+function position(event) {
+    const box = canvas.getBoundingClientRect();
+    return [Math.round((event.clientX - box.left) * 1280 / box.width),
+        1024 - Math.round((event.clientY - box.top) * 1024 / box.height)];
+}
+canvas.addEventListener('pointerdown', event => {
+    if (!canvas.classList.contains('drawing') || !running || !event.isPrimary || event.button !== 0) return;
+    canvas.focus();
+    const [x,y] = position(event);
+    if (y >= 96 && y < 128) {
+        key(String(x >= 1056 ? 8 : Math.min(7, Math.max(0, 1 + Math.floor((x - 192) / 128)))));
+    } else if (x >= 64 && x <= 1216 && y >= 160 && y <= 800) {
+        canvas.setPointerCapture(event.pointerId);
+        drag = {id:event.pointerId, x, y, moved:false, time:0};
+    }
+});
+function sample(event) {
+    if (!drag || event.pointerId !== drag.id || !running) return;
+    const move = event.type === 'pointermove', cancel = !move && event.type !== 'pointerup';
+    const [px,py] = position(event);
+    const x = Math.max(64, Math.min(1216, px)), y = Math.max(160, Math.min(800, py));
+    const begin = !drag.moved && !cancel && Math.hypot(x-drag.x,y-drag.y) >= 6;
+    if (move && !begin && (!drag.moved || event.timeStamp - drag.time < 40)) return;
+    const prefix = begin ? sketchPoint('S',drag.x,drag.y) : '';
+    drag.moved ||= begin;
+    drag.time = event.timeStamp;
+    const phase = cancel ? 'X' : move ? 'M' : drag.moved ? 'E' : 'T';
+    if (!move) drag = null;
+    try { running.writeInput(prefix + sketchPoint(phase,x,y)); }
+    catch (error) { drag = null; failure(error); }
+}
+for (const name of ['pointermove','pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,sample);
 // The on-screen instrument uses the same key identifiers as the BASIC
 // keyboard drawing. Black keys take precedence over the underlying whites.
 canvas.addEventListener('pointerdown', event => {
@@ -86,22 +124,76 @@ form.onsubmit = event => {
         closeLine();
     } catch (error) { failure(error); }
 };
+// Repeat movement on a held touch just like the hardware keyboard.
+function holdButton(button, value) {
+    let timer;
+    const release = () => { clearTimeout(timer); window.removeEventListener('blur', release); };
+    button.onpointerdown = event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        const session = running;
+        button.setPointerCapture(event.pointerId);
+        function send(delay) {
+            if (session === running && button.isConnected && key(value)) {
+                timer = setTimeout(() => send(90), delay);
+            } else release();
+        }
+        window.addEventListener('blur', release);
+        send(360);
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
+    button.onclick = event => {
+        if (event.detail === 0) key(value); // keyboard or assistive click
+        canvas.focus();
+    };
+}
 function keypad(id) {
     if (!running) { $('#pad').replaceChildren(); return; }
     const sets = {
         intro: 'GBT2LNRPHSM0123456789?', piano: (wide ? 'ZSXCFVGBNJMK,L./:OP' : 'AWSEDFTGYHUJKNP') + '1234567890R+-?', gomoku: '12THVURFCDO', bugzap: 'BZXCH123PR',
         marslander: 'TSVZX0BNHPR', dodgems: 'TIOK123456789PHR', solver: '1234567890TBECPGNHXRU',
-        sketch: '123456780DFLBOTGREPJKNMXHCUY+-', rivergame: '012FCGBHTUXR', clock: 'L0123456789HANR', biorhythms: '1230ZJHR',
+        sketch: 'LBOTGREUYH123456780DFPJKNMXC+-', rivergame: '012FCGBHTUXR', clock: 'L0123456789HANR', biorhythms: '1230ZJHR',
         patterns: '0123456789VMCPNRXFDHSBUJG', island: '123ATBP', planets: '1234VGPHEAFJ+-R', message: 'B', bye: 'N',
         greeter: 'GNSTMFAY0123', keyboard: '123456LR'
     };
     const keys = [...new Set(sets[id] || ''), ...Object.keys(codes).slice(0,4), ' ', 'Enter', 'Tab', 'Backspace', 'Q'];
     const labels = {ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
         ' ': tr('Space','Leer'), Backspace: '⌫'};
+    const actions = {
+        sketch: {L: tr('Line','Linie'), B: tr('Box','Rechteck'), O: tr('Oval','Oval'),
+            G: tr('Bucket','Eimer'), T: tr('Triangle','Dreieck'), R: tr('Mirror','Spiegel'),
+            E: tr('Brush','Pinsel'), U: tr('Undo','Zurück'), Y: tr('Redo','Wiederholen'), H: tr('Help','Hilfe')},
+        piano: {1: tr('First','Anfang'), 3: tr('Ear test','Hörtest'), 5: tr('Undo','Zurück'),
+            6: tr('Mark','Marke'), 7: tr('Loop','Schleife'), 9: tr('End','Ende'), R: tr('Insert','Einfügen')},
+        clock: {L: tr('Lesson / Live','Übung / Uhr'), H: tr('Hint','Tipp'), A: tr('Answer','Lösung')},
+        patterns: {F: tr('Family','Form'), S: tr('Bookmark','Merken'), B: tr('Compare','Vergleich'),
+            G: tr('Guides','Linien'), J: tr('Vary','Variante'), U: tr('Back','Zurück')},
+        planets: {J: tr('Contact','Kontakt'), V: tr('View','Ansicht'), E: tr('Ellipse','Ellipse'),
+            A: tr('Nearest','Nah'), F: tr('Farthest','Fern')},
+        island: {T: tr('Wind','Wind'), B: tr('Boat','Boot')},
+        rivergame: {H: tr('Hint','Tipp'), T: tr('Trace','Protokoll'), U: tr('Undo','Zurück')},
+        bugzap: {B: tr('Storm','Sturm'), H: tr('Help','Hilfe'), P: tr('Pause','Pause')},
+        dodgems: {I: tr('In','Innen'), O: tr('Out','Außen'), K: tr('Cancel','Abbruch'), T: tr('Track','Strecke')},
+        gomoku: {T: tr('Tactics','Taktik'), H: tr('Hint','Tipp'), V: tr('Wins','Siege'), U: tr('Undo','Zurück')},
+        marslander: {T: tr('Coach','Training'), S: tr('Survey','Karte'), V: tr('Brake','Bremsen'), H: tr('Help','Hilfe')},
+        biorhythms: {Z: tr('Zoom','Zoom'), J: tr('Jump','Datum'), H: tr('Help','Hilfe')}
+    };
     $('#pad').replaceChildren(...keys.map(value => {
         const button = document.createElement('button');
         button.textContent = labels[value] || value;
-        button.onclick = () => { if (key(value)) canvas.focus(); };
+        if (id === 'sketch' && /^[0-7]$/.test(value)) {
+            const inks = ['#000','#ff6064','#7ede86','#ffcd4b','#5b9cff','#ee64e5','#4ededa','#fff'];
+            button.className = 'swatch';
+            button.style.setProperty('--ink',inks[value]);
+        }
+        const label = actions[id]?.[value];
+        if (label) {
+            const name = document.createElement('small');
+            name.textContent = label;
+            button.append(name);
+        }
+        if (value.startsWith('Arrow') || (id === 'bugzap' && 'ZX '.includes(value))) {
+            holdButton(button, value);
+        } else button.onclick = () => { if (key(value)) canvas.focus(); };
         return button;
     }));
     if (['intro', 'solver', 'turtle', 'greeter', 'keyboard'].includes(id)) {
@@ -114,14 +206,17 @@ function keypad(id) {
 }
 function controls() {
     const busy = !!running || !!tour;
+    document.body.classList.toggle('playing', busy);
     stop.disabled = !busy;
     for (const button of routes) button.disabled = busy || !slots;
     $('#trip').hidden = !tour;
     $('#picker').hidden = $('#steps').hidden = $('#editor').hidden = start.hidden = !!tour;
     $('#stop').textContent = tour ? tr('Exit tour', 'Tour beenden') : tr('Stop', 'Stopp');
     $('#photo').textContent = tr('Save picture · PNG', 'Bild speichern · PNG');
-    $('#photo').hidden = $('#cover').hidden === false;
-    $('#play').textContent = tr('▶ Play', '▶ Spielen');
+    $('#photo').hidden = !$('#cover').hidden;
+    saveWork.textContent = current.id === 'piano' ? tr('Save tune', 'Melodie speichern') : tr('Save drawing', 'Zeichnung speichern');
+    openWork.textContent = current.id === 'piano' ? tr('Open tune…', 'Melodie öffnen…') : tr('Open drawing…', 'Zeichnung öffnen…');
+    $('#play').textContent = tr('▶︎ Play', '▶︎ Spielen');
     $('#tape').textContent = tr('Cassette', 'Kassette');
     $('#book').textContent = tr('Book', 'Buch');
     $('#sideB').textContent = tr('Side B', 'Seite B');
@@ -144,6 +239,16 @@ let original = '';
 function edition() { return (de ? 'de-' : 'en-') + current.id; }
 function editorState() {
     const changed = drafts.has(edition());
+    const studio = supportsWork(current.id) && (tour || (!changed && original));
+    openWork.hidden = !studio || !!tour || !!running;
+    saveWork.hidden = !studio || !running;
+    saveWork.disabled = !!receiveWork;
+    const drawing = !!studio && !!running && current.id === 'sketch';
+    canvas.classList.toggle('drawing', drawing);
+    $('#drawHint').hidden = !drawing;
+    if (drawing) $('#drawHint').textContent = tr(
+        'Pick ink on the screen. Drag to draw or choose a shape and drag. For a fill, choose G and tap inside.',
+        'Tippe im Bild auf eine Farbe. Zeichne durch Ziehen, auch mit einer Form. Zum Füllen wähle G und tippe in die Fläche.');
     editor.readOnly = !!running || !original;
     $('#edits').textContent = changed ? tr('· edited', '· geändert') : '';
     $('#play').disabled = $('#test').disabled = start.disabled = !!tour || !!running || !listing.trim();
@@ -164,12 +269,49 @@ $('#restore').onclick = () => {
     editor.value = original;
     editor.oninput();
 };
-$('#download').onclick = () => {
+function download(blob, filename) {
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([listing], {type: 'text/plain;charset=utf-8'}));
-    link.download = edition() + '.bas';
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+$('#download').onclick = () => download(new Blob([listing], {type:'text/plain;charset=utf-8'}), edition() + '.bas');
+function receiveByte(byte) {
+    if (!receiveWork) return;
+    try {
+        const data = receiveWork(byte);
+        if (!data) return;
+        download(new Blob([JSON.stringify(data) + '\n'], {type:'application/json'}), data.activity + '.json');
+        status.textContent = data.items.length + (data.activity === 'piano' ?
+            tr(' score entries exported', ' Noteneinträge exportiert') : tr(' marks exported', ' Zeichenaktionen exportiert'));
+    } catch (error) { failure(error); }
+    receiveWork = null;
+    saveWork.disabled = false;
+}
+saveWork.onclick = () => {
+    if (!running || receiveWork) return;
+    receiveWork = captureWork(current.id);
+    saveWork.disabled = true;
+    if (!key(saveKey)) { receiveWork = null; saveWork.disabled = false; }
+    canvas.focus();
+};
+openWork.onclick = () => file.click();
+file.onchange = async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    file.value = '';
+    const version = request;
+    try {
+        if (selected.size > 65536) throw Error('size');
+        const data = JSON.parse(await selected.text());
+        if (request !== version || running || tour || listing !== original) return;
+        validateWork(current.id, data);
+        await play(original, data);
+    } catch {
+        status.textContent = tr('Choose a saved ' + current.id.toUpperCase() + ' project (.json).',
+            'Wähle eine gespeicherte ' + current.id.toUpperCase() + '-Datei (.json).');
+    }
 };
 function locate(error) {
     const line = error?.line;
@@ -277,10 +419,14 @@ async function select() {
         controls();
     } catch (error) { if (version === request) failure(error); }
 }
-async function play(source) {
+async function play(source, project) {
     guide = false;
-    wide = tour?.stop === 3 && current.id === 'piano';
-    const screen = createScreen(canvas);
+    receiveWork = null;
+    if (supportsWork(current.id) && (tour || source === original)) {
+        source = workshopSource(source, current.id, project);
+    }
+    wide = !!project?.wide || (tour?.stop === 3 && current.id === 'piano');
+    const screen = createScreen(canvas, receiveByte);
     $('#cover').hidden = true;
     $('#warning').textContent = '';
     status.textContent = tour ? tr('Playing the bundled edition', 'Programm der Sammlung aktiv') :
@@ -317,6 +463,8 @@ async function play(source) {
     } catch (error) { failure(error); if (!tour) locate(error); }
     finally {
         running = null;
+        drag = null;
+        receiveWork = null;
         $('#pad').hidden = false;
         form.hidden = true;
         entry.value = '';
@@ -328,10 +476,9 @@ async function play(source) {
 start.onclick = () => { if (!running && !tour && listing) play(listing); };
 $('#play').onclick = () => start.click();
 $('#photo').onclick = () => {
-    const link = document.createElement('a');
-    link.download = edition() + '.png';
-    link.href = canvas.toDataURL();
-    link.click();
+    const name = edition() + '.png';
+    canvas.toBlob(blob => { if (blob) download(blob, name); });
+    if (running) canvas.focus();
 };
 
 let leaving = false;

@@ -118,10 +118,13 @@ feeds the same output bytes into [the starter renderer](../../examples/electron-
 and exercises its 40 × 32 display. This checks a possible consumer integration.
 The full IDE and its published runtime pins have not been changed.
 
-## Scope
+## Scope of this earlier run
 
-The portable HTML player uses its own selector in place of INTRO's file-based
-CHAIN. The native collection retains both guided tours, shared clock and menu
+The [later studio validation](../electron-starter-studio-20261210/README.md)
+covers the subsequent addition of INTRO and both tours to the browser.
+
+At this stage the portable HTML player used its own selector in place of
+INTRO’s file-based CHAIN. The native collection retains both guided tours, shared clock and menu
 return. The player limits each run to ten minutes and 32 MiB of VDU output.
 Its canvas implements the subset used here. Only Chromium was qualified.
 Original 32 KB hardware, BBC BASIC II, Compact, physical tape editions, other

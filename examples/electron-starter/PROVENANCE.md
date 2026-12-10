@@ -145,3 +145,9 @@ BUGZAP, GOMOKU, TURTLE and SOLVER. The practice pilot, survey routes,
 Storm, teaching positions, drawing procedures, rule lab, generated mazes
 and browser interface are original work. The offline player embeds the
 current CrispBASIC WASM interpreter, its dependencies and their notices.
+
+The [next set of trials](https://github.com/CrispStrobe/crispbasic/tree/a465f533a13616dfa9d791faf221183a058eb9d5/validation/electron-starter-studio-20261210)
+compares manual and automatic transport, clock resets, paced note sequences,
+drawing modes and repeated design inputs. It includes keyboard and timing
+data plus display digests. The teaching exercises, project format, browser
+transport, mathematical models and visual designs are independently authored.

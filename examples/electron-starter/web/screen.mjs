@@ -7,7 +7,7 @@ const signed = (lo, hi) => (lo + (hi << 8)) << 16 >> 16;
 const px = x => x / 2;
 const py = y => 511 - y / 2;
 
-export function createScreen(canvas) {
+export function createScreen(canvas, printer) {
     const ctx = canvas.getContext('2d', {alpha: false});
     ctx.font = 'bold 16px monospace';
     ctx.textAlign = 'center';
@@ -133,7 +133,7 @@ export function createScreen(canvas) {
         const [n, m, red, green, blue] = params;
         switch (code) {
         case 0: case 6: case 7: break;
-        case 1: break; // VDU 1 sends one byte to the printer without changing the display.
+        case 1: printer?.(n); break; // VDU 1 leaves the display alone.
         case 4: graphics = false; break;
         case 5: graphics = true; break;
         case 8: col = Math.max(0, col - 1); break;

@@ -16,8 +16,23 @@ when launched through INTRO it returns to the browser or next tour card.
 
 ## INTRO
 
+Both launchers run the same INTRO listing. The optional H lesson at the
+cassette index teaches the difference between manual and computer-controlled
+motors. Choose 1, S to stop, Q to rehearse leaving a program, T to set a time
+and P to play. With 2, the stop is automatic and Space starts the next file.
+Both paths start KEYBOARD as the first tour stop. M backs out at a decision.
+This is an exercise in operating the equipment with immediate transitions.
+
+In the web player each activity has a new interpreter. The menu adapts its
+two CHAIN calls to seven printer bytes carrying a numeric destination or
+language change, launch state and clock. Only bundled activities take part.
+The activity exit uses the same record. The controller keeps the visit mask,
+accounts for time between runs and validates the numeric destination against
+the manifest. User drafts run separately. The native package keeps its
+file-based transitions.
+
 The welcome includes geometric drawing and a short sound. G opens a guided
-index, Space opens the browser and Q exits. The browser has two pages of
+index, B opens the book tour, Space opens the browser and Q exits. The browser has two pages of
 nine and ten programs. Up/down wraps through all 19 names and left/right
 changes page, clamping the last row if needed. The highlighted entry has
 a short description, controls and a visit marker after the first return.
