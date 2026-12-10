@@ -50,7 +50,7 @@ test('source mapping, strings, comments and refusals use physical and BASIC line
         {code: 'ASM_MNEMONIC', line: 3, basicLine: 30, column: 2});
     for (const [source, code] of [
         ['[OPT 2', 'asm-block'], ['[.foo:.foo:RTS]', 'asm-label'], ['[OPT 2:LDA #]', 'ASM_OPERAND'],
-        ['CALL ptr%,n%', 'asm-parameters'], ['DIM c% LOCAL 10', 'asm-dim'], ['[OPT 2:RTS #1]', 'ASM_MODE']
+        ['CALL ptr%,n%+1', 'asm-parameters'], ['DIM c% LOCAL 10', 'asm-dim'], ['[OPT 2:RTS #1]', 'ASM_MODE']
     ]) assert.throws(() => compileSource(source, options), {code});
 });
 
@@ -142,4 +142,12 @@ test('mixed console steps, watches a write, returns to BASIC and inspects variab
     assert.match(log, /BASIC 23 /);
     assert.doesNotMatch(log, /BASIC 2 |RTS/);
     assert.equal(commands.length, 0);
+});
+
+test('6502 CALL accepts writable arguments only and limits the table to one page', () => {
+    const table = n => 'CALL entry,' + Array(n).fill('x').join(',');
+    assert.equal(parseCompilerSource(table(85), options).main[0].parameters.length, 85);
+    for (const source of [table(86), ...['', '1', '"a"', 'v%%', 'v#', 'v%*2', 'FNfoo', 'a%()?0']
+        .map(p => 'CALL entry,' + p)])
+        assert.throws(() => compileSource(source, options), {code: 'asm-parameters'});
 });

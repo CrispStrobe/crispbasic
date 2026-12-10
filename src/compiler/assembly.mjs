@@ -119,11 +119,77 @@ export function parseGuestMemory(parser, base = null) {
     return {kind: 'guest-peek', type, base, address, t};
 }
 
-export function guestCall(gen, node) {
-    const target = gen.expression(node.target);
+// BBC Micro CALL takes writable variables. A whole array is the portable
+// profile's shorthand for passing the address of its first cell.
+export function parseGuestCall(parser, t) {
+    const target = parser.expression(), parameters = [];
+    const fail = (message, at = parser.token) => parser.error(message, at, 'asm-parameters');
+    while (parser.take(',')) {
+        if (parameters.length === 85) fail('6502 CALL parameter block exceeds one page');
+        let v;
+        if (parser.is('?') || parser.is('!') || parser.is('$')) v = parseGuestMemory(parser);
+        else {
+            if (parser.token.kind !== 'name' || /^(PROC|FN)/.test(parser.token.value))
+                fail('Expected a writable 6502 CALL parameter');
+            v = parser.variable(false, true);
+            if (v.kind !== 'variable' || /(?:%%|#)$/.test(v.name))
+                fail('Unsupported 6502 CALL variable type', v.t);
+            if (parser.is('?') || parser.is('!')) {
+                if (v.indices?.length === 0) fail('Expected a scalar base address', v.t);
+                v = parseGuestMemory(parser, v);
+            } else if (v.indices !== null) parser.hasGuestArrayArguments = true;
+        }
+        if (!parser.is(',') && !parser.endStatement()) fail('Expected a writable 6502 CALL parameter');
+        parameters.push(v);
+    }
+    return {kind: 'guest-call', target, parameters, t};
+}
+
+export function guestCall(gen, node, target = gen.expression(node.target)) {
     const registers = ['A%', 'X%', 'Y%', 'C%'].map(name =>
         'cb_as_int32(cb_get(&' + gen.name({name, indices: null}) + '))');
     return 'cb_guest_call(cb_guest_int(' + target + '), ' + registers.join(', ') + ', ' + node.t.line + ')';
+}
+
+export function guestInvocation(gen, node) {
+    const target = gen.expression(node.target), count = node.parameters.length;
+    if (!count) {
+        gen.emit('cb_guest_store(0x600, 0, 1, 0);');
+        gen.emit('(void)' + guestCall(gen, node, target) + ';');
+        return;
+    }
+    // Resolve every subscript and guest address once, in source order. Retain
+    // array storage while later parameters can still run BASIC functions.
+    const args = gen.fresh('guest_args'), owners = [];
+    gen.emit(`cb_guest_arg ${args}[${count}] = {0};`);
+    node.parameters.forEach((v, i) => {
+        const slot = `${args}[${i}]`;
+        if (v.kind === 'guest-peek') {
+            const address = guestAddress(gen, v);
+            gen.emit(`${slot}.address = cb_guest_address(${address});`);
+            gen.emit(`${slot}.type = ${v.type === 1 ? 0 : v.type};`);
+        } else if (v.indices === null) {
+            gen.emit(`${slot}.items = ${gen.pointer(v)};`);
+            gen.emit(`${slot}.count = 1;`);
+        } else {
+            const info = {};
+            if (v.indices.length) {
+                const p = gen.pointer(v, {owners, arrayOut: info, readArray: true});
+                gen.emit(`${slot}.index = (size_t)(${p} - ${info.array}.items);`);
+            } else {
+                info.array = gen.fresh('array');
+                gen.emit(`cb_array ${info.array} = cb_array_snapshot(&${gen.name(v)});`);
+                gen.emit(`${info.array} = cb_copy_array(&${info.array});`);
+                owners.push(info.array);
+            }
+            gen.emit(`${slot}.items = ${info.array}.items;`);
+            gen.emit(`${slot}.count = ${info.array}.count;`);
+        }
+    });
+    gen.emit(`cb_guest_prepare(${args}, ${count});`);
+    gen.emit('(void)' + guestCall(gen, node, target) + ';');
+    gen.emit(`cb_guest_finish(${args}, ${count});`);
+    for (const owner of owners) gen.emit(`cb_free_array(&${owner});`);
 }
 
 function guestAddress(gen, target) {

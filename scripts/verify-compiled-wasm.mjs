@@ -162,7 +162,7 @@ if (options.reuse) {
     assert.equal(manifest.schemaVersion, 1);
     assert.deepEqual(manifest.fixtures.map(entry => entry.id), expectedFixtures.map(entry => entry.id));
 } else {
-    const guestTests = spawnSync(process.execPath, ['--test', 'tests/assembler-wasm.test.mjs'],
+    const guestTests = spawnSync(process.execPath, ['--test', 'tests/assembler-wasm.test.mjs', 'tests/assembler-call.test.mjs'],
         {cwd: root, stdio: 'inherit'});
     if (guestTests.error) throw guestTests.error;
     assert.equal(guestTests.status, 0, 'compiled 6502 execution');
