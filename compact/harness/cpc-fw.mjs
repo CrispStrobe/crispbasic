@@ -62,12 +62,94 @@ export function boot(img) {
   // one 20 ms frame, run in 250 us steps; every stop at hal_putc records the
   // character in A. (cpc_exec reports a full step even when it stops early,
   // so a stop shortens the frame by less than one step.)
+  let cas = null;   // mountFiles(): the cassette entries served from here
   function frame() {
     for (let i = 0; i < FRAME_US / STEP_US; i++) {
       M._bw_exec(h, STEP_US);
       if (M._bw_stopped(h)) out.push((M._bw_cpu_reg(h, 2) >> 8) & 255);
+      if (cas && ram()[MB + 10]) casServe();
     }
     frames++;
+  }
+
+  // A test double for the cassette/disc entries Open CPC firmware lacks:
+  // CAS IN OPEN .. CAS CATALOG (&BC77-&BC9B) become CALL &3F00, a stub in
+  // RAM below &4000, which Compact leaves alone and which BASIC's ROMs see
+  // (the firmware enters them with the lower ROM off). The stub leaves the
+  // registers in a mailbox at &3FE0 and spins until the harness has served
+  // the call between two steps; the harness reads and writes the mailbox in
+  // RAM bank 0 directly, whatever the ROM state. `files` maps names to strings
+  // (ASCII files) or { type, addr, data } (binary, type 2); written files
+  // appear in it. Name matching ignores case and a leading '!'.
+  const MB = 0x3FE0, STUB = 0x3F00;
+  function mountFiles(files = {}) {
+    // ld (MB),hl / ld (MB+2),de / ld (MB+4),bc / push af / pop hl / ld (MB+6),hl /
+    // pop hl / ld (MB+8),hl (the entry's return address) / ld a,1 / ld (MB+10),a /
+    // 1$: ld a,(MB+10) / or a / jr nz,1$ / ld hl,(MB+6) / push hl / ld bc,(MB+4) /
+    // ld de,(MB+2) / ld hl,(MB) / pop af / ret
+    const H = MB >> 8, L = MB & 255;
+    const stub = [0x22, L, H, 0xED, 0x53, L + 2, H, 0xED, 0x43, L + 4, H, 0xF5, 0xE1, 0x22, L + 6, H,
+      0xE1, 0x22, L + 8, H, 0x3E, 0x01, 0x32, L + 10, H, 0x3A, L + 10, H, 0xB7, 0x20, 0xFA, 0x2A, L + 6, H,
+      0xE5, 0xED, 0x4B, L + 4, H, 0xED, 0x5B, L + 2, H, 0x2A, L, H, 0xF1, 0xC9];
+    ram().set(stub, STUB);
+    ram()[MB + 10] = 0;
+    for (let e = 0xBC77; e <= 0xBC9B; e += 3) [0xCD, STUB & 255, STUB >> 8].forEach((b, i) => M._bw_mem_write(h, e + i, b));
+    cas = { files, in: null, out: null, calls: [] };
+    return files;
+  }
+  const casName = (a, n) => Array.from({ length: n }, (_, i) => String.fromCharCode(M._bw_mem_read(h, a + i)))
+    .join('').replace(/^!/, '').trim().toUpperCase();
+  function casServe() {
+    const r = ram(), w = (a) => r[a] | (r[a + 1] << 8);
+    let hl = w(MB), de = w(MB + 2), bc = w(MB + 4), af = w(MB + 6);
+    const entry = w(MB + 8) - 3;
+    let ok = false;
+    const find = (n) => Object.keys(cas.files).find(k => k.toUpperCase().replace(/^!/, '') === n);
+    cas.calls.push(entry);
+    switch (entry) {
+      case 0xBC77: {                                  // CAS IN OPEN
+        const k = find(casName(hl, bc >> 8));
+        if (k == null || cas.in) break;
+        const f = cas.files[k];
+        const data = typeof f === 'string' ? Buffer.from(f.split('\x1a')[0], 'latin1') : Buffer.from(f.data);   // &1A ends an ASCII file
+        cas.in = { data, pos: 0 };
+        af = ((typeof f === 'string' ? 0x16 : f.type) << 8) | (af & 0xFF);
+        hl = MB; de = typeof f === 'string' ? 0 : f.addr; bc = data.length; ok = true;
+        break;
+      }
+      case 0xBC7A: case 0xBC7D: ok = !!cas.in; cas.in = null; break;      // CAS IN CLOSE / ABANDON
+      case 0xBC80:                                      // CAS IN CHAR
+        if (cas.in && cas.in.pos < cas.in.data.length) { af = (cas.in.data[cas.in.pos++] << 8) | (af & 0xFF); ok = true; }
+        break;
+      case 0xBC83:                                      // CAS IN DIRECT
+        if (!cas.in) break;
+        cas.in.data.forEach((b, i) => M._bw_mem_write(h, (hl + i) & 0xFFFF, b));
+        cas.in.pos = cas.in.data.length; ok = true;
+        break;
+      case 0xBC86: if (cas.in && cas.in.pos) { cas.in.pos--; ok = true; } break;   // CAS RETURN
+      case 0xBC89: ok = !!cas.in && cas.in.pos < cas.in.data.length; break;       // CAS TEST EOF
+      case 0xBC8C:                                      // CAS OUT OPEN
+        if (cas.out) break;
+        cas.out = { name: casName(hl, bc >> 8), data: [] }; hl = MB; ok = true;
+        break;
+      case 0xBC8F:                                      // CAS OUT CLOSE
+        if (!cas.out) break;
+        if (!cas.out.direct) cas.files[cas.out.name] = Buffer.from(cas.out.data).toString('latin1');
+        cas.out = null; ok = true;
+        break;
+      case 0xBC92: ok = !!cas.out; cas.out = null; break;                 // CAS OUT ABANDON
+      case 0xBC95: if (cas.out) { cas.out.data.push(af >> 8); ok = true; } break;   // CAS OUT CHAR
+      case 0xBC98:                                      // CAS OUT DIRECT
+        if (!cas.out) break;
+        cas.files[cas.out.name] = { type: af >> 8, addr: hl, entry: bc,
+          data: Uint8Array.from({ length: de }, (_, i) => M._bw_mem_read(h, (hl + i) & 0xFFFF)) };
+        cas.out.direct = true; ok = true;
+        break;
+      case 0xBC9B: ok = true; break;                    // CAS CATALOG: nothing listed
+    }
+    af = (af & 0xFF00) | (ok ? 0x01 : 0x00);          // carry = done; Z clear (no ESC)
+    [hl, de, bc, af].forEach((v, i) => { ram()[MB + 2 * i] = v & 255; ram()[MB + 2 * i + 1] = v >> 8; });
+    ram()[MB + 10] = 0;
   }
   const run = (n) => { for (let i = 0; i < n; i++) frame(); };
   const waiting = () => M._bw_mem_read(h, img.waiting) === 1;
@@ -154,7 +236,8 @@ export function boot(img) {
   }
   const text = () => Buffer.from(out).toString('latin1');
   return { M, h, run, frame, untilWaiting, waiting, press, type, pixel, cellPens, cellChar, screenText,
-    audio, audioLevel, rgbaAt, out, text, frames: () => frames, destroy: () => M._bw_destroy(h) };
+    audio, audioLevel, rgbaAt, out, text, frames: () => frames, mountFiles, casCalls: () => cas && cas.calls,
+    destroy: () => M._bw_destroy(h) };
 }
 
 // Types `text` line by line, each when the interpreter waits for input, and
