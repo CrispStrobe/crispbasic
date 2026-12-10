@@ -18,8 +18,8 @@ typedef unsigned char u8;
 typedef signed char s8;
 typedef unsigned short u16;
 typedef short s16;
-/* 16-bit targets (SDCC Z80/6502, cc65): native pointers, 32-bit long */
-#if defined(__SDCC) || defined(__CC65__)
+/* 16-bit targets (SDCC Z80/6502, cc65, llvm-mos): native pointers, 32-bit long */
+#if defined(__SDCC) || defined(__CC65__) || defined(__mos__)
 #define CB_NATIVE16 1
 #endif
 #ifdef CB_NATIVE16
