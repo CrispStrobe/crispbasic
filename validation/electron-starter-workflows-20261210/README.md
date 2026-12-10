@@ -22,6 +22,12 @@ npm run test:electron-starter:launcher
 node .build/electron-starter/run.mjs
 ```
 
+Press **L** at the welcome, tour index or any tour card. Try the opposite
+language with **L** again. After using the clock or visiting an activity,
+type `DE` or `EN` with Return at the browser and verify the selection, visits
+and time. The direct route `node .build/electron-starter/run.mjs --lang de`
+starts in German. Add `--info solver` to read its card without a runtime.
+
 Use **G** at the welcome screen. Enter **T**, then `12`, `34`, `56` with Return
 after each field. Press Space for the first card and again to launch. **Q**
 finishes an activity, followed by Return at typing prompts. Check that the
@@ -33,7 +39,9 @@ The [launcher tests](../../tests/electron-starter-launch.test.mjs) drive the
 relocated, tokenized programs, including a single uninterrupted tour through
 all fourteen stops following INTRO. A second end-to-end test teaches GREETER a
 phrase, lands the chicken, follows a route with the original Turtle command
-spellings and walks in SOLVER. The SDL tests use scripted input at
+spellings and walks in SOLVER. Both tours also run in German, including a
+visit to all four games, diagonal free walking and a SAFE reset. A separate
+test switches languages mid-tour before replaying a stop. The SDL tests use scripted input at
 actual entry points, frame checks and piano audio samples. Native tests call
 the same BASIC state procedures. These test sets overlap.
 
@@ -41,25 +49,25 @@ the same BASIC state procedures. These test sets overlap.
 
 | Check | Result |
 | --- | --- |
-| Starter source, native behaviour, packaging and standalone C emission for the Brickwright WASM application target | 170 passed |
-| Interactive full BBCSDL | 69 passed |
-| Relocated launcher | 20 passed |
-| Repository `npm test` | 535 passed, 2 macOS-only checks skipped |
-| Repository `npm run test:native` | 222 passed |
+| Starter source, native behaviour, packaging and standalone C emission for the Brickwright WASM application target | 182 passed |
+| Interactive full BBCSDL | 77 passed |
+| Relocated launcher | 25 passed |
+| Repository `npm test` | 536 passed, 2 macOS-only checks skipped |
+| Repository `npm run test:native` | 233 passed |
 | `node scripts/audit-corpus.mjs --static` | 128 prepared, 340 emitted, 172 precise expected refusals, 0 failures |
 | `node --test tests/corpus-audit.test.mjs` | 5 passed |
 
 The native suite includes starter tests. The compiler census checks four
-profiles, excluding execution. All eighteen standalone sources also pass
+profiles, excluding execution. All eighteen standalone sources in both languages also pass
 the separate `wasm32-brickwright` emission gate. INTRO needs the packaged
 companions. No physical-device or browser result is inferred.
 
 ### Capture the new screens
 
-To reproduce the [gallery](screenshots/) run
+To reproduce all 31 [screenshots](screenshots/) run
 `node validation/electron-starter-workflows-20261210/capture.mjs` with
 Python 3 and Pillow available. [Capture metadata](screenshots.json) records
-the runtime, its upstream revision, tools, source hashes and frame hashes.
+the runtime, its upstream revision, tools, dictionaries, source hashes and frame hashes.
 The script sets up representative scenes with BASIC procedure calls and
 reads the rendered framebuffer. It uses a software renderer and dummy audio.
 Two successive captures gave matching metadata with this build. The gallery

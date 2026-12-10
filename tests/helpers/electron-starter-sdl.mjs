@@ -15,7 +15,7 @@ const pack = resolve(process.env.CRISP_BASIC_SDL_RUNTIME_PACK || join(root, '.bu
 const runner = process.env.CRISP_BASIC_TEST_NATIVE_RUNNER ? JSON.parse(process.env.CRISP_BASIC_TEST_NATIVE_RUNNER) : undefined;
 
 export async function runSDL(t, name, body, {keys = '', capture = false, main = false, programPath,
-    recordAudio = false, expectedOutput = /STARTER_OK/} = {}) {
+    transformDefinitions, recordAudio = false, expectedOutput = /STARTER_OK/} = {}) {
     const directory = await mkdtemp(join(tmpdir(), 'crisp-starter-sdl-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const filename = programPath || fileURLToPath(new URL(`${name}.bas`, suiteRoot));
@@ -30,7 +30,8 @@ export async function runSDL(t, name, body, {keys = '', capture = false, main = 
         assert.match(original, /^PROCmain\r?\nEND$/m);
         source = original.replace(/^PROCmain\r?\nEND$/m, `${keyInput}\nPROCmain\n${epilogue}`);
     } else {
-        source = `${keyInput}\n${body}\n${epilogue}${await definitions(name)}`;
+        const procedures = await definitions(name);
+        source = `${keyInput}\n${body}\n${epilogue}${transformDefinitions ? transformDefinitions(procedures) : procedures}`;
     }
     await writeFile(sourceFile, prepareSource(source, {filename}).numberedSource, 'latin1');
     const runtime = join(pack, target.runtime);

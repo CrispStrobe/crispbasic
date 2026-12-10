@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {hostSDLTarget, sdlNativeTarget} from '../../scripts/sdl-native-targets.mjs';
+import {germanStarterSource} from '../../scripts/electron-starter-locale.mjs';
 import {runSDL} from '../../tests/helpers/electron-starter-sdl.mjs';
 
 const output = dirname(fileURLToPath(import.meta.url));
@@ -27,6 +28,55 @@ const python = process.env.CRISP_BASIC_CAPTURE_PYTHON || process.env.CODEX_PRIMA
 // These are deterministic states of the shipped BASIC procedures, not edited
 // screenshots, historical reference images, or claims about a full user journey.
 const scenes = [
+    {
+        "program": "intro",
+        "id": "de-menu",
+        "caption": "Deutsch  /  L switches back to English",
+        "body": "PROCmenuInit:PROCmenuPalette:S%=18:menuSelection%=5:PROCmenuDraw",
+        "keys": ""
+    },
+    {
+        "program": "dodgems",
+        "id": "rings",
+        "caption": "Circuit Courier  /  two lanes at the next bridge",
+        "body": "PROCsetup:PROCnew:paused%=TRUE:PROCcontrol(\"T\"):PROCcontrol(\"4\"):PROCcontrol(\"I\"):PROCcontrol(\"P\")\nFOR i%=1 TO 6:PROCstep:NEXT\nPROCdraw",
+        "keys": ""
+    },
+    {
+        "program": "gomoku",
+        "id": "de-hint",
+        "caption": "Fivefold  /  the reason behind a move",
+        "body": "PROCsetup:PROCnew:palette%=1\nPROCplace(7,7,1):PROCplace(8,8,2):PROCplace(8,7,1):PROCplace(9,8,2):PROCplace(9,7,1):PROCplace(10,7,2):PROChint:PROCdraw",
+        "keys": ""
+    },
+    {
+        "program": "marslander",
+        "id": "touchdown",
+        "caption": "Mars Courier  /  the first successful delivery",
+        "body": "PROCsetup:PROCnew\nFOR frame%=1 TO 500\n  IF frame%=280 PROCcontrol(\"B\")\n  IF continuous% AND vy>= -5 PROCcontrol(\"B\")\n  PROCphysics(0.02)\nNEXT\nPROCdraw",
+        "keys": ""
+    },
+    {
+        "program": "bugzap",
+        "id": "de-aim",
+        "caption": "Bugzap  /  follow the mark at training speed",
+        "body": "PROCsetup:PROCdifficulty(1)\nFOR i%=1 TO 170:PROCphysics(0.02):NEXT\nPROCdraw",
+        "keys": ""
+    },
+    {
+        "program": "turtle",
+        "id": "stamps",
+        "caption": "Turtle  /  stamps and diagonal turns",
+        "body": "PROCturtleReset:PROCturtlePage(TRUE)\nPROCturtleCommand(\"PAINT O:R 45:F 10\"):PROCturtleCommand(\"PAINT X:R 90:F 8\")\nPROCturtleCommand(\"R 90:F 2:R 45:F 16\"):PROCturtleCanvas",
+        "keys": ""
+    },
+    {
+        "program": "solver",
+        "id": "de-free",
+        "caption": "Solver  /  a free walk across the wall",
+        "body": "PROCmazePalette:PROCmazeInit:PROCmazeKey(CHR$(13))\nPROCwalkCommand(\"MAZE 4\"):PROCwalkCommand(\"FREE\"):PROCwalkCommand(\"PAINT X:R 45:F 3\")\nPROCmazeDraw(mazeCursorX%,mazeCursorY%)",
+        "keys": ""
+    },
     {
         "program": "solver",
         "id": "walk",
@@ -215,13 +265,26 @@ try {
     const receipt = JSON.parse(receiptBytes);
     const runtimeSha256 = digest(await readFile(runtime));
     const captures = [];
+    const catalogs = new Map();
+    async function catalog(path) {
+        const file = join(sourceRoot, path);
+        if (!catalogs.has(file)) catalogs.set(file, await readFile(file));
+        return JSON.parse(catalogs.get(file));
+    }
     for (const scene of scenes) {
         const program = scene.program || scene.id;
         const sourceFile = join(sourceRoot, program + '.bas');
         const sourceBytes = await readFile(sourceFile);
         const setup = mainGraphicsSetup(sourceBytes.toString('utf8'));
         const body = (scene.body === 'PROCmain' ? '' : setup) + '\n' + scene.body.trim() + '\n';
-        const {frame} = await runSDL(harness, program, body, {capture: true, keys: scene.keys || ''});
+        const options = {capture: true, keys: scene.keys || ''};
+        if (scene.id.startsWith('de-')) {
+            const dictionary = await catalog('de/' + program + '.json');
+            const {programs} = await catalog('manifest.json');
+            const cards = await catalog('de/activities.json');
+            options.transformDefinitions = source => germanStarterSource(source, program, dictionary, programs, cards);
+        }
+        const {frame} = await runSDL(harness, program, body, options);
         assert.equal(frame.toString('ascii', 0, 2), 'BM');
         assert.equal(frame.readUInt16LE(28), 24);
         assert.deepEqual(await readFile(sourceFile), sourceBytes,
@@ -233,7 +296,7 @@ try {
             height: Math.abs(frame.readInt32LE(22)), body, bodySha256: digest(body)});
         console.log(`Captured ${scene.id}`);
     }
-    const contactIds = ['tour', 'sketch', 'piano', 'hunt', 'boat', 'patterns', 'near', 'dusk'];
+    const contactIds = ['de-menu', 'rings', 'de-hint', 'touchdown', 'stamps', 'de-free', 'de-aim', 'near'];
     const conversion = JSON.parse(execFileSync(python, ['-c', `
 import json, platform, sys
 from pathlib import Path
@@ -262,6 +325,7 @@ print(json.dumps({"python": platform.python_version(), "pillow": pillow_version}
     for (const capture of captures) assert.equal(digest(await readFile(join(root, capture.source))),
         capture.sourceSha256, `${capture.id}: source changed during the capture set; rerun`);
     assert.equal(digest(await readFile(runtime)), runtimeSha256, 'SDL runtime changed during capture; rerun');
+    for (const [file, bytes] of catalogs) assert.deepEqual(await readFile(file), bytes, 'Locale changed during capture');
     await mkdir(join(output, 'screenshots'), {recursive: true});
     for (const capture of captures) {
         const png = await readFile(join(work, capture.id + '.png'));
@@ -284,6 +348,8 @@ print(json.dumps({"python": platform.python_version(), "pillow": pillow_version}
             captureScriptSha256: digest(await readFile(fileURLToPath(import.meta.url))),
             sdlHelperSha256: digest(await readFile(join(root, 'tests/helpers/electron-starter-sdl.mjs'))),
             sourcePreparationSha256: digest(await readFile(join(root, 'src/source.mjs')))},
+        germanInputs: Object.fromEntries([...catalogs].map(([file, bytes]) =>
+            [relative(root, file).replaceAll('\\', '/'), digest(bytes)])),
         captures,
         preview: {file: 'preview.png', width: 1280, height: 2176, ids: contactIds,
             bytes: preview.length, sha256: digest(preview),
