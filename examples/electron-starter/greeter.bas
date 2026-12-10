@@ -18,7 +18,7 @@ REPEAT
   IF greeterSlot%<0 PROCgreeterMeet
   IF NOT greeterQuit% THEN
     PROCgreeterCard
-    key$=FNgreeterChoice$("GNSTMFALPQ")
+    key$=FNgreeterChoice$("GNSTMFALPDQ")
     CASE key$ OF
       WHEN "G":greeterLine%=(greeterLine%+1) MOD 3
       WHEN "N":greeterSlot%=-1
@@ -28,6 +28,7 @@ REPEAT
       WHEN "M":PROCgreeterMood
       WHEN "F":PROCgreeterConfirm
       WHEN "L":PROCgreeterLab
+      WHEN "D":PROCgreeterDesign
       WHEN "P":PROCgreeterPredict
     ENDCASE
   ENDIF
@@ -41,6 +42,7 @@ LOCAL i%
 IF NOT allocated% THEN
   DIM visitor$(7),phrase$(7),style%(7),visits%(7)
   DIM reply%(31),custom$(31),learn%(7)
+  DIM ifMood%(23),ifVisit%(23),ifVoice%(23),say$(23),wins%(3)
   REM LEARN LOAD
   allocated%=TRUE
 ENDIF
@@ -238,9 +240,7 @@ ENDPROC
 DEF PROCgreeterCard
 LOCAL i%,voice$
 i%=greeterSlot%
-voice$="Warm"
-IF style%(i%)=2 voice$="Formal"
-IF style%(i%)=3 voice$="Playful"
+voice$=FNgreeterVoice$(style%(i%))
 IF visits%(i%)=1 THEN
   PROCgreeterHeading("A new visitor")
 ELSE
@@ -258,6 +258,7 @@ ELSE
 ENDIF
 COLOUR 1
 PRINT TAB(2,16);FNgreeterReply$(greeterMood%)
+COLOUR 2:PRINT TAB(2,17);"D  Design rules   ";FNgreeterSource$(FNgreeterWinner(greeterMood%,visits%(i%),style%(i%)))
 GCOL 0,2:MOVE 64,430:DRAW 1216,430
 COLOUR 2
 PRINT TAB(2,20);"T  Teach or edit    N  Next visitor"
@@ -357,13 +358,16 @@ words$=FNtrim$(words$)
 IF FNgreeterUpper$(words$)="Q" greeterQuit%=TRUE
 =words$
 
-REM Each visitor owns four IF/THEN rules. Only anonymous counters can
+REM Each visitor owns four mood rules and three priority rules. Only counters can
 REM leave this activity. A forgotten page reverts to the original rules.
 DEF PROCgreeterDefaults(slot%)
 LOCAL mood%,index%
 FOR mood%=0 TO 3
   index%=slot%*4+mood%
   reply%(index%)=mood%:custom$(index%)=""
+NEXT
+FOR index%=slot%*3 TO slot%*3+2
+  ifMood%(index%)=4:ifVisit%(index%)=0:ifVoice%(index%)=0:say$(index%)=""
 NEXT
 ENDPROC
 
@@ -393,6 +397,9 @@ ENDCASE
 ="0 Return visit"
 
 DEF FNgreeterReply$(mood%)
+=FNgreeterResult$(mood%,visits%(greeterSlot%),style%(greeterSlot%))
+
+DEF FNgreeterFallback$(mood%)
 LOCAL index%
 index%=greeterSlot%*4+mood%
 CASE reply%(index%) OF
@@ -432,7 +439,7 @@ REPEAT
     PRINT TAB(3,10+i%);i%;" ";FNgreeterFeeling$(i%);TAB(19,10+i%);FNgreeterAction$(reply%(greeterSlot%*4+i%))
   NEXT
   COLOUR 2:PRINT TAB(2,15);"Result for ";FNgreeterFeeling$(mood%)
-  COLOUR 1:PRINT TAB(2,16);FNgreeterReply$(mood%)
+  COLOUR 1:PRINT TAB(2,16);FNgreeterFallback$(mood%)
   PRINT TAB(2,18);"Visits ";learn%(0);TAB(20,18);"Returns ";learn%(1)
   PRINT TAB(2,19);"Phrases ";learn%(2);TAB(20,19);"Rules edited ";learn%(3)
   PRINT TAB(2,20);"Trials ";learn%(7);TAB(20,20);"Best streak ";learn%(6)
@@ -441,17 +448,19 @@ REPEAT
   PRINT TAB(2,23);"0-3  Edit a mood     G  Try on card"
   PRINT TAB(2,25);"Arrows  Test another feeling"
   PRINT TAB(2,27);"Space  Back to card          Q Quit"
-  key$=FNgreeterChoice$("0123G Q"+CHR$(138)+CHR$(139)+CHR$(136)+CHR$(137))
+  PRINT TAB(2,29);"D  Priority rules run before these."
+  key$=FNgreeterChoice$("0123DG Q"+CHR$(138)+CHR$(139)+CHR$(136)+CHR$(137))
   CASE key$ OF
     WHEN " ","Q":done%=TRUE
     WHEN "G":greeterMood%=mood%:done%=TRUE
+    WHEN "D":PROCgreeterDesign
     WHEN CHR$(138),CHR$(137):mood%=(mood%+1) MOD 4
     WHEN CHR$(139),CHR$(136):mood%=(mood%+3) MOD 4
     OTHERWISE
       mood%=VAL(key$)
       PROCgreeterHeading("Change one rule")
       COLOUR 2:PRINT TAB(2,7);"IF ";FNgreeterFeeling$(mood%);" THEN"
-      COLOUR 1:PRINT TAB(2,9);FNgreeterReply$(mood%)
+      COLOUR 1:PRINT TAB(2,9);FNgreeterFallback$(mood%)
       FOR i%=0 TO 4
         PRINT TAB(4,12+i%*2);FNgreeterAction$(i%)
       NEXT
@@ -462,7 +471,7 @@ REPEAT
       IF key$="T" THEN
         PROCgreeterHeading("Write your own reply")
         PRINT TAB(2,8);"IF ";FNgreeterFeeling$(mood%);" THEN"
-        COLOUR 1:PRINT TAB(2,10);FNgreeterReply$(mood%)
+        COLOUR 1:PRINT TAB(2,10);FNgreeterFallback$(mood%)
         PRINT TAB(2,14);"Try   Shall we start a puzzle?"
         PRINT TAB(2,21);"Blank keeps it. - restores default."
         COLOUR 2:PRINT TAB(2,23);"Reply (up to 34 characters)"
@@ -478,7 +487,7 @@ ENDPROC
 
 REM Ask about real data. Predictions never change the current visitor.
 DEF PROCgreeterPredict
-LOCAL kind%,mood%,presses%,key$,expected$,options$,done%,i%
+LOCAL kind%,mood%,presses%,key$,expected$,options$,done%,i%,action%,winner%
 done%=FALSE
 REPEAT
   kind%=greeterTurn% MOD 3
@@ -496,7 +505,11 @@ REPEAT
         PRINT TAB(4,14+i%);FNgreeterAction$(i%)
       NEXT
       options$="0123T"
-      expected$=MID$(options$,reply%(greeterSlot%*4+mood%)+1,1)
+      winner%=FNgreeterWinner(mood%,visits%(greeterSlot%),style%(greeterSlot%))
+      action%=reply%(greeterSlot%*4+mood%)
+      IF winner%>0 action%=4
+      expected$=MID$(options$,action%+1,1)
+      PRINT TAB(2,11);FNgreeterVoice$(style%(greeterSlot%));" voice   /   Visit ";visits%(greeterSlot%)
     WHEN 1
       PRINT TAB(2,8);"My three greetings repeat in order."
       PRINT TAB(2,10);"Current line ";greeterLine%+1
@@ -521,8 +534,9 @@ REPEAT
     COLOUR 1
     CASE kind% OF
       WHEN 0
-        PRINT TAB(2,22);FNgreeterFeeling$(mood%);" -> ";FNgreeterAction$(reply%(greeterSlot%*4+mood%))
+        PRINT TAB(2,22);FNgreeterFeeling$(mood%);" -> ";FNgreeterAction$(action%)
         PRINT TAB(2,23);FNgreeterReply$(mood%)
+        PRINT TAB(2,24);FNgreeterSource$(winner%)
       WHEN 1
         PRINT TAB(2,22);"After 3 we go back to line 1."
         PRINT TAB(2,23);greeterLine%+1;" + ";presses%;" -> ";expected$
@@ -550,4 +564,204 @@ ELSE
   greeterStreak%=0
 ENDIF
 PROCgreeterRecord
+ENDPROC
+
+REM Match mood AND visit AND voice. Rule zero is the ordinary mood table.
+DEF FNgreeterMatches(index%,mood%,visit%,voice%)
+IF say$(index%)="" =FALSE
+IF ifMood%(index%)<>4 AND ifMood%(index%)<>mood% =FALSE
+IF ifVisit%(index%)=1 AND visit%<>1 =FALSE
+IF ifVisit%(index%)>1 AND visit%<ifVisit%(index%) =FALSE
+=ifVoice%(index%)=0 OR ifVoice%(index%)=voice%
+
+DEF FNgreeterWinner(mood%,visit%,voice%)
+LOCAL row%
+FOR row%=1 TO 3
+  IF FNgreeterMatches(greeterSlot%*3+row%-1,mood%,visit%,voice%) THEN =row%
+NEXT
+=0
+
+DEF FNgreeterResult$(mood%,visit%,voice%)
+LOCAL winner%
+winner%=FNgreeterWinner(mood%,visit%,voice%)
+IF winner%=0 =FNgreeterFallback$(mood%)
+=say$(greeterSlot%*3+winner%-1)
+
+DEF FNgreeterVoice$(voice%)
+CASE voice% OF
+  WHEN 1:="Warm"
+  WHEN 2:="Formal"
+  WHEN 3:="Playful"
+ENDCASE
+="Any"
+
+DEF FNgreeterVisitLabel$(visit%)
+CASE visit% OF
+  WHEN 1:="1"
+  WHEN 2:="2+"
+  WHEN 3:="3+"
+ENDCASE
+="Any"
+
+DEF FNgreeterSource$(row%)
+IF row%=0 ="L Mood table"
+="Rule "+STR$(row%)
+
+REM A third and a hundredth visit have the same outcome. A census of
+REM 4 moods x 3 visit classes x 3 voices exposes every unreachable rule.
+DEF PROCgreeterCensus
+LOCAL mood%,visit%,voice%,winner%
+FOR winner%=0 TO 3:wins%(winner%)=0:NEXT
+FOR mood%=0 TO 3
+  FOR visit%=1 TO 3
+    FOR voice%=1 TO 3
+      winner%=FNgreeterWinner(mood%,visit%,voice%)
+      wins%(winner%)+=1
+    NEXT
+  NEXT
+NEXT
+ENDPROC
+
+DEF PROCgreeterWrite(row%,mood%,visit%,voice%,words$)
+LOCAL index%
+IF greeterSlot%<0 OR row%<1 OR row%>3 ENDPROC
+IF mood%<0 OR mood%>4 OR visit%<0 OR visit%>3 OR voice%<0 OR voice%>3 ENDPROC
+index%=greeterSlot%*3+row%-1
+words$=FNtrim$(words$)
+IF words$="" OR LEN(words$)>34 ENDPROC
+IF words$="-" THEN words$="":mood%=4:visit%=0:voice%=0
+IF ifMood%(index%)=mood% AND ifVisit%(index%)=visit% AND ifVoice%(index%)=voice% AND say$(index%)=words$ ENDPROC
+ifMood%(index%)=mood%:ifVisit%(index%)=visit%:ifVoice%(index%)=voice%:say$(index%)=words$
+PROCgreeterCount(3):PROCgreeterRecord
+ENDPROC
+
+DEF PROCgreeterPromote(row%)
+LOCAL i%,number%,words$
+IF greeterSlot%<0 OR row%<2 OR row%>3 ENDPROC
+i%=greeterSlot%*3+row%-1
+IF say$(i%)="" ENDPROC
+number%=ifMood%(i%):ifMood%(i%)=ifMood%(i%-1):ifMood%(i%-1)=number%
+number%=ifVisit%(i%):ifVisit%(i%)=ifVisit%(i%-1):ifVisit%(i%-1)=number%
+number%=ifVoice%(i%):ifVoice%(i%)=ifVoice%(i%-1):ifVoice%(i%-1)=number%
+words$=say$(i%):say$(i%)=say$(i%-1):say$(i%-1)=words$
+PROCgreeterCount(3):PROCgreeterRecord
+ENDPROC
+
+DEF PROCgreeterDesign
+LOCAL mood%,visit%,voice%,key$,guess%,trial%
+mood%=greeterMood%:voice%=style%(greeterSlot%):visit%=visits%(greeterSlot%)
+IF visit%>3 visit%=3
+trial%=(mood%*3+visit%-1)*3+voice%-1:guess%=-1
+PROCgreeterCensus
+REPEAT
+  PROCgreeterPanel(mood%,visit%,voice%,guess%,FALSE)
+  key$=FNgreeterChoice$("123UMVSP Q")
+  guess%=-1
+  CASE key$ OF
+    WHEN " ","Q":ENDPROC
+    WHEN "1","2","3"
+      PROCgreeterCompose(VAL(key$))
+      PROCgreeterCensus
+    WHEN "U"
+      COLOUR 3:PRINT TAB(2,30);"2 or 3  Move up     Space  Cancel"
+      key$=FNgreeterChoice$("23 Q")
+      IF key$="2" OR key$="3" THEN PROCgreeterPromote(VAL(key$)):PROCgreeterCensus
+    WHEN "M":mood%=(mood%+1) MOD 4
+    WHEN "V":visit%=visit% MOD 3+1
+    WHEN "S":voice%=voice% MOD 3+1
+    WHEN "P"
+      REM A stride coprime to 36 samples each test case before repeating.
+      trial%=(trial%+13) MOD 36
+      mood%=trial% DIV 9:visit%=(trial% DIV 3) MOD 3+1:voice%=trial% MOD 3+1
+      PROCgreeterPanel(mood%,visit%,voice%,-1,TRUE)
+      key$=FNgreeterChoice$("0123 Q")
+      IF INSTR("0123",key$)>0 THEN
+        guess%=VAL(key$)
+        PROCgreeterMark(guess%=FNgreeterWinner(mood%,visit%,voice%))
+      ENDIF
+  ENDCASE
+  IF NOT greeterQuit% THEN PROCgreeterCount(7):PROCgreeterRecord
+UNTIL greeterQuit%
+ENDPROC
+
+DEF PROCgreeterPanel(mood%,visit%,voice%,guess%,quiz%)
+LOCAL row%,i%,matched$,winner%,hidden%
+PROCgreeterHeading("Priority rules")
+COLOUR 1:PRINT TAB(2,6);"All columns must match. First wins."
+COLOUR 2:PRINT TAB(5,7);"Mood";TAB(18,7);"Visit";TAB(24,7);"Voice";TAB(34,7);"/36"
+hidden%=FALSE:matched$=""
+FOR row%=1 TO 3
+  i%=greeterSlot%*3+row%-1
+  COLOUR 2:PRINT TAB(2,6+row%*3);row%
+  IF say$(i%)="" THEN
+    PRINT TAB(5,6+row%*3);"Write a new rule"
+  ELSE
+    COLOUR 1
+    IF wins%(row%)=0 THEN hidden%=TRUE:COLOUR 3
+    IF ifMood%(i%)=4 THEN PRINT TAB(5,6+row%*3);"Any" ELSE PRINT TAB(5,6+row%*3);FNgreeterFeeling$(ifMood%(i%))
+    PRINT TAB(18,6+row%*3);FNgreeterVisitLabel$(ifVisit%(i%));TAB(24,6+row%*3);FNgreeterVoice$(ifVoice%(i%));TAB(34,6+row%*3);wins%(row%)
+    PRINT TAB(3,7+row%*3);say$(i%)
+    IF FNgreeterMatches(i%,mood%,visit%,voice%) matched$+=STR$(row%)+" "
+  ENDIF
+NEXT
+COLOUR 2:PRINT TAB(2,18);"Test ";FNgreeterFeeling$(mood%);TAB(20,18);visit%;TAB(24,18);FNgreeterVoice$(voice%)
+IF quiz% THEN
+  COLOUR 1:PRINT TAB(2,21);"Which rule wins this time?"
+  PRINT TAB(2,23);"1-3  Rule      0  Mood table"
+  PRINT TAB(2,28);"Space  Skip                 Q Quit"
+  ENDPROC
+ENDIF
+winner%=FNgreeterWinner(mood%,visit%,voice%)
+IF matched$="" matched$="-"
+COLOUR 1:PRINT TAB(2,19);"Matches ";matched$;TAB(20,19);"-> ";FNgreeterSource$(winner%)
+PRINT TAB(2,20);FNgreeterResult$(mood%,visit%,voice%)
+COLOUR 3
+IF guess%>=0 THEN
+  IF guess%=winner% THEN PRINT TAB(2,22);"Correct!" ELSE PRINT TAB(2,22);"Check again. Answer ";winner%
+ELSE
+  IF hidden% THEN PRINT TAB(2,22);"0 wins? Move the hidden rule up." ELSE PRINT TAB(2,22);"/36 counts wins across all tests."
+ENDIF
+COLOUR 2
+PRINT TAB(2,24);"1-3  Write or delete     U  Move up"
+PRINT TAB(2,26);"M  Mood   V  Visit   S  Voice"
+PRINT TAB(2,28);"P  Predict    Space  Back    Q Quit"
+ENDPROC
+
+DEF PROCgreeterCompose(row%)
+LOCAL mood%,visit%,voice%,key$,words$
+PROCgreeterHeading("Write rule "+STR$(row%))
+COLOUR 1:PRINT TAB(2,6);"Pick one key on each line."
+COLOUR 2:PRINT TAB(2,8);"IF mood"
+COLOUR 1:PRINT TAB(2,9);"0 Skip  1 Lively  2 Curious  3 Tired"
+PRINT TAB(2,10);"4 Any"
+COLOUR 2:PRINT TAB(2,12);"AND visit"
+COLOUR 1:PRINT TAB(2,13);"0 Any  1 First  2 Return  3 Third+"
+COLOUR 2:PRINT TAB(2,15);"AND voice"
+COLOUR 1:PRINT TAB(2,16);"0 Any  1 Warm  2 Formal  3 Playful"
+COLOUR 3:PRINT TAB(2,21);"Space  Cancel      D  Delete rule"
+PRINT TAB(2,29);"Q Quit"
+COLOUR 2:PRINT TAB(32,8);">"
+key$=FNgreeterChoice$("01234D Q")
+IF key$="D" THEN
+  PRINT TAB(2,23);"Delete this rule?    Y Yes    N No"
+  IF FNgreeterChoice$("YN Q")="Y" PROCgreeterWrite(row%,4,0,0,"-")
+  ENDPROC
+ENDIF
+IF greeterQuit% OR key$=" " ENDPROC
+mood%=VAL(key$):PRINT TAB(34,8);key$
+COLOUR 3:PRINT TAB(2,21);"Space  Cancel                     "
+COLOUR 2:PRINT TAB(32,12);">"
+key$=FNgreeterChoice$("0123 Q")
+IF greeterQuit% OR key$=" " ENDPROC
+visit%=VAL(key$):PRINT TAB(34,12);key$
+PRINT TAB(32,15);">"
+key$=FNgreeterChoice$("0123 Q")
+IF greeterQuit% OR key$=" " ENDPROC
+voice%=VAL(key$):PRINT TAB(34,15);key$
+PRINT TAB(2,18);"THEN say   (up to 34 characters)"
+COLOUR 1:PRINT TAB(2,19);say$(greeterSlot%*3+row%-1)
+PRINT TAB(2,21);"Blank cancels. Type a new reply.   "
+PRINT TAB(2,29);SPC(35)
+words$=FNgreeterRead$(34)
+IF NOT greeterQuit% AND words$<>"-" PROCgreeterWrite(row%,mood%,visit%,voice%,words$)
 ENDPROC

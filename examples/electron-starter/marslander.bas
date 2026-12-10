@@ -28,6 +28,13 @@ REPEAT
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
+  IF key$="e" OR key$="E" THEN
+    PROCnew
+    expedition%=TRUE:course%=1
+    PROCterrain
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
   IF key$="s" OR key$="S" THEN
     PROCsurvey
     debt%=0:last%=TIME
@@ -101,7 +108,7 @@ ENDPROC
 
 DEF PROCnew
 historyRun%+=1
-localMap%=TRUE:tutor%=FALSE:practice%=FALSE
+expedition%=FALSE:localMap%=TRUE:tutor%=FALSE:practice%=FALSE
 lessonTick%=0:restTicks%=0
 waypoints%=10:sites%=2:visited%=0:course%=0
 seen%()=0,0,0,0,0
@@ -119,6 +126,15 @@ LOCAL nextCourse%
 nextCourse%=course% MOD 3+1
 PROCnew
 course%=nextCourse%
+PROCterrain
+ENDPROC
+
+REM Expedition uses the same approach as the single-map exercises.
+REM The transfer preserves fuel, points, the log and the delivery count.
+DEF PROCterrain
+visited%=0:seen%()=0,0,0,0,0
+angle=0:thrusttime=0:driftBrake%=FALSE:continuous%=FALSE:burning%=FALSE
+status%=0:landpad%=0:award%=0:lastlandx=-10000
 REM Four sites around a closed planet. Both ends of the ridge meet.
 localMap%=FALSE:waypoints%=12:sites%=4
 tx()=0,80,225,310,390,515,610,740,860,945,1045,1195,1280
@@ -189,6 +205,12 @@ DEF PROCtakeoff
 IF paused% OR (status%<>1 AND status%<>3) ENDPROC
 REM A new flight starts on the pad, with the fuel and position just earned.
 IF fuel<=0 THEN crash$="Out of fuel. R or S restarts.":status%=2:ENDPROC
+IF expedition% AND visited%=4 THEN
+  IF course%=3 ENDPROC
+  course%+=1
+  PROCterrain
+  ENDPROC
+ENDIF
 IF status%=1 landing%+=1
 status%=0:angle=0:vx=0:vy=28:award%=0
 thrusttime=0.55:burning%=FALSE:continuous%=FALSE
@@ -266,6 +288,7 @@ IF localMap% THEN =delta
 
 DEF FNeligible(p%)
 IF localMap% THEN =(p%=targetpad%)
+IF visited%=0 AND expedition% THEN =TRUE
 IF deliveries%=0 THEN =TRUE
 =ABS(FNgap(FNsite(p%)-lastlandx))>=mindistance
 
@@ -349,6 +372,7 @@ IF FNeligible(pad%) THEN
     IF visited%=4 THEN visited%=0:seen%()=0,0,0,0,0
     IF NOT seen%(pad%) THEN
       seen%(pad%)=TRUE:visited%+=1:award%+=500
+      IF expedition% fuel+=20
     ENDIF
     IF vy>= -20 AND ABS(vx)<=10 AND ABS(angle)<=5 fuel+=10
     lastlandx=FNsite(pad%)
@@ -562,7 +586,8 @@ IF fuel<20 GCOL 0,1
 IF fuel>0 RECTANGLE FILL 932,970,3.12*fuel,10
 COLOUR 3
 IF NOT localMap% THEN
-  PRINT TAB(0,2);"SURVEY ";course%;"  ";visited%;"/4  MIN ";mindistance;"  * MAPPED"
+  IF expedition% THEN PRINT TAB(0,2);"TREK "; ELSE PRINT TAB(0,2);"SURVEY ";
+  PRINT STR$(course%);"  ";visited%;"/4  MIN ";mindistance;"  * MAPPED"
 ELSE
   IF practice% THEN
     IF tutor% AND status%=0 THEN
@@ -587,16 +612,24 @@ ELSE
       ENDIF
     ENDIF
   ELSE
-    PRINT TAB(0,2);"T: watch a flight   S: survey"
+    PRINT TAB(0,2);"T: watch a flight  S: map  E: trek"
   ENDIF
 ENDIF
 PROCinstruments
 COLOUR 3
 IF status%=1 THEN
-  IF tutor% AND deliveries%<3 THEN
-    PRINT TAB(0,29);"Delivery +";award%;". Next leg soon"
+  IF expedition% AND visited%=4 THEN
+    IF course%=3 THEN
+      PRINT TAB(0,29);"All 12 mapped! L log  E new trek"
+    ELSE
+      PRINT TAB(0,29);"N to map ";course%+1;". Keep fuel and score!"
+    ENDIF
   ELSE
-    PRINT TAB(0,29);"Delivery +";award%;". N: take off"
+    IF tutor% AND deliveries%<3 THEN
+      PRINT TAB(0,29);"Delivery +";award%;". Next leg soon"
+    ELSE
+      PRINT TAB(0,29);"Delivery +";award%;". N: take off"
+    ENDIF
   ENDIF
 ENDIF
 IF status%=2 PRINT TAB(0,29);crash$
@@ -611,8 +644,8 @@ IF help% PROChelpDraw
 ENDPROC
 
 DEF PROChelpDraw
-GCOL 0,0:RECTANGLE FILL 64,264,1152,616
-GCOL 0,2:RECTANGLE 64,264,1152,616
+GCOL 0,0:RECTANGLE FILL 64,220,1152,660
+GCOL 0,2:RECTANGLE 64,220,1152,660
 COLOUR 2
 PRINT TAB(4,5);"MARS COURIER / FLIGHT GUIDE"
 COLOUR 3
@@ -626,11 +659,12 @@ PRINT TAB(4,13);"Watch DOWN. Stop burning near 0."
 PRINT TAB(4,14);"Two feet on the yellow pad:"
 PRINT TAB(4,16);"drift <=22, down <50, tilt <=10."
 PRINT TAB(4,17);"N launches. Earn 30 fuel per stop."
-PRINT TAB(4,18);"S: cycle 3 maps. Edges wrap."
+PRINT TAB(4,18);"S maps. E trek. Edges wrap."
 PRINT TAB(4,19);"Yellow sites meet the MIN range."
 PRINT TAB(4,20);"New site +500. Soft stop +10 fuel"
 PRINT TAB(4,21);"at 20 down, 10 drift, 5 tilt max."
-PRINT TAB(4,22);"H returns. P pauses. Q quits."
+PRINT TAB(4,22);"E: 12 sites. +20 fuel per new site"
+PRINT TAB(4,23);"H returns. P pauses. Q quits."
 ENDPROC
 
 REM A modal reader suspends the simulation. Returning restores the exact

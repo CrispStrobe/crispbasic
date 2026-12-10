@@ -35,3 +35,18 @@ PROCdraw:PROCcontrol("N"):PROCdraw:PROCcontrol("U"):PROCdraw
 `);
     assert.match(text, /Road ends![\s\S]*Crash next step![\s\S]*BUMP![\s\S]*Practice [\s\S]*PAUSED/);
 });
+
+for (const german of [false, true]) {
+    test(`Traffic lab ${german ? 'de' : 'en'}: select, compare, rehearse and restart with real keys`, async t => {
+        const {text} = await runSDL(t, 'dodgems', `
+PROCmain
+PRINT "LAB=";STR$(level%);",";STR$(practice%);",";STR$(best%);",";STR$(tick%)
+`, {
+            keys: 'TJI-LVV8\rNQ',
+            transformDefinitions: german ? s => germanStarterSource(s, 'dodgems', de) : undefined
+        });
+        assert.match(text, german ? /VERKEHRSLABOR[\s\S]*ABFANGEN[\s\S]*Training in Runde 8/ :
+            /TRAFFIC LAB[\s\S]*INTERCEPT[\s\S]*practice on board 8/);
+        assert.match(text, /LAB=8,-1,9,1/);
+    });
+}

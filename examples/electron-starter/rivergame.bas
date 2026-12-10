@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: farmer, fox, chicken, grain, with undo and optional hints.
+REM Original new work: design, test and share river crossing puzzles.
 PROCmain
 END
 
@@ -26,6 +26,7 @@ IF ASC(key$)>=97 AND ASC(key$)<=122 key$=CHR$(ASC(key$)-32)
 IF riverPage%>0 THEN PROCriverLabKey(key$):ENDPROC
 CASE key$ OF
   WHEN "L":riverPage%=1
+  WHEN "D":PROCriverDesign
   WHEN "Q":riverQuit%=TRUE
   WHEN "H":PROCriverHint
   WHEN "T":riverTrace%=NOT riverTrace%
@@ -101,21 +102,28 @@ PRIVATE riverAllocated%
 IF NOT riverAllocated% THEN
   DIM bank%(3),riverHistory%(127),riverCargo%(127)
   DIM riverQueue%(15),riverSeen%(15),riverFirst%(15),riverDistance%(15)
+  DIM riverWays%(15)
   DIM learn%(7)
   REM LEARN LOAD
   riverAllocated%=TRUE
 ENDIF
-riverTrace%=FALSE:riverGuided%=FALSE:riverQuit%=FALSE
+riverTrace%=FALSE:riverGuided%=FALSE:riverQuit%=FALSE:riverPuzzle%=0
 PROCriverPuzzle(1)
 ENDPROC
 
 DEF PROCriverPuzzle(number%)
-IF number%<1 OR number%>5 ENDPROC
-riverPuzzle%=number%:riverPage%=0:riverTest%=0:riverGoal%=15:riverPar%=7
-PROCriverState(0)
-IF number%=2 OR number%=3 riverPar%=5
-IF number%=4 riverGoal%=10:riverPar%=6
-IF number%=5 THEN riverGoal%=0:PROCriverState(15)
+IF number%<1 OR number%>6 ENDPROC
+IF number%=6 AND riverPuzzle%<>6 ENDPROC
+riverPuzzle%=number%:riverPage%=0:riverTest%=0
+REM A restart of puzzle 6 reuses the committed design, never a pending edit.
+IF number%<>6 THEN
+  riverStart%=0:riverGoal%=15:riverRules%=3:riverPar%=7
+  IF number%=2 THEN riverRules%=1:riverPar%=5
+  IF number%=3 THEN riverRules%=2:riverPar%=5
+  IF number%=4 THEN riverGoal%=10:riverPar%=6
+  IF number%=5 THEN riverGoal%=0:riverStart%=15
+ENDIF
+PROCriverState(riverStart%)
 riverStatus%=1:riverMoves%=0:riverHistoryCount%=0:riverCounted%=FALSE
 PROCriverCancel
 ENDPROC
@@ -140,16 +148,19 @@ ENDPROC
 DEF FNriverSafeState(state%)
 =(FNriverRisk(state%)=0)
 
-REM Return the two independent hazards as bits. A boat can leave both behind.
 DEF FNriverRisk(state%)
-LOCAL farmer%,fox%,chicken%,grain%,risk%
-farmer%=state% MOD 2:fox%=(state% DIV 2) MOD 2
-chicken%=(state% DIV 4) MOD 2:grain%=(state% DIV 8) MOD 2
-IF farmer%=chicken% =0
+=FNriverRiskFor(state%,riverRules%)
+
+REM The unattended bank is the set of bits opposite the farmer.
+REM Bits 1,2,4 in the rule mask stand for F+C, C+G and F+G.
+DEF FNriverRiskFor(state%,rules%)
+LOCAL risk%
+IF state% MOD 2=1 state%=15 EOR state%
 risk%=0
-IF fox%=chicken% AND riverPuzzle%<>3 risk%+=1
-IF chicken%=grain% AND riverPuzzle%<>2 risk%+=2
-=risk%
+IF (state% AND 6)=6 risk%+=1
+IF (state% AND 12)=12 risk%+=2
+IF (state% AND 10)=10 risk%+=4
+=risk% AND rules%
 
 DEF FNriverCrossing(state%,cargo%)
 LOCAL mask%
@@ -164,10 +175,13 @@ ENDIF
 =state% EOR 1 EOR mask%
 
 DEF FNriverNext(state%,cargo%)
+=FNriverNextFor(state%,cargo%,riverRules%)
+
+DEF FNriverNextFor(state%,cargo%,rules%)
 LOCAL next%
 next%=FNriverCrossing(state%,cargo%)
 IF next%<0 =-1
-IF NOT FNriverSafeState(next%) THEN =-1
+IF FNriverRiskFor(next%,rules%)<>0 THEN =-1
 =next%
 
 DEF PROCriverMove(cargo%)
@@ -203,7 +217,7 @@ IF FNriverWon THEN
     riverCounted%=TRUE
     PROCriverCount(0)
     IF riverMoves%=riverPar% PROCriverCount(1)
-    learn%(7)=learn%(7) OR (1 << (riverPuzzle%-1))
+    IF riverPuzzle%<=5 learn%(7)=learn%(7) OR (1 << (riverPuzzle%-1))
   ENDIF
 ENDIF
 PROCriverRecord
@@ -232,16 +246,21 @@ riverHint$="Hint: "+FNriverPassenger$(riverHintCargo%)+"; "+STR$(riverHintSteps%
 ENDPROC
 
 DEF PROCriverSearch(state%)
+PROCriverPaths(state%,riverRules%)
+ENDPROC
+
+REM FIFO order counts all shortest paths before expanding the next depth.
+REM The editor can inspect the whole graph without changing the live rules.
+DEF PROCriverPaths(state%,rules%)
 LOCAL head%,tail%,current%,cargo%,next%,item%
 FOR item%=0 TO 15
-  riverSeen%(item%)=0:riverFirst%(item%)=-1:riverDistance%(item%)=0
+  riverSeen%(item%)=0:riverFirst%(item%)=-1:riverDistance%(item%)=0:riverWays%(item%)=0
 NEXT
-riverQueue%(0)=state%:riverSeen%(state%)=1:head%=0:tail%=1
-REM Breadth-first search reveals only the next safe move, never plays it.
-WHILE head%<tail% AND riverSeen%(riverGoal%)=0
+riverQueue%(0)=state%:riverSeen%(state%)=1:riverWays%(state%)=1:head%=0:tail%=1
+WHILE head%<tail%
   current%=riverQueue%(head%):head%+=1
   FOR cargo%=0 TO 3
-    next%=FNriverNext(current%,cargo%)
+    next%=FNriverNextFor(current%,cargo%,rules%)
     IF next%>=0 THEN
       IF riverSeen%(next%)=0 AND tail%<16 THEN
         riverSeen%(next%)=1:riverQueue%(tail%)=next%:tail%+=1
@@ -249,6 +268,7 @@ WHILE head%<tail% AND riverSeen%(riverGoal%)=0
         riverFirst%(next%)=riverFirst%(current%)
         IF current%=state% riverFirst%(next%)=cargo%
       ENDIF
+      IF riverDistance%(next%)=riverDistance%(current%)+1 riverWays%(next%)+=riverWays%(current%)
     ENDIF
   NEXT
 ENDWHILE
@@ -274,17 +294,22 @@ NEXT
 =result$
 
 DEF FNriverMessage$
+LOCAL risks%
 IF riverFeedback$<>"" THEN =riverFeedback$
 IF riverStage%=1 THEN ="1 Near / 2 Far / Space for opposite"
 IF riverStage%=2 THEN
-  IF FNriverSafeState(riverPreview%) THEN ="Safe. SPACE to cross, X to cancel."
-  IF FNriverRisk(riverPreview%) AND 1 THEN ="Risk: fox eats chicken! SPACE / X"
+  risks%=FNriverRisk(riverPreview%)
+  IF risks%=0 THEN ="Safe. SPACE to cross, X to cancel."
+  IF riverPuzzle%=6 THEN ="Risk   "+FNriverPairs$(risks%)+" SPACE / X"
+  IF risks% AND 1 THEN ="Risk: fox eats chicken! SPACE / X"
   ="Risk: chicken eats grain! SPACE / X"
 ENDIF
 IF riverStage%=3 THEN ="Docked. SPACE to land, X to cancel."
 IF riverStatus%=0 THEN ="Choose someone on the farmer's bank."
 IF riverStatus%=2 THEN
-  IF FNriverRisk(FNriverState) AND 1 THEN ="Fox and chicken alone! U undoes."
+  risks%=FNriverRisk(FNriverState)
+  IF riverPuzzle%=6 THEN ="Unguarded   "+FNriverPairs$(risks%)+" U undoes."
+  IF risks% AND 1 THEN ="Fox and chicken alone! U undoes."
   ="Chicken and grain alone! U undoes."
 ENDIF
 IF riverStatus%=3 THEN
@@ -329,7 +354,8 @@ ELSE
   PRINT TAB(11,0);"B Guided boat"
 ENDIF
 PRINT TAB(30,0);"T Trace"
-PRINT TAB(0,1);"L Lab";TAB(10,1);FNriverTitle$(riverPuzzle%)
+PRINT TAB(0,1);"L Lab";TAB(8,1);FNriverTitle$(riverPuzzle%)
+PRINT TAB(32,1);"D Build"
 COLOUR 3
 IF riverTrace% THEN
   PROCriverTrace
@@ -444,8 +470,7 @@ IF item%=3 THEN
 ENDIF
 ENDPROC
 
-REM The lab reads the play state. Only puzzle selection or an explicit
-REM confirmation after a prediction can replace the current journey.
+REM A completed design also counts as a win but never unlocks a preset.
 DEF PROCriverCount(index%)
 IF learn%(index%)<9999 learn%(index%)+=1
 ENDPROC
@@ -461,10 +486,15 @@ CASE number% OF
   WHEN 3:="3 Friendly fox"
   WHEN 4:="4 Leave F + G far"
   WHEN 5:="5 Everyone back"
+  WHEN 6:="My puzzle "+FNriverCode$(riverStart%,riverGoal%,riverRules%)
 ENDCASE
 =""
 
 DEF FNriverRule$
+IF riverPuzzle%=6 THEN
+  IF riverRules%=0 ="No pairs need supervision."
+  ="Guard pairs    "+FNriverPairs$(riverRules%)
+ENDIF
 IF riverPuzzle%=2 ="Only fox + chicken need supervision."
 IF riverPuzzle%=3 ="Only chicken + grain need supervision."
 ="Guard fox + chicken, chicken + grain."
@@ -475,15 +505,19 @@ CASE risk% OF
   WHEN 1:="The fox could catch the chicken."
   WHEN 2:="The chicken could eat the grain."
   WHEN 3:="Both pairs would be unguarded."
+  WHEN 4:="The fox might scatter the grain."
+  OTHERWISE:="Unguarded   "+FNriverPairs$(risk%)
 ENDCASE
 =""
 
 DEF PROCriverLabKey(key$)
 LOCAL cargo%,choice%
 IF key$="Q" THEN riverQuit%=TRUE:ENDPROC
+IF riverPage%=7 THEN PROCriverCodeKey(key$):ENDPROC
 IF key$="L" OR key$="X" THEN riverPage%=0:ENDPROC
 CASE riverPage% OF
   WHEN 1
+    IF key$="D" THEN PROCriverDesign:ENDPROC
     IF INSTR("12345",key$)>0 THEN PROCriverPuzzle(VAL(key$)):ENDPROC
     IF key$="T" AND riverHistoryCount%>0 riverPage%=2:riverStep%=riverHistoryCount%-1
     IF key$="C" AND riverStatus%<2 riverPage%=3
@@ -497,7 +531,7 @@ CASE riverPage% OF
       riverTest%=cargo%:riverPage%=4
     ENDIF
   WHEN 4
-    IF INSTR("0123",key$)>0 THEN
+    IF INSTR("0123",key$)>0 OR ((riverRules% AND 4)<>0 AND INSTR("4567",key$)>0) THEN
       choice%=VAL(key$)
       riverAnswer%=choice%
       PROCriverCount(5)
@@ -512,11 +546,14 @@ CASE riverPage% OF
       PROCriverCancel
       IF riverGuided% THEN PROCriverBoard(riverTest%) ELSE PROCriverMove(riverTest%)
     ENDIF
+  WHEN 6:PROCriverDesignKey(key$)
 ENDCASE
 ENDPROC
 
 DEF PROCriverLabDraw
 LOCAL item%,before%,cargo%,after%,risk%
+IF riverPage%=6 THEN PROCriverDesignDraw:ENDPROC
+IF riverPage%=7 THEN PROCriverCodeDraw:ENDPROC
 COLOUR 2:PRINT TAB(1,1);"RIVER LAB";TAB(15,1);FNriverTitle$(riverPuzzle%)
 COLOUR 3:PRINT TAB(1,3);FNriverRule$
 IF riverPage%=1 THEN
@@ -526,6 +563,7 @@ IF riverPage%=1 THEN
     IF learn%(7) AND (1 << (item%-1)) THEN COLOUR 2:PRINT TAB(32,5+item%*2);"OK"
   NEXT
   COLOUR 2
+  PRINT TAB(1,16);"D  Design or load a puzzle"
   IF riverHistoryCount%>0 THEN PRINT TAB(1,18);"T  Replay each decision" ELSE PRINT TAB(1,18);"T  Replay after your first crossing"
   IF riverStatus%<2 THEN PRINT TAB(1,20);"C  Predict a crossing" ELSE PRINT TAB(1,20);"Undo or restart to predict again."
   COLOUR 3
@@ -557,7 +595,12 @@ ELSE
       PRINT TAB(4,17);"0  Safe"
       PRINT TAB(4,19);"1  Fox + chicken"
       PRINT TAB(4,21);"2  Chicken + grain"
-      PRINT TAB(4,23);"3  Both pairs"
+      IF riverRules% AND 4 THEN
+        PRINT TAB(4,23);"4  Fox + grain"
+        PRINT TAB(4,25);"Add the numbers for several risks."
+      ELSE
+        PRINT TAB(4,23);"3  Both pairs"
+      ENDIF
     ELSE
       PROCriverExplain(before%,after%,risk%)
     ENDIF
@@ -586,7 +629,12 @@ IF risk%=0 THEN
     PRINT TAB(1,23);"A safe detour. Try another passenger."
   ENDIF
 ELSE
-  PRINT TAB(1,21);"Try taking the chicken away."
+  IF riverPuzzle%=6 THEN
+    PROCriverSearch(before%)
+    PRINT TAB(1,21);"Try   ";FNriverPassenger$(riverFirst%(riverGoal%))
+  ELSE
+    PRINT TAB(1,21);"Try taking the chicken away."
+  ENDIF
 ENDIF
 COLOUR 2
 IF riverPage%=2 THEN
@@ -594,4 +642,133 @@ IF riverPage%=2 THEN
 ELSE
   IF riverGuided% THEN PRINT TAB(1,26);"Space  Board       C  Predict again" ELSE PRINT TAB(1,26);"Space  Cross       C  Predict again"
 ENDIF
+ENDPROC
+
+REM A five-digit challenge carries start (00-15), goal (00-15) and rules (0-7).
+DEF FNriverCode$(start%,goal%,rules%)
+=RIGHT$("0"+STR$(start%),2)+RIGHT$("0"+STR$(goal%),2)+STR$(rules%)
+
+DEF FNriverPairs$(mask%)
+LOCAL pairs$
+pairs$=""
+IF mask% AND 1 pairs$+="F+C "
+IF mask% AND 2 pairs$+="C+G "
+IF mask% AND 4 pairs$+="F+G "
+=pairs$
+
+DEF PROCriverDesign
+draftStart%=riverStart%:draftGoal%=riverGoal%:draftRules%=riverRules%
+draftEnd%=FALSE:riverPage%=6
+PROCriverCheck
+ENDPROC
+
+DEF PROCriverCheck
+LOCAL risk%
+draftPar%=0:draftWays%=0:draftWhy$=""
+risk%=FNriverRiskFor(draftStart%,draftRules%)
+IF risk%<>0 THEN draftWhy$="Unsafe start   "+FNriverPairs$(risk%):ENDPROC
+risk%=FNriverRiskFor(draftGoal%,draftRules%)
+IF risk%<>0 THEN draftWhy$="Unsafe goal   "+FNriverPairs$(risk%):ENDPROC
+IF draftGoal%=draftStart% THEN draftWhy$="Start and goal are identical.":ENDPROC
+PROCriverPaths(draftStart%,draftRules%)
+IF riverSeen%(draftGoal%)=0 THEN draftWhy$="No route. Try removing a rule.":ENDPROC
+draftPar%=riverDistance%(draftGoal%):draftWays%=riverWays%(draftGoal%)
+ENDPROC
+
+DEF PROCriverDesignKey(key$)
+LOCAL bit%
+CASE key$ OF
+  WHEN "T",CHR$(138),CHR$(139):draftEnd%=NOT draftEnd%:ENDPROC
+  WHEN "M","F","C","G"
+    bit%=1 << (INSTR("MFCG",key$)-1)
+    IF draftEnd% THEN draftGoal%=draftGoal% EOR bit% ELSE draftStart%=draftStart% EOR bit%
+  WHEN "1","2","4":draftRules%=draftRules% EOR VAL(key$)
+  WHEN "R":PROCriverDesign:ENDPROC
+  WHEN "K":draftCode$="":riverPage%=7:ENDPROC
+  WHEN CHR$(13)," "
+    IF draftPar%>0 THEN
+      riverStart%=draftStart%:riverGoal%=draftGoal%:riverRules%=draftRules%
+      riverPar%=draftPar%:riverPuzzle%=6
+      PROCriverPuzzle(6)
+    ENDIF
+    ENDPROC
+  OTHERWISE:ENDPROC
+ENDCASE
+PROCriverCheck
+ENDPROC
+
+DEF PROCriverCodeKey(key$)
+CASE key$ OF
+  WHEN "X","L":riverPage%=6
+  WHEN CHR$(8),CHR$(127)
+    IF LEN(draftCode$)>0 draftCode$=LEFT$(draftCode$,LEN(draftCode$)-1)
+  WHEN CHR$(13)," "
+    IF FNriverCodeValid(draftCode$) THEN
+      draftStart%=VAL(LEFT$(draftCode$,2)):draftGoal%=VAL(MID$(draftCode$,3,2))
+      draftRules%=VAL(RIGHT$(draftCode$,1))
+      draftEnd%=FALSE:riverPage%=6
+      PROCriverCheck
+    ENDIF
+  OTHERWISE
+    IF LEN(draftCode$)<5 AND INSTR("0123456789",key$)>0 draftCode$+=key$
+ENDCASE
+ENDPROC
+
+DEF FNriverCodeValid(code$)
+LOCAL i%
+IF LEN(code$)<>5 =FALSE
+FOR i%=1 TO 5
+  IF INSTR("0123456789",MID$(code$,i%,1))=0 =FALSE
+NEXT
+=VAL(LEFT$(code$,2))<16 AND VAL(MID$(code$,3,2))<16 AND VAL(RIGHT$(code$,1))<8
+
+DEF PROCriverDesignDraw
+LOCAL i%,pair$
+COLOUR 2:PRINT TAB(1,1);"PUZZLE MAKER";TAB(23,1);"Code ";FNriverCode$(draftStart%,draftGoal%,draftRules%)
+COLOUR 3:PRINT TAB(1,3);"T  Pick row. Letters switch banks."
+PRINT TAB(1,4);"M  Farmer   F  Fox   C  Hen   G  Grain"
+COLOUR 2:PRINT TAB(13,6);"Near";TAB(26,6);"Far"
+IF NOT draftEnd% THEN PRINT TAB(1,8);">" ELSE COLOUR 3
+PRINT TAB(3,8);"Start";TAB(13,8);FNriverBank$(draftStart%,0);TAB(26,8);FNriverBank$(draftStart%,1)
+COLOUR 3
+IF draftEnd% THEN COLOUR 2:PRINT TAB(1,10);">"
+PRINT TAB(3,10);"Goal";TAB(13,10);FNriverBank$(draftGoal%,0);TAB(26,10);FNriverBank$(draftGoal%,1)
+COLOUR 2:PRINT TAB(1,12);"1 2 4  Which pairs need the farmer?"
+FOR i%=1 TO 3
+  COLOUR 3
+  IF i%=1 pair$="Fox + chicken"
+  IF i%=2 pair$="Chicken + grain"
+  IF i%=3 pair$="Fox + grain"
+  PRINT TAB(3,13+i%);1 << (i%-1);"   ";pair$
+  IF draftRules% AND (1 << (i%-1)) THEN COLOUR 2:PRINT TAB(27,13+i%);"[X]" ELSE PRINT TAB(27,13+i%);"[ ]"
+NEXT
+COLOUR 2
+IF draftPar%>0 THEN
+  PRINT TAB(1,19);"Fewest crossings: ";draftPar%
+  PRINT TAB(1,20);"Shortest routes   ";draftWays%
+  PRINT TAB(1,23);"Enter  Play and replace this journey"
+ELSE
+  PRINT TAB(1,19);draftWhy$
+  PRINT TAB(1,23);"Change a bank or a rule to play."
+ENDIF
+COLOUR 3
+PRINT TAB(1,25);"K  Load a code    R  Reset design"
+PRINT TAB(1,27);"Share the five digits with a friend."
+PRINT TAB(1,29);"X  Cancel changes              Q Quit"
+ENDPROC
+
+DEF PROCriverCodeDraw
+COLOUR 2:PRINT TAB(1,1);"LOAD A PUZZLE"
+COLOUR 3:PRINT TAB(1,5);"Type all five digits, including 0."
+PRINT TAB(1,7);"Start 00-15    Goal 00-15   Rules 0-7"
+PRINT TAB(1,9);"1 F+C   2 C+G   4 F+G   Add to mix."
+COLOUR 2:PRINT TAB(1,12);"Try 00155. Who has to go first?"
+PRINT TAB(1,14);"Try 00157. Can you fix this one?"
+COLOUR 3:PRINT TAB(1,18);"> ";draftCode$;STRING$(5-LEN(draftCode$),"_")
+IF LEN(draftCode$)=5 THEN
+  COLOUR 2
+  IF FNriverCodeValid(draftCode$) THEN PRINT TAB(1,20);"Enter  Inspect this design" ELSE PRINT TAB(1,20);"Check the number ranges above."
+ENDIF
+COLOUR 3:PRINT TAB(1,25);"Backspace  Delete the last digit"
+PRINT TAB(1,29);"X  Back to design              Q Quit"
 ENDPROC

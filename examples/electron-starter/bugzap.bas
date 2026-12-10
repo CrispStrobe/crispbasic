@@ -17,6 +17,11 @@ PROCdraw
 last%=TIME:debt%=0:paint%=TIME
 REPEAT
   key$=INKEY$(1)
+  IF key$="t" OR key$="T" THEN
+    PROCtimingLab
+    PROCdraw
+    debt%=0:last%=TIME:paint%=last%
+  ENDIF
   IF key$="l" OR key$="L" THEN
     PROCreview
     PROCdraw
@@ -82,7 +87,7 @@ ENDPROC
 
 DEF PROCsetup
 historyCount%=0:historyRun%=0
-quit%=FALSE:best%=0
+quit%=FALSE:best%=0:practice%=FALSE
 beamlength=220
 difficulty%=2:challenge%=FALSE:storm%=FALSE
 shot%=FALSE
@@ -262,19 +267,10 @@ NEXT
 DEF FNnextAward
 =25*round%+dropBonus%+FNrunBonus(streak%)+dodgeBonus%
 
-DEF PROCphysics(dt)
-LOCAL active,oldbolt,oldbugx,oldbugy
-IF lost% OR finished% OR dt<=0 OR paused% ENDPROC
-flash-=dt
-IF flash<0 flash=0
-active=dt
-IF active>movetime active=movetime
-IF active<0 active=0
-launcher+=direction%*365*active
-IF launcher<90 launcher=90
-IF launcher>1190 launcher=1190
-movetime-=dt
-IF movetime<0 movetime=0
+REM One model for the live field, practice and forecast. The caller owns
+REM scoring, records and loss checks. Return 1 for contact, 2 for a miss.
+DEF FNflight(dt)
+LOCAL oldbolt,oldbugx,oldbugy
 oldbugx=bugx:oldbugy=bugy
 bugx+=bugdir%*bugspeed*dt
 IF bugx>1140 THEN
@@ -286,30 +282,47 @@ ENDIF
 IF shot% THEN
   oldbolt=bolty
   bolty+=620*dt
-  IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN
-    lastDrop%=dropBonus%:lastDodge%=dodgeBonus%
-    PROCtryEntry(1)
-    award%=FNnextAward:streak%+=1
-    score%+=award%:hits%+=1
-    flashx=bugx:flashy=bugy:flash=0.45
-    IF streak%>peak% peak%=streak%
-    IF storm% THEN
-      IF score%>stormBest%(difficulty%) stormBest%(difficulty%)=score%
-    ELSE
-      IF score%>best% AND NOT challenge% best%=score%
-    ENDIF
-    IF challenge% marks$+="+"
-    round%+=1
-    PROCround
+  IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN =1
+  IF bolty>935 THEN =2
+ENDIF
+=0
+
+DEF PROCphysics(dt)
+LOCAL active,flight%
+IF lost% OR finished% OR dt<=0 OR paused% ENDPROC
+flash-=dt
+IF flash<0 flash=0
+active=dt
+IF active>movetime active=movetime
+IF active<0 active=0
+launcher+=direction%*365*active
+IF launcher<90 launcher=90
+IF launcher>1190 launcher=1190
+movetime-=dt
+IF movetime<0 movetime=0
+flight%=FNflight(dt)
+IF flight%=1 THEN
+  lastDrop%=dropBonus%:lastDodge%=dodgeBonus%
+  PROCtryEntry(1)
+  award%=FNnextAward:streak%+=1
+  score%+=award%:hits%+=1
+  flashx=bugx:flashy=bugy:flash=0.45
+  IF streak%>peak% peak%=streak%
+  IF storm% THEN
+    IF score%>stormBest%(difficulty%) stormBest%(difficulty%)=score%
   ELSE
-    IF bolty>935 THEN
-      PROCtryEntry(0)
-      shot%=FALSE:streak%=0
-      IF challenge% marks$+="-"
-      IF storm% THEN
-        bugy-=68:dropBonus%+=5
-      ENDIF
-    ENDIF
+    IF score%>best% AND NOT challenge% best%=score%
+  ENDIF
+  IF challenge% marks$+="+"
+  round%+=1
+  PROCround
+ENDIF
+IF flight%=2 THEN
+  PROCtryEntry(0)
+  shot%=FALSE:streak%=0
+  IF challenge% marks$+="-"
+  IF storm% THEN
+    bugy-=68:dropBonus%+=5
   ENDIF
 ENDIF
 IF challenge% AND LEN(marks$)=10 THEN
@@ -349,7 +362,7 @@ RECTANGLE FILL launcher-3,146,6,14
 IF NOT shot% AND NOT lost% AND NOT finished% THEN
   GCOL 0,2
   LINE launcher-6,165,launcher+6,165
-  IF difficulty%=1 THEN
+  IF difficulty%=1 OR practice% THEN
     aim=FNlead
     IF aim>0 THEN
       LINE aim-15,210,aim,195
@@ -390,6 +403,7 @@ ENDIF
 GCOL 0,0
 RECTANGLE FILL 0,864,1280,160
 RECTANGLE FILL 0,0,1280,96
+IF practice% THEN PROClabPanel:ENDPROC
 COLOUR 2
 PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%;TAB(33,0);"L Log"
 COLOUR 3
@@ -423,7 +437,7 @@ IF storm% THEN
 ELSE
   PRINT TAB(0,29);"Z/X SPACE fire P pause H help B storm"
 ENDIF
-PRINT TAB(0,30);"1/2/3 speed R retry Q quit ";
+PRINT TAB(0,30);"123 speed R new T lab Q end ";
 IF challenge% THEN PRINT "C endless" ELSE PRINT "C ten tries"
 IF finished% THEN
   GCOL 0,0:RECTANGLE FILL 64,320,1152,416
@@ -492,6 +506,7 @@ PRINT TAB(4,9);"On 1, aim for V on the rail."
 PRINT TAB(4,11);"Hit = 25 x round + bonuses"
 PRINT TAB(4,12);"D drop +5   R run +5 up to +20"
 PRINT TAB(4,13);"A miss ends your run."
+PRINT TAB(4,14);"T timing lab. Resets this run."
 COLOUR 2
 PRINT TAB(4,15);"B storm / standard"
 COLOUR 3
@@ -573,4 +588,147 @@ ELSE
 ENDIF
 COLOUR 3:PRINT TAB(1,27);"Left older   Right newer   Last 24"
 COLOUR 2:PRINT TAB(1,29);"L or Space back             Q quit"
+ENDPROC
+
+REM A practice visit starts fresh. Only an interrupted real attempt goes
+REM in the log. The lab never calls the scoring or record paths.
+DEF PROCtimingLab
+LOCAL key$,originalSpeed%,wasStorm%,wasChallenge%,last%,now%,debt%,paint%
+originalSpeed%=difficulty%:wasStorm%=storm%:wasChallenge%=challenge%
+IF shot% AND NOT lost% PROCtryEntry(2)
+PROClabStart(1):PROCdraw
+last%=TIME:paint%=last%:debt%=0
+REPEAT
+  key$=INKEY$(1)
+  now%=TIME
+  IF labLive% debt%+=now%-last%
+  last%=now%
+  IF debt%>20 debt%=20
+  IF debt%>=2 PROClabStep(debt% DIV 2):debt%=debt% MOD 2
+  IF key$="q" OR key$="Q" quit%=TRUE
+  IF key$=" " AND NOT shot% AND labResult%=0 SOUND 1,-9,176,2
+  IF key$<>"" PROClabKey(key$)
+  IF NOT labLive% debt%=0
+  IF key$<>"" OR (labLive% AND now%-paint%>=5) OR labRefresh% THEN
+    PROCdraw
+    paint%=now%:labRefresh%=FALSE
+  ENDIF
+UNTIL quit% OR key$="t" OR key$="T"
+practice%=FALSE:storm%=wasStorm%:challenge%=wasChallenge%
+shot%=FALSE:difficulty%=originalSpeed%
+PROCnew
+ENDPROC
+
+DEF PROClabStart(scene%)
+practice%=TRUE:labLive%=FALSE:labRefresh%=FALSE
+labScene%=scene%:labFrame%=0:labResult%=0
+storm%=FALSE:challenge%=FALSE:help%=FALSE:flash=0
+finished%=FALSE:lost%=FALSE:paused%=FALSE
+streak%=0:difficulty%=2:round%=scene%*2-1
+PROCround
+boltx=0:bolty=0
+CASE scene% OF
+  WHEN 1:bugx=375:launcher=640
+  WHEN 2:bugx=1100:bugy=674:dropBonus%=10:launcher=1120
+  WHEN 3:bugx=1060:bugy=198:dropBonus%=45:launcher=1140
+ENDCASE
+ENDPROC
+
+DEF PROClabKey(key$)
+IF key$="r" OR key$="R" THEN PROClabStart(labScene%):ENDPROC
+IF key$="1" OR key$="2" OR key$="3" THEN PROClabStart(VAL(key$)):ENDPROC
+IF labResult%<>0 ENDPROC
+IF key$="p" OR key$="P" labLive%=NOT labLive%
+IF key$="n" OR key$="N" labLive%=FALSE:PROClabStep(1)
+IF key$="j" OR key$="J" labLive%=FALSE:PROClabStep(10)
+IF shot% OR labResult%<>0 ENDPROC
+IF key$="z" OR key$="Z" OR key$=CHR$(136) launcher-=20
+IF key$="x" OR key$="X" OR key$=CHR$(137) launcher+=20
+IF launcher<90 launcher=90
+IF launcher>1190 launcher=1190
+IF key$=" " THEN
+  shot%=TRUE:boltx=launcher:bolty=156
+ENDIF
+ENDPROC
+
+DEF FNlabFrame
+LOCAL outcome%
+outcome%=FNflight(0.02)
+IF outcome%<>1 AND bugy<=190 THEN =3
+=outcome%
+
+DEF PROClabStep(count%)
+WHILE count%>0 AND labResult%=0
+  labFrame%+=1:count%-=1
+  labResult%=FNlabFrame
+  IF labResult%<>0 labLive%=FALSE:labRefresh%=TRUE
+ENDWHILE
+ENDPROC
+
+REM Forecast an immediate launch, or continue the current beam. Save only
+REM the fields changed by FNflight and restore them before accepting input.
+DEF PROClabForecast
+LOCAL x,y,dir%,drop%,beam%,bx,by
+x=bugx:y=bugy:dir%=bugdir%:drop%=dropBonus%
+beam%=shot%:bx=boltx:by=bolty
+IF NOT shot% shot%=TRUE:boltx=launcher:bolty=156
+forecastSteps%=0
+REPEAT
+  forecastSteps%+=1
+  forecast%=FNlabFrame
+UNTIL forecast%<>0
+forecastX=bugx:forecastY=bugy:forecastValue%=FNnextAward
+bugx=x:bugy=y:bugdir%=dir%:dropBonus%=drop%
+shot%=beam%:boltx=bx:bolty=by
+ENDPROC
+
+DEF PROClabPanel
+LOCAL caption$,outcome%,value%,state$,cue$
+state$="FROZEN"
+IF labLive% state$="LIVE"
+IF labResult%<>0 state$="RESULT"
+COLOUR 2
+PRINT TAB(0,0);"TIMING LAB ";labScene%;"  ";state$;TAB(25,0);"Frame ";labFrame%
+COLOUR 3
+PRINT TAB(0,1);"1 Timing    2 Bounce    3 Last drop"
+IF labResult%=0 THEN
+  PROClabForecast
+  outcome%=forecast%:value%=forecastValue%
+  caption$="Fire now"
+  IF shot% caption$="In flight"
+  GCOL 0,2
+  CIRCLE forecastX,forecastY,25
+  PRINT TAB(0,2);"Ring marks bug at beam end or breach."
+ELSE
+  outcome%=labResult%:value%=FNnextAward:caption$="Result"
+  PRINT TAB(0,2);"Practice only. Records unchanged."
+ENDIF
+COLOUR 2
+CASE outcome% OF
+  WHEN 1:cue$="Hit +"+STR$(value%)
+  WHEN 2:cue$="Miss"
+  WHEN 3:cue$="Breach"
+ENDCASE
+IF labResult%=0 cue$+=" in "+STR$(forecastSteps%*20)+" ms"
+PRINT TAB(0,3);caption$;"   ";cue$
+COLOUR 3
+IF labResult%<>0 THEN
+  CASE labResult% OF
+    WHEN 1:PRINT TAB(0,4);"Base ";round%*25;"   Drop +";dropBonus%;"   R retry"
+    WHEN 2:PRINT TAB(0,4);"Retry. Line up with V or wait."
+    WHEN 3:PRINT TAB(0,4);"Too late. Try an earlier frame."
+  ENDCASE
+ELSE
+  IF shot% THEN
+    PRINT TAB(0,4);"N single step or P to watch it fly."
+  ELSE
+    IF bugy<330 THEN
+      PRINT TAB(0,4);"Last pass! Hit before the next drop."
+    ELSE
+      PRINT TAB(0,4);"Z/X aim for V. Space starts the beam."
+    ENDIF
+  ENDIF
+ENDIF
+PRINT TAB(0,29);"N step  J +10  P run/pause  R retry"
+PRINT TAB(0,30);"Z/X aim   Space fire   T new game   Q"
 ENDPROC

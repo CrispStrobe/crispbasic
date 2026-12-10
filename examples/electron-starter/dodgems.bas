@@ -40,6 +40,7 @@ PRINT "Courier parked. Thanks for driving."
 ENDPROC
 
 DEF PROCsetup
+DIM trail%(16,3),impact%(3),closest%(3),redSteps%(3)
 DIM dot%(18,12),dx%(3),dy%(3),avenue%(3),street%(3)
 DIM drive%(9,10),check%(7,3),parcelX%(139),parcelY%(139)
 DIM asphalt%(20,14),hops%(20,14),routeX%(246),routeY%(246)
@@ -50,6 +51,7 @@ rings%=FALSE:otherBest%=0:opponent%=0:help%=FALSE
 ENDPROC
 
 DEF PROCnew
+compare%=FALSE:testing%=0
 score%=0:practice%=(opponent%<>0)
 level%=1
 lost%=FALSE
@@ -120,6 +122,12 @@ DEF PROCcontrol(key$)
 LOCAL saved%
 IF LEN(key$)=0 ENDPROC
 IF key$="q" OR key$="Q" THEN quit%=TRUE:ENDPROC
+IF compare% THEN PROClabKey(key$):ENDPROC
+IF NOT help% AND NOT lost% AND (key$="l" OR key$="L") THEN
+  compare%=TRUE:paused%=TRUE:trainBoard%=0:shown%=FNstyle
+  IF shown%=0 shown%=1
+  ENDPROC
+ENDIF
 IF key$="h" OR key$="H" OR key$="?" THEN
   help%=NOT help%:paused%=TRUE
   ENDPROC
@@ -290,7 +298,7 @@ REM One set of traffic rules for actual play and the pause forecast.
 DEF PROCtraffic
 LOCAL oldpx%,oldpy%,oldex%,oldey%,moveenemy%
 oldpx%=px%:oldpy%=py%:oldex%=ex%:oldey%=ey%
-IF opponent%<>1 AND px%=ex% AND py%=ey% THEN
+IF (opponent%<>1 OR testing%) AND px%=ex% AND py%=ey% THEN
   lost%=TRUE
   ENDPROC
 ENDIF
@@ -298,7 +306,7 @@ PROCadvance
 moveenemy%=(tick% MOD 2=0)
 IF level%>=4 moveenemy%=(tick% MOD 3<>1)
 IF level%>=8 moveenemy%=TRUE
-IF opponent%<>1 THEN
+IF opponent%<>1 OR testing% THEN
   IF moveenemy% PROCrival
   IF px%=ex% AND py%=ey% lost%=TRUE
   IF px%=oldex% AND py%=oldey% AND ex%=oldpx% AND ey%=oldpy% lost%=TRUE
@@ -337,6 +345,7 @@ IF NOT practice% AND score%>best% best%=score%
 ENDPROC
 
 DEF FNstyle
+IF testing%>0 THEN =testing%
 IF opponent%=1 THEN =0
 IF opponent%>1 THEN =opponent%
 IF level%>=4 THEN =3
@@ -499,6 +508,121 @@ ENDIF
 PROCloadCar(8)
 ENDPROC
 
+REM Compare three drivers on identical roads, using the actual traffic rules.
+REM No collections, points or checkpoints during a trial. Slot 9 is also
+REM used by the one-step preview, which is never called inside a trial.
+DEF PROCcompare
+LOCAL which%,i%,rx%,ry%,rd%,wasLost%,gap%,moves%,hereX%,hereY%
+rx%=ex%:ry%=ey%:rd%=ed%:wasLost%=lost%
+PROCsaveCar(9)
+FOR which%=1 TO 3
+  testing%=which%:closest%(which%)=99:moves%=0
+  impact%(which%)=0
+  FOR i%=0 TO 16
+    hereX%=ex%:hereY%=ey%
+    IF i%<>0 AND NOT lost% PROCtraffic
+    IF hereX%<>ex% OR hereY%<>ey% moves%+=1
+    IF lost% AND impact%(which%)=0 impact%(which%)=i%
+    gap%=ABS(px%-ex%)+ABS(py%-ey%)
+    IF lost% gap%=0
+    IF gap%<closest%(which%) closest%(which%)=gap%
+    IF which%=shown% THEN
+      trail%(i%,0)=px%:trail%(i%,1)=py%
+      trail%(i%,2)=ex%:trail%(i%,3)=ey%
+    ENDIF
+  NEXT
+  redSteps%(which%)=moves%
+  ex%=rx%:ey%=ry%:ed%=rd%:lost%=wasLost%
+  PROCloadCar(9)
+NEXT
+testing%=0
+ENDPROC
+
+DEF PROClabKey(key$)
+IF key$="l" OR key$="L" OR key$=" " OR key$=CHR$(9) THEN
+  compare%=FALSE
+  ENDPROC
+ENDIF
+IF key$="v" OR key$="V" shown%=shown% MOD 3+1
+IF key$>="1" AND key$<="9" trainBoard%=VAL(key$)
+IF key$=CHR$(13) AND trainBoard%>0 THEN
+  opponent%=0
+  PROCnew
+  level%=trainBoard%:PROCdistrict
+  practice%=TRUE:paused%=TRUE
+  ENDPROC
+ENDIF
+IF key$="+" OR key$="=" PROCsetSpeed(speed%+1)
+IF key$="-" PROCsetSpeed(speed%-1)
+PROCturn(key$)
+ENDPROC
+
+DEF PROClabDraw
+LOCAL i%,d%,x%,y%,name$,choice$
+PROCcompare
+CLS
+COLOUR 1
+PRINT TAB(1,0);"TRAFFIC LAB    16 steps    V swap"
+COLOUR 3
+IF rings% THEN
+  choice$="I / O / K"
+  PRINT TAB(1,1);choice$;"    ";lane%+1;" -> ";FNnextLane+1;
+ELSE
+  choice$=MID$("RIGHT UP    LEFT  DOWN  ",want%*6+1,6)
+  PRINT TAB(1,1);"WASD / K    ";choice$;
+ENDIF
+PRINT TAB(23,1);"+/- speed ";speed%
+PRINT TAB(1,2);"Same turn. Watch white and red."
+REM The small map uses the real drivable cells. Outlines mark starts,
+REM solid markers show the last sampled step or the first collision.
+GCOL 0,1
+FOR y%=0 TO 12
+  FOR x%=0 TO 18
+    IF asphalt%(x%+1,y%+1) THEN
+      IF asphalt%(x%+2,y%+1) LINE 235+45*x%,418+40*y%,280+45*x%,418+40*y%
+      IF asphalt%(x%+1,y%+2) LINE 235+45*x%,418+40*y%,235+45*x%,458+40*y%
+    ENDIF
+  NEXT
+NEXT
+FOR d%=0 TO 2 STEP 2
+  GCOL 0,3-d% DIV 2
+  FOR i%=0 TO 16
+    x%=235+trail%(i%,d%)*45:y%=418+trail%(i%,d%+1)*40
+    IF i%=0 THEN
+      CIRCLE x%,y%,14
+    ELSE
+      DRAW x%,y%
+      CIRCLE FILL x%,y%,5
+    ENDIF
+    MOVE x%,y%
+  NEXT
+  RECTANGLE FILL x%-9,y%-9,18,18
+NEXT
+COLOUR 1
+PRINT TAB(1,20);"RIVAL       MOVES    GAP    CRASH"
+FOR i%=1 TO 3
+  COLOUR 3
+  IF i%=shown% THEN COLOUR 2:PRINT TAB(0,20+i%);">";
+  CASE i% OF
+    WHEN 1:name$="TAIL"
+    WHEN 2:name$="CHASE"
+    WHEN 3:name$="INTERCEPT"
+  ENDCASE
+  PRINT TAB(1,20+i%);name$;TAB(13,20+i%);redSteps%(i%);TAB(22,20+i%);closest%(i%);TAB(29,20+i%);
+  IF impact%(i%) THEN PRINT STR$(impact%(i%)) ELSE PRINT "-"
+NEXT
+COLOUR 3
+PRINT TAB(1,25);"Gap is the closest grid distance."
+PRINT TAB(1,26);"Crash shows the first unsafe step."
+COLOUR 1
+IF trainBoard%=0 THEN
+  PRINT TAB(1,28);"1-9 pick a fresh practice board"
+ELSE
+  PRINT TAB(1,28);"Enter starts practice on board ";trainBoard%
+ENDIF
+COLOUR 3:PRINT TAB(1,30);"L back to pause             Q quit"
+ENDPROC
+
 DEF PROCschool
 CLS
 COLOUR 1
@@ -537,13 +661,14 @@ COLOUR 3
 PRINT TAB(2,24);"U rewinds up to eight junctions,"
 PRINT TAB(2,25);"even after a crash. V starts fresh:"
 PRINT TAB(2,26);"solo, chase, intercept, campaign."
-PRINT TAB(2,27);"T starts the other course."
+PRINT TAB(2,27);"T other course. L compare rivals."
 COLOUR 1
 PRINT TAB(2,29);"H back to pause     Q quit"
 ENDPROC
 
 DEF PROCdraw
 LOCAL x%,y%,i%,dir$,rival$
+IF compare% THEN PROClabDraw:ENDPROC
 IF help% THEN PROCschool:ENDPROC
 CLS
 GCOL 0,1
@@ -572,7 +697,7 @@ FOR i%=1 TO 9
   ENDIF
 NEXT
 COLOUR 1
-PRINT TAB(1,0);"CIRCUIT COURIER     H help    Q quit"
+PRINT TAB(1,0);"CIRCUIT COURIER  L lab  H help  Q quit"
 COLOUR 3
 PRINT TAB(1,1);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
 CASE FNstyle OF

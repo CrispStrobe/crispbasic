@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: finger course, adaptive coaching, personal drills and timed key finding.
+REM Original new work: adaptive drills, spaced recall, finger analysis and daily charts.
 PROCmain
 END
 
@@ -293,6 +293,7 @@ IF next$=" " THEN =message$+" Next is a space."
 =message$+" Next is "+next$+"."
 
 DEF PROCkeyboardMenu
+LOCAL reviews%
 CLS
 COLOUR 2
 PRINT TAB(1,0);"KEYBOARD         L layout   ";FNlayoutName$
@@ -308,11 +309,20 @@ PRINT TAB(1,11);"Space starts at 1      Q quits"
 keyboardLast$="":keyboardWrong%=FALSE
 keyboardStage%=0:typingGood%=0
 PROCkeyboardDiagram("a")
+reviews%=FNreviewsDue
+COLOUR 2
+PRINT TAB(1,27);"9 then H history or F finger drills"
 COLOUR 1
-IF learn%(0)=0 THEN
-  PRINT TAB(1,28);"L cycles UK, US and German guides."
+IF reviews%>0 THEN
+  COLOUR 3
+  PRINT TAB(1,28);"Due now ";STR$(reviews%);"    7 starts review"
+  COLOUR 1
 ELSE
-  PRINT TAB(1,28);"Lessons ";STR$(learn%(0));"   Clean ";STR$(learn%(5))
+  IF learn%(0)=0 THEN
+    PRINT TAB(1,28);"L cycles UK, US and German guides."
+  ELSE
+    PRINT TAB(1,28);"Lessons ";STR$(learn%(0));"   Clean ";STR$(learn%(5))
+  ENDIF
 ENDIF
 PRINT TAB(1,30);"Tab returns here during practice."
 ENDPROC
@@ -471,15 +481,19 @@ REM The score card stores numeric statistics only. Never save the learner's own 
 REM 0-7 lessons, hits, errors, active ticks, best clean rate, clean lessons,
 REM next course drill, layout. Each symbol gets hits, errors, recent ticks
 REM and a review weight. Seven of 80 slots are reserved for new symbols.
+REM 328-407 review dates, 408-434 finger totals and 435-574 active days.
 DEF PROClearnInit
 PRIVATE ready%
 LOCAL i%,j%
 IF ready% ENDPROC
-DIM learn%(327),rank%(80)
+DIM learn%(574),rank%(80)
+practiceDay%=1
 REM LEARN LOAD
-FOR i%=0 TO 327
+FOR i%=0 TO 574
   IF learn%(i%)<0 OR learn%(i%)>99999999 learn%(i%)=0
 NEXT
+REM Keep one history entry if the local calendar moves backwards.
+IF practiceDay%<learn%(435) practiceDay%=learn%(435)
 IF learn%(6)>9 learn%(6)=0
 IF learn%(7)>2 learn%(7)=0
 FOR j%=8 TO 324 STEP 4
@@ -488,6 +502,7 @@ FOR j%=8 TO 324 STEP 4
 NEXT
 keySet$="fjdk slaghwertyuiopzxcvbnmq1234567890;,.!$%&()-ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 keyboardStage%=0:courseStep%=0:coursePassed%=FALSE:ownLine$="":focusKey$="":ready%=TRUE
+focusFinger%=-1
 ENDPROC
 
 DEF PROClearnSave
@@ -503,6 +518,10 @@ LOCAL slot%,ticks%,rate%
 REM HUNT accepts either case. Its capital prompts are not Shift drills.
 IF keyboardStage%=5 AND ASC(wanted$)>=65 AND ASC(wanted$)<=90 wanted$=CHR$(ASC(wanted$)+32)
 slot%=FNlearnSlot(wanted$)
+IF slot%>0 THEN
+  PROCplanReview(slot%,wrong%)
+  PROCpracticeLog(FNfingerNumber(wanted$),wrong%,typingLastTime%)
+ENDIF
 IF wrong% THEN
   PROClearnAdd(2,1)
   IF slot%>0 THEN
@@ -554,9 +573,12 @@ DEF FNkeyName$(key$)
 IF key$=" " THEN ="SPACE"
 =key$
 
-REM Errors dominate. If no misses remain, polish slow keys and add new ones.
+REM Earlier due dates come first. After the scheduled reviews, tackle
+REM immediate misses, polish slow keys and add new ones.
 DEF FNpriority(slot%)
-LOCAL hits%,ticks%,credit%
+LOCAL hits%,ticks%,credit%,due%
+due%=FNreviewDay(slot%)
+IF due%>0 AND due%<=practiceDay% THEN =1200000-due%
 hits%=learn%(slot%):ticks%=learn%(slot%+2):credit%=learn%(slot%+3)
 IF credit%>0 THEN =10000+credit%*10000+ticks%
 IF hits%=0 THEN =1500
@@ -598,7 +620,8 @@ FOR j%=1 TO 4
     key$=MID$(keySet$,i%,1)
     slot%=8+(i%-1)*4
     score%=FNpriority(slot%)
-    IF key$=focusKey$ score%=200000
+    IF focusFinger%>=0 AND FNfingerNumber(key$)=focusFinger% score%+=1500000
+    IF key$=focusKey$ score%=3000000
     IF INSTR(keys$,key$)=0 AND score%>best% THEN
       best%=score%:pick$=key$
     ENDIF
@@ -606,12 +629,15 @@ FOR j%=1 TO 4
   IF j%=1 THEN
     coachAim$="Explore new keys"
     IF best%>10000 coachAim$="Retry "+FNkeyName$(pick$)
+    IF best%>200000 coachAim$="Review "+FNkeyName$(pick$)
     IF best%>=2000 AND best%<10000 coachAim$="Build speed on "+FNkeyName$(pick$)
     IF best%<1500 coachAim$="Polish "+FNkeyName$(pick$)
+    IF focusFinger%>=0 coachAim$=FNfingerName$(focusFinger%)
     IF focusKey$<>"" coachAim$="Focus on "+FNkeyName$(pick$):focusKey$=""
   ENDIF
   keys$+=pick$
 NEXT
+focusFinger%=-1
 REM Interleave the four choices with progressively longer recall intervals.
 out$=""
 FOR i%=1 TO 16
@@ -653,21 +679,135 @@ CASE step% OF
   OTHERWISE:="Quick, 7 birds fly 42 miles!"
 ENDCASE
 
-DEF FNfinger$(next$)
+REM The expected key determines the finger at the time it was practised.
+REM Changing layout later must never move old attempts to another finger.
+DEF FNfingerNumber(next$)
 LOCAL key$
 key$=FNkeyboardKey$(next$)
+IF key$=" " THEN =8
 IF FNkeyboardLayout(0)=2 THEN
-  IF key$="Y" THEN ="Left little finger. Return to A."
-  IF key$="Z" THEN ="Right index finger. Return to J."
+  IF key$="Y" THEN =0
+  IF key$="Z" THEN =4
 ENDIF
-IF INSTR("1QAZ",key$)>0 THEN ="Left little finger. Return to A."
-IF INSTR("2WSX",key$)>0 THEN ="Left ring finger. Return to S."
-IF INSTR("3EDC",key$)>0 THEN ="Left middle finger. Return to D."
-IF INSTR("45RTFGVB",key$)>0 THEN ="Left index finger. Return to F."
-IF INSTR("67YUHJNM",key$)>0 THEN ="Right index finger. Return to J."
-IF INSTR("8IK,",key$)>0 THEN ="Right middle finger. Return to K."
-IF INSTR("9OL.",key$)>0 THEN ="Right ring finger. Return to L."
-="Right little finger. Reach past L."
+IF INSTR("1QAZ",key$)>0 THEN =0
+IF INSTR("2WSX",key$)>0 THEN =1
+IF INSTR("3EDC",key$)>0 THEN =2
+IF INSTR("45RTFGVB",key$)>0 THEN =3
+IF INSTR("67YUHJNM",key$)>0 THEN =4
+IF INSTR("8IK,",key$)>0 THEN =5
+IF INSTR("9OL.",key$)>0 THEN =6
+=7
+
+DEF FNfinger$(next$)
+CASE FNfingerNumber(next$) OF
+  WHEN 0:="Left little finger. Return to A."
+  WHEN 1:="Left ring finger. Return to S."
+  WHEN 2:="Left middle finger. Return to D."
+  WHEN 3:="Left index finger. Return to F."
+  WHEN 4:="Right index finger. Return to J."
+  WHEN 5:="Right middle finger. Return to K."
+  WHEN 6:="Right ring finger. Return to L."
+  WHEN 7:="Right little finger. Reach past L."
+  OTHERWISE:="Press the space bar between groups."
+ENDCASE
+
+DEF FNfingerName$(number%)
+CASE number% OF
+  WHEN 0:="Left little"
+  WHEN 1:="Left ring"
+  WHEN 2:="Left middle"
+  WHEN 3:="Left index"
+  WHEN 4:="Right index"
+  WHEN 5:="Right middle"
+  WHEN 6:="Right ring"
+  WHEN 7:="Right little"
+  OTHERWISE:="Thumb"
+ENDCASE
+
+REM A packed review entry has the due day in the high decimal places,
+REM and the interval number in the units. Zero means never scheduled.
+DEF FNreviewDay(slot%)
+=learn%(328+(slot%-8) DIV 4) DIV 10
+
+DEF FNreviewsDue
+LOCAL count%,slot%,day%
+count%=0
+FOR slot%=8 TO 4*LEN(keySet$)+4 STEP 4
+  day%=FNreviewDay(slot%)
+  IF day%>0 AND day%<=practiceDay% count%+=1
+NEXT
+=count%
+
+DEF PROCplanReview(slot%,wrong%)
+LOCAL index%,level%,gap%
+IF practiceDay%=1 ENDPROC
+index%=328+(slot%-8) DIV 4
+REM A miss sets tomorrow's retry. Extra practice before the due date
+REM does not increase the gap or postpone a scheduled review.
+IF NOT wrong% AND FNreviewDay(slot%)>practiceDay% ENDPROC
+level%=learn%(index%) MOD 10+1
+IF wrong% level%=1
+IF level%>6 level%=6
+CASE level% OF
+  WHEN 1:gap%=1
+  WHEN 2:gap%=3
+  WHEN 3:gap%=7
+  WHEN 4:gap%=14
+  WHEN 5:gap%=30
+  OTHERWISE:gap%=60
+ENDCASE
+learn%(index%)=(practiceDay%+gap%)*10+level%
+ENDPROC
+
+DEF PROCpracticeLog(finger%,wrong%,ticks%)
+LOCAL i%,base%
+REM Newest day first. Only a scored attempt opens a new day.
+IF learn%(435)<>practiceDay% THEN
+  FOR i%=574 TO 440 STEP -1
+    learn%(i%)=learn%(i%-5)
+  NEXT
+  learn%(435)=practiceDay%
+  FOR i%=436 TO 439
+    learn%(i%)=0
+  NEXT
+ENDIF
+base%=408+3*finger%
+IF wrong% THEN
+  PROClearnAdd(base%+1,1):PROClearnAdd(437,1)
+ELSE
+  IF ticks%<0 ticks%=0
+  IF ticks%>6000 ticks%=6000
+  PROClearnAdd(base%,1):PROClearnAdd(base%+2,ticks%)
+  PROClearnAdd(436,1):PROClearnAdd(438,ticks%)
+  IF typingDone% PROClearnAdd(439,1)
+ENDIF
+ENDPROC
+
+DEF FNpracticePercent(base%)
+LOCAL count%
+count%=learn%(base%)+learn%(base%+1)
+IF count%=0 THEN =-1
+=INT(100*(learn%(base%)/count%)+0.5)
+
+DEF FNpracticeRate(base%)
+LOCAL rate
+IF learn%(base%+2)=0 THEN =-1
+rate=6000*(learn%(base%)/learn%(base%+2))
+IF rate>99999 THEN =99999
+=INT(rate)
+
+DEF FNweakestFinger
+LOCAL i%,base%,percent%,worst%,slow%,rate%,pick%
+worst%=101:slow%=100000:pick%=0
+FOR i%=0 TO 8
+  base%=408+i%*3
+  percent%=FNpracticePercent(base%):rate%=FNpracticeRate(base%)
+  IF rate%<0 rate%=100000
+  IF percent%>=0 AND (percent%<worst% OR (percent%=worst% AND rate%<slow%)) THEN
+    pick%=i%:worst%=percent%:slow%=rate%
+  ENDIF
+NEXT
+=pick%
 
 DEF PROCownLine
 LOCAL key$,notice%
@@ -708,42 +848,181 @@ UNTIL FALSE
 ENDPROC
 
 DEF PROCprogress
-LOCAL key$,cursor%,i%
-reportAction$="":cursor%=0
+LOCAL key$,cursor%,i%,pageType%,finger%,dayIndex%,days%,back%
+reportAction$="":cursor%=0:pageType%=0
 PROCrankKeys
 REPEAT
-  PROCprogressPage(cursor%)
+  CASE pageType% OF
+    WHEN 0:PROCprogressPage(cursor%)
+    WHEN 1:PROChistoryPage(dayIndex%,days%)
+    WHEN 2:PROCfingerPage(finger%)
+  ENDCASE
   REPEAT
     key$=FNkeyboardKey$(INKEY$(10))
   UNTIL key$<>""
-  IF rankCount%>0 THEN
-    IF key$="P" OR key$=" " cursor%=9*(cursor% DIV 9+1)
-    IF key$=CHR$(138) cursor%+=1
-    IF key$=CHR$(139) cursor%-=1
-    IF cursor%>=rankCount% cursor%=0
-    IF cursor%<0 cursor%=rankCount%-1
-    IF key$=CHR$(13) THEN
-      focusKey$=FNslotKey$(rank%(cursor%))
-      reportAction$="7"
-    ENDIF
+  back%=(key$=CHR$(9))
+  IF pageType%>0 AND (back% OR key$="9") THEN
+    pageType%=0:back%=FALSE
+  ELSE
+    CASE key$ OF
+      WHEN "Q","7":reportAction$=key$
+      WHEN "H":pageType%=1:days%=FNpracticeDays:dayIndex%=0
+      WHEN "F":pageType%=2:finger%=FNweakestFinger
+      OTHERWISE
+        CASE pageType% OF
+          WHEN 0
+            IF key$="X" THEN
+              PROCresetBook
+              PROCrankKeys:cursor%=0
+            ENDIF
+            IF rankCount%>0 THEN
+              IF key$="P" OR key$=" " cursor%=9*(cursor% DIV 9+1)
+              IF key$=CHR$(138) cursor%+=1
+              IF key$=CHR$(139) cursor%-=1
+              IF cursor%>=rankCount% cursor%=0
+              IF cursor%<0 cursor%=rankCount%-1
+              IF key$=CHR$(13) THEN
+                focusKey$=FNslotKey$(rank%(cursor%))
+                reportAction$="7"
+              ENDIF
+            ENDIF
+          WHEN 1
+            IF key$=CHR$(136) AND dayIndex%+1<days% dayIndex%+=1
+            IF key$=CHR$(137) AND dayIndex%>0 dayIndex%-=1
+          WHEN 2
+            IF key$=CHR$(138) finger%=(finger%+1) MOD 9
+            IF key$=CHR$(139) finger%=(finger%+8) MOD 9
+            IF key$=CHR$(13) focusFinger%=finger%:reportAction$="7"
+        ENDCASE
+    ENDCASE
   ENDIF
-  IF key$="X" THEN
-    COLOUR 3
-    PRINT TAB(1,30);"Erase all practice data? Y yes / N no"
-    REPEAT
-      key$=FNkeyboardKey$(INKEY$(10))
-    UNTIL key$="Y" OR key$="N" OR key$=CHR$(9)
-    IF key$="Y" THEN
-      FOR i%=0 TO 327
-        IF i%<>7 learn%(i%)=0
-      NEXT
-      PROClearnSave
-      PROCrankKeys:cursor%=0
-    ENDIF
-  ENDIF
-  IF key$="Q" OR key$="7" reportAction$=key$
-UNTIL key$=CHR$(9) OR reportAction$<>""
+UNTIL back% OR reportAction$<>""
 ENDPROC
+
+DEF PROCresetBook
+LOCAL key$,i%
+COLOUR 3
+PRINT TAB(1,30);"Erase all practice data? Y yes / N no"
+REPEAT
+  key$=FNkeyboardKey$(INKEY$(10))
+UNTIL key$="Y" OR key$="N" OR key$=CHR$(9)
+IF key$<>"Y" ENDPROC
+FOR i%=0 TO 574
+  IF i%<>7 learn%(i%)=0
+NEXT
+PROClearnSave
+ENDPROC
+
+DEF FNpracticeDays
+LOCAL days%
+days%=0
+WHILE days%<28
+  IF learn%(435+5*days%)=0 THEN =days%
+  days%+=1
+ENDWHILE
+=days%
+
+DEF FNdayAgo$(stamp%)
+IF practiceDay%=1 THEN ="This run"
+IF practiceDay%=stamp% THEN ="Today"
+IF practiceDay%=stamp%+1 THEN ="Yesterday"
+=STR$(practiceDay%-stamp%)+" days ago"
+
+DEF FNrateLabel$(base%)
+LOCAL rate%
+rate%=FNpracticeRate(base%)
+IF rate%<0 THEN ="--"
+=STR$(rate%)
+
+DEF PROChistoryPage(selected%,days%)
+LOCAL i%,base%,peak%,x%,accuracy%,speed%,entries%,age$
+CLS
+COLOUR 2
+PRINT TAB(1,0);"HISTORY    Practice days ";STR$(days%);"/28"
+COLOUR 1
+IF days%=0 THEN
+  PRINT TAB(1,9);"Try a lesson to start your chart."
+ELSE
+  entries%=435+5*selected%
+  age$=FNdayAgo$(learn%(entries%))
+  PRINT TAB(1,2);age$;TAB(19,2);"Lessons ";FNshort$(learn%(entries%+4))
+  PRINT TAB(1,3);"Hits ";FNshort$(learn%(entries%+1));"   Misses ";FNshort$(learn%(entries%+2))
+  peak%=0
+  FOR i%=0 TO days%-1
+    speed%=FNpracticeRate(436+i%*5)
+    IF speed%>peak% peak%=speed%
+  NEXT
+  COLOUR 2
+  PRINT TAB(1,5);"Accuracy ";STR$(FNpracticePercent(entries%+1));"%";TAB(24,5);"Max 100%"
+  COLOUR 3
+  PRINT TAB(1,14);FNrateLabel$(entries%+1);" chars/min";TAB(24,14);"Max ";STR$(peak%)
+  GCOL 0,1
+  MOVE 80,612:DRAW 1200,612
+  MOVE 80,324:DRAW 1200,324
+  FOR i%=0 TO days%-1
+    base%=436+i%*5:x%=1164-40*i%
+    accuracy%=FNpracticePercent(base%):speed%=FNpracticeRate(base%)
+    GCOL 0,2
+    IF accuracy%>0 RECTANGLE FILL x%,620,24,accuracy%*2
+    GCOL 0,3
+    IF speed%>0 RECTANGLE FILL x%,332,24,INT(200*speed%/peak%)
+    IF i%=selected% THEN
+      GCOL 0,1
+      RECTANGLE x%-8,612,36,212
+      RECTANGLE x%-8,324,36,212
+    ENDIF
+  NEXT
+  COLOUR 1
+  PRINT TAB(1,23);"Older";TAB(31,23);"Latest"
+  IF days%>1 PRINT TAB(1,25);"Left / Right   Inspect a day"
+  IF practiceDay%=1 PRINT TAB(1,25);"Browser keeps charts across days."
+ENDIF
+COLOUR 2
+PRINT TAB(1,28);"F Fingers    7 Coach    Tab Back"
+ENDPROC
+
+DEF PROCfingerPage(selected%)
+LOCAL i%,base%,accuracy%,row%,colour%
+CLS
+COLOUR 2
+PRINT TAB(1,0);"FINGERS        ";FNlayoutName$
+COLOUR 1
+PRINT TAB(1,2);"Target        Accuracy       chars/min"
+FOR i%=0 TO 8
+  row%=4+2*i%:base%=408+i%*3
+  accuracy%=FNpracticePercent(base%)
+  COLOUR 2
+  IF selected%=i% PRINT TAB(0,row%);">"
+  COLOUR 1
+  PRINT TAB(1,row%);FNfingerName$(i%)
+  IF accuracy%<0 THEN
+    PRINT TAB(23,row%);"--"
+  ELSE
+    colour%=2
+    IF accuracy%<95 colour%=3
+    GCOL 0,colour%
+    IF accuracy%>0 RECTANGLE FILL 480,1000-row%*32,2*accuracy%,16
+    COLOUR colour%
+    PRINT TAB(23,row%);STR$(accuracy%);"%"
+  ENDIF
+  COLOUR 1
+  PRINT TAB(32,row%);FNrateLabel$(base%)
+NEXT
+base%=408+3*selected%
+PRINT TAB(1,22);"Hits ";FNshort$(learn%(base%));"   Misses ";FNshort$(learn%(base%+1))
+PRINT TAB(1,24);"Up/Down choose. Enter trains finger."
+PRINT TAB(1,26);"Amber marks accuracy below 95%."
+COLOUR 2
+PRINT TAB(1,28);"H History    7 Coach    Tab Back"
+ENDPROC
+
+DEF FNreviewLabel$(slot%)
+LOCAL due%
+due%=FNreviewDay(slot%)
+IF due%=0 THEN =""
+IF due%<=practiceDay% THEN ="Due now"
+IF due%=practiceDay%+1 THEN ="Due tomorrow"
+="In "+STR$(due%-practiceDay%)+" days"
 
 DEF PROCprogressPage(cursor%)
 LOCAL total%,accuracy%,i%,row%,slot%,key$,delay$,pages%,page%
@@ -756,6 +1035,7 @@ IF rankCount%>0 pages%=(rankCount%+8) DIV 9
 CLS
 COLOUR 2
 PRINT TAB(1,0);"MY PROGRESS   ";STR$(page%+1);"/";STR$(pages%)
+IF rankCount%>0 PRINT TAB(22,0);FNreviewLabel$(rank%(cursor%))
 COLOUR 1
 PRINT TAB(1,2);"Lessons ";STR$(learn%(0));"   Clean ";STR$(learn%(5))
 PRINT TAB(1,3);"Hits ";FNshort$(learn%(1));"   Misses ";FNshort$(learn%(2))
@@ -781,6 +1061,9 @@ FOR i%=0 TO 8
 NEXT
 COLOUR 1
 PRINT TAB(1,27);"Review falls with each clean hit."
+COLOUR 2
+PRINT TAB(1,26);"H History and charts   F Fingers"
+COLOUR 1
 IF rankCount%>0 PRINT TAB(1,28);"Up/Down select. Enter drills that key."
 COLOUR 2
 PRINT TAB(1,29);"7 Coach   P Page   X Reset   Tab Back"

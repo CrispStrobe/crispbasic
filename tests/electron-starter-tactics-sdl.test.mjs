@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {germanStarterSource} from '../scripts/electron-starter-locale.mjs';
+import {suiteRoot} from './helpers/electron-starter.mjs';
 import {runSDL} from './helpers/electron-starter-sdl.mjs';
 
 test('Tactics starts at setup, corrects a miss, reveals both threats, retries and returns to normal play', async t => {
@@ -39,4 +42,21 @@ test('Fivefold switches opponents and previews both future wins before the first
     const {text} = await runSDL(t,'gomoku','',{main:true,keys:'llttthe q'});
     assert.match(text,/3 Tactician[\s\S]*1 Builder[\s\S]*2 Guard/);
     assert.match(text,/One block fails[\s\S]*Your wins 2[\s\S]*L10 J12[\s\S]*Solved 1\/6/);
+});
+
+test('Bugzap lab teaches a bounce and a breach and returns to a clean quick ten-try game', async t => {
+    const {text} = await runSDL(t,'bugzap','',{main:true,keys:'3ct2z jjjj3jjjrtllq'});
+    assert.match(text,/T lab[\s\S]*TIMING LAB 2[\s\S]*Miss in 1260 ms[\s\S]*Fire now +Hit \+90 in 700 ms/);
+    assert.match(text,/In flight +Hit \+90 in 100 ms[\s\S]*Frame 35[\s\S]*Result +Hit \+90[\s\S]*Drop \+15/);
+    assert.match(text,/Last pass![\s\S]*Frame 25[\s\S]*Too late[\s\S]*TIMING LAB 3 +FROZEN/);
+    assert.match(text,/Too late[\s\S]*TEN TRIES +\.{10}[\s\S]*QUICK[\s\S]*No attempts to review yet/);
+});
+
+test('Bugzap German lab runs frame by frame and returns to Storm without entering the practice result', async t => {
+    const dictionary = JSON.parse(await readFile(new URL('de/bugzap.json',suiteRoot),'utf8'));
+    const {text} = await runSDL(t,'bugzap','PROCmain',{
+        keys:'btpnnr3 jjtllq', transformDefinitions: source => germanStarterSource(source,'bugzap',dictionary)
+    });
+    assert.match(text,/ZEITLABOR 1 +LÄUFT[\s\S]*ZEITLABOR 1 +PAUSE[\s\S]*Im Flug +Treffer \+170 in 160 ms/);
+    assert.match(text,/Ergebnis +Treffer \+170[\s\S]*STURM Rekord 0[\s\S]*Noch keine Versuche/);
 });

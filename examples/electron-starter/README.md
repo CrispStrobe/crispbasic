@@ -53,9 +53,17 @@ try **1**, type `xa`, then press **Tab**, **9** and **Enter**. You just made
 and corrected one mistake on A. The coach now brings A back between other
 keys. Try **8** to start the ten-stage finger course.
 
+On the progress screen, **F** ranks finger performance by the intended
+key and layout. Select a finger and press Enter to drill it. A keyboard
+cannot tell which finger you actually used. **H** charts 28 active days.
+Left and Right inspect individual days. **7** puts due keys first. Correct
+recall spaces reviews by 1, 3, 7, 14, 30 and then 60 days. Missed keys
+return the next day. Extra successful practice cannot postpone a due date.
+
 The browser keeps numbers for KEYBOARD, GREETER and RIVERGAME in local
 storage. This includes the keyboard layout, per-character results, course
-stage, completed river puzzles and prediction scores. Visitor names,
+stage, local practice dates, daily and finger totals, next review dates,
+completed river puzzles and prediction scores. Visitor names,
 phrases, the order of keystrokes and custom exercise text stay out of these
 records. Leave a typing exercise with **Tab** to record your latest attempts
 before closing the page. Select the program and learner while stopped and
@@ -205,27 +213,42 @@ standalone runtime or an original-Electron tape image.
 | Activity | What it offers | Main controls |
 | --- | --- | --- |
 | **INTRO** | Guided cassette and book tours, recorder practice and a running clock. | G opens the index. H there teaches tape controls. B at welcome opens the book. Space opens the browser. |
-| **KEYBOARD** | Timed hunts, ten stages of touch typing and coaching for individual keys. | 1–6 lessons, 7 coach, 8 finger course, 9 progress, 0 custom text. L changes layout. Tab returns to lessons. |
+| **KEYBOARD** | Timed hunts, ten stages of touch typing and coaching for individual keys. | 1–6 lessons, 7 coach, 8 finger course, 9 progress with H history or F fingers, 0 custom text. L changes layout. Tab returns to lessons. |
 | **SKETCH** | Seven inks, mirrored strokes, variable brushes and live previews. | Arrows move. 1–7 ink, 0 erase, 8 travel. L/B/O/T line, box, oval, triangle. Space fills a shape. G previews a bucket fill, R mirrors, E sets width. Enter applies, X cancels, U/Y undo/redo, H helps. |
 | **PIANO** | Compose up to 96 notes and rests, edit phrases, practise by ear. | Tab switches keyboard. Up/down octave. Left/right selects a note. R inserts. 2/4/8 sets length, Space rests, 5 undoes. 6 marks a phrase, 7 loops it, 3 tests your ear. ? shows help. |
-| **DODGEMS** | Cross three rings or navigate streets against a rival that switches to interception on board 4. | H teaches. P starts or pauses. T changes track and V changes rival while paused. Arrows steer, I/O queue a lane, 1–9 set speed. J next junction, N step, B brake, U rewind. |
+| **DODGEMS** | Cross three rings or navigate streets against a rival that switches to interception on board 4. | H teaches. P starts or pauses. T changes track and V changes rival while paused. Arrows steer, I/O queue a lane, 1–9 set speed. J next junction, N step, B brake, U rewind. L compares rivals. |
 | **BIORHYTHMS** | Date arithmetic and three sine waves. A maths exercise with no health prediction. | Return for a sample or enter two dates. Arrows browse, 1–3 isolate, 0 restores all. Z zooms, J jumps, H explains, R edits. |
 | **CLOCK** | Live analogue and digital displays plus a separate six-round practice dial. | Return at hours for noon. 1/2/3 selects a view, 4 resets. L enters a lesson or returns to the running clock. Type four digits or use arrows, then Enter. |
 | **GOMOKU** | Play on a 19 × 19 board or solve six tactics puzzles. | L sets the opponent at setup. T opens puzzles. Tap a cell or move with arrows, E tests, Space plays. H suggests, V marks wins, U undoes. |
 | **MESSAGE** | Cue five demonstrations on a practice recorder. | Space flips the tape. L opens the deck. P plays, S stops, N chooses a target, F advances, R rewinds. |
 | **PATTERNS** | Eight families, construction guides and a comparison bookmark. | Two digits for fans. F family, D preset, J variation. G guides, Space step, U back, S save, B compare. H for help, V full view. |
-| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. L reviews landings. |
-| **BUGZAP** | Choose endless play, ten tries or Storm. | B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps, L reviews attempts. |
+| **MARSLANDER** | Fly successive deliveries. Watch the fuel warning, drift and approach speed. | E starts a 12-site trek. T flies a practice route or hands over. S cycles surveys, V brakes drift. Z or Y tilts left, X right. Space gives a short burn. B toggles sustained thrust, 0 levels, N takes off, H explains. L reviews landings. |
+| **BUGZAP** | Choose endless play, ten tries or Storm. | T opens the timing lab. B enters Storm. Dodge the spark after it locks on. C selects the challenge. Z/X moves, Space fires. Speed 1 adds a lead marker. 1–3 restarts at the chosen speed. P pauses, H helps, L reviews attempts. |
 | **ISLAND** | Change the weather, investigate waves or sail through three courses. | 1/2/3 sets the sky. A resumes, T adds wind, B shows a boat. W opens waves, S sailing, G suggests a route, H helps. |
 | **PLANETS** | Measure moon overlap or experiment with four elliptical orbits. | 1/2 near or far. J next contact. V switches to orbits. Select 1–4 and vary eccentricity with E. A/F nearest or farthest. Arrows step or tilt, H explains. |
 | **BYE** | Edit and perform a five-line farewell loop. | L opens the workshop. E edits, arrows change repeat count and pitch, 1–3 choose ink, S steps, R runs and U undoes. Enter performs. |
-| **GREETER** | Give eight visitors their own replies for four moods. Predict the result of a change. | Enter a name. N changes visitor, T teaches, S changes voice. L edits rules, G applies a mood, P tests a prediction. |
-| **RIVERGAME** | Solve five puzzles, explain unsafe moves and compare routes. | L opens the lab. Choose 1–5, C predicts, T replays. At the river 0 travels alone, F/C/G chooses cargo. Space confirms, H hints, U undoes. |
+| **GREETER** | Give eight visitors their own replies for four moods. Predict the result of a change. | Enter a name. D designs priority rules. N changes visitor, T teaches, S changes voice. L edits rules, G applies a mood, P tests a prediction. |
+| **RIVERGAME** | Solve five puzzles, explain unsafe moves and compare routes. | D builds a puzzle, K in the editor loads a code. L opens the lab. Choose 1–5, C predicts, T replays. At the river 0 travels alone, F/C/G chooses cargo. Space confirms, H hints, U undoes. |
 | **TURTLE** | Two independent sketchbooks with their own pen, colour and undo history. | GRID opens the numbered field, FREE the drawing canvas. ? suggests a route in GRID. NEXT changes goal. PAINT X stamps each step. TO and DO define and run shapes. LIST shows them. |
 | **SOLVER** | Walk an editable maze, compare your step count with a shortest path and watch the search. | 1–7 selects a small maze, 8/9/0 a large one. T walks. LAB compares 24 robots. G toggles free walking there. Return opens commands. Blank Return goes back. In the editor Space toggles a wall, P runs and N steps. |
 
 **Q** exits most activities. In KEYBOARD custom typing, coaching and finger drills use **Tab**, then **Q**. At a text prompt press Return as well. Names in GREETER and game records last for the current visit.
 Use the browser project buttons before leaving PIANO or SKETCH to keep your work.
+
+## Six things to try in the new workshops
+
+| Activity | Experiment |
+| --- | --- |
+| KEYBOARD | Make a mistake in **1**, correct it, then press **Tab 9 F**. Select the affected finger and press Enter. Try **9 H** after a second day. |
+| DODGEMS | Press **T J I L**. Use **V** to compare three rivals from the same position. Try **–** to cross an extra lane. **8 Enter** starts a fresh practice run at full pursuit speed. |
+| BUGZAP | Press **T 2 Z Space**. Read the prediction and press **J** four times. A bounce earns 90 points at frame 35. **T** leaves practice. |
+| MARSLANDER | Press **E**. Map the yellow sites, using **N** to advance when all four have stars. The next map keeps your fuel. Finish all 12. |
+| GREETER | Enter a name, then **D 1 4 0 0** and a reply. Add a more specific rule with **2 2 2 1**. Does it ever win? Move it up with **U 2**. |
+| RIVERGAME | Type **D K 00157** and press Enter. Both banks look safe, yet there is no route. Toggle **2**, then Enter to play the repair. |
+
+See [the two worked lessons](specs/authoring.md) for the rule vocabulary
+and puzzle codes, and [the game notes](specs/games.md) for the practice
+controls, fuel awards and a complete route through the three maps.
 
 ## Try a decision twice
 

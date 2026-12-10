@@ -41,9 +41,7 @@
   "U rewinds up to eight junctions,": "U bis zu acht Kreuzungen zurück,",
   "even after a crash. V starts fresh:": "auch nach dem Unfall. V wechselt:",
   "solo, chase, intercept, campaign.": "Solo, Jagd, Abfangen, Turnier.",
-  "T starts the other course.": "T startet die andere Strecke.",
   "H back to pause     Q quit": "H zurück zur Pause     Q Ende",
-  "CIRCUIT COURIER     H help    Q quit": "KURIER AUF TOUR      H Hilfe  Q Ende",
   "TAIL": "FOLGEN",
   "CHASE": "JAGD",
   "INTERCEPT": "ABFANGEN",
@@ -66,5 +64,16 @@
   "P/SPACE pause   1 per dot + 1/board": "P/Leer Pause   1 je Punkt + 1/Runde",
   "Crash next step! Turn or rewind.": "Gleich kracht es! Lenke oder U.",
   "Next step: red waits": "Nächster Zug: Rot wartet",
-  "Next step: red moves to square": "Nächster Zug: Rot zum Quadrat"
+  "Next step: red moves to square": "Nächster Zug: Rot zum Quadrat",
+  "CIRCUIT COURIER  L lab  H help  Q quit": "KURIER AUF TOUR  L Labor H Hilfe Q aus",
+  "T other course. L compare rivals.": "T Strecke. L Gegner vergleichen.",
+  "TRAFFIC LAB    16 steps    V swap": "VERKEHRSLABOR  16 Schritte  V Wechsel",
+  "+/- speed ": "+/- Tempo ",
+  "Same turn. Watch white and red.": "Gleiche Lenkung. Weiß und Rot folgen.",
+  "RIVAL       MOVES    GAP    CRASH": "GEGNER      ZÜGE     ABST.  UNFALL",
+  "Gap is the closest grid distance.": "Abstand ist die kleinste Lücke.",
+  "Crash shows the first unsafe step.": "Unfall zeigt den ersten Zusammenstoß.",
+  "1-9 pick a fresh practice board": "1-9 neue Trainingsrunde wählen",
+  "Enter starts practice on board ": "Enter startet Training in Runde ",
+  "L back to pause             Q quit": "L zurück zur Pause          Q Ende"
 }

@@ -55,13 +55,11 @@
   "Reverse + B: brake. T: take over": "Gegenlenken + B. T: selbst fliegen",
   "N: launch. T: take control": "N: Start. T: selbst fliegen",
   "Practice flight. R: scored run": "Training. R: mit Wertung",
-  "T: watch a flight   S: survey": "T: Flug ansehen   S: Karte erkunden",
   ". Next leg soon": ". Gleich geht es weiter",
   "Too close. No award. N: take off": "Zu nah. Keine Punkte. N zum Abheben",
   "T flies 3 legs. T again to pilot.": "T zeigt 3 Flüge. T: selber fliegen",
   "V brakes drift in survey mode.": "V bremst Drift im Kartenmodus.",
   "N launches. Earn 30 fuel per stop.": "N startet. Je Ziel 30 Treibstoff.",
-  "S: cycle 3 maps. Edges wrap.": "S: drei Karten mit Umlauf am Rand.",
   "Yellow sites meet the MIN range.": "Gelb: Abstand reicht aus (MIN).",
   "New site +500. Soft stop +10 fuel": "Neu +500. Sanft +10 Treibstoff",
   "at 20 down, 10 drift, 5 tilt max.": "bis 20 ab, 10 Drift, 5 Neigung.",
@@ -93,5 +91,12 @@
   "Aim for a yellow pad next time.": "Versuche es mit einem gelben Ziel.",
   "Check every ! and both feet.": "Prüfe jedes ! und beide Füße.",
   "Left older   Right newer   Last 12": "Links älter  Rechts neuer   Letzte 12",
-  "L or Space back             Q quit": "L oder Leer zurück          Q Ende"
+  "L or Space back             Q quit": "L oder Leer zurück          Q Ende",
+  "TREK ": "TOUR ",
+  "T: watch a flight  S: map  E: trek": "T: Flug ansehen  S: Karte  E: Tour",
+  "All 12 mapped! L log  E new trek": "Alle 12 erfasst! L Log  E neue Tour",
+  "N to map ": "N zur Karte ",
+  ". Keep fuel and score!": ". Tank und Punkte bleiben!",
+  "S maps. E trek. Edges wrap.": "S Karten. E Tour. Rand umlaufend.",
+  "E: 12 sites. +20 fuel per new site": "E: 12 Ziele. Je neuem Ziel +20."
 }
