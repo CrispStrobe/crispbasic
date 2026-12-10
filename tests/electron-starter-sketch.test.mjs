@@ -81,3 +81,31 @@ PROCsketchReplay
     assert.ok(bytes.includes(cyan), 'second retained stroke is drawn in cyan');
     assert.equal(bytes.includes(Buffer.from([18, 0, 3])), false, 'removed yellow stroke is not redrawn');
 });
+
+test('starter sketch: redo restores ink and endpoint across pen-up travel and changed settings', async t => {
+    const result = await runBasic(t, 'sketch', `
+PROCsketchInit
+PROCsketchKey("D"):PROCsketchKey("2"):PROCsketchKey("W")
+PROCsketchKey("U"):PROCsketchKey("P"):PROCsketchKey("A"):PROCsketchKey("3")
+PRINT sketchCount%;",";sketchStored%;",";sketchX%;",";sketchY%
+PROCsketchKey("Y")
+PRINT sketchCount%;",";sketchX%;",";sketchY%;",";sketchLines%(1,4);",";sketchColour%;",";sketchPen%;",";sketchMark%;",";sketchRedraw%
+PROCsketchKey("Y")
+PRINT sketchCount%;",";sketchStored%;",";sketchMark%;",";sketchRedraw%
+`);
+    assert.deepEqual(lines(result), ['1,2,640,480', '2,656,496,2,3,0,0,-1', '2,2,0,0']);
+});
+
+test('starter sketch: drawing a new branch or clearing invalidates redo without retaining stale ink', async t => {
+    const result = await runBasic(t, 'sketch', `
+PROCsketchInit
+PROCsketchKey("D"):PROCsketchKey("2"):PROCsketchKey("W"):PROCsketchKey("D")
+PROCsketchKey("U"):PROCsketchKey("U")
+PRINT sketchCount%;",";sketchStored%
+PROCsketchKey("3"):PROCsketchKey("S"):PROCsketchKey("Y")
+PRINT sketchCount%;",";sketchStored%;",";sketchX%;",";sketchY%;",";sketchLines%(1,4)
+PROCsketchKey("U"):PROCsketchKey("C"):PROCsketchKey("Y")
+PRINT sketchCount%;",";sketchStored%;",";sketchMark%
+`);
+    assert.deepEqual(lines(result), ['1,3', '2,2,656,464,3', '0,0,0']);
+});

@@ -196,7 +196,11 @@ COLOUR 2:PRINT TAB(1,2);FNmenuUpper$(menuNames$(index%))
 COLOUR 3:PRINT TAB(1,4);menuNotes$(index%)
 COLOUR 1:PRINT TAB(1,7);"CONTROLS"
 COLOUR 3:PRINT TAB(1,9);menuControls$(index%)
-PRINT TAB(1,11);"Q returns here from the activity."
+IF index%=17 THEN
+  PRINT TAB(1,11);"Q exits from the welcome screen."
+ELSE
+  PRINT TAB(1,11);"Q returns here from the activity."
+ENDIF
 COLOUR 1:PRINT TAB(1,14);"TRY THIS"
 COLOUR 3:PRINT TAB(1,16);menuTry$(index%)
 COLOUR 1:PRINT TAB(1,19);"EXPLORE THE CODE"

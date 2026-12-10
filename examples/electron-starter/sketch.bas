@@ -24,13 +24,14 @@ ON
 ENDPROC
 
 DEF PROCsketchInit
+PRIVATE allocated%
 sketchLimit%=512
-DIM sketchLines%(511,4)
+IF NOT allocated% DIM sketchLines%(511,4):allocated%=TRUE
 sketchX%=640:sketchY%=480
 sketchOldX%=sketchX%:sketchOldY%=sketchY%
 sketchPen%=TRUE:sketchColour%=1:sketchStep%=16
-sketchMark%=FALSE:sketchRedraw%=FALSE:sketchCount%=0
-sketchNotice$="Draw, lift the pen, change ink, undo."
+sketchMark%=FALSE:sketchRedraw%=FALSE:sketchCount%=0:sketchStored%=0
+sketchNotice$="Draw, lift the pen, undo and redo."
 ENDPROC
 
 DEF FNsketchClamp(value%,minimum%,maximum%)
@@ -57,6 +58,8 @@ IF sketchMark% THEN
   sketchLines%(sketchCount%,3)=sketchY%
   sketchLines%(sketchCount%,4)=sketchColour%
   sketchCount%+=1
+  REM A new stroke replaces the undone branch; pen-up travel keeps redo.
+  sketchStored%=sketchCount%
 ENDIF
 ENDPROC
 
@@ -88,6 +91,7 @@ IF key$="-" OR key$="[" THEN
   sketchNotice$="Fine: 4   Normal: 16   Coarse: 64"
 ENDIF
 IF key$="U" PROCsketchUndo
+IF key$="Y" PROCsketchRedo
 IF key$="C" PROCsketchResetPicture
 ENDPROC
 
@@ -102,11 +106,24 @@ sketchX%=sketchLines%(sketchCount%,0)
 sketchY%=sketchLines%(sketchCount%,1)
 sketchOldX%=sketchX%:sketchOldY%=sketchY%
 sketchRedraw%=TRUE
-sketchNotice$="Last stroke removed. Earlier ink stays."
+sketchNotice$="Last stroke removed. Y restores it."
+ENDPROC
+
+DEF PROCsketchRedo
+sketchMark%=FALSE
+IF sketchCount%>=sketchStored% THEN
+  sketchNotice$="Nothing to redo. U undoes a stroke."
+  ENDPROC
+ENDIF
+sketchX%=sketchLines%(sketchCount%,2)
+sketchY%=sketchLines%(sketchCount%,3)
+sketchOldX%=sketchX%:sketchOldY%=sketchY%
+sketchCount%+=1:sketchRedraw%=TRUE
+sketchNotice$="Stroke restored with its original ink."
 ENDPROC
 
 DEF PROCsketchResetPicture
-sketchCount%=0:sketchMark%=FALSE:sketchRedraw%=TRUE
+sketchCount%=0:sketchStored%=0:sketchMark%=FALSE:sketchRedraw%=TRUE
 sketchNotice$="Canvas cleared. Your pen settings stay."
 ENDPROC
 
@@ -174,7 +191,7 @@ pen$="UP"
 IF sketchPen% pen$="DOWN"
 COLOUR 1
 PRINT TAB(28,28);"P PEN ";pen$
-PRINT TAB(0,29);"WASD/arrows move  +/- step  U undo"
+PRINT TAB(0,29);"WASD/arrows  +/- step  U undo  Y redo"
 PRINT TAB(0,30);"C clear  Q quit  Lift pen to move"
 ENDPROC
 

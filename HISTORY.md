@@ -4,6 +4,33 @@ This history covers the compiler, runtime and delivery work recorded through 10 
 
 ## Electron-inspired starter collection
 
+### 10 December: discovery, composing and guided experimentation
+
+PR #156 gained a second substantial pass across eight activities. INTRO now
+supports arrows, complete names, remembered selection, activity cards and a
+first-tour guide; the package launcher provides help, listing and activity
+information without starting a runtime. TURTLE adds readable commands,
+sequences, bounded repeats, coloured recipes and whole-command undo. Its real
+input control scrolls long commands and refuses overflow before execution.
+SKETCH adds redo while preserving each stroke's original ink.
+
+PIANO adds eighth-note rests, score deletion, adjustable tempo and playback
+highlighting with fractional timing. RIVERGAME gains original character art,
+crossing undo and optional next-move hints from its actual state graph. SOLVER
+adds three teaching layouts and responsive run/pause/step/stop controls, with
+separate frontier, explored and path displays. MARSLANDER gains flight
+instruments, specific crash feedback and help; BUGZAP gains speed options,
+bounded streak bonuses, hit effects and help. Help restores the prior pause
+state in both games.
+
+The new behavior is independently authored. Historical observations, original
+hardware compatibility, compiled execution and consumer adoption remain
+separate. Native state regressions, actual SDL input/render/audio checks and
+relocated package journeys are recorded in the
+[second qualification](validation/electron-starter-polish-20261210/README.md),
+along with source/runtime hashes and reproducible screenshots. The earlier
+qualification below remains an identifiable record of its own source revision.
+
 ### 10 December: activity and collection improvements
 
 Eleven activities gained substantial improvements: three keyboard lessons with

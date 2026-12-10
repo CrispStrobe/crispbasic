@@ -160,14 +160,14 @@ PROCturtleReset:PROCturtleTravel(100)
 PRINT STR$(turtleLines%);",";STR$(turtleFromX(0));",";STR$(turtleToX(0))
 turtlePen%=0:PROCturtleTravel(100)
 PRINT STR$(turtleLines%);",";STR$(turtleX)
-turtlePen%=-1:turtleLines%=2048:PROCturtleTravel(10)
+turtlePen%=-1:turtleLines%=512:PROCturtleTravel(10)
 PRINT STR$(turtleLines%);",";STR$(turtleX);",";STR$(turtleFull%)
 turtlePen%=0:PROCturtleTravel(-10)
 PRINT STR$(turtleLines%);",";STR$(turtleX);",";STR$(turtleFull%)
 PROCturtleReset
 PRINT STR$(turtleLines%);",";STR$(turtleFull%)
 `);
-    assert.deepEqual(lines(result), ['1,640,740', '1,840', '2048,840,-1', '2048,830,0', '0,0']);
+    assert.deepEqual(lines(result), ['1,640,740', '1,840', '512,840,-1', '512,830,0', '0,0']);
 });
 
 test('solver finishes the original maze and traces its route without entering walls', async t => {

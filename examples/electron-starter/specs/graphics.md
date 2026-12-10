@@ -55,12 +55,14 @@ Up to **512 strokes** retain their start, end and original colour. Pen-up
 movement and attempts to move beyond an already reached boundary add no stroke.
 **U** removes the latest stroke, returns the cursor to its start, and redraws
 all earlier strokes in their original colours. It preserves current pen and
-ink settings. **C** clears the drawing while preserving cursor and settings.
+ink settings. **Y** redoes the removed stroke with its original endpoints and
+ink. Pen-up travel and changed settings retain redo; a new ink stroke discards
+the redo branch. **C** clears the drawing and redo while preserving cursor and settings.
 When full, pen-down movement is refused without painting unrecorded ink; the
 message offers undo, clear or pen-up travel. Empty undo is harmless.
 
 `PROCsketchMove` retains the existing coordinate/`sketchMark%` contract;
-`PROCsketchKey` changes state without drawing. `PROCsketchUndo`,
+`PROCsketchKey` changes state without drawing. `PROCsketchUndo`, `PROCsketchRedo`,
 `PROCsketchResetPicture` and `PROCsketchReplay` implement bounded history and
 redrawing. The graphics cursor is removed before edits and restored afterwards.
 
@@ -73,19 +75,37 @@ highlight the latest note. The sound pitch is `53 + 48*(octave-4) + 4*index`;
 index 12 is labelled as the following octave's C. `FNpianoPitch(index)` keeps
 the octave-4 convenience interface; invalid indices or octaves return -1.
 
-The two-row score retains the latest **24 notes together with their octaves**;
-adding another drops the oldest pair. **N** toggles note printing: sound still
+The two-row score retains the latest **24 notes or rests**, together with each
+note's octave. **Space** inserts a silent eighth-note rest. Adding another slot
+drops the oldest entry. **Z**, Backspace or Delete removes the last retained
+entry and stops playback; it does not restore an already discarded oldest
+entry. **N** toggles note printing: sound still
 plays while printing is off, and the existing score remains. Staff placement
 shows pitch class, with an explicit octave digit beneath each note. It is an
 illustrative musical sketchbook, not full conventional multioctave notation.
 
-**P** plays or stops one pass through the retained notes at a fixed 200 ms
-spacing; original keystroke timing is not recorded. Live note input interrupts
-playback. **C** clears the score and stops sound; Q also silences it. Notes use
+**P** plays or stops one pass through the score. **+ / -** (with **=** as an
+increase alias) changes tempo in ten-BPM increments, bounded to **40–240 BPM**.
+Each slot is an eighth note, lasting `3000 / BPM` centiseconds. The default is
+150 BPM, preserving the previous 200 ms spacing. Original keystroke timing is
+not recorded. A drawn flag identifies each note's duration, and rests have a
+separate symbol. The active score slot stays highlighted for its full duration,
+including the last slot; playback then clears the highlight and silences the
+voice. Tempo changes take effect after the current slot.
+
+Live notes, rests and deletion interrupt playback. **C** clears the score and
+stops sound while preserving tempo and octave; Q also silences it. Notes use
 one immediately flushed synthesis channel, so this is not a polyphonic piano.
-`PROCpianoRecord`, `PROCpianoPlayStart`, `PROCpianoPlayStep` and
-`FNpianoPitchAt` expose the same score/playback state used by the interactive
-loop. Playback timing handles signed timer wrap.
+Rests and stop operations flush that voice to zero amplitude without closing
+and reopening the mixer. SOUND's 1/20-second durations round upward; each grid
+boundary flushes the old voice. Fractional centisecond deadlines avoid
+cumulative rounding drift, handle signed TIME wrap, and space notes after a
+stalled frame rather than releasing a backlog in a burst.
+
+`PROCpianoRecord`, `PROCpianoStore`, `PROCpianoUndo`, `PROCpianoTempo`,
+`PROCpianoPlayStart`, `PROCpianoPlayAt`, `PROCpianoPlayStep`, `PROCpianoSound`
+and `FNpianoPitchAt` expose the same score/playback state used by the interactive
+loop. `FNpianoTicks` and `FNpianoDuration` express the two clock units explicitly.
 
 ## PATTERNS
 
@@ -149,9 +169,9 @@ input testable without graphics.
 | Test file | Contract exercised |
 | --- | --- |
 | [electron-starter-graphics.test.mjs](../../../tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
-| [electron-starter-sketch.test.mjs](../../../tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo, capacity/recovery, and actual native VDU colours during replay. |
-| [electron-starter-music.test.mjs](../../../tests/electron-starter-music.test.mjs) | Octave bounds, note/octave pairing, 24-note retention, printing toggle, playback completion/interruption and timer wrap. |
-| [electron-starter-sdl.test.mjs](../../../tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames and changing piano samples from the SDL audio mixer. |
+| [electron-starter-sketch.test.mjs](../../../tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo/redo branches, capacity/recovery, and actual native VDU colours during replay. |
+| [electron-starter-music.test.mjs](../../../tests/electron-starter-music.test.mjs) | Octave bounds, note/rest/octave pairing, 24-slot retention, deletion, printing toggle, tempo boundaries, playback completion/interruption, stalled frames and timer wrap. |
+| [electron-starter-sdl.test.mjs](../../../tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames, changing piano samples and a note-to-rest transition through the SDL audio mixer. |
 | [electron-starter-launch.test.mjs](../../../tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
 
 These checks establish the stated modern implementation contracts. They do not

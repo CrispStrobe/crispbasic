@@ -34,9 +34,11 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ### Electron-inspired starter collection
 
-The [10 December upgrade record](validation/electron-starter-20261210/README.md)
-covers the improved games, lessons, music/drawing tools, returning launcher and
-shared clock. Completed work is in [HISTORY.md](HISTORY.md).
+The [current 10 December record](validation/electron-starter-polish-20261210/README.md)
+covers keyboard browsing, activity cards, turtle commands/undo, piano composing,
+puzzle hints/stepping, arcade feedback and the returning launcher. The
+[earlier record](validation/electron-starter-20261210/README.md) covers the first
+activity upgrade and shared clock. Completed work is in [HISTORY.md](HISTORY.md).
 
 - [ ] **Observe and implement BYE.** Record its visible closing sequence and exit behaviour, independently author the activity, and qualify standalone and menu launch/exit. Keep the physical tape edition unverified until separately established.
 - [ ] **Close the remaining game comparison gaps.** Obtain a cassette-specific DODGEMS screen and observe its high-speed forced-turn rule. Compare GOMOKU AI/win timing and MARSLANDER/BUGZAP movement, collisions and scoring with visible behaviour. Write bounded briefs before changing the new implementations; preserve the distinction between documented rules and invented physics. [Current gap matrix](examples/electron-starter/VISUAL-REVIEW.md)

@@ -46,9 +46,9 @@ const starterGraphicsFiles = new Map([
     ['biorhythms', 33, 6], ['bugzap', 19, 8], ['clock', 34, 20],
     ['dodgems', 20, 8], ['gomoku', 21, 8], ['greeter', 31, 6],
     ['island', 24, 23], ['keyboard', 20, 12], ['marslander', 19, 8],
-    ['message', 22, 6], ['patterns', 19, 22], ['piano', 20, 8],
-    ['planets', 25, 22], ['rivergame', 14, 6], ['sketch', 19, 23],
-    ['solver', 14, 6], ['turtle', 137, 6]
+    ['message', 22, 6], ['patterns', 19, 22], ['piano', 19, 8],
+    ['planets', 25, 22], ['rivergame', 15, 10], ['sketch', 19, 23],
+    ['solver', 14, 8], ['turtle', 292, 8]
 ].map(([name, line, column]) => [`examples/electron-starter/${name}.bas`, {line, column}]));
 const starterSDLFiles = new Set([...starterGraphicsFiles.keys(), 'examples/electron-starter/intro.bas']);
 // These source fixtures exercise an explicitly linked SDK. Without the
@@ -65,7 +65,7 @@ const compilerRefusals = new Map([
     ...[...starterGraphicsFiles].map(([filename, location]) => [`file:${filename}`,
         {code: 'unsupported-graphics-target', ...location, token: 'graphics host'}]),
     ['file:examples/electron-starter/intro.bas',
-        {code: 'unsupported-chain', line: 123, column: 1, token: 'native SDL renderer'}],
+        {code: 'unsupported-chain', line: 268, column: 1, token: 'native SDL renderer'}],
     // Revision-5 OS commands: native programs read host values locally, so
     // the first native refusal is the filesystem command without file I/O;
     // board targets stop at the first host value, which needs the graphics host.

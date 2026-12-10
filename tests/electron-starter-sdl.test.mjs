@@ -6,13 +6,13 @@ import {runSDL} from './helpers/electron-starter-sdl.mjs';
 const journeys = {
     intro: 'xN\rQ\r',
     keyboard: '1asdfjkl;1234567890 aA sS dD fF zZ a small step starts a long journeyQ',
-    sketch: 'ddwwp2sspcQ', piano: 'awsedftgyhujk]anp[pcaQ',
-    dodgems: 'dwasrQ', marslander: 'awdrQ', bugzap: 'ad rQ', gomoku: 'd w rQ',
+    sketch: 'ddwwuyp2sspcQ', piano: 'a s+d-] kZp ppQ',
+    dodgems: 'dwasrQ', marslander: 'hph0awdpprQ', bugzap: '1ad hph3x2pprQ', gomoku: 'd w rQ',
     clock: '99\r23\r59\r58\rR0\r0\r0\rQ',
     biorhythms: '29/02/1900\r29/02/2000\r01/03/2000\rQ',
     message: 'xQ', patterns: 'nrQ', island: 'Q', planets: 'Q',
-    greeter: 'Chris\rGS3GQ', rivergame: 'c0fcg0cRQ',
-    turtle: 'F 100\rL 90\rU\rF 50\rD\rQ\r', solver: 'd cprQ'
+    greeter: 'Chris\rGS3GQ', rivergame: 'h0uchc0fcg0cuhRQ',
+    turtle: 'repeat 4 [f 140; l 90]\rink 3\rstar\rz\rh\r HOME\rspiral\rq\r', solver: '3npnpnx2n pQ'
 };
 
 for (const [name, keys] of Object.entries(journeys)) test(`${name}: real SDL main accepts input and exits`, {timeout: 30000}, async t => {
@@ -67,4 +67,21 @@ test('piano notes reach the SDL audio mixer', async t => {
         'SOUND 17,-12,FNpianoPitch(FNpianoIndex("A")),5\nWAIT 35\nSOUND OFF', {recordAudio: true});
     assert.ok(audio.length > 1024, 'audio callback produced samples');
     assert.ok(new Set(audio).size > 8, 'tone changes sample values; silence is insufficient');
+});
+
+test('piano rest flushes a sounding note through the actual activity audio procedure', async t => {
+    const {audio} = await runSDL(t, 'piano', `
+PROCpianoInit:PROCpianoTempo(-110)
+PROCpianoAction("A"):PROCpianoSound
+WAIT 12
+PROCpianoAction(" "):PROCpianoSound
+WAIT 30
+SOUND OFF
+`, {recordAudio: true});
+    assert.ok(audio.length > 16384, 'record both the tone and the rest');
+    assert.ok(new Set(audio.subarray(0, -8192)).size > 8, 'the note actually sounded');
+    const tail = audio.subarray(-8192);
+    const samples = new Set();
+    for (let offset = 0; offset + 1 < tail.length; offset += 2) samples.add(tail.readInt16LE(offset));
+    assert.equal(samples.size, 1, 'the rest leaves a constant silence baseline instead of a continuing tone');
 });

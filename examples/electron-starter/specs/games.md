@@ -65,8 +65,10 @@ text are newly authored. Two pads occupy x=220..410 at height 170 and
 x=805..1020 at height 225. The yellow pad marks the next scoring destination.
 
 **Y/X**, **A/D** or left/right rotate the craft; **Space**, **W** or up requests
-thrust. Tilt is limited to 65 degrees in either direction. **P** pauses physics
-and flight controls. The main loop uses fixed 0.02-second physics steps and
+thrust. **0** levels the hull. Tilt is limited to 65 degrees in either direction.
+**P** pauses physics and flight controls. **H** opens a flight guide, freezing
+the simulation; closing it restores the prior pause state. P is ignored while
+the guide is open. The main loop uses fixed 0.02-second physics steps and
 bounded catch-up work. Gravity, thrust, fuel use, command lifetime and movement
 units are implementation choices, not a reconstruction of historical physics.
 Both rotating landing feet are checked along their swept paths, including
@@ -89,8 +91,14 @@ numerical distance are new choices. Awards accumulate only once per landing.
 **N** takes off from the actual landed position, retaining the score and fuel;
 it does not teleport the craft into a fresh descent. A safe non-scoring return
 can also take off again. R starts a new flight with full fuel and zero score.
-The screen retains terrain after a crash and shows fuel, speeds, target and
-landing outcome. Tests cover continuous takeoff, scoring and refuelling,
+The session best survives restart. The screen retains terrain after a crash
+and reports the relevant landing-speed, tilt, pad or flight-boundary problem.
+The instruments show a fuel gauge, altitude above the ground under the hull,
+signed lateral drift, descent speed, tilt and the next pad's direction. A
+READY indicator means the speed and tilt thresholds are satisfied; both feet
+still need to reach a pad. Pad numbers and a deterministic starfield are new
+presentation choices. Tests cover these instruments, help/pause restoration,
+continuous takeoff, scoring and refuelling,
 non-scoring returns, alternate-pad progression, pause, boundary speeds, finite
 fuel, and swept terrain contacts.
 
@@ -100,21 +108,30 @@ A small white launcher, outlined bug and long white beam appear on a sparse
 black field. **Z/X**, **A/D** or left/right move the launcher; **Space**, **W** or
 up fires. One beam may be active at a time. **P** freezes movement, firing and
 physics. R clears the current score, shot count and hit count while retaining
-this activity session's best score.
+this activity session's best score. **1/2/3** starts a fresh attempt at trainer,
+normal or quick speed, preserving the best. These multiply bug speed by 0.65,
+1 or 1.25; the default is normal. **H** opens a range guide and restores the
+previous pause state when closed. P is ignored while the guide is open.
 
 The bug sweeps horizontally, drops at each edge, and becomes faster with each
-completed round, up to a finite cap. Each hit scores 25 times the round and
-starts a fresh, higher bug. Reaching the defended height ends the game. These
+completed round, up to a finite cap of 255 units/second before the selected
+multiplier. Each hit scores 25 times the round plus a consecutive-hit bonus:
+0, 5, 10, 15, then 20 points, capped thereafter. A missed beam clears the streak
+without changing the accumulated score. A hit starts a fresh, higher bug and
+shows its award with a short expanding burst. Reaching the defended height
+ends the game. These
 movement, scoring and progression rules are independently designed.
 
 The beam extends up to 220 logical units behind its tip, clipped at the launch
 height. Collision intersects horizontal and vertical relative-motion intervals,
 so a bug crossing the beam between frames can still be hit. Physics uses fixed
 0.02-second steps, bounded catch-up work and short repeated movement commands.
-The display shows score, round, best and hit rate; before any shot the hit-rate
+The display shows score, round, best, streak, readiness, selected speed and
+hit rate, with a danger line and warning as the bug descends. Before any shot the hit-rate
 function returns 100, thereafter it reports integer `100 * hits / shots`.
 Tests cover movement and speed bounds, one-shot gating, moving-target swept
-hits and misses, defeat, pause, shot accounting and retained best score.
+hits and misses, bounded streak bonuses, defeat, help/pause state, difficulty
+changes, shot accounting and retained best score.
 
 ## GOMOKU — Fivefold
 

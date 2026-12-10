@@ -4,55 +4,82 @@ PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,cursorX%,cursorY%,quit%
+LOCAL key$
 MODE 1
+PROCmazePalette
 PROCmazeInit
-cursorX%=1:cursorY%=1:quit%=0
+mazeQuit%=0
 REPEAT
-PROCmazeDraw(cursorX%,cursorY%)
-REPEAT
-key$=INKEY$(10)
-UNTIL key$<>""
-IF key$="q" OR key$="Q" THEN quit%=-1
-IF key$="w" OR key$="W" THEN IF cursorY%<9 THEN cursorY%+=1
-IF key$="s" OR key$="S" THEN IF cursorY%>1 THEN cursorY%-=1
-IF key$="a" OR key$="A" THEN IF cursorX%>1 THEN cursorX%-=1
-IF key$="d" OR key$="D" THEN IF cursorX%<15 THEN cursorX%+=1
-IF key$="r" OR key$="R" THEN PROCmazeInit:cursorX%=1:cursorY%=1
-IF key$="c" OR key$="C" THEN PROCmazeClear
+  PROCmazeDraw(mazeCursorX%,mazeCursorY%)
+  key$=INKEY$(3)
+  PROCmazeKey(key$)
+  IF NOT mazeQuit% PROCmazeTick
+UNTIL mazeQuit%
+ENDPROC
+
+DEF PROCmazePalette
+OFF
+COLOUR 0,13,20,34
+COLOUR 1,59,160,157
+COLOUR 2,248,194,88
+COLOUR 3,231,236,230
+COLOUR 3
+ENDPROC
+
+DEF PROCmazeKey(key$)
+LOCAL code%
+IF key$="" ENDPROC
+code%=ASC(key$)
+IF code%>=97 AND code%<=122 key$=CHR$(code%-32)
+IF key$="Q" THEN mazeQuit%=-1:ENDPROC
+IF key$="P" THEN
+  IF mazeSearch%<>0 THEN PROCmazeSearchStart ELSE mazePaused%=NOT mazePaused%
+  ENDPROC
+ENDIF
+IF key$="N" THEN
+  IF mazeSearch%<>0 PROCmazeSearchStart
+  mazePaused%=-1:PROCmazeSearchStep
+  ENDPROC
+ENDIF
+IF key$="X" THEN PROCmazeForget:ENDPROC
+IF key$="R" OR key$="1" THEN PROCmazeInit:ENDPROC
+IF key$="C" OR key$="2" THEN PROCmazeClear:ENDPROC
+IF key$="3" THEN PROCmazeGates:ENDPROC
+IF key$="W" OR code%=139 THEN IF mazeCursorY%<9 mazeCursorY%+=1
+IF key$="S" OR code%=138 THEN IF mazeCursorY%>1 mazeCursorY%-=1
+IF key$="A" OR code%=136 THEN IF mazeCursorX%>1 mazeCursorX%-=1
+IF key$="D" OR code%=137 THEN IF mazeCursorX%<15 mazeCursorX%+=1
 IF key$=" " THEN
-IF NOT FNmazeEndpoint(cursorX%,cursorY%) THEN
-maze%(cursorX%,cursorY%)=1-maze%(cursorX%,cursorY%)
-PROCmazeForget
+  IF NOT FNmazeEndpoint(mazeCursorX%,mazeCursorY%) THEN
+    maze%(mazeCursorX%,mazeCursorY%)=1-maze%(mazeCursorX%,mazeCursorY%)
+    PROCmazeForget
+  ENDIF
 ENDIF
+IF key$="B" THEN
+  IF mazeCursorX%<>mazeEndX% OR mazeCursorY%<>mazeEndY% THEN
+    mazeStartX%=mazeCursorX%:mazeStartY%=mazeCursorY%
+    maze%(mazeCursorX%,mazeCursorY%)=0:PROCmazeForget
+  ENDIF
 ENDIF
-IF key$="b" OR key$="B" THEN
-IF cursorX%<>mazeEndX% OR cursorY%<>mazeEndY% THEN
-mazeStartX%=cursorX%:mazeStartY%=cursorY%:maze%(cursorX%,cursorY%)=0
-PROCmazeForget
+IF key$="E" THEN
+  IF mazeCursorX%<>mazeStartX% OR mazeCursorY%<>mazeStartY% THEN
+    mazeEndX%=mazeCursorX%:mazeEndY%=mazeCursorY%
+    maze%(mazeCursorX%,mazeCursorY%)=0:PROCmazeForget
+  ENDIF
 ENDIF
-ENDIF
-IF key$="e" OR key$="E" THEN
-IF cursorX%<>mazeStartX% OR cursorY%<>mazeStartY% THEN
-mazeEndX%=cursorX%:mazeEndY%=cursorY%:maze%(cursorX%,cursorY%)=0
-PROCmazeForget
-ENDIF
-ENDIF
-IF key$="p" OR key$="P" THEN
-PROCmazeSearchStart
-REPEAT
-PROCmazeSearchStep
-PROCmazeDraw(cursorX%,cursorY%)
-key$=INKEY$(3)
-IF key$="q" OR key$="Q" THEN quit%=-1
-UNTIL mazeSearch%<>0 OR quit%
-ENDIF
-UNTIL quit%
+ENDPROC
+
+DEF PROCmazeTick
+IF mazeSearch%=0 AND NOT mazePaused% PROCmazeSearchStep
 ENDPROC
 
 DEF PROCmazeAllocate
-DIM maze%(16,10),mazeSeen%(16,10),mazePath%(16,10),mazeParent%(16,10)
-DIM mazeQueueX%(186),mazeQueueY%(186)
+PRIVATE mazeAllocated%
+IF NOT mazeAllocated% THEN
+  DIM maze%(16,10),mazeSeen%(16,10),mazePath%(16,10),mazeParent%(16,10)
+  DIM mazeQueueX%(186),mazeQueueY%(186)
+  mazeAllocated%=TRUE
+ENDIF
 ENDPROC
 
 DEF PROCmazeClear
@@ -65,18 +92,32 @@ IF x%=0 OR x%=16 OR y%=0 OR y%=10 THEN maze%(x%,y%)=1
 NEXT
 NEXT
 mazeStartX%=1:mazeStartY%=1:mazeEndX%=15:mazeEndY%=9
+mazeCursorX%=1:mazeCursorY%=1:mazePreset%=2
 PROCmazeForget
 ENDPROC
 
 DEF PROCmazeInit
 LOCAL x%,y%,gap%
 PROCmazeClear
+mazePreset%=1
 FOR y%=2 TO 8 STEP 2
 gap%=1
 IF y% MOD 4=2 THEN gap%=15
 FOR x%=1 TO 15
 IF x%<>gap% THEN maze%(x%,y%)=1
 NEXT
+NEXT
+ENDPROC
+
+DEF PROCmazeGates
+LOCAL x%,y%
+PROCmazeClear
+mazePreset%=3
+FOR x%=4 TO 12 STEP 4
+  FOR y%=1 TO 9
+    maze%(x%,y%)=1
+  NEXT
+  maze%(x%,2)=0:maze%(x%,8)=0
 NEXT
 ENDPROC
 
@@ -88,6 +129,7 @@ mazeSeen%(x%,y%)=0:mazePath%(x%,y%)=0:mazeParent%(x%,y%)=-1
 NEXT
 NEXT
 mazeHead%=0:mazeTail%=0:mazeVisited%=0:mazeSearch%=-1:mazeLength%=0
+mazePaused%=0:mazeCurrentX%=-1:mazeCurrentY%=-1
 ENDPROC
 
 DEF FNmazeEndpoint(x%,y%)
@@ -109,6 +151,7 @@ IF mazeSearch%<>0 THEN ENDPROC
 IF mazeHead%>=mazeTail% THEN mazeSearch%=2:ENDPROC
 x%=mazeQueueX%(mazeHead%):y%=mazeQueueY%(mazeHead%)
 mazeHead%+=1:mazeVisited%+=1
+mazeSeen%(x%,y%)=2:mazeCurrentX%=x%:mazeCurrentY%=y%
 IF x%=mazeEndX% AND y%=mazeEndY% THEN
 mazeSearch%=1
 PROCmazeTrace
@@ -145,36 +188,57 @@ UNTIL previous%<0 OR mazeLength%>=187
 ENDPROC
 
 DEF PROCmazeDraw(cursorX%,cursorY%)
-LOCAL x%,y%,screenX%,screenY%,colour%
+LOCAL x%,y%,screenX%,screenY%
 CLS
-PRINT "SOLVER - build a route, or block it"
-PRINT "WASD move   SPACE wall   B begin E end"
-PRINT "P search    C clear      R reset Q quit"
+COLOUR 2:PRINT TAB(0,0);"S O L V E R      see how a search works"
+COLOUR 3
+IF mazePreset%=1 PRINT TAB(0,1);"1 Long corridor - follow every turn"
+IF mazePreset%=2 PRINT TAB(0,1);"2 Open field - watch the wave spread"
+IF mazePreset%=3 PRINT TAB(0,1);"3 Gates - compare competing routes"
+PRINT TAB(0,2);"WASD/arrows move  SPACE wall  B/E ends"
+PRINT TAB(0,3);"P run/pause  N step  X stop  1/2/3 maze"
 FOR y%=0 TO 10
-FOR x%=0 TO 16
-screenX%=96+x%*64:screenY%=192+y%*64
-colour%=0
-IF maze%(x%,y%) THEN colour%=3
-IF mazeSeen%(x%,y%) THEN colour%=1
-IF mazePath%(x%,y%) THEN colour%=2
-GCOL 0,colour%
-RECTANGLE FILL screenX%+2,screenY%+2,60,60
-IF FNmazeEndpoint(x%,y%) THEN
-GCOL 0,3
-MOVE screenX%+8,screenY%+8:DRAW screenX%+56,screenY%+56
-MOVE screenX%+8,screenY%+56:DRAW screenX%+56,screenY%+8
+  FOR x%=0 TO 16
+    screenX%=96+x%*64:screenY%=192+y%*64
+    IF maze%(x%,y%) THEN
+      GCOL 0,3:RECTANGLE FILL screenX%+2,screenY%+2,60,60
+    ELSE
+      GCOL 0,1:RECTANGLE screenX%+2,screenY%+2,60,60
+      IF mazeSeen%(x%,y%)=2 THEN
+        GCOL 0,1:RECTANGLE FILL screenX%+18,screenY%+18,28,28
+      ENDIF
+      IF mazeSeen%(x%,y%)=1 THEN
+        GCOL 0,2:CIRCLE FILL screenX%+32,screenY%+32,8
+      ENDIF
+      IF mazePath%(x%,y%) THEN
+        GCOL 0,2:RECTANGLE FILL screenX%+10,screenY%+10,44,44
+      ENDIF
+    ENDIF
+    IF FNmazeEndpoint(x%,y%) THEN
+      GCOL 0,0:RECTANGLE FILL screenX%+16,screenY%+12,32,40
+      GCOL 0,3:MOVE screenX%+16,screenY%+48:VDU 5
+      IF x%=mazeStartX% AND y%=mazeStartY% THEN PRINT "S"; ELSE PRINT "E";
+      VDU 4
+    ENDIF
+  NEXT
+NEXT
+IF mazeSearch%=0 AND mazeCurrentX%>=0 THEN
+  GCOL 0,3
+  CIRCLE 128+mazeCurrentX%*64,224+mazeCurrentY%*64,22
 ENDIF
-NEXT
-NEXT
-GCOL 0,3
+GCOL 0,2
 screenX%=96+cursorX%*64:screenY%=192+cursorY%*64
-MOVE screenX%+4,screenY%+4:DRAW screenX%+60,screenY%+4:DRAW screenX%+60,screenY%+60:DRAW screenX%+4,screenY%+60:DRAW screenX%+4,screenY%+4
-PRINT TAB(0,27);"Begin ";mazeStartX%;",";mazeStartY%;"  End ";mazeEndX%;",";mazeEndY%
-IF mazeSearch%=-1 THEN PRINT "Edit the maze, then press P."
-IF mazeSearch%=0 THEN PRINT "Searching: ";mazeVisited%;" cells visited"
-IF mazeSearch%=1 THEN PRINT "Route found: ";mazeLength%-1;" steps."
-IF mazeSearch%=2 THEN PRINT "No route. Edit a wall and try again."
-COLOUR 1:PRINT "Searched  ";
-COLOUR 2:PRINT "Route  ";
-COLOUR 3:PRINT "X: endpoints"
+RECTANGLE screenX%+4,screenY%+4,56,56
+COLOUR 3
+IF mazeSearch%=-1 PRINT TAB(0,27);"READY: P run, or N one cell at a time."
+IF mazeSearch%=0 THEN
+  IF mazePaused% THEN PRINT TAB(0,27);"PAUSED: N next cell. P resumes." ELSE PRINT TAB(0,27);"SEARCHING: shortest route in layers"
+ENDIF
+IF mazeSearch%=1 PRINT TAB(0,27);"FOUND: shortest route = ";mazeLength%-1;" steps."
+IF mazeSearch%=2 PRINT TAB(0,27);"NO ROUTE: edit a wall and try again."
+PRINT TAB(0,28);"Explored ";mazeVisited%;"   Frontier ";mazeTail%-mazeHead%
+COLOUR 2:PRINT TAB(0,29);". Frontier   ";
+COLOUR 1:PRINT "[] Explored   ";
+COLOUR 2:PRINT "Route"
+COLOUR 3:PRINT TAB(0,30);"C clear   R reset   S/E ends   Q quit"
 ENDPROC

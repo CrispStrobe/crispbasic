@@ -24,6 +24,23 @@ remaining historical gaps. The physical tape edition and BYE sequence remain
 unverified. This record describes independent authorship, not a formal legal
 certification of a clean-room process.
 
+## Further usability work — 10 December 2026
+
+The second PR #156 pass was designed from this repository's current source,
+its tests and the rendered output of the new activities. It did not perform
+new historical observation. Keyboard browsing and activity cards, the turtle
+command language and recipes, sketch redo, piano rests/tempo/score editing,
+river-puzzle hints and undo, maze presets and single stepping, and the arcade
+instruments/help/streak bonuses are new usability and teaching decisions.
+They should not be attributed to the historical cassette.
+
+All new drawings use independently written BASIC geometry. The additional
+screenshots are captured from these programs by a reproducible script; the
+capture record includes source, runtime and image hashes. The
+[current qualification](../../validation/electron-starter-polish-20261210/README.md)
+retains the earlier report as a separate record and states which runtime was
+actually exercised.
+
 ## Initial implementation process
 
 The research stage read descriptive documentation, catalogues and a firsthand
