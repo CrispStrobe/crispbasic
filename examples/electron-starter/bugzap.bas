@@ -87,7 +87,7 @@ PROCround
 ENDPROC
 
 DEF PROCround
-bugx=180:bugy=810:bugdir%=1
+bugx=180:bugy=810:bugdir%=1:dropBonus%=0
 IF round% MOD 2=0 THEN
   bugx=1100:bugdir%=-1
 ENDIF
@@ -113,8 +113,9 @@ ENDIF
 ENDPROC
 
 DEF FNstreakBonus
-LOCAL count%
-count%=streak%-1
+=FNrunBonus(streak%-1)
+
+DEF FNrunBonus(count%)
 IF count%<0 count%=0
 IF count%>4 count%=4
 =count%*5
@@ -141,6 +142,20 @@ ENDPROC
 DEF FNaccuracy
 IF shots%=0 THEN =100
 =INT(hits%*100/shots%)
+
+DEF FNlead
+LOCAL tx,ty,tip,dir%
+REM Predict the tip reaching the target on this 50 Hz course, including
+REM a possible wall bounce. The mark only teaches aim, never steers a shot.
+tx=bugx:ty=bugy:tip=156:dir%=bugdir%
+WHILE tip<ty
+  tx+=dir%*bugspeed*0.02
+  IF tx>1140 tx=1140:dir%=-1:ty-=68
+  IF tx<140 tx=140:dir%=1:ty-=68
+  IF ty<=190 THEN =0
+  tip+=620*0.02
+ENDWHILE
+=tx
 
 DEF FNbeamHit(oldx,oldy,oldtip)
 LOCAL axis%,position,speed,low,high,t0,t1,enter,leave,temp
@@ -184,16 +199,17 @@ IF movetime<0 movetime=0
 oldbugx=bugx:oldbugy=bugy
 bugx+=bugdir%*bugspeed*dt
 IF bugx>1140 THEN
-  bugx=1140:bugdir%=-1:bugy-=68
+  bugx=1140:bugdir%=-1:bugy-=68:dropBonus%+=5
 ENDIF
 IF bugx<140 THEN
-  bugx=140:bugdir%=1:bugy-=68
+  bugx=140:bugdir%=1:bugy-=68:dropBonus%+=5
 ENDIF
 IF shot% THEN
   oldbolt=bolty
   bolty+=620*dt
   IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN
-    streak%+=1:award%=25*round%+FNstreakBonus
+    lastDrop%=dropBonus%
+    streak%+=1:award%=25*round%+FNstreakBonus+lastDrop%
     score%+=award%:hits%+=1
     flashx=bugx:flashy=bugy:flash=0.45
     IF streak%>peak% peak%=streak%
@@ -219,7 +235,7 @@ ENDIF
 ENDPROC
 
 DEF PROCdraw
-LOCAL tail,leg%,i%,starx%,stary%,radius,mode$,ready$
+LOCAL tail,leg%,i%,starx%,stary%,radius,mode$,ready$,aim
 CLS
 REM The rail and warning line make the space between shot and breach readable.
 GCOL 0,1
@@ -243,6 +259,14 @@ RECTANGLE FILL launcher-3,146,6,14
 IF NOT shot% AND NOT lost% AND NOT finished% THEN
   GCOL 0,2
   LINE launcher-6,165,launcher+6,165
+  IF difficulty%=1 THEN
+    aim=FNlead
+    IF aim>0 THEN
+      LINE aim-15,210,aim,195
+      LINE aim+15,210,aim,195
+      IF ABS(launcher-aim)<=22 CIRCLE aim,202,18
+    ENDIF
+  ENDIF
 ENDIF
 GCOL 0,3
 IF shot% THEN
@@ -286,19 +310,14 @@ ENDIF
 IF difficulty%=1 THEN mode$="TRAINER"
 IF difficulty%=2 THEN mode$="NORMAL"
 IF difficulty%=3 THEN mode$="QUICK"
+IF NOT finished% AND NOT lost% THEN
+  PRINT TAB(0,2);"Value ";25*round%+dropBonus%+FNrunBonus(streak%);"   Drop +";dropBonus%;"  Run +";FNrunBonus(streak%)
+ENDIF
 IF shot% THEN ready$="BEAM IN FLIGHT" ELSE ready$="READY TO FIRE"
 IF finished% ready$="COMPLETE"
 COLOUR 2
 PRINT TAB(0,3);mode$;"  STREAK ";streak%;"  ";ready$
-IF finished% THEN
-  PRINT TAB(0,4);"+ hit   - miss"
-ELSE
-IF flash>0 THEN
-  PRINT TAB(0,4);"HIT +";award%;"  Bonus ";FNstreakBonus
-ELSE
-  IF bugy<330 THEN PRINT TAB(0,4);"DANGER: stop the bug above the rail."
-ENDIF
-ENDIF
+IF NOT help% PROCfeedback
 COLOUR 3
 PRINT TAB(0,29);"Z/X move SPACE fire P pause H help"
 PRINT TAB(0,30);"1/2/3 speed R retry Q quit ";
@@ -327,6 +346,17 @@ ENDIF
 IF help% PROChelpDraw
 ENDPROC
 
+DEF PROCfeedback
+IF finished% THEN PRINT TAB(0,4);"+ hit   - miss":ENDPROC
+IF flash>0 THEN
+  PRINT TAB(0,4);"HIT +";award%;"  Drop +";lastDrop%;"  Run +";FNstreakBonus
+  ENDPROC
+ENDIF
+IF lost% ENDPROC
+IF bugy<330 THEN PRINT TAB(0,4);"DANGER: stop the bug above the rail.":ENDPROC
+IF difficulty%=1 THEN PRINT TAB(0,4);"Line up with V. Fire at the circle." ELSE PRINT TAB(0,4);"Each drop adds 5. How long to wait?"
+ENDPROC
+
 DEF PROChelpDraw
 GCOL 0,0:RECTANGLE FILL 64,264,1152,616
 GCOL 0,2:RECTANGLE 64,264,1152,616
@@ -335,10 +365,11 @@ PRINT TAB(4,5);"BUGZAP / RANGE GUIDE"
 COLOUR 3
 PRINT TAB(4,8);"Z/X or arrows move the launcher."
 PRINT TAB(4,10);"SPACE fires one long beam."
-PRINT TAB(4,12);"Aim ahead of the moving bug."
-PRINT TAB(4,14);"Each wall bounce drops the bug."
-PRINT TAB(4,16);"Consecutive hits add a bonus."
-PRINT TAB(4,18);"A miss resets only the streak."
+PRINT TAB(4,11);"On 1, aim for V on the rail."
+PRINT TAB(4,13);"Hit = 25 x round + drop + run."
+PRINT TAB(4,14);"Each wall drop adds 5. Aim ahead!"
+PRINT TAB(4,16);"Hit again for +5 more, up to +20."
+PRINT TAB(4,17);"A miss resets only the streak."
 PRINT TAB(4,19);"C starts ten tries or endless."
 PRINT TAB(4,20);"1 trainer / 2 normal / 3 quick"
 PRINT TAB(4,22);"H returns. P pauses. Q quits."

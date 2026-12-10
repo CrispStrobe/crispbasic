@@ -44,6 +44,7 @@ DIM dot%(18,12),dx%(3),dy%(3),avenue%(3),street%(3)
 dx%()=1,0,-1,0
 dy%()=0,1,0,-1
 quit%=FALSE:speed%=5:best%=0
+rings%=FALSE:otherBest%=0
 ENDPROC
 
 DEF PROCnew
@@ -72,6 +73,7 @@ FOR y%=0 TO 12
 NEXT
 px%=0:py%=0:pd%=0:want%=0
 ex%=18:ey%=12:ed%=2
+lane%=0:shift%=0:crossing%=0:destination%=0:leaving%=FALSE
 dot%(0,0)=0
 remaining%-=1
 tick%=0
@@ -79,7 +81,16 @@ ENDPROC
 
 DEF FNroad(x%,y%)
 IF x%<0 OR x%>18 OR y%<0 OR y%>12 THEN =FALSE
+IF rings% THEN
+  IF (x%=9 AND ABS(y%-6)>=2) OR (y%=6 AND ABS(x%-9)>=5) THEN =TRUE
+  IF FNedge(x%,y%,0) OR FNedge(x%,y%,2) OR FNedge(x%,y%,4) THEN =TRUE
+  =FALSE
+ENDIF
 =FNavenue(x%) OR FNstreet(y%)
+
+DEF FNedge(x%,y%,inset%)
+IF x%<inset% OR x%>18-inset% OR y%<inset% OR y%>12-inset% THEN =FALSE
+=(x%=inset% OR x%=18-inset% OR y%=inset% OR y%=12-inset%)
 
 DEF FNavenue(x%)
 =(x%=0 OR x%=avenue%(1) OR x%=avenue%(2) OR x%=18)
@@ -100,8 +111,14 @@ IF speed%>9 speed%=9
 ENDPROC
 
 DEF PROCcontrol(key$)
+LOCAL saved%
 IF LEN(key$)=0 ENDPROC
 IF key$="q" OR key$="Q" quit%=TRUE
+IF (paused% OR lost%) AND (key$="T" OR key$="t") THEN
+  rings%=NOT rings%
+  saved%=best%:best%=otherBest%:otherBest%=saved%
+  PROCnew:paused%=TRUE
+ENDIF
 IF key$="r" OR key$="R" PROCnew
 IF key$="p" OR key$="P" OR key$=" " paused%=NOT paused%
 IF key$>="1" AND key$<="9" PROCsetSpeed(VAL(key$))
@@ -115,6 +132,12 @@ DEF PROCturn(key$)
 LOCAL code%
 IF LEN(key$)=0 ENDPROC
 code%=ASC(key$)
+IF rings% THEN
+  IF key$="i" OR key$="I" OR key$="x" OR key$="X" OR code%=137 shift%=1
+  IF key$="o" OR key$="O" OR key$="z" OR key$="Z" OR code%=136 shift%=-1
+  IF key$="k" OR key$="K" OR code%=138 shift%=0
+  ENDPROC
+ENDIF
 IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 want%=0
 IF key$="w" OR key$="W" OR key$=":" OR code%=139 want%=1
 IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 want%=2
@@ -133,6 +156,44 @@ ENDIF
 IF FNroad(px%+dx%(want%),py%+dy%(want%)) THEN =want%
 =pd%
 
+REM The car follows each ring anticlockwise. At a bridge the speed
+REM selects the number of lanes to cross. Each bridge cell is a real step.
+DEF FNalong(x%,y%,lane%)
+LOCAL margin%
+margin%=lane%*2
+IF y%=margin% AND x%<18-margin% THEN =0
+IF x%=18-margin% AND y%<12-margin% THEN =1
+IF y%=12-margin% AND x%>margin% THEN =2
+=3
+
+DEF FNnextLane
+LOCAL target%
+IF crossing%>0 THEN =destination%
+target%=lane%+shift%
+IF speed%<=4 target%+=shift%
+IF target%<0 target%=0
+IF target%>2 target%=2
+=target%
+
+DEF PROCfollowRing
+IF crossing%=0 THEN
+  pd%=FNalong(px%,py%,lane%)
+  IF NOT leaving% AND (px%=9 OR py%=6) THEN
+    destination%=FNnextLane
+    crossing%=2*ABS(destination%-lane%)
+    IF crossing%>0 pd%=(pd%+4+shift%) MOD 4
+    shift%=0
+  ENDIF
+ENDIF
+leaving%=FALSE
+px%+=dx%(pd%):py%+=dy%(pd%)
+IF crossing%>0 THEN
+  crossing%-=1
+  IF crossing%=0 lane%=destination%:leaving%=TRUE
+ENDIF
+IF crossing%=0 pd%=FNalong(px%,py%,lane%)
+ENDPROC
+
 DEF PROCstep
 LOCAL oldpx%,oldpy%,oldex%,oldey%,nx%,ny%,moveenemy%
 IF lost% OR paused% ENDPROC
@@ -142,11 +203,15 @@ IF px%=ex% AND py%=ey% THEN
   lost%=TRUE
   ENDPROC
 ENDIF
-pd%=FNsteer
-IF speed%>=7 AND tick%>0 AND FNavenue(px%) AND FNstreet(py%) want%=pd%
-nx%=px%+dx%(pd%):ny%=py%+dy%(pd%)
-IF FNroad(nx%,ny%) THEN
-  px%=nx%:py%=ny%
+IF rings% THEN
+  PROCfollowRing
+ELSE
+  pd%=FNsteer
+  IF speed%>=7 AND tick%>0 AND FNavenue(px%) AND FNstreet(py%) want%=pd%
+  nx%=px%+dx%(pd%):ny%=py%+dy%(pd%)
+  IF FNroad(nx%,ny%) THEN
+    px%=nx%:py%=ny%
+  ENDIF
 ENDIF
 tick%+=1
 moveenemy%=(tick% MOD 2=0)
@@ -190,10 +255,8 @@ IF FNroad(nx%,ny%) THEN
 ENDIF
 ENDPROC
 
-DEF PROCdraw
-LOCAL x%,y%,gx%,gy%,i%,w%,h%,dir$
-CLS
-GCOL 0,1
+DEF PROCstreets
+LOCAL x%,y%,gx%,gy%,i%,w%,h%
 FOR i%=0 TO 3
   RECTANGLE 188+avenue%(i%)*48,168,40,616
   RECTANGLE 188,168+street%(i%)*48,904,40
@@ -207,6 +270,58 @@ FOR y%=0 TO 2
     LINE gx%,gy%,gx%+w%,gy%+h%
   NEXT
 NEXT
+ENDPROC
+
+DEF PROCrings
+LOCAL i%,x%,y%,w%,h%,side%,d%,tx%,ty%,nx%,ny%
+FOR i%=0 TO 2
+  x%=208+i%*96:y%=188+i%*96:w%=864-i%*192:h%=576-i%*192
+  RECTANGLE x%-19,y%-19,w%+38,h%+38
+  RECTANGLE x%+19,y%+19,w%-38,h%-38
+NEXT
+REM Join the lanes at four bridges. Erase the dividers at each crossing.
+FOR side%=0 TO 3
+  tx%=640+dx%(side%)*432:ty%=476+dy%(side%)*288
+  FOR i%=0 TO 1
+    nx%=tx%-dx%(side%)*96:ny%=ty%-dy%(side%)*96
+    GCOL 0,0
+    IF side% MOD 2=0 THEN
+      RECTANGLE FILL (nx%+tx%) DIV 2-40,ty%-18,80,36
+    ELSE
+      RECTANGLE FILL tx%-18,(ny%+ty%) DIV 2-40,36,80
+    ENDIF
+    GCOL 0,1
+    FOR d%=-1 TO 1 STEP 2
+      x%=18*dy%(side%)*d%:y%=18*dx%(side%)*d%
+      LINE tx%+x%-20*dx%(side%),ty%+y%-20*dy%(side%),nx%+x%+20*dx%(side%),ny%+y%+20*dy%(side%)
+    NEXT
+    tx%=nx%:ty%=ny%
+  NEXT
+NEXT
+REM A white beacon previews the arrival cell at the upcoming bridge.
+tx%=px%:ty%=py%
+IF crossing%=0 THEN
+  IF leaving% tx%+=dx%(pd%):ty%+=dy%(pd%)
+  WHILE tx%<>9 AND ty%<>6
+    d%=FNalong(tx%,ty%,lane%)
+    tx%+=dx%(d%):ty%+=dy%(d%)
+  ENDWHILE
+ENDIF
+d%=FNnextLane*2
+IF tx%=9 THEN
+  IF ty%<6 THEN ty%=d% ELSE ty%=12-d%
+ELSE
+  IF tx%<9 THEN tx%=d% ELSE tx%=18-d%
+ENDIF
+GCOL 0,3
+CIRCLE 208+tx%*48,188+ty%*48,15
+ENDPROC
+
+DEF PROCdraw
+LOCAL x%,y%,i%,dir$
+CLS
+GCOL 0,1
+IF rings% THEN PROCrings ELSE PROCstreets
 GCOL 0,3
 FOR y%=0 TO 12
   FOR x%=0 TO 18
@@ -228,16 +343,31 @@ COLOUR 1
 PRINT TAB(6,0);"C I R C U I T  C O U R I E R"
 COLOUR 3
 PRINT TAB(2,2);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
-dir$=MID$("RIGHTUP   LEFT DOWN ",want%*5+1,5)
-PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9  QUEUE ";dir$
-IF speed%>=7 THEN
-  COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+IF rings% THEN
+  PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"  RING ";lane%+1;" -> ";FNnextLane+1
+  COLOUR 1
+  IF speed%<=4 THEN PRINT TAB(2,5);"Cross 2 lanes if possible. 5 for 1." ELSE PRINT TAB(2,5);"Auto turns. Speed 1-4 spans 2 lanes."
 ELSE
-  COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+  dir$=MID$("RIGHT UP    LEFT  DOWN  ",want%*6+1,6)
+  PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9  QUEUE ";dir$
+  IF speed%>=7 THEN
+    COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+  ELSE
+    COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+  ENDIF
 ENDIF
 COLOUR 3
-PRINT TAB(1,27);"WASD/arrows or ZX:/ queue a turn"
+IF rings% THEN
+  PRINT TAB(1,27);"Next bridge: I in  O out  K keep"
+ELSE
+  PRINT TAB(1,27);"WASD/arrows or ZX:/ queue a turn"
+ENDIF
 PRINT TAB(1,28);"1-9 / +/- speed  P/SPACE pause"
+IF paused% OR lost% THEN
+  IF rings% THEN PRINT TAB(1,29);"T new game on streets" ELSE PRINT TAB(1,29);"T new game on three rings"
+ELSE
+  IF rings% THEN PRINT TAB(1,29);"White circle marks your destination"
+ENDIF
 PRINT TAB(1,30);"1 point/dot + 1/board  R reset Q quit"
 IF lost% THEN
   GCOL 0,0
@@ -251,9 +381,9 @@ IF lost% THEN
 ELSE
   IF paused% THEN
     GCOL 0,0
-    RECTANGLE FILL 260,406,760,172
+    RECTANGLE FILL 244,396,792,192
     GCOL 0,1
-    RECTANGLE 260,406,760,172
+    RECTANGLE 244,396,792,192
     COLOUR 3
     PRINT TAB(10,14);"PAUSED - choose speed"
     PRINT TAB(10,16);"White: you  Red: rival"

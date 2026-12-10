@@ -190,3 +190,114 @@ PRINT lost%;",";finished%;",";record%(2)
 `);
     assert.deepEqual(lines(result), ['0,9,10','++-+-++++-,-1,7,4,735,735,0','10,0,-1','0,0,0,0','7,735','-1,0,735']);
 });
+
+test('Courier rings use real bridge cells, lock a crossing and remember records by course', async t => {
+    const r = await runBasic(t, 'dodgems', `
+PROCsetup:PROCnew
+PROCcontrol("T"):PRINT rings%
+paused%=TRUE:best%=27:PROCcontrol("T")
+PRINT rings%;",";remaining%;",";paused%;",";best%
+PRINT FNroad(9,1);",";FNroad(1,6);",";FNroad(9,6);",";FNroad(10,3)
+PROCcontrol("i"):PRINT FNnextLane
+PROCcontrol("4"):PRINT FNnextLane
+PROCcontrol("k"):PRINT FNnextLane
+PROCcontrol("I"):PROCcontrol(" ")
+FOR i%=1 TO 10:PROCstep:NEXT
+PRINT px%;",";py%;",";crossing%;",";score%
+PROCcontrol("9"):PROCcontrol("o")
+FOR i%=1 TO 4:PROCstep:NEXT
+PRINT px%;",";py%;",";lane%;",";FNnextLane;",";score%
+PROCcontrol("p"):PROCcontrol("t"):PRINT rings%;",";remaining%;",";best%
+PROCcontrol("T"):PRINT rings%;",";remaining%;",";best%
+`);
+    assert.deepEqual(lines(r), ['0', '-1,139,-1,0', '-1,-1,0,0', '1', '2', '0', '9,1,3,10',
+        '10,4,2,1,14', '0,111,27', '-1,139,14']);
+});
+
+test('Courier ring changes work from every side and a rival can catch a car between lanes', async t => {
+    const r = await runBasic(t, 'dodgems', `
+PROCsetup:rings%=TRUE:PROCnew
+FOR side%=0 TO 3
+  px%=9+9*dx%(side%):py%=6+6*dy%(side%):lane%=0:leaving%=FALSE
+  PROCcontrol("I")
+  PROCfollowRing:PROCfollowRing
+  PRINT lane%=1 AND px%=9+7*dx%(side%) AND py%=6+4*dy%(side%)
+  PROCcontrol("O")
+  FOR i%=1 TO 13:PROCfollowRing:NEXT
+  PRINT lane%=0 AND FNroad(px%,py%)
+NEXT
+PROCnew:px%=9:py%=0:ex%=9:ey%=1
+PROCcontrol("i"):PROCstep
+PRINT lost% AND score%=0 AND crossing%=1
+PROCnew:legal%=TRUE
+FOR i%=1 TO 500
+  tick%+=1:PROCrival:PROCfollowRing
+  IF NOT FNroad(ex%,ey%) OR NOT FNroad(px%,py%) legal%=FALSE
+NEXT
+PRINT legal%
+`);
+    assert.deepEqual(lines(r), Array(10).fill('-1'));
+});
+
+test('Mars Courier sustains and cuts a burn, keeps impact data and never carries a delivery into a crash', async t => {
+    const r = await runBasic(t, 'marslander', `
+PROCsetup:PROCnew
+vy=-80:PRINT FNbrakeHeight
+angle=30:PRINT FNbrakeHeight>50
+angle=0:PROCcontrol("B")
+FOR i%=1 TO 25:PROCphysics(0.02):NEXT
+PRINT ABS(vy+56)<0.001 AND continuous% AND ABS(fuel-95)<0.001
+PROChelpToggle:PROCcontrol("B"):PROCphysics(1)
+PRINT continuous% AND ABS(fuel-95)<0.001
+PROChelpToggle:PROCcontrol("b"):PROCphysics(0.02)
+PRINT NOT continuous% AND NOT burning%
+PROCcontrol("B"):PROCcontrol(" ")
+PRINT NOT continuous% AND thrusttime=0.2
+PROCnew:fuel=0.1:PROCcontrol("B"):PROCphysics(0.02)
+PRINT NOT continuous% AND fuel=0
+PROCnew:x=315:y=187:vy=-10:vx=3
+PROCphysics(0.1)
+PRINT status%=1 AND contactX=3 AND ABS(contactY+12.4)<0.001
+PRINT contactSpeed>12.4 AND contactSpeed<13 AND award%>0
+PROCtakeoff:thrusttime=0:y=187:vy=-80
+PROCphysics(0.1)
+PRINT status%=2 AND contactSpeed>80 AND award%=0
+`);
+    assert.deepEqual(lines(r), ['50', ...Array(9).fill('-1')]);
+});
+
+test('Bugzap trainer lead predicts a real hit on either side of a bounce with a visible drop premium', async t => {
+    const r = await runBasic(t, 'bugzap', `
+PROCsetup:PROCdifficulty(1)
+FOR i%=1 TO 2
+  PROCnew
+  IF i%=2 bugx=1139
+  saved=bugx:launcher=FNlead
+  PRINT bugx=saved AND bugy=810 AND shots%=0 AND dropBonus%=0
+  PROCfire
+  FOR j%=1 TO 64:PROCphysics(0.02):NEXT
+  PRINT hits%;",";score%;",";lastDrop%;",";dropBonus%;",";FNrunBonus(streak%)
+NEXT
+PROCnew:bugx=141:bugy=198:bugdir%=-1
+PRINT FNlead
+PROCphysics(0.02)
+PRINT lost% AND hits%=0
+`);
+    assert.deepEqual(lines(r), ['-1', '1,25,0,0,5', '-1', '1,30,5,0,5', '0', '-1']);
+});
+
+test('Mars Courier can brake from the actual initial descent using one pair of B presses', async t => {
+    const r = await runBasic(t, 'marslander', `
+PROCsetup
+FOR scenario%=0 TO 1
+  PROCnew
+  FOR frame%=1 TO 500
+    IF scenario%=1 AND frame%=280 PROCcontrol("B")
+    IF continuous% AND vy>= -5 PROCcontrol("B")
+    PROCphysics(0.02)
+  NEXT
+  PRINT status%;",";INT(contactSpeed*10+0.5);",";score%;",";deliveries%
+NEXT
+`);
+    assert.deepEqual(lines(r), ['2,1746,0,0', '1,181,3192,1']);
+});

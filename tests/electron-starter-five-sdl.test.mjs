@@ -40,3 +40,8 @@ PROCdraw
     }
     assert.equal(backgrounds.size, 3);
 });
+
+test('Fivefold H explains an opening and lets the player accept or take it back', async t => {
+    const {text} = await runSDL(t, 'gomoku', '', {main: true, keys: '1ah uq'});
+    assert.match(text, /Cell I10[\s\S]*Cell J10[\s\S]*Hint: Control the centre\.[\s\S]*Moves 2[\s\S]*CPU: [\s\S]*Move taken back/);
+});

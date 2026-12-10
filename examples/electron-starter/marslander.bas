@@ -90,15 +90,15 @@ REM Initial descent is also a convenient standalone physics fixture.
 x=315:y=820:vx=0:vy=-8
 IF landing% MOD 2=0 x=912
 angle=0:fuel=100:thrusttime=0
-status%=0:burning%=FALSE:crash$=""
+status%=0:burning%=FALSE:crash$="":continuous%=FALSE
 ENDPROC
 
 DEF PROCtakeoff
 IF paused% OR (status%<>1 AND status%<>3) ENDPROC
 REM A new flight starts on the pad, with the fuel and position just earned.
 IF status%=1 landing%+=1
-status%=0:angle=0:vx=0:vy=28
-thrusttime=0.55:burning%=FALSE
+status%=0:angle=0:vx=0:vy=28:award%=0
+thrusttime=0.55:burning%=FALSE:continuous%=FALSE
 y=FNground(x)+22
 ENDPROC
 
@@ -110,7 +110,13 @@ IF key$="a" OR key$="A" OR key$="y" OR key$="Y" OR key$="z" OR key$="Z" OR code%
 IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 angle+=7
 IF angle< -65 angle=-65
 IF angle>65 angle=65
-IF key$="w" OR key$="W" OR key$=" " OR code%=139 thrusttime=0.20
+IF key$="b" OR key$="B" THEN
+  IF fuel>0 continuous%=NOT continuous%
+  thrusttime=0
+ENDIF
+IF key$="w" OR key$="W" OR key$=" " OR code%=139 THEN
+  continuous%=FALSE:thrusttime=0.20
+ENDIF
 IF key$="0" angle=0
 ENDPROC
 
@@ -134,6 +140,14 @@ IF targetpad%=1 THEN =315
 
 DEF FNlandingReady
 =(ABS(angle)<=10 AND ABS(vx)<=22 AND vy> -50 AND vy<=0)
+
+DEF FNbrakeHeight
+LOCAL net
+REM Minimum clear height to brake to 40 down at constant tilt and full
+REM thrust, over level ground, assuming enough fuel. Round upwards.
+IF vy>= -40 THEN =0
+net=72*COS(angle*PI/180)-24
+=-INT(-(vy*vy-1600)/(2*net))
 
 DEF FNground(gx)
 LOCAL i%,f
@@ -180,15 +194,15 @@ LOCAL oldx,oldy,active,theta,fx1,fy1,fx2,fy2,travel,n%,i%,f,cx,cy,pad1%,pad2%,hi
 IF status%<>0 OR dt<=0 OR paused% ENDPROC
 oldx=x:oldy=y
 active=0
-IF thrusttime>0 AND fuel>0 THEN
+IF (continuous% OR thrusttime>0) AND fuel>0 THEN
   active=dt
-  IF active>thrusttime active=thrusttime
+  IF NOT continuous% AND active>thrusttime active=thrusttime
   IF active>fuel/10 active=fuel/10
 ENDIF
 thrusttime-=dt
 IF thrusttime<0 thrusttime=0
 fuel-=active*10
-IF fuel<0.000001 fuel=0
+IF fuel<0.000001 fuel=0:continuous%=FALSE
 burning%=(active>0)
 theta=angle*PI/180
 vx+=72*SIN(theta)*active
@@ -219,10 +233,11 @@ FOR i%=0 TO n%
         IF pad1%<>0 AND pad1%=pad2% THEN
           crash$="Reduce descent below 50."
           IF vy>0 crash$="Touch down while descending."
-          IF ABS(vx)>22 crash$="Reduce sideways speed below 22."
+          IF ABS(vx)>22 crash$="Limit sideways speed to 22."
           IF ABS(angle)>10 crash$="Level the hull within 10 degrees."
         ENDIF
         IF pad1%<>0 AND pad1%=pad2% AND ABS(angle)<=10 AND ABS(vx)<=22 AND vy> -50 AND vy<=0 THEN
+          contactX=vx:contactY=vy:contactTilt=angle
           PROCtouchdown(pad1%)
         ENDIF
         hit%=TRUE
@@ -230,10 +245,48 @@ FOR i%=0 TO n%
     ENDIF
   ENDIF
 NEXT
+IF status%=2 THEN
+  contactX=vx:contactY=vy:contactTilt=angle
+  burning%=FALSE
+ENDIF
+IF status%<>0 THEN
+  continuous%=FALSE
+  contactSpeed=SQR(contactX*contactX+contactY*contactY)
+ENDIF
+ENDPROC
+
+DEF PROCinstruments
+LOCAL safe$,target$,brake%
+IF status%<>0 THEN
+  PRINT TAB(0,27);"SPEED ";INT(contactSpeed*10+0.5)/10;"  DRIFT ";INT(contactX);"  DOWN ";INT(-contactY)
+  COLOUR 2
+  PRINT TAB(0,28);"TILT ";INT(contactTilt);"  SCORE +";award%
+  ENDPROC
+ENDIF
+PRINT TAB(0,27);"ALT ";FNaltitude;"  DRIFT ";INT(vx);"  DOWN ";INT(-vy)
+COLOUR 2
+IF FNlandingReady THEN safe$="READY" ELSE safe$="ADJUST":COLOUR 1
+PRINT TAB(0,28);"TILT ";INT(angle);"  LANDING ";safe$;
+COLOUR 2
+IF FNtargetX<x THEN target$=" < PAD " ELSE target$=" > PAD "
+IF ABS(FNtargetX-x)<45 target$=" OVER PAD "
+PRINT target$;targetpad%
+COLOUR 3
+IF fuel=0 THEN PRINT TAB(0,29);"NO FUEL - coast to a pad.":ENDPROC
+brake%=FNbrakeHeight
+IF continuous% THEN
+  COLOUR 2:PRINT TAB(0,29);"FULL BURN! B cuts thrust."
+ELSE
+  IF brake%>0 AND FNaltitude<=brake%-0.6*vy THEN
+    COLOUR 2:PRINT TAB(0,29);"BRAKE NOW! B for full thrust."
+  ELSE
+    IF fuel<20 THEN PRINT TAB(0,29);"LOW FUEL - land to refuel." ELSE PRINT TAB(0,29);"Side <=22  Down <50  Tilt <=10"
+  ENDIF
+ENDIF
 ENDPROC
 
 DEF PROCdraw
-LOCAL i%,theta,ax,ay,bx,by,cx,cy,dx,dy,left%,width%,height%,starx%,stary%,padx%,target$,safe$
+LOCAL i%,theta,ax,ay,bx,by,cx,cy,dx,dy,left%,width%,height%,starx%,stary%
 CLS
 REM Deterministic stars keep the sky alive without changing game randomness.
 GCOL 0,3
@@ -265,7 +318,10 @@ FOR i%=1 TO 2
   LINE left%+width%,height%,left%+width%,height%+30
   COLOUR 3
   IF i%=targetpad% COLOUR 2
-  PRINT TAB((left%+width%/2) DIV 32-1,(1024-height%) DIV 32-2);"0";i%
+  REM Leave the approach clear once the pilot is over the pad.
+  IF ABS(x-left%-width%/2)>70 OR y>height%+125 THEN
+    PRINT TAB((left%+width%/2) DIV 32-1,(1024-height%) DIV 32-2);"0";i%
+  ENDIF
 NEXT
 theta=angle*PI/180
 ax=x+18*SIN(theta):ay=y+18*COS(theta)
@@ -303,27 +359,13 @@ GCOL 0,2
 IF fuel<20 GCOL 0,1
 IF fuel>0 RECTANGLE FILL 932,970,3.12*fuel,10
 COLOUR 3
-PRINT TAB(0,27);"ALT ";FNaltitude;"  DRIFT ";INT(vx);"  DOWN ";INT(-vy)
-COLOUR 2
-IF FNlandingReady THEN safe$="READY" ELSE safe$="ADJUST":COLOUR 1
-PRINT TAB(0,28);"TILT ";INT(angle);"  LANDING ";safe$;
-COLOUR 2
-IF FNtargetX<x THEN target$=" < PAD " ELSE target$=" > PAD "
-IF ABS(FNtargetX-x)<45 target$=" OVER PAD "
-PRINT target$;targetpad%
+PROCinstruments
 COLOUR 3
-IF status%=0 THEN
-  IF fuel=0 THEN
-    PRINT TAB(0,29);"NO FUEL - coast to a pad."
-  ELSE
-    IF fuel<20 THEN PRINT TAB(0,29);"LOW FUEL - land to refuel." ELSE PRINT TAB(0,29);"Side <=22  Down <50  Tilt <=10"
-  ENDIF
-ENDIF
 IF status%=1 PRINT TAB(0,29);"Delivery +";award%;". N: take off"
 IF status%=2 PRINT TAB(0,29);crash$
 IF status%=3 PRINT TAB(0,29);"No new delivery. N: take off"
 PRINT TAB(0,30);"Z or Y/X tilt SPACE burn 0 level H help"
-PRINT TAB(0,31);"P pause R restart Q quit";
+PRINT TAB(0,31);"B full on/off P pause R restart Q quit";
 IF paused% AND NOT help% THEN
   GCOL 0,0:RECTANGLE FILL 256,520,768,96
   COLOUR 2:PRINT TAB(9,13);"PAUSED - P resumes"
@@ -338,8 +380,10 @@ COLOUR 2
 PRINT TAB(4,5);"MARS COURIER / FLIGHT GUIDE"
 COLOUR 3
 PRINT TAB(4,8);"Z or Y left. X right. 0 levels."
-PRINT TAB(4,10);"SPACE or W gives a short burn."
-PRINT TAB(4,12);"Brake early: gravity never stops."
+PRINT TAB(4,9);"SPACE or W gives a short burn."
+PRINT TAB(4,10);"B full thrust. B again cuts it."
+PRINT TAB(4,12);"Brake cue assumes level terrain."
+PRINT TAB(4,13);"Watch DOWN. Stop burning near 0."
 PRINT TAB(4,14);"Two feet on the yellow pad:"
 PRINT TAB(4,16);"drift <=22, down <50, tilt <=10."
 PRINT TAB(4,18);"New deliveries refuel 30 units."

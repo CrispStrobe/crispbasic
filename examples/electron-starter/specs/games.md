@@ -54,7 +54,23 @@ It moves every second player step initially, on two of three steps from board
 4, and every step from board 8. At speeds 7–9, an approach to an intersection after the starting
 step forces a perpendicular turn. A legal queued turn takes priority, then
 left, then right. B brakes to speed 5. The independently designed street
-grid and rule differ from the cassette's nested tracks and lane changes.
+grid is the default course.
+
+**T** while paused or after a collision starts the other course and pauses
+it. Each course has its own best. On the ring course 139 dots occupy three
+rectangular circuits and four connecting bridges. The car turns corners by
+itself. **I** (also X or right) queues an inward move, **O** (Z or left)
+queues an outward move and **K** (down) cancels. Look for a white circle at
+the next bridge and the destination ring in the header. Speeds 5–9 cross
+one lane. At 1–4 you can cross two in the same direction. The innermost
+and outermost rings limit the shift.
+
+Try **T I 4** before starting. Watch the destination change from ring 2 to
+ring 3. Start with Space. The crossing length locks on entry, so changing
+speed halfway through cannot strand the car. A new request during a
+crossing applies at the next bridge. Each intervening cell can score a dot
+or cause a collision. The speed thresholds, steering, geometry and cue are
+choices for this game.
 
 The screen shows score, best, board, remaining dots, selected speed and a speed
 gauge. Collision leaves a restart prompt over the board. Tests cover bounds,
@@ -71,7 +87,9 @@ x=805..1020 at height 225. The yellow pad marks the next scoring destination.
 **Z** or **Y** turns left and **X** turns right. The cassette and guide
 disagree about the left key. Both work, along with **A/D** and the arrows.
 Dropping through 20 units of fuel gives an audible warning. **Space**, **W** or up requests
-thrust. **0** levels the hull. Tilt is limited to 65 degrees in either direction.
+a 0.20-second pulse. **B** engages sustained thrust and a second **B**
+cuts it. A pulse key switches from sustained thrust to one final pulse.
+**0** levels the hull. Tilt is limited to 65 degrees in either direction.
 **P** pauses physics and flight controls. **H** opens a flight guide, freezing
 the simulation; closing it restores the prior pause state. P is ignored while
 the guide is open. The main loop uses fixed 0.02-second physics steps and
@@ -101,8 +119,20 @@ The session best survives restart. The screen retains terrain after a crash
 and reports the relevant landing-speed, tilt, pad or flight-boundary problem.
 The instruments show a fuel gauge, altitude above the ground under the hull,
 signed lateral drift, descent speed, tilt and the next pad's direction. A
-READY indicator means the speed and tilt thresholds are satisfied; both feet
-still need to reach a pad. Pad numbers and a deterministic starfield are new
+READY indicator means the speed and tilt thresholds are satisfied. Both feet
+still need to reach a pad. On a fast descent, the brake cue estimates the
+distance required to reach 40 down at the current tilt and full thrust,
+plus 0.6 seconds of travel at the current vertical speed. This assumes
+level ground and enough fuel. It operates as advice only. The landing or
+crash report retains speed, drift, descent, tilt and the point award from
+the instant of contact, even after the hull comes to rest.
+
+Try **B** as the first descent passes 210 units of altitude. Press **B**
+again as the descent speed falls to 5. In the 50 Hz regression replay,
+starting the burn on step 280 and cutting it at that speed lands with a
+speed of 18.08 and earns 3,192 points. Coasting from the same initial state
+gives a crash at 174.6 to one decimal place in this game's units.
+Pad numbers and a deterministic starfield are new
 presentation choices. Tests cover these instruments, help/pause restoration,
 continuous takeoff, scoring and refuelling,
 non-scoring returns, alternate-pad progression, pause, boundary speeds, finite
@@ -127,10 +157,19 @@ normal or quick speed, preserving the best. These multiply bug speed by 0.65,
 1 or 1.25; the default is normal. **H** opens a range guide and restores the
 previous pause state when closed. P is ignored while the guide is open.
 
+Trainer speed predicts where the beam tip would meet the bug if fired
+now. A yellow V marks that position, including a possible bounce during
+flight. A circle appears when the launcher is within 22 units of the mark.
+The beam still flies from the actual launcher position.
+
 The bug sweeps horizontally, drops at each edge, and becomes faster with each
 completed round, up to a finite cap of 255 units/second before the selected
-multiplier. Each hit scores 25 times the round plus a consecutive-hit bonus:
-0, 5, 10, 15, then 20 points, capped thereafter. A missed beam clears the streak
+multiplier. Each hit scores 25 times the round, plus five for each wall
+drop since that bug appeared and a consecutive-hit bonus of 0, 5, 10, 15,
+then 20 points, capped thereafter. Compare firing early with waiting for a
+bounce. The header shows the current value and both bonuses. A hit flashes
+the actual award, including any drop during flight.
+A missed beam clears the streak
 without changing the accumulated score. A hit starts a fresh, higher bug and
 shows its award with a short expanding burst. Reaching the defended height
 ends the game. These
@@ -166,11 +205,22 @@ counter. An occupied cell is reported without consuming the turn.
 Five or more contiguous counters win on a horizontal, vertical or diagonal
 axis; edges never wrap. The complete winning line flashes. A full 361-cell
 board with no winner is a draw. **Space after a result** or **R** starts a
-rematch with the same first player; **F** reopens the first-player choice.
+rematch with the same first player. **F** reopens the first-player choice.
+The session keeps wins for each side and draws. Taking back a finished
+game retracts its result. Abandoning an unfinished board scores nothing.
+
+**H** moves the cursor to a suggested cell and explains why. You can
+accept it with Space or move elsewhere. Asking for advice never places a
+counter and does not enter the move history. The opponent explains its
+own decisions after each reply.
 
 The computer takes an immediate win before blocking an immediate human win.
-Otherwise it scores empty cells within two positions of existing counters,
-considering contiguous patterns, open ends and the centre. Equal scores retain
+Otherwise it scores empty cells within two positions of existing counters.
+It counts distinct cells that could win on the following turn, checking
+both ends of each line and stones beyond a single empty space. This lets
+it create or block a double threat, even across two broken lines.
+The computer weighs its own and opposing threats, contiguous patterns,
+open ends and the centre. Equal scores retain
 row-major order. An empty-board computer opening goes directly to the centre.
 Search is bounded by the 361-cell board and four axes, without recursive or
 random search. Tests cover both starters, legal moves, occupied rejection,

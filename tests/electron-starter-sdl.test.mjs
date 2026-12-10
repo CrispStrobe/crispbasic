@@ -128,3 +128,19 @@ test('Bugzap SDL switches between ten tries and endless play and resets the chal
     const {text} = await runSDL(t, 'bugzap', '', {main: true, keys: 'c3 rcpq'});
     assert.match(text, /TEN TRIES +\.{10}[\s\S]*QUICK[\s\S]*C endless[\s\S]*C ten tries/);
 });
+
+test('Courier previews both shift lengths and cancellation on the actual course selector', async t => {
+    const {text} = await runSDL(t, 'dodgems', '', {main: true, keys: 'Ti4K Q'});
+    assert.match(text, /T new game on three rings[\s\S]*RING 1 -> 2[\s\S]*RING 1 -> 3[\s\S]*RING 1 -> 1/);
+    assert.match(text, /Next bridge: I in[\s\S]*White circle marks your destination/);
+});
+
+test('Bugzap trainer displays both bonuses and explains the aiming mark', async t => {
+    const {text} = await runSDL(t, 'bugzap', '', {main: true, keys: '1hhQ'});
+    assert.match(text, /Value 25 +Drop \+0 +Run \+0[\s\S]*Line up with V[\s\S]*On 1, aim for V[\s\S]*Line up with V/);
+});
+
+test('Mars Courier keeps full thrust through a help visit while paused and shows how to cut it', async t => {
+    const {text} = await runSDL(t, 'marslander', '', {main: true, keys: 'bpHHPbQ'});
+    assert.match(text, /FULL BURN! B cuts thrust[\s\S]*B full thrust\. B again cuts it\.[\s\S]*FULL BURN! B cuts thrust/);
+});

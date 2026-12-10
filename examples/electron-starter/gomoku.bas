@@ -34,6 +34,7 @@ REPEAT
     IF state%=0 AND turn%=1 THEN
       PROCfiveMove(key$)
       message$=""
+      IF key$="h" OR key$="H" PROChint
       IF key$=" " OR code%=13 THEN
         PROCplace(cursorx%,cursory%,1)
         IF accepted% THEN
@@ -143,6 +144,7 @@ PRINT TAB(2,21);"Move with arrows or WASD."
 PRINT TAB(2,22);"Z left   X right   : up   / down"
 PRINT TAB(2,24);"Space or Return places a counter."
 PRINT TAB(2,25);"U takes back your move and the reply."
+PRINT TAB(2,26);"H suggests a move and explains it."
 PRINT TAB(2,28);"R rematch   F choose first   Q quit"
 ENDPROC
 
@@ -164,6 +166,7 @@ ENDPROC
 DEF PROCsetup
 size%=19:palette%=0
 DIM board%(18,18),dx%(3),dy%(3),historyX%(360),historyY%(360)
+DIM results%(3)
 dx%()=1,0,1,1
 dy%()=0,1,1,-1
 quit%=FALSE:first%=1
@@ -200,6 +203,7 @@ IF FNwin(x%,y%,who%) THEN
 ENDIF
 IF state%=0 AND moves%=size%*size% state%=3
 IF state%=0 turn%=3-who%
+IF state%<>0 results%(state%)+=1
 ENDPROC
 
 DEF PROCtakeBack
@@ -215,6 +219,7 @@ IF target%<0 THEN
   ENDPROC
 ENDIF
 cursorx%=historyX%(target%):cursory%=historyY%(target%)
+IF state%<>0 results%(state%)-=1
 WHILE recorded%>target%
   recorded%-=1:moves%-=1
   board%(historyX%(recorded%),historyY%(recorded%))=0
@@ -277,57 +282,72 @@ NEXT
 =FALSE
 
 DEF PROCcomputer
-LOCAL x%,y%,chosenx%,choseny%,best%,value%
 IF state%<>0 OR turn%<>2 ENDPROC
-IF moves%=0 THEN PROCplace(size% DIV 2,size% DIV 2,2):ENDPROC
-REM Winning moves outrank every defensive or positional consideration.
-FOR y%=0 TO size%-1
-  FOR x%=0 TO size%-1
-    IF board%(x%,y%)=0 THEN
-      IF FNwouldwin(x%,y%,2) THEN
-        PROCplace(x%,y%,2)
-        ENDPROC
-      ENDIF
-    ENDIF
-  NEXT
-NEXT
-FOR y%=0 TO size%-1
-  FOR x%=0 TO size%-1
-    IF board%(x%,y%)=0 THEN
-      IF FNwouldwin(x%,y%,1) THEN
-        PROCplace(x%,y%,2)
-        ENDPROC
-      ENDIF
-    ENDIF
-  NEXT
-NEXT
+PROCchoose(2)
+IF chosenx%<0 THEN state%=3:ENDPROC
+PROCplace(chosenx%,choseny%,2)
+message$="CPU: "+reason$
+ENDPROC
+
+DEF PROChint
+IF state%<>0 OR turn%<>1 ENDPROC
+PROCchoose(1)
+IF chosenx%<0 ENDPROC
+cursorx%=chosenx%:cursory%=choseny%
+message$="Hint: "+reason$
+ENDPROC
+
+DEF PROCchoose(who%)
+LOCAL x%,y%,best%,value%,attack%,defence%,blockx%,blocky%
+IF moves%=0 THEN
+  chosenx%=size% DIV 2:choseny%=size% DIV 2
+  reason$="Control the centre."
+  ENDPROC
+ENDIF
+REM A hint uses the same priorities as the opponent without placing a stone.
+blockx%=-1:blocky%=-1
 best%=-1:chosenx%=-1:choseny%=-1
 FOR y%=0 TO size%-1
   FOR x%=0 TO size%-1
     IF board%(x%,y%)=0 THEN
-      IF FNnear(x%,y%) OR moves%=0 THEN
-        value%=FNvalue(x%,y%,2)*6+FNvalue(x%,y%,1)*5+50-ABS(size% DIV 2-x%)-ABS(size% DIV 2-y%)
-        IF value%>best% THEN
-          best%=value%:chosenx%=x%:choseny%=y%
+      IF FNnear(x%,y%) THEN
+        IF FNwouldwin(x%,y%,who%) THEN
+          chosenx%=x%:choseny%=y%:reason$="Complete five."
+          ENDPROC
+        ENDIF
+        IF blockx%<0 THEN
+          IF FNwouldwin(x%,y%,3-who%) THEN
+            blockx%=x%:blocky%=y%
+          ELSE
+            attack%=FNvalue(x%,y%,who%):defence%=FNvalue(x%,y%,3-who%)
+            value%=attack%*6+defence%*5+50-ABS(size% DIV 2-x%)-ABS(size% DIV 2-y%)
+            IF value%>best% THEN
+              best%=value%:chosenx%=x%:choseny%=y%
+              reason$="Build an open line."
+              IF defence%>attack% reason$="Break up a line."
+              IF defence%>=100000 reason$="Prevent a threat."
+              IF attack%>=100000 reason$="Threaten five next turn."
+              IF defence%>=1000000 reason$="Stop a double threat."
+              IF attack%>=1000000 reason$="Make two winning threats."
+            ENDIF
+          ENDIF
         ENDIF
       ENDIF
     ENDIF
   NEXT
 NEXT
-REM A finite fallback also handles externally prepared or nearly full boards.
+IF blockx%>=0 THEN
+  chosenx%=blockx%:choseny%=blocky%:reason$="Block an immediate win."
+ENDIF
+REM A finite fallback also handles externally prepared boards.
 IF chosenx%<0 THEN
   FOR y%=0 TO size%-1
     FOR x%=0 TO size%-1
       IF board%(x%,y%)=0 AND chosenx%<0 THEN
-        chosenx%=x%:choseny%=y%
+        chosenx%=x%:choseny%=y%:reason$="Start a new line."
       ENDIF
     NEXT
   NEXT
-ENDIF
-IF chosenx%>=0 THEN
-  PROCplace(chosenx%,choseny%,2)
-ELSE
-  state%=3
 ENDIF
 ENDPROC
 
@@ -349,14 +369,24 @@ IF board%(x%,y%)=0 THEN =1
 =0
 
 DEF FNvalue(x%,y%,who%)
-LOCAL axis%,left%,right%,length%,open%,total%,weight%,sx%,sy%
-total%=0
+LOCAL axis%,left%,right%,length%,open%,total%,weight%,sx%,sy%,threats%,side%,gx%,gy%,offset%
+total%=0:threats%=0
 FOR axis%=0 TO 3
   sx%=dx%(axis%):sy%=dy%(axis%)
   left%=FNcount(x%,y%,-sx%,-sy%,who%)
   right%=FNcount(x%,y%,sx%,sy%,who%)
   length%=1+left%+right%
-  open%=FNopen(x%-(left%+1)*sx%,y%-(left%+1)*sy%)+FNopen(x%+(right%+1)*sx%,y%+(right%+1)*sy%)
+  REM A distinct winning reply is the first gap on either side of this run,
+  REM even if the rest of the five lies beyond the gap. Count each cell once.
+  open%=0
+  FOR side%=-1 TO 1 STEP 2
+    IF side%<0 THEN offset%=-left%-1 ELSE offset%=right%+1
+    gx%=x%+offset%*sx%:gy%=y%+offset%*sy%
+    IF FNopen(gx%,gy%) THEN
+      open%+=1
+      IF length%+FNcount(gx%,gy%,side%*sx%,side%*sy%,who%)>=4 threats%+=1
+    ENDIF
+  NEXT
   weight%=0
   IF open%>0 THEN
     CASE length% OF
@@ -370,6 +400,8 @@ FOR axis%=0 TO 3
   ENDIF
   total%+=weight%
 NEXT
+IF threats%>=2 THEN =total%+1000000
+IF threats%=1 THEN =total%+100000
 =total%
 
 DEF FNboardX(x%)
@@ -432,10 +464,11 @@ VDU 4
 COLOUR 1
 PRINT TAB(12,0);"F I V E F O L D"
 COLOUR 3
+PRINT TAB(4,1);"Wins: you ";results%(1);"  CPU ";results%(2);"  Draws ";results%(3)
 PROCfiveLegend(2)
 PRINT TAB(2,3);"Cell ";CHR$(65+cursorx%);cursory%+1;TAB(15,3);"Moves ";moves%;TAB(28,3);"Last ";last$
 PRINT TAB(1,28);"Arrows WASD ZX:/ move   Space places"
-PRINT TAB(1,29);"U take back     C colours   ";paletteName$
+PRINT TAB(1,29);"H hint  U undo  C colours  ";paletteName$
 PRINT TAB(1,30);"R rematch     F choose first   Q quit"
 CASE state% OF
   WHEN 0:

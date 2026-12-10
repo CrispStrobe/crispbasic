@@ -105,3 +105,49 @@ NEXT
     assert.deepEqual(lines(result), ['361,361,3', '360,360,0,1', '0,0,0,1',
         '361,361,3', '359,359,0,1', '1,1,1,1']);
 });
+
+test('Fivefold finds two independent gapped threats and can also defend the fork', async t => {
+    const r = await runBasic(t, 'gomoku', `
+PROCsetup
+FOR side%=1 TO 2
+  PROCnew
+  FOR i%=1 TO 4
+    IF i%<>2 THEN
+      board%(9+i%,9)=side%:board%(9,9+i%)=side%
+    ENDIF
+  NEXT
+  REM Block the far ends so playing in a gap makes only one threat.
+  board%(14,9)=3-side%:board%(9,14)=3-side%
+  moves%=8
+  PROChint
+  PRINT cursorx%;",";cursory%;",";moves%;",";recorded%;",";board%(9,9)
+  PRINT message$
+  turn%=2:PROCcomputer
+  PRINT lastx%;",";lasty%;",";moves%;",";board%(9,9)
+  PRINT message$
+NEXT
+`);
+    assert.deepEqual(lines(r), [
+        '9,9,8,0,0', 'Hint: Make two winning threats.', '9,9,9,2', 'CPU: Stop a double threat.',
+        '9,9,8,0,0', 'Hint: Stop a double threat.', '9,9,9,2', 'CPU: Make two winning threats.'
+    ]);
+});
+
+test('Fivefold tallies a finished game just once and retracts a result after take-back', async t => {
+    const r = await runBasic(t, 'gomoku', `
+PROCsetup
+FOR game%=1 TO 2
+  PROCstart(1)
+  FOR i%=0 TO 3
+    PROCplace(i%,0,1):PROCplace(i%,1,2)
+  NEXT
+  PROChint
+  PRINT message$
+  PROCplace(cursorx%,cursory%,1):PROCplace(4,1,2)
+  PRINT results%(1);",";results%(2);",";results%(3)
+NEXT
+PROCtakeBack:PROCtakeBack
+PRINT results%(1);",";state%
+`);
+    assert.deepEqual(lines(r), ['Hint: Complete five.', '1,0,0', 'Hint: Complete five.', '2,0,0', '1,0']);
+});
