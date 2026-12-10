@@ -239,7 +239,7 @@ points, inspect populated frames, record piano audio, round-trip both kinds of
 packaged source and exercise real relocated launcher journeys. Tests also
 check that all **18 standalone activities in both languages emit for
 `wasm32-brickwright`**. Emission does not by itself qualify compiled execution
-or browser input/audio. Browser runtime work is tracked in
+or browser input/audio. The WASM sound backend landed in
 [PR #152](https://github.com/CrispStrobe/crispbasic/pull/152).
 
 The [manifest](manifest.json) includes all 15 main names and the four book

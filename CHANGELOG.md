@@ -20,6 +20,16 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   aim guide, paint commands and seven mazes with optional free walking. [Emulator comparison
   and new SDL output](validation/electron-starter-workflows-20261210/README.md)
 
+- The restricted WASM backend now runs `SOUND`, `SOUND OFF`, `ENVELOPE` and
+  `ADVAL(-5..-8)` with BBC BASIC for SDL semantics (four-note queues, sync,
+  flush, hold, 20 Hz note clock, 100 Hz envelopes) instead of stopping with
+  "SOUND is not available". The queue model runs in the worker, so headless
+  runs block and time identically; notes are reported as `sound` session
+  events and rendered through Web Audio in browsers. New host imports:
+  `crisp_host_sound` (async), `crisp_host_envelope`, `crisp_host_sound_free`,
+  `crisp_host_sound_off`. Embedders staging files must add `src/bbc-sound.mjs`
+  and `src/web-audio-sound.mjs`.
+
 - Compiler refusals for interactive graphics on text-console targets now name
   the construct (`INKEY$ reads the keyboard while the program runs`, `SOUND
   plays sound`, `MOVE uses the graphics screen or window`), the refused route,

@@ -7,8 +7,8 @@ and adds an [independent compiler](COMPILER.md), a [command-line interface](CLI.
 BASIC programs.
 
 - **Run BASIC** from a terminal, in a desktop SDL application with graphics
-  and sound, or in a [restricted WebAssembly runtime](wasm/README.md) in Node.js
-  or a browser.
+  and sound, or in a [restricted WebAssembly runtime](wasm/README.md) (with
+  BBC SOUND/ENVELOPE through Web Audio) in Node.js or a browser.
 - **Compile BASIC** to C99 or compact C89, then build native executables,
   WebAssembly, retrocomputer programs or microcontroller firmware. The
   compiler supports a [documented subset](COMPILER.md#supported-language) of

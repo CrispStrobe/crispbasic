@@ -52,7 +52,7 @@ the same BASIC state procedures. These test sets overlap.
 | Starter source, native behaviour, packaging and standalone C emission for the Brickwright WASM application target | 182 passed |
 | Interactive full BBCSDL | 77 passed |
 | Relocated launcher | 25 passed |
-| Repository `npm test` | 536 passed, 2 macOS-only checks skipped |
+| Repository `npm test` | 546 passed, 2 macOS-only checks skipped |
 | Repository `npm run test:native` | 233 passed |
 | Full native SDL bundles, including the pinned IDE resources | 116 passed |
 | `node scripts/audit-corpus.mjs --static` | 128 prepared, 340 emitted, 172 precise expected refusals, 0 failures |
