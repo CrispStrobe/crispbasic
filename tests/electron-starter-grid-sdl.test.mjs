@@ -51,3 +51,27 @@ test('Turtle SDL accepts the emulated route, including a pen-up leg and a new ma
         keys: 'GRID\rPROCFORWARD(3)\rPROCRIGHT(90)\rPROCFORWARD(5)\rPROCPENUP\rPROCLEFT(90)\rPROCFORWARD(3)\rPROCPENDOWN\rPROCFORWARD(2)\rQ\r'});
     assert.match(text, /At \(6,4\) East[\s\S]*At \(6,7\) North[\s\S]*Pen up +Ink 2 +Lines 2[\s\S]*At \(6,9\) North[\s\S]*Pen down +Ink 2 +Lines 3/);
 });
+
+test('TURTLE types a symbol, repeats the previous line with Up, and switches back to plain lines', async t => {
+    const {text} = await runSDL(t, 'turtle', '', {
+        main: true, keys: 'GRID\rPROCCHANGEPAINT("O")\rPROCRIGHT(45):PROCFORWARD(5)\rF 1\r\x8b\rLINE\rQ\r'
+    });
+    assert.match(text, /At \(6,6\) NE[\s\S]*Lines 1\/512  \[O\][\s\S]*At \(8,8\) NE[\s\S]*Lines 3\/512/);
+});
+
+test('SOLVER keyboard toggles typed routes, help, free walk, editing and a new scored walk', async t => {
+    const {text} = await runSDL(t, 'solver', '', {
+        main: true, keys: '\rh\r procgetmaze(4)\rf 3\rfree\rpaint x\rr 45:f 8\b3\rsafe\r\rgwgrq'
+    });
+    assert.match(text, /Type a line and press Return[\s\S]*TURTLE +X 4 +Y 4[\s\S]*Wall ahead/);
+    assert.match(text, /TURTLE +X 7 +Y 7 +Facing NE[\s\S]*FREE +walls open[\s\S]*Pen down \[X\]/);
+    assert.match(text, /TURTLE +X 4 +Y 3[\s\S]*TURTLE +X 4 +Y 2[\s\S]*Shortest 22/);
+});
+
+test('SOLVER refuses an overlong valid prefix and allows correction before Return', async t => {
+    const input = 'R 90:F 2'.padEnd(123, ' ');
+    const {text} = await runSDL(t, 'solver', '', {
+        main: true, keys: '\r' + input + '\r' + input + '\b\b\b\rQ\r'
+    });
+    assert.match(text, /Too long. Limit 120 characters.[\s\S]*TURTLE +X 3 +Y 1 +Facing East/);
+});

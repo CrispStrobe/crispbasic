@@ -29,14 +29,15 @@ PRIVATE turtleAllocated%
 REM Allocate once; clear and undo never repeatedly allocate drawing storage.
 IF NOT turtleAllocated% THEN
   DIM turtleFromX(511),turtleFromY(511),turtleToX(511),turtleToY(511)
-  DIM turtleInk%(511),turtleHistory(31,5),turtleOps%(15),turtleArgs(15)
+  DIM turtleInk%(511),turtleHistory(31,6),turtleOps%(15),turtleArgs(15)
   DIM otherFromX(511),otherFromY(511),otherToX(511),otherToY(511)
-  DIM otherInk%(511),otherHistory(31,5)
+  DIM otherInk%(511),otherHistory(31,6)
+  DIM turtleMarks%(511),turtleCells%(30,20),turtleCellInk%(30,20)
   turtleAllocated%=TRUE
 ENDIF
 turtleLimit%=512:turtleGrid%=FALSE
 otherX=1:otherY=1:otherAngle=90:otherPen%=TRUE:otherColour%=2
-otherLines%=0:otherHistoryCount%=0:otherLast$=""
+otherMark%=0:otherLines%=0:otherHistoryCount%=0:otherLast$=""
 PROCturtleTarget(0)
 PROCturtleFresh
 ENDPROC
@@ -51,7 +52,7 @@ ENDPROC
 
 DEF PROCturtleFresh
 PROCturtleHome
-turtleHistoryCount%=0:turtlePen%=TRUE:turtleColour%=2
+turtleHistoryCount%=0:turtleMark%=0:turtlePen%=TRUE:turtleColour%=2
 turtleOldX=turtleX:turtleOldY=turtleY:turtleClipped%=FALSE
 turtleLines%=0:turtleFull%=FALSE:turtleQuit%=FALSE:turtleHelp%=FALSE
 turtleNotice$="Try GRID to draw in whole steps."
@@ -71,7 +72,7 @@ IF turtleGrid%<>grid% THEN
   SWAP turtleHistoryCount%,otherHistoryCount%
   SWAP turtleX,otherX:SWAP turtleY,otherY:SWAP turtleAngle,otherAngle
   SWAP turtlePen%,otherPen%:SWAP turtleColour%,otherColour%
-  SWAP turtleLast$,otherLast$
+  SWAP turtleLast$,otherLast$:SWAP turtleMark%,otherMark%
   turtleGrid%=grid%
   turtleOldX=turtleX:turtleOldY=turtleY
 ENDIF
@@ -101,9 +102,13 @@ DEF FNturtleAtGoal
 DEF FNturtleHeading$
 CASE turtleAngle OF
   WHEN 0:="East"
+  WHEN 45:="NE"
   WHEN 90:="North"
+  WHEN 135:="NW"
   WHEN 180:="West"
-  OTHERWISE:="South"
+  WHEN 225:="SW"
+  WHEN 270:="South"
+  OTHERWISE:="SE"
 ENDCASE
 
 DEF FNturtleLeg$(heading%,direction%,steps%)
@@ -111,9 +116,8 @@ LOCAL turn%,leg$
 IF steps%=0 THEN =""
 turn%=(direction%-heading%+360) MOD 360
 leg$=""
-IF turn%=90 leg$="L 90; "
-IF turn%=180 leg$="R 180; "
-IF turn%=270 leg$="R 90; "
+IF turn%>0 AND turn%<180 leg$="L "+STR$(turn%)+"; "
+IF turn%>=180 leg$="R "+STR$(360-turn%)+"; "
 =leg$+"F "+STR$(ABS(steps%))
 
 REM Plan a vertical leg then a horizontal one, without changing the drawing.
@@ -132,7 +136,7 @@ IF dx%<0 direction%=180
 =route$+FNturtleLeg$(heading%,direction%,dx%)
 
 DEF PROCturtleCommand(command$)
-LOCAL repeat%,operation%,i%,stop%,beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%
+LOCAL repeat%,operation%,i%,stop%,beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%,beforeMark%
 turtleHelp%=FALSE:turtleClipped%=FALSE:turtleFull%=FALSE
 IF LEN(command$)>120 THEN
   turtleLast$=LEFT$(command$,39):turtleValid%=FALSE
@@ -167,7 +171,7 @@ IF command$="STAR" command$="REPEAT 5 [F 220; R 144]"
 PROCturtleParse(command$)
 IF NOT turtleValid% ENDPROC
 beforeX=turtleX:beforeY=turtleY:beforeAngle=turtleAngle
-beforePen%=turtlePen%:beforeInk%=turtleColour%:beforeLines%=turtleLines%
+beforeMark%=turtleMark%:beforePen%=turtlePen%:beforeInk%=turtleColour%:beforeLines%=turtleLines%
 repeat%=0:stop%=FALSE
 WHILE repeat%<turtleRepeats% AND NOT stop%
   operation%=0
@@ -179,6 +183,7 @@ WHILE repeat%<turtleRepeats% AND NOT stop%
       WHEN 4:turtlePen%=TRUE
       WHEN 5:turtleColour%=turtleArgs(operation%)
       WHEN 6:PROCturtleHome
+      WHEN 8:turtleMark%=turtleArgs(operation%)
       WHEN 7
         i%=0
         WHILE i%<32 AND NOT turtleFull% AND NOT turtleClipped%
@@ -192,8 +197,8 @@ WHILE repeat%<turtleRepeats% AND NOT stop%
   ENDWHILE
   repeat%+=1
 ENDWHILE
-IF turtleX<>beforeX OR turtleY<>beforeY OR turtleAngle<>beforeAngle OR turtlePen%<>beforePen% OR turtleColour%<>beforeInk% OR turtleLines%<>beforeLines% THEN
-  PROCturtleRemember(beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%)
+IF turtleX<>beforeX OR turtleY<>beforeY OR turtleAngle<>beforeAngle OR turtlePen%<>beforePen% OR turtleColour%<>beforeInk% OR turtleLines%<>beforeLines% OR turtleMark%<>beforeMark% THEN
+  PROCturtleRemember(beforeX,beforeY,beforeAngle,beforePen%,beforeInk%,beforeLines%,beforeMark%)
 ENDIF
 turtleNotice$="Done. Z undoes the whole command."
 IF turtleGrid% AND FNturtleAtGoal turtleNotice$="On target! NEXT changes the goal."
@@ -202,7 +207,7 @@ IF turtleFull% turtleNotice$="512 strokes full. Z undo or C clear."
 ENDPROC
 
 DEF PROCturtleParse(text$)
-LOCAL bracket%,count$,part$,separator%,space%,verb$,argument$,value,opcode%
+LOCAL bracket%,count$,part$,separator%,colon%,space%,verb$,argument$,value,opcode%
 turtleValid%=TRUE:turtleOpCount%=0:turtleRepeats%=1
 IF LEN(text$)>120 THEN
   turtleValid%=FALSE:turtleNotice$="Command too long (120 characters).":ENDPROC
@@ -232,6 +237,10 @@ ENDIF
 REM Parse every operation before moving: a typo never leaves half a picture.
 REPEAT
   separator%=INSTR(text$,";")
+  IF turtleGrid% THEN
+    colon%=INSTR(text$,":")
+    IF colon%>0 AND (separator%=0 OR colon%<separator%) separator%=colon%
+  ENDIF
   part$=text$
   IF separator%>0 part$=LEFT$(text$,separator%-1)
   part$=FNtrim$(part$)
@@ -249,6 +258,17 @@ REPEAT
   IF verb$="I" OR verb$="INK" opcode%=5
   IF verb$="HOME" opcode%=6
   IF verb$="SPIRAL" opcode%=7
+  IF turtleGrid% AND verb$="LINE" AND argument$="" opcode%=8
+  IF turtleGrid% AND verb$="PAINT" THEN
+    opcode%=8
+    IF LEN(argument$)=3 AND LEFT$(argument$,1)=CHR$(34) AND RIGHT$(argument$,1)=CHR$(34) argument$=MID$(argument$,2,1)
+    IF LEN(argument$)<>1 OR argument$=CHR$(34) THEN
+      turtleValid%=FALSE:turtleNotice$="PAINT needs one symbol. Try PAINT X."
+    ELSE
+      value=ASC(argument$)
+    ENDIF
+    argument$=""
+  ENDIF
   IF opcode%=0 THEN
     turtleValid%=FALSE:turtleNotice$="Unknown command. H lists the words."
   ELSE
@@ -271,8 +291,8 @@ REPEAT
     IF opcode%=1 AND value<>INT(value) THEN
       turtleValid%=FALSE:turtleNotice$="GRID uses whole steps. Try F 3."
     ENDIF
-    IF opcode%=2 AND value/90<>INT(value/90) THEN
-      turtleValid%=FALSE:turtleNotice$="GRID turns by 90, 180 or 270 degrees."
+    IF opcode%=2 AND value/45<>INT(value/45) THEN
+      turtleValid%=FALSE:turtleNotice$="GRID turns in multiples of 45 degrees."
     ENDIF
     IF opcode%=7 THEN
       turtleValid%=FALSE:turtleNotice$="Use FREE for SPIRAL and STAR."
@@ -288,16 +308,16 @@ REPEAT
   ENDIF
   IF separator%>0 THEN
     text$=MID$(text$,separator%+1)
-    IF FNtrim$(text$)="" turtleValid%=FALSE:turtleNotice$="A semicolon needs a command after it."
+    IF FNtrim$(text$)="" turtleValid%=FALSE:turtleNotice$="Add a command after the separator."
   ENDIF
 UNTIL separator%=0 OR NOT turtleValid%
 ENDPROC
 
-DEF PROCturtleRemember(x,y,angle,pen%,ink%,lines%)
+DEF PROCturtleRemember(x,y,angle,pen%,ink%,lines%,mark%)
 LOCAL i%,field%
 IF turtleHistoryCount%=32 THEN
   FOR i%=0 TO 30
-    FOR field%=0 TO 5
+    FOR field%=0 TO 6
       turtleHistory(i%,field%)=turtleHistory(i%+1,field%)
     NEXT
   NEXT
@@ -309,6 +329,7 @@ turtleHistory(turtleHistoryCount%,2)=angle
 turtleHistory(turtleHistoryCount%,3)=pen%
 turtleHistory(turtleHistoryCount%,4)=ink%
 turtleHistory(turtleHistoryCount%,5)=lines%
+turtleHistory(turtleHistoryCount%,6)=mark%
 turtleHistoryCount%+=1
 ENDPROC
 
@@ -324,6 +345,7 @@ turtleAngle=turtleHistory(turtleHistoryCount%,2)
 turtlePen%=turtleHistory(turtleHistoryCount%,3)
 turtleColour%=turtleHistory(turtleHistoryCount%,4)
 turtleLines%=turtleHistory(turtleHistoryCount%,5)
+turtleMark%=turtleHistory(turtleHistoryCount%,6)
 turtleOldX=turtleX:turtleOldY=turtleY
 turtleClipped%=FALSE:turtleFull%=FALSE
 turtleNotice$="Undone: picture, position and pen."
@@ -337,6 +359,7 @@ IF turtlePen% AND (turtleX<>turtleOldX OR turtleY<>turtleOldY) THEN
   turtleFromX(turtleLines%)=turtleOldX:turtleFromY(turtleLines%)=turtleOldY
   turtleToX(turtleLines%)=turtleX:turtleToY(turtleLines%)=turtleY
   turtleInk%(turtleLines%)=turtleColour%
+  IF turtleGrid% turtleMarks%(turtleLines%)=turtleMark%
   turtleLines%+=1
 ENDIF
 ENDPROC
@@ -345,16 +368,19 @@ DEF PROCturtleMove(distance)
 LOCAL dx,dy,fraction,limit
 turtleOldX=turtleX:turtleOldY=turtleY
 IF turtleGrid% THEN
+  REM Diagonal steps change both coordinates by one. Stop at the first edge.
   dx=0:dy=0
-  CASE turtleAngle OF
-    WHEN 0:dx=distance
-    WHEN 90:dy=distance
-    WHEN 180:dx=-distance
-    WHEN 270:dy=-distance
-  ENDCASE
-  turtleX=FNbound(turtleOldX+dx,1,30)
-  turtleY=FNbound(turtleOldY+dy,1,20)
-  turtleClipped%=(turtleX<>turtleOldX+dx OR turtleY<>turtleOldY+dy)
+  IF turtleAngle<90 OR turtleAngle>270 dx=SGN(distance)
+  IF turtleAngle>90 AND turtleAngle<270 dx=-SGN(distance)
+  IF turtleAngle>0 AND turtleAngle<180 dy=SGN(distance)
+  IF turtleAngle>180 dy=-SGN(distance)
+  limit=ABS(distance)
+  IF dx>0 limit=FNbound(limit,0,30-turtleX)
+  IF dx<0 limit=FNbound(limit,0,turtleX-1)
+  IF dy>0 limit=FNbound(limit,0,20-turtleY)
+  IF dy<0 limit=FNbound(limit,0,turtleY-1)
+  turtleX+=dx*limit:turtleY+=dy*limit
+  turtleClipped%=(limit<ABS(distance))
   ENDPROC
 ENDIF
 dx=distance*COS(turtleAngle*PI/180)
@@ -422,6 +448,7 @@ LOCAL text$,key$,code%,overflow%
 PROCcommandDraw(text$,overflow%)
 REPEAT
   key$=GET$:code%=ASC(key$)
+  IF code%=139 AND LEN(text$)=0 text$=turtleLast$
   IF code%=8 OR code%=127 THEN
     IF overflow%>0 THEN
       overflow%-=1
@@ -465,7 +492,7 @@ LOCAL column%,row%,x%,y%,label$
 COLOUR 2
 PRINT TAB(0,0);"GRID   30 x 20     FREE switches page"
 COLOUR 1
-PRINT TAB(0,1);"F steps   L/R 90   ? route   NEXT goal"
+PRINT TAB(0,1);"F steps  L/R 45/90   ? route  NEXT goal"
 GCOL 0,2
 RECTANGLE 144,272,992,672
 GCOL 0,1
@@ -491,11 +518,41 @@ GCOL 0,3
 MOVE x%,y%+18:DRAW x%+18,y%:DRAW x%,y%-18:DRAW x%-18,y%:DRAW x%,y%+18
 ENDPROC
 
+REM Each painted stroke stamps every cell it leaves, including its origin.
+REM Keep only the latest mark on a cell. Rebuild on undo from retained strokes.
+DEF PROCturtleStamp(line%)
+LOCAL x%,y%,dx%,dy%
+x%=turtleFromX(line%):y%=turtleFromY(line%)
+dx%=SGN(turtleToX(line%)-x%):dy%=SGN(turtleToY(line%)-y%)
+WHILE x%<>turtleToX(line%) OR y%<>turtleToY(line%)
+  turtleCells%(x%,y%)=turtleMarks%(line%)
+  turtleCellInk%(x%,y%)=turtleInk%(line%)
+  x%+=dx%:y%+=dy%
+ENDWHILE
+ENDPROC
+
+DEF PROCturtlePrintStamps
+LOCAL x%,y%,cell%
+VDU 5
+FOR y%=1 TO 20
+  FOR x%=1 TO 30
+    cell%=turtleCells%(x%,y%)
+    IF cell%>32 THEN
+      GCOL 0,turtleCellInk%(x%,y%)
+      MOVE 128+x%*32,288+y%*32
+      PRINT CHR$(cell%);
+    ENDIF
+  NEXT
+NEXT
+VDU 4
+ENDPROC
+
 DEF PROCturtleCanvas
 LOCAL line%,pen$
 CLS
 IF turtleGrid% THEN
   PROCturtleGuide
+  turtleCells%()=0
 ELSE
   COLOUR 2
   PRINT TAB(0,0);"TURTLE    GRID opens a second page"
@@ -509,14 +566,19 @@ line%=0
 WHILE line%<turtleLines%
   GCOL 0,turtleInk%(line%)
   IF turtleGrid% THEN
-    MOVE 144+32*turtleFromX(line%),272+32*turtleFromY(line%)
-    DRAW 144+32*turtleToX(line%),272+32*turtleToY(line%)
+    IF turtleMarks%(line%)=0 THEN
+      MOVE 144+32*turtleFromX(line%),272+32*turtleFromY(line%)
+      DRAW 144+32*turtleToX(line%),272+32*turtleToY(line%)
+    ELSE
+      PROCturtleStamp(line%)
+    ENDIF
   ELSE
     MOVE turtleFromX(line%),turtleFromY(line%)
     DRAW turtleToX(line%),turtleToY(line%)
   ENDIF
   line%+=1
 ENDWHILE
+IF turtleGrid% PROCturtlePrintStamps
 PROCturtleCursor
 COLOUR 1
 IF turtleGrid% THEN
@@ -528,14 +590,15 @@ ELSE
 ENDIF
 pen$="up"
 IF turtlePen% pen$="down"
-PRINT TAB(0,26);"Pen ";pen$;"  Ink ";turtleColour%;"  Lines ";turtleLines%;"/512"
+PRINT TAB(0,26);"Pen ";pen$;"  Ink ";turtleColour%;"  Lines ";turtleLines%;"/512";
+IF turtleGrid% AND turtleMark%<>0 PRINT "  [";CHR$(turtleMark%);"]";
 COLOUR 2
 IF NOT turtleValid% COLOUR 3
 PRINT TAB(0,27);LEFT$(turtleNotice$,39)
 COLOUR 1
 PRINT TAB(0,28);LEFT$(turtleLast$,39)
 IF turtleGrid% THEN
-  PRINT TAB(0,29);"Z undo  C clear  HOME   H help  Q quit"
+  PRINT TAB(0,29);"PAINT X  LINE  Z undo   H help   Q quit"
 ELSE
   PRINT TAB(0,29);"Z undo  C clear  INK 1/2/3  HOME"
 ENDIF
@@ -564,7 +627,7 @@ IF value<minimum THEN =minimum
 IF value>maximum THEN =maximum
 =value
 
-REM Translate only the five supported GRID spellings to ordinary Turtle words.
+REM Translate GRID spellings to ordinary Turtle words.
 REM The existing numeric checks and atomic command validation still apply.
 DEF FNgridWords$(part$)
 LOCAL opening%,word$,number$
@@ -573,8 +636,9 @@ IF part$="PROCPENDOWN" ="PENDOWN"
 opening%=INSTR(part$,"(")
 IF opening%<6 OR RIGHT$(part$,1)<>")" =part$
 word$=MID$(part$,5,opening%-5)
-IF word$<>"FORWARD" AND word$<>"LEFT" AND word$<>"RIGHT" =part$
 number$=FNtrim$(MID$(part$,opening%+1,LEN(part$)-opening%-1))
+IF word$="CHANGEPAINT" AND LEN(number$)=3 AND LEFT$(number$,1)=CHR$(34) AND RIGHT$(number$,1)=CHR$(34) ="PAINT "+number$
+IF word$<>"FORWARD" AND word$<>"LEFT" AND word$<>"RIGHT" =part$
 =word$+" "+number$
 
 DEF PROCturtleHelp
@@ -598,9 +662,11 @@ PRINT "GRID and FREE keep separate pictures."
 COLOUR 1
 PRINT "GRID starts north at (1,1). Try"
 PRINT "F 3; R 90; F 5 to arrive at (6,4)."
-PRINT "Use whole steps and right angles."
+PRINT "Whole steps. R 45 points diagonally."
 PRINT "? suggests a route. NEXT moves goal."
-PRINT "Try PROCFORWARD(3) or PROCRIGHT(90)."
+PRINT "Try PROCRIGHT(45):PROCFORWARD(3)"
+PRINT "PAINT X stamps cells. LINE draws again."
+PRINT "Or PROCCHANGEPAINT(";CHR$(34);"X";CHR$(34);"). Up recalls."
 COLOUR 2
 PRINT "FREE: centre start facing east"
 COLOUR 1
@@ -610,9 +676,7 @@ PRINT "  REPEAT 4 [F 140; L 90]"
 PRINT "  REPEAT 5 [F 220; R 144]"
 PRINT "Or try SQUARE, STAR or SPIRAL."
 PRINT
-PRINT "A typo leaves your drawing unchanged."
 PRINT "Movement stops at the first edge."
-PRINT "Repeat blocks cannot be nested."
 PRINT "512 strokes; the last 32 commands undo."
 PRINT "Q exits; any other key returns."
 key$=GET$

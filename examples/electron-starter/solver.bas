@@ -8,13 +8,18 @@ LOCAL key$
 MODE 1
 PROCmazePalette
 PROCmazeInit
-mazeQuit%=0
+mazeQuit%=0:walkHelp%=FALSE:walkPrompt%=FALSE:walkPrevious$=""
 REPEAT
   PROCmazeDraw(mazeCursorX%,mazeCursorY%)
-  REPEAT
-    key$=INKEY$(3)
-  UNTIL key$<>"" OR (mazeSearch%=0 AND NOT mazePaused%)
-  PROCmazeKey(key$)
+  IF walkPrompt% THEN
+    PROCwalkCommand(FNwalkInput$)
+    IF walkHelp% PROCwalkHelp
+  ELSE
+    REPEAT
+      key$=INKEY$(3)
+    UNTIL key$<>"" OR (mazeSearch%=0 AND NOT mazePaused%)
+    PROCmazeKey(key$)
+  ENDIF
   IF NOT mazeQuit% PROCmazeTick
 UNTIL mazeQuit%
 ON
@@ -36,6 +41,11 @@ PROCmazeAllocate
 code%=ASC(key$)
 IF code%>=97 AND code%<=122 key$=CHR$(code%-32)
 IF key$="Q" THEN mazeQuit%=-1:ENDPROC
+IF code%=13 OR code%=10 THEN
+  mazeWalking%=TRUE:walkPrompt%=TRUE:PROCmazeForget
+  IF NOT walkReady% PROCwalkReset
+  ENDPROC
+ENDIF
 IF key$="T" THEN
   mazeWalking%=NOT mazeWalking%
   PROCmazeForget
@@ -63,6 +73,7 @@ IF key$="X" THEN PROCmazeForget:ENDPROC
 IF key$="R" OR key$="1" THEN PROCmazeInit:ENDPROC
 IF key$="C" OR key$="2" THEN PROCmazeClear:ENDPROC
 IF key$="3" THEN PROCmazeGates:ENDPROC
+IF code%>=52 AND code%<=55 PROCmazeExtra(code%-48):ENDPROC
 IF key$="W" OR code%=139 THEN IF mazeCursorY%<9 mazeCursorY%+=1
 IF key$="S" OR code%=138 THEN IF mazeCursorY%>1 mazeCursorY%-=1
 IF key$="A" OR code%=136 THEN IF mazeCursorX%>1 mazeCursorX%-=1
@@ -96,6 +107,8 @@ PRIVATE mazeAllocated%
 IF NOT mazeAllocated% THEN
   DIM maze%(16,10),mazeSeen%(16,10),mazePath%(16,10),mazeParent%(16,10)
   DIM mazeQueueX%(186),mazeQueueY%(186),walkPaint%(16,10),walkHistory%(511)
+  DIM walkGlyph%(16,10),walkOldGlyph%(511),walkOldPen%(511),walkOldMark%(511)
+  DIM walkOps%(15),walkArgs%(15)
   mazeWalking%=FALSE:walkReady%=FALSE
   mazeAllocated%=TRUE
 ENDIF
@@ -139,6 +152,39 @@ FOR x%=4 TO 12 STEP 4
   NEXT
   maze%(x%,2)=0:maze%(x%,8)=0
 NEXT
+ENDPROC
+
+REM More routes to plan. Each fence leaves a gap, even in the long slalom.
+DEF PROCmazeExtra(layout%)
+LOCAL x%,y%,gap%
+PROCmazeClear:mazePreset%=layout%
+CASE layout% OF
+  WHEN 4
+    FOR x%=1 TO 12:maze%(x%,5)=1:NEXT
+    mazeStartX%=4:mazeStartY%=2:mazeEndX%=6:mazeEndY%=8
+  WHEN 5
+    FOR x%=3 TO 13 STEP 2
+      gap%=2+((3*x%) MOD 7)
+      FOR y%=1 TO 9
+        IF y%<>gap% maze%(x%,y%)=1
+      NEXT
+    NEXT
+  WHEN 6
+    FOR y%=2 TO 8 STEP 2
+      FOR x%=2 TO 14 STEP 2
+        maze%(x%,y%)=1
+      NEXT
+    NEXT
+    mazeStartY%=5:mazeEndY%=5
+  WHEN 7
+    FOR x%=3 TO 13 STEP 2
+      FOR y%=1 TO 9
+        IF y%<>1 AND y%<>9 maze%(x%,y%)=1
+      NEXT
+    NEXT
+    mazeStartY%=5:mazeEndY%=5
+ENDCASE
+mazeCursorX%=mazeStartX%:mazeCursorY%=mazeStartY%
 ENDPROC
 
 DEF PROCmazeForget
@@ -215,10 +261,11 @@ DEF PROCwalkReset
 LOCAL x%,y%
 FOR y%=0 TO 10
   FOR x%=0 TO 16
-    walkPaint%(x%,y%)=0
+    walkPaint%(x%,y%)=0:walkGlyph%(x%,y%)=0
   NEXT
 NEXT
 walkX%=mazeStartX%:walkY%=mazeStartY%:walkHeading%=0
+walkFree%=FALSE:walkPen%=TRUE:walkMark%=0
 walkSteps%=0:walkCount%=0:walkTop%=0:walkReady%=TRUE:walkAction$="START"
 walkPaint%(walkX%,walkY%)=1
 PROCwalkRoute
@@ -234,7 +281,11 @@ DEF FNwalkFace$(heading%)
 IF heading%=0 THEN ="North"
 IF heading%=1 THEN ="East"
 IF heading%=2 THEN ="South"
-="West"
+IF heading%=3 THEN ="West"
+IF heading%=4 THEN ="NE"
+IF heading%=5 THEN ="SE"
+IF heading%=6 THEN ="SW"
+="NW"
 
 DEF PROCwalkRoute
 LOCAL cell%,before%,x%,y%
@@ -264,6 +315,7 @@ ENDPROC
 
 DEF PROCwalkHint
 LOCAL action$
+IF walkFree% walkNotice$="Free walk. SAFE resets for hints.":ENDPROC
 PROCwalkRoute
 IF walkHint%<0 THEN walkNotice$="No route. T returns to the editor.":ENDPROC
 CASE (walkHint%-walkHeading%+4) MOD 4 OF
@@ -277,7 +329,9 @@ ENDPROC
 
 DEF PROCwalkRemember
 REM Pack cell and heading into one entry. Keep the most recent 512 actions.
-walkHistory%(walkTop%)=(walkY%*17+walkX%)*4+walkHeading%
+walkHistory%(walkTop%)=(walkY%*17+walkX%)*8+walkHeading%
+walkOldGlyph%(walkTop%)=walkGlyph%(walkX%,walkY%)
+walkOldPen%(walkTop%)=walkPen%:walkOldMark%(walkTop%)=walkMark%
 walkTop%=(walkTop%+1) MOD 512
 IF walkCount%<512 walkCount%+=1
 ENDPROC
@@ -286,66 +340,276 @@ DEF PROCwalkUndo
 LOCAL previous%,cell%
 IF walkCount%=0 THEN walkNotice$="No earlier action to undo.":ENDPROC
 walkTop%=(walkTop%+511) MOD 512:walkCount%-=1
-previous%=walkHistory%(walkTop%):cell%=previous% DIV 4
+previous%=walkHistory%(walkTop%):cell%=previous% DIV 8
+walkPen%=walkOldPen%(walkTop%):walkMark%=walkOldMark%(walkTop%)
 IF cell%<>walkY%*17+walkX% THEN
-  walkPaint%(walkX%,walkY%)-=1:walkSteps%-=1
+  IF walkPen% walkPaint%(walkX%,walkY%)-=1
+  walkSteps%-=1
 ENDIF
-walkX%=cell% MOD 17:walkY%=cell% DIV 17:walkHeading%=previous% MOD 4
+walkX%=cell% MOD 17:walkY%=cell% DIV 17:walkHeading%=previous% MOD 8
+walkGlyph%(walkX%,walkY%)=walkOldGlyph%(walkTop%)
 walkAction$="UNDO":walkNotice$="One action undone."
 ENDPROC
 
 DEF PROCwalkAhead
 walkAheadX%=walkX%:walkAheadY%=walkY%
 CASE walkHeading% OF
-  WHEN 0:walkAheadY%+=1
-  WHEN 1:walkAheadX%+=1
-  WHEN 2:walkAheadY%-=1
-  WHEN 3:walkAheadX%-=1
+  WHEN 0,4,7:walkAheadY%+=1
+  WHEN 2,5,6:walkAheadY%-=1
+ENDCASE
+CASE walkHeading% OF
+  WHEN 1,4,5:walkAheadX%+=1
+  WHEN 3,6,7:walkAheadX%-=1
 ENDCASE
 walkAhead$="open"
 IF maze%(walkAheadX%,walkAheadY%) walkAhead$="wall"
 IF walkAheadX%=mazeEndX% AND walkAheadY%=mazeEndY% walkAhead$="exit"
 ENDPROC
 
+DEF PROCwalkMode(free%)
+IF free% THEN
+  walkFree%=TRUE:walkNotice$="Free walk. Walls can be crossed."
+ELSE
+  IF walkFree% PROCwalkReset
+ENDIF
+ENDPROC
+
 DEF PROCwalkKey(key$)
-LOCAL turn%,code%
+LOCAL code%
 IF key$="R" THEN PROCwalkReset:ENDPROC
 IF key$="U" THEN PROCwalkUndo:ENDPROC
+IF key$="G" THEN PROCwalkMode(NOT walkFree%):ENDPROC
 IF FNwalkWon ENDPROC
 IF key$="H" THEN PROCwalkHint:ENDPROC
-code%=ASC(key$):turn%=0
-IF key$="A" OR code%=136 turn%=3
-IF key$="D" OR code%=137 turn%=1
-IF key$="S" OR code%=138 turn%=2
-IF turn%<>0 THEN
-  PROCwalkRemember
-  IF turn%=3 THEN walkAction$="L 90" ELSE walkAction$="R "+STR$(turn%*90)
-  walkHeading%=(walkHeading%+turn%) MOD 4
-  walkNotice$="Facing "+FNwalkFace$(walkHeading%)+"."
-  ENDPROC
-ENDIF
-IF key$<>"W" AND key$<>" " AND code%<>139 ENDPROC
+code%=ASC(key$)
+IF key$="A" OR code%=136 PROCwalkTurn(-90)
+IF key$="D" OR code%=137 PROCwalkTurn(90)
+IF key$="S" OR code%=138 PROCwalkTurn(180)
+IF key$="W" OR key$=" " OR code%=139 PROCwalkStep
+ENDPROC
+
+DEF PROCwalkTurn(angle%)
+LOCAL eighth%
+REM Headings 0..3 stay cardinal for the search. 4..7 are NE, SE, SW, NW.
+PROCwalkRemember
+eighth%=(2*(walkHeading% MOD 4)+walkHeading% DIV 4+8+angle% DIV 45) MOD 8
+walkHeading%=eighth% DIV 2+4*(eighth% MOD 2)
+IF angle%<0 THEN walkAction$="L "+STR$(-angle%) ELSE walkAction$="R "+STR$(angle%)
+walkNotice$="Facing "+FNwalkFace$(walkHeading%)+"."
+ENDPROC
+
+DEF PROCwalkStep
 PROCwalkAhead
-IF walkAhead$="wall" THEN walkNotice$="Wall ahead. Turn or ask for a hint.":ENDPROC
+walkBlocked%=TRUE
+IF walkFree% THEN
+  IF walkAheadX%<1 OR walkAheadX%>15 OR walkAheadY%<1 OR walkAheadY%>9 THEN
+    walkNotice$="Edge of the map. Turn or undo.":ENDPROC
+  ENDIF
+ELSE
+  IF maze%(walkAheadX%,walkAheadY%) THEN walkNotice$="Wall ahead. Turn or ask for a hint.":ENDPROC
+ENDIF
+walkBlocked%=FALSE
 PROCwalkRemember
 walkAction$="F 1"
+IF walkPen% THEN
+  REM Mark the cell being left, even when it is an interior wall.
+  IF walkMark%=0 THEN walkGlyph%(walkX%,walkY%)=-1 ELSE walkGlyph%(walkX%,walkY%)=walkMark%
+ENDIF
 walkX%=walkAheadX%:walkY%=walkAheadY%:walkSteps%+=1
-walkPaint%(walkX%,walkY%)+=1
-walkNotice$="The dots show your trail from S."
+IF walkPen% walkPaint%(walkX%,walkY%)+=1
+walkNotice$="Follow the trail from S."
+IF NOT walkPen% walkNotice$="Pen up. PD puts it down."
 IF FNwalkWon THEN
   walkNotice$="Finished! Extra steps "+STR$(walkSteps%-walkBest%)
   IF walkSteps%=walkBest% walkNotice$="Finished! A shortest route."
+  IF walkFree% walkNotice$="Exit reached in free walk. No score."
 ENDIF
+ENDPROC
+
+REM The command line accepts only these words and bounded literal arguments.
+DEF FNwalkTrim$(text$)
+WHILE LEFT$(text$,1)=" ":text$=MID$(text$,2):ENDWHILE
+WHILE RIGHT$(text$,1)=" ":text$=LEFT$(text$,LEN(text$)-1):ENDWHILE
+=text$
+
+DEF FNwalkInput$
+LOCAL text$,code%,overflow%,prefix$
+REPEAT
+  prefix$=">"
+  IF LEN(text$)>37 prefix$="<"
+  IF LEN(text$)>120 prefix$="!"
+  PRINT TAB(0,30);SPC(39);TAB(0,30);prefix$;RIGHT$(text$,37);
+  code%=GET
+  IF code%=139 AND LEN(text$)=0 text$=walkPrevious$
+  IF code%=8 OR code%=127 THEN
+    IF overflow%>0 THEN
+      overflow%-=1
+    ELSE
+      IF LEN(text$)>0 text$=LEFT$(text$,LEN(text$)-1)
+    ENDIF
+  ENDIF
+  IF code%>=32 AND code%<=126 THEN
+    IF code%>=97 AND code%<=122 code%-=32
+    IF LEN(text$)<121 THEN text$+=CHR$(code%) ELSE overflow%+=1
+  ENDIF
+UNTIL code%=13 OR code%=10
+=text$
+
+DEF FNwalkNumber(text$)
+LOCAL i%,code%
+IF LEN(text$)=0 OR LEN(text$)>3 THEN =-1
+FOR i%=1 TO LEN(text$)
+  code%=ASC(MID$(text$,i%,1))
+  IF code%<48 OR code%>57 THEN =-1
+NEXT
+=VAL(text$)
+
+DEF PROCwalkParse(part$)
+LOCAL pos%,word$,arg$,n%,op%
+part$=FNwalkTrim$(part$)
+op%=0:n%=0:arg$="":word$=part$
+IF LEFT$(part$,4)="PROC" THEN
+  pos%=INSTR(part$,"(")
+  IF pos%>=6 AND RIGHT$(part$,1)=")" AND LEN(part$)>pos%+1 THEN
+    word$=MID$(part$,5,pos%-5)
+    arg$=FNwalkTrim$(MID$(part$,pos%+1,LEN(part$)-pos%-1))
+    IF word$<>"RIGHT" AND word$<>"LEFT" AND word$<>"FORWARD" AND word$<>"GETMAZE" AND word$<>"CHANGEPAINT" word$=""
+  ENDIF
+  IF word$="PROCPENUP" word$="PU"
+  IF word$="PROCPENDOWN" word$="PD"
+ELSE
+  pos%=INSTR(part$," ")
+  IF pos%>0 word$=LEFT$(part$,pos%-1):arg$=FNwalkTrim$(MID$(part$,pos%+1))
+ENDIF
+CASE word$ OF
+  WHEN "F","FORWARD":op%=1
+  WHEN "R","RIGHT":op%=2
+  WHEN "L","LEFT":op%=3
+  WHEN "PU","PENUP":op%=4
+  WHEN "PD","PENDOWN":op%=5
+  WHEN "PAINT","CHANGEPAINT":op%=6
+  WHEN "MAZE","GETMAZE":op%=7
+ENDCASE
+IF op%=0 walkValid%=FALSE:walkNotice$="Unknown command. Type H for help.":ENDPROC
+IF op%=6 THEN
+  IF word$="CHANGEPAINT" AND LEN(arg$)<>3 arg$=""
+  IF LEN(arg$)=3 AND LEFT$(arg$,1)=CHR$(34) AND RIGHT$(arg$,1)=CHR$(34) arg$=MID$(arg$,2,1)
+  IF LEN(arg$)<>1 OR arg$=CHR$(34) walkValid%=FALSE:walkNotice$="One symbol only. Try PAINT X.":ENDPROC
+  n%=ASC(arg$)
+ELSE
+  IF op%=4 OR op%=5 THEN
+    IF arg$<>"" walkValid%=FALSE:walkNotice$="PU and PD take no number.":ENDPROC
+  ELSE
+    n%=FNwalkNumber(arg$)
+    IF n%<1 walkValid%=FALSE:walkNotice$="Use a whole number. Try F 3.":ENDPROC
+    IF op%=7 AND (n%>7 OR walkSize%>0 OR walkMore%) walkValid%=FALSE:walkNotice$="Use MAZE 1 to MAZE 7 on its own.":ENDPROC
+    IF op%=2 OR op%=3 THEN
+      IF n% MOD 45<>0 OR n%>360 walkValid%=FALSE:walkNotice$="Turn by 45, 90 ... up to 360.":ENDPROC
+      IF n% MOD 90<>0 AND NOT walkFree% walkValid%=FALSE:walkNotice$="Use FREE for 45 degree turns.":ENDPROC
+    ENDIF
+  ENDIF
+ENDIF
+walkOps%(walkSize%)=op%:walkArgs%(walkSize%)=n%
+walkSize%+=1
+ENDPROC
+
+DEF PROCwalkCommand(text$)
+LOCAL pos%,colon%,part$,i%,n%
+walkValid%=TRUE
+IF LEN(text$)>120 walkValid%=FALSE:walkNotice$="Too long. Limit 120 characters.":ENDPROC
+text$=FNwalkTrim$(text$)
+IF text$="" walkPrompt%=FALSE:ENDPROC
+IF text$="Q" mazeQuit%=TRUE:ENDPROC
+IF text$="FREE" OR text$="SAFE" PROCwalkMode(text$="FREE"):ENDPROC
+IF text$="UNDO" OR text$="Z" PROCwalkUndo:ENDPROC
+IF text$="RESET" PROCwalkReset:ENDPROC
+IF text$="?" THEN
+  IF NOT FNwalkWon PROCwalkHint
+  ENDPROC
+ENDIF
+IF text$="H" walkHelp%=TRUE:ENDPROC
+walkPrevious$=text$:walkSize%=0
+REPEAT
+  pos%=INSTR(text$,";"):colon%=INSTR(text$,":")
+  IF colon%>0 AND (pos%=0 OR colon%<pos%) pos%=colon%
+  walkMore%=(pos%>0)
+  part$=text$
+  IF walkMore% part$=LEFT$(text$,pos%-1):text$=MID$(text$,pos%+1)
+  IF walkSize%=16 walkValid%=FALSE:walkNotice$="Limit 16 commands per line.":ENDPROC
+  PROCwalkParse(part$)
+  IF NOT walkValid% ENDPROC
+UNTIL NOT walkMore%
+walkBlocked%=FALSE:i%=0
+WHILE i%<walkSize% AND NOT walkBlocked%
+  n%=walkArgs%(i%)
+  IF FNwalkWon AND walkOps%(i%)<>7 THEN
+    IF i%=0 walkNotice$="Try RESET, Z or another MAZE."
+    ENDPROC
+  ENDIF
+  CASE walkOps%(i%) OF
+    WHEN 1
+      WHILE n%>0 AND NOT walkBlocked% AND NOT FNwalkWon
+        PROCwalkStep:n%-=1
+      ENDWHILE
+    WHEN 2:PROCwalkTurn(n%)
+    WHEN 3:PROCwalkTurn(-n%)
+    WHEN 4,5
+      PROCwalkRemember:walkPen%=(walkOps%(i%)=5)
+      IF walkPen% THEN walkAction$="PD":walkNotice$="Pen down." ELSE walkAction$="PU":walkNotice$="Pen up."
+    WHEN 6
+      PROCwalkRemember:walkMark%=n%
+      walkAction$="PAINT "+CHR$(n%):walkNotice$="Mark set. PD lowers the pen."
+    WHEN 7
+      mazeWalking%=FALSE:PROCmazeKey(STR$(n%)):mazeWalking%=TRUE:PROCwalkReset
+  ENDCASE
+  i%+=1
+ENDWHILE
+ENDPROC
+
+DEF PROCwalkHelp
+LOCAL key$
+CLS
+COLOUR 2
+PRINT "SOLVER    Type a line and press Return"
+COLOUR 3
+PRINT
+PRINT "MAZE 1-7 or PROCGETMAZE(4) loads a map."
+PRINT "Try MAZE 4 then F 2. See the wall?"
+PRINT "R 90 turns right. L 90 turns left."
+PRINT "Join actions with : or ; like this"
+PRINT "  R 90:F 9:L 90:F 4:L 90:F 7"
+PRINT
+PRINT "? hint    Z undo step    RESET restart"
+PRINT "PU lifts the pen. PD lowers it."
+PRINT "PAINT X stamps a symbol as you move."
+PRINT
+COLOUR 2
+PRINT "FREE allows walls and diagonals."
+COLOUR 3
+PRINT "Type RESET, then FREE. Now try"
+PRINT "  PROCCHANGEPAINT(";CHR$(34);"X";CHR$(34);")"
+PRINT "  PROCRIGHT(45):PROCFORWARD(3)"
+PRINT "  PROCPENUP:PROCLEFT(45)"
+PRINT "  PROCPENDOWN:PROCFORWARD(1)"
+PRINT "SAFE restarts with walls and scoring."
+PRINT "Free walks leave the maze intact."
+PRINT
+PRINT "16 actions, 120 characters per line."
+PRINT "Backspace edits. Up recalls a line."
+PRINT "Empty Return switches to key controls."
+PRINT
+COLOUR 2
+PRINT "Q quits. Any other key goes back."
+key$=GET$
+IF key$="q" OR key$="Q" mazeQuit%=TRUE
+walkHelp%=FALSE
 ENDPROC
 
 DEF PROCwalkDraw
 LOCAL x%,y%,dx%,dy%
 x%=128+walkX%*64:y%=224+walkY%*64
-dx%=0:dy%=0
-IF walkHeading%=0 dy%=1
-IF walkHeading%=1 dx%=1
-IF walkHeading%=2 dy%=-1
-IF walkHeading%=3 dx%=-1
+PROCwalkAhead
+dx%=walkAheadX%-walkX%:dy%=walkAheadY%-walkY%
 GCOL 0,2
 CIRCLE FILL x%,y%,18
 CIRCLE FILL x%-16,y%-16,5:CIRCLE FILL x%-16,y%+16,5
@@ -363,9 +627,13 @@ ENDIF
 COLOUR 2
 PRINT TAB(0,27);walkNotice$
 COLOUR 3
-PRINT TAB(0,28);"H hint   U undo   R restart   Q quit"
-PRINT TAB(0,29);"T edit   P watch search   N step search"
-PROCwalkAhead
+IF walkPrompt% THEN
+  PRINT TAB(0,28);"H help   Z undo   Up recall   Q quit"
+  PRINT TAB(0,29);"Empty Return goes back to keys"
+  ENDPROC
+ENDIF
+PRINT TAB(0,28);"H hint  U undo  R reset  Return type"
+PRINT TAB(0,29);"T edit  P search  N step  G mode Q quit"
 COLOUR 1
 PRINT TAB(0,30);"Ahead ";walkAhead$;TAB(17,30);"Last action ";walkAction$
 ENDPROC
@@ -377,18 +645,39 @@ IF mazeWalking% THEN
   COLOUR 2
   PRINT TAB(0,0);"TURTLE   X ";walkX%;"  Y ";walkY%;"   Facing ";FNwalkFace$(walkHeading%)
   COLOUR 3
-  PRINT TAB(0,1);"Steps ";walkSteps%;TAB(17,1);"Shortest ";
-  IF walkBest%>=0 THEN PRINT STR$(walkBest%) ELSE PRINT "no route"
-  PRINT TAB(0,2);"Left/Right turn   Up or Space advance"
-  PRINT TAB(0,3);"Down turns around     WASD also works"
+  PRINT TAB(0,1);"Steps ";walkSteps%;
+  IF walkFree% THEN
+    PRINT TAB(17,1);"FREE   walls open"
+  ELSE
+    PRINT TAB(17,1);"Shortest ";
+    IF walkBest%>=0 THEN PRINT STR$(walkBest%) ELSE PRINT "no route"
+  ENDIF
+  IF walkPrompt% THEN
+    PROCwalkAhead
+    PRINT TAB(0,2);"Ahead ";walkAhead$;"  ";
+    IF walkPen% THEN PRINT "Pen down "; ELSE PRINT "Pen up ";
+    IF walkMark%>0 PRINT "[";CHR$(walkMark%);"]";
+    PRINT TAB(0,3);"MAZE 1-7  R 90:F 3  FREE/SAFE  ? hint"
+  ELSE
+    PRINT TAB(0,2);"Left/Right turn   Up or Space advance"
+    IF walkFree% THEN
+      PRINT TAB(0,3);"G restarts with walls and scoring"
+    ELSE
+      PRINT TAB(0,3);"WASD moves    G crosses walls freely"
+    ENDIF
+  ENDIF
 ELSE
   COLOUR 2:PRINT TAB(0,0);"S O L V E R      see how a search works"
   COLOUR 3
   IF mazePreset%=1 PRINT TAB(0,1);"1 Long corridor - follow every turn"
   IF mazePreset%=2 PRINT TAB(0,1);"2 Open field - watch the wave spread"
   IF mazePreset%=3 PRINT TAB(0,1);"3 Gates - compare competing routes"
+  IF mazePreset%=4 PRINT TAB(0,1);"4 Reach the exit beyond the wall"
+  IF mazePreset%=5 PRINT TAB(0,1);"5 Slalom - find each narrow gap"
+  IF mazePreset%=6 PRINT TAB(0,1);"6 Pillars - weave or go around?"
+  IF mazePreset%=7 PRINT TAB(0,1);"7 Two routes - above or below?"
   PRINT TAB(0,2);"WASD/arrows move  SPACE wall  B/E ends"
-  PRINT TAB(0,3);"P run/pause  N step  X stop  1/2/3 maze"
+  PRINT TAB(0,3);"P run/pause  N step  X stop  Maze 1-7"
 ENDIF
 FOR y%=0 TO 10
   FOR x%=0 TO 16
@@ -397,11 +686,6 @@ FOR y%=0 TO 10
       GCOL 0,3:RECTANGLE FILL screenX%+2,screenY%+2,60,60
     ELSE
       GCOL 0,1:RECTANGLE screenX%+2,screenY%+2,60,60
-      IF mazeWalking% THEN
-        IF walkPaint%(x%,y%)>0 THEN
-          GCOL 0,1:CIRCLE FILL screenX%+32,screenY%+32,12
-        ENDIF
-      ENDIF
       IF mazeSeen%(x%,y%)=2 THEN
         GCOL 0,1:RECTANGLE FILL screenX%+18,screenY%+18,28,28
       ENDIF
@@ -411,6 +695,15 @@ FOR y%=0 TO 10
       IF mazePath%(x%,y%) THEN
         GCOL 0,2:RECTANGLE FILL screenX%+10,screenY%+10,44,44
       ENDIF
+    ENDIF
+    IF mazeWalking% AND walkGlyph%(x%,y%)=-1 THEN
+      GCOL 0,1:CIRCLE FILL screenX%+32,screenY%+32,12
+    ENDIF
+    IF mazeWalking% AND walkGlyph%(x%,y%)>32 THEN
+      GCOL 0,0:RECTANGLE FILL screenX%+12,screenY%+12,40,40
+      GCOL 0,2:MOVE screenX%+16,screenY%+48:VDU 5
+      PRINT CHR$(walkGlyph%(x%,y%));
+      VDU 4
     ENDIF
     IF FNmazeEndpoint(x%,y%) THEN
       GCOL 0,0:RECTANGLE FILL screenX%+16,screenY%+12,32,40
@@ -440,8 +733,8 @@ COLOUR 2:PRINT TAB(0,29);". Frontier   ";
 COLOUR 1:PRINT "[] Explored   ";
 COLOUR 2:PRINT "Route"
 COLOUR 3:IF walkReady% THEN
-  PRINT TAB(0,30);"T resume   C clear   R reset   Q quit"
+  PRINT TAB(0,30);"T resume  Return type  C clear  Q quit"
 ELSE
-  PRINT TAB(0,30);"T turtle   C clear   R reset   Q quit"
+  PRINT TAB(0,30);"T turtle  Return type  C clear  Q quit"
 ENDIF
 ENDPROC

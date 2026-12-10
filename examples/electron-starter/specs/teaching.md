@@ -245,14 +245,23 @@ GRID and FREE retain separate pictures, positions, headings, pens, colours,
 512-stroke buffers and 32-command undo histories. The book tour opens in
 GRID and other launches start in FREE. Switching pages needs a line of its
 own. In GRID the turtle starts at (1,1) facing north. Use whole steps and
-multiples of 90 degrees on the 30 × 20 field. HOME returns to (1,1).
+multiples of 45 degrees on the 30 × 20 field. A diagonal step changes both
+coordinates by one. A long diagonal stops as soon as the next step would
+cross either edge. HOME returns to (1,1).
 SQUARE draws with side 5. STAR and SPIRAL require FREE. NEXT cycles five
 goals. A question mark suggests a route without moving.
 
 The GRID parser also recognises `PROCFORWARD(n)`, `PROCLEFT(n)`,
-`PROCRIGHT(n)`, `PROCPENUP` and `PROCPENDOWN`. It translates these spellings
-into the same validated commands before any strokes change. The examples
-in the [observation record](../WORKFLOWS.md) exercise these exact inputs.
+`PROCRIGHT(n)`, `PROCPENUP`, `PROCPENDOWN` and `PROCCHANGEPAINT("X")`.
+A colon joins operations just like a semicolon. The [paint replay](../BOOK-REPLAY.md)
+shows how to combine them. Try `PAINT X:R 45:F 5`. Every cell left during
+this move receives an X. A later stamp on that cell replaces the earlier one.
+A quoted space removes a stamp. Stamps appear over the line drawing.
+`LINE` restores ordinary strokes. Both modes obey pen state and INK colour.
+The command stores one stroke per leg. Undo restores the marks, mode, ink
+and position together. Up on an empty input recalls the last command.
+The parser uppercases input, including letters selected as paint. Use a
+printable ASCII character other than quotes, separators or square brackets.
 
 ### Free drawing and common commands
 
@@ -347,14 +356,43 @@ the last 512. R resets just the walk. P runs the search and N steps it.
 T resumes the walk after a search. A layout, wall or endpoint change starts
 a fresh walk. These constraints and layouts are independently designed.
 
+### Typed routes and experiments
+
+Press **Return** in the editor or while walking to open the command line.
+An empty Return switches back to walking with keys. **H** followed by Return
+shows an example. Up on an empty prompt recalls a route for editing.
+Backspace edits even the hidden part of a long line. The screen shows its
+last 37 characters. At most 120 characters and 16 operations are accepted.
+An error anywhere rejects the entire line before the walk changes.
+A valid route stops on reaching the exit, a blocking wall or the outer edge.
+
+| Command | Effect |
+| --- | --- |
+| `MAZE 4` or `PROCGETMAZE(4)` | Load a fresh maze from 1 to 7, clearing edits. |
+| `F 2`, `R 90`, `L 90` | Advance or turn. Accepts FORWARD, RIGHT and LEFT, including the parenthesised PROC spellings used by TURTLE. |
+| `PU`, `PD` | Lift or lower the pen. PENUP, PENDOWN, PROCPENUP and PROCPENDOWN also work. |
+| `PAINT X` or `PROCCHANGEPAINT("X")` | Leave a symbol when departing a cell with the pen down. Endpoint labels stay visible. |
+| `?`, `Z`, `RESET`, `Q` | Ask for a hint, undo one step, turn or pen change, restart the walk, or quit. |
+| `FREE` | Cross interior walls and allow diagonal steps. The map remains intact. |
+| `SAFE` | Leave FREE and restart the walk with wall checks, hints and scoring. |
+
+Join turns, steps and pen commands with `:` or `;`. Enter other commands on
+their own. Use positive integer arguments up to three digits. Turns take
+multiples of 90 degrees through 360, or 45 degrees through 360 in FREE.
+As in GRID, input is uppercased. Type `MAZE 4`, then `F 2`, then
+`R 90:F 9:L 90:F 4:L 90:F 7` for a shortest path. Try the
+[wall experiment](../BOOK-REPLAY.md) to compare the two movement rules.
+**G** switches between them while walking with keys. Returning to normal
+movement resets the trail so shortcuts cannot affect the score.
+
 ### Editing and search
 
 An original 17 by 11 maze lets the user edit walls and endpoints and inspect a
 breadth-first search. The 15 by 9 interior is editable; the outer walls remain
-fixed. Start and exit remain open and distinct. Three layouts offer contrasting
-searches: a long alternating corridor, an open field and three dividing walls
-with two gates each. Layout selection resets the cursor and start to (1,1),
-the exit to (15,9), and clears all search state.
+fixed. Start and exit remain open and distinct. Choosing a layout resets
+the cursor to its start, restores the preset endpoints and clears the search.
+Layouts 1, 2, 3 and 5 go from (1,1) to (15,9). Layout 4 goes from (4,2)
+to (6,8). Layouts 6 and 7 go from (1,5) to (15,5).
 
 | Key | Action |
 | --- | --- |
@@ -367,6 +405,10 @@ the exit to (15,9), and clears all search state.
 | `1` or `R` | Restore the original long-corridor layout. |
 | `2` or `C` | Clear interior walls and restore the default endpoints/cursor. |
 | `3` | Load the gates layout. |
+| `4` | Walk around a single long wall. |
+| `5` | Steer through a slalom of narrow gaps. |
+| `6` | Explore a field of pillars with an open central aisle. |
+| `7` | Compare two equally short outer routes. |
 | `Q` | Exit, including during search. |
 
 A running, unpaused search expands one queued cell per main-loop tick. Pause
