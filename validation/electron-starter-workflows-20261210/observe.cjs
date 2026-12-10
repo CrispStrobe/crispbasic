@@ -8,8 +8,8 @@ const {createHash} = require('node:crypto');
 const {runInThisContext} = require('node:vm');
 const assert = require('node:assert/strict');
 
-const [, , checkout, image, destination] = process.argv;
-if (!destination) throw Error('Usage: node observe.cjs /path/to/elkjs /path/to/Intro_E.uef /scratch/output');
+const [, , checkout, image, destination, trials] = process.argv;
+if (!destination) throw Error('Usage: node observe.cjs /path/to/elkjs /path/to/Intro_E.uef /scratch/output [trials.json]');
 const output = resolve(destination);
 mkdirSync(output, {recursive: true});
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -38,14 +38,15 @@ global.XMLHttpRequest = class {
 };
 for (const [filename, source] of sources) runInThisContext(source.toString('utf8'), {filename});
 function advance(frames) { for (let i = 0; i < frames; i++) next(); }
-function key(codes, hold = 4) {
+function key(codes, hold = 4, release = 4) {
     for (const keyCode of codes) document.onkeydown({keyCode});
     advance(hold);
     for (const keyCode of codes) document.onkeyup({keyCode});
-    advance(4);
+    advance(release);
 }
 function type(text) {
-    for (const c of text) key(({'"': [16, 50], '\r': [13], '/': [191], '(': [16, 56], ')': [16, 57], ':': [222], ',': [188], '.': [190]})[c] ||
+    for (const c of text) key(({'"': [16, 50], '\r': [13], '/': [191], '(': [16, 56], ')': [16, 57], ':': [222], ',': [188], '.': [190],
+        '=': [16, 189], '+': [16, 186], '*': [16, 222], '-': [189], ';': [186]})[c] ||
         [c.charCodeAt(0)]);
 }
 
@@ -97,7 +98,12 @@ const cases = [
     ['bye', 1018, ...confirm, [32], 120, '!']
 ];
 const hashes = {};
-for (const [id, position, ...steps] of cases) {
+const selected = trials ? JSON.parse(readFileSync(trials, 'utf8')) : cases;
+const seen = new Set();
+for (const [id, position, ...steps] of selected) {
+    assert.ok(typeof id === 'string' && /^[a-z0-9-]+$/.test(id) && !seen.has(id), 'Expected a unique trial slug');
+    seen.add(id);
+    assert.ok(Number.isSafeInteger(position) && position >= 0 && position <= 1018);
     const machine = ElkJs('screen');
     machine.setAutoLoad(false);
     machine.openFile('tape');
@@ -125,7 +131,11 @@ for (const [id, position, ...steps] of cases) {
             writeFileSync(join(output, name + '.rgba'), pixels);
         } else if (typeof step === 'number') advance(step);
         else if (Array.isArray(step)) key(step, 5);
-        else if (typeof step === 'object') key(step.keys, step.frames);
+        else if (step.down) {
+            for (const keyCode of step.down) document.onkeydown({keyCode});
+        } else if (step.up) {
+            for (const keyCode of step.up) document.onkeyup({keyCode});
+        } else if (typeof step === 'object') key(step.keys, step.frames, step.release);
         else type(step);
     }
     console.log(id, number);
