@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {encode6502, resolve6502Mode, encodeW65C02, resolveW65C02Mode} from './bw-board/m6502-asm.js';
 import {createNMOS6502Call, createW65C02Call} from './bw-board/nmos6502-guest.js';
-import {instructionFromId, data} from './format.mjs';
+import {instructionFromId, data, guestModules} from './format.mjs';
 
 // All arguments and results are WASM i32. No pointer in this ABI denotes
 // WASM linear memory. RAM and the source map belong to one BASIC run.
 export const guestArity = Object.freeze({alloc: 1, load: 3, store: 4, emit: 9, call: 6});
+const cmosArity = Object.freeze({...guestArity, emit: 10});
+export function guestImportArity({module, name}) {
+    const table = module === guestModules.nmos6502 ? guestArity : module === guestModules.w65c02 ? cmosArity : null;
+    return table && Object.hasOwn(table, name) ? table[name] : undefined;
+}
 const start = 0x2000, end = 0x8000;
 function address(n, size) {
     if (!Number.isInteger(n) || n < 0 || n + size > 65536)
@@ -66,13 +71,13 @@ export function createGuest6502({assembler = 'nmos6502', onAssembly, onGuestStep
         else view.setInt32(p, value, true);
         return 0;
     }
-    function emit(id, pc, dest, opt, value, deferred, line, basicLine, column, cmosForm = null, target) {
+    function emit(id, pc, dest, opt, value, deferred, line, basicLine, column, target) {
         try {
             if (opt < 0 || opt > 7) throw new RangeError('Expected OPT 0 to 7');
             let bytes;
             if (id < 0) bytes = directive(id, value);
             else {
-                const form = {...(cmos ? cmosForm : instructionFromId(id)), line, column, pc};
+                const form = {...instructionFromId(id, cmos), line, column, pc};
                 if (form.mode === 'zpr') form.target = opt & 2 ? target : (pc + 3) & 65535;
                 if (form.mode !== 'imp' && form.mode !== 'acc') {
                     // A forward target can be unresolved on OPT 0/1. Retain
@@ -84,7 +89,7 @@ export function createGuest6502({assembler = 'nmos6502', onAssembly, onGuestStep
                     form.value = form.mode === 'rel' && !(opt & 2) ? (pc + 2) & 65535 : value;
                 }
                 bytes = encode(form);
-                // The source-only CMOS listing identifies the resolved opcode.
+                // The CMOS listing identifies the resolved opcode.
                 if (cmos) id = bytes[0];
             }
             address(pc, bytes.length);

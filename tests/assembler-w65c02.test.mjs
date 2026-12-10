@@ -123,9 +123,18 @@ test('default NMOS refuses both CMOS syntax and raw instructions, then starts cl
     assert.equal(end.text.trim(), '7');
 });
 
-test('CMOS profile is source-only and rejects unknown CPU names before starting', async () => {
+test('W65C02 selects ABI 2 on binary64 WASM only and rejects unknown CPU names before starting', async () => {
     const {compileSource} = await import('../src/compiler/index.mjs');
-    assert.throws(() => compileSource(program, {target: 'wasm32-wasi', ...cmos}), /nmos6502/);
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {c, metadata} = compileSource(program, {target, ...cmos});
+        assert.equal(metadata.assembler, 'w65c02');
+        assert.equal(metadata.assemblerABI, 2);
+        assert.match(c, /import_module\("crispbasic_w65c02_v2"\)/);
+        assert.doesNotMatch(c, /crispbasic_6502/);
+        assert.throws(() => compileSource(program, {target, ...cmos, numericProfile: 'portable-integer'}), /binary64/);
+        assert.throws(() => compileSource(program, {target, assembler: 'nmos6502'}), {code: 'ASM_MNEMONIC'});
+    }
+    assert.throws(() => compileSource(program, cmos), /compiled WASM/);
     for (const assembler of [null, '6502', 'W65C02', {}]) {
         assert.throws(() => createAssemblyInterpreter(program, {assembler}), /Unknown assembler profile/);
         await assert.rejects(createAssemblySession(program, {assembler}), /Unknown assembler profile/);

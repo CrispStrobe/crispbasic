@@ -9,7 +9,8 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 - [x] **Debug editable source offline.** Rebuild and exercise the [single-file lab](examples/assembler/README.md#offline-6502-lab) with `npm run test:assembler:browser`. Test [structured CALL](examples/assembler/CALL.md) and existing [machine listings](examples/assembler/EXISTING.md) on their own routes.
 - [x] **Exercise the NMOS profile in Brickwright's Code tab.** [PR #2651](https://github.com/CrispStrobe/brickwright/pull/2651) at the earlier supplier revision `bbf3ca0f` passed the debugger and offline project checks. Hosted integration and deployment are separate.
 - [x] **Run W65C02 source offline.** Select the processor in the lab, trace [Bit flag](examples/assembler/w65c02/flag.bas) and change the taken branch. The [assembler roadmap](docs/assembler-roadmap.md) records the 212-form check and guest limits.
-- [ ] **Extend the compiled route and Code tab to W65C02.** Specify how to carry four-character mnemonics and two bit-branch operands without changing existing NMOS imports. Run both compiled targets against source, replay the edited bit test in Brickwright, persist CPU selection and keep NMOS refusals.
+- [x] **Compile W65C02 for both WASM targets.** The [versioned guest imports](examples/assembler/README.md#compiled-guest-abi) preserve the NMOS ABI. Run `npm run test:assembler:wasm` and the browser suite with a WASI or Emscripten compiler.
+- [ ] **Land both Code profiles with Brickwright.** Track [PR #2651](https://github.com/CrispStrobe/brickwright/pull/2651) for the edited bit test, offline project restoration and the coordinated supplier pin.
 - [ ] **Start the portable Z80 encoder.** Follow ASM-08a with independent vectors for prefixed and indexed operands before adopting a new runtime.
 
 ## Compact EM and compiler compatibility

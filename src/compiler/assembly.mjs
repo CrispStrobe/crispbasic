@@ -48,7 +48,7 @@ export function prepareAssembly(prepared, tokenize, CompileError, assembler) {
                 start = text.indexOf(fragment, start + label.length + 1);
             }
             const directive = /^(OPT|EQUB|EQUW|EQUD|EQUS)\b/i.exec(fragment)?.[1].toUpperCase();
-            let expression, id, cmosForm, targetExpression, prefix;
+            let expression, id, targetExpression, prefix;
             if (directive) {
                 expression = fragment.slice(directive.length).trim();
                 if (!expression) fail('Missing ' + directive + ' expression', start, 'asm-operand');
@@ -59,15 +59,11 @@ export function prepareAssembly(prepared, tokenize, CompileError, assembler) {
                 catch (error) { fail(error.message, start, error.code); }
                 expression = form.expression;
                 prefix = form.mnemonic.length;
-                // Keep the four-character bit operations and their second
-                // operand in the source AST. The compiled NMOS ABI is fixed.
-                if (cmos) {
-                    cmosForm = {mnemonic: form.mnemonic, mode: form.mode};
-                    targetExpression = form.targetExpression;
-                } else id = instructionId(form);
+                id = instructionId(form, cmos);
+                targetExpression = form.targetExpression;
             }
             item(directive === 'OPT' ? 'opt' : 'emit', start, {id, operand: !!expression,
-                ...(cmosForm && {cmosForm, bitBranch: !!targetExpression})});
+                ...(cmos && {cmos, bitBranch: !!targetExpression})});
             if (expression) {
                 const column = start + fragment.indexOf(expression, directive?.length ?? prefix);
                 const operand = lex(expression, column);
@@ -231,7 +227,7 @@ export function guestStore(gen, s) {
         gen.emit('cb_guest_store(' + address + ', ' + s.target.type + ', cb_guest_int(' + gen.expression(s.value) + '));');
     }
 }
-export function guestStatement(gen, {t, value}) {
+export function guestStatement(gen, {t, value, branchTarget}) {
     const pc = '&' + gen.name({name: 'P%', indices: null});
     switch (t.action) {
         case 'open': break;
@@ -250,8 +246,18 @@ export function guestStatement(gen, {t, value}) {
             gen.emit('cb_guest_deferred = 0;');
             gen.assemblyOperand = true;
             const operand = value ? gen.expression(value) : 'cb_integer_value(0)';
+            const args = [pc, offset, t.id, operand, t.line, t.basicLine, t.column];
+            if (branchTarget) {
+                // A forward destination must not suppress range checking on
+                // the zero-page byte. Only the first expression can defer it.
+                const saved = gen.fresh('deferred');
+                gen.emit('int32_t ' + saved + ' = cb_guest_deferred;');
+                const target = gen.expression(branchTarget);
+                gen.emit('cb_guest_deferred = ' + saved + ';');
+                args.push('cb_guest_int(' + target + ')');
+            } else if (t.cmos) args.push('0');
             gen.assemblyOperand = false;
-            gen.emit('cb_guest_bytecode(' + [pc, offset, t.id, operand, t.line, t.basicLine, t.column].join(', ') + ');');
+            gen.emit('cb_guest_bytecode(' + args.join(', ') + ');');
             break;
         }
     }

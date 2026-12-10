@@ -3,8 +3,8 @@
 The source interpreter accepts editable BASIC with NMOS 6502 or W65C02 assembly. It uses the
 independent compiler's parser, then executes the resulting statements directly.
 Assembly passes run each time execution reaches a block. Each run has private 64 KiB RAM.
-The default NMOS 6502 profile shares its encoder and CPU implementation
-with the [compiled profile](README.md). Existing
+Each CPU shares its encoder and execution engine with the corresponding
+[compiled profile](README.md). Existing
 BBCSDL and SDL web profiles retain their own restrictions.
 
 For an editable program, use the worker session. In Node 22 or newer, run
@@ -47,7 +47,7 @@ the editor and the worker agree. The processor stays fixed for a session.
 The first expression denotes a zero-page address, the second an absolute
 destination. The branch displacement is relative to the address following
 the three-byte instruction. Both operands can refer to BASIC variables.
-The source listing gives each CMOS instruction its resolved opcode as
+Source and compiled listings give each CMOS instruction its resolved opcode as
 `id`. Data directives keep their negative IDs. Compiled NMOS instruction
 IDs and WASM imports are unchanged.
 

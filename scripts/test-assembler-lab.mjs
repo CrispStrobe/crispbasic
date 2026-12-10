@@ -180,7 +180,7 @@ test('single file lab runs and debugs edited programs without a network', {timeo
 // A lab build needs only esbuild. With a C toolchain explicitly selected,
 // also run the compiled lessons against the regular browser host and worker.
 if (process.env.WASI_CC || process.env.EMCC || process.env.WASI_SDK_PATH) {
-    test('compiled 6502 lessons run in a browser and module workers on both targets', {timeout: 90000}, async t => {
+    test('compiled NMOS and W65C02 lessons run in a browser and module workers on both targets', {timeout: 90000}, async t => {
         const {compileSource} = await import('../src/compiler/index.mjs');
         const {buildCompiledC} = await import('../src/compiler-targets.mjs');
         const {mkdtemp, writeFile, rm} = await import('node:fs/promises');
@@ -202,26 +202,37 @@ if (process.env.WASI_CC || process.env.EMCC || process.env.WASI_SDK_PATH) {
             await route.fulfill({contentType: url.pathname.endsWith('.json') ? 'application/json' : 'text/javascript', body});
         });
         await page.goto(origin);
+        const lesson = name => readFile(new URL('../examples/assembler/' + name + '.bas', import.meta.url), 'utf8');
+        const [multiply, parameters, flag] = await Promise.all([
+            lesson('nmos6502/multiply'), lesson('nmos6502/parameters'), lesson('w65c02/flag')
+        ]);
         for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-            for (const lesson of ['multiply', 'parameters']) {
-                const source = await readFile(new URL('../examples/assembler/nmos6502/' + lesson + '.bas', import.meta.url), 'utf8');
+            for (const [assembler, source, expected, watched] of [
+                ['nmos6502', multiply, '42 70 0 54 90 0', 0x201f],
+                ['nmos6502', parameters, 'Sum: 42 42', 0x700],
+                ['w65c02', flag, '42 42', 0x203f],
+                ['w65c02', flag.replace('SMB3', 'RMB3'), '0 0', 0x203f]
+            ]) {
                 const sourcePath = join(dir, 'program.c'), output = join(dir, 'program.wasm');
-                await writeFile(sourcePath, compileSource(source, {target, assembler: 'nmos6502'}).c);
+                await writeFile(sourcePath, compileSource(source, {target, assembler}).c);
                 await buildCompiledC({sourcePath, target, output});
-                const result = await page.evaluate(async encoded => {
+                const result = await page.evaluate(async ({encoded, assembler, watched}) => {
                     const {runCompiledWasm, runCompiledWasmInWorker} = await import('/browser.mjs');
                     const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-                    const assembler = 'nmos6502', writes = [];
-                    const direct = await runCompiledWasm(bytes, {assembler,
-                        onGuestStep: step => { for (const write of step.writes) writes.push(write.address); }});
+                    const writes = [];
+                    const direct = await runCompiledWasm(bytes, {assembler, onGuestStep(step) {
+                        for (const {address, value} of step.writes) {
+                            if (address === watched) writes.push([value, step.after.cycles, step.source?.line]);
+                        }
+                    }});
                     const worker = await runCompiledWasmInWorker(bytes, {assembler});
                     return {direct: direct.text, worker: worker.text, writes, codes: [direct.exitCode, worker.exitCode]};
-                }, (await readFile(output)).toString('base64'));
+                }, {encoded: (await readFile(output)).toString('base64'), assembler, watched});
                 assert.deepEqual(result.codes, [0, 0]);
                 assert.equal(result.direct, result.worker);
-                assert.deepEqual(result.direct.trim().split(/\s+/), lesson === 'multiply' ?
-                    ['42', '70', '0', '54', '90', '0'] : ['Sum:', '42', '42']);
-                assert.ok(result.writes.includes(lesson === 'multiply' ? 0x201f : 0x700));
+                assert.deepEqual(result.direct.trim().split(/\s+/), expected.split(' '));
+                assert.ok(result.writes.length > 0);
+                if (assembler === 'w65c02') assert.deepEqual(result.writes, [[parseInt(expected, 10), 22, 13]]);
             }
         }
     });

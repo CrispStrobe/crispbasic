@@ -8,8 +8,14 @@ The [offline 6502 lab](examples/assembler/README.md#offline-6502-lab)
 runs editable NMOS 6502 and W65C02 programs. The CMOS bit-branch example
 writes 42 to `&203F` after 22 cycles. Clearing the bit changes both output
 lines to zero. The [qualification record](docs/assembler-roadmap.md#execution-results-10-december-2026)
-separates the source profiles from compiled NMOS execution and the
+covers both processors in compiled WASM, the editable source profiles and the
 [Brickwright Code integration](https://github.com/CrispStrobe/brickwright/pull/2651).
+
+Both WASM targets now compile four-character bit instructions and both
+operands of BBR and BBS. ABI 2 uses a distinct W65C02 import module so
+an existing NMOS application keeps its original ABI. The terminal debugger
+selects the processor from the compiled imports. The corpus audit now
+checks the exact refusal of the W65C02 lesson on ordinary compiler targets.
 
 ## Electron-inspired starter collection
 

@@ -156,15 +156,26 @@ has separate rules. Neither baseline constitutes portable assembler support.
   changes both results to zero. The default NMOS path refuses STZ on
   line 6 and rejects raw CMOS opcodes. Run `npm run test:assembler:browser`
   to repeat the edit and CPU switches.
+- **ASM-07 compiled profile.** The [versioned ABI](../examples/assembler/README.md#compiled-guest-abi)
+  handles four-character bit operations and both BASIC operands of a bit
+  branch. On WASI SDK clang 19.1.5, `npm run test:assembler:wasm` passed
+  24 tests including all 212 W65C02 forms on both targets, offset passes,
+  signed branch limits, dynamic operands, raw byte writes and a live W65C02
+  debugger stop. Source and compiled executions agree on traces and memory
+  at return for the comparison fixtures. The same decimal addition ends
+  with P=&E9 in 19 cycles on NMOS and P=&6B in 20 on W65C02. The browser
+  suite runs the two NMOS lessons and both variants of Bit flag on each
+  compiled target in Chromium, directly and in a worker. Emscripten 3.1.64
+  also passed the 24 tests and compiled browser runs. The compiled debugger
+  test command runs the assembler suite with the same toolchain in CI.
 
 ### Next integration
 
-Keep the W65C02 source option explicit. For compiled W65C02, add a
-versioned representation for the four-character bit operations and the
-second branch operand. Keep the existing compiled NMOS imports intact.
-Cross-check both targets against the source interpreter. Before adding the
-CPU choice to Brickwright, reconcile its supplier revision, rebuild the
-browser asset lock and repeat the saved-project trace for each CPU.
+Track [Brickwright #2651](https://github.com/CrispStrobe/brickwright/pull/2651)
+for the supplier lock, two editable profiles and saved-project checks.
+The compiled target name describes a WASM host ABI. The Code profiles
+execute editable source in a worker.
 
-ASM-08a/b, 09b, 10, 11 and 12 remain open. Existing Z80 and Thumb
-interpreter lessons establish reference results for the portable profiles.
+ASM-08a/b, 09b, 10, 11 and 12 have separate acceptance criteria. Existing
+Z80 and Thumb interpreter lessons establish reference results for the
+portable profiles.

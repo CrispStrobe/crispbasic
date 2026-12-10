@@ -301,7 +301,7 @@ export function createAssemblyInterpreter(source, {
         let dest = opt & 4 ? get('O%') : pc;
         for (let i = 0; i < size; i++) {
             const width = guest.emit(isString ? data.EQUB : t.id, pc, dest, opt,
-                isString ? v.charCodeAt(i) : integer(v), valueDeferred, t.line, t.basicLine, t.column, t.cmosForm, target);
+                isString ? v.charCodeAt(i) : integer(v), valueDeferred, t.line, t.basicLine, t.column, target);
             if (opt & 1) {
                 write(hex(pc, 4));
                 for (let b = 0; b < width; b++) write(' ' + hex(guest.load(dest, b, 1), 2));

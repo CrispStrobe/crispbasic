@@ -14,7 +14,7 @@ BASIC programs.
   compiler supports a [documented subset](COMPILER.md#supported-language) of
   BBC BASIC, with [target-specific limits](COMPILER.md#refusals-and-current-boundaries).
 - **Write inline assembly** with [native, Z80 and Pico examples](examples/assembler/EXISTING.md)
-  or the [NMOS 6502 guest](examples/assembler/README.md) for compiled WebAssembly.
+  or the [NMOS 6502 and W65C02 guests](examples/assembler/README.md) for compiled WebAssembly.
   Run `npm run package:assembler` after `npm ci` to build the standalone
   [offline editor and debugger](examples/assembler/README.md#offline-6502-lab)
   for editable NMOS 6502 and W65C02 programs.
