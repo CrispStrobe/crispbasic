@@ -26,11 +26,13 @@ export async function tokenizeStarterSource(source, {filename = 'program.bas', n
     const directory = await mkdtemp(join(tmpdir(), 'crisp-starter-tokenize-'));
     const session = createNativeSession({...native, cwd: directory});
     try {
-        // SAVE is a console command. Its OSCLI form writes this program's
-        // tokenized PAGE..TOP span without running any distributed statement.
+        // Line 1 copies this program's tokenized PAGE..TOP span to a file
+        // (the bytes SAVE would write) without running any distributed
+        // statement. A 64-bit loop variable, because PAGE lies above 4 GB on
+        // 64-bit macOS, where STR$~PAGE fails with "Number too big".
         // Temporary sequential record numbers leave numeric-reference tokens
         // untouched; final record headers are restored below.
-        const bootstrap = '1 OSCLI "SAVE starter-tokenize.bbc "+STR$~PAGE+" "+STR$~TOP:END';
+        const bootstrap = '1 F%=OPENOUT"starter-tokenize.bbc":FOR A%%=PAGE TO TOP-1:BPUT#F%,?A%%:NEXT:CLOSE#F%:END';
         const scaffold = [bootstrap, ...prepared.lines.map((line, index) =>
             `${index + 2} ${line.text}`)].join('\n') + '\n';
         const result = await session.run(scaffold, {filename, timeoutMs: 10000});
