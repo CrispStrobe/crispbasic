@@ -124,8 +124,13 @@ has separate rules. Neither baseline constitutes portable assembler support.
   `npm test` exercises worker cancellation, budgets, isolation, debugging
   and restart. This subset supports integers, bytes, strings and arrays.
   Use compiled WASM for reals. The original restricted interpreter and SDL
-  web policies are unchanged. Their full runtime refusal suites still need
-  a separate run.
+  web policies are unchanged. At `bbf3ca0f`, Emscripten 3.1.64 produced
+  the restricted build for 248 WASM tests, including 86 policy cases,
+  and 19 browser worker checks. On Linux, Chromium 141 passed 15 offline
+  SDL checks each for the Linux-built runtime and the
+  [Windows-built runtime](https://github.com/CrispStrobe/crispbasic/actions/runs/48630074440).
+  The restricted profile refused inline assembly, CALL and USR. Both
+  SDL artifacts reported the upstream web assembler refusal.
 - **ASM-06a/b** passed the [standalone lab](../examples/assembler/README.md#offline-6502-lab)
   workflow in Chromium 141 with the network disabled. With `WASI_CC` set,
   `npm run test:assembler:browser` also ran the multiplication and parameter
@@ -133,17 +138,33 @@ has separate rules. Neither baseline constitutes portable assembler support.
   The general `npm run verify:compiled-wasm` and
   `npm run test:compiled-wasm:browser` runs separately covered 68 modules
   and 272 executions each in Node and Chromium.
+- **ASM-06a/b in Brickwright.** [PR #2651](https://github.com/CrispStrobe/brickwright/pull/2651)
+  takes the NMOS supplier at `bbf3ca0f`. In the assembled editor, Chromium
+  reached line 22, executed LDA on line 8, stopped on a write of 42 to
+  `&201F` after 63 cycles and returned to line 23. All twelve lessons ran
+  offline. After a reload in a fresh, separately warmed context, the saved
+  `.sb3` restored the selected profile and printed 180, 44, 0, 192, 64, 0.
+  The [walkthrough](https://github.com/CrispStrobe/brickwright/blob/da767c3c7f421d7359b8b954c624fe9a299ed5e9/docs/BBC-BASIC-6502.md)
+  covers stop semantics and caching. The local production-mode build had
+  minification disabled. Hosted qualification and landing are separate.
+- **ASM-07 source profile.** [bw-board #863](https://github.com/CrispStrobe/bw-board/pull/863)
+  at `9a473f8a` supplies 61 additional encodings with independent byte
+  vectors. The [source tests](../tests/assembler-w65c02.test.mjs) round-trip
+  all 212 W65C02 forms. The bounded guest supports 209 and refuses BRK,
+  WAI and STP. The lab runs [Bit flag](../examples/assembler/w65c02/flag.bas)
+  to an observed store of 42 after 22 cycles. Replacing SMB3 with RMB3
+  changes both results to zero. The default NMOS path refuses STZ on
+  line 6 and rejects raw CMOS opcodes. Run `npm run test:assembler:browser`
+  to repeat the edit and CPU switches.
 
 ### Next integration
 
-**ASM-06 remains open in Brickwright.** Pin the tested CrispBASIC revision
-and expose an explicit BASIC + NMOS 6502 profile. Bundle the
-[`/assembler/session`](../src/assembler/session.mjs) module worker and
-[`/assembler/editor`](../src/assembler/editor.mjs) helpers offline.
-Keep existing profiles as they are. Repeat the line 22, LDA, write to
-&201F and line 23 trace inside the Code tab. Verify that an edited
-operand and the profile survive a saved and reopened `.sb3` project,
-including a switch away from the profile while a worker is running.
+Keep the W65C02 source option explicit. For compiled W65C02, add a
+versioned representation for the four-character bit operations and the
+second branch operand. Keep the existing compiled NMOS imports intact.
+Cross-check both targets against the source interpreter. Before adding the
+CPU choice to Brickwright, reconcile its supplier revision, rebuild the
+browser asset lock and repeat the saved-project trace for each CPU.
 
-ASM-07, 08a/b, 09b, 10, 11 and 12 remain open. Existing Z80 and Thumb
+ASM-08a/b, 09b, 10, 11 and 12 remain open. Existing Z80 and Thumb
 interpreter lessons establish reference results for the portable profiles.

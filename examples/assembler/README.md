@@ -19,7 +19,8 @@ Open `.build/CrispBASIC-6502-Lab.html` directly in a browser. The file
 contains its own worker, CPU, parser, examples and license notices. It runs
 the [integer and string subset](INTERPRETER.md) without a compiler or
 network connection. The lab is a standalone client of the worker API.
-Brickwright's Code tab has a separate integration milestone.
+[Brickwright's Code tab](https://github.com/CrispStrobe/brickwright/pull/2651)
+uses the earlier NMOS-only profile.
 
 1. Select **Trace multiply**. BASIC pauses on physical line 22 after
    assembling the routine. The operand byte at `&2008` is `07`.
@@ -45,7 +46,25 @@ The other lessons cover changed instructions, nested subroutines and
 numeric input. Switching lessons keeps edits in this window. Download
 a copy to keep an edit after closing the page.
 
+## Try the W65C02
+
+Choose **W65C02** in the CPU menu. The first selection opens
+[Bit flag](w65c02/flag.bas). Enter `203F` in **Watch write** and run.
+Line 13 stores `2A` after 22 cycles. Continue and compare the two printed
+values. The first comes from the accumulator via `USR`, the second from
+the final byte of the allocated block. Both are 42.
+
+Clear the watch. Replace `SMB3 &70` with `RMB3 &70` and run again. Both
+values are zero because `BBS3` now takes the fall-through path. For a
+closer look, watch `0070` and step from the second write into the bit
+branch. Choose NMOS 6502 and run that same lesson to see the diagnostic
+on `STZ`. Switching CPUs stops the old worker and returns to the last
+lesson for that CPU. Each lesson keeps one draft in the open window.
+
 ## Compile the program to WASM
+
+The compiled guest currently supports NMOS 6502. Choose the source
+interpreter for W65C02.
 
 Use Node 22 or later from the repository root. To build the application, put
 Emscripten's `emcc` on PATH or set `WASI_CC` to a WASI SDK clang. The emitted
