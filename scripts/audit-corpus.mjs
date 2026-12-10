@@ -57,7 +57,23 @@ const sortProviderFixtures = new Set([
     'file:validation/crisplib-sort-20261205/scalar.bas',
     'file:validation/crisplib-sort-20261205/rich-errors.bas'
 ]);
+// These listings deliberately target separate instruction sets. The normal
+// compiler profiles stop at the block or the first raw DIM. The native
+// binary64 profile also refuses raw DIM, despite its native target name.
+const assemblyFiles = new Map([
+    ['native/linux-x64', 6, 11, 2, 5],
+    ['native/linux-arm64', 7, 11, 2, 5],
+    ['native/linux-armv7', 7, 11, 2, 5],
+    ['z80/multiply', 6, 12, 2, 6],
+    ['z80/table', 6, 12, 2, 6],
+    ['pico/thumb', 6, 11, 2, 5],
+    ['nmos6502/multiply', 6, 11, 1, 5]
+].map(([name, line, column, dimLine, dimColumn]) => [`examples/assembler/${name}.bas`, {
+    hosted: {code: 'unsupported-assembler', line, column, token: 'assembler operands'},
+    other: {code: 'unsupported-memory-profile', line: dimLine, column: dimColumn, token: 'DIM of a memory block'}
+}]));
 const compilerRefusals = new Map([
+    ...[...assemblyFiles].map(([file, diagnostic]) => [`file:${file}`, diagnostic]),
     ...[...sortProviderFixtures].map(id => [id, {code: 'undefined-procedure', line: 1, token: 'undefined FNclsortafter'}]),
     ['interpreter:fixed line input and byte input', {code: 'unsupported-graphics-target', line: 3, token: 'graphics host'}],
     ...[...graphicsFiles].map(([filename, line]) => [`file:${filename}`,
@@ -119,7 +135,8 @@ export async function discoverCorpus(directory = root) {
 
 export function compileFixture(fixture, profile) {
     const reviewed = compilerRefusals.get(fixture.id);
-    const expected = reviewed?.native ? (profile.target === 'native' ? reviewed.native : reviewed.other) : reviewed;
+    const expected = reviewed?.hosted ? (profile.numericProfile === 'native-bbcsdl' ? reviewed.hosted : reviewed.other) :
+        reviewed?.native ? (profile.target === 'native' ? reviewed.native : reviewed.other) : reviewed;
     let generated;
     try {
         generated = compileSource(fixture.source, {...profile, filename: fixture.filename});
@@ -156,6 +173,9 @@ function expectedOutcome(fixture, backend) {
 }
 
 export async function referenceRun(fixture, backend, options) {
+    if (assemblyFiles.has(fixture.sourcePath)) return {status: 'unavailable-host-feature',
+        reason: 'Requires the matching assembler and CPU. Run the profile-specific checks in examples/assembler/EXISTING.md ' +
+            'or the explicitly selected NMOS 6502 guest. The generic audit must never execute a listing on a different CPU.'};
     if (starterSDLFiles.has(fixture.sourcePath)) return {status: 'unavailable-host-feature',
         reason: 'Requires the full SDL host; tests/electron-starter-sdl.test.mjs owns activity input, rendering and audio, ' +
             'and tests/electron-starter-launch.test.mjs owns packaged INTRO CHAIN. Compiler acceptance alone is not full runtime qualification.'};
