@@ -393,5 +393,57 @@ function machine() {
   m.destroy();
 }
 
+{ // MEMORY takes real addresses: HIMEM moves, variables and strings stay; too low is "Memory full"
+  const m = machine();
+  m.cmd('10 REM a line');
+  ok(m.cmd('A$="KEEP":B$=A$+"!":C=7:MEMORY &7FFF:PRINT A$;B$;C;HIMEM').startsWith('KEEPKEEP! 7  32767 '),
+    'MEMORY &7FFF keeps the variables and sets HIMEM 32767');
+  ok(m.cmd('MEMORY &4010').startsWith('Memory full'), 'MEMORY below the program area (&6180): Memory full');
+  ok(m.cmd('MEMORY &6190').startsWith('Memory full'), 'MEMORY just above the program area start, below the program: Memory full');
+  ok(m.cmd('PRINT B$;HIMEM').startsWith('KEEP! 32767 '), 'after the refused MEMORY nothing changed');
+  ok(m.cmd('MEMORY &AB7F:PRINT B$;HIMEM').startsWith('KEEP! 43903 '), 'MEMORY &AB7F: back to the 6128 HIMEM');
+  m.destroy();
+}
+
+{ // files: Open CPC firmware has no cassette or disc entries, so opening fails
+  const m = machine();
+  ok(m.cmd('OPENIN "DATA.TXT"').startsWith('File not found'), 'OPENIN without the cassette entries: File not found');
+  ok(m.cmd('LOAD "GAME.BIN",&8000').startsWith('File not found'), 'LOAD "file",addr: File not found');
+  ok(m.cmd('CLOSEIN:CLOSEOUT:PRINT EOF').startsWith('-1 '), 'CLOSEIN, CLOSEOUT with nothing open; EOF -1');
+  m.destroy();
+}
+
+{ // files through the cassette entries (the harness serves CAS IN/OUT ...)
+  const m = machine();
+  const files = m.mountFiles({ 'IN.TXT': 'first line\r\n"a,b",12\r\nlast\r\n\x1a',
+    'B.BIN': { type: 2, addr: 0x8100, data: [7, 8, 9] } });
+  m.cmd('10 OPENOUT "OUT.TXT":PRINT #9,"x";1:WRITE #9,"q",2.5:CLOSEOUT');
+  m.cmd('20 OPENIN "!in.txt":LINE INPUT #9,A$:INPUT #9,B$,C:WHILE NOT EOF:INPUT #9,D$:WEND:CLOSEIN');
+  m.cmd('RUN');
+  ok(m.cmd('PRINT A$;"|";B$;"|";C;"|";D$;EOF').startsWith('first line|a,b| 12 |last-1 '),
+    'OPENIN, LINE INPUT #9, INPUT #9 with quotes, EOF, CLOSEIN');
+  ok(files['OUT.TXT'] === 'x 1 \r\n"q",2.5\r\n', 'OPENOUT, PRINT #9, WRITE #9, CLOSEOUT write the file');
+  m.cmd('SAVE "PROG.BAS"');
+  ok(/^10 OPENOUT "OUT.TXT".*\r\n20 OPENIN/.test(files['PROG.BAS'] || ''), 'SAVE writes the program as text');
+  m.cmd('NEW');
+  m.cmd('LOAD "PROG.BAS"');
+  ok(m.cmd('LIST').startsWith('10 OPENOUT "OUT.TXT"'), 'LOAD reads it back');
+  m.destroy();
+}
+
+{ // RUN "file", CHAIN "file",line, binary LOAD and SAVE
+  const m = machine();
+  const files = m.mountFiles({ 'R.BAS': '10 PRINT "start"\r\n20 PRINT "line 20"\r\n',
+    'B.BIN': { type: 2, addr: 0x8100, data: [7, 8, 9] } });
+  ok(m.cmd('RUN "R.BAS"').startsWith('start\nline 20\n'), 'RUN "file" loads and runs');
+  ok(m.cmd('CHAIN "R.BAS",20').startsWith('line 20\n'), 'CHAIN "file",20 runs from line 20');
+  m.cmd('MEMORY &7FFF');
+  ok(m.cmd('LOAD "B.BIN",&8000:LOAD "B.BIN":PRINT PEEK(&8000);PEEK(&8002);PEEK(&8100)').startsWith(' 7  9  7 '),
+    'LOAD "file",&8000 and LOAD "file" (to its own address)');
+  m.cmd('SAVE "C.BIN",B,&8000,3');
+  ok(files['C.BIN'] && files['C.BIN'].type === 2 && Array.from(files['C.BIN'].data).join() === '7,8,9', 'SAVE "file",B,&8000,3');
+  m.destroy();
+}
+
 console.log(`${n - fails}/${n} passed`);
 process.exit(fails ? 1 : 0);

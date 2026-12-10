@@ -47,6 +47,15 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   (slot 2) holds the machine keywords, their firmware hooks and the stored
   copy of the common code, so ROM 1 and ROM 2 have room for new keywords
   (`compact/README.md`). Loaders need `slot2.rom` in upper ROM slot 2.
+- CrispBASIC Compact's Locomotive extensions gain the file keywords
+  (`OPENIN`, `OPENOUT`, `CLOSEIN`, `CLOSEOUT`, `#9` on `PRINT`/`INPUT`/`LINE
+  INPUT`, `WRITE`, `EOF`, `LOAD`, `SAVE`, `RUN "file"`, `CHAIN [MERGE]`,
+  `MERGE`, `CAT`) behind new `HAL_HAS_FILES` hooks: stdio on the host, the
+  cassette/AMSDOS entries on the CPC (`src/files.c`, ROM 3), `RUN line`,
+  keywords written without a following space (`FORn=0TO15`, `DIMvA(0,15)`),
+  and `MEMORY` keeps the variables and only refuses an address below the
+  program. `INPUT` strips the quotes of a quoted item; `LINE INPUT` reads
+  the whole line.
 - Add physical-line and BASIC-line breakpoints to the
   [compiled WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger).
 - Let compiled WASM programs delete closed files in their
