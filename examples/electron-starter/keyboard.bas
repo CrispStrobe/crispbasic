@@ -776,7 +776,7 @@ IF next%>=lo% AND next%<=hi% planDraft%(row%)=next%
 ENDPROC
 
 DEF PROCeditPlan
-LOCAL row%,key$,i%
+LOCAL row%,key$,i%,unit$
 FOR i%=0 TO 6:planDraft%(i%)=learn%(575+i%):NEXT
 row%=0
 REPEAT
@@ -789,9 +789,13 @@ REPEAT
     COLOUR 1
     IF i%=row% THEN COLOUR 3:PRINT TAB(1,6+i%*2);">"
     IF i%<6 THEN
-      PRINT TAB(3,6+i%*2);FNtr$("Review ","Stufe ");STR$(i%+1);TAB(17,6+i%*2);STR$(planDraft%(i%));FNtr$(" day(s)"," Tag(e)")
+      unit$=FNtr$(" days"," Tage")
+      IF planDraft%(i%)=1 unit$=FNtr$(" day"," Tag")
+      PRINT TAB(3,6+i%*2);FNtr$("Review ","Stufe ");STR$(i%+1);TAB(17,6+i%*2);STR$(planDraft%(i%));unit$
     ELSE
-      PRINT TAB(3,18);FNtr$("Daily goal","Tagesziel");TAB(17,18);STR$(planDraft%(6));FNtr$(" lesson(s)"," Übung(en)")
+      unit$=FNtr$(" lessons"," Übungen")
+      IF planDraft%(6)=1 unit$=FNtr$(" lesson"," Übung")
+      PRINT TAB(3,18);FNtr$("Daily goal","Tagesziel");TAB(17,18);STR$(planDraft%(6));unit$
     ENDIF
   NEXT
   COLOUR 2
