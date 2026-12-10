@@ -7,7 +7,7 @@
   "ORBIT VIEW": "UMLAUFBAHNEN",
   "Which planet passes behind the star?": "Wer zieht hinter dem Stern vorbei?",
   "Near objects cover more distant ones.": "Was nah ist, verdeckt Fernes.",
-  "Illustration only. Sizes vary freely.": "Die Groessen sind frei gewaehlt.",
+  "Illustration only. Sizes vary freely.": "Die Größen sind frei gewählt.",
   "MOON": "MOND",
   "1 near pass    2 far pass    G path": "1 vorn vorbei  2 hinten vorbei  G Bahn",
   "Up/down tilt   Try both passes at 40.": "Auf/ab neigen. Teste 1 und 2 bei 40.",
@@ -21,6 +21,6 @@
   "Not to scale": "Freie Skala",
   "Speed ": "Tempo ",
   "PAUSED   ": "PAUSE    ",
-  "RUNNING  ": "LAEUFT   ",
+  "RUNNING  ": "LÄUFT    ",
   "Time ": "Zeit "
 }

@@ -1,5 +1,5 @@
 {
-  "Courier parked. Thanks for driving.": "Kurier geparkt. Danke fuer die Fahrt!",
+  "Courier parked. Thanks for driving.": "Kurier geparkt. Danke für die Fahrt!",
   "C I R C U I T  C O U R I E R": "K U R I E R   A U F   T O U R",
   "SCORE ": "PUNKTE ",
   "  BEST ": "  REKORD ",
@@ -12,16 +12,16 @@
   "/9  QUEUE ": "/9  ZIEL ",
   "FAST! Must turn. B brake to 5.": "ACHTUNG! Abbiegen! B bremst auf 5.",
   "At 7-9 you must turn. B brakes.": "Bei 7-9 immer abbiegen. B bremst.",
-  "Next bridge: I in  O out  K keep": "Bruecke: I rein  O raus  K bleiben",
+  "Next bridge: I in  O out  K keep": "Brücke: I rein  O raus  K bleiben",
   "WASD/arrows or ZX:/ queue a turn": "WASD/Pfeile oder ZX:/ zum Abbiegen",
   "1-9 / +/- speed  P/SPACE pause": "1-9 / +/- Tempo  P/Leer Pause",
-  "T new game on streets": "T neues Spiel im Strassennetz",
+  "T new game on streets": "T neues Spiel im Straßennetz",
   "T new game on three rings": "T neues Spiel auf drei Ringen",
-  "White circle marks your destination": "Der weisse Kreis zeigt dein Ziel.",
+  "White circle marks your destination": "Der weiße Kreis zeigt dein Ziel.",
   "1 point/dot + 1/board  R reset Q quit": "1 je Punkt + 1 je Runde  R neu Q Ende",
   "BUMP! Road closed.": "KRACH! Gesperrt.",
   "R: try again   Q: quit": "R neu starten   Q Ende",
-  "PAUSED - choose speed": "PAUSE - Tempo waehlen",
-  "White: you  Red: rival": "Du weiss, Gegner rot",
+  "PAUSED - choose speed": "PAUSE - Tempo wählen",
+  "White: you  Red: rival": "Du in Weiß, Gegner in Rot",
   "P or SPACE to drive": "P oder Leer zum Start"
 }

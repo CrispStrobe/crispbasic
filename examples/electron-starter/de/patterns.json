@@ -1,6 +1,6 @@
 {
   "Reef": "Riff",
-  "Bloom": "Bluete",
+  "Bloom": "Blüte",
   "Ember": "Glut",
   "Q quit": "Q Ende",
   "turn": "Winkel",
@@ -13,8 +13,8 @@
   "M mirror   C colours   Return replay": "M spiegeln  C Farben  Enter wiederholen",
   "P pause   Space step   V full screen": "P Pause   Leer Schritt   V Vollbild",
   "N radial   R reseed   X cancel digit": "N radial   R Zufall   X Ziffer weg",
-  "Fans: type 2 digits": "Faecher: 2 Ziffern",
-  "Fans ": "Faecher ",
+  "Fans: type 2 digits": "Fächer: 2 Ziffern",
+  "Fans ": "Fächer ",
   "   Next: __": "   Neu: __",
   "Second digit: ": "Zweite Ziffer: ",
   "Drawing": "Zeichne",

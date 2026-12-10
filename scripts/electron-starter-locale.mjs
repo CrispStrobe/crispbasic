@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Build separate listings so a translated activity needs neither a sidecar
 // file at runtime nor a translation lookup in its animation / input loop.
+// Catalogs and .bas files use UTF-8 on disk. All admitted display characters
+// occupy one Latin-1 byte in tokenized strings and one BBCSDL text cell.
 function displayText(value, context, width = 255) {
-    if (typeof value !== 'string' || !value.length || value.length > width || /[^ -~]|"/.test(value)) {
-        throw new Error(`${context}: expected 1..${width} printable ASCII characters without quotes`);
+    if (typeof value !== 'string' || !value.length || value.length > width || /[^ -~ÄÖÜäöüß]|"/.test(value)) {
+        throw new Error(`${context}: expected 1..${width} printable ASCII or German letters without quotes`);
     }
 }
 

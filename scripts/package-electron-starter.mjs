@@ -30,7 +30,7 @@ export function starterMenuSource(source, language = 'en') {
 REM Generated menu adapter. @dir$ remains the initial INTRO directory.
 DEF PROCstarterMenuReturn
 IF Z%<>&454C53 ENDPROC
-ON ERROR LOCAL Z%=0:PRINT "${german ? 'Menue fehlt. INTRO neu starten.' : 'Menu unavailable. Run INTRO again.'}":ENDPROC
+ON ERROR LOCAL Z%=0:PRINT "${german ? 'Menü fehlt. INTRO neu starten.' : 'Menu unavailable. Run INTRO again.'}":ENDPROC
 SOUND OFF
 CHAIN @dir$+"${german ? 'de-' : ''}intro.bbc"
 ENDPROC
@@ -168,12 +168,12 @@ if (selection === '--help' || selection === '-h') {
         '       node run.mjs --list',
         '       node run.mjs --info ACTIVITY',
         '',
-        de ? 'Ohne Namen erscheint das Menue. L wechselt die Sprache.' : 'Omit the name for the menu. L switches languages.',
-        de ? 'Gross- und Kleinschreibung ist egal. .bas oder .bbc ist optional.' : 'Names ignore case. The .bas or .bbc suffix is optional.',
+        de ? 'Ohne Namen erscheint das Menü. L wechselt die Sprache.' : 'Omit the name for the menu. L switches languages.',
+        de ? 'Groß- und Kleinschreibung ist egal. .bas oder .bbc ist optional.' : 'Names ignore case. The .bas or .bbc suffix is optional.',
         '       node run.mjs --lang de piano',
         '       node run.mjs --info turtle',
         '',
-        de ? 'Q kehrt zum Menue zurueck oder beendet einen Direktstart.' : 'Q returns to the menu or exits a directly launched activity.',
+        de ? 'Q kehrt zum Menü zurück oder beendet einen Direktstart.' : 'Q returns to the menu or exits a directly launched activity.',
         de ? 'Bei verschobenem Paket CRISP_BASIC_ROOT auf das CrispBASIC-Verzeichnis setzen.' :
             'Set CRISP_BASIC_ROOT when this collection is outside the CrispBASIC checkout.',
         '', de ? 'Programme' : 'Activities'

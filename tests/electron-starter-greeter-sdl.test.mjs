@@ -45,3 +45,10 @@ test('the collection tour goes straight to guided chat and can quit immediately'
     assert.match(text, /How is today going\?/);
     assert.doesNotMatch(text, /Visitor book/);
 });
+
+test('German visitor and greeting survive Latin-1 key input, ignored arrows and a return visit', async t => {
+    const {text} = await runSDL(t, 'greeter', '', {
+        main: true, keys: 'Jö\x88rg\rTGrüße aus Köln!\rNJÖRG\rQ'
+    });
+    assert.match(text, /I remember you![\s\S]*Hello, Jörg[\s\S]*Grüße aus Köln!/);
+});

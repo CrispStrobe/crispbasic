@@ -357,7 +357,8 @@ test('starter localisation replaces only exact complete literals and rejects uns
     assert.equal(translate({Open: 'Auf'}),
         'REM Keep "Open"\nIF key$="O" PRINT "Auf":PRINT "Open it":PRINT "Auf"\n');
     assert.throws(() => translate({Closed: 'Zu'}), /unused German translations/);
-    for (const text of ['Auf" END', 'Auf\nEND', '', 7, 'Öffnen']) {
+    assert.equal(translate({Open: 'ÄÖÜäöüß'}).split('ÄÖÜäöüß').length, 3);
+    for (const text of ['Auf" END', 'Auf\nEND', '', 7, 'u\u0308', '€', '\x80', 'A'.repeat(256)]) {
         assert.throws(() => translate({Open: text}), /printable ASCII/);
     }
 });

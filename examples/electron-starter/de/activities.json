@@ -2,7 +2,7 @@
   "intro": {
     "summary": "Die Sammlung kennenlernen",
     "controls": "G Tour. Leer Auswahl. L EN/DE. Q Ende.",
-    "try": "Stell die Uhr. Pruefe sie an Halt 6."
+    "try": "Stell die Uhr. Prüfe sie an Halt 6."
   },
   "keyboard": {
     "summary": "Tasten finden und schneller tippen",
@@ -35,14 +35,14 @@
     "try": "Starte um 23:59:55 und warte ab."
   },
   "gomoku": {
-    "summary": "Fuenf in einer Reihe auf 19 x 19",
+    "summary": "Fünf in einer Reihe auf 19 x 19",
     "controls": "Pfeile. Leer setzen. H Tipp. C Farben.",
     "try": "Blockiere eine Viererreihe."
   },
   "message": {
     "summary": "Die Kassette auf Seite B drehen",
     "controls": "Leer wenden. Noch einmal zum Beenden.",
-    "try": "Finde die fuenf Demos auf Seite B."
+    "try": "Finde die fünf Demos auf Seite B."
   },
   "patterns": {
     "summary": "Ein eigenes Kaleidoskop gestalten",
@@ -70,13 +70,13 @@
     "try": "Bei 2 neigen, bis der Mond erscheint."
   },
   "bye": {
-    "summary": "Rueckblick und neue Ideen",
+    "summary": "Rückblick und neue Ideen",
     "controls": "Leer weiter. Q Ende.",
-    "try": "Welche Zeile willst du aendern?"
+    "try": "Welche Zeile willst du ändern?"
   },
   "greeter": {
-    "summary": "Gruesse fuer acht Gaeste lernen",
-    "controls": "N Gast. T Gruss. M Laune. F vergessen.",
+    "summary": "Grüße für acht Gäste lernen",
+    "controls": "N Gast. T Gruß. M Laune. F vergessen.",
     "try": "Komm mit demselben Namen wieder."
   },
   "rivergame": {
@@ -90,7 +90,7 @@
     "try": "Quadrat mit REPEAT 4 [F 140; L 90]"
   },
   "solver": {
-    "summary": "Ein Labyrinth bauen und loesen",
+    "summary": "Ein Labyrinth bauen und lösen",
     "controls": "T gehen. G frei. Enter Befehle. P Weg.",
     "try": "Probiere MAZE 7 nach Enter."
   }

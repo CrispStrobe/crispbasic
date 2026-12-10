@@ -62,6 +62,7 @@ result$=""
 FOR i%=1 TO LEN(text$)
   c%=ASC(MID$(text$,i%,1))
   IF c%>=97 AND c%<=122 c%-=32
+  IF c%=228 OR c%=246 OR c%=252 c%-=32
   result$+=CHR$(c%)
 NEXT
 =result$
@@ -339,7 +340,8 @@ REPEAT
       ENDIF
     WHEN 13:ready%=(extra%=0)
     OTHERWISE
-      IF ASC(key$)>=32 AND ASC(key$)<=126 THEN
+      REM Accept German Latin-1 letters, keeping cursor and function codes out.
+      IF (ASC(key$)>=32 AND ASC(key$)<=126) OR INSTR(CHR$(196)+CHR$(214)+CHR$(220)+CHR$(223)+CHR$(228)+CHR$(246)+CHR$(252),key$)>0 THEN
         IF LEN(words$)<limit% THEN words$+=key$ ELSE extra%+=1
       ENDIF
   ENDCASE
