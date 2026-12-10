@@ -67,33 +67,40 @@ export function boot(img) {
     for (let i = 0; i < FRAME_US / STEP_US; i++) {
       M._bw_exec(h, STEP_US);
       if (M._bw_stopped(h)) out.push((M._bw_cpu_reg(h, 2) >> 8) & 255);
-      if (cas && M._bw_mem_read(h, MB + 10)) casServe();
+      if (cas && ram()[MB + 10]) casServe();
     }
     frames++;
   }
 
   // A test double for the cassette/disc entries Open CPC firmware lacks:
-  // CAS IN OPEN .. CAS CATALOG (&BC77-&BC9B) become CALL &BF00, a stub in
-  // RAM the firmware no longer uses after start-up (its boot stack), which
-  // leaves the registers in a mailbox at &BFE0 and spins until the harness
-  // has served the call between two steps. `files` maps names to strings
+  // CAS IN OPEN .. CAS CATALOG (&BC77-&BC9B) become CALL &3F00, a stub in
+  // RAM below &4000, which Compact leaves alone and which BASIC's ROMs see
+  // (the firmware enters them with the lower ROM off). The stub leaves the
+  // registers in a mailbox at &3FE0 and spins until the harness has served
+  // the call between two steps; the harness reads and writes the mailbox in
+  // RAM bank 0 directly, whatever the ROM state. `files` maps names to strings
   // (ASCII files) or { type, addr, data } (binary, type 2); written files
   // appear in it. Name matching ignores case and a leading '!'.
-  const MB = 0xBFE0;
+  const MB = 0x3FE0, STUB = 0x3F00;
   function mountFiles(files = {}) {
-    const stub = [0x22, 0xE0, 0xBF, 0xED, 0x53, 0xE2, 0xBF, 0xED, 0x43, 0xE4, 0xBF, 0xF5, 0xE1, 0x22, 0xE6, 0xBF,
-      0xE1, 0x22, 0xE8, 0xBF, 0x3E, 0x01, 0x32, 0xEA, 0xBF, 0x3A, 0xEA, 0xBF, 0xB7, 0x20, 0xFA, 0x2A, 0xE6, 0xBF,
-      0xE5, 0xED, 0x4B, 0xE4, 0xBF, 0xED, 0x5B, 0xE2, 0xBF, 0x2A, 0xE0, 0xBF, 0xF1, 0xC9];
-    stub.forEach((b, i) => M._bw_mem_write(h, 0xBF00 + i, b));
-    M._bw_mem_write(h, MB + 10, 0);
-    for (let e = 0xBC77; e <= 0xBC9B; e += 3) [0xCD, 0x00, 0xBF].forEach((b, i) => M._bw_mem_write(h, e + i, b));
+    // ld (MB),hl / ld (MB+2),de / ld (MB+4),bc / push af / pop hl / ld (MB+6),hl /
+    // pop hl / ld (MB+8),hl (the entry's return address) / ld a,1 / ld (MB+10),a /
+    // 1$: ld a,(MB+10) / or a / jr nz,1$ / ld hl,(MB+6) / push hl / ld bc,(MB+4) /
+    // ld de,(MB+2) / ld hl,(MB) / pop af / ret
+    const H = MB >> 8, L = MB & 255;
+    const stub = [0x22, L, H, 0xED, 0x53, L + 2, H, 0xED, 0x43, L + 4, H, 0xF5, 0xE1, 0x22, L + 6, H,
+      0xE1, 0x22, L + 8, H, 0x3E, 0x01, 0x32, L + 10, H, 0x3A, L + 10, H, 0xB7, 0x20, 0xFA, 0x2A, L + 6, H,
+      0xE5, 0xED, 0x4B, L + 4, H, 0xED, 0x5B, L + 2, H, 0x2A, L, H, 0xF1, 0xC9];
+    ram().set(stub, STUB);
+    ram()[MB + 10] = 0;
+    for (let e = 0xBC77; e <= 0xBC9B; e += 3) [0xCD, STUB & 255, STUB >> 8].forEach((b, i) => M._bw_mem_write(h, e + i, b));
     cas = { files, in: null, out: null, calls: [] };
     return files;
   }
   const casName = (a, n) => Array.from({ length: n }, (_, i) => String.fromCharCode(M._bw_mem_read(h, a + i)))
     .join('').replace(/^!/, '').trim().toUpperCase();
   function casServe() {
-    const w = (a) => M._bw_mem_read(h, a) | (M._bw_mem_read(h, a + 1) << 8);
+    const r = ram(), w = (a) => r[a] | (r[a + 1] << 8);
     let hl = w(MB), de = w(MB + 2), bc = w(MB + 4), af = w(MB + 6);
     const entry = w(MB + 8) - 3;
     let ok = false;
@@ -141,8 +148,8 @@ export function boot(img) {
       case 0xBC9B: ok = true; break;                    // CAS CATALOG: nothing listed
     }
     af = (af & 0xFF00) | (ok ? 0x01 : 0x00);          // carry = done; Z clear (no ESC)
-    [hl, de, bc, af].forEach((v, i) => { M._bw_mem_write(h, MB + 2 * i, v & 255); M._bw_mem_write(h, MB + 2 * i + 1, v >> 8); });
-    M._bw_mem_write(h, MB + 10, 0);
+    [hl, de, bc, af].forEach((v, i) => { ram()[MB + 2 * i] = v & 255; ram()[MB + 2 * i + 1] = v >> 8; });
+    ram()[MB + 10] = 0;
   }
   const run = (n) => { for (let i = 0; i < n; i++) frame(); };
   const waiting = () => M._bw_mem_read(h, img.waiting) === 1;

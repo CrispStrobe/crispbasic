@@ -62,9 +62,13 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
   byte, so the core's token numbers are unchanged:
   - language: `'` comments, keywords without a space after them as in
     Locomotive listings (`FORn=0TO15`, `DIMvA(0,15)`, `PRINTA`,
-    `THENPRINT`: a keyword typed in capitals before a lower-case letter,
-    a keyword before another, or a statement keyword before a one-letter
-    name that is not assigned to), `?` for `PRINT`, `&hex`, `&Hhex`, `&Xbinary`,
+    `THENPRINT`, `IFA=LOTHEN`, `A=1ORB=2`, `READLO$(R)`: `THEN`/`ELSE`;
+    a keyword in capitals before a lower-case letter; in a word in
+    capitals, a keyword before another or a name before `THEN`/`ELSE`;
+    an operator after a value; a statement keyword at the start of a
+    statement before a name that is not assigned to; lower-case words
+    otherwise stay names), names with dots (`cursor.left`), `[ ]` as
+    brackets, `@var` (the address of a variable), `WIDTH` (ignored), `?` for `PRINT`, `&hex`, `&Hhex`, `&Xbinary`,
     `\` (integer division), `name%` integer variables and `DEFINT`/`DEFREAL`
     (assignment rounds to a 16-bit integer), `DEFSTR` (for the lines typed
     after it), `name!` = `name`, arrays of up to 3 dimensions (one dimension

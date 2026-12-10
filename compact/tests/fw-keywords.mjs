@@ -180,7 +180,7 @@ function machine() {
   m.cmd('10 PRINT "x";:GOTO 10');
   m.type('RUN\n');
   m.run(10);
-  m.press(3);
+  m.press(3, 2);  // two frames: a one-frame tap can fall between two 50 Hz keyboard scans
   m.run(5);
   const l1 = m.out.length;
   m.run(20);

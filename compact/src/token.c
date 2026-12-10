@@ -93,7 +93,9 @@ static u8 islower_(u8 c) { return c >= 'a' && c <= 'z'; }
    followed by lower case ("DIMvA"); in a word typed in capitals, a keyword
    followed by another ("SYMBOLAFTER"); and at the start of a statement, a
    statement keyword followed by a name that is not assigned to (a name
-   there would be: "READLO$(R)", "FORX=1"; "IFR=2" in capitals). */
+   there would be: "READLO$(R)", "FORX=1"; "IFR=2" in capitals); after a
+   value (pv), an operator or TO/STEP/GOTO/GOSUB, as no name can follow a
+   value ("A$="x"ORB$="y""). */
 /* a name run into THEN or ELSE, in capitals ("IFA=LOTHENPRINT"): the
    length of the name, else 0 */
 static u8 name_then(const char *src, const char *w, u8 n)
@@ -108,7 +110,7 @@ static u8 name_then(const char *src, const char *w, u8 n)
     return 0;
 }
 
-static u8 kw_split(const char *src, char *w, u8 n, u8 st)
+static u8 kw_split(const char *src, char *w, u8 n, u8 st, u8 pv)
 {
     u8 k, i, d, caps;
     const char *a;
@@ -118,6 +120,8 @@ static u8 kw_split(const char *src, char *w, u8 n, u8 st)
     for (k = n - 1; k >= 2; k--) {
         if (!kw_any(w, k)) continue;
         i = kw_lookup(w, k);
+        if (pv && (i == K_AND || i == K_OR || i == K_MOD || i == K_TO || i == K_STEP || i == K_GOTO
+                   || i == K_GOSUB || (!i && kw_find(xwtab, X_FIRST, w, k) == X_XOR))) return k;   /* "A=1ORB=2" */
         if ((i == K_THEN || i == K_ELSE) && !islower_((u8)*src)) return k;   /* "THENPRINTA" */
         if (!caps) {                            /* "DIMvA": capitals, then lower case */
             for (i = 0; i < k && !islower_((u8)src[i]); i++) ;
@@ -183,6 +187,7 @@ u8 tokenize(const char *src, u8 *dst)
     u8 q, fnn = 0;                       /* fnn: the word after FN is a name */
     u8 st = 1, st0;                      /* at the start of a statement */
     u8 lim;                              /* the longest name here */
+    u8 pv, *lt = 0;                      /* the last token was a value; where it starts */
 #endif
     while ((c = (u8)*src) != 0) {
         if ((u16)(o - dst) > LINEMAX - 8) error(E_STRLEN);
@@ -190,6 +195,8 @@ u8 tokenize(const char *src, u8 *dst)
 #ifdef CB_LOCO
         st0 = st;
         st = c == ':';
+        pv = lt && (*lt == T_NUM || *lt == T_BYTE || *lt == T_LINE || (*lt >= T_NVAR && *lt <= T_SARR) || *lt == '"' || *lt == ')');
+        lt = o;
 #endif
         if (c == '"') {
             *o++ = c; src++;
@@ -246,7 +253,7 @@ u8 tokenize(const char *src, u8 *dst)
             if (!fnn && !kw_any(w, n) && (lim = name_then(src, w, n)) != 0) fnn = 2;
             else if (!lim) lim = 38;
             if (!fnn) {
-            if (!(w[0] == 'F' && w[1] == 'N') && !kw_any(w, n) && (t = kw_split(src, w, n, st0)) != 0) { n = t; t = 0; }
+            if (!(w[0] == 'F' && w[1] == 'N') && !kw_any(w, n) && (t = kw_split(src, w, n, st0, pv)) != 0) { n = t; t = 0; }
 #endif
             if (src[n] == '$') { w[n] = '$'; t = kw_lookup(w, n + 1); if (t) n++; }
             if (!t) t = kw_lookup(w, n);
