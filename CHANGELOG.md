@@ -33,6 +33,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Speed up compiled IDE startup over the native SDL pipe by returning
   more [host text](docs/compiled-graphics-abi.md#wide-host-text-revision-6-operation-54)
   per request.
+- CrispBASIC Compact's C64 build compiles with llvm-mos by default
+  (`compact/hal/c64/build.sh`, about 23% faster than cc65 at the same size);
+  cc65 stays available as `build.sh cc65` / `npm run test:compact-c64-cc65`.
+  The C64 assembly stays ca65 source and is translated for llvm-mos by
+  `compact/tools/ca65-gnu.mjs`.
 
 ## [0.1.0-dev.10] - 2026-12-08
 

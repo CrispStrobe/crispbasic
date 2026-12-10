@@ -8,7 +8,7 @@ a host CLI (macOS, Linux, any hosted C89 compiler), the Z80/SDCC build for
 the CPC, as one flat image, as two 16 KiB ROMs, or as three 16 KiB ROMs on a
 CPC firmware ([Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)),
 with screen, graphics and sound keywords, and a Commodore 64 program built
-with cc65, also with screen, graphics and sound keywords
+with llvm-mos (or cc65), also with screen, graphics and sound keywords
 ([`hal/c64/README.md`](hal/c64/README.md)).
 
 It grew out of the feasibility experiment in
@@ -99,8 +99,8 @@ A deliberately minimal, Locomotive/Microsoft-style subset:
 | `src/z80/fp_z80.s` | hand-written Z80 add/sub/mul/div/compare (`-DFP_ASM`), 951 bytes, `__sdcccall(1)` ABI |
 | `hal/host/` | `hal_host.c` (stdio CLI) and `build.sh` |
 | `hal/cpc/` | `hal_cpc.c` (RAM-ring console for the test harness), start-up code (`crt0.s` flat, `crt0_banked.s` + `bank.s` two-ROM), the firmware-hosted port (`hal_fw.c`, `fw.s` jumpblock calls, `crt0_fw.s`/`crt0_fw_cold.s` ROM headers and start-up) and `build.sh` |
-| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `gfx_c64.c` + `bitmap.s` (VIC-II text and hires bitmap), `sound_c64.c` + `sound.s` (SID: `SOUND`, `ENV`, `ENT`), `c64.cfg`, `build.sh` (cc65): `build/c64/cbasic.prg`; see its README |
-| `src/m6502/fp_6502.s` | hand-written 6502 add/sub/mul/div/compare/copy (`-DFP_ASM -DFP_ASM_COPY`), cc65 ABI |
+| `hal/c64/` | `hal_c64.c` + `kernal.s` (KERNAL jump table), `gfx_c64.c` + `bitmap.s` (VIC-II text and hires bitmap), `sound_c64.c` + `sound.s` (SID: `SOUND`, `ENV`, `ENT`), `c64.cfg` (cc65), `build.sh` (llvm-mos, or `build.sh cc65`): `build/c64/cbasic.prg`; see its README |
+| `src/m6502/fp_6502.s` | hand-written 6502 add/sub/mul/div/compare/copy (`-DFP_ASM -DFP_ASM_COPY`), ca65 source, cc65 ABI; for llvm-mos translated by `tools/ca65-gnu.mjs`, its ABI under `.ifdef LLVM_MOS` |
 | `harness/c64.mjs`, `tests/run-c64.mjs`, `tests/c64-keywords.mjs`, `bench/run-bench-c64.mjs` | C64 build on the floooh/chips C64 core with Pascual's open ROMs |
 | `tests/` | `cases.mjs` (the 24 regression programs), `run-tests.mjs`, `run-z80.sh`, `fw-keywords.mjs` (keywords on the firmware), `accuracy.mjs` |
 | `harness/cpc.mjs` | runs an image on the floooh/chips CPC 6128 core (bw-chips Wasm) with RAM-ring console I/O and tick-exact timing |
@@ -130,8 +130,10 @@ sh compact/hal/cpc/build.sh cpc-fw && BW_CHIPS=... CPC_FIRMWARE=... npm run benc
 # cpc-fw build to the default variants and runs tests/fw-keywords.mjs on it
 BW_CHIPS=... CPC_FIRMWARE=.../build/cpc-firmware.rom CPC_FONT=.../font/charset.bin \
   npm run test:compact-z80
-# Commodore 64 (cc65; C64_ROMS = dir with kernal.bin, basic.bin, chargen.bin)
+# Commodore 64 (llvm-mos SDK in $LLVM_MOS or ~/.cache/llvm-mos-sdk*/llvm-mos;
+# C64_ROMS = dir with kernal.bin, basic.bin, chargen.bin)
 BW_CHIPS=... C64_ROMS=... npm run test:compact-c64
+BW_CHIPS=... C64_ROMS=... npm run test:compact-c64-cc65   # the cc65 fallback
 ```
 
 `compact/hal/cpc/build.sh VARIANT` builds:
