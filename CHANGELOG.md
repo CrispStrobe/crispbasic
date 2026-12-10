@@ -9,6 +9,17 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- CrispBASIC CPC and the `cpc-fw` build of CrispBASIC Compact use the CPC
+  6128's memory map, which Open CPC firmware now follows (its RAM from
+  `&B100`, the high kernel jumpblock at `&B900`, the foreground ROM entered
+  with the lower ROM off and the pool `&0040-&ABFF`): their workspaces moved
+  into the static area `&AC00-&B0FF`, and HIMEM after boot is that of a 6128
+  without a disc ROM (`&AB7F` in Compact; `&AB80`, the same top byte, in BBC
+  BASIC's meaning in CrispBASIC CPC, which had `&B500`). CrispBASIC CPC's file
+  request block moved from `&B790` to `&AE90`; Compact's common code runs at
+  `&4000` and its program arena is fixed at `&6180-&AC7F` (19,200 bytes, was
+  20,480). Both need Open CPC firmware with the 6128 memory map.
+
 - The restricted WASM backend now runs `SOUND`, `SOUND OFF`, `ENVELOPE` and
   `ADVAL(-5..-8)` with BBC BASIC for SDL semantics (four-note queues, sync,
   flush, hold, 20 Hz note clock, 100 Hz envelopes) instead of stopping with
