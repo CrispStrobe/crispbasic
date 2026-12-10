@@ -282,8 +282,13 @@ tested on [Open CPC firmware](https://github.com/CrispStrobe/open-cpc-firmware)
   firmware's old RAM at `&B800`, with a 20,480-byte arena wherever the linker
   put it; the 6128 memory map moved the firmware down to `&B100` and the
   arena to a fixed `&6180-&AC7F` (19,200 bytes, 1,280 fewer).
+- The Locomotive extensions (`loco.c`) moved from ROM 2 to ROM 3 with the
+  file keywords (`files.c`), when the `cpc-fw-asm` variant's ROM 2 ran out
+  of room. They were cross-bank calls from the run loop in ROM 2 too, so a
+  `READ` or `WHILE` costs the same bank switch as before.
 - The fast `cpc-fw-asm` variant (SDCC's default allocator) fits again
-  (ROM 1 1,299, ROM 2 939, ROM 3 12,524 bytes free) and runs the same tests;
+  (ROM 1 993, ROM 2 8,432, ROM 3 1,133 bytes free, with the file keywords)
+  and runs the same tests;
   with two ROMs its ROM 2 came out about 600 bytes too large.
 - Loaders need all three ROMs: `slot0.rom`, `slot1.rom` and `slot2.rom` in
   upper slots 0, 1 and 2 (`harness/cpc-fw.mjs`).
@@ -313,10 +318,10 @@ Sizes (bytes of ROM: code, constants, initialisers and SDCC runtime):
 | `banked`: ROM 1 (slot 0, hot) | 12,818 | 3.5 KB free |
 | `banked`: ROM 2 (slot 1, cold) | 4,590 | 11.8 KB free (incl. `machine.c`) |
 | `banked`: common (RAM `&0000`) | 1,256 | start-up, HAL, output, SDCC runtime (666), 20 stubs + trampolines |
-| `cpc-fw`: ROM 1 (slot 0) | 14,512 | hot core (with ATN/FIX/ROUND); **1,872 B free** |
-| `cpc-fw`: ROM 2 (slot 1) | 14,486 | cold code and `loco.c` (Locomotive extensions), `--opt-code-size`; **1,898 B free** |
-| `cpc-fw`: ROM 3 (slot 2) | 3,795 | `machine.c` + `hal_fwx.c` + `fwx.s` 1,859 + common copy 1,936; **12,589 B free** |
-| `cpc-fw`: common (RAM `&4000-&478F`) | 1,936 | firmware HAL, output, SDCC runtime, 74 stubs + trampolines; data from `&4800`, arena `&6180-&AC7F` (19,200 B) |
+| `cpc-fw`: ROM 1 (slot 0) | 14,772 | hot core (with ATN/FIX/ROUND); **1,612 B free** |
+| `cpc-fw`: ROM 2 (slot 1) | 7,169 | cold code (`token.c`, `repl.c`), `--opt-code-size`; **9,215 B free** |
+| `cpc-fw`: ROM 3 (slot 2) | 14,543 | `machine.c`, `loco.c`, `files.c`, `hal_fwx.c`, `fwx.s` 12,706 + common copy 1,837; **1,841 B free** |
+| `cpc-fw`: common (RAM `&4000-&472C`) | 1,837 | firmware HAL, output, SDCC runtime, 59 stubs + trampolines; data from `&4800`, arena `&6180-&AC7F` (19,200 B) |
 | `cpc-fw` with two ROMs (before ROM 3) | 16,281 + 16,302 | ROM 1 (hot core + common copy 1,796) 103 B free, ROM 2 (cold code, `machine.c`, `loco.c`, hooks) 82 B free |
 | `asm` (flat, default allocator) | 18,452 | |
 | `c` (flat, pure C float core) | 20,256 | links only SDCC's 16x16->32 multiply helper, no `__mullong` |
