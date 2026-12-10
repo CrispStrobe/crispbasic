@@ -10,6 +10,8 @@
 #include "bank_hot.h"
 #elif defined(CB_BANK_COLD)
 #include "bank_cold.h"
+#elif defined(CB_BANK_ROM3)
+#include "bank_rom3.h"
 #elif defined(CB_BANK_COMMON)
 #include "bank_common.h"
 #endif
