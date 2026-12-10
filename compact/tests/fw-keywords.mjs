@@ -419,15 +419,15 @@ function machine() {
   m.destroy();
 }
 
-{ // files: Open CPC firmware has no cassette or disc entries, so opening fails
+{ // files with no host serving the firmware's file doorbell: opening fails
   const m = machine();
-  ok(m.cmd('OPENIN "DATA.TXT"').startsWith('File not found'), 'OPENIN without the cassette entries: File not found');
+  ok(m.cmd('OPENIN "DATA.TXT"').startsWith('File not found'), 'OPENIN with no host: File not found');
   ok(m.cmd('LOAD "GAME.BIN",&8000').startsWith('File not found'), 'LOAD "file",addr: File not found');
   ok(m.cmd('CLOSEIN:CLOSEOUT:PRINT EOF').startsWith('-1 '), 'CLOSEIN, CLOSEOUT with nothing open; EOF -1');
   m.destroy();
 }
 
-{ // files through the cassette entries (the harness serves CAS IN/OUT ...)
+{ // files through the firmware's cassette entries (the harness hosts the files)
   const m = machine();
   const files = m.mountFiles({ 'IN.TXT': 'first line\r\n"a,b",12\r\nlast\r\n\x1a',
     'B.BIN': { type: 2, addr: 0x8100, data: [7, 8, 9] } });
