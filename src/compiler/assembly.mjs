@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import {parse6502Instruction} from '../assembler/bw-board/m6502-asm.js';
+import {instructionId, data} from '../assembler/format.mjs';
+
+// Preserve the compiler's own tokenization of BASIC expressions. Each
+// assembler statement is a distinct, executable source position, even
+// when several statements share the same numbered BASIC record.
+export function prepareAssembly(prepared, tokenize, CompileError) {
+    let open = null;
+    const labels = new Set();
+    for (const record of prepared.lines) {
+        const {text, line, basicLine} = record;
+        if (!open && !text.includes('[') && !text.includes(']')) continue;
+        const tokens = [];
+        const at = start => ({line, basicLine, column: start + 1});
+        const fail = (message, start, code = 'unsupported-assembler') => {
+            throw new CompileError(message, at(start), prepared.filename, code);
+        };
+        const lex = (fragment, start) => tokenize({filename: prepared.filename,
+            lines: [{line, basicLine, text: ' '.repeat(start) + fragment}]}).slice(0, -2);
+        const item = (action, start, fields = {}) => {
+            if (tokens.length && tokens.at(-1).value !== ':')
+                tokens.push({...at(start), kind: 'operator', value: ':'});
+            tokens.push({...at(start), kind: 'guest-asm', value: '<assembly>', action, ...fields});
+        };
+        const segment = (start, end) => {
+            let fragment = text.slice(start, end).trim();
+            if (!fragment) return;
+            start = text.indexOf(fragment, start);
+            if (!open) {
+                if (tokens.length && tokens.at(-1).value !== ':')
+                    tokens.push({...at(start), kind: 'operator', value: ':'});
+                tokens.push(...lex(fragment, start));
+                return;
+            }
+            if (fragment.startsWith('.')) {
+                const label = /^\.([A-Za-z_][A-Za-z0-9_]*%?)(?=\s|$)/.exec(fragment)?.[1];
+                if (!label || labels.has(label)) fail('Missing or duplicate assembler label', start, 'asm-label');
+                const name = lex(label, start + 1);
+                if (name.length !== 1 || name[0].kind !== 'name' || /^(FN|PROC)/.test(label))
+                    fail('Expected a numeric BASIC variable for the label', start, 'asm-label');
+                labels.add(label);
+                item('label', start, {label});
+                fragment = fragment.slice(label.length + 1).trimStart();
+                if (!fragment) return;
+                start = text.indexOf(fragment, start + label.length + 1);
+            }
+            const directive = /^(OPT|EQUB|EQUW|EQUD|EQUS)\b/i.exec(fragment)?.[1].toUpperCase();
+            let expression, id;
+            if (directive) {
+                expression = fragment.slice(directive.length).trim();
+                if (!expression) fail('Missing ' + directive + ' expression', start, 'asm-operand');
+                id = data[directive];
+            } else {
+                let form;
+                try { form = parse6502Instruction(fragment, at(start)); }
+                catch (error) { fail(error.message, start, error.code); }
+                expression = form.expression;
+                id = instructionId(form);
+            }
+            item(directive === 'OPT' ? 'opt' : 'emit', start, {id, operand: !!expression});
+            if (expression) {
+                const column = start + fragment.indexOf(expression, directive?.length ?? 3);
+                const operand = lex(expression, column);
+                if (!operand.length || operand.some(t => t.kind === 'operator' && t.value === ':'))
+                    fail('Expected a BASIC expression', column, 'asm-operand');
+                tokens.push(...operand);
+            }
+        };
+        let start = 0, quoted = false, mixed = !!open;
+        for (let i = 0; i < text.length; ++i) {
+            const ch = text[i];
+            if (ch === '"') quoted = !quoted;
+            if (quoted) continue;
+            if (!open && text.startsWith('REM', i) && !text.slice(start, i).trim()) break;
+            if (open && ch === ';') { segment(start, i); start = text.length; break; }
+            if (ch === ':') {
+                segment(start, i);
+                start = i + 1;
+            } else if (ch === '[') {
+                if (open) fail('Nested assembly block', i);
+                if (text.slice(start, i).trim()) fail('Start an assembly block at a statement boundary', i);
+                mixed = true;
+                open = at(i);
+                item('open', i);
+                start = i + 1;
+            } else if (ch === ']') {
+                if (!open) fail('Unexpected ]', i);
+                segment(start, i);
+                open = null;
+                item('close', i);
+                start = i + 1;
+                if (!/^\s*(?::|$)/.test(text.slice(start))) fail('Expected : after ]', start);
+            }
+        }
+        if (mixed) {
+            segment(start, text.length);
+            record.assemblyTokens = tokens;
+        }
+    }
+    if (open) throw new CompileError('Missing ]', open, prepared.filename, 'asm-block');
+    prepared.assemblyLabels = labels;
+}
+
+export function parseAssemblyItem(parser) {
+    const t = parser.tokens[parser.i++];
+    const value = t.operand ? parser.expression() : null;
+    if (!parser.endStatement()) parser.error('Unexpected assembler operand', parser.token, 'asm-operand');
+    return {kind: 'guest-asm', value, t};
+}
+
+// Only guest forms enter these helpers. Raw host memory stays on the
+// existing compiler path, including all of its target checks.
+export function parseGuestMemory(parser, base = null) {
+    const t = parser.tokens[parser.i++];
+    const type = {'?': 1, '!': 4, '$': 128}[t.value];
+    if (!type) parser.error('Expected a guest byte, word or string', t, 'asm-memory');
+    const address = parser.primary();
+    return {kind: 'guest-peek', type, base, address, t};
+}
+
+export function guestCall(gen, node) {
+    const target = gen.expression(node.target);
+    const registers = ['A%', 'X%', 'Y%', 'C%'].map(name =>
+        'cb_as_int32(cb_get(&' + gen.name({name, indices: null}) + '))');
+    return 'cb_guest_call(cb_guest_int(' + target + '), ' + registers.join(', ') + ', ' + node.t.line + ')';
+}
+
+function guestAddress(gen, target) {
+    const base = target.base && gen.expression(target.base);
+    const operand = gen.expression(target.address);
+    const number = v => 'cb_guest_int(' + v + ')';
+    return base ? number(base) + ', ' + number(operand) : number(operand) + ', 0';
+}
+export function guestRead(gen, e) {
+    if (e.type === 128) return gen.temp('cb_guest_read_string(cb_guest_int(' + gen.expression(e.address) + '))');
+    return gen.temp('cb_integer_value(cb_guest_load(' + guestAddress(gen, e) + ', ' + e.type + '))');
+}
+export function guestStore(gen, s) {
+    if (s.op !== '=') gen.error('Guest memory stores require =', s.t, 'asm-memory');
+    if (s.target.type === 128) {
+        const address = gen.expression(s.target.address);
+        gen.emit('cb_guest_write_string(cb_guest_int(' + address + '), ' + gen.expression(s.value) + ');');
+    } else {
+        const address = guestAddress(gen, s.target);
+        gen.emit('cb_guest_store(' + address + ', ' + s.target.type + ', cb_guest_int(' + gen.expression(s.value) + '));');
+    }
+}
+export function guestStatement(gen, {t, value}) {
+    const pc = '&' + gen.name({name: 'P%', indices: null});
+    switch (t.action) {
+        case 'open': break;
+        case 'close': gen.emit('cb_guest_opt = 3;'); break;
+        case 'opt': gen.emit('cb_guest_option(' + gen.expression(value) + ');'); break;
+        case 'label':
+            gen.emit('cb_set(&' + gen.name({name: t.label, indices: null}) + ', cb_get(' + pc + '));');
+            break;
+        case 'emit': {
+            const offset = '&' + gen.name({name: 'O%', indices: null});
+            gen.emit('cb_guest_deferred = 0;');
+            gen.assemblyOperand = true;
+            const operand = value ? gen.expression(value) : 'cb_integer_value(0)';
+            gen.assemblyOperand = false;
+            gen.emit('cb_guest_bytecode(' + [pc, offset, t.id, operand, t.line, t.basicLine, t.column].join(', ') + ');');
+            break;
+        }
+    }
+}
