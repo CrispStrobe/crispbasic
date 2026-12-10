@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {NMOS6502_OPCODES} from '../src/assembler/bw-board/nmos6502.js';
 import {disasm6502} from '../src/assembler/bw-board/w65c02-disasm.js';
+import {mixedDebugger} from '../examples/assembler/debugger.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
@@ -13,11 +14,11 @@ import {runCompiledWasmInWorker} from '../src/compiled-wasm-session.mjs';
 
 const assembler = 'nmos6502';
 const demo = await readFile(new URL('../examples/assembler/nmos6502/multiply.bas', import.meta.url), 'utf8');
-async function build(t, source, target = 'wasm32-wasi') {
+async function build(t, source, target = 'wasm32-wasi', debug = false) {
     const directory = await mkdtemp(join(tmpdir(), 'crispbasic-6502-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const output = join(directory, 'guest.wasm'), sourcePath = join(directory, 'guest.c');
-    const {c} = compileSource(source, {target, assembler});
+    const {c} = compileSource(source, {target, assembler, debug});
     await writeFile(sourcePath, c);
     await buildCompiledC({sourcePath, output, target});
     return readFile(output);
@@ -118,4 +119,18 @@ END`);
     const failure = await runCompiledWasm(bytes, {assembler, input: '1\n'});
     assert.notEqual(failure.exitCode, 0);
     assert.match(Buffer.from(failure.stderr).toString(), /label moved between passes/);
+});
+
+test('one debug instance stops in BASIC, enters USR, watches a store and returns', async t => {
+    const bytes = await build(t, demo, 'wasm32-wasi', true);
+    const commands = ['b 22', 'w 201f', 'c', 's', 'c', 'o', 'v', 'b 22', 'w 201f', 'c'];
+    const transcript = [];
+    const hooks = mixedDebugger({read: () => commands.shift(), write: line => transcript.push(line)});
+    const result = await runCompiledWasm(bytes, hooks);
+    assert.deepEqual(output(result), [42, 70, 0, 54, 90, 0]);
+    assert.equal(commands.length, 0);
+    const log = transcript.join('\n');
+    assert.match(log, /BASIC 22 [^\n]*\n6502 &2000 LDA .*line 8/);
+    assert.match(log, /6502 &200C STA .*line 17.*&201F=2A\nBASIC 23 /);
+    assert.match(log, /X%/);
 });

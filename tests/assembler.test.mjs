@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {NMOS6502_OPCODES} from '../src/assembler/bw-board/nmos6502.js';
 import {disasm6502} from '../src/assembler/bw-board/w65c02-disasm.js';
 import {compileSource, parseCompilerSource} from '../src/compiler/index.mjs';
+import {mixedDebugger} from '../examples/assembler/debugger.mjs';
 import {createGuest6502} from '../src/assembler/guest.mjs';
 import {instructionId, data} from '../src/assembler/format.mjs';
 import {parse6502Instruction} from '../src/assembler/bw-board/m6502-asm.js';
@@ -117,4 +118,28 @@ test('all 151 forms survive the mixed-source parser and runtime ABI', () => {
     assert.equal(pc - 0x2000, expected.length);
     assert.deepEqual(expected.map((_, i) => g.load(0x2000, i, 1)), expected);
     assert.equal(compileSource(source, options).c.match(/^ +cb_guest_bytecode\(/gm).length, 151);
+});
+
+test('mixed console steps, watches a write, returns to BASIC and inspects variables', () => {
+    const commands = ['b 22', 'w 201f', 'c', 's', 'c', 'o', 'v', 'c'];
+    const transcript = [];
+    const hooks = mixedDebugger({read: () => commands.shift(), write: line => transcript.push(line)});
+    const stop = line => hooks.onDebug({event: 'stopped', line, basicLine: line, depth: 0});
+    assert.equal(stop(1), 'step');
+    assert.equal(stop(2), 'step');
+    assert.equal(stop(22), 'step');
+    const g = createGuest6502(hooks);
+    const p = g.alloc(31);
+    g.emit(id('LDA #n%'), p, p, 2, 42, 0, 8, 8, 1);
+    g.emit(id('STA code%+31'), p + 2, p + 2, 2, p + 31, 0, 17, 17, 1);
+    g.emit(id('RTS'), p + 5, p + 5, 2, 0, 0, 18, 18, 1);
+    assert.equal(g.call(p, 0, 0, 0, 0, 22) & 255, 42);
+    assert.equal(stop(23), 'inspect');
+    assert.equal(hooks.onDebug({event: 'variables', variables: []}), 'step');
+    const log = transcript.join('\n');
+    assert.match(log, /6502 &2000 LDA .*line 8.*A=2A/);
+    assert.match(log, /6502 &2002 STA .*line 17.*&201F=2A/);
+    assert.match(log, /BASIC 23 /);
+    assert.doesNotMatch(log, /BASIC 2 |RTS/);
+    assert.equal(commands.length, 0);
 });

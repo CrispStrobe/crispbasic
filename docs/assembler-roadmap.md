@@ -112,6 +112,10 @@ has separate rules. Neither baseline constitutes portable assembler support.
   open until that suite passes. The profile detects a label moving across
   passes. It does not iterate layout until zero-page sizes converge.
 - **ASM-04c, 05b and 06** remain open. The guest supplies synchronous
-  instruction observations. Live suspension across a BASIC call, the
-  restricted interpreter profile and the editor integration require their
-  own tests. All subsequent processor and machine rows remain open.
+  instruction observations and a [terminal stepping example](../examples/assembler/README.md#step-from-basic-into-the-loop).
+  A separate V8 replay of the parsed acceptance loop drove the actual
+  guest host with 253 inputs and checked 1,518 results, stored bytes and
+  the changing ADC operand. That replay exercised the AST and CPU without
+  compiling WASM. The full WASM suite also checks a mixed debug session.
+  The restricted interpreter profile and Brickwright editor integration
+  require separate work. All subsequent processor and machine rows remain open.

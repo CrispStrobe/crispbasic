@@ -37,6 +37,32 @@ stderr should be 7 and 9. Try changing `base%=7` to `base%=30`. The first
 CALL then writes 44 since the CPU keeps the low byte of 300. To inspect
 generated C without a toolchain, use `--emit-c -o multiply.c`.
 
+## Step from BASIC into the loop
+
+Build the example with debug hooks and start the [terminal debugger](debug.mjs).
+
+```sh
+node bin/crispbasic.mjs compile examples/assembler/nmos6502/multiply.bas \\
+    --target wasm32-wasi --assembler nmos6502 --debug -o multiply-debug.wasm
+node examples/assembler/debug.mjs multiply-debug.wasm
+```
+
+1. At the entry stop, enter `b 22`, `w 201f` and `c` on separate lines.
+   Execution pauses before the first USR expression.
+2. Press `s` to execute LDA. Check the source line, PC, registers, flags,
+   stack pointer and cycle count. Press `c` to run until STA writes
+   `&2A` to `&201F`.
+3. Enter `o` to return to BASIC. At line 23, `v` shows BASIC variables.
+   Enter `b 22` and `w 201f` again to clear both stops. Continue with `c`.
+
+A BASIC breakpoint uses a physical source line and stops before execution.
+`a 2007` stops after the instruction at that hexadecimal PC. `w` stops after a
+write. `n` and `o` advance to the next BASIC hook. Other active stops can
+interrupt them. `?` shows help and `q` ends the session. This example uses
+synchronous hooks in a single WASM instance. Standard input belongs to the
+debugger, so use a program that needs no keyboard input. BASIC stdout and
+the debugger transcript on stderr stay separate.
+
 ## Programming model
 
 The compiler option `{target: 'wasm32-wasi', assembler: 'nmos6502'}` also
