@@ -1,31 +1,31 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: Circuit Courier, a grid driving game.
+REM Original new work: Circuit Courier, a speed-controlled grid driving game.
 PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,last%,now%
+LOCAL key$,last%,now%,oldpause%,oldspeed%
 MODE 1
 OFF
 COLOUR 0,12,16,30
-COLOUR 1,70,230,240
-COLOUR 2,245,95,160
-COLOUR 3,235,240,225
+COLOUR 1,50,175,95
+COLOUR 2,245,80,80
+COLOUR 3,240,240,225
 PROCsetup
 PROCnew
+paused%=TRUE
 PROCdraw
 last%=TIME
 REPEAT
   key$=INKEY$(1)
-  IF key$="q" OR key$="Q" quit%=TRUE
-  IF key$="r" OR key$="R" THEN
-    PROCnew
+  IF key$<>"" THEN
+    oldpause%=paused%:oldspeed%=speed%
+    PROCcontrol(key$)
+    IF oldpause%<>paused% OR oldspeed%<>speed% OR key$="r" OR key$="R" last%=TIME
     PROCdraw
-    last%=TIME
   ENDIF
-  PROCturn(key$)
   now%=TIME
-  IF NOT lost% AND now%-last%>=FNperiod THEN
+  IF NOT lost% AND NOT paused% AND now%-last%>=FNperiod THEN
     PROCstep
     PROCdraw
     IF pickup% SOUND 1,-9,140,1
@@ -33,6 +33,7 @@ REPEAT
     last%=now%
   ENDIF
 UNTIL quit%
+ON
 COLOUR 3
 CLS
 PRINT "Courier parked. Thanks for driving."
@@ -42,14 +43,14 @@ DEF PROCsetup
 DIM dot%(18,12),dx%(3),dy%(3)
 dx%()=1,0,-1,0
 dy%()=0,1,0,-1
-quit%=FALSE
+quit%=FALSE:speed%=5:best%=0
 ENDPROC
 
 DEF PROCnew
 score%=0
 level%=1
 lost%=FALSE
-pickup%=FALSE
+pickup%=FALSE:paused%=FALSE
 PROCdistrict
 ENDPROC
 
@@ -78,9 +79,26 @@ IF x%<0 OR x%>18 OR y%<0 OR y%>12 THEN =FALSE
 
 DEF FNperiod
 LOCAL p%
-p%=15-level%
+p%=30-speed%*2-level%
 IF p%<7 p%=7
 =p%
+
+DEF PROCsetSpeed(value%)
+speed%=value%
+IF speed%<1 speed%=1
+IF speed%>9 speed%=9
+ENDPROC
+
+DEF PROCcontrol(key$)
+IF LEN(key$)=0 ENDPROC
+IF key$="q" OR key$="Q" quit%=TRUE
+IF key$="r" OR key$="R" PROCnew
+IF key$="p" OR key$="P" OR key$=" " paused%=NOT paused%
+IF key$>="1" AND key$<="9" PROCsetSpeed(VAL(key$))
+IF key$="+" OR key$="=" PROCsetSpeed(speed%+1)
+IF key$="-" PROCsetSpeed(speed%-1)
+PROCturn(key$)
+ENDPROC
 
 DEF PROCturn(key$)
 LOCAL code%
@@ -94,7 +112,7 @@ ENDPROC
 
 DEF PROCstep
 LOCAL oldpx%,oldpy%,oldex%,oldey%,nx%,ny%,moveenemy%
-IF lost% ENDPROC
+IF lost% OR paused% ENDPROC
 pickup%=FALSE
 oldpx%=px%:oldpy%=py%:oldex%=ex%:oldey%=ey%
 IF px%=ex% AND py%=ey% THEN
@@ -117,14 +135,15 @@ IF lost% ENDPROC
 IF dot%(px%,py%) THEN
   dot%(px%,py%)=0
   remaining%-=1
-  score%+=10
+  score%+=1
   pickup%=TRUE
 ENDIF
 IF remaining%=0 THEN
-  score%+=100
+  score%+=1
   level%+=1
   PROCdistrict
 ENDIF
+IF score%>best% best%=score%
 ENDPROC
 
 DEF PROCrival
@@ -148,9 +167,10 @@ ENDIF
 ENDPROC
 
 DEF PROCdraw
-LOCAL x%,y%,gx%,gy%
+LOCAL x%,y%,gx%,gy%,i%
 CLS
-GCOL 0,3
+REM The street lattice is new geometry, not an asserted historical layout.
+GCOL 0,1
 FOR x%=0 TO 18 STEP 6
   gx%=208+x%*48
   RECTANGLE gx%-20,168,40,616
@@ -159,25 +179,58 @@ FOR y%=0 TO 12 STEP 4
   gy%=188+y%*48
   RECTANGLE 188,gy%-20,904,40
 NEXT
+FOR y%=0 TO 8 STEP 4
+  FOR x%=0 TO 12 STEP 6
+    gx%=208+x%*48:gy%=188+y%*48
+    RECTANGLE gx%+64,gy%+56,160,80
+    LINE gx%+64,gy%+56,gx%+224,gy%+136
+  NEXT
+NEXT
+GCOL 0,3
 FOR y%=0 TO 12
   FOR x%=0 TO 18
     IF dot%(x%,y%) CIRCLE FILL 208+x%*48,188+y%*48,4
   NEXT
 NEXT
-PROCcar(px%,py%,pd%,1)
+PROCcar(px%,py%,pd%,3)
 PROCcar(ex%,ey%,ed%,2)
+REM A small gauge makes speed changes visible without obscuring the road.
+FOR i%=1 TO 9
+  GCOL 0,1
+  IF i%>speed% THEN
+    RECTANGLE 1144,228+i%*40,48,20
+  ELSE
+    RECTANGLE FILL 1144,228+i%*40,48,20
+  ENDIF
+NEXT
 COLOUR 1
-PRINT TAB(8,1);"C I R C U I T  C O U R I E R"
+PRINT TAB(6,0);"C I R C U I T  C O U R I E R"
 COLOUR 3
-PRINT TAB(2,3);"SCORE ";score%;"   DISTRICT ";level%
-PRINT TAB(2,5);"PARCELS LEFT ";remaining%
-PRINT TAB(2,27);"WASD / arrows: queue a junction turn"
-PRINT TAB(2,28);"Collect white dots. Dodge pink car."
+PRINT TAB(2,2);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
+PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9"
+PRINT TAB(2,27);"WASD/arrows: queue a junction turn"
+PRINT TAB(1,28);"1-9 / +/- speed  P/SPACE pause"
+PRINT TAB(1,30);"1 point/dot + 1/board  R reset Q quit"
 IF lost% THEN
+  GCOL 0,0
+  RECTANGLE FILL 260,438,760,140
+  GCOL 0,2
+  RECTANGLE 260,438,760,140
   COLOUR 2
-  PRINT TAB(5,30);"BUMP!  R: new game    Q: quit"
+  PRINT TAB(11,14);"BUMP! Road closed."
+  COLOUR 3
+  PRINT TAB(8,16);"R: try again   Q: quit"
 ELSE
-  PRINT TAB(8,30);"R: restart     Q: quit"
+  IF paused% THEN
+    GCOL 0,0
+    RECTANGLE FILL 260,406,760,172
+    GCOL 0,1
+    RECTANGLE 260,406,760,172
+    COLOUR 3
+    PRINT TAB(10,14);"PAUSED - choose speed"
+    PRINT TAB(10,16);"White: you  Red: rival"
+    PRINT TAB(10,18);"P or SPACE to drive"
+  ENDIF
 ENDIF
 ENDPROC
 

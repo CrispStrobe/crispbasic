@@ -1,25 +1,30 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: an animated coastal scene.
+REM Original new work: palm island and a changing animated sea.
 PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,start%,tick%,elapsed
+LOCAL key$,last%,now%,elapsed,tick%,paused%,rough%
 MODE 1
-COLOUR 0,0
-COLOUR 1,6
-COLOUR 2,2
-COLOUR 3,7
-COLOUR 3
 OFF
+islandBoatVisible%=FALSE
+islandRough%=FALSE
 PROCislandScene
-start%=TIME
+tick%=0:paused%=FALSE:rough%=FALSE:last%=TIME
 REPEAT
-elapsed=1.0*TIME-start%
-IF elapsed<0 elapsed=elapsed+4294967296
-tick%=elapsed MOD 9600
-PROCislandSea(tick%)
-key$=FNislandUpper$(INKEY$(5))
+  now%=TIME:elapsed=1.0*now%-last%:last%=now%
+  IF elapsed<0 elapsed+=4294967296
+  IF NOT paused% tick%=(tick%+elapsed) MOD 9600
+  islandRough%=rough% OR (tick% MOD 3600>=2400)
+  PROCislandSea(tick%)
+  COLOUR 3
+  PRINT TAB(1,28);"Sea: ";
+  IF islandRough% THEN PRINT "rough "; ELSE PRINT "calm  ";
+  IF paused% THEN PRINT "   PAUSED "; ELSE PRINT "          ";
+  key$=FNislandUpper$(INKEY$(5))
+  IF key$="P" OR key$=" " paused%=NOT paused%
+  IF key$="T" rough%=NOT rough%
+  IF key$="B" islandBoatVisible%=NOT islandBoatVisible%
 UNTIL key$="Q"
 ON
 ENDPROC
@@ -38,70 +43,102 @@ boatY=260+12*SIN(phase*3)
 ENDPROC
 
 DEF PROCislandScene
-LOCAL x%,y%,i%
+LOCAL i%
+islandBoatVisible%=FALSE:islandRough%=FALSE
+COLOUR 0,74,182,204
+COLOUR 1,13,44,94
+COLOUR 2,35,111,63
+COLOUR 3,250,225,164
+COLOUR 128
 CLS
-COLOUR 3
-PRINT TAB(0,0);"ISLAND - a quiet afternoon"
-PRINT TAB(0,2);"Watch the boat and moving sea."
-PRINT TAB(33,3);"Q quit"
+COLOUR 1
+PRINT TAB(1,0);"ISLAND - palms and a changing sea"
+PRINT TAB(1,2);"Watch the wind move across the water."
+GCOL 0,3
+CIRCLE FILL 1072,740,52
+FOR i%=0 TO 2
+  CIRCLE FILL 150+i%*42,768+(i% MOD 2)*12,35
+NEXT
 GCOL 0,1
-CIRCLE 1032,744,52
-GCOL 0,3
-MOVE 180,754:DRAW 196,764:DRAW 212,754
-MOVE 226,776:DRAW 238,784:DRAW 250,776
-GCOL 0,2
-FOR x%=96 TO 1168 STEP 4
-y%=FNhillY(x%)
-MOVE x%,440
-DRAW x%,y%
-NEXT
-GCOL 0,3
-MOVE 96,FNcoastY(96)
-FOR x%=104 TO 1168 STEP 8
-DRAW x%,FNcoastY(x%)
-NEXT
-FOR i%=0 TO 4
-PROCislandTree(490+i%*76,548+16*SIN(i%),42+8*(i% MOD 3))
-NEXT
-GCOL 0,3
-MOVE 344,520:DRAW 390,542:DRAW 430,520
-MOVE 352,520:DRAW 352,484:DRAW 420,484:DRAW 420,520
-RECTANGLE 378,484,20,30
-PRINT TAB(0,29);"Hills, trees, a sail and sea ripples."
-PRINT TAB(0,30);"The motion follows elapsed time."
+RECTANGLE FILL 0,0,1279,512
+COLOUR 129
+COLOUR 3
+PRINT TAB(1,29);"P pause   T add wind   B boat"
+PRINT TAB(1,30);"Q quit    The sea changes over time."
+PROCislandLand
 ENDPROC
 
-DEF FNhillY(x)
-LOCAL a,b,c
-a=(x-340)/180:b=(x-640)/130:c=(x-930)/165
-REM Explicitly negate the squared distance: BBC unary minus binds tightly.
-=FNcoastY(x)+72+116*EXP(-(a*a))+148*EXP(-(b*b))+98*EXP(-(c*c))
-
-DEF PROCislandTree(x,y,height%)
+DEF PROCislandLand
+LOCAL x%,offset,height,coast
 GCOL 0,3
-MOVE x,y
-DRAW x,y+height%
+FOR x%=300 TO 980 STEP 4
+  offset=(x%-640)/340
+  height=56*SQR(1-offset*offset)
+  coast=FNcoastY(x%)-16
+  RECTANGLE FILL x%,coast-height/2,4,1.5*height
+NEXT
 GCOL 0,2
-CIRCLE FILL x,y+height%+12,height%/2
+FOR x%=340 TO 940 STEP 4
+  offset=(x%-640)/300
+  height=44*SQR(1-offset*offset)
+  RECTANGLE FILL x%,FNcoastY(x%)+8,4,height
+NEXT
+PROCislandPalm(484,492,226,-40)
+PROCislandPalm(650,504,286,40)
+PROCislandPalm(802,480,206,25)
+ENDPROC
+
+DEF PROCislandPalm(x,y,height,lean)
+LOCAL step%,part,px,py,tx,ty,leaf%,angle,tipx,tipy
+GCOL 0,2
+px=x:py=y
+FOR step%=1 TO 12
+  part=step%/12
+  tx=x+lean*part*part
+  ty=y+height*part
+  LINE px-5,py,tx-5,ty
+  LINE px,py,tx,ty
+  LINE px+5,py,tx+5,ty
+  px=tx:py=ty
+NEXT
+FOR leaf%=0 TO 6
+  angle=PI*(0.1+leaf%*0.145)
+  tipx=tx+136*COS(angle)
+  tipy=ty+38*SIN(angle)-36
+  MOVE tx,ty
+  MOVE (tx+tipx)/2,ty+46*SIN(angle)+7
+  PLOT 85,tipx,tipy
+  MOVE tx,ty
+  MOVE (tx+tipx)/2,ty+46*SIN(angle)-11
+  PLOT 85,tipx,tipy
+NEXT
 GCOL 0,3
-CIRCLE x,y+height%+12,height%/2
-MOVE x,y+height%/2
-DRAW x-height%/3,y+height%
-MOVE x,y+height%*2/3
-DRAW x+height%/3,y+height%*1.2
+CIRCLE FILL tx-9,ty-10,7
+CIRCLE FILL tx+8,ty-7,7
 ENDPROC
 
 DEF PROCislandSea(tick%)
-LOCAL row%,x%
-GCOL 0,0
-RECTANGLE FILL 0,112,1279,320
+LOCAL row%,x%,y,shift%,rough%
+REM Scene-only callers get the calm default; main controls the wind flag.
 GCOL 0,1
-FOR row%=0 TO 5
-MOVE 0,FNwaveY(0,row%,tick%)
-FOR x%=32 TO 1280 STEP 32
-DRAW x%,FNwaveY(x%,row%,tick%)
+RECTANGLE FILL 0,112,1279,400
+GCOL 0,0
+FOR row%=0 TO 7
+  shift%=(tick% DIV (4+row%)+row%*53) MOD 128
+  FOR x%=-128 TO 1280 STEP 128
+    y=FNwaveY(x%,row%,tick%)
+    IF islandRough% y+=8*SIN(x%/44-tick%/19)
+    LINE x%+shift%,y,x%+shift%+56,y+3*SIN(tick%/43+row%)
+    IF islandRough% LINE x%+shift%+16,y-8,x%+shift%+64,y-4
+  NEXT
 NEXT
-NEXT
+GCOL 0,3
+LINE 0,512,1279,512
+PROCislandLand
+IF islandBoatVisible% PROCislandSail(tick%)
+ENDPROC
+
+DEF PROCislandSail(tick%)
 PROCislandBoat(tick%)
 GCOL 0,3
 MOVE boatX-64,boatY
@@ -109,8 +146,7 @@ DRAW boatX-40,boatY-24
 DRAW boatX+48,boatY-24
 DRAW boatX+72,boatY
 DRAW boatX-64,boatY
-MOVE boatX,boatY
-DRAW boatX,boatY+112
+LINE boatX,boatY,boatX,boatY+112
 MOVE boatX-6,boatY+108
 MOVE boatX-6,boatY+20
 PLOT 85,boatX-64,boatY+20

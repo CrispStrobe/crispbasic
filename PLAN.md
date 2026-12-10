@@ -34,11 +34,15 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ### Electron-inspired starter collection
 
-- [ ] **Observe and implement BYE.** The English INTRO index identifies the missing nineteenth name. Obtain its visible closing sequence and exit behaviour, then write the missing activity and qualify its launch/exit. Record the physical tape edition separately; names alone do not verify its directory. [Visual evidence and gaps](examples/electron-starter/VISUAL-REVIEW.md)
-- [ ] **Correct the game presentation and observed rules.** Start with GOMOKU's 19-by-19 cell board and first-player choice, MARSLANDER's filled terrain and documented landing progression, and BUGZAP's sparse playfield. Find the cassette-specific DODGEMS screen before choosing its layout. Write observation-based briefs, implement new geometry, and compare representative new frames with the cited references. Keep unobserved timing/AI behaviour explicit.
-- [ ] **Complete the teaching and demonstration comparison.** Restore the observed keyboard lesson stages, PIANO octave selection and retained musical score, SKETCH's visible drawing controls, and the identified graphics demonstrations. Establish CLOCK/BIORHYTHMS/GREETER/SOLVER references and the book activities' actual user interaction. Check all nineteen names against the visual-review matrix; each needs verified coverage or an explicit remaining gap.
-- [ ] **Adopt the starter collection in Brickwright.** After the supplier PR is qualified, pin that commit and expose the examples in the Code tab. Run, edit, stop and restart representative graphics/audio/game examples and check project save/reopen. Coordinate with the current supplier-adoption PR rather than replacing its runtime work.
-- [ ] **Qualify an original-Electron edition.** Establish BBC BASIC II compatibility, memory budgets and responsive gameplay for every program, then generate and test a new cassette image. Record hardware/emulator and ROM provenance; keep those claims separate from modern SDL results.
+The [10 December upgrade record](validation/electron-starter-20261210/README.md)
+covers the improved games, lessons, music/drawing tools, returning launcher and
+shared clock. Completed work is in [HISTORY.md](HISTORY.md).
+
+- [ ] **Observe and implement BYE.** Record its visible closing sequence and exit behaviour, independently author the activity, and qualify standalone and menu launch/exit. Keep the physical tape edition unverified until separately established.
+- [ ] **Close the remaining game comparison gaps.** Obtain a cassette-specific DODGEMS screen and observe its high-speed forced-turn rule. Compare GOMOKU AI/win timing and MARSLANDER/BUGZAP movement, collisions and scoring with visible behaviour. Write bounded briefs before changing the new implementations; preserve the distinction between documented rules and invented physics. [Current gap matrix](examples/electron-starter/VISUAL-REVIEW.md)
+- [ ] **Finish the teaching/demo observation matrix.** Establish CLOCK, BIORHYTHMS, MESSAGE, GREETER and SOLVER references; resolve the turtle-family screen identity and PLANETS attribution. Compare the complete Electron keyboard lesson, PIANO key/score controls and SKETCH palette. Give every identified name a verified observation or an explicit remaining gap.
+- [ ] **Qualify browser execution and Brickwright adoption.** Coordinate with [browser sound #152](https://github.com/CrispStrobe/crispbasic/pull/152) and the existing consumer-adoption work. Pin the qualified supplier; run/edit/stop/restart keyboard, piano and games in the Code tab; check project save/reopen and audio cancellation. Seventeen standalone sources already emit for the WASM application target; qualify actual compiled execution separately.
+- [ ] **Qualify an original-Electron edition.** Establish BBC BASIC II compatibility, memory budgets and responsive gameplay for every program, then generate and test a new cassette image. Record hardware/emulator and ROM provenance; modern SDL checks do not qualify original hardware.
 
 ### Other consumer and backend work
 

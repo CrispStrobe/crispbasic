@@ -6,6 +6,24 @@ instructions, procedural geometry and sound choices use the repository's
 [BSD-3-Clause licence](https://github.com/CrispStrobe/crispbasic/blob/main/LICENSE). This is an independent project with its
 own presentation, not an Acorn release or an authorised edition of the cassette.
 
+## Implementation improvement — 10 December 2026
+
+This update used the recorded 9 December visual observations and the externally
+visible instructions in [User Guide chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html).
+No original BASIC listing, cassette binary, disassembly, sprite table, font or
+music asset was used to write the changes. Contributors worked from our existing
+source, the observation matrix and the documented controls/rules. The new
+keyboard lessons, retained drawing/music data, game geometry, physics, wire
+projection and menu adapter are independently authored.
+
+The new SDL output was captured and viewed. Those images are our own program
+output and may be included in this repository; they are not historical
+screenshots. The [updated visual status](VISUAL-REVIEW.md) keeps implemented
+motifs separate from unobserved timing, AI, original source compatibility and
+remaining historical gaps. The physical tape edition and BYE sequence remain
+unverified. This record describes independent authorship, not a formal legal
+certification of a clean-room process.
+
 ## Initial implementation process
 
 The research stage read descriptive documentation, catalogues and a firsthand

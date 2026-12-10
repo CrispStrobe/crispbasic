@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: Beacon Guard, a one-bolt arcade game.
+REM Original new work: Bugzap, a sparse beam-and-bug arcade game.
 PROCmain
 END
 
@@ -7,10 +7,10 @@ DEF PROCmain
 LOCAL key$,now%,last%,debt%,steps%,paint%,before%,oldscore%
 MODE 1
 OFF
-COLOUR 0,10,14,30
-COLOUR 1,70,230,240
-COLOUR 2,245,105,145
-COLOUR 3,235,240,225
+COLOUR 0,0,0,0
+COLOUR 1,235,235,235
+COLOUR 2,255,224,80
+COLOUR 3,255,255,255
 PROCsetup
 PROCnew
 PROCdraw
@@ -23,38 +23,46 @@ REPEAT
     debt%=0:last%=TIME
     PROCdraw
   ENDIF
+  IF key$="p" OR key$="P" THEN
+    paused%=NOT paused%
+    debt%=0:last%=TIME
+    PROCdraw
+  ENDIF
   before%=shot%
   PROCcontrol(key$)
   IF shot% AND NOT before% SOUND 1,-9,176,2
   now%=TIME
-  debt%+=now%-last%:last%=now%
+  IF NOT paused% debt%+=now%-last%
+  last%=now%
   IF debt%>20 debt%=20
   steps%=0:oldscore%=score%:before%=lost%
   WHILE debt%>=2 AND steps%<10
     PROCphysics(0.02)
     debt%-=2:steps%+=1
   ENDWHILE
-  IF score%<>oldscore% SOUND 1,-12,112,4
-  IF lost% AND NOT before% SOUND 1,-12,30,10
+  IF score%<>oldscore% SOUND 18,-10,112,3
+  IF lost% AND NOT before% SOUND 17,-10,30,6
   IF now%-paint%>=5 THEN
     PROCdraw
     paint%=now%
   ENDIF
 UNTIL quit%
+SOUND OFF
+ON
 CLS
-PRINT "Beacon guard signed off."
+PRINT "Bugzap signed off."
 ENDPROC
 
 DEF PROCsetup
-quit%=FALSE
+quit%=FALSE:best%=0
+beamlength=220
 ENDPROC
 
 DEF PROCnew
-score%=0
-round%=1
+score%=0:round%=1:shots%=0:hits%=0
 launcher=640
 movetime=0:direction%=0
-lost%=FALSE
+lost%=FALSE:paused%=FALSE
 PROCround
 ENDPROC
 
@@ -70,26 +78,56 @@ ENDPROC
 
 DEF PROCcontrol(key$)
 LOCAL code%
-IF LEN(key$)=0 OR lost% ENDPROC
+IF LEN(key$)=0 OR lost% OR paused% ENDPROC
 code%=ASC(key$)
-IF key$="a" OR key$="A" OR code%=136 THEN
+IF key$="a" OR key$="A" OR key$="z" OR key$="Z" OR code%=136 THEN
   direction%=-1:movetime=0.18
 ENDIF
-IF key$="d" OR key$="D" OR code%=137 THEN
+IF key$="d" OR key$="D" OR key$="x" OR key$="X" OR code%=137 THEN
   direction%=1:movetime=0.18
 ENDIF
 IF key$=" " OR key$="w" OR key$="W" OR code%=139 PROCfire
 ENDPROC
 
 DEF PROCfire
-IF lost% OR shot% ENDPROC
-shot%=TRUE
+IF lost% OR shot% OR paused% ENDPROC
+shot%=TRUE:shots%+=1
 boltx=launcher:bolty=156
 ENDPROC
 
+DEF FNaccuracy
+IF shots%=0 THEN =100
+=INT(hits%*100/shots%)
+
+DEF FNbeamHit(oldx,oldy,oldtip)
+LOCAL axis%,position,speed,low,high,t0,t1,enter,leave,temp
+REM Intersect both swept axes in time: a fast bug cannot slip through a beam.
+REM The visible 220-unit beam is also its collision segment, behind its tip.
+t0=0:t1=1
+FOR axis%=0 TO 1
+  IF axis%=0 THEN
+    position=boltx-oldx:speed=oldx-bugx:low=-22:high=22
+  ELSE
+    position=oldtip-oldy:speed=(bolty-oldtip)-(bugy-oldy)
+    low=-18:high=beamlength+18
+  ENDIF
+  IF speed=0 THEN
+    IF position<low OR position>high THEN =FALSE
+  ELSE
+    enter=(low-position)/speed:leave=(high-position)/speed
+    IF enter>leave THEN
+      temp=enter:enter=leave:leave=temp
+    ENDIF
+    IF enter>t0 t0=enter
+    IF leave<t1 t1=leave
+    IF t0>t1 THEN =FALSE
+  ENDIF
+NEXT
+=(t0<=1 AND t1>=0)
+
 DEF PROCphysics(dt)
-LOCAL active,oldbolt,oldbugy
-IF lost% OR dt<=0 ENDPROC
+LOCAL active,oldbolt,oldbugx,oldbugy
+IF lost% OR dt<=0 OR paused% ENDPROC
 active=dt
 IF active>movetime active=movetime
 IF active<0 active=0
@@ -98,7 +136,7 @@ IF launcher<90 launcher=90
 IF launcher>1190 launcher=1190
 movetime-=dt
 IF movetime<0 movetime=0
-oldbugy=bugy
+oldbugx=bugx:oldbugy=bugy
 bugx+=bugdir%*bugspeed*dt
 IF bugx>1140 THEN
   bugx=1140:bugdir%=-1:bugy-=68
@@ -109,8 +147,9 @@ ENDIF
 IF shot% THEN
   oldbolt=bolty
   bolty+=620*dt
-  IF ABS(boltx-bugx)<=32 AND oldbolt<=oldbugy+24 AND bolty>=bugy-24 THEN
-    score%+=25*round%
+  IF FNbeamHit(oldbugx,oldbugy,oldbolt) THEN
+    score%+=25*round%:hits%+=1
+    IF score%>best% best%=score%
     round%+=1
     PROCround
   ELSE
@@ -121,47 +160,43 @@ IF bugy<=190 lost%=TRUE
 ENDPROC
 
 DEF PROCdraw
-LOCAL i%,base%
+LOCAL tail,leg%
 CLS
+REM Sparse black playfield, small white craft and a long white beam.
+REM Screen positions, bug geometry and movement are original to this example.
 GCOL 0,3
-RECTANGLE 64,168,1152,704
-FOR i%=0 TO 7
-  base%=128+i%*144
-  LINE base%,170,base%+48,190
-  LINE base%+48,190,base%+96,170
-NEXT
-GCOL 0,1
-RECTANGLE FILL launcher-35,115,70,24
-RECTANGLE FILL launcher-8,139,16,24
-LINE launcher-42,114,launcher+42,114
+LINE launcher-20,122,launcher,148
+LINE launcher,148,launcher+20,122
+LINE launcher-20,122,launcher+20,122
+RECTANGLE FILL launcher-3,146,6,14
 IF shot% THEN
-  GCOL 0,3
-  LINE boltx,bolty-18,boltx,bolty+8
-  LINE boltx-3,bolty-12,boltx-3,bolty+2
+  tail=bolty-beamlength
+  IF tail<156 tail=156
+  LINE boltx,tail,boltx,bolty
 ENDIF
-GCOL 0,2
-MOVE bugx-30,bugy
-DRAW bugx-14,bugy+22
-DRAW bugx+14,bugy+22
-DRAW bugx+30,bugy
-DRAW bugx+14,bugy-22
-DRAW bugx-14,bugy-22
-DRAW bugx-30,bugy
-LINE bugx-16,bugy+19,bugx-32,bugy+35
-LINE bugx+16,bugy+19,bugx+32,bugy+35
-LINE bugx-26,bugy-8,bugx-44,bugy-21
-LINE bugx+26,bugy-8,bugx+44,bugy-21
-GCOL 0,3
-CIRCLE FILL bugx-10,bugy+5,4
-CIRCLE FILL bugx+10,bugy+5,4
-COLOUR 1
-PRINT TAB(12,0);"B E A C O N  G U A R D"
+MOVE bugx-18,bugy
+DRAW bugx-9,bugy+12
+DRAW bugx+9,bugy+12
+DRAW bugx+18,bugy
+DRAW bugx+9,bugy-12
+DRAW bugx-9,bugy-12
+DRAW bugx-18,bugy
+FOR leg%=-1 TO 1 STEP 2
+  LINE bugx+leg%*10,bugy+10,bugx+leg%*23,bugy+23
+  LINE bugx+leg%*15,bugy-5,bugx+leg%*28,bugy-16
+NEXT
+CIRCLE FILL bugx-6,bugy+3,2
+CIRCLE FILL bugx+6,bugy+3,2
 COLOUR 3
-PRINT TAB(2,2);"SCORE ";score%;"     ROUND ";round%
-PRINT TAB(2,29);"A/D or arrows move. SPACE/W fires."
-PRINT TAB(2,30);"One bolt. Guard the field.  R/Q"
+PRINT TAB(0,0);"BUGZAP  SCORE ";score%;"  ROUND ";round%
+PRINT TAB(0,2);"BEST ";best%;"   HIT RATE ";FNaccuracy;"%"
+PRINT TAB(0,29);"Z/X move SPACE fire P pause R restart"
+PRINT TAB(0,30);"One beam at a time.             Q quit"
 IF lost% THEN
   COLOUR 2
-  PRINT TAB(6,25);"FIELD BREACHED! R: restart"
+  PRINT TAB(6,24);"FIELD BREACHED - R TO RESTART"
+  COLOUR 3
+  PRINT TAB(6,26);hits%;" hits from ";shots%;" shots."
 ENDIF
+IF paused% PRINT TAB(10,14);"PAUSED - P resumes"
 ENDPROC

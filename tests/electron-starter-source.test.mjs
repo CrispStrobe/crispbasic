@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import test from 'node:test';
 import {prepareSource} from '../src/source.mjs';
+import {compileSource} from '../src/compiler/index.mjs';
 
 const root = new URL('../examples/electron-starter/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', root), 'utf8'));
@@ -47,3 +48,12 @@ for (const program of manifest.programs) test(`${program.id}: source, specificat
     assert.ok(prepareSource(source, {filename: program.file}).lines.length > 10);
     assert.ok((await readFile(new URL(program.specification, root), 'utf8')).length > 100);
 });
+
+for (const program of manifest.programs.filter(p => p.id !== 'intro')) {
+    test(`${program.id}: standalone source still emits for the Brickwright WASM application target`, async () => {
+        const source = await readFile(new URL(program.file, root), 'utf8');
+        // A dormant CHAIN still causes a compile refusal. Menu return belongs
+        // in generated native SDL companions, never these standalone sources.
+        assert.doesNotThrow(() => compileSource(source, {filename: program.file, target: 'wasm32-brickwright'}));
+    });
+}

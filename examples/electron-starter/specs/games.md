@@ -1,94 +1,144 @@
-# New game prototypes: behaviour specifications
+# Game behaviour specifications
 
 SPDX-License-Identifier: BSD-3-Clause
 
-These specifications were written for new work before implementation. They use
-only the supplied activity descriptions and public BBC BASIC language facilities.
-No historical cassette source, binary, screen, geometry, sound, or AI is used.
-All coordinates, mechanics, constants, text, graphics, and sounds below are new.
+This describes the independently authored games after the 10 December 2026
+improvements. The initial prototype specifications preceded implementation;
+this revision incorporates the documented controls and visible motifs recorded
+in the [original-screen comparison](../VISUAL-REVIEW.md). See the
+[provenance record](../PROVENANCE.md) for the development process and references.
+No historical image, program binary or extracted graphic is a shipped asset.
 
-This describes the initial prototype design. The subsequent
-[original-screen comparison](../VISUAL-REVIEW.md) identifies historical
-differences; these specifications are not a fidelity claim.
+The [Electron User Guide, chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html)
+provides these behavioural observations:
 
-Each program runs independently in full BBCSDL, uses MODE 1 (1280 by 1024 logical
-coordinates; 40 by 32 text cells), and yields through `INKEY$(1)` while waiting.
-Empty input is ignored before character conversion. Q exits and R begins a new
-game. State procedures can run without opening a graphics mode, so native tests
-exercise the same BASIC procedures used by the playable program.
+| Game | Documented behaviour used in the revision |
+| --- | --- |
+| DODGEMS | Adjustable speed, one point per dot, one additional point for clearing the roads, and a faster opponent on subsequent boards. |
+| GOMOKU | A choice of first player, five counters in a straight line, flashing winning counters and Space to play again. |
+| MARSLANDER | X/Y rotation, Space thrust, gentle upright landings on flat ground, speed-based scoring up to 5,000, another landing site beyond a required distance, and 30 fuel units per successful landing. |
+| BUGZAP | Z/X launcher movement and Space to fire. |
+
+The rules below state exactly what these modern implementations do. Newly
+chosen geometry, AI, timing and physics remain distinct from historical
+behaviour; neither this specification nor passing SDL tests establishes an
+exact cassette reproduction or original-Electron compatibility.
+
+All four use full BBCSDL, MODE 1, 1280 by 1024 logical graphics coordinates and
+40 by 32 text cells. Q finishes an activity; R restarts it. Empty input is
+checked before character conversion. Native rule tests call the same BASIC
+procedures used by the interactive games.
 
 ## DODGEMS — Circuit Courier
 
-A cyan courier car drives automatically along a four-by-four street lattice.
-The lattice has 19 by 13 cells, with vertical roads every six cells and horizontal
-roads every four. The player starts at the lower-left and a magenta rival starts
-at the upper-right. Small white parcels mark unvisited road cells. Collecting a
-parcel scores 10; clearing the street adds 100 and starts the next district.
+A white player car and red rival drive on green roads. The independently drawn
+street lattice has 19 by 13 positions, with vertical roads every six positions
+and horizontal roads every four. The player begins at the lower-left and the
+rival at the upper-right. Each unvisited road dot scores **one point**; clearing
+all dots adds **one point** and resets the roads for the next board. The starting
+cell has no dot. Best score survives R within the current activity session.
 
-WASD or cursor keys queue a direction. The queued turn happens at the first road
-cell where it is legal, and otherwise the previous direction continues. Cars
-stay on the street and within the grid. A shared cell or an exchanged edge is a
-collision. The rival chooses a non-reversing valid direction that reduces its
-Manhattan distance to the courier; ties rotate deterministically. It moves every
-second player step in early districts and more often later. The step period and
-rival frequency have explicit caps. Collision pauses on a restart prompt.
+The game opens paused. **P or Space** starts or pauses driving; **1–9** selects
+speed and **+ / −** adjusts it, including while paused. The default is 5. R keeps
+the selected speed and best score. Higher numbers mean shorter step intervals;
+the interval is bounded below at seven centiseconds. Pausing freezes positions,
+collision checks and scoring, and resuming discards elapsed paused time.
 
-Tests cover legal and rejected turns, parcel consumption, stationary/shared-cell
-and exchanged-edge collisions, bounded progression, and safe out-of-range road
-queries.
+**WASD or arrows** queue a turn, which happens at the first road position where
+it is legal. Cars remain within the roads and grid. A shared cell or exchanged
+edge is a collision. The rival chooses a non-reversing valid direction that
+reduces its Manhattan distance to the player, with deterministic tie-breaking.
+It moves every second player step initially, on two of three steps from board
+4, and every step from board 8. The road pattern and rival strategy are new;
+the guide's forced-turn behaviour at excessive speed is not implemented.
 
-## MARSLANDER — Quiet Descent
+The screen shows score, best, board, remaining dots, selected speed and a speed
+gauge. Collision leaves a restart prompt over the board. Tests cover bounds,
+queued turns, single dot consumption, both collision forms, progression, speed
+limits, pause, and restart persistence.
 
-The lander starts above a newly drawn rocky basin, with two flat landing pads.
-Pad intervals are x=220..410 at height 170 and x=805..1020 at height 225. Terrain
-between pads is a piecewise-linear outline with new vertex heights. Left/right
-(or A/D) rotate the craft, up/space (or W) applies a brief repeatable thrust
-command. The tilt is bounded to 65 degrees in either direction.
+## MARSLANDER — Mars Courier
 
-Physics advances at a fixed 0.02-second step. Acceleration changes velocity and
-velocity changes position; finite fuel is consumed only while thrust acts. The
-main loop advances from TIME in bounded catch-up batches, so keyboard polling
-speed does not alter gravity. Held commands use key-repeat and a short command
-lifetime. Contact is found along the swept path of both landing feet, so a fast
-crossing cannot tunnel through a ridge. Out-of-bounds flight crashes.
+A small yellow craft flies over filled red terrain under a black sky. These
+colours follow the observed motif; terrain vertices, craft geometry and screen
+text are newly authored. Two pads occupy x=220..410 at height 170 and
+x=805..1020 at height 225. The yellow pad marks the next scoring destination.
 
-A successful touchdown requires both feet on the same flat pad, tilt no more
-than 10 degrees, horizontal speed no more than 22 units/second and downward speed
-no more than 32 units/second. Success awards points for retained fuel and landing
-number. N prepares the next descent; R resets the score and landing count. A
-crash leaves the scene visible until restart. Fuel, current speed, and safe speed
-limits are shown. Tests cover gravity, fuel exhaustion, tilt bounds, terrain
-interpolation, touchdown versus impact, and swept terrain crossing.
+**Y/X**, **A/D** or left/right rotate the craft; **Space**, **W** or up requests
+thrust. Tilt is limited to 65 degrees in either direction. **P** pauses physics
+and flight controls. The main loop uses fixed 0.02-second physics steps and
+bounded catch-up work. Gravity, thrust, fuel use, command lifetime and movement
+units are implementation choices, not a reconstruction of historical physics.
+Both rotating landing feet are checked along their swept paths, including
+terrain crossed between frame endpoints. Out-of-bounds flight crashes.
 
-## BUGZAP — Beacon Guard
+A safe touchdown needs both feet on the same flat pad, tilt at most 10 degrees,
+horizontal speed at most 22 units/second, and downward speed **strictly below
+50 units/second**. The first scoring landing is on pad 1; later scoring landings
+must reach the alternate pad at least 300 logical units from the previous
+scoring landing. A safe return to the wrong or too-near pad earns neither points
+nor fuel. These extra lateral, tilt, distance and destination rules are explicit
+choices in this game.
 
-A horizontal launcher protects an energy field from a single moving polygonal
-bug. A/D or left/right moves the launcher. Space or W fires one upward bolt; a
-second bolt is allowed after the first hits or leaves the field. The bug sweeps
-left and right, drops at each edge, and grows faster as completed rounds rise.
-Speeds have finite upper bounds. The launcher and bolt cannot escape their
-horizontal bounds. Bolt collision uses the swept vertical interval, rather than
-requiring an exact frame overlap. Each hit scores 25 times the round and starts
-a fresh, higher bug. Reaching the defended height ends the game. R restarts.
+A qualifying touchdown adds 30 fuel, capped at 100, and points based on the
+magnitude of touchdown velocity. The implemented score is the nearest integer
+to `5000 - 100 * speed`, with a lower bound of zero. The guide establishes the
+zero-speed maximum and fuel award; this interpolation, the fuel cap and the
+numerical distance are new choices. Awards accumulate only once per landing.
 
-The simulation advances at fixed 0.02-second steps, with bounded catch-up work
-and short repeatable movement commands. Tests cover movement bounds, one-shot
-fire gating, swept hits, missed shots, defeat, score progression, and speed caps.
+**N** takes off from the actual landed position, retaining the score and fuel;
+it does not teleport the craft into a fresh descent. A safe non-scoring return
+can also take off again. R starts a new flight with full fuel and zero score.
+The screen retains terrain after a crash and shows fuel, speeds, target and
+landing outcome. Tests cover continuous takeoff, scoring and refuelling,
+non-scoring returns, alternate-pad progression, pause, boundary speeds, finite
+fuel, and swept terrain contacts.
+
+## BUGZAP — Bugzap
+
+A small white launcher, outlined bug and long white beam appear on a sparse
+black field. **Z/X**, **A/D** or left/right move the launcher; **Space**, **W** or
+up fires. One beam may be active at a time. **P** freezes movement, firing and
+physics. R clears the current score, shot count and hit count while retaining
+this activity session's best score.
+
+The bug sweeps horizontally, drops at each edge, and becomes faster with each
+completed round, up to a finite cap. Each hit scores 25 times the round and
+starts a fresh, higher bug. Reaching the defended height ends the game. These
+movement, scoring and progression rules are independently designed.
+
+The beam extends up to 220 logical units behind its tip, clipped at the launch
+height. Collision intersects horizontal and vertical relative-motion intervals,
+so a bug crossing the beam between frames can still be hit. Physics uses fixed
+0.02-second steps, bounded catch-up work and short repeated movement commands.
+The display shows score, round, best and hit rate; before any shot the hit-rate
+function returns 100, thereafter it reports integer `100 * hits / shots`.
+Tests cover movement and speed bounds, one-shot gating, moving-target swept
+hits and misses, defeat, pause, shot accounting and retained best score.
 
 ## GOMOKU — Fivefold
 
-An 11 by 11 intersection board uses cyan player stones and magenta computer
-stones. A visible cursor begins at the centre. WASD or cursor keys moves it;
-space or Enter places a stone. Occupied cells leave the turn unchanged. The
-player moves first. A contiguous run of five or more stones wins, horizontally,
-vertically, or in either diagonal; edges never wrap. A full board with no winner
-is a draw. R clears the board and Q exits.
+Twenty green grid lines enclose **19 by 19 cells**. Red human and white computer
+counters occupy cell centres. Coordinates A–S and 1–19, a move count, a cursor
+and a last-move marker help the player follow the board. This follows the
+observed board/counter convention while retaining newly drawn geometry.
 
-The deterministic computer first chooses an immediate winning move, then blocks
-an immediate player win. Otherwise it scores empty cells within two intersections
-of existing stones, rewarding its own and the opponent's contiguous patterns,
-open ends, and central positions. Equal scores keep row-major order. Search is
-bounded by the 121-cell board and four axes; no random search or recursive tree
-is used. A small isolated position therefore stays responsive. Tests cover legal
-placement, occupied rejection, all four winning axes, non-wrapping edges,
-immediate-win priority, forced defence, deterministic legal fallback, and draw.
+The first-player menu explicitly offers **Y / 1 / Space / Return** for the
+human and **N / 2** for the computer. These Y/N labels use the player's
+perspective; the historical guide's computer-perspective question reverses
+their meaning. **WASD or arrows** move the cursor; **Space or Return** places a
+counter. An occupied cell is reported without consuming the turn.
+
+Five or more contiguous counters win on a horizontal, vertical or diagonal
+axis; edges never wrap. The complete winning line flashes. A full 361-cell
+board with no winner is a draw. **Space after a result** or **R** starts a
+rematch with the same first player; **F** reopens the first-player choice.
+
+The computer takes an immediate win before blocking an immediate human win.
+Otherwise it scores empty cells within two positions of existing counters,
+considering contiguous patterns, open ends and the centre. Equal scores retain
+row-major order. An empty-board computer opening goes directly to the centre.
+Search is bounded by the 361-cell board and four axes, without recursive or
+random search. Tests cover both starters, legal moves, occupied rejection,
+all winning axes and overlines, edge handling, tactical priorities,
+deterministic fallback, draws, and the winning-line coordinates used for display.

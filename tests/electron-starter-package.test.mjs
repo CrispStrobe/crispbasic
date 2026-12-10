@@ -10,8 +10,9 @@ import {fileURLToPath} from 'node:url';
 import {createNativeSession} from '../src/native-session.mjs';
 import {detokenizeBbc, isTokenizedBbc} from '../src/detokenize.mjs';
 import {prepareSource} from '../src/source.mjs';
-import {packageElectronStarter, starterSourceDirectory, tokenizeStarterSource} from '../scripts/package-electron-starter.mjs';
+import {packageElectronStarter, starterMenuSource, starterSourceDirectory, tokenizeStarterSource} from '../scripts/package-electron-starter.mjs';
 import {nativeOptions} from './native-test-target.mjs';
+import {runBasic} from './helpers/electron-starter.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const listing = source => prepareSource(source).lines.map(line =>
@@ -21,6 +22,16 @@ async function workspace(t) {
     const directory = await mkdtemp(join(tmpdir(), 'crisp-starter-package-test-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     return directory;
+}
+
+async function packagedPaths(directory, prefix = '') {
+    const paths = [];
+    for (const entry of await readdir(directory, {withFileTypes: true})) {
+        const path = prefix + entry.name;
+        if (entry.isDirectory()) paths.push(...await packagedPaths(join(directory, entry.name), path + '/'));
+        else paths.push(path);
+    }
+    return paths.sort();
 }
 
 async function chain(t, directory, filename, input = '') {
@@ -85,9 +96,16 @@ test('starter package is reproducible and every shipped byte has a verified inte
     assert.equal(first.manifest.entryPoint, 'intro.bbc');
     assert.equal(first.manifest.tokenizer.nativeExecutableSha256,
         digest(await readFile(nativeOptions().executable)));
-    assert.equal(first.manifest.files.filter(file => file.path.endsWith('.bbc')).length, manifest.programs.length);
+    const menuPrograms = manifest.programs.filter(program => program.id !== 'intro');
+    assert.deepEqual(first.manifest.menuPrograms, menuPrograms.map(program => ({
+        id: program.id, source: `menu/${program.id}.bas`, file: `menu/${program.id}.bbc`, standaloneSource: program.file
+    })));
+    assert.equal(first.manifest.menuPrograms.length, 17);
+    assert.equal(first.manifest.files.filter(file => file.path.endsWith('.bbc')).length,
+        manifest.programs.length + menuPrograms.length);
     const paths = first.manifest.files.map(file => file.path);
     assert.deepEqual(paths, [...new Set(paths)].sort());
+    assert.deepEqual(await packagedPaths(first.outputDir), [...paths, 'package-manifest.json'].sort());
     for (const path of ['LICENSE', 'README.md', 'PROVENANCE.md', 'manifest.json', 'run.mjs',
         'specs/teaching.md', 'specs/graphics.md', 'specs/games.md']) assert.ok(paths.includes(path), path);
     for (const file of first.manifest.files) {
@@ -108,6 +126,17 @@ test('starter package is reproducible and every shipped byte has a verified inte
         assert.ok(isTokenizedBbc(tokens), program.id);
         assert.equal(detokenizeBbc(tokens), listing(original.toString('utf8')), program.id);
         assert.equal(tokens.includes(Buffer.from('starter-tokenize.bbc')), false, program.id);
+        assert.doesNotMatch(original.toString('utf8'), /PROCstarterMenuReturn/, program.id);
+        if (program.id !== 'intro') {
+            const menuSource = await readFile(join(first.outputDir, `menu/${program.id}.bas`), 'utf8');
+            const menuTokens = await readFile(join(first.outputDir, `menu/${program.id}.bbc`));
+            assert.equal(menuSource, starterMenuSource(original.toString('utf8')), program.id);
+            assert.match(menuSource, /^PROCmain\nPROCstarterMenuReturn\nEND$/m, program.id);
+            assert.match(menuSource, /IF Z%<>&454C53 ENDPROC/, program.id);
+            assert.ok(isTokenizedBbc(menuTokens), program.id);
+            assert.equal(detokenizeBbc(menuTokens), listing(menuSource), `menu/${program.id}`);
+            assert.equal(menuTokens.includes(Buffer.from('starter-tokenize.bbc')), false, program.id);
+        }
     }
     const actual = await chain(t, first.outputDir, 'message.bbc', 'Q');
     const reference = createNativeSession(nativeOptions());
@@ -116,7 +145,7 @@ test('starter package is reproducible and every shipped byte has a verified inte
     assert.equal(expected.status, 'completed');
     assert.deepEqual(actual.output, expected.output);
     assert.match(actual.text, /MESSAGE - turning the page/);
-    assert.match(await readFile(join(first.outputDir, 'intro.bas'), 'utf8'), /CHAIN @dir\$\+name\$\+"\.bbc"/);
+    assert.match(await readFile(join(first.outputDir, 'intro.bas'), 'utf8'), /CHAIN @dir\$\+"menu\/"\+name\$\+"\.bbc"/);
     assert.match(await readFile(join(first.outputDir, 'run.mjs'), 'utf8'), /scripts\/run-sdl-native\.mjs/);
 
     // Rebuilding an owned output replaces it deterministically.
@@ -128,6 +157,41 @@ test('starter package is reproducible and every shipped byte has a verified inte
         /native tokenization failed/);
     assert.deepEqual(await readFile(join(first.outputDir, 'package-manifest.json')), before);
     assert.equal((await readdir(directory)).some(path => path.startsWith('.electron-starter-')), false);
+});
+
+test('menu adaptation requires the canonical entry and remains inert without its launcher cookie', async t => {
+    const directory = await workspace(t);
+    const original = 'REM Original fixture\nPROCmain\nEND\n\nDEF PROCmain\nPRINT "STANDALONE FINISHED"\nENDPROC\n';
+    const adapted = starterMenuSource(original);
+    assert.equal(original.includes('PROCstarterMenuReturn'), false);
+    assert.throws(() => starterMenuSource('PRINT "No canonical entry"\nEND\n'), /PROCmain \/ END entry/);
+    assert.throws(() => starterMenuSource(adapted), /unused return procedure name/);
+    const bytes = await tokenizeStarterSource(adapted, {native: nativeOptions()});
+    assert.equal(detokenizeBbc(bytes), listing(adapted));
+    await writeFile(join(directory, 'adapter.bbc'), bytes);
+    const result = await chain(t, directory, 'adapter.bbc');
+    assert.equal(result.text.replace(/\r\n/g, '\n'), 'STANDALONE FINISHED\n');
+});
+
+test('shared clock preserves fractional ticks across stores and repeated restores', async t => {
+    const result = await runBasic(t, 'clock', `
+Z%=&454C53:V%=&434C4B:X%=86399:W%=1000
+PROCclockRestore(1101)
+PRINT FNclockText$;",";STR$(clockRemainder%);",";STR$(clockShared%)
+PROCclockStore(1101)
+PRINT STR$(X%);",";STR$(W%)
+PROCclockRestore(1199):PROCclockStore(1199)
+PRINT FNclockText$;",";STR$(clockRemainder%);",";STR$(W%)
+PROCclockRestore(1200)
+PRINT FNclockText$;",";STR$(clockRemainder%)
+Z%=0:PROCclockRestore(1300)
+PRINT STR$(clockShared%)
+Z%=&454C53:V%=0:PROCclockRestore(1300)
+PRINT STR$(clockShared%)
+`);
+    assert.deepEqual(result.text.replace(/\r\n/g, '\n').trim().split('\n'), [
+        '00:00:00,1,-1', '0,1100', '00:00:00,99,1100', '00:00:01,0', '0', '0'
+    ]);
 });
 
 test('starter packager refuses source overlap and unowned output directories', async t => {
@@ -182,6 +246,7 @@ child.once('exit', code => { process.exitCode = code ?? 1; });
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     assert.equal(report.manifest.tokenizer.nativeExecutableSha256, digest(await readFile(selected.executable)));
+    assert.deepEqual(report.manifest.menuPrograms, []);
     assert.deepEqual(JSON.parse(await readFile(log, 'utf8')),
         {marker: '--marker=value with spaces', executable: selected.executable});
     assert.equal(detokenizeBbc(await readFile(join(outputDir, 'intro.bbc'))), listing(source));

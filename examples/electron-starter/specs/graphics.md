@@ -1,144 +1,158 @@
-# New graphics and sound prototypes
+# Graphics and sound behaviour specifications
 
-These specifications were written from the supplied behavioural brief before
-the corresponding implementations. The six programs are new BSD-3-Clause work.
-Their text, layouts, geometry, controls and sound choices are independently
-designed. No historical program source, listing, binary or screenshot was used.
+SPDX-License-Identifier: BSD-3-Clause
 
-This describes the initial prototype design. The subsequent
-[original-screen comparison](../VISUAL-REVIEW.md) identifies historical
-differences; these specifications are not a fidelity claim.
+This describes the six independently authored activities after the 10 December
+2026 improvements. The initial prototype specifications preceded implementation;
+subsequent work uses the documented controls and visible motifs recorded in the
+[original-screen comparison](../VISUAL-REVIEW.md). Layouts, drawing procedures,
+geometry and sound choices are new. Historical references are observations,
+not shipped assets or evidence of exact reproduction. See
+[PROVENANCE.md](../PROVENANCE.md) for the development record.
 
 ## Shared design
 
-Each source is a standalone BBC BASIC program for the full BBCSDL SDL runtime.
-It uses `MODE 1`, the 1280 by 1024 logical graphics plane and a 40 by 32 text
-grid. Text fits within 40 columns. A short heading, compact instructions and
-visible feedback make the activity usable without another program. Every
-interactive loop uses timed `INKEY$` polling, handles its empty result and
-accepts either case for letter controls. `Q` exits. No direct memory access,
-assembly, external assets or third-party melody is required.
+Each source runs independently in full BBCSDL, using MODE 1, 1280 by 1024 logical
+graphics coordinates and a 40 by 32 text grid. Timed input polling accepts either
+case for letter controls; Q finishes the activity. State and geometry procedures
+are callable independently by native tests. Graphics use BASIC primitives;
+there are no external pictures or third-party melodies.
 
-Each file starts with its SPDX licence and original-work notice, calls
-`PROCmain`, then ends before its definitions. This permits regression tests to
-run the same state and geometry definitions with a small console-only harness.
-Graphics remain in separate procedures where practical.
+The canonical sources remain standalone. The generated collection supplies
+separate menu companions for activity-to-menu return and session continuity;
+those packaging transformations are qualified separately from the source
+programs. These activities are not qualified for original Electron hardware.
 
-## Clock
+## CLOCK
 
-The learner enters hours (0–23), minutes (0–59) and seconds (0–59). Non-digits,
-empty entries and out-of-range values are rejected with a short explanation.
-`Q` also exits during entry. The main view presents a digital time and a round
-analogue face with minute ticks, a shorter hour hand and contrasting second
-hand. The hands account for the smaller time units. `R` returns to time entry.
+A standalone launch asks for hours 0–23, minutes 0–59 and seconds 0–59. Empty,
+non-digit and out-of-range entries are rejected; Q cancels entry. When the
+packaged INTRO has a valid session clock, CLOCK restores it and includes time
+spent in other activities instead of asking again. R opens time entry; leaving
+a valid clock stores its running value for subsequent visits. Unrelated or
+invalid shared state is ignored.
 
-Time advances from elapsed `TIME` hundredths, retains fractional hundredths
-between updates, and wraps from 23:59:59 to 00:00:00. It must not depend on frame
-count. The elapsed calculation also handles the signed `TIME` counter crossing
-its wrap boundary.
+The display combines digital `hh:mm:ss` with an analogue face, minute ticks and
+distinct hour, minute and second hands. Hands include the smaller time units.
+Elapsed `TIME` hundredths drive the clock, with fractional hundredths retained
+through midnight, signed timer wrap and menu visits. This is a running clock set
+by the learner, not an automatic reading of the operating system's wall clock.
 
-Test interfaces:
+The main test interfaces are `FNclockDigits`, `FNclockValid`, `PROCclockSet`,
+`PROCclockAdvance`, `FNclockText$`, `PROCclockStore` and `PROCclockRestore`.
+The store/restore contract preserves the tick of the last whole second, so
+repeated menu transitions do not discard fractions.
 
-- `FNclockValid(h%,m%,s%)` validates numeric fields.
-- `FNclockDigits(text$,maximum%)` validates the entry grammar and range.
-- `PROCclockSet(h%,m%,s%,tick%)` sets `clockSeconds%`, `clockLastTick%` and
-  `clockRemainder%`.
-- `PROCclockAdvance(tick%)` consumes elapsed hundredths.
-- `FNclockText$` formats the state as exactly `hh:mm:ss`.
+## SKETCH
 
-## Sketch
+WASD or arrows move an exclusive-or cursor within (64,160)..(1216,800).
+The pen starts down, the cursor at (640,480), and the movement step at 16.
+**+ / −**, with **[ / ]** aliases, select steps 4, 8, 16, 32 or 64.
+**P** lifts or lowers the pen; **1–3** choose white, cyan or yellow. The lower
+control strip shows the palette, selected ink and pen state.
 
-`W`, `A`, `S`, `D` move a cursor in 16-unit steps within a framed drawing area
-from (64,160) to (1216,800). The pen begins down. `P` toggles pen up/down;
-`1`, `2`, `3` select the three visible ink colours. `C` clears the canvas while
-preserving cursor position and chosen pen settings. A small exclusive-or
-cursor can be removed without erasing the drawing. A status line shows pen
-state, ink and coordinates. Movement clamps to the canvas boundary and makes
-no marks when the pen is raised.
+Up to **512 strokes** retain their start, end and original colour. Pen-up
+movement and attempts to move beyond an already reached boundary add no stroke.
+**U** removes the latest stroke, returns the cursor to its start, and redraws
+all earlier strokes in their original colours. It preserves current pen and
+ink settings. **C** clears the drawing while preserving cursor and settings.
+When full, pen-down movement is refused without painting unrecorded ink; the
+message offers undo, clear or pen-up travel. Empty undo is harmless.
 
-Test interfaces:
+`PROCsketchMove` retains the existing coordinate/`sketchMark%` contract;
+`PROCsketchKey` changes state without drawing. `PROCsketchUndo`,
+`PROCsketchResetPicture` and `PROCsketchReplay` implement bounded history and
+redrawing. The graphics cursor is removed before edits and restored afterwards.
 
-- `PROCsketchInit` sets `sketchX%`, `sketchY%`, `sketchPen%`, `sketchColour%`.
-- `FNsketchClamp(value%,minimum%,maximum%)` clamps a coordinate.
-- `PROCsketchMove(dx%,dy%)` updates old/new coordinates and `sketchMark%`.
-  The flag is true only for pen-down movement that actually changes position.
-- `PROCsketchKey(key$)` changes movement/pen/colour state without rendering.
+## PIANO
 
-## Piano
+`A W S E D F T G Y H U J K` plays thirteen chromatic notes from C to the next C.
+**[ / ] or left/right** choose a starting octave from 3 to 7, initially 4.
+Eight white and five black keyboard keys show their computer-key labels and
+highlight the latest note. The sound pitch is `53 + 48*(octave-4) + 4*index`;
+index 12 is labelled as the following octave's C. `FNpianoPitch(index)` keeps
+the octave-4 convenience interface; invalid indices or octaves return -1.
 
-The keys `A W S E D F T G Y H U J K` play chromatic notes from C to the next C.
-The screen draws eight white and five black keyboard keys, marks the most
-recent note and displays the note name and its position on a five-line staff.
-There is no melody playback. Every keystroke uses channel 1, a short fixed
-duration and an immediate-flush channel flag so rapid play stays responsive.
-`Q` exits and silences sound. Unknown keys and empty input are ignored.
+The two-row score retains the latest **24 notes together with their octaves**;
+adding another drops the oldest pair. **N** toggles note printing: sound still
+plays while printing is off, and the existing score remains. Staff placement
+shows pitch class, with an explicit octave digit beneath each note. It is an
+illustrative musical sketchbook, not full conventional multioctave notation.
 
-Test interfaces:
+**P** plays or stops one pass through the retained notes at a fixed 200 ms
+spacing; original keystroke timing is not recorded. Live note input interrupts
+playback. **C** clears the score and stops sound; Q also silences it. Notes use
+one immediately flushed synthesis channel, so this is not a polyphonic piano.
+`PROCpianoRecord`, `PROCpianoPlayStart`, `PROCpianoPlayStep` and
+`FNpianoPitchAt` expose the same score/playback state used by the interactive
+loop. Playback timing handles signed timer wrap.
 
-- `FNpianoIndex(key$)` returns 0–12, or -1 for no mapped note.
-- `FNpianoPitch(index%)` returns BBC SOUND pitch 100 plus four per semitone,
-  or -1 for an invalid index.
-- `FNpianoName$(index%)` returns the note name.
-- `FNpianoStep(index%)` gives staff displacement in diatonic half-spaces.
+## PATTERNS
 
-## Patterns
+Each seeded design uses eightfold symmetry: reflections and quarter turns
+around (640,496), within radius 336. Each batch draws at most sixteen segment
+groups, then returns to input polling; a complete image contains 160 groups.
+**N** starts another pattern; **R** reseeds from TIME and starts again. Completed
+images remain until another is requested. Batch progress stays visible.
 
-Each new image chooses an independent seed-driven eightfold radial design,
-using reflections as well as quarter turns. The centre is (640,496), and
-all geometry stays in a radius of 336 units. Sixteen groups of symmetrical
-segments are drawn per batch before checking the keyboard. `N` clears and
-starts another pattern; `R` reseeds from `TIME` and starts again. Completed
-images remain visible until a new pattern is requested. The display reports
-the batch count so the bounded drawing progress is visible.
+`PROCpatternPoint`, `PROCpatternMirror`, `PROCpatternInit` and
+`PROCpatternBatch` retain the bounded geometry and progress interfaces.
+The particular patterns and controls remain our independent design.
 
-Test interfaces:
+## ISLAND
 
-- `PROCpatternInit` sets per-pattern random choices and progress counters.
-- `PROCpatternPoint(radius,angle)` produces `patternX`, `patternY` relative
-  to the origin.
-- `PROCpatternMirror(x,y,turn%,reflection%)` produces `mirrorX`, `mirrorY`
-  using quarter-turn and optional reflection symmetry.
-- `PROCpatternBatch` draws no more than sixteen segment groups.
+A small solid sand-and-green island with three curved palms sits beneath a cyan
+sky and above dark-blue moving water. Filled palm fronds and sea texture follow
+observed scene motifs; silhouettes, coordinates, cloud/sun details and animation
+formulas are independently drawn. Historical scene composition is not claimed
+to be reproduced exactly.
 
-## Island
+Elapsed time moves the short wave strokes. Automatic rough periods add another
+wave component and more strokes. **T** toggles additional wind; automatic rough
+weather may still occur when this manual override is off. **P or Space** pauses
+animation time. **B** toggles an optional sailing boat, initially hidden. This
+boat is an optional new element, not part of the observed historical scene.
 
-An original coastal scene places a low island, three rounded hills, a small
-cluster of stylised trees and a triangular-sail boat above an animated sea.
-Horizontal ripples move according to elapsed `TIME`; the boat follows a
-bounded horizontal path with gentle vertical motion. The geometry is generated
-with formulas and simple primitives. The sea area is redrawn in bounded
-frames, while the land and title remain stable. `Q` ends the view.
+`PROCislandSea` redraws a bounded sea region, restores the island/palms and adds
+the boat when selected. `PROCislandBoat` retains its bounded repeating motion
+API. `FNcoastY` shapes the sand and grass edges; `FNwaveY` gives the base
+height of each rendered wave, with an additional component in rough weather.
+Full SDL checks and visual inspection cover the resulting scene composition.
 
-Test interfaces:
+## PLANETS
 
-- `FNcoastY(x)` returns the coast profile for x in 0–1280.
-- `PROCislandBoat(tick%)` computes `boatX`, `boatY` from elapsed hundredths.
-  The boat stays within the scene and has a repeating path.
-- `FNwaveY(x,row%,tick%)` returns the animated height of a sea ripple.
+The default view shows **three rotating wire spheres** of different sizes.
+Latitude and longitude curves are projected with a fixed tilt; only segments
+on the near hemisphere are drawn, with breaks where a curve passes behind the
+sphere. A circular outline and masked overlaps reinforce depth. The broad wire
+sphere motif follows provisionally attributed historical stills; the new scene
+is not an identified reconstruction of their sequence.
 
-## Planets
+**V** switches to the retained orbit view: four illustrative bodies travel on
+flattened ellipses around a central star. Bodies and star are ordered from
+farthest to nearest, with stable index ordering for depth ties. Back and front
+orbit sections retain their respective drawing order. Neither view is a scale
+model of the solar system.
 
-This is an illustrative orbit and depth model, not a scale model of the solar
-system. Four distinctly sized bodies orbit a central star along flattened
-ellipses. A caption explicitly says that sizes and speeds are illustrative.
-The farther half of each orbit is drawn before the star, and near bodies are
-drawn after it. All bodies, including the star, are sorted by a computed depth
-so their overlap is consistent. Labels list the chosen invented body names.
-`Q` exits; a bounded frame is followed by timed input polling.
+**P or Space** pauses animation. **+ / −** select speeds from 1x to 4x; **R**
+resets animation time while preserving view, pause and speed selections. Paused
+elapsed time is discarded, avoiding a jump on resume.
 
-Test interfaces:
+`PROCwirePoint` preserves the rotated radius and supplies projected coordinates
+and depth; `PROCwireSphere` clips drawing to the near hemisphere.
+`PROCorbitPoint`, `PROCplanetsUpdate` and `PROCplanetOrder` retain their existing
+orbit interfaces. `PROCplanetsAdvance` and `PROCplanetsControl` keep timing and
+input testable without graphics.
 
-- `PROCplanetsInit` allocates and fills the four-body arrays and star slot.
-- `PROCorbitPoint(radius,angle)` computes `orbitX`, `orbitY`, `orbitDepth`.
-- `PROCplanetsUpdate(tick%)` updates body positions using elapsed hundredths.
-- `PROCplanetOrder` fills `planetOrder%()` from farthest to nearest, including
-  the star at index 0. Depth ties preserve ascending body index.
+## Verification
 
-## Acceptance
+| Test file | Contract exercised |
+| --- | --- |
+| [electron-starter-graphics.test.mjs](../../../tests/electron-starter-graphics.test.mjs) | Clock validation/rollover/shared fractions; original sketch bounds; note mappings; symmetry; coast/wave/boat bounds; orbit ordering; sphere projection; planet pause and speed. |
+| [electron-starter-sketch.test.mjs](../../../tests/electron-starter-sketch.test.mjs) | Step controls, pen-up motion, retained colours, undo, capacity/recovery, and actual native VDU colours during replay. |
+| [electron-starter-music.test.mjs](../../../tests/electron-starter-music.test.mjs) | Octave bounds, note/octave pairing, 24-note retention, printing toggle, playback completion/interruption and timer wrap. |
+| [electron-starter-sdl.test.mjs](../../../tests/electron-starter-sdl.test.mjs) | Actual interactive entry points, populated rendered frames and changing piano samples from the SDL audio mixer. |
+| [electron-starter-launch.test.mjs](../../../tests/electron-starter-launch.test.mjs) | Packaged menu companions, return/relaunch, relocated paths and INTRO time reused across activity visits. |
 
-Native console regression tests exercise the actual definitions: clock input
-validation, subsecond retention, midnight/multi-day rollover and signed timer
-wrap; sketch bounds, pen and colour changes; every piano mapping, empty input
-and pitch interval; symmetry transforms; coastal/wave/boat bounds; orbit
-projection and stable depth ordering. Whole-source acceptance and the separate
-full SDL smoke gate establish runnable entry points and rendering/input.
+These checks establish the stated modern implementation contracts. They do not
+establish historical timing, pixel identity or original-hardware execution.

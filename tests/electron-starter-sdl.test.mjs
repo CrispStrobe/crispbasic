@@ -5,8 +5,8 @@ import {runSDL} from './helpers/electron-starter-sdl.mjs';
 
 const journeys = {
     intro: 'xN\rQ\r',
-    keyboard: ' a small step starts a long journeyQ',
-    sketch: 'ddwwp2sspcQ', piano: 'awsedftgyhujkQ',
+    keyboard: '1asdfjkl;1234567890 aA sS dD fF zZ a small step starts a long journeyQ',
+    sketch: 'ddwwp2sspcQ', piano: 'awsedftgyhujk]anp[pcaQ',
     dodgems: 'dwasrQ', marslander: 'awdrQ', bugzap: 'ad rQ', gomoku: 'd w rQ',
     clock: '99\r23\r59\r58\rR0\r0\r0\rQ',
     biorhythms: '29/02/1900\r29/02/2000\r01/03/2000\rQ',
@@ -19,11 +19,18 @@ for (const [name, keys] of Object.entries(journeys)) test(`${name}: real SDL mai
     await runSDL(t, name, '', {main: true, keys});
 });
 
+test('keyboard SPACE begins all lessons again after returning from the case lesson', async t => {
+    const {text} = await runSDL(t, 'keyboard', '', {main: true, keys: '2\t Q'});
+    const caseAt = text.indexOf('2 / CASE');
+    assert.ok(caseAt >= 0, 'first select the case lesson');
+    assert.ok(text.lastIndexOf('1 / FIND') > caseAt, 'SPACE at the menu restarts at the first lesson');
+});
+
 const palette = 'MODE 1\nOFF\nCOLOUR 0,0\nCOLOUR 1,7\nCOLOUR 2,6\nCOLOUR 3,1\nCOLOUR 1\n';
 const scenes = {
     clock: 'PROCclockSet(23,59,58,0):PROCclockDraw',
     sketch: 'PROCsketchInit:PROCsketchScreen\nPROCsketchMove(120,80):PROCsketchCursor',
-    piano: 'PROCpianoDraw(4)',
+    piano: 'PROCpianoInit:PROCpianoAction("A"):PROCpianoAction("D"):PROCpianoAction("]"):PROCpianoAction("K"):PROCpianoDraw(12)',
     patterns: 'PROCpatternNew\nFOR smoke%=1 TO 10:PROCpatternBatch:NEXT',
     island: 'PROCislandScene:PROCislandSea(600)',
     planets: 'PROCplanetsInit:PROCplanetsHeading:PROCplanetsUpdate(0):PROCplanetsDraw',

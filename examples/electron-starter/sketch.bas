@@ -1,5 +1,5 @@
 REM SPDX-License-Identifier: BSD-3-Clause
-REM Original new work: keyboard sketch activity.
+REM Original new work: editable keyboard sketch activity.
 PROCmain
 END
 
@@ -16,21 +16,21 @@ PROCsketchInit
 PROCsketchScreen
 PROCsketchCursor
 REPEAT
-key$=FNsketchUpper$(INKEY$(5))
-IF key$<>"" PROCsketchAction(key$)
+  key$=FNsketchUpper$(INKEY$(5))
+  IF key$<>"" PROCsketchAction(key$)
 UNTIL key$="Q"
 PROCsketchCursor
 ON
 ENDPROC
 
 DEF PROCsketchInit
-sketchX%=640
-sketchY%=480
-sketchOldX%=sketchX%
-sketchOldY%=sketchY%
-sketchPen%=TRUE
-sketchColour%=1
-sketchMark%=FALSE
+sketchLimit%=512
+DIM sketchLines%(511,4)
+sketchX%=640:sketchY%=480
+sketchOldX%=sketchX%:sketchOldY%=sketchY%
+sketchPen%=TRUE:sketchColour%=1:sketchStep%=16
+sketchMark%=FALSE:sketchRedraw%=FALSE:sketchCount%=0
+sketchNotice$="Draw, lift the pen, change ink, undo."
 ENDPROC
 
 DEF FNsketchClamp(value%,minimum%,maximum%)
@@ -39,59 +39,143 @@ IF value%>maximum% =maximum%
 =value%
 
 DEF PROCsketchMove(dx%,dy%)
-sketchOldX%=sketchX%
-sketchOldY%=sketchY%
-sketchX%=FNsketchClamp(sketchX%+dx%,64,1216)
-sketchY%=FNsketchClamp(sketchY%+dy%,160,800)
-sketchMark%=sketchPen% AND (sketchX%<>sketchOldX% OR sketchY%<>sketchOldY%)
+LOCAL nextX%,nextY%
+sketchOldX%=sketchX%:sketchOldY%=sketchY%
+nextX%=FNsketchClamp(sketchX%+dx%,64,1216)
+nextY%=FNsketchClamp(sketchY%+dy%,160,800)
+sketchMark%=sketchPen% AND (nextX%<>sketchX% OR nextY%<>sketchY%)
+IF sketchMark% AND sketchCount%>=sketchLimit% THEN
+  sketchMark%=FALSE
+  sketchNotice$="Picture full: U undo, C clear, P lift."
+  ENDPROC
+ENDIF
+sketchX%=nextX%:sketchY%=nextY%
+IF sketchMark% THEN
+  sketchLines%(sketchCount%,0)=sketchOldX%
+  sketchLines%(sketchCount%,1)=sketchOldY%
+  sketchLines%(sketchCount%,2)=sketchX%
+  sketchLines%(sketchCount%,3)=sketchY%
+  sketchLines%(sketchCount%,4)=sketchColour%
+  sketchCount%+=1
+ENDIF
 ENDPROC
 
 DEF PROCsketchKey(key$)
+LOCAL code%
 key$=FNsketchUpper$(key$)
+sketchMark%=FALSE:sketchRedraw%=FALSE
+IF LEN(key$)<>1 ENDPROC
+code%=ASC(key$)
+IF key$="W" OR code%=139 PROCsketchMove(0,sketchStep%)
+IF key$="A" OR code%=136 PROCsketchMove(-sketchStep%,0)
+IF key$="S" OR code%=138 PROCsketchMove(0,-sketchStep%)
+IF key$="D" OR code%=137 PROCsketchMove(sketchStep%,0)
+IF key$="P" THEN
+  sketchPen%=NOT sketchPen%
+  sketchNotice$="Pen lifted: move without drawing."
+  IF sketchPen% sketchNotice$="Pen down: movement adds a stroke."
+ENDIF
+IF key$="1" OR key$="2" OR key$="3" THEN
+  sketchColour%=VAL(key$)
+  sketchNotice$="Ink changed: existing strokes stay."
+ENDIF
+IF key$="+" OR key$="=" OR key$="]" THEN
+  sketchStep%=FNsketchClamp(sketchStep%*2,4,64)
+  sketchNotice$="Fine: 4   Normal: 16   Coarse: 64"
+ENDIF
+IF key$="-" OR key$="[" THEN
+  sketchStep%=FNsketchClamp(sketchStep% DIV 2,4,64)
+  sketchNotice$="Fine: 4   Normal: 16   Coarse: 64"
+ENDIF
+IF key$="U" PROCsketchUndo
+IF key$="C" PROCsketchResetPicture
+ENDPROC
+
+DEF PROCsketchUndo
 sketchMark%=FALSE
-IF key$="W" PROCsketchMove(0,16)
-IF key$="A" PROCsketchMove(-16,0)
-IF key$="S" PROCsketchMove(0,-16)
-IF key$="D" PROCsketchMove(16,0)
-IF key$="P" sketchPen%=NOT sketchPen%
-IF key$="1" OR key$="2" OR key$="3" sketchColour%=VAL(key$)
+IF sketchCount%=0 THEN
+  sketchNotice$="Nothing to undo. Draw a line first."
+  ENDPROC
+ENDIF
+sketchCount%-=1
+sketchX%=sketchLines%(sketchCount%,0)
+sketchY%=sketchLines%(sketchCount%,1)
+sketchOldX%=sketchX%:sketchOldY%=sketchY%
+sketchRedraw%=TRUE
+sketchNotice$="Last stroke removed. Earlier ink stays."
+ENDPROC
+
+DEF PROCsketchResetPicture
+sketchCount%=0:sketchMark%=FALSE:sketchRedraw%=TRUE
+sketchNotice$="Canvas cleared. Your pen settings stay."
 ENDPROC
 
 DEF PROCsketchAction(key$)
 PROCsketchCursor
 PROCsketchKey(key$)
-IF key$="C" PROCsketchClear
-IF sketchMark% GCOL 0,sketchColour%:MOVE sketchOldX%,sketchOldY%:DRAW sketchX%,sketchY%
+IF sketchRedraw% THEN
+  PROCsketchReplay
+ELSE
+  IF sketchMark% PROCsketchStroke(sketchCount%-1)
+ENDIF
 PROCsketchStatus
 PROCsketchCursor
 ENDPROC
 
 DEF PROCsketchScreen
 CLS
+COLOUR 1
 PRINT TAB(0,0);"SKETCH - make your own picture"
-PRINT TAB(0,2);"W up  A left  S down  D right"
-PRINT TAB(0,3);"P pen up/down     1 2 3 choose ink"
-PRINT TAB(0,4);"C clear                         Q quit"
 GCOL 0,1
 RECTANGLE 52,148,1176,664
+PROCsketchReplay
 PROCsketchStatus
 ENDPROC
 
 DEF PROCsketchClear
+PROCsketchResetPicture
+PROCsketchReplay
+ENDPROC
+
+DEF PROCsketchReplay
+LOCAL i%
 GCOL 0,0
 RECTANGLE FILL 64,160,1152,640
+FOR i%=0 TO sketchCount%-1
+  PROCsketchStroke(i%)
+NEXT
+ENDPROC
+
+DEF PROCsketchStroke(index%)
+IF index%<0 OR index%>=sketchCount% ENDPROC
+GCOL 0,sketchLines%(index%,4)
+MOVE sketchLines%(index%,0),sketchLines%(index%,1)
+DRAW sketchLines%(index%,2),sketchLines%(index%,3)
 ENDPROC
 
 DEF PROCsketchStatus
-LOCAL pen$
-pen$="up  "
-IF sketchPen% pen$="down"
+LOCAL pen$,i%,label$,column%
 COLOUR 1
+PRINT TAB(0,2);SPC(39)
+PRINT TAB(0,2);"X ";sketchX%;" Y ";sketchY%;" STEP ";sketchStep%;" LINES ";sketchCount%;"/512"
+PRINT TAB(0,3);SPC(39)
+PRINT TAB(0,3);sketchNotice$
 PRINT TAB(0,28);SPC(39)
-PRINT TAB(0,28);"Pen ";pen$;"   Ink ";sketchColour%;"   Step 16"
-PRINT TAB(0,29);SPC(39)
-PRINT TAB(0,29);"Position ";sketchX%;", ";sketchY%
-PRINT TAB(0,30);"Lift the pen to move without drawing."
+FOR i%=1 TO 3
+  column%=(i%-1)*9
+  label$="1 WHITE"
+  IF i%=2 label$="2 CYAN"
+  IF i%=3 label$="3 YELLOW"
+  COLOUR i%
+  PRINT TAB(column%,28);" ";label$
+  IF sketchColour%=i% PRINT TAB(column%,28);">"
+NEXT
+pen$="UP"
+IF sketchPen% pen$="DOWN"
+COLOUR 1
+PRINT TAB(28,28);"P PEN ";pen$
+PRINT TAB(0,29);"WASD/arrows move  +/- step  U undo"
+PRINT TAB(0,30);"C clear  Q quit  Lift pen to move"
 ENDPROC
 
 DEF PROCsketchCursor

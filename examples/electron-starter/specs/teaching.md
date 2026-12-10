@@ -1,37 +1,100 @@
 # Teaching and demonstration programs
 
-These are new BSD-3-Clause programs written from the functional brief. They
-contain original text, drawings, sounds, exercises and maze layouts. No historic
-program listings, recordings, cassette bytes or screen images informed the
-initial implementation. The subsequent [original-screen comparison](../VISUAL-REVIEW.md)
-identifies historical differences; this document specifies the prototypes,
-not verified reproductions of the original activities.
+These are new BSD-3-Clause programs with independently authored text, drawings,
+sounds, exercises and maze layouts. The initial teaching prototypes were
+written from the functional brief. The subsequent
+[original-screen comparison](../VISUAL-REVIEW.md) identifies historical
+differences; the [process record](../PROVENANCE.md) distinguishes implementation
+from later research. These specifications do not claim exact reproductions.
 
 Each source has a short entry point (`PROCmain`, then `END`) and ordinary BBC
 BASIC procedures/functions below it. Pure state operations can be exercised by
 the native interpreter without entering an interactive loop. Full interactive
 programs target BBC BASIC for SDL: MODE 1 uses the 1280 by 1024 logical graphics
-space and 40-column text; MODE 6 provides 40-column text. Q exits every program.
+space and 40-column text; MODE 6 provides 40-column text. Q exits an activity;
+when launched through the packaged menu, it returns to that menu.
+
+## Design update — 10 December 2026
+
+The update uses the User Guide behaviour and the already-inspected visual
+observations recorded in the comparison above. KEYBOARD gains staged practice
+and a keyboard guide; INTRO and CLOCK share an entered time. The exercises,
+key geometry, interface text and implementation remain original. Modern menu
+return, timed feedback and other usability choices are design decisions, not
+claims about unobserved historical interaction or timing.
 
 ## INTRO
 
-An original welcome offers a short geometric drawing and three-note sound
-demonstration. A numbered menu explains the whole eighteen-program collection,
-including the introductory first four programs. Selecting a known entry uses
-`CHAIN @dir$+name$+".bbc"` for generated tokenized companions; the path therefore
-follows the installed program directory. Each editable `.bas` also runs
-directly through CrispBASIC's SDL source launcher. A failed launch reports the
-error and returns to the menu. Page
-navigation and the demo are repeatable. Nothing is executed from arbitrary user
-input.
+An original framed welcome offers a geometric drawing and a three-note sound
+demonstration. Two pages list the eighteen activities with short descriptions.
+Enter a number followed by Return; N/P switch pages, D repeats the welcome,
+T sets the collection clock, and Q exits the collection. Entry 18 repeats the
+welcome without chaining back into itself. Menu input accepts only whole
+indices 1–18 or the documented commands.
+
+INTRO launches `menu/name.bbc` beneath its own directory. The packager produces
+these menu companions with a guarded return to `@dir$+"intro.bbc"` after the
+activity finishes. BBCSDL keeps `@dir$` at the initial INTRO directory across
+CHAIN; the return must not climb to its parent. The package includes the
+corresponding generated `.bas` source so
+the return behaviour is inspectable. The canonical `.bas` and `.bbc` files at
+the package root remain standalone: direct launch does not acquire a return
+CHAIN. Paths follow the package directory, including after relocation into a
+path containing spaces. A failed launch reports the problem and returns to the
+menu; input never supplies an arbitrary path or BASIC command.
+
+The collection reserves static integer variables across CHAIN:
+
+| State | Contract |
+| --- | --- |
+| `Z%` | Launcher cookie `&454C53`; only this value enables a generated return. Clear it when leaving the collection. |
+| `Y%` | Menu page, restored modulo 2 after an activity. |
+| `V%` | Clock cookie `&434C4B`; identifies valid shared clock state. |
+| `W%` | TIME tick corresponding to the stored whole second. |
+| `X%` | Seconds since midnight, constrained to 0–86399. |
+
+T accepts exactly `HH:MM:SS`, with hours 00–23 and minutes/seconds 00–59.
+Invalid entries prompt again; Q leaves the previous time unchanged. CLOCK
+restores valid shared state only for a menu-launched session, adds elapsed
+TIME, and stores the result when leaving. The saved tick preserves fractional
+seconds, so other activities do not stop the clock. Direct CLOCK launch retains
+its own time-entry flow. Both the shared clock and the launcher cookies are
+cleared when the collection exits.
+
+Public logic: `FNmenuNumber(text$)`, `FNmenuUpper$(text$)`, and
+`FNmenuClockValid(text$)`; CLOCK's restoration and storage contract is exercised
+through `PROCclockRestore(tick%)` and `PROCclockStore(tick%)`.
 
 ## KEYBOARD
 
-A short typing exercise presents original lower-case phrases. It measures the
-time in centiseconds, advances only for a correct character, counts wrong keys,
-and reports accuracy and correctly typed characters per minute. Q cancels at
-any stage; R restarts after the result. Empty `INKEY$` values do not count as
-characters. A zero-duration result has a safe denominator.
+The menu offers three lessons. Press 1/2/3 to select one or Space to begin the
+sequence:
+
+| Lesson | Exercise and feedback |
+| --- | --- |
+| FIND | Follow highlighted home-row keys, a semicolon and the digits. |
+| CASE | Match an original mixed-case sequence using Shift or Caps Lock; the guide highlights Shift for an uppercase target. |
+| TYPE | Copy one of four original sentences, with elapsed time, errors, accuracy and correct characters per minute. |
+
+A four-row keyboard drawing highlights the next required key in teal. A wrong
+key is marked in amber and counts as one error without advancing the target.
+Case matching is exact. The diagram is an independently drawn teaching guide,
+not an assertion that a particular Electron keyboard layout has been reproduced.
+Case feedback follows the character received; it does not inspect the host's
+physical modifier or Caps Lock state.
+
+Q exits at the menu, during practice and after a result. Tab returns to the
+lesson menu. After completion, R repeats the lesson and Space advances; after
+TYPE it selects the next sentence. Empty, multi-character and control input
+does not count as typing. Lessons reserve Q for exit and contain no Q target.
+Timing uses elapsed centiseconds, handles the signed TIME boundary and uses a
+safe denominator for a zero-duration result. Drawings and state updates remain
+separate so native tests can exercise the actual lesson rules.
+
+Public logic: `PROCkeyboardLesson(stage%,exercise%)`, `PROCtypeReset(target$)`,
+`PROCtypeKey(key$)`, `FNtypingAccuracy`, `FNtypingRate(centiseconds%)`, and
+`FNtypingElapsed(now%,then%)`. Rendering uses `PROCkeyboardMenu` and
+`PROCkeyboardDraw(elapsed%,finished%)`.
 
 ## BIORHYTHMS
 
@@ -117,7 +180,13 @@ waits, key reads or drawing.
 ## Validation
 
 Native BBC BASIC tests use the actual procedures from each program. They check
-century leap years, month/day rejection and ordinal date differences; legal,
+lesson progression, exact-case errors, empty/control input, rates and timer
+rollover; strict menu/time entry and shared-clock state; century leap years,
+month/day rejection and ordinal date differences; legal,
 unavailable, losing and winning river moves; turtle turns and first-edge
 clipping; and both reachable and unreachable maze searches with finite visit
 counts. Additional source checks verify the entry structure and licensing.
+SDL journeys must complete the three keyboard stages, accept cancellation and
+show readable controls. Packaged-launch acceptance must distinguish standalone
+exit from menu return, retain the menu page and clock, recover from missing
+companions, and check exact tokenized/source round trips for generated files.

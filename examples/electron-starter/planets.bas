@@ -4,7 +4,7 @@ PROCmain
 END
 
 DEF PROCmain
-LOCAL key$,start%,tick%,elapsed
+LOCAL key$,last%,now%,elapsed,oldview%
 MODE 1
 COLOUR 0,0
 COLOUR 1,6
@@ -14,14 +14,18 @@ COLOUR 3
 OFF
 PROCplanetsInit
 PROCplanetsHeading
-start%=TIME
+last%=TIME
 REPEAT
-elapsed=1.0*TIME-start%
+now%=TIME
+elapsed=1.0*now%-last%:last%=now%
 IF elapsed<0 elapsed=elapsed+4294967296
-tick%=elapsed MOD 4800
-PROCplanetsUpdate(tick%)
+PROCplanetsAdvance(elapsed)
+PROCplanetsUpdate(planetTick%)
 PROCplanetsDraw
 key$=FNplanetsUpper$(INKEY$(5))
+oldview%=planetView%
+PROCplanetsControl(key$)
+IF oldview%<>planetView% PROCplanetsHeading
 UNTIL key$="Q"
 ON
 ENDPROC
@@ -29,6 +33,7 @@ ENDPROC
 DEF PROCplanetsInit
 LOCAL i%
 DIM planetRadius(4),planetAngle(4),planetSpeed(4),planetX(4),planetY(4),planetDepth(4),planetSize%(4),planetOrder%(4)
+planetView%=1:planetTick%=0:planetPaused%=FALSE:planetSpeedScale%=1
 planetRadius(0)=0
 planetSize%(0)=44
 planetX(0)=640
@@ -40,6 +45,22 @@ planetAngle(i%)=i%*1.55
 planetSpeed(i%)=(5-i%)*2*PI/4800
 planetSize%(i%)=12+i%*5
 NEXT
+ENDPROC
+
+DEF PROCplanetsControl(key$)
+key$=FNplanetsUpper$(key$)
+IF key$="P" OR key$=" " planetPaused%=NOT planetPaused%
+IF key$="V" planetView%=1-planetView%
+IF key$="R" planetTick%=0
+IF key$="+" OR key$="=" planetSpeedScale%+=1
+IF key$="-" planetSpeedScale%-=1
+IF planetSpeedScale%<1 planetSpeedScale%=1
+IF planetSpeedScale%>4 planetSpeedScale%=4
+ENDPROC
+
+DEF PROCplanetsAdvance(elapsed)
+IF elapsed<=0 OR planetPaused% ENDPROC
+planetTick%=(planetTick%+elapsed*planetSpeedScale%) MOD 4800
 ENDPROC
 
 DEF PROCorbitPoint(radius,angle)
@@ -76,17 +97,28 @@ DEF PROCplanetsHeading
 CLS
 PRINT TAB(0,0);"PLANETS - orbits and depth"
 PRINT TAB(0,2);"Sizes and speeds are illustrative."
-PRINT TAB(0,3);"Farther bodies are drawn first."
-PRINT TAB(33,4);"Q quit"
-PRINT TAB(0,28);"Bodies: Luma  Tavi  Neri  Orin"
-PRINT TAB(0,29);"The star is included in depth order."
-PRINT TAB(0,30);"Watch a body pass behind the star."
+IF planetView%=0 THEN
+  PRINT TAB(0,3);"ORBIT VIEW: farther bodies drawn first"
+ELSE
+  PRINT TAB(0,3);"SPHERE VIEW: turning latitude grids"
+ENDIF
+PRINT TAB(0,29);"V view   P pause   +/- speed   R reset"
+PRINT TAB(0,30);"Q quit   Try both ways to show depth."
 ENDPROC
 
 DEF PROCplanetsDraw
 LOCAL i%,j%,body%,angle,radius
 GCOL 0,0
 RECTANGLE FILL 80,176,1120,624
+COLOUR 3
+PRINT TAB(0,27);"Speed ";planetSpeedScale%;"x  ";
+IF planetPaused% THEN PRINT "PAUSED "; ELSE PRINT "       ";
+IF planetView%=1 THEN
+  PROCwireSphere(460,500,216,planetTick%*PI/1200,1)
+  PROCwireSphere(874,496,150,-planetTick%*PI/800,3)
+  PROCwireSphere(732,320,100,planetTick%*PI/600,2)
+  ENDPROC
+ENDIF
 GCOL 0,1
 FOR i%=1 TO 4
 radius=planetRadius(i%)
@@ -102,6 +134,51 @@ FOR i%=0 TO 4
 body%=planetOrder%(i%)
 IF body%=0 PROCplanetsFrontOrbits
 PROCplanetBody(body%)
+NEXT
+ENDPROC
+
+DEF PROCwirePoint(radius,latitude,longitude)
+LOCAL x,y,z
+x=radius*COS(latitude)*SIN(longitude)
+y=radius*SIN(latitude)
+z=radius*COS(latitude)*COS(longitude)
+REM A fixed tilt exposes the poles; only the near hemisphere is drawn.
+wireX=x
+wireY=y*COS(0.32)+z*SIN(0.32)
+wireDepth=z*COS(0.32)-y*SIN(0.32)
+ENDPROC
+
+DEF PROCwireSphere(cx,cy,radius,phase,colour%)
+LOCAL band%,point%,visible%,latitude,longitude
+GCOL 0,0
+CIRCLE FILL cx,cy,radius+4
+GCOL 0,colour%
+CIRCLE cx,cy,radius
+FOR band%=-2 TO 2
+  latitude=band%*PI/6:visible%=FALSE
+  FOR point%=0 TO 32
+    longitude=point%*PI/16+phase
+    PROCwirePoint(radius,latitude,longitude)
+    IF wireDepth>=0 THEN
+      IF visible% THEN DRAW cx+wireX,cy+wireY ELSE MOVE cx+wireX,cy+wireY
+      visible%=TRUE
+    ELSE
+      visible%=FALSE
+    ENDIF
+  NEXT
+NEXT
+FOR band%=0 TO 7
+  longitude=band%*PI/4+phase:visible%=FALSE
+  FOR point%=0 TO 24
+    latitude=-PI/2+point%*PI/24
+    PROCwirePoint(radius,latitude,longitude)
+    IF wireDepth>=0 THEN
+      IF visible% THEN DRAW cx+wireX,cy+wireY ELSE MOVE cx+wireX,cy+wireY
+      visible%=TRUE
+    ELSE
+      visible%=FALSE
+    ENDIF
+  NEXT
 NEXT
 ENDPROC
 

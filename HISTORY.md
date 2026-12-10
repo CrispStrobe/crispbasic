@@ -1,8 +1,31 @@
 # CrispBASIC development history
 
-This history covers the compiler, runtime and delivery work recorded through 9 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
+This history covers the compiler, runtime and delivery work recorded through 10 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
 
 ## Electron-inspired starter collection
+
+### 10 December: activity and collection improvements
+
+Eleven activities gained substantial improvements: three keyboard lessons with
+a drawn guide; piano octave selection, accurate pitches, retained score and
+playback; sketch undo and step control; a 19-by-19 Gomoku board and starter
+selection; speed/pause controls and documented dot scoring in Dodgems;
+continuous lander flights and fuel rewards; a swept-collision Bugzap beam;
+palm-island animation and rotating wire spheres; and a returning launcher with
+shared elapsed clock time.
+
+Generated `menu/` companions return to the original menu page while canonical
+standalone source/token pairs stay unchanged by packaging. A real relocated
+launch test exposed that BBCSDL retains the initial `@dir$` across CHAIN; the
+adapter now uses that root directly. Tests cover multiple activities in one
+session, missing files, cancelled time entry and clock fractions. All seventeen
+standalone activity sources still emit for `wasm32-brickwright`; actual compiled
+browser execution is not claimed. Source/SDL captures, bounded state tests and
+the updated corpus boundaries are recorded in the
+[10 December qualification](validation/electron-starter-20261210/README.md).
+Historical gaps and BYE remain in [PLAN.md](PLAN.md).
+
+### 9 December: initial collection and original-screen review
 
 On 9 December the collection added new BSD-3-Clause implementations of all
 eighteen activities identified in descriptive sources for the Electron

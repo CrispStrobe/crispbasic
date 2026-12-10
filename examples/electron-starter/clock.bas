@@ -12,7 +12,9 @@ COLOUR 2,6
 COLOUR 3,1
 COLOUR 1
 OFF
+PROCclockRestore(TIME)
 REPEAT
+IF NOT clockShared% THEN
 CLS
 PRINT "CLOCK - set a time"
 PRINT "Enter numbers, or Q to finish."
@@ -24,14 +26,32 @@ IF m%<0 ON:ENDPROC
 s%=FNclockRead("Seconds (0-59): ",59)
 IF s%<0 ON:ENDPROC
 PROCclockSet(h%,m%,s%,TIME)
+ENDIF
 shown%=-1
 REPEAT
 PROCclockAdvance(TIME)
 IF clockSeconds%<>shown% PROCclockDraw:shown%=clockSeconds%
 key$=FNclockUpper$(INKEY$(5))
 UNTIL key$="Q" OR key$="R"
+PROCclockStore(TIME)
+clockShared%=FALSE
 UNTIL key$="Q"
 ON
+ENDPROC
+
+DEF PROCclockRestore(tick%)
+clockShared%=(Z%=&454C53 AND V%=&434C4B AND X%>=0 AND X%<86400)
+IF NOT clockShared% ENDPROC
+PROCclockSet(X% DIV 3600,(X% DIV 60) MOD 60,X% MOD 60,W%)
+PROCclockAdvance(tick%)
+ENDPROC
+
+DEF PROCclockStore(tick%)
+IF Z%<>&454C53 ENDPROC
+PROCclockAdvance(tick%)
+X%=clockSeconds%:V%=&434C4B
+REM Retain the fraction by storing the tick at the last whole second.
+W%=clockLastTick%-clockRemainder%
 ENDPROC
 
 DEF FNclockValid(h%,m%,s%)

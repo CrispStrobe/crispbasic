@@ -1,16 +1,23 @@
 # Electron-inspired starter programs
 
-Eighteen new BBC BASIC programs explore activities from the Acorn Electron
-Introductory Cassette. They are functional prototypes with newly designed
-screens and rules. They do not yet reproduce the original programs' presentation
-or complete behaviour. The source, instructions, geometry and sound choices are
-independently authored under BSD-3-Clause. Read the [provenance record](PROVENANCE.md),
-[coverage manifest](manifest.json) and [original screenshot review](VISUAL-REVIEW.md).
+Eighteen independently written BBC BASIC activities: games, drawing and music
+tools, animated demonstrations and keyboard lessons. The **10 December update**
+substantially improves eleven activities and makes the collection usable as one
+session: quit an activity to return to its menu, then choose another.
 
-## Run the collection
+![Current SDL screens](../../validation/electron-starter-20261210/preview.png)
 
-From a CrispBASIC checkout, install the [host build tools](https://github.com/CrispStrobe/crispbasic/blob/main/PORTABILITY.md)
-and Node.js 22 or later. Build the two runtimes once, then generate the package:
+These are BSD-3-Clause implementations inspired by the Acorn Electron
+Introductory Cassette. The code, instructions, geometry and sounds are newly
+authored. They remain adaptations rather than verified reproductions of every
+historical screen or rule. [Authorship](PROVENANCE.md) ·
+[Observed differences and current status](VISUAL-REVIEW.md) ·
+[Qualification](../../validation/electron-starter-20261210/README.md)
+
+## Start here
+
+Use Node.js 22 or later and the [host build tools](../../PORTABILITY.md).
+From the repository root, build both runtimes once and generate the collection:
 
 ```sh
 npm run build:native
@@ -19,108 +26,87 @@ npm run package:electron-starter
 node .build/electron-starter/run.mjs
 ```
 
-The native console runtime supplies the tokenizer. The full SDL runtime opens
-the interactive window and supplies graphics, keyboard input and sound. At the
-welcome screen, press a key; enter a number and press Return at the menu.
-N and Return show the other page. Q exits. Each activity explains its controls.
-After an activity exits, run the launcher again to choose another.
+The native console runtime supplies the tokenizer. Full BBCSDL supplies the
+interactive window, graphics, keyboard and sound.
 
-To start one activity directly:
+At the welcome screen, press a key. At the menu, enter a number and press
+**Return**. **N/P** changes page, **D** repeats the welcome and **T** sets the
+shared clock using `HH:MM:SS`. Commands also need Return. **Q in an activity
+returns to the same menu page; Q at the menu exits the collection.**
+
+Start a standalone activity directly:
 
 ```sh
-node .build/electron-starter/run.mjs clock
-node .build/electron-starter/run.mjs sketch
 node .build/electron-starter/run.mjs piano
+node .build/electron-starter/run.mjs gomoku
 node .build/electron-starter/run.mjs marslander
 ```
 
-Each generated `.bbc` has its readable `.bas` beside it. Edit the sources under
-`examples/electron-starter/` and rerun `npm run package:electron-starter` to
-update the package. Individual source files also run through
-`npm run run:sdl -- examples/electron-starter/clock.bas`; INTRO needs the
-packaged `.bbc` companions for its menu choices.
+Direct launches end at the host when you quit. Canonical source files also run
+without packaging:
 
-The package may be moved, including to a directory with spaces. Point
-`CRISP_BASIC_ROOT` at a CrispBASIC checkout with its full SDL runtime built:
+```sh
+npm run run:sdl -- examples/electron-starter/sketch.bas
+```
+
+INTRO itself needs its generated menu companions. The package can be moved,
+including to a path containing spaces. If it is outside the checkout, set the
+runtime location:
 
 ```sh
 CRISP_BASIC_ROOT=/path/to/crispbasic node /path/to/collection/run.mjs
 ```
 
-This package contains programs and source, not a standalone runtime or a tape
-image. It includes the source specifications, provenance, BSD licence and a
-SHA-256 inventory. The builder requires every generated program to decode
-exactly to the prepared original source, including numeric line references.
-Repeated builds with the same inputs and tokenizer produce identical package
-bytes and file metadata. Existing output is replaced only when it bears this
-packager's own manifest.
+The collection includes source and tokenized programs; it does not include a
+standalone runtime or an original-Electron tape image.
 
-## Activities
+## What to explore
 
-| Historical activity | Newly written implementation |
-| --- | --- |
-| INTRO | Animated welcome and two-page launcher for the whole collection. |
-| KEYBOARD | Key display and a short typing exercise with accuracy feedback. |
-| SKETCH | Bounded drawing canvas, movable cursor, pen toggle and selectable ink. |
-| PIANO | One-octave keyboard, highlighted notes and synthesized sound. |
-| DODGEMS | Grid-driving game with collectibles and moving hazards. |
-| BIORHYTHMS | Gregorian date validation and three illustrative sine curves. |
-| CLOCK | Settable analogue and digital clock with rollover handling. |
-| GOMOKU | Five-in-a-row board game against a simple computer opponent. |
-| MESSAGE | A newly written explanation of cassette sides and this collection. |
-| PATTERNS | Procedural geometric patterns with regeneration controls. |
-| MARSLANDER | Tilt, thrust, fuel and touchdown rules on newly designed terrain. |
-| BUGZAP | A small keyboard-controlled shooting game with new geometry. |
-| ISLAND | Animated coastal scene with hills, trees, a boat and waves. |
-| PLANETS | Invented orbit-and-depth illustration with occlusion. |
-| GREETER | A scripted greeting and response toy. |
-| RIVERGAME | Farmer, fox, chick and grain crossing puzzle. |
-| TURTLE | Drawing commands, pen-up motion, heading and a retained picture. |
-| SOLVER | Editable maze with a finite shortest-route search. |
+| Activity | What it offers | Main controls |
+| --- | --- | --- |
+| **INTRO** | Two-page activity browser, return to the same page, welcome demonstration and shared clock. | Number/command + Return; N/P, D, T, Q. |
+| **KEYBOARD** | Three lessons: find keys, match letter case, type a sentence. A drawn key guide highlights the next key; results show accuracy, mistakes and typing speed. | 1/2/3 select; Space starts/continues; R repeats; Tab returns to lessons. |
+| **SKETCH** | Three ink colours, pen-up travel, adjustable step size and undo of up to 512 retained strokes. | WASD/arrows move; P pen; 1/2/3 ink; +/- step; U undo; C clear. |
+| **PIANO** | Five selectable octaves, corrected pitch labels, the latest 24 notes with their octaves, and interruptible playback. | A W S E D F T G Y H U J K play; [ / ] or arrows change octave; N note printing; P playback; C clear. |
+| **DODGEMS** | Collect every dot while avoiding a rival. Choose speed, pause, complete boards and keep a session best. Starts paused so you can read the controls. | WASD/arrows steer; 1–9 or +/- speed; P/Space pause; R restart. |
+| **BIORHYTHMS** | Gregorian date validation and three illustrative sine curves. A mathematics exercise, with no health-prediction claim. | Enter dates; R repeat. |
+| **CLOCK** | Analogue and digital views with elapsed-time and midnight handling. Reuses time set in INTRO while other activities run. | R sets a new time. |
+| **GOMOKU** | A 19 × 19 cell board, red/white counters, choice of first player, tactical opponent and a flashing winning line. | Choose first player as labelled; WASD/arrows move; Space/Return place; R rematch; F choose starter again. |
+| **MESSAGE** | An original explanation of cassette sides and the modern collection. | Key to continue. |
+| **PATTERNS** | Bounded eightfold geometric designs. | N new pattern; R reseed. |
+| **MARSLANDER** | Filled Martian terrain and a small craft. Land gently, earn speed-based points, refuel and take off for the next site. | Y/X or A/D tilt; Space/W thrust; N take off after landing; P pause; R restart. |
+| **BUGZAP** | Small white sprites and a long collision-tested beam, with rounds, accuracy and a session best. | Z/X or A/D move; Space/W fire; P pause; R restart. |
+| **ISLAND** | A compact palm island, cyan sky and dark-blue sea that changes with time. | P pause; T add wind; B show/hide the optional boat. |
+| **PLANETS** | Rotating wire spheres plus an orbit view with correctly ordered overlap. Sizes and speeds are illustrative. | V view; P pause; +/- speed; R reset animation. |
+| **GREETER** | A scripted conversation toy with a remembered name and greeting style. | Follow its numbered/letter choices. |
+| **RIVERGAME** | Farmer, fox, chicken and grain crossing puzzle. | 0 empty boat; F/C/G cargo; R restart. |
+| **TURTLE** | Retained drawing from movement and turn commands. | F/B distance; L/R angle; U/D pen; C clear; H help. |
+| **SOLVER** | Editable maze and animated finite shortest-route search. | WASD move; Space wall; B/E endpoints; P search; C clear; R reset. |
 
-BIORHYTHMS explicitly treats its curves as a historical mathematics exercise;
-it makes no health prediction. The PLANETS bodies, sizes and speeds are
-illustrative. The implementation rules are recorded in the
-[graphics](specs/graphics.md), [games](specs/games.md), and
-[teaching](specs/teaching.md) specifications.
+**Q exits every activity.** For TURTLE and line-entry prompts, press Return too.
+For games, high scores last for the current activity run, including its
+restarts; they are not saved to disk. Piano playback uses a fixed tempo rather
+than recording keystroke timing. When Sketch reaches 512 strokes it asks you to
+undo, clear or lift the pen; it does not silently drop old drawing data.
 
-The original English INTRO menu visibly lists fifteen main programs, including
-**BYE** after PLANETS. With the four book activities, this reconciles the
-advertised nineteen names. **BYE is identified but not implemented.** The exact
-physical tape edition and its directory remain unverified. The manifest keeps
-nineteen identified names separate from the eighteen implemented prototypes.
+## Learn by editing
 
-The screenshot review found substantial differences: GOMOKU's board dimensions
-and counter placement, KEYBOARD's staged keyboard lesson, PIANO's octave controls
-and retained score, MARSLANDER's filled terrain, and ISLAND's scene composition.
-Those observations are outstanding implementation work, not passing fidelity
-checks. The review also identifies activities for which a suitable original
-screenshot was not found.
+Change the `.bas` files in this directory, then run them directly or rebuild
+with `npm run package:electron-starter`. The programs separate input/rendering
+from named state procedures so their rules can be read and exercised on their
+own. The [game](specs/games.md), [graphics/music](specs/graphics.md) and
+[teaching](specs/teaching.md) specifications explain those interfaces and bounds.
 
-## Qualification
+The package keeps every canonical `.bas` byte-for-byte, with a matching `.bbc`
+that decodes exactly to its prepared source. It also contains **17 generated
+`menu/` source/token pairs**, whose small return adapter serves the launcher.
+They are alternate entry points for the same activities, not extra activities.
+Keeping that adapter separate preserves standalone compilation for the
+Brickwright WASM application target. Generated source is visible beside its
+binary, and the package manifest hashes every shipped file. Repeated builds
+with the same inputs and tokenizer are reproducible.
 
-On 9 December 2026, the collection was exercised on Linux x64 using CrispBASIC's
-pinned native and full BBCSDL runtimes:
-
-- Source checks cover the manifest, all eighteen sources and their specifications.
-- Native tests call the actual BASIC procedures: game rules and restarts, date
-  boundaries, clock rollover, drawing state, a complete river crossing,
-  finite maze search and bounded turtle storage.
-- Full SDL tests run every actual interactive entry point with input and exit;
-  graphics checks read back fourteen populated frames, and the audio test
-  records changing piano samples from the SDL mixer.
-- Packaging checks cover exact source round trips, numeric line references,
-  direct binary CHAIN loading, integrity hashes, reproducible output and
-  preservation of an existing package after a failed build.
-- Launcher checks start the generated INTRO and its first four companions from
-  a relocated directory with spaces, and check recovery from a missing file.
-- Screenshot review of the **new implementations** checked welcome/menu pages,
-  games, clocks, drawings, charts and puzzles. It found and corrected text
-  clipping, turtle cursor trails and obscured maze markers beyond what the
-  state tests detected. The subsequent original-screen comparison is recorded
-  separately in [VISUAL-REVIEW.md](VISUAL-REVIEW.md).
-
-Reproduce the checks after building both runtimes:
+## Verification and remaining gaps
 
 ```sh
 npm run test:electron-starter
@@ -128,17 +114,22 @@ npm run test:electron-starter:sdl
 npm run test:electron-starter:launcher
 ```
 
-The source checks also run in `npm test`; logic and packaging checks in
-`npm run test:native`; and SDL checks in `npm run test:bundle:sdl-native`.
-The selected Linux x64/ARM64 SDL CI jobs additionally exercise the generated
-launcher. A local Linux x64 result does not itself qualify the other CI hosts.
+The Linux x64 checks execute the real BASIC rules and interactive SDL entry
+points, inspect populated frames, record piano audio, round-trip both kinds of
+packaged source and exercise real relocated launcher journeys. Tests also
+check that all **17 standalone activities emit successfully for
+`wasm32-brickwright`**. Emission does not by itself qualify compiled execution
+or browser input/audio. Browser runtime work is tracked in
+[PR #152](https://github.com/CrispStrobe/crispbasic/pull/152).
 
-The programs target modern full BBCSDL. They use modern language and graphics
-features and have not been qualified for BBC BASIC II, an original 32 KB
-Electron, CrispBASIC Compact, the independent compiler, or the browser host.
-Original hardware and cassette-image work, BYE, historical presentation and
-behaviour, and Brickwright adoption remain in [PLAN.md](https://github.com/CrispStrobe/crispbasic/blob/main/PLAN.md).
+The [manifest](manifest.json) keeps **19 identified historical names** distinct
+from **18 implemented activities**. **BYE is still unimplemented**: its name is
+known, but its original closing sequence needs observation. Other outstanding
+work includes cassette-specific DODGEMS topology, historical timing/physics,
+remaining teaching/demo observations, consumer adoption and platform coverage.
+The [visual status](VISUAL-REVIEW.md) and [active plan](../../PLAN.md) name the gaps.
 
-The package contains no Acorn ROMs, extracted fonts, historical screens, music
-or cassette binaries. Runtime fonts and synthesis remain subject to the
-runtime's own notices; this collection's licence does not relicense them.
+The collection has not been qualified for BBC BASIC II, a 32 KB Electron,
+CrispBASIC Compact, or a new cassette image. No Acorn ROMs, extracted fonts,
+historical screenshots, music or cassette binaries are included. Runtime fonts
+and synthesis retain their own notices.

@@ -49,9 +49,12 @@ and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 The [starter collection](examples/electron-starter/README.md) contains eighteen
 new BSD-3-Clause programs: games, drawing and music tools, animated demonstrations
 and teaching activities. Build the full SDL runtime and the collection package
-to explore them through its menu. The sources and presentation are independently
-authored; original Electron hardware compatibility remains unqualified.
-These are functional prototypes. The [original screenshot review](examples/electron-starter/VISUAL-REVIEW.md)
+to explore them through its menu. The December 10 update adds return-to-menu
+navigation, a shared clock, three keyboard lessons, piano recording/replay,
+sketch undo, a 19-by-19 Gomoku board, richer games and new island/sphere scenes.
+[Current screenshots and checks](validation/electron-starter-20261210/README.md)
+record the work. The sources and presentation are independently authored;
+original Electron hardware compatibility remains unqualified. These remain adaptations. The [original screenshot review](examples/electron-starter/VISUAL-REVIEW.md)
 records presentation and behaviour gaps, and identifies the still-unimplemented
 nineteenth activity, BYE.
 

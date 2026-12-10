@@ -5,6 +5,16 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {runBasic, suiteRoot} from './helpers/electron-starter.mjs';
 
+test('intro clock entry and command folding reject malformed input without changing empty input', async t => {
+    const result = await runBasic(t, 'intro', `
+PRINT LEN(FNmenuUpper$(""));" ";FNmenuUpper$("nPq1")
+PRINT FNmenuClockValid("00:00:00");" ";FNmenuClockValid("23:59:59")
+PRINT FNmenuClockValid("24:00:00");" ";FNmenuClockValid("12:60:00");" ";FNmenuClockValid("12:00:60")
+PRINT FNmenuClockValid("12-00-00");" ";FNmenuClockValid("a2:00:00");" ";FNmenuClockValid("1:00:00");" ";FNmenuClockValid("")
+`);
+    assert.deepEqual(result.text.trim().split(/\s+/), ['0', 'NPQ1', '-1', '-1', '0', '0', '0', '0', '0', '0', '0']);
+});
+
 const lines = result => result.text.replace(/\r\n/g, '\n').trim().split('\n');
 
 test('teaching programs identify their licence and expose a separate main procedure', async () => {
@@ -50,6 +60,38 @@ PROCtypeReset("test"):PROCtypeKey("Q")
 PRINT STR$(typingQuit%);",";STR$(typingGood%);",";STR$(typingErrors%)
 `);
     assert.deepEqual(lines(result), ['1,1,0', '2,1,-1', '-1,2,12000', '-1,0,0']);
+});
+
+test('keyboard lessons separate key finding, exact case, and sentence practice', async t => {
+    const result = await runBasic(t, 'keyboard', `
+PROCkeyboardLesson(1,0)
+PRINT STR$(keyboardStage%);",";typingTarget$
+FOR i%=1 TO LEN(typingTarget$):PROCtypeKey(MID$(typingTarget$,i%,1)):NEXT
+PRINT STR$(typingDone%);",";STR$(typingErrors%)
+PROCkeyboardLesson(2,0):PROCtypeKey("A"):PROCtypeKey("a"):PROCtypeKey("a"):PROCtypeKey("A")
+PRINT STR$(typingGood%);",";STR$(typingErrors%);",";STR$(typingDone%)
+PROCkeyboardLesson(3,2)
+PRINT STR$(keyboardStage%);",";typingTarget$
+PROCtypeKey("ab")
+PRINT STR$(typingGood%);",";STR$(typingErrors%)
+PROCkeyboardLesson(0,0)
+PRINT STR$(keyboardStage%);",";STR$(typingGood%);",";STR$(typingErrors%)
+`);
+    assert.deepEqual(lines(result), [
+        '1,asdfjkl;1234567890', '-1,0', '2,2,0',
+        '3,slow and steady fingers find a rhythm', '0,0', '1,0,0'
+    ]);
+});
+
+test('keyboard guide identifies letter keys and handles the signed timer boundary', async t => {
+    const result = await runBasic(t, 'keyboard', `
+PRINT FNkeyboardKey$("a");",";FNkeyboardKey$("A");",";FNkeyboardKey$("!");",";FNkeyboardKey$(" ")
+PRINT STR$(FNkeyboardShift("A"));",";STR$(FNkeyboardShift("a"));",";STR$(FNkeyboardShift(""))
+PRINT STR$(FNtypingElapsed(-2147483596,2147483600));",";STR$(FNtypingElapsed(350,100))
+PROCtypeReset("")
+PRINT STR$(typingDone%);",";STR$(FNtypingAccuracy);",";STR$(FNtypingRate(0))
+`);
+    assert.deepEqual(lines(result), ['A,A,1, ', '-1,0,0', '100,250', '-1,1,0']);
 });
 
 test('rivergame rejects absent cargo without moving and follows a complete safe solution', async t => {

@@ -1,6 +1,36 @@
-# Original-screen comparison — 9 December 2026
+# Original-screen comparison and implementation status
 
-## Finding
+## Implementation update — 10 December 2026
+
+The table below supersedes the **current prototype** descriptions in the
+archived 9 December comparison. Changes use the recorded observations and
+[User Guide chapter 4](https://www.acornelectron.co.uk/ugs/electron/acorn_computers/ug-english/chapter004_eng.html),
+with newly written code, text and geometry. No historical image is shipped.
+[Current SDL captures and qualification](../../validation/electron-starter-20261210/README.md)
+show the actual new output, not historical reference screens.
+
+| Activity | Implemented since the comparison | Still not established |
+| --- | --- | --- |
+| INTRO / CLOCK | Cohesive menu, return from activities, retained menu page and elapsed shared time. Standalone clock entry remains available. | Exact historical welcome/time-entry sequence and clock presentation. |
+| KEYBOARD | Drawn key guide and separate find-key, exact-case and timed sentence lessons. | Complete physical Electron keyboard diagram and original lesson content/order/timing. |
+| SKETCH | Visible palette and pen controls, adjustable step size, retained colours and undo. | Readable original controls, exact tool/palette behaviour. |
+| PIANO | Octaves 3–7, retained 24-note score with octave digits, note-print toggle and fixed-tempo replay; corrected C4 pitch. | Original key mapping, musical layout and note-print timing. Replay is a new feature. |
+| DODGEMS | Adjustable speed, pause, one point per dot plus one per cleared board; session best. | Cassette-specific track topology, original opponent behaviour and forced turns at excessive speed. The new street lattice is retained. |
+| GOMOKU | 19-by-19 cells enclosed by twenty lines per axis, centred red/white counters, choice of starter, flashing winning line. | Original AI, exact layout/timing. Our explicitly labelled Y/N question is from the player's perspective. |
+| MARSLANDER | Filled red terrain, small yellow craft, landing-speed rewards up to 5,000, +30 fuel and continued takeoff toward a separated landing site. | Original terrain, physics, collision thresholds and score interpolation. Our alternate-pad objective and limits are specified separately. |
+| BUGZAP | Sparse black playfield, small white sprites, long beam with matching swept collision checks. | Original movement, firing cadence and outcomes. Statistics, pause and best score are new. |
+| ISLAND | Compact island with palm silhouettes, cyan sky and dark-blue animated sea with rough periods. | Exact historical composition/animation. The optional boat is a new addition. |
+| PLANETS | Large rotating wire-grid spheres, with the original new orbit demonstration retained as a second view. | Firm program attribution and full original sequence. The new projection/geometry is independently authored. |
+| BYE | No implementation added. | Its visible closing sequence and exit behaviour still need observation. |
+| Other activities | Existing implementations retained. | Earlier gaps below still apply to BIORHYTHMS, MESSAGE and the four book activities; PATTERNS attribution remains open. |
+
+Source and SDL checks establish modern runtime behaviour. Successful
+`wasm32-brickwright` C emission for the seventeen standalone activities is
+recorded separately; it is not a browser-execution or historical-fidelity result.
+
+## Archived observation record — 9 December 2026
+
+### Finding before the implementation update
 
 The eighteen implemented programs are independently authored **functional
 prototypes**. Their first validation inspected only their own output. The
@@ -57,9 +87,9 @@ describes four additional book activities; the book collection identifies them
 as GREETER, RIVERGAME, TURTLE and SOLVER. This reconciles the advertised count.
 Only BYE's name has been established here, not its complete closing sequence.
 
-## Comparison against the current implementations
+## Comparison against the 9 December implementations
 
-The prototype column describes our source and generated SDL frames. An absent
+The prototype column describes the 9 December source and generated SDL frames. An absent
 HUD or control in one historical frame does not prove that the original never
 shows it. A menu entry establishes a name, not a gameplay screenshot.
 

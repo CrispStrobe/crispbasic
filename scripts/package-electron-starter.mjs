@@ -17,6 +17,24 @@ const jsonBytes = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const expectedListing = prepared => prepared.lines.map(line =>
     `${line.basicLine} ${line.text.replace(/^[ \t]+/, '')}`).join('\n') + '\n';
 
+/** A separately shipped menu companion; standalone sources stay unchanged. */
+export function starterMenuSource(source) {
+    const entry = /^PROCmain\r?\nEND$/m;
+    if (!entry.test(source) || source.includes('PROCstarterMenuReturn')) {
+        throw new Error('Menu companions require one PROCmain / END entry and an unused return procedure name');
+    }
+    return source.replace(entry, 'PROCmain\nPROCstarterMenuReturn\nEND').trimEnd() + `
+
+REM Generated menu adapter. @dir$ remains the initial INTRO directory.
+DEF PROCstarterMenuReturn
+IF Z%<>&454C53 ENDPROC
+ON ERROR LOCAL Z%=0:PRINT "Menu unavailable. Run INTRO again.":ENDPROC
+SOUND OFF
+CHAIN @dir$+"intro.bbc"
+ENDPROC
+`;
+}
+
 /** Use the actual native tokenizer; original source is loaded but never run. */
 export async function tokenizeStarterSource(source, {filename = 'program.bas', native = {}} = {}) {
     const prepared = prepareSource(source, {filename});
@@ -184,14 +202,22 @@ export async function packageElectronStarter({sourceDir = starterSourceDirectory
     const files = new Map(inputs);
     files.set('LICENSE', await readFile(join(root, 'LICENSE')));
     files.set('run.mjs', Buffer.from(launcher));
+    const menuPrograms = [];
     for (const program of manifest.programs) {
         files.set(program.id + '.bbc', await tokenizeStarterSource(inputs.get(program.file).toString('utf8'),
             {filename: program.file, native}));
+        if (program.id !== 'intro') {
+            const source = starterMenuSource(inputs.get(program.file).toString('utf8'));
+            const path = `menu/${program.id}`;
+            files.set(path + '.bas', Buffer.from(source));
+            files.set(path + '.bbc', await tokenizeStarterSource(source, {filename: path + '.bas', native}));
+            menuPrograms.push({id: program.id, source: path + '.bas', file: path + '.bbc', standaloneSource: program.file});
+        }
     }
     const executable = resolve(native.executable || join(root, '.build/crispbasic-native'));
     const receipt = {
         schemaVersion: 1, format, license: 'BSD-3-Clause', entryPoint: 'intro.bbc', timestampEpoch: 0,
-        sourceManifest: 'manifest.json', launcher: 'run.mjs',
+        sourceManifest: 'manifest.json', launcher: 'run.mjs', menuPrograms,
         tokenizer: {method: 'native-save-exact-round-trip', nativeExecutableSha256: digest(await readFile(executable))},
         files: [...files].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([path, bytes]) =>
             ({path, bytes: bytes.length, sha256: digest(bytes), mode: path === 'run.mjs' ? '0755' : '0644'}))

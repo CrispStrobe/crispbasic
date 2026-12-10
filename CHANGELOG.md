@@ -9,6 +9,14 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Substantially improve eleven [Electron starter activities](examples/electron-starter/README.md):
+  returning launcher and shared clock, staged keyboard lessons, piano octaves
+  and retained score/playback, sketch undo/step controls, a 19-by-19 Gomoku board,
+  adjustable Dodgems speed, continuous lander flights, a swept-collision Bugzap
+  beam, palm-island animation and rotating wire spheres. Generated menu
+  companions preserve the canonical standalone sources and their WASM application
+  compilation route. [Qualification](validation/electron-starter-20261210/README.md)
+
 - Compiler refusals for interactive graphics on text-console targets now name
   the construct (`INKEY$ reads the keyboard while the program runs`, `SOUND
   plays sound`, `MOVE uses the graphics screen or window`), the refused route,
