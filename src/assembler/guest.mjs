@@ -23,7 +23,7 @@ function directive(id, n) {
     throw new RangeError('Data directive or operand out of range');
 }
 
-export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstructions} = {}) {
+export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstructions, trace = false} = {}) {
     for (const fn of [onAssembly, onGuestStep, onGuestCall])
         if (fn !== undefined && typeof fn !== 'function') throw new TypeError('Expected a guest callback');
     const memory = new Uint8Array(65536);
@@ -85,25 +85,43 @@ export function createGuest6502({onAssembly, onGuestStep, onGuestCall, maxInstru
             if (!block || dest + bytes.length > block[1])
                 throw new RangeError('Assembler output outside DIM arena');
             memory.set(bytes, dest);
-            const row = {pc, dest, opt, line, basicLine, column, bytes};
-            if (onGuestStep) source.set(dest, row);
+            const row = {pc, dest, opt, line, basicLine, column, bytes, id};
+            if (trace || onGuestStep) source.set(dest, row);
             onAssembly?.({...row, bytes: bytes.slice()});
             return bytes.length;
         } catch (error) {
-            throw new Error('Assembly at line ' + line + ':' + column + ' (BASIC ' + basicLine + '): ' + error.message);
+            throw Object.assign(new Error('Assembly at line ' + line + ':' + column +
+                ' (BASIC ' + basicLine + '): ' + error.message),
+            {line, basicLine, column, code: error.code ?? 'asm-output'});
         }
     }
-    function call(pc, a, x, y, c, line) {
+    function startCall(pc, a, x, y, c, line) {
         if (pc < start || pc >= top) throw new RangeError('Guest entry outside DIM arena at line ' + line);
-        const cpu = createNMOS6502Call({memory, pc, a, x, y, c, maxInstructions, executable: allocations});
-        const result = cpu.run(onGuestStep && (step => {
-            const row = source.get(step.before.pc);
-            const current = row && row.bytes.length === step.bytes.length &&
-                row.bytes.every((v, i) => v === step.bytes[i]);
-            onGuestStep({...step, line, source: current ? {...row, bytes: row.bytes.slice()} : null});
-        }));
+        return createNMOS6502Call({memory, pc, a, x, y, c, maxInstructions, executable: allocations});
+    }
+    function mapped(step, line) {
+        const row = source.get(step.before.pc);
+        const current = row && row.bytes.length === step.bytes.length &&
+            row.bytes.every((v, i) => v === step.bytes[i]);
+        return {...step, line, source: current ? {...row, bytes: row.bytes.slice()} : null};
+    }
+    function finish(result, pc, line) {
         onGuestCall?.({...result, entry: pc, line, memory: memory.slice()});
         return result.result;
     }
-    return {alloc, load, store, emit, call};
+    function call(pc, a, x, y, c, line) {
+        const cpu = startCall(pc, a, x, y, c, line);
+        return finish(cpu.run(onGuestStep && (step => onGuestStep(mapped(step, line)))), pc, line);
+    }
+    // A source interpreter can suspend the caller and the actual CPU together.
+    // The compiled host keeps its synchronous fast path.
+    function* beginCall(pc, a, x, y, c, line) {
+        const cpu = startCall(pc, a, x, y, c, line);
+        for (;;) {
+            const step = cpu.step(), done = step.after.done;
+            yield mapped(step, line);
+            if (done) return finish(cpu.snapshot(), pc, line);
+        }
+    }
+    return {alloc, load, store, emit, call, beginCall, copyMemory: () => memory.slice()};
 }

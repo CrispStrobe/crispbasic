@@ -251,3 +251,30 @@ ENDPROC`);
     assert.deepEqual(lines(result), ['22', '42', '99']);
     assert.deepEqual([...ram.slice(0x601, 0x607)], [4, 7, 4, 0, 7, 4]);
 });
+
+test('6502 sign reversal round-trips both signs at every nonzero BBC exponent', async t => {
+    const bytes = await build(t, `DIM code% 31
+P%=code%
+[OPT 2
+LDA &601:STA &70:LDA &602:STA &71
+LDY #1:LDA (&70),Y:EOR #&80:STA (&70),Y:RTS
+]
+FOR exponent%=-128 TO 126
+FOR sign%=-1 TO 1 STEP 2
+x=sign%*1.625*2^exponent%
+y=x
+CALL code%,x
+IF x<>-y THEN PRINT exponent%
+NEXT
+NEXT
+PRINT 1
+END`);
+    let calls = 0;
+    const result = await runCompiledWasm(bytes, {assembler, onGuestCall({memory}) {
+        // 1.625 has normalized fraction 0.1101 (binary). The high bit is the sign.
+        assert.deepEqual([...memory.slice(0x700, 0x705)], [1 + (calls >> 1), calls % 2 ? 0xd0 : 0x50, 0, 0, 0]);
+        ++calls;
+    }});
+    assert.equal(calls, 510);
+    assert.deepEqual(lines(result), ['1']);
+});
