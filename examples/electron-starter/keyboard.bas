@@ -1,5 +1,6 @@
 REM SPDX-License-Identifier: BSD-3-Clause
 REM Original new work: adaptive drills, spaced recall, finger analysis and daily charts.
+lang%=0
 PROCmain
 END
 
@@ -116,10 +117,10 @@ CASE stage% OF
   WHEN 2:target$="aA sS dD fF zZ"
   WHEN 3
     CASE exercise% MOD 4 OF
-      WHEN 0:target$="a small step starts a long journey"
-      WHEN 1:target$="bright stars shine over calm water"
-      WHEN 2:target$="slow and steady fingers find a rhythm"
-      OTHERWISE:target$="write a line and watch it come alive"
+      WHEN 0:target$=FNtr$("a small step starts a long journey","Heute gehe ich ein wenig weiter.")
+      WHEN 1:target$=FNtr$("bright stars shine over calm water","Sterne spiegeln sich im stillen See.")
+      WHEN 2:target$=FNtr$("slow and steady fingers find a rhythm","Meine Finger tippen im Takt.")
+      OTHERWISE:target$=FNtr$("write a line and watch it come alive","Schreib eine Zeile und starte sie.")
     ENDCASE
   WHEN 4
     target$="1! 4$ 5% 7& 9( 0)"
@@ -250,81 +251,81 @@ IF ASC(key$)>=97 AND ASC(key$)<=122 THEN =FALSE
 DEF FNkeyboardHint$(next$)
 IF keyboardStage%=6 THEN
   CASE typingGood% OF
-    WHEN 0:="With Caps Lock off, type a small a."
-    WHEN 1:="Turn Caps Lock on. Type three As."
-    WHEN 4:="Turn Caps Lock off. Type a small a."
-    OTHERWISE:="Keep typing A without holding Shift."
+    WHEN 0:=FNtr$("With Caps Lock off, type a small a.","Caps Lock aus. Tippe ein kleines a.")
+    WHEN 1:=FNtr$("Turn Caps Lock on. Type three As.","Caps Lock an. Tippe dreimal A.")
+    WHEN 4:=FNtr$("Turn Caps Lock off. Type a small a.","Caps Lock aus. Tippe ein kleines a.")
+    OTHERWISE:=FNtr$("Keep typing A without holding Shift.","Tippe weiter A, ohne Shift zu halten.")
   ENDCASE
 ENDIF
-IF next$=" " THEN ="Press the space bar between groups."
+IF next$=" " THEN =FNtr$("Press the space bar between groups.","Zwischen den Gruppen Leertaste tippen.")
 IF keyboardStage%=5 THEN
-  IF keyboardReview% THEN ="Read your result. Press Space."
-  ="Find the key. Either case is fine."
+  IF keyboardReview% THEN =FNtr$("Read your result. Press Space.","Lies das Ergebnis. Dann Leertaste.")
+  =FNtr$("Find the key. Either case is fine.","Finde die Taste. Groß oder klein.")
 ENDIF
-IF FNkeyboardShift(next$) THEN ="Hold Shift and press "+FNkeyboardKey$(next$)+" together."
+IF FNkeyboardShift(next$) THEN =FNtr$("Hold Shift and press ","Halte Shift und drücke ")+FNkeyboardKey$(next$)+FNtr$(" together."," dazu.")
 IF keyboardStage%>=7 THEN =FNfinger$(next$)
-IF keyboardStage%=2 THEN ="Release Shift for the small letter."
-IF keyboardStage%=4 THEN ="Type the digit without Shift."
-IF keyboardStage%=3 THEN ="Follow the line. Spaces count too."
-="Caps Lock off. Type the teal key."
+IF keyboardStage%=2 THEN =FNtr$("Release Shift for the small letter.","Für Kleinbuchstaben Shift loslassen.")
+IF keyboardStage%=4 THEN =FNtr$("Type the digit without Shift.","Tippe die Ziffer ohne Shift.")
+IF keyboardStage%=3 THEN =FNtr$("Follow the line. Spaces count too.","Tippe den Satz mit Leerzeichen.")
+=FNtr$("Caps Lock off. Type the teal key.","Caps Lock aus. Türkise Taste tippen.")
 
 DEF FNkeyboardFeedback$(next$)
 LOCAL message$
 IF keyboardStage%=5 THEN
-  IF NOT keyboardReview% THEN ="The key lights after your answer."
-  IF NOT keyboardWrong% THEN ="Found "+keyboardLast$+" in "+FNtimeLabel$(typingLastTime%)+"."
-  IF keyboardLast$=" " THEN ="Expected "+next$+". You pressed SPACE."
-  ="Expected "+next$+". You pressed "+keyboardLast$+"."
+  IF NOT keyboardReview% THEN =FNtr$("The key lights after your answer.","Die Taste leuchtet nach der Eingabe.")
+  IF NOT keyboardWrong% THEN =FNtr$("Found ","Gefunden: ")+keyboardLast$+" in "+FNtimeLabel$(typingLastTime%)+"."
+  IF keyboardLast$=" " THEN =FNtr$("Expected ","Gesucht: ")+next$+FNtr$(". You pressed SPACE.",". Du hast LEER gedrückt.")
+  =FNtr$("Expected ","Gesucht: ")+next$+FNtr$(". You pressed ",". Getippt: ")+keyboardLast$+"."
 ENDIF
-IF keyboardLast$="" THEN ="Teal shows the key to press next."
+IF keyboardLast$="" THEN =FNtr$("Teal shows the key to press next.","Türkis zeigt die nächste Taste.")
 IF keyboardWrong% THEN
-  IF ASC(next$)>=97 AND ASC(next$)<=122 AND FNkeyboardKey$(next$)=keyboardLast$ THEN ="Try lower case. Check Caps Lock."
-  IF next$=" " THEN ="A space is needed here."
-  IF keyboardLast$=" " THEN ="You typed a space. Try "+next$+"."
-  ="You typed "+keyboardLast$+". Try "+next$+"."
+  IF ASC(next$)>=97 AND ASC(next$)<=122 AND FNkeyboardKey$(next$)=keyboardLast$ THEN =FNtr$("Try lower case. Check Caps Lock.","Klein schreiben. Ist Caps Lock aus?")
+  IF next$=" " THEN =FNtr$("A space is needed here.","Hier fehlt ein Leerzeichen.")
+  IF keyboardLast$=" " THEN =FNtr$("You typed a space. Try ","Leerzeichen getippt. Versuche ")+next$+"."
+  =FNtr$("You typed ","Getippt: ")+keyboardLast$+FNtr$(". Try ",". Versuche ")+next$+"."
 ENDIF
 IF keyboardStage%=6 THEN
-  IF FNkeyboardShift(keyboardLast$) THEN ="Received an upper-case letter."
-  ="Received a lower-case letter."
+  IF FNkeyboardShift(keyboardLast$) THEN =FNtr$("Received an upper-case letter.","Das war ein Großbuchstabe.")
+  =FNtr$("Received a lower-case letter.","Das war ein Kleinbuchstabe.")
 ENDIF
-IF keyboardLast$=" " THEN ="Space received. Keep going!"
-message$="Matched "+keyboardLast$+"."
-IF next$=" " THEN =message$+" Next is a space."
-=message$+" Next is "+next$+"."
+IF keyboardLast$=" " THEN =FNtr$("Space received. Keep going!","Leerzeichen erkannt. Weiter so!")
+message$=FNtr$("Matched ","Richtig: ")+keyboardLast$+"."
+IF next$=" " THEN =message$+FNtr$(" Next is a space."," Jetzt ein Leerzeichen.")
+=message$+FNtr$(" Next is "," Weiter mit ")+next$+"."
 
 DEF PROCkeyboardMenu
 LOCAL reviews%
 CLS
 COLOUR 2
-PRINT TAB(1,0);"KEYBOARD         L layout   ";FNlayoutName$
+PRINT TAB(1,0);FNtr$("KEYBOARD         L layout   ","KEYBOARD        L Belegung  ");FNlayoutName$
 COLOUR 1
-PRINT TAB(1,2);"1  Find the keys     4  Symbols"
-PRINT TAB(1,4);"2  Hold Shift        5  Timed hunt"
-PRINT TAB(1,6);"3  Type a line       6  Caps Lock"
+PRINT TAB(1,2);FNtr$("1  Find the keys     4  Symbols","1  Tasten finden    4  Sonderzeichen")
+PRINT TAB(1,4);FNtr$("2  Hold Shift        5  Timed hunt","2  Shift halten     5  Auf Zeit")
+PRINT TAB(1,6);FNtr$("3  Type a line       6  Caps Lock","3  Satz tippen      6  Feststelltaste")
 COLOUR 2
-PRINT TAB(1,8);"7  My coach          8  Finger course"
-PRINT TAB(1,10);"9  My progress       0  My own line"
+PRINT TAB(1,8);FNtr$("7  My coach          8  Finger course","7  Mein Training     8  Fingerkurs")
+PRINT TAB(1,10);FNtr$("9  My progress       0  My own line","9  Fortschritt       0  Eigener Text")
 COLOUR 1
-PRINT TAB(1,11);"Space starts at 1      Q quits"
+PRINT TAB(1,11);FNtr$("Space starts at 1      Q quits","Leertaste startet bei 1      Q Ende")
 keyboardLast$="":keyboardWrong%=FALSE
 keyboardStage%=0:typingGood%=0
 PROCkeyboardDiagram("a")
 reviews%=FNreviewsDue
 COLOUR 2
-PRINT TAB(1,27);"9 then H history or F finger drills"
+PRINT TAB(1,27);FNtr$("9 then H history or F finger drills","9 dann H Verlauf oder F Fingerübungen")
 COLOUR 1
 IF reviews%>0 THEN
   COLOUR 3
-  PRINT TAB(1,28);"Due now ";STR$(reviews%);"    7 starts review"
+  PRINT TAB(1,28);FNtr$("Due now ","Fällig ");STR$(reviews%);FNtr$("    7 starts review","    7 zum Wiederholen")
   COLOUR 1
 ELSE
   IF learn%(0)=0 THEN
-    PRINT TAB(1,28);"L cycles UK, US and German guides."
+    PRINT TAB(1,28);FNtr$("L cycles UK, US and German guides.","L wechselt zwischen UK, US und DE.")
   ELSE
-    PRINT TAB(1,28);"Lessons ";STR$(learn%(0));"   Clean ";STR$(learn%(5))
+    PRINT TAB(1,28);FNtr$("Lessons ","Übungen ");STR$(learn%(0));FNtr$("   Clean ","   Perfekt ");STR$(learn%(5))
   ENDIF
 ENDIF
-PRINT TAB(1,30);"Tab returns here during practice."
+PRINT TAB(1,30);FNtr$("Tab returns here during practice.","Mit Tab kommst du hierher zurück.")
 ENDPROC
 
 DEF PROCkeyboardDraw(elapsed%,finished%)
@@ -334,15 +335,15 @@ COLOUR 2
 PRINT TAB(1,0);"KEYBOARD                    ";FNlayoutName$
 COLOUR 1
 CASE keyboardStage% OF
-  WHEN 1:heading$="1 / FIND     Home row and digits"
-  WHEN 2:heading$="2 / CASE     Shift for one letter"
-  WHEN 3:heading$="3 / TYPE     Try a sentence"
-  WHEN 4:heading$="4 / SYMBOLS  Two signs on one key"
-  WHEN 5:heading$="5 / HUNT     Find twelve keys"
-  WHEN 6:heading$="6 / LOCK     Capitals in a row"
-  WHEN 7:heading$="7 / COACH    "+coachAim$
-  WHEN 8:heading$="8 / FINGERS  "+STR$(courseStep%+1)+"/10  "+FNcourseName$(courseStep%)
-  WHEN 10:heading$="0 / COPY     Your own text"
+  WHEN 1:heading$=FNtr$("1 / FIND     Home row and digits","1 / FINDEN   Grundreihe und Ziffern")
+  WHEN 2:heading$=FNtr$("2 / CASE     Shift for one letter","2 / SHIFT    Groß und klein")
+  WHEN 3:heading$=FNtr$("3 / TYPE     Try a sentence","3 / TIPPEN   Einen Satz schreiben")
+  WHEN 4:heading$=FNtr$("4 / SYMBOLS  Two signs on one key","4 / ZEICHEN  Zwei auf einer Taste")
+  WHEN 5:heading$=FNtr$("5 / HUNT     Find twelve keys","5 / TEMPO    Zwölf Tasten finden")
+  WHEN 6:heading$=FNtr$("6 / LOCK     Capitals in a row","6 / CAPS     Mehrere Großbuchstaben")
+  WHEN 7:heading$=FNtr$("7 / COACH    ","7 / TRAINING ")+coachAim$
+  WHEN 8:heading$=FNtr$("8 / FINGERS  ","8 / FINGER   ")+STR$(courseStep%+1)+"/10  "+FNcourseName$(courseStep%)
+  WHEN 10:heading$=FNtr$("0 / COPY     Your own text","0 / ABSCHRIFT   Dein eigener Text")
 ENDCASE
 PRINT TAB(1,2);heading$
 next$=MID$(typingTarget$,typingGood%+1,1)
@@ -351,23 +352,23 @@ IF finished% THEN
   IF keyboardStage%=8 THEN
     IF coursePassed% THEN
       IF courseStep%=9 THEN
-        PRINT TAB(1,4);"Course complete! Space restarts."
+        PRINT TAB(1,4);FNtr$("Course complete! Space restarts.","Kurs geschafft! Leer beginnt neu.")
       ELSE
-        PRINT TAB(1,4);"Passed! Next drill unlocked."
+        PRINT TAB(1,4);FNtr$("Passed! Next drill unlocked.","Geschafft! Nächste Übung ist frei.")
       ENDIF
     ELSE
-      PRINT TAB(1,4);"Try again. Aim for 95% accuracy."
+      PRINT TAB(1,4);FNtr$("Try again. Aim for 95% accuracy.","Noch einmal. Ziel sind 95% Treffer.")
     ENDIF
   ELSE
-    PRINT TAB(1,4);"Lesson complete. Check your results."
+    PRINT TAB(1,4);FNtr$("Lesson complete. Check your results.","Geschafft! Sieh dir das Ergebnis an.")
   ENDIF
 ELSE
   PRINT TAB(1,4);FNkeyboardHint$(next$)
 ENDIF
 IF keyboardStage%=5 AND NOT finished% THEN
-  PRINT TAB(1,6);"Find    ";next$
+  PRINT TAB(1,6);FNtr$("Find    ","Suche   ");next$
   COLOUR 2
-  PRINT TAB(1,7);"So far  ";LEFT$(typingTarget$,typingGood%)
+  PRINT TAB(1,7);FNtr$("So far  ","Bisher  ");LEFT$(typingTarget$,typingGood%)
 ELSE
   PRINT TAB(1,6);typingTarget$
   COLOUR 2
@@ -378,31 +379,31 @@ PROCkeyboardStats(elapsed%)
 IF keyboardStage%=5 AND NOT keyboardReview% next$=""
 IF keyboardStage%>=7 THEN
   COLOUR 2
-  PRINT TAB(1,11);"Streak ";STR$(roundStreak%);"   Best run ";STR$(roundBest%)
+  PRINT TAB(1,11);FNtr$("Streak ","In Folge ");STR$(roundStreak%);FNtr$("   Best run ","   Rekord ");STR$(roundBest%)
 ENDIF
 PROCkeyboardDiagram(next$)
 COLOUR 1
 IF finished% THEN
-  action$="next lesson"
-  IF keyboardStage%=3 action$="next sentence"
-  IF keyboardStage%=5 action$="new keys"
-  IF keyboardStage%=7 action$="new drill"
-  IF keyboardStage%=8 AND NOT coursePassed% action$="retry"
-  IF keyboardStage%=8 AND courseStep%=9 AND coursePassed% action$="restart"
-  IF keyboardStage%=10 action$="menu"
+  action$=FNtr$("next lesson","weiter")
+  IF keyboardStage%=3 action$=FNtr$("next sentence","neuer Satz")
+  IF keyboardStage%=5 action$=FNtr$("new keys","neue Tasten")
+  IF keyboardStage%=7 action$=FNtr$("new drill","neue Übung")
+  IF keyboardStage%=8 AND NOT coursePassed% action$=FNtr$("retry","nochmals")
+  IF keyboardStage%=8 AND courseStep%=9 AND coursePassed% action$=FNtr$("restart","Neustart")
+  IF keyboardStage%=10 action$=FNtr$("menu","Menü")
   COLOUR 2
-  PRINT TAB(1,28);"Space ";action$;"     R repeat"
+  PRINT TAB(1,28);FNtr$("Space ","Leertaste ");action$;FNtr$("     R repeat","   R wiederholen")
   COLOUR 1
-  PRINT TAB(1,30);"Tab lessons    Q quit"
+  PRINT TAB(1,30);FNtr$("Tab lessons    Q quit","Tab Lektionen    Q Ende")
 ELSE
   feedback$=FNkeyboardFeedback$(next$)
   IF keyboardWrong% COLOUR 3
   PRINT TAB(1,28);LEFT$(feedback$,38)
   COLOUR 1
   IF keyboardStage%>=7 THEN
-    PRINT TAB(1,30);"Tab lessons    You can type Q here"
+    PRINT TAB(1,30);FNtr$("Tab lessons    You can type Q here","Tab Lektionen    Q kannst du tippen")
   ELSE
-    PRINT TAB(1,30);"Tab lessons    Q quit"
+    PRINT TAB(1,30);FNtr$("Tab lessons    Q quit","Tab Lektionen    Q Ende")
   ENDIF
 ENDIF
 ENDPROC
@@ -410,14 +411,14 @@ ENDPROC
 DEF PROCkeyboardStats(elapsed%)
 LOCAL last$,average$,row$
 COLOUR 1
-row$="Correct "+STR$(typingGood%)+"/"+STR$(LEN(typingTarget$))+"   Errors "+STR$(typingErrors%)+"   "+STR$(elapsed% DIV 100)+"s"
+row$=FNtr$("Correct ","Richtig ")+STR$(typingGood%)+"/"+STR$(LEN(typingTarget$))+FNtr$("   Errors ","   Fehler ")+STR$(typingErrors%)+"   "+STR$(elapsed% DIV 100)+"s"
 PRINT TAB(1,9);LEFT$(row$+STRING$(38," "),38)
 IF keyboardStage%=5 THEN
   last$="--":average$="--"
   IF typingGood%>0 last$=FNtimeLabel$(typingLastTime%):average$=FNtimeLabel$(FNmeanTime)
-  row$="Last "+last$+"     Average "+average$
+  row$=FNtr$("Last ","Zuletzt ")+last$+FNtr$("     Average ","   Mittel ")+average$
 ELSE
-  row$="Accuracy "+STR$(INT(FNtypingAccuracy*100+0.5))+"%     "+STR$(INT(FNtypingRate(elapsed%)))+" chars/min"
+  row$=FNtr$("Accuracy ","Treffer ")+STR$(INT(FNtypingAccuracy*100+0.5))+"%     "+STR$(INT(FNtypingRate(elapsed%)))+FNtr$(" chars/min"," Zeichen/min")
 ENDIF
 PRINT TAB(1,10);LEFT$(row$+STRING$(38," "),38)
 ENDPROC
@@ -458,7 +459,7 @@ PROCkeyboardCap(296,184,224,"CAPS",colour%)
 colour%=0
 IF keyboardWrong% AND last$=" " colour%=3
 IF next$=" " colour%=2
-PROCkeyboardCap(528,184,456,"SPACE",colour%)
+PROCkeyboardCap(528,184,456,FNtr$("SPACE","LEER"),colour%)
 PROCkeyboardCap(992,184,224,"TAB",0)
 ENDPROC
 
@@ -570,7 +571,7 @@ IF LEN(key$)<>1 OR INSTR(keySet$,key$)=0 THEN =0
 =8+4*(INSTR(keySet$,key$)-1)
 
 DEF FNkeyName$(key$)
-IF key$=" " THEN ="SPACE"
+IF key$=" " THEN =FNtr$("SPACE","LEER")
 =key$
 
 REM Earlier due dates come first. After the scheduled reviews, tackle
@@ -627,13 +628,13 @@ FOR j%=1 TO 4
     ENDIF
   NEXT
   IF j%=1 THEN
-    coachAim$="Explore new keys"
-    IF best%>10000 coachAim$="Retry "+FNkeyName$(pick$)
-    IF best%>200000 coachAim$="Review "+FNkeyName$(pick$)
-    IF best%>=2000 AND best%<10000 coachAim$="Build speed on "+FNkeyName$(pick$)
-    IF best%<1500 coachAim$="Polish "+FNkeyName$(pick$)
+    coachAim$=FNtr$("Explore new keys","Neue Tasten")
+    IF best%>10000 coachAim$=FNtr$("Retry ","Übe ")+FNkeyName$(pick$)
+    IF best%>200000 coachAim$=FNtr$("Review ","Wiederhole ")+FNkeyName$(pick$)
+    IF best%>=2000 AND best%<10000 coachAim$=FNtr$("Build speed on ","Flüssiger mit ")+FNkeyName$(pick$)
+    IF best%<1500 coachAim$=FNtr$("Polish ","Festige ")+FNkeyName$(pick$)
     IF focusFinger%>=0 coachAim$=FNfingerName$(focusFinger%)
-    IF focusKey$<>"" coachAim$="Focus on "+FNkeyName$(pick$):focusKey$=""
+    IF focusKey$<>"" coachAim$=FNtr$("Focus on ","Schwerpunkt ")+FNkeyName$(pick$):focusKey$=""
   ENDIF
   keys$+=pick$
 NEXT
@@ -647,36 +648,36 @@ NEXT
 
 DEF FNcourseName$(step%)
 CASE step% OF
-  WHEN 0:="Index fingers"
-  WHEN 1:="Home row"
-  WHEN 2:="Middle reaches"
-  WHEN 3:="Upper row"
-  WHEN 4:="Lower row"
-  WHEN 5:="Alternating hands"
-  WHEN 6:="Numbers"
+  WHEN 0:=FNtr$("Index fingers","Zeigefinger")
+  WHEN 1:=FNtr$("Home row","Grundreihe")
+  WHEN 2:=FNtr$("Middle reaches","Mitte")
+  WHEN 3:=FNtr$("Upper row","Obere Reihe")
+  WHEN 4:=FNtr$("Lower row","Untere Reihe")
+  WHEN 5:=FNtr$("Alternating hands","Hände wechseln")
+  WHEN 6:=FNtr$("Numbers","Ziffern")
   WHEN 7:="Shift"
-  WHEN 8:="Punctuation"
-  OTHERWISE:="Final challenge"
+  WHEN 8:=FNtr$("Punctuation","Satzzeichen")
+  OTHERWISE:=FNtr$("Final challenge","Abschluss")
 ENDCASE
 
 DEF FNcourseLine$(step%)
 CASE step% OF
   WHEN 0:="fj jf ff jj fjfj jfjf"
-  WHEN 1:="asdf jkl fdsa lkj fall flask"
+  WHEN 1:=FNtr$("asdf jkl fdsa lkj fall flask","asdf jkl fdsa lkj fall glas")
   WHEN 2
-    IF FNkeyboardLayout(0)=2 THEN ="fg jh rt zu vb nm hug grunt"
-    ="fg jh rt yu vb nm hug grunt"
+    IF FNkeyboardLayout(0)=2 THEN =FNtr$("fg jh rt zu vb nm hug grunt","fg jh rt zu vb nm gut bunt")
+    =FNtr$("fg jh rt yu vb nm hug grunt","fg jh rt yu vb nm gut bunt")
   WHEN 3
-    IF FNkeyboardLayout(0)=2 THEN ="qwer tzui op quiet tower"
-    ="qwer tyui op quiet tower"
+    IF FNkeyboardLayout(0)=2 THEN =FNtr$("qwer tzui op quiet tower","qwer tzui op quer wort")
+    =FNtr$("qwer tyui op quiet tower","qwer tyui op quer wort")
   WHEN 4
-    IF FNkeyboardLayout(0)=2 THEN ="yxcv bnm zoom mix van box"
-    ="zxcv bnm zoom mix van box"
-  WHEN 5:="ask him to jump over the gate"
+    IF FNkeyboardLayout(0)=2 THEN =FNtr$("yxcv bnm zoom mix van box","yxcv bnm yoga nix box")
+    =FNtr$("zxcv bnm zoom mix van box","zxcv bnm yoga nix box")
+  WHEN 5:=FNtr$("ask him to jump over the gate","der ball rollt durch das tor")
   WHEN 6:="f4 j7 15 60 28 39 0123456789"
-  WHEN 7:="aA fF kK zZ Quiz Jazz Walk"
-  WHEN 8:="Wait, stop. Go! 50% (1-2)"
-  OTHERWISE:="Quick, 7 birds fly 42 miles!"
+  WHEN 7:=FNtr$("aA fF kK zZ Quiz Jazz Walk","aA fF kK zZ Quiz Jazz Wald")
+  WHEN 8:=FNtr$("Wait, stop. Go! 50% (1-2)","Halt, stopp. Los! 50% (1-2)")
+  OTHERWISE:=FNtr$("Quick, 7 birds fly 42 miles!","Quiz, 7 mal 6 ergibt 42!")
 ENDCASE
 
 REM The expected key determines the finger at the time it was practised.
@@ -700,28 +701,28 @@ IF INSTR("9OL.",key$)>0 THEN =6
 
 DEF FNfinger$(next$)
 CASE FNfingerNumber(next$) OF
-  WHEN 0:="Left little finger. Return to A."
-  WHEN 1:="Left ring finger. Return to S."
-  WHEN 2:="Left middle finger. Return to D."
-  WHEN 3:="Left index finger. Return to F."
-  WHEN 4:="Right index finger. Return to J."
-  WHEN 5:="Right middle finger. Return to K."
-  WHEN 6:="Right ring finger. Return to L."
-  WHEN 7:="Right little finger. Reach past L."
-  OTHERWISE:="Press the space bar between groups."
+  WHEN 0:=FNtr$("Left little finger. Return to A.","Links kleiner Finger, zurück zu A.")
+  WHEN 1:=FNtr$("Left ring finger. Return to S.","Links Ringfinger, zurück zu S.")
+  WHEN 2:=FNtr$("Left middle finger. Return to D.","Links Mittelfinger, zurück zu D.")
+  WHEN 3:=FNtr$("Left index finger. Return to F.","Links Zeigefinger, zurück zu F.")
+  WHEN 4:=FNtr$("Right index finger. Return to J.","Rechts Zeigefinger, zurück zu J.")
+  WHEN 5:=FNtr$("Right middle finger. Return to K.","Rechts Mittelfinger, zurück zu K.")
+  WHEN 6:=FNtr$("Right ring finger. Return to L.","Rechts Ringfinger, zurück zu L.")
+  WHEN 7:=FNtr$("Right little finger. Reach past L.","Rechts kleiner Finger, neben L.")
+  OTHERWISE:=FNtr$("Press the space bar between groups.","Zwischen den Gruppen Leertaste tippen.")
 ENDCASE
 
 DEF FNfingerName$(number%)
 CASE number% OF
-  WHEN 0:="Left little"
-  WHEN 1:="Left ring"
-  WHEN 2:="Left middle"
-  WHEN 3:="Left index"
-  WHEN 4:="Right index"
-  WHEN 5:="Right middle"
-  WHEN 6:="Right ring"
-  WHEN 7:="Right little"
-  OTHERWISE:="Thumb"
+  WHEN 0:=FNtr$("Left little","Links klein")
+  WHEN 1:=FNtr$("Left ring","Links Ring")
+  WHEN 2:=FNtr$("Left middle","Links Mittel")
+  WHEN 3:=FNtr$("Left index","Links Zeige")
+  WHEN 4:=FNtr$("Right index","Rechts Zeige")
+  WHEN 5:=FNtr$("Right middle","Rechts Mittel")
+  WHEN 6:=FNtr$("Right ring","Rechts Ring")
+  WHEN 7:=FNtr$("Right little","Rechts klein")
+  OTHERWISE:=FNtr$("Thumb","Daumen")
 ENDCASE
 
 REM A packed review entry has the due day in the high decimal places,
@@ -814,20 +815,20 @@ LOCAL key$,notice%
 ownLine$="":notice%=FALSE
 CLS
 COLOUR 2
-PRINT TAB(1,1);"MY OWN LINE     Up to 36 characters"
+PRINT TAB(1,1);FNtr$("MY OWN LINE     Up to 36 characters","EIGENER TEXT      Bis zu 36 Zeichen")
 COLOUR 1
-PRINT TAB(1,4);"Write a phrase you want to practise."
-PRINT TAB(1,6);"Letters A-Z, digits and spaces"
-PRINT TAB(1,7);"Punctuation    ;,.!$%&()-"
-PRINT TAB(1,17);"Backspace erases one character."
-PRINT TAB(1,19);"Enter starts practice. Tab cancels."
-PRINT TAB(1,22);"Your line stays in this session."
+PRINT TAB(1,4);FNtr$("Write a phrase you want to practise.","Schreibe etwas, das du üben willst.")
+PRINT TAB(1,6);FNtr$("Letters A-Z, digits and spaces","Buchstaben A-Z, Ziffern, Leerzeichen")
+PRINT TAB(1,7);FNtr$("Punctuation    ;,.!$%&()-","Zeichen        ;,.!$%&()-")
+PRINT TAB(1,17);FNtr$("Backspace erases one character.","Rücktaste löscht ein Zeichen.")
+PRINT TAB(1,19);FNtr$("Enter starts practice. Tab cancels.","Enter startet. Tab bricht ab.")
+PRINT TAB(1,22);FNtr$("Your line stays in this session.","Der Text wird nicht gespeichert.")
 REPEAT
   COLOUR 2
   PRINT TAB(1,11);LEFT$(ownLine$+"_"+STRING$(36," "),37)
   COLOUR 3
   PRINT TAB(1,14);STRING$(37," ")
-  IF notice% PRINT TAB(1,14);"Use the keys above. Limit 36."
+  IF notice% PRINT TAB(1,14);FNtr$("Use the keys above. Limit 36.","Nur diese Zeichen. Maximal 36.")
   COLOUR 1
   REPEAT
     key$=INKEY$(10)
@@ -902,7 +903,7 @@ ENDPROC
 DEF PROCresetBook
 LOCAL key$,i%
 COLOUR 3
-PRINT TAB(1,30);"Erase all practice data? Y yes / N no"
+PRINT TAB(1,30);FNtr$("Erase all practice data? Y yes / N no","Alle Daten löschen? Y ja / N nein")
 REPEAT
   key$=FNkeyboardKey$(INKEY$(10))
 UNTIL key$="Y" OR key$="N" OR key$=CHR$(9)
@@ -923,10 +924,10 @@ ENDWHILE
 =days%
 
 DEF FNdayAgo$(stamp%)
-IF practiceDay%=1 THEN ="This run"
-IF practiceDay%=stamp% THEN ="Today"
-IF practiceDay%=stamp%+1 THEN ="Yesterday"
-=STR$(practiceDay%-stamp%)+" days ago"
+IF practiceDay%=1 THEN =FNtr$("This run","Dieser Lauf")
+IF practiceDay%=stamp% THEN =FNtr$("Today","Heute")
+IF practiceDay%=stamp%+1 THEN =FNtr$("Yesterday","Gestern")
+=STR$(practiceDay%-stamp%)+FNtr$(" days ago"," Tage her")
 
 DEF FNrateLabel$(base%)
 LOCAL rate%
@@ -938,24 +939,24 @@ DEF PROChistoryPage(selected%,days%)
 LOCAL i%,base%,peak%,x%,accuracy%,speed%,entries%,age$
 CLS
 COLOUR 2
-PRINT TAB(1,0);"HISTORY    Practice days ";STR$(days%);"/28"
+PRINT TAB(1,0);FNtr$("HISTORY    Practice days ","VERLAUF    Übungstage ");STR$(days%);"/28"
 COLOUR 1
 IF days%=0 THEN
-  PRINT TAB(1,9);"Try a lesson to start your chart."
+  PRINT TAB(1,9);FNtr$("Try a lesson to start your chart.","Eine Übung startet dein Diagramm.")
 ELSE
   entries%=435+5*selected%
   age$=FNdayAgo$(learn%(entries%))
-  PRINT TAB(1,2);age$;TAB(19,2);"Lessons ";FNshort$(learn%(entries%+4))
-  PRINT TAB(1,3);"Hits ";FNshort$(learn%(entries%+1));"   Misses ";FNshort$(learn%(entries%+2))
+  PRINT TAB(1,2);age$;TAB(19,2);FNtr$("Lessons ","Übungen ");FNshort$(learn%(entries%+4))
+  PRINT TAB(1,3);FNtr$("Hits ","Treffer ");FNshort$(learn%(entries%+1));FNtr$("   Misses ","   Fehler ");FNshort$(learn%(entries%+2))
   peak%=0
   FOR i%=0 TO days%-1
     speed%=FNpracticeRate(436+i%*5)
     IF speed%>peak% peak%=speed%
   NEXT
   COLOUR 2
-  PRINT TAB(1,5);"Accuracy ";STR$(FNpracticePercent(entries%+1));"%";TAB(24,5);"Max 100%"
+  PRINT TAB(1,5);FNtr$("Accuracy ","Treffer ");STR$(FNpracticePercent(entries%+1));"%";TAB(24,5);"Max 100%"
   COLOUR 3
-  PRINT TAB(1,14);FNrateLabel$(entries%+1);" chars/min";TAB(24,14);"Max ";STR$(peak%)
+  PRINT TAB(1,14);FNrateLabel$(entries%+1);FNtr$(" chars/min"," Zeichen/min");TAB(24,14);"Max ";STR$(peak%)
   GCOL 0,1
   MOVE 80,612:DRAW 1200,612
   MOVE 80,324:DRAW 1200,324
@@ -973,21 +974,21 @@ ELSE
     ENDIF
   NEXT
   COLOUR 1
-  PRINT TAB(1,23);"Older";TAB(31,23);"Latest"
-  IF days%>1 PRINT TAB(1,25);"Left / Right   Inspect a day"
-  IF practiceDay%=1 PRINT TAB(1,25);"Browser keeps charts across days."
+  PRINT TAB(1,23);FNtr$("Older","Älter");TAB(31,23);FNtr$("Latest","Neu")
+  IF days%>1 PRINT TAB(1,25);FNtr$("Left / Right   Inspect a day","Links / Rechts    Tag ansehen")
+  IF practiceDay%=1 PRINT TAB(1,25);FNtr$("Browser keeps charts across days.","Im Browser siehst du mehrere Tage.")
 ENDIF
 COLOUR 2
-PRINT TAB(1,28);"F Fingers    7 Coach    Tab Back"
+PRINT TAB(1,28);FNtr$("F Fingers    7 Coach    Tab Back","F Finger    7 Üben    Tab Zurück")
 ENDPROC
 
 DEF PROCfingerPage(selected%)
 LOCAL i%,base%,accuracy%,row%,colour%
 CLS
 COLOUR 2
-PRINT TAB(1,0);"FINGERS        ";FNlayoutName$
+PRINT TAB(1,0);FNtr$("FINGERS        ","FINGER         ");FNlayoutName$
 COLOUR 1
-PRINT TAB(1,2);"Target        Accuracy       chars/min"
+PRINT TAB(1,2);FNtr$("Target        Accuracy       chars/min","Finger        Treffer      Zeichen/min")
 FOR i%=0 TO 8
   row%=4+2*i%:base%=408+i%*3
   accuracy%=FNpracticePercent(base%)
@@ -1009,20 +1010,20 @@ FOR i%=0 TO 8
   PRINT TAB(32,row%);FNrateLabel$(base%)
 NEXT
 base%=408+3*selected%
-PRINT TAB(1,22);"Hits ";FNshort$(learn%(base%));"   Misses ";FNshort$(learn%(base%+1))
-PRINT TAB(1,24);"Up/Down choose. Enter trains finger."
-PRINT TAB(1,26);"Amber marks accuracy below 95%."
+PRINT TAB(1,22);FNtr$("Hits ","Treffer ");FNshort$(learn%(base%));FNtr$("   Misses ","   Fehler ");FNshort$(learn%(base%+1))
+PRINT TAB(1,24);FNtr$("Up/Down choose. Enter trains finger.","Auf/Ab wählen. Enter übt den Finger.")
+PRINT TAB(1,26);FNtr$("Amber marks accuracy below 95%.","Gelb bei weniger als 95% Treffern.")
 COLOUR 2
-PRINT TAB(1,28);"H History    7 Coach    Tab Back"
+PRINT TAB(1,28);FNtr$("H History    7 Coach    Tab Back","H Verlauf   7 Üben    Tab Zurück")
 ENDPROC
 
 DEF FNreviewLabel$(slot%)
 LOCAL due%
 due%=FNreviewDay(slot%)
 IF due%=0 THEN =""
-IF due%<=practiceDay% THEN ="Due now"
-IF due%=practiceDay%+1 THEN ="Due tomorrow"
-="In "+STR$(due%-practiceDay%)+" days"
+IF due%<=practiceDay% THEN =FNtr$("Due now","Jetzt fällig")
+IF due%=practiceDay%+1 THEN =FNtr$("Due tomorrow","Morgen fällig")
+="In "+STR$(due%-practiceDay%)+FNtr$(" days"," Tagen")
 
 DEF PROCprogressPage(cursor%)
 LOCAL total%,accuracy%,i%,row%,slot%,key$,delay$,pages%,page%
@@ -1034,17 +1035,17 @@ pages%=1
 IF rankCount%>0 pages%=(rankCount%+8) DIV 9
 CLS
 COLOUR 2
-PRINT TAB(1,0);"MY PROGRESS   ";STR$(page%+1);"/";STR$(pages%)
+PRINT TAB(1,0);FNtr$("MY PROGRESS   ","FORTSCHRITT   ");STR$(page%+1);"/";STR$(pages%)
 IF rankCount%>0 PRINT TAB(22,0);FNreviewLabel$(rank%(cursor%))
 COLOUR 1
-PRINT TAB(1,2);"Lessons ";STR$(learn%(0));"   Clean ";STR$(learn%(5))
-PRINT TAB(1,3);"Hits ";FNshort$(learn%(1));"   Misses ";FNshort$(learn%(2))
-PRINT TAB(1,4);"Accuracy ";STR$(accuracy%);"%   ";STR$(learn%(3) DIV 100);"s"
-PRINT TAB(1,5);"Best clean rate ";FNshort$(learn%(4));" chars/min"
+PRINT TAB(1,2);FNtr$("Lessons ","Übungen ");STR$(learn%(0));FNtr$("   Clean ","   Perfekt ");STR$(learn%(5))
+PRINT TAB(1,3);FNtr$("Hits ","Treffer ");FNshort$(learn%(1));FNtr$("   Misses ","   Fehler ");FNshort$(learn%(2))
+PRINT TAB(1,4);FNtr$("Accuracy ","Treffer ");STR$(accuracy%);"%   ";STR$(learn%(3) DIV 100);"s"
+PRINT TAB(1,5);FNtr$("Best clean rate ","Fehlerfrei ");FNshort$(learn%(4));FNtr$(" chars/min"," Zeichen/min")
 COLOUR 2
-PRINT TAB(1,7);"Key     Hits   Misses   Time    Review"
+PRINT TAB(1,7);FNtr$("Key     Hits   Misses   Time    Review","Taste  Treffer Fehler  Zeit    Übrig")
 COLOUR 1
-IF rankCount%=0 PRINT TAB(1,11);"Start with 1 or try the coach."
+IF rankCount%=0 PRINT TAB(1,11);FNtr$("Start with 1 or try the coach.","Starte mit 1 oder dem Training.")
 FOR i%=0 TO 8
   IF page%*9+i%<rankCount% THEN
     row%=9+i%*2:slot%=rank%(page%*9+i%)
@@ -1060,15 +1061,20 @@ FOR i%=0 TO 8
   ENDIF
 NEXT
 COLOUR 1
-PRINT TAB(1,27);"Review falls with each clean hit."
+PRINT TAB(1,27);FNtr$("Review falls with each clean hit.","Übrig sinkt bei jedem Soforttreffer.")
 COLOUR 2
-PRINT TAB(1,26);"H History and charts   F Fingers"
+PRINT TAB(1,26);FNtr$("H History and charts   F Fingers","H Verlauf und Grafiken   F Finger")
 COLOUR 1
-IF rankCount%>0 PRINT TAB(1,28);"Up/Down select. Enter drills that key."
+IF rankCount%>0 PRINT TAB(1,28);FNtr$("Up/Down select. Enter drills that key.","Auf/Ab wählen. Enter übt diese Taste.")
 COLOUR 2
-PRINT TAB(1,29);"7 Coach   P Page   X Reset   Tab Back"
+PRINT TAB(1,29);FNtr$("7 Coach   P Page   X Reset   Tab Back","7 Üben  P Seite  X Löschen  Tab Menü")
 ENDPROC
 
 DEF FNshort$(n%)
 IF n%>999999 THEN =STR$(n% DIV 1000)+"k"
 =STR$(n%)
+
+REM Set lang% at the top to 0 for English or 1 for Deutsch.
+DEF FNtr$(en$,de$)
+IF lang%=1 THEN =de$
+=en$

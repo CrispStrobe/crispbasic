@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import test from 'node:test';
-import {germanStarterSource} from '../scripts/electron-starter-locale.mjs';
 import {runSDL} from './helpers/electron-starter-sdl.mjs';
-import {suiteRoot} from './helpers/electron-starter.mjs';
 
 test('KEYBOARD progress pages, selected practice and reset confirmation work from the real menu', async t => {
     const {text} = await runSDL(t, 'keyboard', '', {
@@ -26,10 +23,9 @@ test('KEYBOARD personal text handles editing, Q, unsupported keys, repeat and ca
 });
 
 test('KEYBOARD German course progresses, practises a selected key and resumes after Tab', async t => {
-    const dictionary = JSON.parse(await readFile(new URL('de/keyboard.json', suiteRoot), 'utf8'));
-    const {text} = await runSDL(t, 'keyboard', 'PROCmain', {
-        keys: '8fj jf ff jj fjfj jfjf\t9\x8a\r\t8\tQ',
-        transformDefinitions: source => germanStarterSource(source, 'keyboard', dictionary)
+    const {text} = await runSDL(t, 'keyboard', '', {
+        main: true, keys: '8fj jf ff jj fjfj jfjf\t9\x8a\r\t8\tQ',
+        de: true
     });
     assert.match(text, /1\/10  Zeigefinger[\s\S]*Geschafft![\s\S]*FORTSCHRITT/);
     assert.match(text, /7 \/ TRAINING Schwerpunkt (?:f|j|LEER)[\s\S]*2\/10  Grundreihe/);
@@ -66,10 +62,9 @@ test('KEYBOARD moves between charts, training, a selected finger and a confirmed
 });
 
 test('KEYBOARD German review queue and chart navigation use the same practice data', async t => {
-    const dictionary = JSON.parse(await readFile(new URL('de/keyboard.json',suiteRoot),'utf8'));
     const {text} = await runSDL(t, 'keyboard', twoDays + '\nPROCmain', {
         keys: '9h\x88f\t7a\t9q',
-        transformDefinitions: source => germanStarterSource(source,'keyboard',dictionary)
+        de: true
     });
     assert.match(text,/Fällig 1[\s\S]*Übungstage 2\/28[\s\S]*Gestern[\s\S]*Treffer 50%[\s\S]*FINGER/);
     assert.match(text,/7 \/ TRAINING Wiederhole a[\s\S]*In 3 Tagen/);

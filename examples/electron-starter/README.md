@@ -43,7 +43,9 @@ open a text field on a touch device. Select **Edit BASIC** below the display
 to change the whole program. Start runs your version. Try changing the first
 `pianoTempo%=150` to `pianoTempo%=90` and replaying the same tune. Use
 **Restore** to undo your changes or **Save .bas** to download the listing.
-Each language has its own drafts in memory until the page reloads.
+The download includes both languages. Change `lang%=0` to `lang%=1`
+near the top and run it to see German. The editor keeps separate drafts
+for the two starting languages until the page reloads.
 
 ### Practise with a learner profile
 
@@ -362,23 +364,50 @@ small and large Solver layouts, change Bugzap's streak-bonus cap, or adjust the 
 practice sentences. Change one thing, run it, and compare what you expected
 with what you see. Keep a copy of the working source before experimenting.
 
-The package keeps every canonical `.bas` byte-for-byte, with a matching `.bbc`
-that decodes exactly to its prepared source. Each language has 19 main files
-and 18 generated `menu/` companions with a guarded return to its own INTRO.
-The 74 source/token pairs cover 19 activities. The `de-` prefix selects
-German. Edit the canonical English source and the corresponding dictionary
-in [de](de/activities.json) before rebuilding. German activity summaries,
-controls and challenges live in `de/activities.json`. Each other dictionary
-matches complete quoted strings in one BASIC file, including padding.
-The build rejects stale keys and unrepresentable replacement strings.
-Do not translate key codes, program names, procedure names or file paths.
-The generated `de-*.bas` files are useful for experiments but the next build
-replaces them.
+### Edit both languages in BASIC
 
-Keeping that adapter separate preserves standalone compilation for the
-Brickwright WASM application target. Generated source is visible beside its
-binary, and the package manifest hashes every shipped file. Repeated builds
-with the same inputs and tokenizer are reproducible.
+All 19 programs include the same small function. Each call keeps the two
+versions of a particular message side by side. Try this standalone program.
+
+```basic
+lang%=0
+PRINT FNtr$("Press Space.","Drücke die Leertaste.")
+lang%=1
+PRINT FNtr$("Press Space.","Drücke die Leertaste.")
+END
+
+DEF FNtr$(en$,de$)
+IF lang%=1 THEN =de$
+=en$
+```
+
+Set the first assignment to **0** for English or **1** for German. Edit a
+pair at the point where it appears. Two identical English phrases can now
+have different German translations. Preserve intentional spaces for alignment.
+Leave key codes, filenames, commands and learner input alone. In a program
+with a date prompt, use `PRINT FNtr$(...);` before `INPUT LINE "" value$`.
+BASIC requires a literal in the prompt position.
+
+Each standalone program can run in either language from its own file.
+INTRO also needs the packaged programs for CHAIN. The launchers select
+the initial flag. No BASIC program opens a dictionary. The web selector
+and command-line help still use [manifest.json](manifest.json) and
+[de/activities.json](de/activities.json) for their short activity cards.
+If you change a card in INTRO, update the corresponding host metadata.
+Tests compare all 57 pairs.
+
+The 19 bilingual originals contain 1,813 translation calls. The longest
+tokenized source record in this build was 206 bytes out of 255. Even
+the longest listings fit the modern interpreter, so a separate numbered
+DATA table would add indirection without solving a current size limit.
+The 34,330-byte SOLVER token file alone exceeds a 32 KiB Electron's RAM.
+
+The native package keeps each canonical source byte-for-byte and includes
+a matching tokenized file. The `de-` copy changes the initial flag to 1.
+Each language has 19 main files and 18 generated `menu/` companions with
+a guarded return to its own INTRO. Keeping CHAIN in these companions
+preserves standalone compilation. The package manifest hashes all 74
+source/token pairs and their supporting files.
 
 ## Verification and remaining gaps
 
@@ -399,7 +428,12 @@ Brickwright runner and React preview also accepted all 36 journeys when
 supplied with this branch’s runtime. [Brickwright PR #2644](https://github.com/CrispStrobe/brickwright/pull/2644)
 selects a 40 × 32 canvas for MODE 1 and 9. All 36 sampled journeys drew
 below row 16 without unsupported-operation warnings on that branch.
-Earlier 40 × 16 previews still clip. The full IDE has separate runtime pins.
+Earlier 40 × 16 previews still clip. In the
+[coordinated IDE build](https://github.com/CrispStrobe/brickwright/tree/integration/electron-runtime-dec10),
+choose **Code → BASIC → CrispBASIC (in app) → Electron examples…**.
+Pick a language and program, then **Run → Direct keys**. Esc or Shift+Tab
+returns keyboard focus. Each listing stays editable. These checks use the
+integration branch, which has its own runtime pin.
 
 The [manifest](manifest.json) includes all 15 main names and the four book
 activities. Differences in timing, rules and presentation remain. See

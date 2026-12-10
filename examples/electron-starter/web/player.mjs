@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {createWasmSession, createWebAudioSoundPlayer} from '../../../browser.mjs';
-import {germanStarterSource} from '../../../scripts/electron-starter-locale.mjs';
+import {starterSource} from '../../../scripts/electron-starter-locale.mjs';
 import {openTour, prepareTour, nextStop, tourSource} from './tour.mjs';
 import {supportsWork, saveKey, workshopSource, validateWork, captureWork, sketchPoint} from './projects.mjs';
 import {learningSource, progressBook, receiveProgress, teaches} from './learning.mjs';
@@ -476,8 +476,7 @@ function examples(id) {
 async function stock(id, german) {
     const name = (german ? 'de-' : 'en-') + id;
     if (!editions.has(name)) {
-        const [source, dictionary] = await Promise.all([load(id + '.bas'), german && load('de/' + id + '.json')]);
-        editions.set(name, german ? germanStarterSource(source, id, dictionary, all, cards) : source);
+        editions.set(name, starterSource(await load(id + '.bas'), id, german ? 'de' : 'en'));
     }
     return editions.get(name);
 }
@@ -515,8 +514,8 @@ async function select() {
     showCard();
     controls();
     $('#sourceLabel').textContent = tr('Edit BASIC', 'BASIC bearbeiten');
-    $('#draftNote').textContent = tr('Start runs your changes. Drafts stay separate by activity and language until you reload. Save a copy to keep them.',
-        'Start führt den geänderten Code aus. Entwürfe bleiben je Programm und Sprache bis zum Neuladen erhalten. Sichere eine Kopie zum Behalten.');
+    $('#draftNote').textContent = tr('Each .bas includes both languages. Try lang%=0 for English or lang%=1 for German. Save edits before reloading. Drafts are separate for each program and language.',
+        'Jede .bas enthält beide Sprachen. Probiere lang%=0 für Englisch oder lang%=1 für Deutsch. Entwürfe bleiben je Programm und Sprache getrennt. Speichere sie vor dem Neuladen.');
     $('#test').textContent = tr('Run', 'Ausführen');
     $('#download').textContent = tr('Save .bas', '.bas speichern');
     $('#restore').textContent = tr('Restore', 'Zurücksetzen');

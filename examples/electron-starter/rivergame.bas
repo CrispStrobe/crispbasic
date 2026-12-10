@@ -1,5 +1,6 @@
 REM SPDX-License-Identifier: BSD-3-Clause
 REM Original new work: design, test and share river crossing puzzles.
+lang%=0
 PROCmain
 END
 
@@ -71,7 +72,7 @@ DEF PROCriverBoard(cargo%)
 IF cargo%<0 OR cargo%>3 OR riverStatus%>=2 OR riverStage%=3 ENDPROC
 PROCriverCancel
 IF bank%(cargo%)<>bank%(0) THEN
-  riverFeedback$="That passenger is on the other bank."
+  riverFeedback$=FNtr$("That passenger is on the other bank.","Diese Fracht liegt am anderen Ufer.")
   ENDPROC
 ENDIF
 riverAboard%=cargo%:riverStage%=1:riverStatus%=1
@@ -82,7 +83,7 @@ DEF PROCriverDestination(side%)
 IF riverStage%<>1 ENDPROC
 IF side%<0 OR side%>1 ENDPROC
 IF side%=bank%(0) THEN
-  riverFeedback$="Already here. Pick the opposite bank."
+  riverFeedback$=FNtr$("Already here. Pick the opposite bank.","Schon hier. Wähle das andere Ufer.")
 ELSE
   riverFeedback$="":riverStage%=2
 ENDIF
@@ -225,24 +226,24 @@ ENDPROC
 
 DEF PROCriverUndo
 PROCriverCancel
-IF riverHistoryCount%=0 THEN riverFeedback$="No crossings to undo yet.":ENDPROC
+IF riverHistoryCount%=0 THEN riverFeedback$=FNtr$("No crossings to undo yet.","Du bist noch nicht gefahren."):ENDPROC
 riverHistoryCount%-=1
 PROCriverState(riverHistory%(riverHistoryCount%))
 riverMoves%-=1:riverStatus%=1
-riverFeedback$="Crossing undone. Try another passenger."
+riverFeedback$=FNtr$("Crossing undone. Try another passenger.","Zurück am Ufer. Wähle neue Fracht.")
 ENDPROC
 
 DEF PROCriverHint
 PROCriverCount(6):PROCriverRecord
 riverHintCargo%=-1:riverHintSteps%=0:riverFeedback$=""
-IF riverStatus%=2 THEN riverHint$="U undoes the unsafe crossing.":ENDPROC
+IF riverStatus%=2 THEN riverHint$=FNtr$("U undoes the unsafe crossing.","U nimmt die letzte Fahrt zurück."):ENDPROC
 IF FNriverWon THEN
-  IF riverPar%=7 THEN riverHint$="Seven crossings is the shortest route." ELSE riverHint$="Fewest crossings: "+STR$(riverPar%)
+  IF riverPar%=7 THEN riverHint$=FNtr$("Seven crossings is the shortest route.","Mit sieben Fahrten geht es am besten.") ELSE riverHint$=FNtr$("Fewest crossings: ","Kürzeste Lösung: ")+STR$(riverPar%)
   ENDPROC
 ENDIF
 PROCriverSearch(FNriverState)
 riverHintCargo%=riverFirst%(riverGoal%):riverHintSteps%=riverDistance%(riverGoal%)
-riverHint$="Hint: "+FNriverPassenger$(riverHintCargo%)+"; "+STR$(riverHintSteps%)+" crossings left."
+riverHint$=FNtr$("Hint: ","Tipp: ")+FNriverPassenger$(riverHintCargo%)+FNtr$("; ",", noch ")+STR$(riverHintSteps%)+FNtr$(" crossings left."," bis zum Ziel.")
 ENDPROC
 
 DEF PROCriverSearch(state%)
@@ -275,18 +276,18 @@ ENDWHILE
 ENDPROC
 
 DEF FNriverPassenger$(cargo%)
-IF cargo%=0 THEN ="0 alone"
-IF cargo%=1 THEN ="F fox"
-IF cargo%=2 THEN ="C chicken"
-IF cargo%=3 THEN ="G grain"
-="no safe move"
+IF cargo%=0 THEN =FNtr$("0 alone","0 allein")
+IF cargo%=1 THEN =FNtr$("F fox","F Fuchs")
+IF cargo%=2 THEN =FNtr$("C chicken","C Huhn")
+IF cargo%=3 THEN =FNtr$("G grain","G Korn")
+=FNtr$("no safe move","kein sicherer Zug")
 
 DEF FNriverTrail$
 LOCAL item%,first%,result$
-result$="Recent: "
+result$=FNtr$("Recent: ","Zuletzt: ")
 first%=riverHistoryCount%-7
 IF first%<0 first%=0
-IF riverHistoryCount%=0 THEN =result$+"your crossings appear here"
+IF riverHistoryCount%=0 THEN =result$+FNtr$("your crossings appear here","Hier siehst du deine Fahrten")
 FOR item%=first% TO riverHistoryCount%-1
   result$+=MID$("0FCG",riverCargo%(item%)+1,1)
   IF riverHistory%(item%) MOD 2=0 THEN result$+="> " ELSE result$+="< "
@@ -296,29 +297,29 @@ NEXT
 DEF FNriverMessage$
 LOCAL risks%
 IF riverFeedback$<>"" THEN =riverFeedback$
-IF riverStage%=1 THEN ="1 Near / 2 Far / Space for opposite"
+IF riverStage%=1 THEN =FNtr$("1 Near / 2 Far / Space for opposite","1 links / 2 rechts / Leer gegenüber")
 IF riverStage%=2 THEN
   risks%=FNriverRisk(riverPreview%)
-  IF risks%=0 THEN ="Safe. SPACE to cross, X to cancel."
-  IF riverPuzzle%=6 THEN ="Risk   "+FNriverPairs$(risks%)+" SPACE / X"
-  IF risks% AND 1 THEN ="Risk: fox eats chicken! SPACE / X"
-  ="Risk: chicken eats grain! SPACE / X"
+  IF risks%=0 THEN =FNtr$("Safe. SPACE to cross, X to cancel.","Sicher. Leer losfahren, X Abbruch.")
+  IF riverPuzzle%=6 THEN =FNtr$("Risk   ","Gefahr   ")+FNriverPairs$(risks%)+FNtr$(" SPACE / X"," LEER / X")
+  IF risks% AND 1 THEN =FNtr$("Risk: fox eats chicken! SPACE / X","Fuchs frisst das Huhn! LEER / X")
+  =FNtr$("Risk: chicken eats grain! SPACE / X","Huhn frisst das Korn! LEER / X")
 ENDIF
-IF riverStage%=3 THEN ="Docked. SPACE to land, X to cancel."
-IF riverStatus%=0 THEN ="Choose someone on the farmer's bank."
+IF riverStage%=3 THEN =FNtr$("Docked. SPACE to land, X to cancel.","Am Ufer. Leer aussteigen, X Abbruch.")
+IF riverStatus%=0 THEN =FNtr$("Choose someone on the farmer's bank.","Wähle Fracht am Ufer des Bauern.")
 IF riverStatus%=2 THEN
   risks%=FNriverRisk(FNriverState)
-  IF riverPuzzle%=6 THEN ="Unguarded   "+FNriverPairs$(risks%)+" U undoes."
-  IF risks% AND 1 THEN ="Fox and chicken alone! U undoes."
-  ="Chicken and grain alone! U undoes."
+  IF riverPuzzle%=6 THEN =FNtr$("Unguarded   ","Unbewacht   ")+FNriverPairs$(risks%)+FNtr$(" U undoes."," U zurück.")
+  IF risks% AND 1 THEN =FNtr$("Fox and chicken alone! U undoes.","Fuchs und Huhn allein! U zurück.")
+  =FNtr$("Chicken and grain alone! U undoes.","Huhn und Korn allein! U zurück.")
 ENDIF
 IF riverStatus%=3 THEN
-  IF riverMoves%=riverPar% THEN ="SAFE ACROSS! A shortest solution."
-  IF riverPar%<>7 THEN ="SAFE ACROSS! Try for "+STR$(riverPar%)+" crossings."
-  ="SAFE ACROSS! Can you do it in seven?"
+  IF riverMoves%=riverPar% THEN =FNtr$("SAFE ACROSS! A shortest solution.","GESCHAFFT! Das war der kürzeste Weg.")
+  IF riverPar%<>7 THEN =FNtr$("SAFE ACROSS! Try for ","GESCHAFFT! Versuche ")+STR$(riverPar%)+FNtr$(" crossings."," Fahrten.")
+  =FNtr$("SAFE ACROSS! Can you do it in seven?","GESCHAFFT! Geht es in sieben Fahrten?")
 ENDIF
-IF riverGuided% THEN ="Board one passenger, or choose 0."
-="Choose a passenger, or cross alone."
+IF riverGuided% THEN =FNtr$("Board one passenger, or choose 0.","Lade die Fracht ein oder wähle 0.")
+=FNtr$("Choose a passenger, or cross alone.","Wähle Fracht oder fahre allein.")
 
 DEF FNriverBank$(state%,side%)
 LOCAL item%,result$
@@ -332,13 +333,13 @@ IF result$="" result$="-"
 
 DEF PROCriverTrace
 LOCAL before%,after%,label$
-before%=FNriverState:after%=before%:label$="Now"
+before%=FNriverState:after%=before%:label$=FNtr$("Now","Jetzt")
 IF riverStage%>0 THEN
   after%=riverPreview%:label$="Plan"
 ELSE
   IF riverHistoryCount%>0 before%=riverHistory%(riverHistoryCount%-1)
 ENDIF
-PRINT TAB(0,2);"Before   ";FNriverBank$(before%,0);TAB(18,2);"M=farmer";TAB(29,2);FNriverBank$(before%,1)
+PRINT TAB(0,2);FNtr$("Before   ","Vorher   ");FNriverBank$(before%,0);TAB(18,2);FNtr$("M=farmer","M=Bauer");TAB(29,2);FNriverBank$(before%,1)
 PRINT TAB(0,3);label$;TAB(9,3);FNriverBank$(after%,0);TAB(29,3);FNriverBank$(after%,1)
 ENDPROC
 
@@ -349,26 +350,26 @@ CLS
 IF riverPage%>0 THEN PROCriverLabDraw:ENDPROC
 COLOUR 2:PRINT TAB(0,0);"RIVERGAME"
 IF riverGuided% THEN
-  PRINT TAB(11,0);"B Quick play"
+  PRINT TAB(11,0);FNtr$("B Quick play","B Schnellspiel")
 ELSE
-  PRINT TAB(11,0);"B Guided boat"
+  PRINT TAB(11,0);FNtr$("B Guided boat","B Schrittweise")
 ENDIF
-PRINT TAB(30,0);"T Trace"
-PRINT TAB(0,1);"L Lab";TAB(8,1);FNriverTitle$(riverPuzzle%)
-PRINT TAB(32,1);"D Build"
+PRINT TAB(30,0);FNtr$("T Trace","T Verlauf")
+PRINT TAB(0,1);FNtr$("L Lab","L Labor");TAB(8,1);FNriverTitle$(riverPuzzle%)
+PRINT TAB(32,1);FNtr$("D Build","D Bauen")
 COLOUR 3
 IF riverTrace% THEN
   PROCriverTrace
 ELSE
   IF riverPuzzle%=1 THEN
-    PRINT TAB(0,2);"Fox + chicken / chicken + grain need"
-    PRINT TAB(0,3);"the farmer nearby. Boat: one passenger."
+    PRINT TAB(0,2);FNtr$("Fox + chicken / chicken + grain need","Fuchs + Huhn und Huhn + Korn brauchen")
+    PRINT TAB(0,3);FNtr$("the farmer nearby. Boat: one passenger.","den Bauern. Nur eine Fracht pro Fahrt.")
   ELSE
     PRINT TAB(0,2);FNriverRule$
-    PRINT TAB(0,3);"Goal   ";FNriverBank$(riverGoal%,0);TAB(17,3);"M=farmer";TAB(29,3);FNriverBank$(riverGoal%,1)
+    PRINT TAB(0,3);FNtr$("Goal   ","Ziel   ");FNriverBank$(riverGoal%,0);TAB(17,3);FNtr$("M=farmer","M=Bauer");TAB(29,3);FNriverBank$(riverGoal%,1)
   ENDIF
 ENDIF
-PRINT TAB(3,5);"NEAR BANK":PRINT TAB(28,5);"FAR BANK"
+PRINT TAB(3,5);FNtr$("NEAR BANK","UFER 1"):PRINT TAB(28,5);FNtr$("FAR BANK","UFER 2")
 GCOL 0,1
 RECTANGLE FILL 48,256,416,560
 RECTANGLE FILL 816,256,416,560
@@ -385,9 +386,9 @@ FOR item%=1 TO 3
     x%=256+bank%(item%)*768:y%=732-(item%-1)*168
     PROCriverIcon(item%,x%,y%)
     COLOUR 3
-    IF item%=1 THEN PRINT TAB(x% DIV 32-2,(1024-y%+64) DIV 32);"F FOX"
-    IF item%=2 THEN PRINT TAB(x% DIV 32-4,(1024-y%+64) DIV 32);"C CHICKEN"
-    IF item%=3 THEN PRINT TAB(x% DIV 32-3,(1024-y%+64) DIV 32);"G GRAIN"
+    IF item%=1 THEN PRINT TAB(x% DIV 32-2,(1024-y%+64) DIV 32);FNtr$("F FOX","F FUCHS")
+    IF item%=2 THEN PRINT TAB(x% DIV 32-4,(1024-y%+64) DIV 32);FNtr$("C CHICKEN","C HUHN")
+    IF item%=3 THEN PRINT TAB(x% DIV 32-3,(1024-y%+64) DIV 32);FNtr$("G GRAIN","G KORN")
   ENDIF
 NEXT
 side%=bank%(0)
@@ -418,21 +419,21 @@ ELSE
 ENDIF
 COLOUR 2
 CASE riverStage% OF
-  WHEN 1:PRINT TAB(0,25);"1 BOARD   ";FNriverPassenger$(riverAboard%);"   X cancel"
-  WHEN 2:PRINT TAB(0,25);"2 CHECK   ";FNriverPassenger$(riverAboard%);"   Space sails"
-  WHEN 3:PRINT TAB(0,25);"3 ARRIVE  ";FNriverPassenger$(riverAboard%);"   X cancel"
-  OTHERWISE:PRINT TAB(0,25);"Crossings ";riverMoves%;"   Undo ";riverHistoryCount%;"   Goal ";riverPar%
+  WHEN 1:PRINT TAB(0,25);FNtr$("1 BOARD   ","1 LADEN   ");FNriverPassenger$(riverAboard%);FNtr$("   X cancel","   X Abbruch")
+  WHEN 2:PRINT TAB(0,25);FNtr$("2 CHECK   ","2 PRÜFEN    ");FNriverPassenger$(riverAboard%);FNtr$("   Space sails","   Leer losfahren")
+  WHEN 3:PRINT TAB(0,25);FNtr$("3 ARRIVE  ","3 ANKUNFT   ");FNriverPassenger$(riverAboard%);FNtr$("   X cancel","   X Abbruch")
+  OTHERWISE:PRINT TAB(0,25);FNtr$("Crossings ","Fahrten ");riverMoves%;FNtr$("   Undo ","   Zurück ");riverHistoryCount%;FNtr$("   Goal ","   Ziel ");riverPar%
 ENDCASE
 COLOUR 3
 PRINT TAB(0,26);FNriverMessage$
 IF riverHint$<>"" THEN COLOUR 2:PRINT TAB(0,27);riverHint$
 COLOUR 3
 IF riverStage%=3 THEN
-  IF bank%(0)=0 THEN PRINT TAB(0,28);"Near -> Far" ELSE PRINT TAB(0,28);"Far -> Near"
+  IF bank%(0)=0 THEN PRINT TAB(0,28);FNtr$("Near -> Far","Ufer 1 -> Ufer 2") ELSE PRINT TAB(0,28);FNtr$("Far -> Near","Ufer 2 -> Ufer 1")
 ELSE
-  PRINT TAB(0,28);"0 Alone  F Fox  C Chicken  G Grain"
+  PRINT TAB(0,28);FNtr$("0 Alone  F Fox  C Chicken  G Grain","0 Allein  F Fuchs  C Huhn  G Korn")
 ENDIF
-PRINT TAB(0,29);"U Undo   H Hint   R Restart   Q Quit"
+PRINT TAB(0,29);FNtr$("U Undo   H Hint   R Restart   Q Quit","U Zurück   H Tipp   R Neu   Q Ende")
 COLOUR 2:PRINT TAB(0,30);FNriverTrail$
 ENDPROC
 
@@ -481,32 +482,32 @@ ENDPROC
 
 DEF FNriverTitle$(number%)
 CASE number% OF
-  WHEN 1:="1 Everyone across"
-  WHEN 2:="2 Sealed grain"
-  WHEN 3:="3 Friendly fox"
-  WHEN 4:="4 Leave F + G far"
-  WHEN 5:="5 Everyone back"
-  WHEN 6:="My puzzle "+FNriverCode$(riverStart%,riverGoal%,riverRules%)
+  WHEN 1:=FNtr$("1 Everyone across","1 Alle hinüber")
+  WHEN 2:=FNtr$("2 Sealed grain","2 Korn unter Verschluss")
+  WHEN 3:=FNtr$("3 Friendly fox","3 Zahmer Fuchs")
+  WHEN 4:=FNtr$("4 Leave F + G far","4 Nur F + G ans Ufer 2")
+  WHEN 5:=FNtr$("5 Everyone back","5 Alle zurück")
+  WHEN 6:=FNtr$("My puzzle ","Mein Rätsel ")+FNriverCode$(riverStart%,riverGoal%,riverRules%)
 ENDCASE
 =""
 
 DEF FNriverRule$
 IF riverPuzzle%=6 THEN
-  IF riverRules%=0 ="No pairs need supervision."
-  ="Guard pairs    "+FNriverPairs$(riverRules%)
+  IF riverRules%=0 =FNtr$("No pairs need supervision.","Kein Paar braucht Aufsicht.")
+  =FNtr$("Guard pairs    ","Hüte die Paare   ")+FNriverPairs$(riverRules%)
 ENDIF
-IF riverPuzzle%=2 ="Only fox + chicken need supervision."
-IF riverPuzzle%=3 ="Only chicken + grain need supervision."
-="Guard fox + chicken, chicken + grain."
+IF riverPuzzle%=2 =FNtr$("Only fox + chicken need supervision.","Nur Fuchs + Huhn brauchen Aufsicht.")
+IF riverPuzzle%=3 =FNtr$("Only chicken + grain need supervision.","Nur Huhn + Korn brauchen Aufsicht.")
+=FNtr$("Guard fox + chicken, chicken + grain.","Hüte Fuchs + Huhn sowie Huhn + Korn.")
 
 DEF FNriverWhy$(risk%)
 CASE risk% OF
-  WHEN 0:="Safe. Nobody here needs a guard."
-  WHEN 1:="The fox could catch the chicken."
-  WHEN 2:="The chicken could eat the grain."
-  WHEN 3:="Both pairs would be unguarded."
-  WHEN 4:="The fox might scatter the grain."
-  OTHERWISE:="Unguarded   "+FNriverPairs$(risk%)
+  WHEN 0:=FNtr$("Safe. Nobody here needs a guard.","Sicher. Hier droht keine Gefahr.")
+  WHEN 1:=FNtr$("The fox could catch the chicken.","Der Fuchs könnte das Huhn fangen.")
+  WHEN 2:=FNtr$("The chicken could eat the grain.","Das Huhn könnte das Korn fressen.")
+  WHEN 3:=FNtr$("Both pairs would be unguarded.","Beide Paare wären unbewacht.")
+  WHEN 4:=FNtr$("The fox might scatter the grain.","Der Fuchs könnte das Korn verteilen.")
+  OTHERWISE:=FNtr$("Unguarded   ","Unbewacht   ")+FNriverPairs$(risk%)
 ENDCASE
 =""
 
@@ -554,93 +555,93 @@ DEF PROCriverLabDraw
 LOCAL item%,before%,cargo%,after%,risk%
 IF riverPage%=6 THEN PROCriverDesignDraw:ENDPROC
 IF riverPage%=7 THEN PROCriverCodeDraw:ENDPROC
-COLOUR 2:PRINT TAB(1,1);"RIVER LAB";TAB(15,1);FNriverTitle$(riverPuzzle%)
+COLOUR 2:PRINT TAB(1,1);FNtr$("RIVER LAB","FLUSSLABOR");TAB(15,1);FNriverTitle$(riverPuzzle%)
 COLOUR 3:PRINT TAB(1,3);FNriverRule$
 IF riverPage%=1 THEN
-  COLOUR 2:PRINT TAB(1,5);"Start a new puzzle";TAB(30,5);"Solved"
+  COLOUR 2:PRINT TAB(1,5);FNtr$("Start a new puzzle","Neue Aufgabe starten");TAB(30,5);FNtr$("Solved","Gelöst")
   FOR item%=1 TO 5
     COLOUR 3:PRINT TAB(1,5+item%*2);FNriverTitle$(item%)
     IF learn%(7) AND (1 << (item%-1)) THEN COLOUR 2:PRINT TAB(32,5+item%*2);"OK"
   NEXT
   COLOUR 2
-  PRINT TAB(1,16);"D  Design or load a puzzle"
-  IF riverHistoryCount%>0 THEN PRINT TAB(1,18);"T  Replay each decision" ELSE PRINT TAB(1,18);"T  Replay after your first crossing"
-  IF riverStatus%<2 THEN PRINT TAB(1,20);"C  Predict a crossing" ELSE PRINT TAB(1,20);"Undo or restart to predict again."
+  PRINT TAB(1,16);FNtr$("D  Design or load a puzzle","D  Rätsel bauen oder laden")
+  IF riverHistoryCount%>0 THEN PRINT TAB(1,18);FNtr$("T  Replay each decision","T  Jede Fahrt einzeln ansehen") ELSE PRINT TAB(1,18);FNtr$("T  Replay after your first crossing","T  Rückblick ab der ersten Fahrt")
+  IF riverStatus%<2 THEN PRINT TAB(1,20);FNtr$("C  Predict a crossing","C  Eine Fahrt vorhersagen") ELSE PRINT TAB(1,20);FNtr$("Undo or restart to predict again.","Für Vorhersagen U oder R drücken.")
   COLOUR 3
-  PRINT TAB(1,23);"Wins ";learn%(0);TAB(20,23);"Shortest ";learn%(1)
-  PRINT TAB(1,24);"Crossings ";learn%(2);TAB(20,24);"Unsafe ";learn%(3)
-  PRINT TAB(1,25);"Correct ";learn%(4);"/";learn%(5);TAB(20,25);"Hints ";learn%(6)
+  PRINT TAB(1,23);FNtr$("Wins ","Siege ");learn%(0);TAB(20,23);FNtr$("Shortest ","Optimal ");learn%(1)
+  PRINT TAB(1,24);FNtr$("Crossings ","Fahrten ");learn%(2);TAB(20,24);FNtr$("Unsafe ","Gefahr ");learn%(3)
+  PRINT TAB(1,25);FNtr$("Correct ","Richtig ");learn%(4);"/";learn%(5);TAB(20,25);FNtr$("Hints ","Tipps ");learn%(6)
 ELSE
   before%=FNriverState:cargo%=riverTest%
   IF riverPage%=2 THEN
     before%=riverHistory%(riverStep%):cargo%=riverCargo%(riverStep%)
-    PRINT TAB(1,5);"Replay crossing ";riverMoves%-riverHistoryCount%+riverStep%+1;"/";riverMoves%
+    PRINT TAB(1,5);FNtr$("Replay crossing ","Rückblick Fahrt ");riverMoves%-riverHistoryCount%+riverStep%+1;"/";riverMoves%
   ELSE
-    PRINT TAB(1,5);"Predict before you cross"
+    PRINT TAB(1,5);FNtr$("Predict before you cross","Was wird dir bei der Fahrt drohen?")
   ENDIF
   COLOUR 2
-  PRINT TAB(1,7);"M=farmer";TAB(14,7);"Near";TAB(28,7);"Far"
+  PRINT TAB(1,7);FNtr$("M=farmer","M=Bauer");TAB(14,7);FNtr$("Near","Ufer 1");TAB(28,7);FNtr$("Far","Ufer 2")
   COLOUR 3
-  PRINT TAB(1,9);"Before";TAB(14,9);FNriverBank$(before%,0);TAB(28,9);FNriverBank$(before%,1)
+  PRINT TAB(1,9);FNtr$("Before","Vorher");TAB(14,9);FNriverBank$(before%,0);TAB(28,9);FNriverBank$(before%,1)
   IF riverPage%=3 THEN
-    PRINT TAB(1,12);"Who goes with the farmer?"
+    PRINT TAB(1,12);FNtr$("Who goes with the farmer?","Was nimmt der Bauer mit?")
     FOR item%=0 TO 3
       IF FNriverCrossing(before%,item%)>=0 PRINT TAB(4,14+item%*2);FNriverPassenger$(item%)
     NEXT
   ELSE
     after%=FNriverCrossing(before%,cargo%):risk%=FNriverRisk(after%)
-    PRINT TAB(1,11);"On board    ";FNriverPassenger$(cargo%)
+    PRINT TAB(1,11);FNtr$("On board    ","An Bord     ");FNriverPassenger$(cargo%)
     IF riverPage%=4 THEN
-      PRINT TAB(1,14);"Which danger will you leave behind?"
-      PRINT TAB(4,17);"0  Safe"
-      PRINT TAB(4,19);"1  Fox + chicken"
-      PRINT TAB(4,21);"2  Chicken + grain"
+      PRINT TAB(1,14);FNtr$("Which danger will you leave behind?","Wer gerät ohne den Bauern in Gefahr?")
+      PRINT TAB(4,17);FNtr$("0  Safe","0  Keine Gefahr")
+      PRINT TAB(4,19);FNtr$("1  Fox + chicken","1  Fuchs + Huhn")
+      PRINT TAB(4,21);FNtr$("2  Chicken + grain","2  Huhn + Korn")
       IF riverRules% AND 4 THEN
-        PRINT TAB(4,23);"4  Fox + grain"
-        PRINT TAB(4,25);"Add the numbers for several risks."
+        PRINT TAB(4,23);FNtr$("4  Fox + grain","4  Fuchs + Korn")
+        PRINT TAB(4,25);FNtr$("Add the numbers for several risks.","Bei mehreren Gefahren addieren.")
       ELSE
-        PRINT TAB(4,23);"3  Both pairs"
+        PRINT TAB(4,23);FNtr$("3  Both pairs","3  Beide Paare")
       ENDIF
     ELSE
       PROCriverExplain(before%,after%,risk%)
     ENDIF
   ENDIF
 ENDIF
-COLOUR 2:PRINT TAB(1,29);"L or X  Back to boat         Q Quit"
+COLOUR 2:PRINT TAB(1,29);FNtr$("L or X  Back to boat         Q Quit","L oder X  Zum Boot          Q Ende")
 ENDPROC
 
 DEF PROCriverExplain(before%,after%,risk%)
 LOCAL distance%
-PRINT TAB(1,13);"After";TAB(14,13);FNriverBank$(after%,0);TAB(28,13);FNriverBank$(after%,1)
+PRINT TAB(1,13);FNtr$("After","Danach");TAB(14,13);FNriverBank$(after%,0);TAB(28,13);FNriverBank$(after%,1)
 COLOUR 2
 IF riverPage%=5 THEN
-  IF riverAnswer%=risk% THEN PRINT TAB(1,15);"Correct!" ELSE PRINT TAB(1,15);"Check again. Answer ";risk%
+  IF riverAnswer%=risk% THEN PRINT TAB(1,15);FNtr$("Correct!","Richtig!") ELSE PRINT TAB(1,15);FNtr$("Check again. Answer ","Schau genau hin. Lösung ");risk%
 ENDIF
-PRINT TAB(1,17);"Left alone   ";FNriverBank$(after%,before% MOD 2)
+PRINT TAB(1,17);FNtr$("Left alone   ","Ohne Bauer   ");FNriverBank$(after%,before% MOD 2)
 COLOUR 3
 PRINT TAB(1,19);FNriverWhy$(risk%)
 IF risk%=0 THEN
   PROCriverSearch(before%):distance%=riverDistance%(riverGoal%)
   PROCriverSearch(after%)
-  PRINT TAB(1,21);"Distance to goal ";distance%;" -> ";riverDistance%(riverGoal%)
+  PRINT TAB(1,21);FNtr$("Distance to goal ","Fahrten bis zum Ziel ");distance%;" -> ";riverDistance%(riverGoal%)
   IF riverDistance%(riverGoal%)<distance% THEN
-    PRINT TAB(1,23);"One step closer."
+    PRINT TAB(1,23);FNtr$("One step closer.","Einen Schritt näher.")
   ELSE
-    PRINT TAB(1,23);"A safe detour. Try another passenger."
+    PRINT TAB(1,23);FNtr$("A safe detour. Try another passenger.","Sicherer Umweg. Andere Fracht wählen?")
   ENDIF
 ELSE
   IF riverPuzzle%=6 THEN
     PROCriverSearch(before%)
-    PRINT TAB(1,21);"Try   ";FNriverPassenger$(riverFirst%(riverGoal%))
+    PRINT TAB(1,21);FNtr$("Try   ","Versuch   ");FNriverPassenger$(riverFirst%(riverGoal%))
   ELSE
-    PRINT TAB(1,21);"Try taking the chicken away."
+    PRINT TAB(1,21);FNtr$("Try taking the chicken away.","Versuche es mit dem Huhn.")
   ENDIF
 ENDIF
 COLOUR 2
 IF riverPage%=2 THEN
-  PRINT TAB(1,26);"1/2 or arrows  Browse    Space  Lab"
+  PRINT TAB(1,26);FNtr$("1/2 or arrows  Browse    Space  Lab","1/2 oder Pfeile  Blättern   Leer Labor")
 ELSE
-  IF riverGuided% THEN PRINT TAB(1,26);"Space  Board       C  Predict again" ELSE PRINT TAB(1,26);"Space  Cross       C  Predict again"
+  IF riverGuided% THEN PRINT TAB(1,26);FNtr$("Space  Board       C  Predict again","Leer  Einladen      C  Neue Prognose") ELSE PRINT TAB(1,26);FNtr$("Space  Cross       C  Predict again","Leer  Fahren        C  Neue Prognose")
 ENDIF
 ENDPROC
 
@@ -666,12 +667,12 @@ DEF PROCriverCheck
 LOCAL risk%
 draftPar%=0:draftWays%=0:draftWhy$=""
 risk%=FNriverRiskFor(draftStart%,draftRules%)
-IF risk%<>0 THEN draftWhy$="Unsafe start   "+FNriverPairs$(risk%):ENDPROC
+IF risk%<>0 THEN draftWhy$=FNtr$("Unsafe start   ","Gefahr am Start   ")+FNriverPairs$(risk%):ENDPROC
 risk%=FNriverRiskFor(draftGoal%,draftRules%)
-IF risk%<>0 THEN draftWhy$="Unsafe goal   "+FNriverPairs$(risk%):ENDPROC
-IF draftGoal%=draftStart% THEN draftWhy$="Start and goal are identical.":ENDPROC
+IF risk%<>0 THEN draftWhy$=FNtr$("Unsafe goal   ","Gefahr am Ziel   ")+FNriverPairs$(risk%):ENDPROC
+IF draftGoal%=draftStart% THEN draftWhy$=FNtr$("Start and goal are identical.","Start und Ziel sind gleich."):ENDPROC
 PROCriverPaths(draftStart%,draftRules%)
-IF riverSeen%(draftGoal%)=0 THEN draftWhy$="No route. Try removing a rule.":ENDPROC
+IF riverSeen%(draftGoal%)=0 THEN draftWhy$=FNtr$("No route. Try removing a rule.","Kein Weg. Entferne eine Regel."):ENDPROC
 draftPar%=riverDistance%(draftGoal%):draftWays%=riverWays%(draftGoal%)
 ENDPROC
 
@@ -724,51 +725,56 @@ NEXT
 
 DEF PROCriverDesignDraw
 LOCAL i%,pair$
-COLOUR 2:PRINT TAB(1,1);"PUZZLE MAKER";TAB(23,1);"Code ";FNriverCode$(draftStart%,draftGoal%,draftRules%)
-COLOUR 3:PRINT TAB(1,3);"T  Pick row. Letters switch banks."
-PRINT TAB(1,4);"M  Farmer   F  Fox   C  Hen   G  Grain"
-COLOUR 2:PRINT TAB(13,6);"Near";TAB(26,6);"Far"
+COLOUR 2:PRINT TAB(1,1);FNtr$("PUZZLE MAKER","RÄTSELWERKSTATT");TAB(23,1);"Code ";FNriverCode$(draftStart%,draftGoal%,draftRules%)
+COLOUR 3:PRINT TAB(1,3);FNtr$("T  Pick row. Letters switch banks.","T  Zeile    M F C G  Ufer wechseln")
+PRINT TAB(1,4);FNtr$("M  Farmer   F  Fox   C  Hen   G  Grain","M  Bauer   F  Fuchs   C  Huhn  G  Korn")
+COLOUR 2:PRINT TAB(13,6);FNtr$("Near","Ufer 1");TAB(26,6);FNtr$("Far","Ufer 2")
 IF NOT draftEnd% THEN PRINT TAB(1,8);">" ELSE COLOUR 3
 PRINT TAB(3,8);"Start";TAB(13,8);FNriverBank$(draftStart%,0);TAB(26,8);FNriverBank$(draftStart%,1)
 COLOUR 3
 IF draftEnd% THEN COLOUR 2:PRINT TAB(1,10);">"
-PRINT TAB(3,10);"Goal";TAB(13,10);FNriverBank$(draftGoal%,0);TAB(26,10);FNriverBank$(draftGoal%,1)
-COLOUR 2:PRINT TAB(1,12);"1 2 4  Which pairs need the farmer?"
+PRINT TAB(3,10);FNtr$("Goal","Ziel");TAB(13,10);FNriverBank$(draftGoal%,0);TAB(26,10);FNriverBank$(draftGoal%,1)
+COLOUR 2:PRINT TAB(1,12);FNtr$("1 2 4  Which pairs need the farmer?","1 2 4  Wer braucht den Bauern?")
 FOR i%=1 TO 3
   COLOUR 3
-  IF i%=1 pair$="Fox + chicken"
-  IF i%=2 pair$="Chicken + grain"
-  IF i%=3 pair$="Fox + grain"
+  IF i%=1 pair$=FNtr$("Fox + chicken","Fuchs + Huhn")
+  IF i%=2 pair$=FNtr$("Chicken + grain","Huhn + Korn")
+  IF i%=3 pair$=FNtr$("Fox + grain","Fuchs + Korn")
   PRINT TAB(3,13+i%);1 << (i%-1);"   ";pair$
   IF draftRules% AND (1 << (i%-1)) THEN COLOUR 2:PRINT TAB(27,13+i%);"[X]" ELSE PRINT TAB(27,13+i%);"[ ]"
 NEXT
 COLOUR 2
 IF draftPar%>0 THEN
-  PRINT TAB(1,19);"Fewest crossings: ";draftPar%
-  PRINT TAB(1,20);"Shortest routes   ";draftWays%
-  PRINT TAB(1,23);"Enter  Play and replace this journey"
+  PRINT TAB(1,19);FNtr$("Fewest crossings: ","Kürzeste Lösung: ");draftPar%
+  PRINT TAB(1,20);FNtr$("Shortest routes   ","Kürzeste Wege   ");draftWays%
+  PRINT TAB(1,23);FNtr$("Enter  Play and replace this journey","Enter  Spielen und Fahrt ersetzen")
 ELSE
   PRINT TAB(1,19);draftWhy$
-  PRINT TAB(1,23);"Change a bank or a rule to play."
+  PRINT TAB(1,23);FNtr$("Change a bank or a rule to play.","Ändere ein Ufer oder eine Regel.")
 ENDIF
 COLOUR 3
-PRINT TAB(1,25);"K  Load a code    R  Reset design"
-PRINT TAB(1,27);"Share the five digits with a friend."
-PRINT TAB(1,29);"X  Cancel changes              Q Quit"
+PRINT TAB(1,25);FNtr$("K  Load a code    R  Reset design","K  Code laden    R  Entwurf zurück")
+PRINT TAB(1,27);FNtr$("Share the five digits with a friend.","Gib die fünf Ziffern weiter.")
+PRINT TAB(1,29);FNtr$("X  Cancel changes              Q Quit","X  Abbrechen                   Q Ende")
 ENDPROC
 
 DEF PROCriverCodeDraw
-COLOUR 2:PRINT TAB(1,1);"LOAD A PUZZLE"
-COLOUR 3:PRINT TAB(1,5);"Type all five digits, including 0."
-PRINT TAB(1,7);"Start 00-15    Goal 00-15   Rules 0-7"
-PRINT TAB(1,9);"1 F+C   2 C+G   4 F+G   Add to mix."
-COLOUR 2:PRINT TAB(1,12);"Try 00155. Who has to go first?"
-PRINT TAB(1,14);"Try 00157. Can you fix this one?"
+COLOUR 2:PRINT TAB(1,1);FNtr$("LOAD A PUZZLE","RÄTSEL LADEN")
+COLOUR 3:PRINT TAB(1,5);FNtr$("Type all five digits, including 0.","Tippe alle fünf Ziffern mit Nullen.")
+PRINT TAB(1,7);FNtr$("Start 00-15    Goal 00-15   Rules 0-7","Start 00-15    Ziel 00-15   Regeln 0-7")
+PRINT TAB(1,9);FNtr$("1 F+C   2 C+G   4 F+G   Add to mix.","1 F+C   2 C+G   4 F+G   Addiere sie.")
+COLOUR 2:PRINT TAB(1,12);FNtr$("Try 00155. Who has to go first?","Teste 00155. Wer muss zuerst fahren?")
+PRINT TAB(1,14);FNtr$("Try 00157. Can you fix this one?","Teste 00157. Was musst du ändern?")
 COLOUR 3:PRINT TAB(1,18);"> ";draftCode$;STRING$(5-LEN(draftCode$),"_")
 IF LEN(draftCode$)=5 THEN
   COLOUR 2
-  IF FNriverCodeValid(draftCode$) THEN PRINT TAB(1,20);"Enter  Inspect this design" ELSE PRINT TAB(1,20);"Check the number ranges above."
+  IF FNriverCodeValid(draftCode$) THEN PRINT TAB(1,20);FNtr$("Enter  Inspect this design","Enter  Entwurf ansehen") ELSE PRINT TAB(1,20);FNtr$("Check the number ranges above.","Prüfe die Zahlenbereiche oben.")
 ENDIF
-COLOUR 3:PRINT TAB(1,25);"Backspace  Delete the last digit"
-PRINT TAB(1,29);"X  Back to design              Q Quit"
+COLOUR 3:PRINT TAB(1,25);FNtr$("Backspace  Delete the last digit","Rücktaste  Letzte Ziffer löschen")
+PRINT TAB(1,29);FNtr$("X  Back to design              Q Quit","X  Zum Entwurf                 Q Ende")
 ENDPROC
+
+REM Set lang% at the top to 0 for English or 1 for Deutsch.
+DEF FNtr$(en$,de$)
+IF lang%=1 THEN =de$
+=en$

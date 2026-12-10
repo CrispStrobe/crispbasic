@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFile} from 'node:fs/promises';
-import {germanStarterSource} from '../scripts/electron-starter-locale.mjs';
-import {suiteRoot} from './helpers/electron-starter.mjs';
 import {runSDL} from './helpers/electron-starter-sdl.mjs';
 
 test('Tactics starts at setup, corrects a miss, reveals both threats, retries and returns to normal play', async t => {
@@ -53,9 +50,8 @@ test('Bugzap lab teaches a bounce and a breach and returns to a clean quick ten-
 });
 
 test('Bugzap German lab runs frame by frame and returns to Storm without entering the practice result', async t => {
-    const dictionary = JSON.parse(await readFile(new URL('de/bugzap.json',suiteRoot),'utf8'));
-    const {text} = await runSDL(t,'bugzap','PROCmain',{
-        keys:'btpnnr3 jjtllq', transformDefinitions: source => germanStarterSource(source,'bugzap',dictionary)
+    const {text} = await runSDL(t, 'bugzap', '', {
+        main: true, keys: 'btpnnr3 jjtllq', de: true
     });
     assert.match(text,/ZEITLABOR 1 +LÄUFT[\s\S]*ZEITLABOR 1 +PAUSE[\s\S]*Im Flug +Treffer \+170 in 160 ms/);
     assert.match(text,/Ergebnis +Treffer \+170[\s\S]*STURM Rekord 0[\s\S]*Noch keine Versuche/);

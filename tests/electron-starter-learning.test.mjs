@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {learningSource, progressBook, receiveProgress, validProgress} from '../examples/electron-starter/web/learning.mjs';
-import {germanStarterSource} from '../scripts/electron-starter-locale.mjs';
+import {starterSource} from '../scripts/electron-starter-locale.mjs';
 import {suiteRoot} from './helpers/electron-starter.mjs';
 
 function fixture() {
@@ -21,9 +21,8 @@ test('lessons reject broken or nonnumeric data before generating either edition'
     const book = open();
     for (const [id, count] of [['keyboard',328],['greeter',8],['rivergame',8]]) {
         const source = await readFile(new URL(id + '.bas', suiteRoot), 'utf8');
-        const messages = JSON.parse(await readFile(new URL('de/' + id + '.json', suiteRoot)));
         const ok = Array(count).fill(1);
-        for (const listing of [source, germanStarterSource(source,id,messages)]) {
+        for (const listing of [source, starterSource(source, id, 'de')]) {
             assert.match(learningSource(listing,id,ok), /learn%\(0\)=1/);
             for (const value of [-1, '999:PRINT 1234', null, 1.5, 100000000]) {
                 const bad = [value, ...ok.slice(1)];

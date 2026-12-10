@@ -1,5 +1,6 @@
 REM SPDX-License-Identifier: BSD-3-Clause
 REM Original new work: Circuit Courier, road strategy and driving school.
+lang%=0
 PROCmain
 END
 
@@ -36,7 +37,7 @@ UNTIL quit%
 ON
 COLOUR 3
 CLS
-PRINT "Courier parked. Thanks for driving."
+PRINT FNtr$("Courier parked. Thanks for driving.","Kurier geparkt. Danke für die Fahrt!")
 ENDPROC
 
 DEF PROCsetup
@@ -562,17 +563,17 @@ LOCAL i%,d%,x%,y%,name$,choice$
 PROCcompare
 CLS
 COLOUR 1
-PRINT TAB(1,0);"TRAFFIC LAB    16 steps    V swap"
+PRINT TAB(1,0);FNtr$("TRAFFIC LAB    16 steps    V swap","VERKEHRSLABOR  16 Schritte  V Wechsel")
 COLOUR 3
 IF rings% THEN
   choice$="I / O / K"
   PRINT TAB(1,1);choice$;"    ";lane%+1;" -> ";FNnextLane+1;
 ELSE
-  choice$=MID$("RIGHT UP    LEFT  DOWN  ",want%*6+1,6)
+  choice$=MID$(FNtr$("RIGHT UP    LEFT  DOWN  ","RECHTSOBEN  LINKS UNTEN "),want%*6+1,6)
   PRINT TAB(1,1);"WASD / K    ";choice$;
 ENDIF
-PRINT TAB(23,1);"+/- speed ";speed%
-PRINT TAB(1,2);"Same turn. Watch white and red."
+PRINT TAB(23,1);FNtr$("+/- speed ","+/- Tempo ");speed%
+PRINT TAB(1,2);FNtr$("Same turn. Watch white and red.","Gleiche Lenkung. Weiß und Rot folgen.")
 REM The small map uses the real drivable cells. Outlines mark starts,
 REM solid markers show the last sampled step or the first collision.
 GCOL 0,1
@@ -599,71 +600,71 @@ FOR d%=0 TO 2 STEP 2
   RECTANGLE FILL x%-9,y%-9,18,18
 NEXT
 COLOUR 1
-PRINT TAB(1,20);"RIVAL       MOVES    GAP    CRASH"
+PRINT TAB(1,20);FNtr$("RIVAL       MOVES    GAP    CRASH","GEGNER      ZÜGE     ABST.  UNFALL")
 FOR i%=1 TO 3
   COLOUR 3
   IF i%=shown% THEN COLOUR 2:PRINT TAB(0,20+i%);">";
   CASE i% OF
-    WHEN 1:name$="TAIL"
-    WHEN 2:name$="CHASE"
-    WHEN 3:name$="INTERCEPT"
+    WHEN 1:name$=FNtr$("TAIL","FOLGEN")
+    WHEN 2:name$=FNtr$("CHASE","JAGD")
+    WHEN 3:name$=FNtr$("INTERCEPT","ABFANGEN")
   ENDCASE
   PRINT TAB(1,20+i%);name$;TAB(13,20+i%);redSteps%(i%);TAB(22,20+i%);closest%(i%);TAB(29,20+i%);
   IF impact%(i%) THEN PRINT STR$(impact%(i%)) ELSE PRINT "-"
 NEXT
 COLOUR 3
-PRINT TAB(1,25);"Gap is the closest grid distance."
-PRINT TAB(1,26);"Crash shows the first unsafe step."
+PRINT TAB(1,25);FNtr$("Gap is the closest grid distance.","Abstand ist die kleinste Lücke.")
+PRINT TAB(1,26);FNtr$("Crash shows the first unsafe step.","Unfall zeigt den ersten Zusammenstoß.")
 COLOUR 1
 IF trainBoard%=0 THEN
-  PRINT TAB(1,28);"1-9 pick a fresh practice board"
+  PRINT TAB(1,28);FNtr$("1-9 pick a fresh practice board","1-9 neue Trainingsrunde wählen")
 ELSE
-  PRINT TAB(1,28);"Enter starts practice on board ";trainBoard%
+  PRINT TAB(1,28);FNtr$("Enter starts practice on board ","Enter startet Training in Runde ");trainBoard%
 ENDIF
-COLOUR 3:PRINT TAB(1,30);"L back to pause             Q quit"
+COLOUR 3:PRINT TAB(1,30);FNtr$("L back to pause             Q quit","L zurück zur Pause          Q Ende")
 ENDPROC
 
 DEF PROCschool
 CLS
 COLOUR 1
-PRINT TAB(2,1);"CIRCUIT COURIER    /    DRIVE SCHOOL"
+PRINT TAB(2,1);FNtr$("CIRCUIT COURIER    /    DRIVE SCHOOL","KURIER AUF TOUR    /    FAHRSCHULE")
 COLOUR 3
-PRINT TAB(2,3);"White car = you. Avoid the red car."
-PRINT TAB(2,4);"Collect each dot once. Clear all"
-PRINT TAB(2,5);"for +1 and a faster board."
+PRINT TAB(2,3);FNtr$("White car = you. Avoid the red car.","Du fährst in Weiß. Meide Rot.")
+PRINT TAB(2,4);FNtr$("Collect each dot once. Clear all","Sammle alle Punkte, dann gibt es")
+PRINT TAB(2,5);FNtr$("for +1 and a faster board.","+1 und die nächste, schnellere Runde.")
 COLOUR 1
-PRINT TAB(2,7);"TRY IT     N step   J next junction"
+PRINT TAB(2,7);FNtr$("TRY IT     N step   J next junction","TEST    N Schritt   J bis zur Wahl")
 COLOUR 3
 IF rings% THEN
-  PRINT TAB(2,9);"At a bridge, I goes in and O goes"
-  PRINT TAB(2,10);"out. K cancels before you cross."
-  PRINT TAB(2,11);"At the first bridge, try I then 4."
-  PRINT TAB(2,12);"Watch the white circle. Now try 5."
-  PRINT TAB(2,13);"N locks the crossing. You can plan"
-  PRINT TAB(2,14);"another shift while on the bridge."
+  PRINT TAB(2,9);FNtr$("At a bridge, I goes in and O goes","An der Brücke geht es mit I rein")
+  PRINT TAB(2,10);FNtr$("out. K cancels before you cross.","und mit O raus. K hebt den Plan auf.")
+  PRINT TAB(2,11);FNtr$("At the first bridge, try I then 4.","Erste Brücke: Drücke I, dann 4.")
+  PRINT TAB(2,12);FNtr$("Watch the white circle. Now try 5.","Wo ist der weiße Kreis? Und bei 5?")
+  PRINT TAB(2,13);FNtr$("N locks the crossing. You can plan","N legt die Spur fest. Plane auf")
+  PRINT TAB(2,14);FNtr$("another shift while on the bridge.","der Brücke den nächsten Wechsel.")
 ELSE
-  PRINT TAB(2,9);"Queue WASD or arrows. K goes back"
-  PRINT TAB(2,10);"to straight. White shows your exit."
-  PRINT TAB(2,11);"A red bar means choose a turn."
-  PRINT TAB(2,12);"Try J then 7 at the first crossing."
-  PRINT TAB(2,13);"Which way will you turn? Now brake"
-  PRINT TAB(2,14);"with B and watch the arrow change."
+  PRINT TAB(2,9);FNtr$("Queue WASD or arrows. K goes back","WASD oder Pfeile zum Lenken.")
+  PRINT TAB(2,10);FNtr$("to straight. White shows your exit.","K geradeaus. Weiß zeigt dein Ziel.")
+  PRINT TAB(2,11);FNtr$("A red bar means choose a turn.","Roter Strich? Wähle eine Richtung.")
+  PRINT TAB(2,12);FNtr$("Try J then 7 at the first crossing.","Drücke J und dann 7 am ersten Halt.")
+  PRINT TAB(2,13);FNtr$("Which way will you turn? Now brake","Wohin geht es? Bremse mit B und")
+  PRINT TAB(2,14);FNtr$("with B and watch the arrow change.","achte auf den weißen Pfeil.")
 ENDIF
 COLOUR 1
-PRINT TAB(2,16);"CAMPAIGN   Watch the red car"
+PRINT TAB(2,16);FNtr$("CAMPAIGN   Watch the red car","TURNIER   Achte auf Rot")
 COLOUR 3
-PRINT TAB(2,18);"1 closes the gap. 2 finds a route."
-PRINT TAB(2,19);"4 predicts six steps. Try a feint!"
-PRINT TAB(2,20);"8 moves every step you take."
+PRINT TAB(2,18);FNtr$("1 closes the gap. 2 finds a route.","1 folgt dir. 2 sucht kurze Wege.")
+PRINT TAB(2,19);FNtr$("4 predicts six steps. Try a feint!","4 denkt 6 Züge voraus. Täusche an!")
+PRINT TAB(2,20);FNtr$("8 moves every step you take.","8 zieht bei jedem Schritt mit.")
 COLOUR 1
-PRINT TAB(2,22);"PRACTICE   No new records"
+PRINT TAB(2,22);FNtr$("PRACTICE   No new records","TRAINING   Keine neuen Rekorde")
 COLOUR 3
-PRINT TAB(2,24);"U rewinds up to eight junctions,"
-PRINT TAB(2,25);"even after a crash. V starts fresh:"
-PRINT TAB(2,26);"solo, chase, intercept, campaign."
-PRINT TAB(2,27);"T other course. L compare rivals."
+PRINT TAB(2,24);FNtr$("U rewinds up to eight junctions,","U bis zu acht Kreuzungen zurück,")
+PRINT TAB(2,25);FNtr$("even after a crash. V starts fresh:","auch nach dem Unfall. V wechselt:")
+PRINT TAB(2,26);FNtr$("solo, chase, intercept, campaign.","Solo, Jagd, Abfangen, Turnier.")
+PRINT TAB(2,27);FNtr$("T other course. L compare rivals.","T Strecke. L Gegner vergleichen.")
 COLOUR 1
-PRINT TAB(2,29);"H back to pause     Q quit"
+PRINT TAB(2,29);FNtr$("H back to pause     Q quit","H zurück zur Pause     Q Ende")
 ENDPROC
 
 DEF PROCdraw
@@ -697,75 +698,75 @@ FOR i%=1 TO 9
   ENDIF
 NEXT
 COLOUR 1
-PRINT TAB(1,0);"CIRCUIT COURIER  L lab  H help  Q quit"
+PRINT TAB(1,0);FNtr$("CIRCUIT COURIER  L lab  H help  Q quit","KURIER AUF TOUR  L Labor H Hilfe Q aus")
 COLOUR 3
-PRINT TAB(1,1);"SCORE ";score%;"  BEST ";best%;"  BOARD ";level%
+PRINT TAB(1,1);FNtr$("SCORE ","PUNKTE ");score%;FNtr$("  BEST ","  REKORD ");best%;FNtr$("  BOARD ","  RUNDE ");level%
 CASE FNstyle OF
   WHEN 0:rival$="SOLO"
-  WHEN 1:rival$="TAIL"
-  WHEN 2:rival$="CHASE"
-  WHEN 3:rival$="INTERCEPT"
+  WHEN 1:rival$=FNtr$("TAIL","FOLGEN")
+  WHEN 2:rival$=FNtr$("CHASE","JAGD")
+  WHEN 3:rival$=FNtr$("INTERCEPT","ABFANGEN")
 ENDCASE
-IF practice% THEN PRINT TAB(1,2);"Practice " ELSE PRINT TAB(1,2);"Campaign "
+IF practice% THEN PRINT TAB(1,2);FNtr$("Practice ","Training ") ELSE PRINT TAB(1,2);FNtr$("Campaign ","Turnier  ")
 IF opponent%<>1 COLOUR 2
 PRINT TAB(10,2);rival$;
 COLOUR 3
-PRINT TAB(21,2);"Steps ";tick%
+PRINT TAB(21,2);FNtr$("Steps ","Schritte ");tick%
 IF rings% THEN
-  PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"  RING ";lane%+1;" -> ";FNnextLane+1
+  PRINT TAB(2,4);FNtr$("DOTS ","REST ");remaining%;FNtr$("  SPEED ","  TEMPO ");speed%;"  RING ";lane%+1;" -> ";FNnextLane+1
   COLOUR 1
   IF crossing%>0 THEN
-    PRINT TAB(2,5);"Locked ";crossing%;"  Next ";
-    IF shift%=0 PRINT "KEEP"
-    IF shift%=1 PRINT "IN"
-    IF shift%=-1 PRINT "OUT"
+    PRINT TAB(2,5);FNtr$("Locked ","Fest ");crossing%;FNtr$("  Next ","  Dann ");
+    IF shift%=0 PRINT FNtr$("KEEP","BLEIBEN")
+    IF shift%=1 PRINT FNtr$("IN","REIN")
+    IF shift%=-1 PRINT FNtr$("OUT","RAUS")
   ELSE
-    IF speed%<=4 THEN PRINT TAB(2,5);"Cross 2 lanes if possible. 5 for 1." ELSE PRINT TAB(2,5);"Auto turns. Speed 1-4 spans 2 lanes."
+    IF speed%<=4 THEN PRINT TAB(2,5);FNtr$("Cross 2 lanes if possible. 5 for 1.","Bis zu 2 Spuren. Mit 5 nur eine.") ELSE PRINT TAB(2,5);FNtr$("Auto turns. Speed 1-4 spans 2 lanes.","Lenkt selbst. Tempo 1-4 bis 2 Spuren.")
   ENDIF
 ELSE
-  dir$=MID$("RIGHT UP    LEFT  DOWN  ",want%*6+1,6)
-  PRINT TAB(2,4);"DOTS ";remaining%;"  SPEED ";speed%;"/9  QUEUE ";dir$
+  dir$=MID$(FNtr$("RIGHT UP    LEFT  DOWN  ","RECHTSOBEN  LINKS UNTEN "),want%*6+1,6)
+  PRINT TAB(2,4);FNtr$("DOTS ","REST ");remaining%;FNtr$("  SPEED ","  TEMPO ");speed%;FNtr$("/9  QUEUE ","/9  ZIEL ");dir$
   IF blocked% AND NOT lost% THEN
-    COLOUR 2:PRINT TAB(2,5);"Road ends! Pick a white arrow."
+    COLOUR 2:PRINT TAB(2,5);FNtr$("Road ends! Pick a white arrow.","Stopp! Wähle einen weißen Pfeil.")
   ELSE
     IF speed%>=7 THEN
-      COLOUR 2:PRINT TAB(2,5);"FAST! Must turn. B brake to 5."
+      COLOUR 2:PRINT TAB(2,5);FNtr$("FAST! Must turn. B brake to 5.","ACHTUNG! Abbiegen! B bremst auf 5.")
     ELSE
-      COLOUR 1:PRINT TAB(2,5);"At 7-9 you must turn. B brakes."
+      COLOUR 1:PRINT TAB(2,5);FNtr$("At 7-9 you must turn. B brakes.","Bei 7-9 immer abbiegen. B bremst.")
     ENDIF
   ENDIF
 ENDIF
 COLOUR 3
 IF rings% THEN
-  PRINT TAB(1,27);"Next bridge: I in  O out  K keep"
+  PRINT TAB(1,27);FNtr$("Next bridge: I in  O out  K keep","Brücke: I rein  O raus  K bleiben")
 ELSE
-  PRINT TAB(1,27);"WASD/arrows or ZX:/ queue a turn"
+  PRINT TAB(1,27);FNtr$("WASD/arrows or ZX:/ queue a turn","WASD/Pfeile oder ZX:/ zum Abbiegen")
 ENDIF
-PRINT TAB(1,28);"1-9 / +/- speed  N step  J junction"
+PRINT TAB(1,28);FNtr$("1-9 / +/- speed  N step  J junction","1-9 / +/- Tempo  N Schritt  J weiter")
 IF paused% OR lost% THEN
-  IF rings% THEN PRINT TAB(1,29);"T new game on streets" ELSE PRINT TAB(1,29);"T new game on three rings"
-  PRINT TAB(30,29);"V rival"
+  IF rings% THEN PRINT TAB(1,29);FNtr$("T new game on streets","T neu auf der Straße") ELSE PRINT TAB(1,29);FNtr$("T new game on three rings","T neu auf drei Ringen")
+  PRINT TAB(30,29);FNtr$("V rival","V Gegner")
 ELSE
-  IF rings% THEN PRINT TAB(1,29);"White circle marks your destination" ELSE PRINT TAB(1,29);"White arrow = exit  K cancel turn"
+  IF rings% THEN PRINT TAB(1,29);FNtr$("White circle marks your destination","Der weiße Kreis zeigt dein Ziel.") ELSE PRINT TAB(1,29);FNtr$("White arrow = exit  K cancel turn","Weißer Pfeil = Ziel  K geradeaus")
 ENDIF
-PRINT TAB(1,30);"U rewind (";history%;")  R restart  H help"
+PRINT TAB(1,30);FNtr$("U rewind (","U zurück (");history%;FNtr$(")  R restart  H help",")  R neu  H Hilfe")
 IF paused% AND NOT lost% AND opponent%<>1 THEN
   COLOUR 2
   IF hazard% THEN
-    PRINT TAB(1,3);"Crash next step! Turn or rewind."
+    PRINT TAB(1,3);FNtr$("Crash next step! Turn or rewind.","Gleich kracht es! Lenke oder U.")
   ELSE
-    IF ex%=redX% AND ey%=redY% THEN PRINT TAB(1,3);"Next step: red waits" ELSE PRINT TAB(1,3);"Next step: red moves to square"
+    IF ex%=redX% AND ey%=redY% THEN PRINT TAB(1,3);FNtr$("Next step: red waits","Nächster Zug: Rot wartet") ELSE PRINT TAB(1,3);FNtr$("Next step: red moves to square","Nächster Zug: Rot zum Quadrat")
   ENDIF
   COLOUR 3
 ENDIF
 IF lost% THEN
   COLOUR 2
-  PRINT TAB(1,6);"BUMP! U retry junction or R restart"
+  PRINT TAB(1,6);FNtr$("BUMP! U retry junction or R restart","KRACH! U zurück zur Wahl oder R neu")
 ELSE
   IF paused% THEN
-    PRINT TAB(1,6);"PAUSED    P or SPACE to drive"
+    PRINT TAB(1,6);FNtr$("PAUSED    P or SPACE to drive","PAUSE    P oder Leer zum Fahren")
   ELSE
-    PRINT TAB(1,6);"P/SPACE pause   1 per dot + 1/board"
+    PRINT TAB(1,6);FNtr$("P/SPACE pause   1 per dot + 1/board","P/Leer Pause   1 je Punkt + 1/Runde")
   ENDIF
 ENDIF
 ENDPROC
@@ -784,3 +785,8 @@ ELSE
   RECTANGLE FILL gx%-10,gy%+dy%(direction%)*8-3,20,6
 ENDIF
 ENDPROC
+
+REM Set lang% at the top to 0 for English or 1 for Deutsch.
+DEF FNtr$(en$,de$)
+IF lang%=1 THEN =de$
+=en$
