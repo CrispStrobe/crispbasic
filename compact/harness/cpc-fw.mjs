@@ -13,6 +13,7 @@
 //   BW_CHIPS     directory with bw-chips.mjs (CrispStrobe/chips, bw-web, dist/web)
 //   CPC_FIRMWARE the firmware ROM (open-cpc-firmware build/cpc-firmware.rom)
 //   CPC_FONT     its font (open-cpc-firmware font/charset.bin), for screen text
+//   CPC_EXT      its extension ROM for slot 7 (default: cpc-ext.rom beside CPC_FIRMWARE)
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,6 +27,10 @@ for (const v of ['BW_CHIPS', 'CPC_FIRMWARE']) {
 const { default: createBwChips } = await import(pathToFileURL(path.resolve(process.env.BW_CHIPS, 'bw-chips.mjs')).href);
 const M = await createBwChips();
 const FIRMWARE = new Uint8Array(fs.readFileSync(process.env.CPC_FIRMWARE));
+// Open CPC firmware's extension ROM for slot 7 (CPC_EXT, else cpc-ext.rom
+// beside the firmware), which the build starts with KL ROM WALK
+const EXT_PATH = process.env.CPC_EXT || path.join(path.dirname(process.env.CPC_FIRMWARE), 'cpc-ext.rom');
+const EXT = fs.existsSync(EXT_PATH) ? new Uint8Array(fs.readFileSync(EXT_PATH)) : null;
 const FONT = process.env.CPC_FONT ? new Uint8Array(fs.readFileSync(process.env.CPC_FONT)) : null;
 
 const FRAME_US = 20000, STEP_US = 250;
@@ -53,6 +58,7 @@ export function boot(img) {
   if (!h) throw new Error('bw_create failed: ' + M.UTF8ToString(M._bw_last_error()));
   const roms = [img.slot0, img.slot1, img.slot2].map(toHeap);
   const ok = roms.every((p, slot) => M._bw_cpc_set_upper_rom(h, slot, p, 16384));
+  if (EXT) { const pe = toHeap(EXT); M._bw_cpc_set_upper_rom(h, 7, pe, 16384); M._free(pe); }
   roms.forEach(p => M._free(p));
   if (!ok) throw new Error('bw_cpc_set_upper_rom failed');
   M._bw_set_breakpoint(h, img.putc);

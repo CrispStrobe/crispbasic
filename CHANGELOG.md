@@ -9,6 +9,15 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- CrispBASIC CPC and the `cpc-fw` build of CrispBASIC Compact start the
+  background ROMs with KL ROM WALK, as Locomotive BASIC does, so that Open
+  CPC firmware's extension ROM in slot 7 (`build/cpc-ext.rom`: the maths
+  pack, key expansions and the screen pack, CrispStrobe/open-cpc-firmware#11)
+  takes over its jumpblock entries; CrispBASIC CPC's HIMEM is below what the
+  ROMs take. Both test harnesses load `cpc-ext.rom` into slot 7
+  (`CPC_EXT`), and CrispBASIC CPC's harness patches the jumpblock only once
+  the firmware has written the whole entry.
+
 - CrispBASIC Compact's `cpc-fw` test harness hosts files through Open CPC
   firmware's own cassette entries and file doorbell (request block `&B580`,
   CrispStrobe/open-cpc-firmware#9) instead of standing in for the entries

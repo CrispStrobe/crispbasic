@@ -158,6 +158,8 @@ sh compact/hal/cpc/build.sh cpc-fw && BW_CHIPS=... CPC_FIRMWARE=... npm run benc
 
 # on Open CPC firmware (CrispStrobe/open-cpc-firmware: ./build.sh): adds the
 # cpc-fw build to the default variants and runs tests/fw-keywords.mjs on it
+# (the extension ROM, cpc-ext.rom beside the firmware or CPC_EXT, goes in
+# slot 7; the cpc-fw build starts it with KL ROM WALK)
 BW_CHIPS=... CPC_FIRMWARE=.../build/cpc-firmware.rom CPC_FONT=.../font/charset.bin \
   npm run test:compact-z80
 # Commodore 64 (llvm-mos SDK in $LLVM_MOS or ~/.cache/llvm-mos-sdk*/llvm-mos;
