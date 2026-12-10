@@ -51,7 +51,9 @@ static u16 names_used;
 static u32 defstr;      /* DEFSTR letters: their names without a suffix are strings */
 #endif
 
+#ifndef ARENA_AT                /* else a fixed address (hal/cpc/build.sh cpc-fw) */
 u8 arena[ARENA_SIZE];
+#endif
 u8 *prog_end, *arr_top, *str_bot;
 
 static u8 upc(u8 c) { return (c >= 'a' && c <= 'z') ? (u8)(c - 32) : c; }

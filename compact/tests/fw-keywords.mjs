@@ -143,6 +143,7 @@ function machine() {
   m.untilWaiting();
   m.run(40);
   m.cmd('SOUND 1,0,30,15');
+  m.run(1);                     // past the step as the volume comes on (a click, not a tone)
   m.audio();
   m.run(5);
   const none = m.audioLevel();
@@ -360,6 +361,8 @@ function machine() {
 { // PEEK/POKE reach RAM under the ROMs; MEMORY makes room for machine code;
   // CALL passes A = argument count and IX -> the arguments (last first)
   const m = machine();
+  // RAM as on a CPC 6128 without a disc ROM: HIMEM &AB7F after boot
+  ok(m.cmd('PRINT HIMEM').startsWith(' 43903 '), 'HIMEM after boot is &AB7F (43903), as on a 6128');
   m.cmd('MODE 1:POKE &C640,255');            // character row 20, below the text
   ok(m.pixel(0, 39) === 3 && m.pixel(3, 39) === 3 && m.pixel(4, 39) === 0, 'POKE &C640,255 sets four mode 1 pixels in pen 3');
   ok(m.cmd('PRINT PEEK(&C640);PEEK(&C641)').startsWith(' 255  0 '), 'PEEK reads screen RAM under the upper ROM');

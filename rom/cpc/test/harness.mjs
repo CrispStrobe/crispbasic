@@ -21,9 +21,9 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
         M._bw_cpc_set_upper_rom(h, 1, put(asm), asm.length);
     }
     // A minimal host for CrispBASIC CPC's file doorbell (request block at
-    // &B790, status &FE = pending): LOAD, SAVE and *CAT served from the
+    // &AE90, src/layout.inc host_blk; status &FE = pending): LOAD, SAVE and *CAT served from the
     // `files` map (name -> Uint8Array) between frames, as Brickwright does.
-    const BLOCK = 0xB790;
+    const BLOCK = 0xAE90;
     const rd = a => M._bw_mem_read(h, a);
     const rd16 = a => rd(a) | rd(a + 1) << 8;
     const wr = (a, v) => M._bw_mem_write(h, a, v);
@@ -52,12 +52,12 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
     // character the interpreter writes (the BBC VDU stream, before the VDU
     // driver maps it to the firmware).
     // Input: KM WAIT CHAR and KM READ CHAR are redirected (in the RAM
-    // jumpblock) through a one-character mailbox at &B7F0 that `feed` fills,
-    // so programs and INPUT read scripted text at full speed. &B7F1 is set
+    // jumpblock) through a one-character mailbox at &AEF0 that `feed` fills,
+    // so programs and INPUT read scripted text at full speed. &AEF1 is set
     // while the interpreter waits for a key the mailbox does not have.
     const out = [];
     const queue = [];
-    const MAILBOX = 0xB7F0, WANT = 0xB7F1, STUB = 0xB7C0;
+    const MAILBOX = 0xAEF0, WANT = 0xAEF1, STUB = 0xAEC0;   // free static RAM (src/layout.inc)
     // ROM 1's WRCH entry (src/layout.inc R1_WRCH): every character goes through it
     const oswrch = capture ? 0xC006 : -1;
     let pending = -1, fed = -1;                      // in the mailbox / just taken (its echo is dropped)
@@ -66,10 +66,11 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
         if (pending >= 0) { fed = pending; pending = -1; }
         if (queue.length) { pending = queue.shift(); wr(MAILBOX, pending); }
     };
-    // Emulated time: the Open CPC firmware's 300 Hz interrupt count at &B804.
+    // Emulated time: the Open CPC firmware's 300 Hz interrupt count (its
+    // variable at &B104, in the firmware RAM that starts at &B100).
     // bw_exec does not report how far it got before a breakpoint, so a slice
     // runs until this clock has advanced by its length.
-    const elapsed = () => (rd(0xB804) | rd(0xB805) << 8 | rd(0xB806) << 16 | rd(0xB807) << 24) / 300 * 1e6;
+    const elapsed = () => (rd(0xB104) | rd(0xB105) << 8 | rd(0xB106) << 16 | rd(0xB107) << 24) / 300 * 1e6;
     const slice = us => {
         const end = elapsed() + us;
         let left = us;
@@ -98,18 +99,22 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
         }
     };
     const installInput = () => {
-        const realRead = rd16(0xBB0A);
         // stub: ld a,(MB); or a; jr nz,got; ld a,1; ld (WANT),a; call KM_READ_CHAR; jr nc,stub; ret
         //  got: push af; xor a; ld (MB),a; ld (WANT),a; pop af; ret
-        // read: ld a,(MB); or a; jp z,real; ld (WANT)...: take it as above, with carry set
-        const code = [0x3A, 0xF0, 0xB7, 0xB7, 0x20, 0x0B, 0x3E, 0x01, 0x32, 0xF1, 0xB7, 0xCD, 0x09, 0xBB, 0x30, 0xF0,
-            0xC9, 0xF5, 0xAF, 0x32, 0xF0, 0xB7, 0x32, 0xF1, 0xB7, 0xF1, 0xC9,
-            // &B7DB: KM READ CHAR replacement
-            0x3A, 0xF0, 0xB7, 0xB7, 0xCA, realRead & 0xFF, realRead >> 8, 0xCD, 0xD1, 0xB7, 0x37, 0xC9];
+        // read: ld a,(MB); or a; jp z,orig; call got; scf; ret
+        // orig: the firmware's own KM READ CHAR entry (a LOW JUMP), copied
+        const lo = a => a & 0xFF, hi = a => a >> 8;
+        const GOT = STUB + 17, ORIG = STUB + 39;
+        const code = [0x3A, lo(MAILBOX), hi(MAILBOX), 0xB7, 0x20, 0x0B, 0x3E, 0x01, 0x32, lo(WANT), hi(WANT),
+            0xCD, 0x09, 0xBB, 0x30, 0xF0, 0xC9,
+            0xF5, 0xAF, 0x32, lo(MAILBOX), hi(MAILBOX), 0x32, lo(WANT), hi(WANT), 0xF1, 0xC9,
+            // STUB + 27: KM READ CHAR replacement
+            0x3A, lo(MAILBOX), hi(MAILBOX), 0xB7, 0xCA, lo(ORIG), hi(ORIG), 0xCD, lo(GOT), hi(GOT), 0x37, 0xC9,
+            rd(0xBB09), rd(0xBB0A), rd(0xBB0B)];
         code.forEach((b, i) => wr(STUB + i, b));
         wr(MAILBOX, 0); wr(WANT, 0);
-        [0xC3, 0xC0, 0xB7].forEach((b, i) => wr(0xBB06 + i, b));
-        [0xC3, 0xDB, 0xB7].forEach((b, i) => wr(0xBB09 + i, b));
+        [0xC3, lo(STUB), hi(STUB)].forEach((b, i) => wr(0xBB06 + i, b));
+        [0xC3, lo(STUB + 27), hi(STUB + 27)].forEach((b, i) => wr(0xBB09 + i, b));
     };
     const feed = str => {
         for (const ch of str) queue.push(ch === '\n' ? 13 : ch.charCodeAt(0) & 0xFF);
@@ -122,7 +127,8 @@ export async function bootCrispBasic ({chips = process.env.BW_CHIPS, firmware = 
         // patch the jumpblock as soon as the firmware has written it, before
         // the interpreter first waits for a key
         const unimplemented = () => rd16(0xBB07) === rd16(0xBB01);
-        for (let i = 0; i < 4000 && (rd(0xBB06) !== 0xC3 || unimplemented()); i++) M._bw_exec(h, 250);
+        const installed = () => rd(0xBB06) === 0xCF || rd(0xBB06) === 0xC3;   // RST 1 (LOW JUMP) or JP
+        for (let i = 0; i < 4000 && (!installed() || unimplemented()); i++) M._bw_exec(h, 250);
         installInput();
         M._bw_set_breakpoint(h, oswrch);
     }
