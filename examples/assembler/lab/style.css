@@ -257,7 +257,7 @@ body.interactive #input {display:none}
     #monitor {padding:12px}
 }
 
-/* The paired descent uses actual guest RAM, including intermediate writes. */
+/* The comparisons use actual guest RAM, including intermediate writes. */
 #flightNotes {color:var(--mint);border-color:#3a6f71}
 #flightDialog h1 {font-size:1.55rem;letter-spacing:-.03em;margin:18px 0 0}
 #flightDialog h2 {margin-top:16px;font-size:16px}
@@ -283,4 +283,11 @@ body.interactive #input {display:none}
 @media(max-width:625px) {
     #speeds:not([hidden]) {grid-template-columns:auto}
     #fbytes {grid-row:4}
+}
+#labs {color:var(--mint);font-size:13px;max-width:100%}
+#terrainTour {color:var(--mint);background:#102e31}
+#editJump {padding:3px 7px;color:var(--gold);font-size:12px}
+header:has(#labs:not([hidden])) {flex-wrap:wrap;padding-block:8px}
+@media(max-width:920px) {
+    #editJump {grid-column:1/-1}
 }
