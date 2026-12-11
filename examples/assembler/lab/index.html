@@ -20,6 +20,7 @@
         </select>
         <span id="ramSize">64 KiB</span>
     </label>
+    <button id="flightNotes">Flight notes · DE / EN</button>
     <button id="help">Quick guide</button>
 </header>
 <nav aria-label="Debug controls">
@@ -39,6 +40,8 @@
     <button id="reset" title="Clear all stops and start with fresh memory">Reset</button>
 </nav>
 <div class="status" role="status"><b id="badge">Ready</b><span id="status"></span><span class="spacer"></span><span id="stats"></span></div>
+<div id="speeds" hidden>
+<span id="ftick"></span><span>BASIC · labDown% &nbsp;<strong id="fbas"></strong></span><span>6502 · RAM &nbsp;<strong id="fcpu"></strong></span><span id="fbytes"></span></div>
 <main>
     <section id="source">
         <div class="heading">
@@ -133,6 +136,65 @@
     Use Input for ordinary typed text.</p>
     <div id="keyList"></div>
     <p><button id="release">Release all</button> <span id="held"></span></p>
+</dialog>
+<dialog id="flightDialog" aria-label="Flight notes">
+    <form method="dialog"><button>Close · Schließen</button></form><button id="langToggle">DE / EN</button>
+    <div id="enFlight">
+        <h1>Can five burns save the lander?</h1>
+        <p>You are 8 m above the pad, falling at 48 m/s. You must touch down below 50 m/s. Choose <strong>Play
+            live</strong>, then press <strong>F</strong>. Use <strong>N</strong> to coast for 20 ms or
+            <strong>B</strong> to burn fuel for one tick. Each column works out the flight independently.</p>
+        <p>Press <strong>1</strong> to coast all the way or <strong>2</strong> to keep thrusting until the tank
+            is empty. <strong>R</strong> resets the approach, <strong>F</strong> returns to free flight and
+            <strong>Q</strong> quits.</p>
+        <table><tr><th>Run</th><th>Ticks</th><th>Speed</th><th>Result</th></tr>
+            <tr><td>1 · Coast</td><td>8</td><td>51.84 m/s</td><td>Crash</td></tr>
+            <tr><td>2 · Burn</td><td>9</td><td>45.12 m/s</td><td>Landed</td></tr>
+        </table>
+        <h2>Change gravity in the 6502 column</h2>
+        <ol>
+            <li>Choose <strong>Trace descent</strong> to start a fresh run. The program stops at <code>CALL
+                flight%</code>. BASIC has updated its speed to 1212. The 6502 still has 1200.</li>
+            <li>Choose <strong>Step into</strong>. Under <code>STA &amp;7A</code>, change <code>ADC #12</code>
+                to <code>ADC #6</code> in the editor and choose <strong>Apply edit</strong>.</li>
+            <li>Choose <strong>Resume live</strong>. The watch stops at <code>&amp;74</code> as the CPU stores
+                <code>&amp;B6</code>. Resume again to see both speeds in BASIC. Divide 1212 and 1206 by 25 to
+                get 48.48 and 48.24 m/s.</li>
+        </ol>
+        <p class="small">The comparison holds the ship level over the pad. In the original listing, coasting
+            takes 42 BASIC statement events or 211 guest instructions (584 modelled cycles). The burn takes 58
+            events or 298 instructions (796 modelled cycles). These counts exclude input, drawing and data
+            transfer. They do not measure physical hardware speed.</p>
+    </div>
+    <div id="deFlight" lang="de" hidden>
+        <h1>Reicht der Treibstoff für die Landung?</h1>
+        <p>Du bist 8 m über dem Landeplatz und sinkst mit 48 m/s. Beim Aufsetzen musst du unter 50 m/s bleiben.
+            Wähle <strong>Play live</strong> und drücke <strong>F</strong>. Mit <strong>N</strong> lässt du das
+            Schiff 20 ms lang fallen, mit <strong>B</strong> zündest du das Triebwerk für einen Takt. Beide
+            Spalten berechnen den Anflug unabhängig voneinander.</p>
+        <p>Drücke <strong>1</strong> für den freien Fall oder <strong>2</strong> für Schub bis zum leeren Tank.
+            <strong>R</strong> setzt den Anflug zurück. Mit <strong>F</strong> kehrst du ins Spiel zurück.
+            <strong>Q</strong> beendet das Programm.</p>
+        <table><tr><th>Versuch</th><th>Takte</th><th>Sinken</th><th>Ergebnis</th></tr>
+            <tr><td>1 · Freier Fall</td><td>8</td><td>51,84 m/s</td><td>Absturz</td></tr>
+            <tr><td>2 · Schub</td><td>9</td><td>45,12 m/s</td><td>Gelandet</td></tr>
+        </table>
+        <h2>Ändere die Schwerkraft in der 6502-Spalte</h2>
+        <ol>
+            <li>Wähle <strong>Trace descent</strong>. Der neue Anflug stoppt bei <code>CALL flight%</code>.
+                BASIC hat die Geschwindigkeit schon auf 1212 erhöht. Beim 6502 steht noch 1200.</li>
+            <li>Wähle <strong>Step into</strong>. Ändere unter <code>STA &amp;7A</code> im Quelltext <code>ADC
+                #12</code> zu <code>ADC #6</code> und klicke auf <strong>Apply edit</strong>.</li>
+            <li>Mit <strong>Resume live</strong> läuft das Programm weiter, bis der Prozessor
+                <code>&amp;B6</code> an die Adresse <code>&amp;74</code> schreibt. Klicke noch einmal auf
+                <strong>Resume live</strong>. Teile in BASIC beide Werte durch 25. Aus 1212 und 1206 werden
+                48,48 und 48,24 m/s.</li>
+        </ol>
+        <p class="small">Das Schiff bleibt waagerecht über dem Landeplatz. Im unveränderten Programm braucht der
+            freie Fall 42 BASIC-Anweisungen bzw. 211 emulierte CPU-Befehle (584 modellierte Takte). Mit Schub
+            sind es 58 bzw. 298 (796 Takte). Die Zählung lässt Eingaben, Grafik und Datentransfer aus. Daraus
+            lässt sich keine Geschwindigkeit auf echter Hardware ableiten.</p>
+    </div>
 </dialog>
 <dialog id="guide">
     <form method="dialog"><button>Close</button></form>

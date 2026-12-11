@@ -28,6 +28,15 @@ reverse one step, apply an edit and complete the suspended operation.
 
 ## MARSLANDER final approach
 
+Run `npm run package:assembler:marslander` with the development dependencies
+installed. Open `.build/CrispBASIC-MARSLANDER.html` directly in a browser.
+**Flight notes** explains the controls in English and German. **Trace descent**
+starts the offline interpreter with F and N, breaks on the call, watches
+`&74` and breaks again as BASIC compares the results. The live bar reads
+the two guest bytes even before BASIC copies them back into `cpuDown%`.
+You can use the same controls in the ordinary lab by selecting an expanded
+MARSLANDER program.
+
 Open **MARSLANDER · Expanded** or **MARSLANDER · Erweitert · DE** and press
 **F**. The main flight pauses. You have 8 m of height, a downward speed of
 48 m/s and enough fuel for five burns. Will that be enough to land?
