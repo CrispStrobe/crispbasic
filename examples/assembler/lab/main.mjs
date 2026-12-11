@@ -268,7 +268,11 @@ function buttons() {
     el('stop').disabled = !run && !busy;
     el('tour').hidden = ![0, z80Lesson, electronLesson].includes(selected) && !workshop(selected);
     text('tour', workshop(selected) ? 'Trace 6502' : electron() ? 'Trace pixels' : 'Trace multiply');
-    el('tour').title = workshop(selected) ? 'Restart the activity and watch its routine write to &0072' :
+    const flight = lessons[selected]?.[5]?.id === 'marslander';
+    el('flightNotes').hidden = !flight;
+    if (flight) text('tour', 'Trace descent');
+    el('tour').title = flight ? 'Start a new approach with F and N. Pause at CALL, the velocity store and the BASIC comparison.' :
+        workshop(selected) ? 'Restart the activity and watch its routine write to &0072' :
         electron() ? 'Restart and watch the first video byte at &3000' :
         z80() ? 'Break before USR and after EXX' : 'Break before USR and watch the store to &201F';
 }
@@ -519,7 +523,23 @@ function listing() {
     if (active && state?.event?.kind === 'cpu') list.scrollTop += active.getBoundingClientRect().y - list.getBoundingClientRect().y - list.clientHeight / 2;
     text('listingHint', rows.some(r => r.changed) ? '* Bytes changed since assembly.' : 'Click an address to toggle a CPU stop.');
 }
+function renderFlight() {
+    const v = state?.variables, ram = state?.memory;
+    const row = lessons[selected]?.[5], de = row?.lang === 'de';
+    const show = row?.id === 'marslander' && ram && Number.isInteger(v?.['labDown%']) && Number.isInteger(v?.['labTick%']);
+    el('speeds').hidden = !show;
+    if (!show) return;
+    // Read the guest bytes directly. cpuDown% is updated only on return to BASIC.
+    const a = v['labDown%'], b = (ram[0x74] | (ram[0x75] << 8)) << 16 >> 16;
+    const speed = n => (n / 25).toFixed(2).replace('.', de ? ',' : '.') + ' m/s';
+    text('ftick', (de ? 'Anflug · Takt ' : 'Descent · Tick ') + v['labTick%']);
+    text('fbas', a + '  ·  ' + speed(a));
+    text('fcpu', b + '  ·  ' + speed(b));
+    text('fbytes', '&74 ' + hex(ram[0x74]) + '    &75 ' + hex(ram[0x75]));
+    el('fcpu').classList.toggle('different', a !== b);
+}
 function renderState() {
+    renderFlight();
     const last = state?.lastStep, cpu = last?.after;
     text('current', last ? address(last.before.pc) + '   ' + last.text.replaceAll('$', '&') : 'Waiting for CALL or USR');
     const unit = z80() ? ' T' : ' cycles';
@@ -743,6 +763,21 @@ el('stop').onclick = () => { clearRun(); status('Stopped', 'The next run starts 
 el('reset').onclick = () => clearRun(true);
 el('tour').onclick = () => {
     clearRun(true);
+    if (lessons[selected]?.[5]?.id === 'marslander') {
+        const code = editor.value.split('\n').map(s => s.trim().toUpperCase());
+        const call = code.indexOf('CALL FLIGHT%');
+        const result = code.indexOf('IF LABDIFF%=0 THEN', call + 1);
+        if (call < 0 || result <= call) return status('Trace', 'The CALL or comparison has moved. Choose Play live to run your edited listing.', 'error');
+        lines.add(call + 1);
+        lines.add(result + 1);
+        watch.value = '0074';
+        renderEditor();
+        live = true;
+        runningSource = editor.value;
+        typed = 'FN';
+        play();
+        return;
+    }
     if (electron()) {
         watch.value = workshop(selected) ? '0072' : '3000';
         return resume('continue');
@@ -933,13 +968,33 @@ window.onbeforeunload = e => {
         e.returnValue = '';
     }
 };
-const openPiano = LIVE_FIRST || location.hash === '#piano';
-if (openPiano || ELECTRON_FIRST || location.hash === '#electron') cpuMenu.value = 'electron';
-chooseCpu();
-if (openPiano) {
-    const expanded = EXPANDED_FIRST && !location.hash;
-    load(lessons.findIndex(([name]) => name === (expanded ? 'PIANO · Expanded' : 'PIANO')));
-    watch.value = '0072';
-    status('Ready', 'Choose Play live and press A. Step into CLC, change ADC #0 to ADC #48 and apply the edit.');
-} else if (electron()) el('tour').click();
-else resume('continue');
+
+el('flightNotes').onclick = () => {
+    if (playing) pause();
+    const de = lessons[selected]?.[5]?.lang === 'de';
+    el('deFlight').hidden = !de;
+    el('enFlight').hidden = de;
+    el('flightDialog').showModal();
+};
+el('langToggle').onclick = () => {
+    el('deFlight').hidden = !el('deFlight').hidden;
+    el('enFlight').hidden = !el('enFlight').hidden;
+};
+if (MARSLANDER_FIRST) {
+    cpuMenu.value = 'electron';
+    chooseCpu();
+    load(lessons.findIndex(row => row[5]?.id === 'marslander' && row[5]?.lang === 'en'));
+    watch.value = '';
+    status('Ready', 'Choose Play live, press F, then 1 or 2. Or use Trace descent to stop at the first CALL.');
+} else {
+    const openPiano = LIVE_FIRST || location.hash === '#piano';
+    if (openPiano || ELECTRON_FIRST || location.hash === '#electron') cpuMenu.value = 'electron';
+    chooseCpu();
+    if (openPiano) {
+        const expanded = EXPANDED_FIRST && !location.hash;
+        load(lessons.findIndex(([name]) => name === (expanded ? 'PIANO · Expanded' : 'PIANO')));
+        watch.value = '0072';
+        status('Ready', 'Choose Play live and press A. Step into CLC, change ADC #0 to ADC #48 and apply the edit.');
+    } else if (electron()) el('tour').click();
+    else resume('continue');
+}
