@@ -29,6 +29,10 @@ For debugger work, start with **hosted verification of the mixed debugger in Cod
 - [x] **Provide a local Starter data port.** Source and compiled Electron workers accept bounded, replay-checked data independently of the compiler and keyboard. Brickwright uses it for scores, both drawing pages, saved patterns, typing statistics and additional activity records.
 - [x] **Qualify [Starter records](examples/assembler/ELECTRON-EXPANDED.md#continuing-in-brickwright) locally.** Brickwright tested both compiled workers, independent file exchange, deletion and a collection of all 19 activities reopened from a project.
 - [x] **Inspect [compiled BASIC in Code](examples/assembler/ELECTRON-COMPILED.md#step-from-basic-into-usr).** Both targets stop on physical lines, step through BASIC and 6502, inspect scalars and array cells, rewind and resume across USR.
+- [x] **Compare [MARSLANDER final approach](examples/assembler/ELECTRON-EXPANDED.md#marslander-final-approach).** Replay the same descent in BASIC and editable 6502, change gravity during a CALL, restore the suspended worker and compare the first differing tick. Keep full free flight independent.
+- [ ] **Compare DODGEMS drivers.** Replay identical junction inputs through BASIC and editable 6502 movement routines. Check turns, collisions and the first divergent frame. Measure guest cost separately.
+- [ ] **Compare BIORHYTHMS plots.** Quantise a full period, bound pixel error against the BASIC plot and report guest work per point.
+- [ ] **Restore compiled checkpoints offline.** Validate the compiler revision, target, source, debug mode and artifact before replay. Test a disconnected restart and rejection of stale artifacts.
 - [ ] **Repeat on the deployed editor.** Verify the matching compiler endpoint, isolated worker, build cancellation and saved project with a mixed breakpoint.
 
 ## Compact EM and compiler compatibility
