@@ -1,7 +1,39 @@
 # CrispBASIC work plan
 
 For desktop packaging, start with **the Linux ARM64 clean installation**. The [Linux x86-64 installation record](validation/linux-x64-install-20261205/README.md) provides the compiler and SDL checks.
-For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
+For debugger work, start with **hosted verification of the mixed debugger in Code**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
+
+## Inline assembly
+
+- [x] **Qualify the [compiled 6502 guest](examples/assembler/README.md).** A WASI SDK build passed all 253 input pairs. Compare each return against the [source interpreter](examples/assembler/INTERPRETER.md), including memory and CPU traces, with `npm run test:assembler:wasm`.
+- [x] **Debug editable source offline.** Rebuild and exercise the [single-file lab](examples/assembler/README.md#offline-6502-lab) with `npm run test:assembler:browser`. Test [structured CALL](examples/assembler/CALL.md) and existing [machine listings](examples/assembler/EXISTING.md) on their own routes.
+- [x] **Exercise the NMOS profile in Brickwright's Code tab.** [PR #2651](https://github.com/CrispStrobe/brickwright/pull/2651) at the earlier supplier revision `bbf3ca0f` passed the debugger and offline project checks. Hosted integration and deployment are separate.
+- [x] **Run W65C02 source offline.** Select the processor in the lab, trace [Bit flag](examples/assembler/w65c02/flag.bas) and change the taken branch. The [assembler roadmap](docs/assembler-roadmap.md) records the 212-form check and guest limits.
+- [x] **Compile W65C02 for both WASM targets.** The [versioned guest imports](examples/assembler/README.md#compiled-guest-abi) preserve the NMOS ABI. Run `npm run test:assembler:wasm` and the browser suite with a WASI or Emscripten compiler.
+- [x] **Verify both 6502 Code profiles in Brickwright.** [PR #2651](https://github.com/CrispStrobe/brickwright/pull/2651) at `4485277e` passed all 28 offline lesson runs and restored both edited projects. The integration hold still applies.
+- [x] **Assemble and debug [portable Z80 source](examples/assembler/Z80.md).** Compare all 696 encodings on the console runner, CP/M, CPC and portable guest. Verify both HL banks and structured CALL.
+- [x] **Adopt portable Z80 in Brickwright.** [PR #2652](https://github.com/CrispStrobe/brickwright/pull/2652) ran the edited project offline and retained the machine route.
+- [x] **Compile portable Z80.** Exercise [ABI 3](examples/assembler/Z80.md#compile-and-debug-the-same-listing), including all seven opcode pages and a debugger stop at EXX.
+- [x] **Pass reals and arrays by reference.** Check both five-byte layouts, BBCZ80 whole arrays and aliased elements. See [CALL](examples/assembler/CALL.md).
+- [x] **Provide portable BBC MOS services.** Replay [nine Model B programs](qualification/assembler-mos/README.md) on each 6502 CPU in source and compiled WASM.
+- [x] **Connect an Electron machine display.** ASM-11b covers video, held keys, sound registers and interrupts on the source and compiled guests.
+- [x] **Play and debug the [live teaching edition](examples/assembler/ELECTRON-WORKSHOPS.md).** ASM-11c covers 38 English and German lessons, a patched PIANO call, audio, rewind and live input inside BASIC and machine code.
+- [ ] **Extend [the timing comparison](qualification/assembler-electron/README.md).** Capture display-end and interrupt latency independently and check additional instruction families across row boundaries.
+- [x] **Integrate [expanded Starter](examples/assembler/ELECTRON-EXPANDED.md).** ASM-11e adds 38 editable workshops from `527d59be` beside the 38 teaching listings. Qualify scripted and live interactions in both languages.
+- [x] **Reopen a [live source pause](examples/assembler/ELECTRON.md#save-and-restore-a-live-pause).** Save an input history, reproduce a nested wait or a paused USR and retain the debugger's edit boundary.
+- [x] **Suspend [compiled Electron programs](examples/assembler/ELECTRON-COMPILED.md).** WASI and Brickwright workers accept live keyboard, time, 6502 execution slices, watches, steps and in-memory edits.
+- [x] **Emit [ACK objects and Eater firmware](examples/assembler/STATIC-6502.md).** ASM-09b covers NMOS 6502 and W65C02 static units, relocation and a serial result in an independent machine simulator.
+- [x] **Replay a [compiled Electron pause](examples/assembler/ELECTRON-COMPILED.md#resume-a-compiled-session).** Both targets can rewind within a long Continue, recompile from a saved listing, restore an edited CALL and resume with new input.
+- [x] **Select an Electron backend in Code.** [Brickwright #2666](https://github.com/CrispStrobe/brickwright/pull/2666) shares CPU controls, keyboard, video and sound across source and both compiled targets. The compiled choices require isolation and a configured build service. Local focused checks passed. Full hosted editor qualification remains open.
+- [x] **Connect the expanded Starter menu in Brickwright.** Carry the clock, guided tours, visit mask and separate DODGEMS scores across language and backend changes.
+- [x] **Provide a local Starter data port.** Source and compiled Electron workers accept bounded, replay-checked data independently of the compiler and keyboard. Brickwright uses it for scores, both drawing pages, saved patterns, typing statistics and additional activity records.
+- [x] **Qualify [Starter records](examples/assembler/ELECTRON-EXPANDED.md#continuing-in-brickwright) locally.** Brickwright tested both compiled workers, independent file exchange, deletion and a collection of all 19 activities reopened from a project.
+- [x] **Inspect [compiled BASIC in Code](examples/assembler/ELECTRON-COMPILED.md#step-from-basic-into-usr).** Both targets stop on physical lines, step through BASIC and 6502, inspect scalars and array cells, rewind and resume across USR.
+- [x] **Compare [MARSLANDER final approach](examples/assembler/ELECTRON-EXPANDED.md#marslander-final-approach).** Replay the same descent in BASIC and editable 6502, change gravity during a CALL, restore the suspended worker and compare the first differing tick. Keep full free flight independent.
+- [ ] **Compare DODGEMS drivers.** Replay identical junction inputs through BASIC and editable 6502 movement routines. Check turns, collisions and the first divergent frame. Measure guest cost separately.
+- [ ] **Compare BIORHYTHMS plots.** Quantise a full period, bound pixel error against the BASIC plot and report guest work per point.
+- [ ] **Restore compiled checkpoints offline.** Validate the compiler revision, target, source, debug mode and artifact before replay. Test a disconnected restart and rejection of stale artifacts.
+- [ ] **Repeat on the deployed editor.** Verify the matching compiler endpoint, isolated worker, build cancellation and saved project with a mixed breakpoint.
 
 ## Compact EM and compiler compatibility
 
@@ -27,7 +59,8 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ## Debugger and graphics
 
-- [ ] **Add breakpoints to the WASI worker.** Set and clear a BASIC-line breakpoint across a call, then verify cancellation and a fresh run. In Brickwright, adopt the [WASI source-step API](docs/debug-protocol.md#compiled-wasi-debugger) and verify stepping and reset from the Code tab. Qualify interpreter, Windows native and EM transports separately. [SC06](docs/ack-em-roadmap.md#sc06)
+- [x] **Set and clear compiled breakpoints.** [Both Wasm workers](docs/debug-protocol.md#compiled-wasi-debugger) cover calls, cancellation and a fresh run. The Electron Code tab exposes statement steps, BASIC stops and array inspection.
+- [ ] **Qualify remaining debugger transports.** Check interpreter, Windows native and EM separately. [SC06](docs/ack-em-roadmap.md#sc06)
 - [ ] **Qualify Windows compiled graphics (SC02).** Exercise draw/readback, input, cancellation and child cleanup on the Windows transport. For combined graphics and debugging, pause a drawing program, inspect it and resume the same graphics stream. [Graphics contract](GRAPHICS.md)
 
 ## Consumer adoption and later backends
