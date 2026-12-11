@@ -6,6 +6,7 @@ import {disasm6502} from '../../../src/assembler/bw-board/w65c02-disasm.js';
 import {NMOS6502_FORMS, W65C02_FORMS} from '../../../src/assembler/bw-board/m6502-asm.js';
 import {createElectronAudio} from '../../../src/assembler/electron-audio.mjs';
 import {electronKey} from '../../../src/assembler/electron-keys.mjs';
+import {comparisons} from './comparisons.mjs';
 import {electronPanel} from './electron.mjs';
 
 const opcodes = forms => new Set(Object.values(forms).flatMap(row => Object.values(row)));
@@ -239,6 +240,17 @@ function followLauncher() {
     return true;
 }
 
+const edition = () => lessons[restoredWorkshop ?? selected]?.[5];
+const labs = el('labs');
+labs.add(new Option('Compare · DE / EN', ''));
+for (const lang of ['en', 'de']) {
+    for (const id of ['dodgems', 'biorhythms', 'marslander']) {
+        const index = lessons.findIndex(row => row[5]?.id === id && row[5].lang === lang);
+        labs.add(new Option(id.toUpperCase() + ' · ' + lang.toUpperCase(), String(index)));
+    }
+}
+labs.onchange = () => { if (labs.value) load(Number(labs.value)); };
+
 function buttons() {
     for (const id of ['run','step','next','tour']) el(id).disabled = busy || playing || !!changed();
     el('live').hidden = !electron();
@@ -268,10 +280,21 @@ function buttons() {
     el('stop').disabled = !run && !busy;
     el('tour').hidden = ![0, z80Lesson, electronLesson].includes(selected) && !workshop(selected);
     text('tour', workshop(selected) ? 'Trace 6502' : electron() ? 'Trace pixels' : 'Trace multiply');
-    const flight = lessons[selected]?.[5]?.id === 'marslander';
-    el('flightNotes').hidden = !flight;
-    if (flight) text('tour', 'Trace descent');
-    el('tour').title = flight ? 'Start a new approach with F and N. Pause at CALL, the velocity store and the BASIC comparison.' :
+    const tour = comparisons[edition()?.id];
+    labs.hidden = !electron() || (!LAB_START && !tour);
+    labs.value = tour && workshop(selected) ? String(selected) : '';
+    el('flightNotes').hidden = !tour;
+    el('terrainTour').hidden = !workshop(selected) || tour !== comparisons.marslander;
+    el('terrainTour').disabled = el('tour').disabled;
+    const trace = state?.variables?.['slopeActive%'] ? comparisons.terrain : tour;
+    el('clearTrace').hidden = !tour || !live || !run || playing ||
+        (readAddress(watch) !== trace.address && !traceLines(trace).some(i => lines.has(i + 1)));
+    el('clearTrace').disabled = busy || !!changed();
+    if (tour) {
+        text('tour', tour.title);
+        text('flightNotes', tour.notes + ' notes · DE / EN');
+    }
+    el('tour').title = tour ? 'Restart and pause at ' + tour.call + ', the RAM write and the BASIC comparison.' :
         workshop(selected) ? 'Restart the activity and watch its routine write to &0072' :
         electron() ? 'Restart and watch the first video byte at &3000' :
         z80() ? 'Break before USR and after EXX' : 'Break before USR and watch the store to &201F';
@@ -523,23 +546,40 @@ function listing() {
     if (active && state?.event?.kind === 'cpu') list.scrollTop += active.getBoundingClientRect().y - list.getBoundingClientRect().y - list.clientHeight / 2;
     text('listingHint', rows.some(r => r.changed) ? '* Bytes changed since assembly.' : 'Click an address to toggle a CPU stop.');
 }
-function renderFlight() {
+function renderComparison() {
     const v = state?.variables, ram = state?.memory;
-    const row = lessons[selected]?.[5], de = row?.lang === 'de';
-    const show = row?.id === 'marslander' && ram && Number.isInteger(v?.['labDown%']) && Number.isInteger(v?.['labTick%']);
+    const row = edition(), de = row?.lang === 'de';
+    let tour = comparisons[row?.id];
+    if (tour === comparisons.marslander && v?.['slopeActive%']) tour = comparisons.terrain;
+    const show = tour && ram && (!tour.active || v?.[tour.active]) &&
+        Number.isInteger(v?.[tour.basic]) && Number.isInteger(v?.[tour.tick]);
     el('speeds').hidden = !show;
     if (!show) return;
-    // Read the guest bytes directly. cpuDown% is updated only on return to BASIC.
-    const a = v['labDown%'], b = (ram[0x74] | (ram[0x75] << 8)) << 16 >> 16;
-    const speed = n => (n / 25).toFixed(2).replace('.', de ? ',' : '.') + ' m/s';
-    text('ftick', (de ? 'Anflug · Takt ' : 'Descent · Tick ') + v['labTick%']);
-    text('fbas', a + '  ·  ' + speed(a));
-    text('fcpu', b + '  ·  ' + speed(b));
-    text('fbytes', '&74 ' + hex(ram[0x74]) + '    &75 ' + hex(ram[0x75]));
+    // The guest bytes change before BASIC has returned from the CALL.
+    const at = tour.address, a = v[tour.basic];
+    const b = tour.word ? (ram[at] | (ram[at + 1] << 8)) << 16 >> 16 : ram[at];
+    text('fvar', tour.basic);
+    text('ftick', tour.label[+de] + ' ' + v[tour.tick]);
+    text('fbas', tour.format(a, de));
+    text('fcpu', tour.format(b, de));
+    const byte = i => '&' + hex(i) + ' ' + hex(ram[i]);
+    text('fbytes', byte(at) + (tour.word ? '    ' + byte(at + 1) : ''));
     el('fcpu').classList.toggle('different', a !== b);
+    const jump = el('editJump');
+    jump.hidden = !live || !run || busy || playing || !!changed();
+    if (jump.hidden) return;
+    const index = scan.rows.findIndex(r => r.record.trim() === tour.edit);
+    if (index < 0) { jump.hidden = true; return; }
+    jump.textContent = (de ? 'Zum Befehl ' : 'Find ') + tour.edit;
+    jump.onclick = () => {
+        const {offset, record} = scan.rows[index];
+        const start = offset + record.indexOf('#') + 1;
+        navigate(index + 1);
+        editor.setSelectionRange(start, offset + record.trimEnd().length);
+    };
 }
 function renderState() {
-    renderFlight();
+    renderComparison();
     const last = state?.lastStep, cpu = last?.after;
     text('current', last ? address(last.before.pc) + '   ' + last.text.replaceAll('$', '&') : 'Waiting for CALL or USR');
     const unit = z80() ? ' T' : ' cycles';
@@ -716,6 +756,7 @@ async function resume(command) {
             restoredWorkshop = workshopIds.get(record.workshop);
             launcher = workshopIds.get(record.launcher);
             watch.value = record.watch;
+            if (watch.value) go(readAddress(watch) & 0xffe0);
             video.setKeys(record.keys);
             renderEditor();
             highlight(line);
@@ -761,20 +802,34 @@ el('step').onclick = () => resume('step');
 el('next').onclick = () => resume('basic');
 el('stop').onclick = () => { clearRun(); status('Stopped', 'The next run starts with fresh RAM.'); };
 el('reset').onclick = () => clearRun(true);
-el('tour').onclick = () => {
+el('clearTrace').onclick = () => {
+    const tour = state?.variables?.['slopeActive%'] ? comparisons.terrain : comparisons[edition()?.id];
+    const stops = traceLines(tour);
+    for (const index of stops) lines.delete(index + 1);
+    if (readAddress(watch) === tour.address) watch.value = '';
+    renderEditor();
+    renderState();
+};
+function traceLines(tour) {
+    const code = editor.value.split('\n').map(s => s.trim().toUpperCase());
+    const call = code.indexOf(tour.call.toUpperCase());
+    return [call, code.indexOf(tour.result.toUpperCase(), call + 1)];
+}
+el('tour').onclick = () => beginTour(comparisons[edition()?.id]);
+el('terrainTour').onclick = () => beginTour(comparisons.terrain);
+function beginTour(tour) {
     clearRun(true);
-    if (lessons[selected]?.[5]?.id === 'marslander') {
-        const code = editor.value.split('\n').map(s => s.trim().toUpperCase());
-        const call = code.indexOf('CALL FLIGHT%');
-        const result = code.indexOf('IF LABDIFF%=0 THEN', call + 1);
+    if (tour) {
+        const [call, result] = traceLines(tour);
         if (call < 0 || result <= call) return status('Trace', 'The CALL or comparison has moved. Choose Play live to run your edited listing.', 'error');
         lines.add(call + 1);
         lines.add(result + 1);
-        watch.value = '0074';
+        watch.value = hex(tour.address, 4);
+        go(tour.address & 0xffe0);
         renderEditor();
         live = true;
         runningSource = editor.value;
-        typed = 'FN';
+        typed = tour.input;
         play();
         return;
     }
@@ -792,7 +847,7 @@ el('tour').onclick = () => {
     else watch.value = '201F';
     renderEditor();
     resume('continue');
-};
+}
 el('help').onclick = () => el('guide').showModal();
 el('licenses').onclick = () => el('notice').showModal();
 text('licenseText', NOTICES);
@@ -804,6 +859,7 @@ editor.oninput = () => {
     suggestions.hidden = true;
     if (live && run) {
         renderEditor();
+        renderComparison();
         buttons();
         status('Paused', changed() ? 'Apply literal operand changes or discard them. Stop to restart with other edits.' :
             'Ready to resume.', 'paused');
@@ -839,6 +895,8 @@ function load(index) {
     lesson.value = String(index);
     recent[cpuMenu.value] = index;
     clearRun(true);
+    const tour = comparisons[edition()?.id];
+    if (tour) status('Ready', tour.ready);
 }
 function chooseCpu() {
     assembler = electron() ? 'nmos6502' : cpuMenu.value;
@@ -969,23 +1027,24 @@ window.onbeforeunload = e => {
     }
 };
 
+function showNotes(de) {
+    const name = comparisons[edition().id].notes;
+    el('flightDialog').setAttribute('aria-label', name + ' notes');
+    for (const section of el('flightDialog').querySelectorAll(':scope > div')) {
+        section.hidden = section.id !== (de ? 'de' : 'en') + name;
+    }
+    el('flightDialog').scrollTop = 0;
+}
 el('flightNotes').onclick = () => {
     if (playing) pause();
-    const de = lessons[selected]?.[5]?.lang === 'de';
-    el('deFlight').hidden = !de;
-    el('enFlight').hidden = de;
+    showNotes(edition().lang === 'de');
     el('flightDialog').showModal();
 };
-el('langToggle').onclick = () => {
-    el('deFlight').hidden = !el('deFlight').hidden;
-    el('enFlight').hidden = !el('enFlight').hidden;
-};
-if (MARSLANDER_FIRST) {
+el('langToggle').onclick = () => showNotes(!el('en' + comparisons[edition().id].notes).hidden);
+if (LAB_START) {
     cpuMenu.value = 'electron';
     chooseCpu();
-    load(lessons.findIndex(row => row[5]?.id === 'marslander' && row[5]?.lang === 'en'));
-    watch.value = '';
-    status('Ready', 'Choose Play live, press F, then 1 or 2. Or use Trace descent to stop at the first CALL.');
+    load(lessons.findIndex(row => row[5]?.id === LAB_START && row[5]?.lang === 'en'));
 } else {
     const openPiano = LIVE_FIRST || location.hash === '#piano';
     if (openPiano || ELECTRON_FIRST || location.hash === '#electron') cpuMenu.value = 'electron';
