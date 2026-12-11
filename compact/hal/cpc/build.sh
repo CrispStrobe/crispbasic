@@ -50,7 +50,7 @@ HOT="fp fpio fmath fconsts strs expr stmt prog"   # ROM 1 when banked
 COLD="token repl machine"                        # ROM 2 when banked
 HAL=hal_cpc                                      # RAM-ring console for the test harness
 FEATURES=
-COMMON=0xB000                                    # cpc-fw: common code in RAM, below &B800
+COMMON=0xB000                                    # banked: (unused); cpc-fw: see below
 COLDHAL=                                         # cold HAL modules (hal/cpc)
 COLDOPT=
 COLDASM=
@@ -60,12 +60,23 @@ ROM3ASM=
 if [ -n "$FW" ]; then
   HAL=hal_fw
   FEATURES="-DHAL_HAS_TIME -DHAL_HAS_INKEY -DHAL_HAS_GRAPHICS -DHAL_HAS_SOUND -DHAL_HAS_ENVELOPES -DHAL_HAS_BREAK -DHAL_ECHO"
-  # the Locomotive extensions (src/loco.c) in ROM 2; the machine keywords
-  # (machine.c) and the extensions' firmware hooks in ROM 3; RAM from &4000
-  # up to the stack below &B000 holds the data and a larger program arena
-  FEATURES="$FEATURES -DHAL_HAS_PEEKPOKE -DCB_LOCO -DHAL_HAS_LOCO -DARENA_SIZE=20480 -DMAXVARS=200 -DNAMESZ=1400"
-  COLD="token repl loco"
-  ROM3=machine
+  # the Locomotive extensions (src/loco.c, src/files.c), the machine keywords
+  # (machine.c) and the extensions' firmware hooks in ROM 3.
+  # RAM as on a CPC 6128 (the firmware hands over the pool &0040-&ABFF and the
+  # static area &AC00-&B0FF): the common code from &4000 (up to DATA), the
+  # data from DATA, the program arena ending at ARENA_TOP, so that the
+  # direct-mode line (the arena's top 256 bytes) starts at &AB80 and HIMEM is
+  # &AB7F as on a 6128 without a disc ROM; the stack in the static area from
+  # &B100 down to ARENA_TOP. tools/bank.mjs split-fw checks that they fit.
+  COMMON=0x4000
+  DATA=0x4800
+  ARENA=19200
+  ARENA_TOP=0xAC80
+  FEATURES="$FEATURES -DHAL_HAS_PEEKPOKE -DCB_LOCO -DHAL_HAS_LOCO -DARENA_SIZE=$ARENA -DARENA_AT=$((ARENA_TOP - ARENA)) -DMAXVARS=200 -DNAMESZ=1400"
+  # files (src/files.c, ROM 3) through the cassette/AMSDOS entries, 2 KiB buffers
+  FEATURES="$FEATURES -DHAL_HAS_FILES -DHAL_FILE_BUF=2048"
+  COLD="token repl"
+  ROM3="machine loco files"
   ROM3HAL=hal_fwx
   ROM3ASM=fwx
   COLDOPT=--opt-code-size                        # cold code: size over speed
@@ -131,10 +142,13 @@ else
   if [ -n "$FW" ]; then
     for s in crt0_fw crt0_fw_cold crt0_fw_rom3 bank fw; do nice -n 19 "$BIN/sdasz80" -plosgff "$B/$s.rel" hal/cpc/$s.s; done
     nice -n 19 "$BIN/sdasz80" -plosgff "$B/bank_stubs.rel" "$B/bank_stubs.s"
-    nice -n 19 "$SDCC" -mz80 $FLAGS $SDCCFLAGS --no-std-crt0 --code-loc $COMMON --data-loc 0x4000 \
+    # the program arena at its fixed address (src/token.c leaves it out)
+    printf '\t.module arena\n\t.globl _arena\n_arena == 0x%04X\n' $((ARENA_TOP - ARENA)) > "$B/arena.s"
+    nice -n 19 "$BIN/sdasz80" -plosgff "$B/arena.rel" "$B/arena.s"
+    nice -n 19 "$SDCC" -mz80 $FLAGS $SDCCFLAGS --no-std-crt0 --code-loc $COMMON --data-loc $DATA \
       -Wl-b_HOT=0xC000 -Wl-b_COLD=0x1C000 -Wl-b_ROM3=0x2C000 \
-      -o "$B/cbasic.ihx" "$B/crt0_fw.rel" "$B/crt0_fw_cold.rel" "$B/crt0_fw_rom3.rel" "$B/bank.rel" "$B/fw.rel" "$B/bank_stubs.rel" $RELS
-    node tools/bank.mjs split-fw "$B"
+      -o "$B/cbasic.ihx" "$B/crt0_fw.rel" "$B/crt0_fw_cold.rel" "$B/crt0_fw_rom3.rel" "$B/bank.rel" "$B/fw.rel" "$B/bank_stubs.rel" "$B/arena.rel" $RELS
+    ARENA_AT=$((ARENA_TOP - ARENA)) node tools/bank.mjs split-fw "$B"
     echo "built compact/$B ($FLAGS $FEATURES $SDCCFLAGS)"
     exit 0
   fi

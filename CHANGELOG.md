@@ -29,6 +29,31 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   aim guide, paint commands and optional free walking. [Emulator comparison
   and new SDL output](validation/electron-starter-workflows-20261210/README.md)
 
+- CrispBASIC CPC and the `cpc-fw` build of CrispBASIC Compact start the
+  background ROMs with KL ROM WALK, as Locomotive BASIC does, so that Open
+  CPC firmware's extension ROM in slot 7 (`build/cpc-ext.rom`: the maths
+  pack, key expansions and the screen pack, CrispStrobe/open-cpc-firmware#11)
+  takes over its jumpblock entries; CrispBASIC CPC's HIMEM is below what the
+  ROMs take. Both test harnesses load `cpc-ext.rom` into slot 7
+  (`CPC_EXT`), and CrispBASIC CPC's harness patches the jumpblock only once
+  the firmware has written the whole entry.
+
+- CrispBASIC Compact's `cpc-fw` test harness hosts files through Open CPC
+  firmware's own cassette entries and file doorbell (request block `&B580`,
+  CrispStrobe/open-cpc-firmware#9) instead of standing in for the entries
+  with a stub in RAM; `tests/fw-keywords.mjs` needs that firmware.
+
+- CrispBASIC CPC and the `cpc-fw` build of CrispBASIC Compact use the CPC
+  6128's memory map, which Open CPC firmware now follows (its RAM from
+  `&B100`, the high kernel jumpblock at `&B900`, the foreground ROM entered
+  with the lower ROM off and the pool `&0040-&ABFF`): their workspaces moved
+  into the static area `&AC00-&B0FF`, and HIMEM after boot is that of a 6128
+  without a disc ROM (`&AB7F` in Compact; `&AB80`, the same top byte, in BBC
+  BASIC's meaning in CrispBASIC CPC, which had `&B500`). CrispBASIC CPC's file
+  request block moved from `&B790` to `&AE90`; Compact's common code runs at
+  `&4000` and its program arena is fixed at `&6180-&AC7F` (19,200 bytes, was
+  20,480). Both need Open CPC firmware with the 6128 memory map.
+
 - The restricted WASM backend now runs `SOUND`, `SOUND OFF`, `ENVELOPE` and
   `ADVAL(-5..-8)` with BBC BASIC for SDL semantics (four-note queues, sync,
   flush, hold, 20 Hz note clock, 100 Hz envelopes) instead of stopping with
@@ -56,6 +81,16 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   (slot 2) holds the machine keywords, their firmware hooks and the stored
   copy of the common code, so ROM 1 and ROM 2 have room for new keywords
   (`compact/README.md`). Loaders need `slot2.rom` in upper ROM slot 2.
+- CrispBASIC Compact's Locomotive extensions gain the file keywords
+  (`OPENIN`, `OPENOUT`, `CLOSEIN`, `CLOSEOUT`, `#9` on `PRINT`/`INPUT`/`LINE
+  INPUT`, `WRITE`, `EOF`, `LOAD`, `SAVE`, `RUN "file"`, `CHAIN [MERGE]`,
+  `MERGE`, `CAT`) behind new `HAL_HAS_FILES` hooks: stdio on the host, the
+  cassette/AMSDOS entries on the CPC (`src/files.c`, ROM 3), `RUN line`,
+  keywords written without a following space (`FORn=0TO15`, `DIMvA(0,15)`),
+  and `MEMORY` keeps the variables and only refuses an address in the arena
+  below the program; on `cpc-fw` an address below Compact's RAM is accepted,
+  and `POKE`, `CALL` and `LOAD` into Compact's own RAM are "Memory full". `INPUT` strips the quotes of a quoted item; `LINE INPUT` reads
+  the whole line.
 - Add physical-line and BASIC-line breakpoints to the
   [compiled WASI debugger](docs/debug-protocol.md#compiled-wasi-debugger).
 - Let compiled WASM programs delete closed files in their

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {discoverCorpus} from '../../scripts/audit-corpus.mjs';
+import {compileFixture, discoverCorpus, isAssemblyFixture} from '../../scripts/audit-corpus.mjs';
 import {CompileError, compileSource} from '../../src/compiler/index.mjs';
 import {prepareSource} from '../../src/source.mjs';
 
@@ -30,14 +30,12 @@ export async function discoverEmCorpus(target) {
         } catch (error) {
             if (!(error instanceof CompileError) || expected.has(id)) throw error;
             const diagnostic = error.diagnostics[0];
-            // INTRO deliberately hands off to the native SDL renderer via CHAIN.
-            // Keep this refusal exact: do not admit arbitrary unsupported CHAINs
-            // into either compact EM census or relax the generic refusal list.
-            if (id === 'file:examples/electron-starter/intro.bas') {
-                assert.equal(diagnostic.code, 'unsupported-chain', id);
-                assert.equal(diagnostic.line, 335, id);
-                assert.equal(diagnostic.column, 1, id);
-                assert.ok(diagnostic.message.includes('native SDL renderer'), id);
+            if (isAssemblyFixture(sourcePath) || id === 'file:examples/electron-starter/intro.bas') {
+                // Require the exact reviewed diagnostic and position for these
+                // machine-specific examples, including the SDL launcher.
+                const reviewed = compileFixture({id, filename, source}, {target});
+                assert.equal(reviewed.status, 'expected-refusal', id);
+                assert.deepEqual(diagnostic, reviewed.diagnostics[0], id);
             } else if (id === 'file:validation/electron-starter-followup-20261210/memory/keyboard-probe.bas') {
                 // The BASIC II probe reads TOP; compact EM has no interpreter memory image.
                 assert.equal(diagnostic.code, 'forbidden-feature', id);

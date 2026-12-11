@@ -139,11 +139,15 @@ function split(dir) {
   console.log(`bank: common ${used.lower} B, ROM 1 (slot 0, hot) ${used.slot0} B, ROM 2 (slot 1, cold) ${used.slot1} B`);
 }
 
-// Firmware-hosted build: the common code is linked at s__CODE in RAM (below
-// the firmware's &B800) and stored at the end of ROM 3, where crt0_fw.s copies
-// it from; the words at &C009/&C00B of ROM 1 tell it where and how much.
-const FW_RAM_TOP = 0xB800;     // the firmware owns &B800-&BFFF
-const STACK_MIN = 1024;        // bytes kept free between the data and the common code
+// Firmware-hosted build: the common code is linked at s__CODE in RAM (&4000,
+// up to s__DATA) and stored at the end of ROM 3, where crt0_fw.s copies it
+// from; the words at &C009/&C00B of ROM 1 tell it where and how much. RAM
+// follows the CPC 6128's map (hal/cpc/crt0_fw.s): the data from s__DATA, then
+// the program arena (fixed at ARENA_AT, from hal/cpc/build.sh, ending at ARENA_TOP), then the stack in
+// the static area &AC00-&B0FF; the firmware owns &B100-&BFFF.
+const ARENA_TOP = 0xAC80;      // hal/cpc/build.sh ARENA_TOP: HIMEM &AB7F
+const STACK_TOP = 0xB100;      // hal/cpc/crt0_fw.s: the static area's top
+const STACK_MIN = 1024;        // bytes of stack between ARENA_TOP and STACK_TOP
 const FW_ROMS = [              // [file, linked at, header type byte, which module]
   ['slot0', 0x0C000, 0, 'crt0_fw.s'],
   ['slot1', 0x1C000, 1, 'crt0_fw_cold.s'],
@@ -154,7 +158,8 @@ function splitFw(dir) {
   const ihx = fs.readFileSync(path.join(dir, 'cbasic.ihx'), 'utf8');
   const map = fs.readFileSync(path.join(dir, 'cbasic.map'), 'utf8');
   const sym = (n) => { const m = map.match(new RegExp('([0-9A-F]{8})\\s+' + n + '\\s')); if (!m) throw new Error(`no ${n} in map`); return parseInt(m[1], 16); };
-  const base = sym('s__CODE');
+  const base = sym('s__CODE'), dataBase = sym('s__DATA'), arena = Number(process.env.ARENA_AT);
+  if (!arena) throw new Error('split-fw: set ARENA_AT (hal/cpc/build.sh does)');
   const roms = FW_ROMS.map(() => new Uint8Array(16384)), used = FW_ROMS.map(() => 0);
   const ram = new Uint8Array(65536);
   let lo = 0x10000, hi = 0, ext = 0;
@@ -168,19 +173,20 @@ function splitFw(dir) {
       const a = ext + addr + i, v = b[4 + i];
       const r = FW_ROMS.findIndex(([, at]) => a >= at && a < at + 0x4000);
       if (r >= 0) { roms[r][a - FW_ROMS[r][1]] = v; used[r] = Math.max(used[r], a - FW_ROMS[r][1] + 1); }
-      else if (a >= base && a < FW_RAM_TOP) { ram[a] = v; lo = Math.min(lo, a); hi = Math.max(hi, a + 1); }
+      else if (a >= base && a < dataBase) { ram[a] = v; lo = Math.min(lo, a); hi = Math.max(hi, a + 1); }
       else throw new Error(`byte outside ROMs 1-3 and the common block at ${a.toString(16)}`);
     }
   }
   if (lo !== base) throw new Error(`common block starts at ${lo.toString(16)}, not s__CODE ${base.toString(16)}`);
   const common = ram.subarray(base, hi);
-  // end of the RAM data: the highest end of any area linked at &4000..base
-  let dataEnd = 0x4000;
+  // end of the RAM data: the highest end of any area linked at s__DATA..ARENA_TOP
+  let dataEnd = dataBase;
   for (const m of map.matchAll(/^(_\w+)\s+([0-9A-F]{8})\s+([0-9A-F]{8})/gm)) {
     const a = parseInt(m[2], 16), l = parseInt(m[3], 16);
-    if (a >= 0x4000 && a < base && l) dataEnd = Math.max(dataEnd, a + l);
+    if (a >= dataBase && a < ARENA_TOP && l) dataEnd = Math.max(dataEnd, a + l);
   }
-  if (dataEnd + STACK_MIN > base) throw new Error(`data ends at ${dataEnd.toString(16)}: no room for the stack below ${base.toString(16)}`);
+  if (dataEnd > arena) throw new Error(`data ends at ${dataEnd.toString(16)}, above the arena at ${arena.toString(16)}: make ARENA in hal/cpc/build.sh smaller`);
+  if (STACK_TOP - ARENA_TOP < STACK_MIN) throw new Error('no room for the stack in the static area');
   FW_ROMS.forEach(([, , t, mod], r) => {
     if (roms[r][0] !== t || roms[r][6] !== 0xC3) throw new Error(`ROM ${r + 1} does not start with its ROM header (${mod})`);
   });
@@ -192,13 +198,15 @@ function splitFw(dir) {
   roms[0][11] = common.length & 255; roms[0][12] = common.length >> 8;
   FW_ROMS.forEach(([f], r) => fs.writeFileSync(path.join(dir, `${f}.rom`), roms[r]));
   const info = { slot0: used[0], slot1: used[1], slot2: used[2] + common.length, slot2Code: used[2],
-    common: common.length, commonBase: base, commonEnd: hi, dataEnd };
+    common: common.length, commonBase: base, commonEnd: hi, dataBase, dataEnd, arena, arenaTop: ARENA_TOP,
+    himem: ARENA_TOP - 257, stackTop: STACK_TOP };
   fs.writeFileSync(path.join(dir, 'banks.json'), JSON.stringify(info) + '\n');
   const hex = (v) => '&' + v.toString(16).toUpperCase();
   const free = (n) => `${16384 - n} B free`;
   console.log(`bank: ROM 1 (slot 0) ${info.slot0} B, ${free(info.slot0)}; ROM 2 (slot 1) ${info.slot1} B, ${free(info.slot1)}; ` +
     `ROM 3 (slot 2) ${used[2]} B + common ${common.length} B = ${info.slot2} B, ${free(info.slot2)}; ` +
-    `common RAM ${hex(base)}-${hex(hi - 1)}, data ${hex(0x4000)}-${hex(dataEnd - 1)}, stack below ${hex(base)}`);
+    `common RAM ${hex(base)}-${hex(hi - 1)}, data ${hex(dataBase)}-${hex(dataEnd - 1)} (${arena - dataEnd} B spare), ` +
+    `arena ${hex(arena)}-${hex(ARENA_TOP - 1)} (${ARENA_TOP - arena} B, HIMEM ${hex(ARENA_TOP - 257)}), stack ${hex(ARENA_TOP)}-${hex(STACK_TOP - 1)}`);
 }
 
 const [cmd, dir] = process.argv.slice(2);
