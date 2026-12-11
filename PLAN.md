@@ -54,6 +54,29 @@ and [completed work](HISTORY.md).
 - [ ] **Prove one mixed-language ABI (EM06).** Link a BASIC module and a second language in both call directions. Check argument widths, results, ownership, stack use and exact output on the selected runner. [EM06](docs/ack-em-roadmap.md#em06)
 - [ ] **Evaluate one follow-on platform after desktop delivery.** Choose Linux RISC-V64, FreeBSD or RP2350 for a concrete program. Identify its toolchain, ABI and budget, then run the linked sample on the declared host or CPU. [Platform acceptance](docs/ack-em-roadmap.md#selective-follow-on-platforms)
 
+## CPC 6128 and C64 targets (CrispBASIC CPC, Compact)
+
+Checkpoint 2026-12-11. The cross-repository handoff is Brickwright's [docs/RETRO-MACHINES.md](https://github.com/CrispStrobe/brickwright/blob/main/docs/RETRO-MACHINES.md). It holds the state of every repository, the test environment (`BW_CHIPS`, `CPC_FIRMWARE`, `CPC_FONT`, `C64_ROMS`) and the rules.
+
+**State:**
+- `rom/cpc` (CrispBASIC CPC) passes 26/26: BBC MOS layer, slot 0+1 ROMs, host request block at &AE90, KL ROM WALK.
+- `compact/` passes host 47/47, run-z80 162/162, fw-keywords 104/104 and C64 29/29 + 45/45.
+  - cpc-fw is three ROMs in slots 0–2 on the Open CPC firmware, with the RAM map of a real 6128.
+  - The C64 build uses llvm-mos.
+
+**Tasks:**
+- [ ] **T-C1: Compact Locomotive gaps,** by corpus frequency:
+  - RSX `|commands` (the firmware supports KL FIND COMMAND);
+  - variables named like keywords;
+  - `XOR`, `PEN 1,0`, `WINDOW SWAP`, `ON BREAK GOSUB`;
+  - `n!` alongside `n` under `DEFINT`;
+  - `LIST` ranges.
+
+  *Done when* each has a `compact/tests` case and the private locomotive-basic-corpus CPC sample (47 programs) has more than 18 programs without error.
+- [ ] **T-C2: `Ready` after `Break in N`** on every Compact target. *Done when* the expected outputs are updated and all suites pass.
+- [ ] **T-C3: CPC `SOUND` pitch.** chips plays `SOUND 1,284` at 220 Hz; the 125000/period formula gives 440 Hz. *Done when* a real-CPC measurement or primary source settles it, and the firmware, `rom/cpc` and Compact agree.
+- [ ] **T-C4: BBC qualification of CrispBASIC CPC** (57/86 exact matches on the private bbcbasic corpus). *Done when* it is re-run and the top differences are fixed or recorded.
+
 ## Working rules
 
 Keep the independent compiler BSD-3-Clause. Use pinned BBCSDL executions as references. Preserve source locations, keyword boundaries, numeric profiles and explicit refusals. Rebuild and verify artifacts when changing interpreter or toolchain locks.
