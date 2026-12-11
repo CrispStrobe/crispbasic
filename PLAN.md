@@ -34,11 +34,15 @@ For debugger work, start with **WASI breakpoints and Code-tab adoption**. See [H
 
 ### Electron-inspired starter collection
 
-- [ ] **Observe and implement BYE.** The English INTRO index identifies the missing nineteenth name. Obtain its visible closing sequence and exit behaviour, then write the missing activity and qualify its launch/exit. Record the physical tape edition separately; names alone do not verify its directory. [Visual evidence and gaps](examples/electron-starter/VISUAL-REVIEW.md)
-- [ ] **Correct the game presentation and observed rules.** Start with GOMOKU's 19-by-19 cell board and first-player choice, MARSLANDER's filled terrain and documented landing progression, and BUGZAP's sparse playfield. Find the cassette-specific DODGEMS screen before choosing its layout. Write observation-based briefs, implement new geometry, and compare representative new frames with the cited references. Keep unobserved timing/AI behaviour explicit.
-- [ ] **Complete the teaching and demonstration comparison.** Restore the observed keyboard lesson stages, PIANO octave selection and retained musical score, SKETCH's visible drawing controls, and the identified graphics demonstrations. Establish CLOCK/BIORHYTHMS/GREETER/SOLVER references and the book activities' actual user interaction. Check all nineteen names against the visual-review matrix; each needs verified coverage or an explicit remaining gap.
-- [ ] **Adopt the starter collection in Brickwright.** After the supplier PR is qualified, pin that commit and expose the examples in the Code tab. Run, edit, stop and restart representative graphics/audio/game examples and check project save/reopen. Coordinate with the current supplier-adoption PR rather than replacing its runtime work.
-- [ ] **Qualify an original-Electron edition.** Establish BBC BASIC II compatibility, memory budgets and responsive gameplay for every program, then generate and test a new cassette image. Record hardware/emulator and ROM provenance; keep those claims separate from modern SDL results.
+All 19 names have independent implementations. See [observed workflows](examples/electron-starter/WORKFLOWS.md),
+[replay and screenshots](validation/electron-starter-workflows-20261210/README.md)
+and [completed work](HISTORY.md).
+
+- [x] [Qualify new practice labs and learner projects](validation/electron-starter-followup-20261210/README.md). All 36 compiled editions and the packaged IDE sample passed locally. KEYBOARD supports schedules, comparisons and printing. The player exchanges GREETER rules and RIVERGAME challenges.
+- [ ] **Finish the IDE rollout.** [Brickwright #2646](https://github.com/CrispStrobe/brickwright/pull/2646) includes #2637 through `55976d52` and pins the supplier at `d60997b1`. Reconcile #2637 with #2609 in the upstream integration work, verify both supplier locks, then repeat the production Chromium and learner checks on the integrated tree.
+- [ ] **Extend [232 cassette trials](validation/electron-starter-followup-20261210/README.md).** Vary the timing of a lane choice at another DODGEMS junction and reach board 7. Repeat the MARSLANDER fuel comparison at a different marker and change approach angle independently. Separate time from contact count in BUGZAP and test a prediction for when the measured descent rate changes.
+- [ ] **Extend the book and keyboard observations.** Add a representative typed sequence for each remaining keyboard stage and probe more book commands beyond the [verified subset](examples/electron-starter/BOOK-REPLAY.md). Record inputs, visible results and reproducible frame hashes.
+- [ ] **Qualify an original-Electron edition.** The [BASIC II experiments](validation/electron-starter-followup-20261210/memory/README.md) leave 8,704 bytes in MODE 1. Split KEYBOARD into lessons and charts. Extend the packed SOLVER search with path tracing and a usable editor. Measure stack space and speed in each mode, then check a new cassette image on the emulator and hardware.
 
 ### Other consumer and backend work
 
