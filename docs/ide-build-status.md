@@ -208,11 +208,18 @@ stepped into and over code, stopped, then reran the fixture and matched
 the reference bitmap. The opt-in Linux ARM64 workflow now includes this
 probe in the same job as save and Run recovery.
 
-The invalid-interpreter recovery probe still needs a native ARM64 run.
-Under QEMU, a separate `posix_spawn` test of an invalid executable
-returned success and the child then exited with status 127. That
-behavior prevented the probe from seeing the launch-error dialog.
-Native desktop timing also remains open.
+QEMU user-mode emulation returned success from `posix_spawn` for an
+invalid interpreter and exited the child with status 127. This prevented
+SDLIDE from seeing the launch error. The same invalid executable
+returned `ENOEXEC` from `posix_spawn` inside a headless ARM64 system VM
+booting Ubuntu's Linux 6.8 kernel.
+
+The packaged bridge also returned `ENOEXEC` in the VM. After a test
+interpreter was restored, the bridge launched it with the original
+document path, including spaces, and the child exited successfully.
+SDLIDE displayed the expected error dialog during the relocated-package
+replay. The full save-and-retry replay timed out under system emulation.
+Native ARM64 save-and-retry verification and desktop timing remain open.
 
 ### Reopening compiled SDLIDE menus
 
