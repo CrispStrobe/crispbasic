@@ -99,7 +99,7 @@ assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
 const windowsArm64 = windows && process.arch === 'arm64';
 const debugReplay = windowsArm64 ? windowsArm64DebugInput : linux ? linuxDebugInput : debugInput;
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput(linux) + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput(linux) + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -339,7 +339,9 @@ MOUSE r%(0),r%(1),r%(2)
 ENDIF
 rc%=3`);
     }
-    if (windows && (debug || menuTiming)) {
+    // Pushing a button event leaves the dummy driver's pointer unchanged.
+    // SDLIDE also queries that pointer when it hits a top-level menu.
+    if ((windows && debug) || (menuTiming && (linux || windows))) {
         const pointer = menuTiming
             ? 'r%(0)=2*menuX%(probeSample% MOD 6):r%(1)=2*(@vdu%!212-9):r%(2)=0'
             : `IF (probeStage%>=2 AND probeStage%<=4) OR (probeStage%>=7 AND probeStage%<=10) OR probeStage%=31 OR probeStage%=32 THEN

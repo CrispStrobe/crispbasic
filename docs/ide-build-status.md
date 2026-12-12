@@ -322,6 +322,38 @@ runtime. All four runs launched the fixture and matched its reference
 bitmap. The native VDU regression also confirmed clipped OR and AND
 rectangle fills against known pixel values.
 
+### Compiled SDLIDE on X11
+
+The Linux x64 package rendered all six menus in both themes at
+960 × 600 under Xvfb. Completed baseline runs had per-menu medians of
+44–137 ms from mouse-down to the observed menu frame. A short synthetic
+press sometimes needed a retry. The saved menu captures were readable in
+both themes, including inactive commands and toolbar glyphs.
+
+The portable in-process preview now defaults to the native X11
+framebuffer when using SDL's software renderer. An explicit
+`SDL_FRAMEBUFFER_ACCELERATION` setting takes precedence. The launcher
+also passes the setting to the child interpreter. [SDL2 framebuffer hint](https://wiki.libsdl.org/SDL2/SDL_HINT_FRAMEBUFFER_ACCELERATION)
+
+In an alternating Xvfb run with the same packaged interpreter and fixture,
+renderer creation took 147 ms and 442 ms with SDL's default framebuffer
+selection and 0.27 ms in both trials with the native framebuffer.
+All four trials matched the reference child bitmap and returned the
+fixture's exit status 7. These timings cover renderer creation on the
+VPS.
+
+With the original and updated launchers alternated in one Xvfb session,
+Run reached the child's startup marker in 338–512 ms with the original
+launcher and 148–162 ms with the updated launcher. All four editors
+exited cleanly and matched the reference child bitmap. A full X11
+menu replay with the updated launcher matched all 12 menu crops from
+the original launcher's light and dark captures. The explicit override
+and the dummy-display Run recovery also passed.
+
+The Linux dummy-display menu probe now flushes the first listing for
+the readiness check and supplies the synthetic pointer position.
+It completed all 30 menu samples and exited cleanly.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic

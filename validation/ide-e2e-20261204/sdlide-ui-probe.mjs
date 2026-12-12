@@ -128,12 +128,14 @@ IF (probeFlags% AND &C)<>&8 THEN ERROR 254,"Expected a hidden SDL window"
 
 export const checkHiddenCocoa = checkHiddenSDL('cocoa');
 
-export const menuTimingInput = (readyFile, hiddenDriver, profile, windows = false) => `CASE probeStage% OF
+// Flush the first Linux listing before waiting for the host's readiness
+// marker. The renderer's VDU output goes through a buffered pipe.
+export const menuTimingInput = (readyFile, hiddenDriver, profile, platform = process.platform) => `CASE probeStage% OF
 WHEN 0:
 IF a%(0)=0 THEN
 IF probeSample%=0 THEN
-${windows ? `probeWarmup%+=1
-IF probeWarmup%<20 THEN ENDPROC` : `SYS "access","${readyFile}",0 TO probeFile%
+${platform === 'win32' ? `probeWarmup%+=1
+IF probeWarmup%<20 THEN ENDPROC` : `${platform === 'linux' ? 'SYS "fflush",0\n' : ''}SYS "access","${readyFile}",0 TO probeFile%
 IF probeFile% THEN ENDPROC`}
 ENDIF
 ${hiddenDriver ? checkHiddenSDL(hiddenDriver) : ''}PROCprobeEvent(&401,menuX%(probeSample% MOD ${sdlideMenus.length}),9,"")

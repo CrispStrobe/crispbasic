@@ -54,6 +54,11 @@ try {
             SDL_RENDER_DRIVER: 'software',
             ...(headless ? {SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'} : {})
         };
+        const x11 = env.SDL_VIDEODRIVER === 'x11' ||
+            (!env.SDL_VIDEODRIVER && env.DISPLAY && !env.WAYLAND_DISPLAY && !env.WAYLAND_SOCKET &&
+                env.XDG_SESSION_TYPE !== 'wayland');
+        // Keep SDL's software renderer on the native X11 window surface.
+        if (x11 && env.SDL_FRAMEBUFFER_ACCELERATION === undefined) env.SDL_FRAMEBUFFER_ACCELERATION = '0';
         if (name === 'SDLIDE') env.CRISPBASIC_IN_PROCESS_DOCUMENT = document ?? demo;
         else delete env.CRISPBASIC_IN_PROCESS_DOCUMENT;
         child = observeProcess(spawn(join(runtime, 'bbcsdl'), [], {cwd: work, env, detached: true, stdio: 'inherit'}));
