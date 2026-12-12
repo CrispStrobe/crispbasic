@@ -162,6 +162,28 @@ interval. Each route ran once per build. All four runs matched the menu,
 status-bar and child bitmap images, and exited cleanly. The time from input to
 child dispatch varied with the work after menu restoration.
 
+### Compiled SDLIDE Run dispatch
+
+When the Run command is queued, the compiled editor defers its periodic
+input update and listing repaint until the main loop dispatches the command.
+The repaint remains pending. In headless Linux x64 trials, the following
+counts cover the interval from menu restoration to
+`*RUN`.
+
+| Input | Previous renderer requests | With dispatch priority |
+| --- | ---: | ---: |
+| Mouse | 70, 109, 13 | 12, 31, 18 |
+| Keyboard | 15, 11 | 11, 13 |
+
+Two of the previous mouse runs issued refresh requests and checked the
+clipboard before dispatch. All three new mouse runs dispatched without
+either. Mouse dispatch after menu restoration took 428, 895 and 66 ms
+before the change and 63, 304 and 115 ms with it. Keyboard timings varied.
+Each trial issued exactly one successful `*RUN` and matched the pinned
+menu and child bitmap. One status-bar capture overlapped the child window.
+Both builds matched the neutral status bar when the probe waited for that
+window to close.
+
 ### Compiled preview path requests
 
 The desktop preview launcher now passes through the renderer's support for

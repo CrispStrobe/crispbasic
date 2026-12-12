@@ -152,6 +152,20 @@ IF crispStatusFast% THEN VDU 5,23,16,64;0;0;0;`)
         adjusted + source.slice(end);
 }
 
+export function prioritiseSDLIDERun(source) {
+    const timer = 'DEF PROCtimer(F%) : LOCAL $$Accs%%\nON TIME LOCAL OFF : REM For tokenizer';
+    const repaint = 'IF click%(0) = 137 THEN\nELSE IF Refresh% THEN;';
+    const run = 'WHEN 153,350: PROCrun';
+    if (![timer, repaint, run].every(anchor => source.split(anchor).length === 2))
+        throw new Error('Locked SDLIDE Run dispatch no longer matches');
+
+    // Click% holds the next command. Let the main loop dispatch Run before
+    // the timer does input maintenance or the editor repaints a listing.
+    // Leaving Refresh% set lets the next iteration perform that repaint.
+    return source.replace(timer, () => timer + '\nIF NOT F% IF Click%(0) = 350 THEN ENDPROC')
+        .replace(repaint, 'IF click%(0) = 137 OR Click%(0) = 350 THEN\nELSE IF Refresh% THEN;');
+}
+
 export function writeSDLIDEColourSwatches(source) {
     const savePalette = 'IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE savpal% = !@hpal%\n';
     const restorePalette = 'IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%\n';
