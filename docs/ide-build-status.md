@@ -42,6 +42,10 @@ All four runs produced the pinned child screenshot and exited normally.
 SDLIDE accepted input after 0.96–0.97 s. Its two Run menu samples took
 75 ms and 79 ms. TouchIDE accepted input after 0.35–0.36 s. These
 measurements cover the headless renderer on the hosted runner.
+Each SDLIDE menu sample made ten renderer memory reads (operation 51,
+21–23 ms combined), eight SYS requests (operation 22, 16–17 ms combined),
+and one event poll (operation 24, under 2 ms). Profile the memory and SYS
+calls against the interpreter when repeating the menu check on a desktop.
 
 ## 0.1.0-dev.10 package verification
 
