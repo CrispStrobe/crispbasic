@@ -144,6 +144,22 @@ child bitmap. Two initial click trials captured a toolbar change before
 the menu appeared. Both passed on retry when the probe waited for the
 complete expected menu. The comparison used Xvfb on the VPS.
 
+### Compiled preview path requests
+
+The desktop preview launcher now passes through the renderer's support for
+60-byte host text replies. This applies to the launcher's preferences and
+temporary directories as well as paths supplied by the renderer. The launcher
+also accepts the older 8-byte requests.
+
+On Linux x64 under Xvfb, the same dev.11 SDLIDE binary ran once per input
+method with each launcher. Host text requests fell from 740–745 to 208–216
+per run. From accepted Run input to dispatch of `*RUN`, they fell from
+20 to 7 for the keyboard and from 24 to 5 for a click. Dispatch took
+602 and 654 ms for the keyboard and 800 and 589 ms for a click, respectively.
+The four trials establish the reduction in requests. They showed mixed
+elapsed-time results. All four produced identical menu and status-bar images,
+ran the child from the expected workspace and matched the pinned child bitmap.
+
 ## 0.1.0-dev.10 package verification
 
 The [tagged build](https://github.com/CrispStrobe/crispbasic/actions/runs/47990603561)

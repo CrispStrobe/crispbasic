@@ -62,13 +62,16 @@ try {
     let ready = false;
     const provider = {
         eventPendingPath: renderer.eventPendingPath,
+        wideHostText: renderer.wideHostText,
         onOutput: (bytes, context) => renderer.onOutput(bytes, context),
         async request(operation, args, context) {
-            if (operation === 41 && (args[0] === 3 || args[0] === 4)) {
-                const value = Buffer.from((args[0] === 3 ? user : temporary) + '/'), chunk = Buffer.alloc(8);
+            if ((operation === 41 || operation === 54) && (args[0] === 3 || args[0] === 4)) {
+                const value = Buffer.from((args[0] === 3 ? user : temporary) + '/');
+                const words = context.resultCount - 1;
+                const chunk = Buffer.alloc(words * 4);
                 const offset = args[1];
                 if (offset < value.length) value.copy(chunk, 0, offset, Math.min(value.length, offset + chunk.length));
-                return [value.length, chunk.readInt32LE(0), chunk.readInt32LE(4)];
+                return [value.length, ...Array.from({length: words}, (_, word) => chunk.readInt32LE(word * 4))];
             }
             if (!ready && operation === 3 && args[0] >= 0) {
                 ready = true;
