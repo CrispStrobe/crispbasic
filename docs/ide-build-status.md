@@ -67,9 +67,25 @@ Both providers saved the same 233-byte file and produced the pinned child
 bitmap. The candidate reopened it under Xvfb, saved the 246-byte second
 edit, ran it and exited. The seven native renderer and event checks passed.
 The interpreter-backed edition completed the X11 menu and Run probe with
-a 24 ms warm menu median. The repeated-click probe timed out in both
-compiled launchers, so a comparable desktop menu median and menu-pixel
-comparison remain open.
+a 24 ms warm menu median.
+
+The [fresh-window X11 comparison](https://github.com/CrispStrobe/crispbasic/actions/runs/48961153357)
+measured the first Run-menu opening in each editor instance on the same
+Ubuntu ARM64 runner with Xvfb.
+
+| SDLIDE route | Visible Run-menu opening |
+| --- | ---: |
+| Dev.11 compiled launcher | 126 ms |
+| Compiled launcher with reply notifications | 91 ms, 105 ms |
+| Pinned interpreter | 25 ms, 28 ms |
+
+All three captured compiled menus had identical pixels in the menu region.
+One dev.11 launch, one candidate launch and both interpreter launches
+produced the pinned child bitmap and exited cleanly. The second candidate
+opened its menu but timed out waiting for the child bitmap after the injected
+Run shortcut. An X11 window lookup error stopped the second dev.11 sample
+before timing. The samples establish visible menu equivalence for these
+fixtures. Repeatable desktop Run and physical-display timing remain open.
 
 ## 0.1.0-dev.10 package verification
 
