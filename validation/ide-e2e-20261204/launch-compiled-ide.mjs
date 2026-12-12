@@ -4,12 +4,14 @@ import {constants} from 'node:fs';
 import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
+import {resolveSDLIDEDocument} from './src/sdlide-document.mjs';
 
 const resources = resolve(import.meta.dirname, '..');
 const linux = process.platform === 'linux';
 const {name, contrast} = linux ? {name: process.argv[2], contrast: false}
     : JSON.parse(await readFile(join(resources, 'program.json')));
 if (!['SDLIDE', 'touchide'].includes(name)) throw new Error('Unknown compiled IDE: ' + name);
+const document = linux ? await resolveSDLIDEDocument(name, process.argv.slice(3)) : undefined;
 const defaultHome = linux ? join(process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'), 'CrispBASIC IDE Preview')
     : join(homedir(), 'Library/Application Support/CrispBASIC IDE Preview');
 const base = resolve(process.env.CRISPBASIC_IDE_PREVIEW_HOME ?? defaultHome);
@@ -82,7 +84,7 @@ try {
         }
     };
     const result = await runCompiledNativeGraphics(executable, {
-        provider, cwd: work, args: name === 'SDLIDE' ? ['-t', demo] : [],
+        provider, cwd: work, args: name === 'SDLIDE' ? ['-t', document ?? demo] : [],
         signal: controller.signal, timeoutMs: 24 * 60 * 60 * 1000, maxOutputBytes: 64 << 20,
         maxGraphicsRequests: 1000000, maxGraphicsBytes: 64 << 20
     });

@@ -5,9 +5,11 @@ import {copyFile, mkdir, mkdtemp, readdir, rm, symlink} from 'node:fs/promises';
 import {constants as osConstants, homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {observeProcess, stopOwnedProcess} from './scripts/ide-process-lifecycle.mjs';
+import {resolveSDLIDEDocument} from './src/sdlide-document.mjs';
 
 const name = process.argv[2];
 if (!['SDLIDE', 'touchide'].includes(name)) throw new Error('Unknown compiled IDE: ' + name);
+const document = await resolveSDLIDEDocument(name, process.argv.slice(3));
 const resources = resolve(import.meta.dirname, '..');
 const program = join(resources, 'program', name);
 const runtime = join(resources, 'runtime');
@@ -52,7 +54,7 @@ try {
             SDL_RENDER_DRIVER: 'software',
             ...(headless ? {SDL_VIDEODRIVER: 'dummy', SDL_AUDIODRIVER: 'dummy'} : {})
         };
-        if (name === 'SDLIDE') env.CRISPBASIC_IN_PROCESS_DOCUMENT = demo;
+        if (name === 'SDLIDE') env.CRISPBASIC_IN_PROCESS_DOCUMENT = document ?? demo;
         else delete env.CRISPBASIC_IN_PROCESS_DOCUMENT;
         child = observeProcess(spawn(join(runtime, 'bbcsdl'), [], {cwd: work, env, detached: true, stdio: 'inherit'}));
         const result = await Promise.race([child.completion, interruption]);

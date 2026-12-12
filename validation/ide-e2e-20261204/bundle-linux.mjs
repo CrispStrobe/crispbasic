@@ -52,6 +52,7 @@ const scratch = await mkdtemp(join(dirname(output), '.linux-ide-preview-'));
 try {
     const resources = join(scratch, 'Resources'), driver = join(resources, 'driver');
     await mkdir(join(driver, inProcess ? 'scripts' : 'sdl'), {recursive: true});
+    if (inProcess) await mkdir(join(driver, 'src'));
     await Promise.all([
         copyFile(join(root, 'LICENSE'), join(resources, 'CrispBASIC-LICENSE.txt')),
         copyFile(join(root, 'THIRD-PARTY-NOTICES.md'), join(resources, 'THIRD-PARTY-NOTICES.md')),
@@ -62,7 +63,8 @@ try {
         copyFile(join(import.meta.dirname, inProcess ? 'launch-linux-in-process.mjs' : 'launch-compiled-ide.mjs'),
             join(driver, 'launch.mjs')),
         ...(inProcess ? [
-            copyFile(join(root, 'scripts/ide-process-lifecycle.mjs'), join(driver, 'scripts/ide-process-lifecycle.mjs'))
+            copyFile(join(root, 'scripts/ide-process-lifecycle.mjs'), join(driver, 'scripts/ide-process-lifecycle.mjs')),
+            copyFile(join(root, 'src/sdlide-document.mjs'), join(driver, 'src/sdlide-document.mjs'))
         ] : [
             copyFile(join(root, 'sdl/upstream.lock.json'), join(driver, 'sdl/upstream.lock.json')),
             cp(join(root, 'src'), join(driver, 'src'), {recursive: true}),
@@ -92,12 +94,13 @@ try {
         }
         await writeFile(join(scratch, 'CrispBASIC ' + label), '#!/bin/sh\n' +
             'resources=$(CDPATH= cd -- "$(dirname -- "$0")/Resources" && pwd) || exit 1\n' +
-            `exec "$resources/node" "$resources/driver/launch.mjs" ${name}\n`, {mode: 0o755});
+            `exec "$resources/node" "$resources/driver/launch.mjs" ${name} "$@"\n`, {mode: 0o755});
     }
     await writeFile(join(scratch, 'About.txt'), 'SDLIDE and TouchIDE by R. T. Russell.\n' +
         'Compiled and packaged by CrispBASIC.\n\n' +
         (inProcess ? 'This preview runs the compiled IDE in the SDL runtime process.\n' : '') +
         'Extract the whole package and start either of the two launchers.\n' +
+        'To open a document in SDLIDE, pass its path as the first argument.\n' +
         'The SDL system libraries for your Linux distribution are required.\n' +
         'See Resources/THIRD-PARTY-NOTICES.md and Resources/runtime/notices for third-party notices.\n');
     await rename(scratch, output);

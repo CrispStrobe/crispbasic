@@ -147,6 +147,13 @@ the fixture. A fresh SDLIDE launch reopened the exact save and produced
 the same child bitmap. The launcher stopped its runtime and removed the
 private session directory when it received SIGTERM.
 
+Both Linux SDLIDE launchers accept one document path. In Xvfb, the
+in-process and separate-renderer packages opened tokenized `.bbc` and
+text `.bas` fixtures using relative paths with spaces. Run wrote the
+marker and reference bitmap beside the selected program and preserved
+the original document bytes. The final Run-menu trials matched the
+pinned menu pixels and exited cleanly.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled

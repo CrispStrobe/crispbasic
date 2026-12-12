@@ -392,6 +392,13 @@ beside its `Resources` directory. The default workspaces are under
 when `XDG_DATA_HOME` is absent. The preview seeds missing files and
 keeps existing edits and preferences.
 
+Either Linux SDLIDE package can open a document supplied on the command
+line. Relative paths resolve from the shell's working directory.
+
+```sh
+./'CrispBASIC SDLIDE' 'My Programs/hello.bbc'
+```
+
 ```sh
 node validation/ide-e2e-20261204/bundle-linux.mjs IN_PROCESS STAGED_RUNTIME 'CrispBASIC IDEs In Process'
 tar -czf crispbasic-ides-in-process-linux-x64.tar.gz 'CrispBASIC IDEs In Process'
