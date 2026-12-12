@@ -119,6 +119,28 @@ between acceptance and issuing `*RUN`. During that interval the editor made
 marker appeared 429 ms after the successful `*RUN` reply. Profile the work
 before launch alongside the menu drawing when measuring Run latency.
 
+### Linux x64 in-process IDE preview
+
+The local in-process build can load the compiled editors in the pinned
+Linux SDL runtime. The compiled worker uses the same dispatcher as the
+macOS and Windows previews. The published Linux archive uses the
+separate-process launcher.
+
+On the VPS, with the same generated SDLIDE C and the same staged SDL
+runtime, the two dummy-display edit-and-run probes measured 30 and 41 ms
+from synthetic input to the first menu poll on the in-process route.
+The separate-process route measured 334 and 470 ms. The two build scripts
+use their usual optimization flags. Both routes saved the same 233-byte
+edit and reproduced the reference child bitmap. In-process TouchIDE also
+saved that edit, reproduced the child bitmap through CHAIN and created
+the expected starter file in a separate trial.
+
+With the uninstrumented dispatcher under Xvfb, the visible Run menu
+appeared in 49 ms for the mouse trial and 73 ms for the keyboard trial.
+Both matched the pinned menu pixels and child bitmap, and SDLIDE exited
+cleanly. The first X11 attempt timed out at menu detection. The repeat
+waited longer for the editor and watched the menu area below the toolbar.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled

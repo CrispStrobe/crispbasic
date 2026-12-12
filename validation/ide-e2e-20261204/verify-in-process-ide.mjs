@@ -10,7 +10,7 @@ import {basename, dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
-import {inProcessDispatchSource} from './in-process-dispatch.mjs';
+import {inProcessDispatchSource, inProcessLibraryName} from './in-process-dispatch.mjs';
 import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
     recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours,
@@ -87,7 +87,7 @@ const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbuffer
 const hiddenWindowTiming = hiddenDriver ? {SDL_RENDER_VSYNC: '0'} : {};
 const directory = packaged ? join(state, windows ? name : name + ' In Process', 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
-const source = inProcessDispatchSource({windows});
+const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
@@ -261,7 +261,7 @@ try {
     if (!packaged) {
         await Promise.all([directory, home, temporary].map(path => mkdir(path)));
         for (const file of await readdir(app)) {
-            if (file === 'editor.dylib' || /[.](bbc|bmp)$/.test(file))
+            if (file === inProcessLibraryName() || /[.](bbc|bmp)$/.test(file))
                 await copyFile(join(app, file), join(directory, file));
         }
     }
@@ -402,6 +402,7 @@ PROCrespond`) + profiling;
     } else {
         const env = {...process.env, ...unbufferedOutput, ...hiddenWindowTiming, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
+            ...(process.platform === 'linux' ? {XDG_DATA_HOME: home} : {}),
             SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
         if (hiddenCocoa) {
             env.SDL_VIDEODRIVER = 'cocoa';

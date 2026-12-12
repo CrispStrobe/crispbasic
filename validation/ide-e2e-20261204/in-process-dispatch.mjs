@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {nativeSDLGraphicsSource} from '../../src/native-sdl-graphics.mjs';
 
+export function inProcessLibraryName(platform = process.platform) {
+    if (platform === 'win32') return 'editor.dll';
+    if (platform === 'linux') return 'editor.so';
+    return 'editor.dylib';
+}
+
 /**
  * Keep the pinned renderer's operation handlers, including its BASIC
  * error handling, timer traps and CHAIN semantics. Replace only the
  * file transport for this trusted, local IDE experiment.
  */
-export function inProcessDispatchSource({windows = false} = {}) {
+export function inProcessDispatchSource(platform = process.platform) {
+    const windows = platform === 'win32';
     let source = nativeSDLGraphicsSource();
     function replace(from, to) {
         if (source.split(from).length !== 2)
@@ -73,7 +80,7 @@ FOR j%=0 TO 7`);
         replace('SYS "chdir",d$ TO e%', 'SYS "_chdir",d$ TO e%');
         replace('SYS "getcwd",cwd%%,4096', 'SYS "_getcwd",cwd%%,4096 TO cwdResult%%\nIF cwdResult%%=0 THEN ERROR 254,"Cannot resolve the Windows working directory"');
     }
-    const library = windows ? 'editor.dll' : 'editor.dylib';
+    const library = inProcessLibraryName(platform);
     const load = windows ? 'SYS "SDL_LoadObject",bridge$ TO bridge%%' : 'SYS "dlopen",bridge$,2 TO bridge%%';
     const symbol = windows ? 'SDL_LoadFunction' : 'dlsym';
     const startWorker = windows ? `bridgeout%%=SYS("oswrch")

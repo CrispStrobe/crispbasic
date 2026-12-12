@@ -365,6 +365,26 @@ workflow's `linux-x64` and `linux-arm64` options test the relocated archive and 
 with SDL's dummy video driver. Its artifact retains the compiled binaries and
 verification receipts.
 
+## Local in-process builds on Linux
+
+Use the [staged Linux runtime](../../docs/ide-build-status.md#linux-x64-in-process-ide-preview)
+with the locked fonts and IDE resources. The following commands build and
+exercise both editors with SDL's dummy video driver. Pass the staged
+runtime directory in place of `STAGED_RUNTIME`.
+
+```sh
+node validation/ide-e2e-20261204/build-ide.mjs OUT --emit-only --readable-menus
+node validation/ide-e2e-20261204/build-in-process-ide.mjs OUT IN_PROCESS
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  SDLIDE IN_PROCESS/SDLIDE STAGED_RUNTIME SDLIDE_RESULT
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  touchide IN_PROCESS/touchide STAGED_RUNTIME TOUCHIDE_RESULT
+```
+
+This preview loads the editor library into the BBCSDL process. Use it with
+the trusted compiled assets produced by the build. The standard Linux
+package launches its editor with a separate renderer.
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed

@@ -2,6 +2,9 @@
  * Local experiment for the locked IDE builds. The compiled worker waits
  * while BBCSDL's interpreter thread services each request; SDL's display
  * thread remains owned by BBCSDL. The normal renderer stays isolated. */
+#ifdef __linux__
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -24,6 +27,7 @@ static void lock_bridge(void) { AcquireSRWLockExclusive(&lock); }
 static void unlock_bridge(void) { ReleaseSRWLockExclusive(&lock); }
 #else
 #include <pthread.h>
+#include <time.h>
 #define BRIDGE_API
 extern void oswrch(unsigned char byte);
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
@@ -135,6 +139,8 @@ BRIDGE_API int crispbasic_sdl_start(const char *directory) {
     const char *entry = getenv("CRISPBASIC_IN_PROCESS_DOCUMENT");
 #ifdef _WIN32
     const int length = snprintf(program, sizeof program, "%seditor.dll", directory);
+#elif defined(__linux__)
+    const int length = snprintf(program, sizeof program, "%seditor.so", directory);
 #else
     const int length = snprintf(program, sizeof program, "%seditor.dylib", directory);
 #endif
@@ -165,6 +171,16 @@ BRIDGE_API intptr_t crispbasic_sdl_wait(void) {
     if (!ready && !finished) {
 #ifdef _WIN32
         SleepConditionVariableSRW(&available, &lock, 1, 0);
+#elif defined(__linux__)
+        struct timespec deadline;
+        if (clock_gettime(CLOCK_REALTIME, &deadline) == 0) {
+            deadline.tv_nsec += 1000000;
+            if (deadline.tv_nsec >= 1000000000) {
+                deadline.tv_sec++;
+                deadline.tv_nsec -= 1000000000;
+            }
+            pthread_cond_timedwait(&available, &lock, &deadline);
+        }
 #else
         const struct timespec period = {0, 1000000};
         pthread_cond_timedwait_relative_np(&available, &lock, &period);
