@@ -186,6 +186,11 @@ FOR operation%=0 TO 80
 IF probeCalls%(operation%) THEN PRINT #file%,STR$(operation%)+","+STR$(probeCalls%(operation%))+","+STR$(1000*probeElapsed%%(operation%)/frequency%%)
 NEXT
 CLOSE#file%
+file%=OPENOUT("menu-oscli-profile.csv")
+FOR operation%=0 TO 3
+IF probeOSCalls%(operation%) THEN PRINT #file%,probeOSName$(operation%)+","+STR$(probeOSCalls%(operation%))+","+STR$(1000*probeOSElapsed%%(operation%)/frequency%%)
+NEXT
+CLOSE#file%
 ENDPROC
 `;
 async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
@@ -333,16 +338,33 @@ rc%=3`);
     }
     if (profile) {
         instrumented = instrumented.replace('\nPROCbridge\n',
-            '\nDIM probeCalls%(80),probeElapsed%%(80):probeClock%%=SYS("SDL_GetPerformanceCounter")\nPROCbridge\n')
+            `
+DIM probeCalls%(80),probeElapsed%%(80),probeOSCalls%(3),probeOSElapsed%%(3),probeOSName$(3)
+probeOSName$()="FONT","GSAVE","REFRESH","other"
+probeOperationStart%%=0
+probeClock%%=SYS("SDL_GetPerformanceCounter")
+PROCbridge
+`)
             .replace('n%=FNword(f%)\n', 'n%=FNword(f%)\nprobeOperationStart%%=0\nIF probeStage%=1 THEN SYS probeClock%% TO probeOperationStart%%\n')
             .replace('ENDCASE\nphase%=2\nPROCrespond', `ENDCASE
 IF probeStage%=1 AND op%>=0 AND op%<=80 THEN
 SYS probeClock%% TO probeOperationEnd%%
-IF probeOperationStart%%>0 THEN probeElapsed%%(op%)+=probeOperationEnd%%-probeOperationStart%%:probeCalls%(op%)+=1
+IF probeOperationStart%%>0 THEN
+probeDuration%%=probeOperationEnd%%-probeOperationStart%%
+probeElapsed%%(op%)+=probeDuration%%:probeCalls%(op%)+=1
+IF op%=40 THEN
+CASE TRUE OF
+WHEN LEFT$(text$,5)="FONT ":probeOS%=0
+WHEN LEFT$(text$,6)="GSAVE ":probeOS%=1
+WHEN LEFT$(text$,7)="REFRESH":probeOS%=2
+OTHERWISE:probeOS%=3
+ENDCASE
+probeOSElapsed%%(probeOS%)+=probeDuration%%:probeOSCalls%(probeOS%)+=1
+ENDIF
+ENDIF
 ENDIF
 phase%=2
 PROCrespond`) + profiling;
-        instrumented = instrumented.replace('DIM probeCalls%(80),probeElapsed%%(80):', 'DIM probeCalls%(80),probeElapsed%%(80):probeOperationStart%%=0:');
     }
     await writeFile(program, prepareSource(instrumented, {filename: program}).numberedSource, 'latin1');
     let run;
@@ -464,7 +486,10 @@ PROCrespond`) + profiling;
         const summary = {name, exitCode, videoDriver: hiddenDriver ?? 'dummy',
             ...(hiddenDriver ? {vsync: false} : {}), menus};
         await mkdir(result);
-        if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
+        if (profile) {
+            for (const file of ['menu-profile.csv', 'menu-oscli-profile.csv'])
+                await copyFile(join(directory, file), join(result, file));
+        }
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));
     } else if (ui) {
@@ -537,7 +562,10 @@ PROCrespond`) + profiling;
             summary.menuMs = Number((await readFile(join(directory, 'menu-ms.txt'), 'latin1')).trim());
             assert.ok(summary.menuMs > 0);
             await copyFile(join(directory, 'menu.bmp'), join(result, 'menu.bmp'));
-            if (profile) await copyFile(join(directory, 'menu-profile.csv'), join(result, 'menu-profile.csv'));
+            if (profile) {
+                for (const file of ['menu-profile.csv', 'menu-oscli-profile.csv'])
+                    await copyFile(join(directory, file), join(result, file));
+            }
         }
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));

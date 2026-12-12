@@ -284,7 +284,27 @@ verifier checks the actual driver and window flags before clicking the
 menus. VSync is disabled for this probe because Cocoa OpenGL can wait
 indefinitely for a hidden window to refresh. The measurement ends at
 SDLIDE's first input poll after drawing, with the window hidden throughout.
-Add `CRISPBASIC_IDE_PROFILE=1` to record time spent by renderer operation.
+Add `CRISPBASIC_IDE_PROFILE=1` to record call counts and cumulative
+milliseconds in `menu-profile.csv` by renderer operation and in
+`menu-oscli-profile.csv` by `FONT`, `GSAVE`, `REFRESH` and other OS commands.
+The pipe-based [headless replay](headless.mjs) records the same OS command
+categories for its Run-menu sample in `summary.json` under `menuCommands`.
+The `menuRequests` section breaks down the sample by renderer operation,
+with separate totals for VDU output and synthetic input injection.
+The pipe timings include the renderer round trip, and both measurements
+end at the first menu input poll. Reading the viewport height once per
+hit test reduced operation 51 from 12 to 10 requests in each of six
+matched macOS pipe replays. With alternating run order, the three quieter
+replays per build measured about 67 ms before and 71 ms after at the median.
+The File and Run first frames matched byte for byte in both themes.
+
+The pipe replay also reports `firstInputMs` from compiled-process launch
+to the first input poll, with the renderer already running. In three
+paired macOS dummy-display replays per editor, wide host-text replies
+reduced the median from 873 to 649 ms for SDLIDE and from 289 to 173 ms
+for TouchIDE. The saved program and child screenshot matched the
+three-word reply runs. These are local launch measurements for the
+pipe renderer.
 
 Three headless launches per package measured median startup of 1.90 s for
 compiled SDLIDE and 2.81 s for interpreted SDLIDE. TouchIDE measured 1.04 s

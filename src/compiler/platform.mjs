@@ -296,8 +296,8 @@ static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
 #endif
         cb_gfx_fd_init = 1;
     }
-    /* Renderer memory reads (operation 51) return 16 words; others at most 4. */
-    if (arg_count < 0 || result_count < 0 || result_count > (operation == 51 ? 16 : 4))
+    /* Renderer memory (51) and wide host text (54) return 16 words. */
+    if (arg_count < 0 || result_count < 0 || result_count > (operation == 51 || operation == 54 ? 16 : 4))
         cb_fail("invalid graphics request arity");
     /* Byte payloads: WIDTH 16, KEY 20, SYS 22, OS command 40, directory 42, CHAIN 80,
      * renderer memory write 52. */

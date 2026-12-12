@@ -84,7 +84,8 @@ export async function runCompiledNativeGraphics(executable, {
         const controller = new AbortController();
         const child = spawn(executable, args.slice(), {cwd, shell: false, detached: !windows, windowsHide: true,
             env: {...process.env, ...env, CRISPBASIC_GFX_REQ_FD: '3', CRISPBASIC_GFX_RES_FD: '4',
-                CRISPBASIC_GFX_EVENT_FILE: provider.eventPendingPath ?? ''},
+                CRISPBASIC_GFX_EVENT_FILE: provider.eventPendingPath ?? '',
+                CRISPBASIC_GFX_WIDE_TEXT: provider.wideHostText === true ? '1' : ''},
             stdio: ['pipe', 'pipe', 'pipe', 'pipe', 'pipe']});
         const stdoutChunks = [], stderrChunks = [], requests = [];
         let stdoutBytes = 0, stderrBytes = 0, processedBytes = 0, lastWatermark = 0, graphicsBytes = 0;

@@ -141,7 +141,7 @@ test('compiled IDE calls execute in the renderer and missing names raise error 5
         'SYS "SDL_malloc", 16 TO m%%', 'SYS "SDL_memcpy", m%%, "abc", 4 TO r%%', 'PRINT r%% - m%%', 'SYS "SDL_free", m%%',
         'SYS "SetWindowText", @hwnd%, Title$'].join('\n') + '\n'));
     assert.equal(result.exitCode, 0, result.stderr.toString());
-    assert.equal(result.graphics.graphicsRevision, 5);
+    assert.equal(result.graphics.graphicsRevision, 6);
     assert.equal(result.stdout.toString('latin1'), '        -1\n         1\n         0\n         0\nE51 No such system call\n'.replace(/\n/g, '\r\n'));
 });
 

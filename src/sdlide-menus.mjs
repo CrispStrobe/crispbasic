@@ -86,7 +86,23 @@ total%+=widths%%!((ch%-32)*4)
 NEXT
 =total%
 `;
-    return source.slice(0, start) + adjusted + measure + source.slice(end);
+    const withMenu = source.slice(0, start) + adjusted + measure + source.slice(end);
+    const hitTest = `CASE TRUE OF
+WHEN FN_ptinrect(X%, Y%, ComboBox{}):
+B% = IDCOMBO
+WHEN Y% < 2*@vdu%!212 - BMPHEIGHT OR Y% >= 2*(@vdu%!212 - 1) OR X% <= 0:
+B% = -1
+WHEN Y% > 2*@vdu%!212 - MENUBARHEIGHT:`;
+    if (withMenu.split(hitTest).length !== 2)
+        throw new Error('Locked SDLIDE menu hit testing no longer matches');
+    // Use one viewport height for the bounds and menu/toolbar decision.
+    return withMenu.replace(hitTest, `IF FN_ptinrect(X%, Y%, ComboBox{}) THEN =IDCOMBO
+LOCAL crispViewportHeight%
+crispViewportHeight%=@vdu%!212
+CASE TRUE OF
+WHEN Y% < 2*crispViewportHeight% - BMPHEIGHT OR Y% >= 2*(crispViewportHeight% - 1) OR X% <= 0:
+B% = -1
+WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
 }
 
 export function writeSDLIDEColourSwatches(source) {
