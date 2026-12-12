@@ -2,6 +2,7 @@
 // Original renderer glue. User programs remain independently compiled code.
 import {spawn, execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {watch} from 'node:fs';
 import {mkdtemp, mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -618,6 +619,24 @@ export async function createNativeSDLGraphics(options = {}) {
     let chained = false;
     let tail = Promise.resolve(), diagnostics = Buffer.alloc(0);
     let exitPromise;
+    let responseWatcher, responseWake, responseChange = 0;
+    function notifyResponse() {
+        responseChange++;
+        responseWake?.();
+    }
+    function waitForResponseChange(previous, ms) {
+        if (!responseWatcher) return delay(ms);
+        if (previous !== responseChange) return Promise.resolve();
+        return new Promise(resolve => {
+            const finish = () => {
+                clearTimeout(timer);
+                responseWake = undefined;
+                resolve();
+            };
+            const timer = setTimeout(finish, ms);
+            responseWake = finish;
+        });
+    }
     const kill = signalName => {
         if (!child?.pid || exitResult) return;
         if (windows) { child.kill(signalName); return; }
@@ -640,6 +659,7 @@ export async function createNativeSDLGraphics(options = {}) {
         const responsePath = join(directory, windows ? `response-${expectedSequence}.bin` : 'response.bin');
         for (;;) {
             if (failure) throw failure;
+            const previous = responseChange;
             // Read the published response before observing exit: errors and
             // graceful QUIT may publish their final reply immediately before exit.
             let bytes;
@@ -666,9 +686,9 @@ export async function createNativeSDLGraphics(options = {}) {
             }
             assertLive();
             if (performance.now() >= deadline) throw error('timeout', `Native SDL renderer did not respond within ${timeoutMs} ms`);
-            // Most replies arrive within a few milliseconds; poll those
-            // closely, then back off for blocking requests such as GET.
-            await delay(performance.now() - started < 50 ? 1 : 5);
+            // A Linux watch event is a wakeup only. Keep the sequence check
+            // and timer fallback for coalesced or unavailable notifications.
+            await waitForResponseChange(previous, performance.now() - started < 50 ? 1 : 5);
         }
     }
     async function exchange(operation, payload, resultCount, requestSignal) {
@@ -721,6 +741,7 @@ export async function createNativeSDLGraphics(options = {}) {
             }
             clearTimeout(killTimer);
             await tail;
+            responseWatcher?.close();
             // A command run in the background (*RUN ...;) may still hold the
             // renderer's output pipes after the renderer itself exited.
             child?.stdout?.destroy(); child?.stderr?.destroy();
@@ -730,6 +751,20 @@ export async function createNativeSDLGraphics(options = {}) {
     }
     try {
         await mkdir(join(directory, 'extract'));
+        if (configuration.platform === 'linux') {
+            try {
+                responseWatcher = watch(directory, {persistent: false}, (_, name) => {
+                    if (name === 'ready.bin' || name === null) notifyResponse();
+                });
+                responseWatcher.on('error', () => {
+                    responseWatcher.close();
+                    responseWatcher = undefined;
+                    notifyResponse();
+                });
+            } catch {
+                // The ordinary polling path also works on filesystems without watches.
+            }
+        }
         const eventPendingPath = join(directory, 'event-pending.bin');
         await writeFile(eventPendingPath, Buffer.alloc(1), {flag: 'wx', mode: 0o600});
         const source = nativeSDLGraphicsSource({eventNotification: true, windows, wideHostText: true});

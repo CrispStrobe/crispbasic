@@ -14,6 +14,10 @@ on:
         type: choice
         options: [macos-arm64, linux-x64, macos-x64, linux-arm64, windows-x64, windows-arm64]
         default: macos-arm64
+      profile_dev11:
+        description: Compare the public dev.11 Linux ARM64 IDE with this checkout's renderer
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -123,7 +127,7 @@ jobs:
           retention-days: 14
 
   linux:
-    if: startsWith(inputs.platform, 'linux-')
+    if: startsWith(inputs.platform, 'linux-') && !inputs.profile_dev11
     name: Compiled ${{ inputs.platform }} IDE previews
     runs-on: ${{ inputs.platform == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 30
@@ -197,6 +201,90 @@ jobs:
             .build/linux-sdlide-reopen/summary.json
             .build/linux-touchide-reopen/summary.json
             .build/linux-touchide-new/summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  profile-linux:
+    if: github.event_name == 'workflow_dispatch' && inputs.profile_dev11 && inputs.platform == 'linux-arm64'
+    name: Profile dev.11 IDE on Linux ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install the release runtime and virtual X11 display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsdl2-2.0-0 libsdl2-ttf-2.0-0 libsdl2-net-2.0-0 xvfb xauth python3-xlib python3-pil
+          mkdir -p .build/menu-profile
+          {
+            uname -sm
+            cat /etc/os-release
+            ldd --version | head -1
+            git rev-parse HEAD
+          } > .build/menu-profile/host.txt
+      - name: Verify and extract the published archive
+        run: |
+          cd .build/menu-profile
+          archive=crispbasic-ides-linux-arm64.tar.gz
+          base=https://github.com/CrispStrobe/crispbasic/releases/download/v0.1.0-dev.11
+          curl --fail --silent --show-error --location --retry 2 -O "$base/$archive"
+          curl --fail --silent --show-error --location --retry 2 -O "$base/SHA256SUMS"
+          grep -F "  $archive" SHA256SUMS | sha256sum --check --strict
+          mkdir 'Release install' 'Candidate install'
+          tar -xzf "$archive" -C 'Release install'
+          tar -xzf "$archive" -C 'Candidate install'
+          cp ../../src/native-sdl-graphics.mjs 'Candidate install/CrispBASIC IDEs/Resources/driver/src/'
+      - name: Compare request timing and verify exact save, reopen and Run
+        run: |
+          work="$PWD/.build/menu-profile"
+          release="$work/Release install/CrispBASIC IDEs/Resources"
+          candidate="$work/Candidate install/CrispBASIC IDEs/Resources"
+          probe=validation/ide-e2e-20261204/headless.mjs
+          for pair in release-1 candidate-1 candidate-2 release-2; do
+            case "$pair" in
+              release-*) resources="$release" ;;
+              *) resources="$candidate" ;;
+            esac
+            CRISPBASIC_IDE_GRAPHICS_MODULE="$resources/driver/src/native-sdl-graphics.mjs" \
+              "$release/node" "$probe" SDLIDE "$release/program/SDLIDE/SDLIDE" "$release/runtime" "$work/profile-$pair"
+          done
+          CRISPBASIC_IDE_PROBE_VIDEO_DRIVER=x11 xvfb-run -a \
+            "$release/node" "$probe" SDLIDE "$release/program/SDLIDE/SDLIDE" "$release/runtime" "$work/reopen" \
+            --reopen "$work/profile-candidate-2/program/hello.bbc"
+      - name: Compare both compiled launchers and the interpreter on X11
+        if: ${{ !cancelled() }}
+        run: |
+          work="$PWD/.build/menu-profile"
+          release="$work/Release install/CrispBASIC IDEs"
+          candidate="$work/Candidate install/CrispBASIC IDEs"
+          probe=validation/ide-e2e-20261204/verify-linux-menu.py
+          test -d "$release"
+          result=0
+          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$release" "$work/release-window" || result=1
+          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$candidate" "$work/candidate-window" || result=1
+          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$release" "$work/reference-window" --reference || result=1
+          if [ "$result" = 0 ]; then
+            cmp "$work/release-window/run-menu.png" "$work/candidate-window/run-menu.png"
+          fi
+          exit "$result"
+      - name: Qualify native renderer events and fresh state
+        if: ${{ !cancelled() }}
+        run: |
+          release="$PWD/.build/menu-profile/Release install/CrispBASIC IDEs/Resources"
+          CRISPBASIC_REQUIRE_NATIVE_SDL=1 CRISP_BASIC_SDL_RUNTIME_PACK="$release/runtime" SDL_VIDEODRIVER=dummy \
+            "$release/node" --test --test-concurrency=1 tests/compiled-native-sdl.test.mjs tests/native-sdl-events.test.mjs
+      - name: Retain the timing and interaction receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-arm64-ide-menu-${{ github.sha }}
+          path: |
+            .build/menu-profile/host.txt
+            .build/menu-profile/*/summary.json
+            .build/menu-profile/*/run-menu.png
+            .build/menu-profile/*/closed-menu.png
+            .build/menu-profile/*/process.log
+            .build/menu-profile/*/state/SDLIDE/launch.log
           if-no-files-found: warn
           retention-days: 14
 
