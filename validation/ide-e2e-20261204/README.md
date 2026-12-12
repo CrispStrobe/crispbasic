@@ -433,7 +433,8 @@ The **Compiled desktop IDE previews** workflow also accepts
 `linux_in_process=true` when dispatched for `linux-x64` or `linux-arm64`.
 The selected Linux job builds one archive, checks its checksum and runs
 the relocated SDLIDE recovery and TouchIDE edit probes before uploading
-it. The default workflow selection builds the separate-renderer preview.
+it. The ARM64 job also runs the relocated SDLIDE debugger probe. The
+default workflow selection builds the separate-renderer preview.
 
 ## Finder previews on macOS
 

@@ -174,6 +174,10 @@ video driver. An X11 trial then set the breakpoint through the Run menu,
 stepped into and over code by keyboard, verified that Stop ended the
 debugged process, and reran the fixture. The menu action replaced an
 initial synthetic Ctrl+B chord that did not reliably set the breakpoint.
+The dummy-display debugger replay now uses the same Run-menu action.
+Its result includes the position of the breakpoint record in the child
+program when that file was observed. A position of zero means SDLIDE
+generated the child program without a breakpoint.
 
 ### Linux ARM64 in-process IDE preview
 
@@ -197,6 +201,12 @@ preview made Step Into, Step Over, Stop and Run pass in one emulated
 trial. A later replay missed the breakpoint under VPS load. The preview
 receipt records the packaged module's digest. Linux verification now
 cleans up detached renderer processes on timeout.
+
+The Run-menu replay completed twice in the relocated ARM64 package
+under QEMU. Both runs found the breakpoint record in the child program,
+stepped into and over code, stopped, then reran the fixture and matched
+the reference bitmap. The opt-in Linux ARM64 workflow now includes this
+probe in the same job as save and Run recovery.
 
 The invalid-interpreter recovery probe still needs a native ARM64 run.
 Under QEMU, a separate `posix_spawn` test of an invalid executable

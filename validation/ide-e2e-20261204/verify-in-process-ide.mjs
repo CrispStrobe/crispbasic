@@ -12,7 +12,7 @@ import {observeProcess, stopOwnedProcess} from '../../scripts/ide-process-lifecy
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource, inProcessLibraryName} from './in-process-dispatch.mjs';
-import {debugInput, debugProcedures, debugSetup, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
+import {debugInput, debugProcedures, debugSetup, linuxDebugInput, windowsArm64DebugInput} from './sdlide-debug-probe.mjs';
 import {addinInput, checkHiddenCocoa, chooserFilename, chooserInput, chooserRemark, chooserSetup, menuTimingInput, menuTimingSetup,
     recoveryInput, recoveryRetry, recoverySetup, summarizeMenuTimes, uiInput, uiMouse, verifyFileMenuColours,
     verifyFileMenuHoverColours, verifyRunMenuColours} from './sdlide-ui-probe.mjs';
@@ -98,7 +98,7 @@ const anchor = 'CASE op% OF\nWHEN -1,0';
 assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
 const windowsArm64 = windows && process.arch === 'arm64';
-const debugReplay = windowsArm64 ? windowsArm64DebugInput : debugInput;
+const debugReplay = windowsArm64 ? windowsArm64DebugInput : linux ? linuxDebugInput : debugInput;
 const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput(linux) + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
@@ -472,9 +472,10 @@ PROCrespond`) + profiling;
     }
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
+    const debugInputPosition = debug ? (await readFile(join(directory, 'debug-input.log'), 'latin1').catch(() => '')).trim() : undefined;
     const launchesProgram = !sdlide && !newFile && !files;
     assert.equal(exitCode, launchesProgram ? (packaged && macOS ? 1 : 7) : 0,
-        JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
+        JSON.stringify({debugEvents, debugInputPosition, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
     if (packaged && macOS && launchesProgram) assert.match(run.stderr, /exited with status 7/);
     if (recovery) assert.ok(run.recoveryDiagnostic, 'Expected the SDLIDE child launch diagnostic in the editor display');
@@ -577,6 +578,7 @@ PROCrespond`) + profiling;
         if (debug) {
             assert.match(debugEvents, /^breakpoint \d+\nstep into \d+\nstep over \d+\nstop\nrun$/);
             summary.debugEvents = debugEvents.split('\n');
+            if (debugInputPosition) summary.debugInputPosition = Number(debugInputPosition);
         } else if (sdlide) {
             summary.menuMs = Number((await readFile(join(directory, 'menu-ms.txt'), 'latin1')).trim());
             assert.ok(summary.menuMs > 0);
