@@ -47,6 +47,30 @@ Each SDLIDE menu sample made ten renderer memory reads (operation 51,
 and one event poll (operation 24, under 2 ms). Profile the memory and SYS
 calls against the interpreter when repeating the menu check on a desktop.
 
+### Linux ARM64 mailbox comparison
+
+The [ARM64 comparison](https://github.com/CrispStrobe/crispbasic/actions/runs/48952177858)
+used the verified dev.11 archive and changed only the candidate's renderer
+provider. Each Run menu made ten memory reads across eight distinct ranges.
+One range was read three times. The candidate kept those reads in order,
+using the Linux file notification to wake as soon as the renderer published
+its reply. Sequence validation and the polling fallback still guard delivery.
+
+| SDLIDE headless probe | Dev.11 provider | Candidate provider |
+| --- | ---: | ---: |
+| Input ready, two runs | 930 ms, 977 ms | 695 ms, 694 ms |
+| Run menu, two runs | 92 ms, 72 ms | 47 ms, 55 ms |
+| Ten renderer memory reads | 19 ms, 18 ms | 12 ms, 15 ms |
+| Eight SYS requests | 19 ms, 17 ms | 9 ms, 10 ms |
+
+Both providers saved the same 233-byte file and produced the pinned child
+bitmap. The candidate reopened it under Xvfb, saved the 246-byte second
+edit, ran it and exited. The seven native renderer and event checks passed.
+The interpreter-backed edition completed the X11 menu and Run probe with
+a 24 ms warm menu median. The repeated-click probe timed out in both
+compiled launchers, so a comparable desktop menu median and menu-pixel
+comparison remain open.
+
 ## 0.1.0-dev.10 package verification
 
 The [tagged build](https://github.com/CrispStrobe/crispbasic/actions/runs/47990603561)
