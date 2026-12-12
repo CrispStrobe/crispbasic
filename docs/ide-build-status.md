@@ -226,8 +226,15 @@ document path, including spaces, and the child exited successfully.
 SDLIDE displayed the expected error dialog during the relocated-package
 replay. With the updated modal-input check, the VM captured the dialog
 frame before timing out. The document still contained its original
-218 bytes and the interpreter had yet to be restored. Native ARM64
-save-and-retry verification and desktop timing remain open.
+218 bytes at that timeout.
+
+A subsequent system VM replay recorded the error dialog and its
+dismissal, saved the 233-byte edit, restored the interpreter, and ran
+the fixture. The saved program and child bitmap matched the reference
+hashes. The raw VDU stream and captured dialog both showed the expected
+launch error. The repeat run checked the diagnostic as printable text,
+matched both hashes again, and recorded a clean SDLIDE launcher exit.
+Qualification on ARM64 hardware and desktop timing remain open.
 
 ### Reopening compiled SDLIDE menus
 
