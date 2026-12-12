@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
-import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -110,7 +110,7 @@ IF a%(0)=0 AND probeStage%=0 THEN
 ${reopen ? `IF probeSample%=0 THEN probeSample%=TIME+35
 IF TIME<probeSample% THEN ENDPROC
 ${hiddenCocoa ? checkHiddenCocoa : ''}OSCLI "SCREENSAVE reopened-editor.bmp"
-` : ''}${recovery ? recoveryRetry(linux) : ''}probeStage%=1
+` : ''}${recovery ? recoveryRetry(linux, makeHello(' headless-check').length) : ''}probeStage%=1
 PROCprobeEvent(&401,251,9,"")
 ENDPROC
 ENDIF
@@ -126,7 +126,8 @@ probeStage%=2
 ENDPROC
 ENDIF
 IF a%(0)=4 AND probeStage%=2 THEN
-probeStage%=3${reopen ? '' : '\nPROCprobeEvent(&300,&40000051,0,"")'}
+${recovery ? 'probeStage%=4:PROCprobeEvent(&303,0,0,"r")' :
+        `probeStage%=3${reopen ? '' : '\nPROCprobeEvent(&300,&40000051,0,"")'}`}
 ENDPROC
 ENDIF
 IF a%(0)=4 AND probeStage%=3 THEN
@@ -473,9 +474,13 @@ PROCrespond`) + profiling;
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
     const debugInputPosition = debug ? (await readFile(join(directory, 'debug-input.log'), 'latin1').catch(() => '')).trim() : undefined;
+    const recoveryFiles = recovery && exitCode !== 0 ? Object.fromEntries(await Promise.all(
+        ['first-run-alert.bmp', 'hello.bbc', 'menu.bmp', 'chained.bmp'].map(async file =>
+            [file, await stat(join(directory, file)).then(info => info.size, () => null)]))) : undefined;
     const launchesProgram = !sdlide && !newFile && !files;
     assert.equal(exitCode, launchesProgram ? (packaged && macOS ? 1 : 7) : 0,
-        JSON.stringify({debugEvents, debugInputPosition, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
+        JSON.stringify({debugEvents, debugInputPosition, recoveryDiagnostic: run.recoveryDiagnostic, recoveryFiles,
+            ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
     if (packaged && macOS && launchesProgram) assert.match(run.stderr, /exited with status 7/);
     if (recovery) assert.ok(run.recoveryDiagnostic, 'Expected the SDLIDE child launch diagnostic in the editor display');

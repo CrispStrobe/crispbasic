@@ -199,10 +199,11 @@ PROCprobeEvent(&401,251,9,""):probeStage%=51
 ENDIF
 ENDPROC
 WHEN 51:
-IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52:recoveryDue%=TIME+25
+IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52
 ENDPROC
 WHEN 52:
-IF TIME>=recoveryDue% THEN
+REM SDLIDE polls its message box with INKEY(5) after drawing the dialog.
+IF a%(0)=5 THEN
 OSCLI "SCREENSAVE first-run-alert.bmp"
 PROCprobeEvent(&300,13,0,""):probeStage%=53:recoveryDue%=TIME+20
 ENDIF
@@ -211,8 +212,12 @@ WHEN 53:
 IF a%(0)=0 AND TIME>=recoveryDue% THEN probeStage%=0
 ENDPROC
 ENDCASE`;
-export const recoveryRetry = (linux = false) => `probeFile%=OPENIN("chained.bmp")
+export const recoveryRetry = (linux, savedBytes) => `probeFile%=OPENIN("chained.bmp")
 IF probeFile% CLOSE#probeFile%:ERROR 254,"First Run unexpectedly reached the child program"
+probeFile%=OPENIN("hello.bbc")
+IF probeFile%=0 THEN ENDPROC
+recoveryBytes%=EXT#probeFile%:CLOSE#probeFile%
+IF recoveryBytes%<>${savedBytes} THEN ENDPROC
 ${linux ? 'SYS "rename", @lib$+"../bbcsdl.recovery-original", @lib$+"../bbcsdl" TO recoveryResult%' :
         'SYS "chmod", @lib$+"../bbcsdl", &1C0 TO recoveryResult%'}
 IF recoveryResult% THEN ERROR 254,"Cannot restore the preview child interpreter"

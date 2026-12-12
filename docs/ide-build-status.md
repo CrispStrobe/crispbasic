@@ -164,6 +164,12 @@ child bitmap matched the reference. An X11 trial also ran a text BASIC
 document passed to the launcher from a path with spaces and verified
 that SDLIDE reaped the child while the editor stayed open.
 
+The headless recovery probe now waits for the error dialog's input loop
+before dismissing it. It checks the saved file's size before restoring
+the interpreter and compares the full edit and child bitmap after Run.
+The updated probe passed twice on Linux x64 and once on the retained
+macOS arm64 app using SDL's dummy display.
+
 Two debugger trials on the relocated Linux x64 package reached a
 breakpoint, stepped into and over code, stopped, then ran again and
 matched the reference child bitmap. The SDLIDE UI probe also verified
@@ -218,8 +224,10 @@ The packaged bridge also returned `ENOEXEC` in the VM. After a test
 interpreter was restored, the bridge launched it with the original
 document path, including spaces, and the child exited successfully.
 SDLIDE displayed the expected error dialog during the relocated-package
-replay. The full save-and-retry replay timed out under system emulation.
-Native ARM64 save-and-retry verification and desktop timing remain open.
+replay. With the updated modal-input check, the VM captured the dialog
+frame before timing out. The document still contained its original
+218 bytes and the interpreter had yet to be restored. Native ARM64
+save-and-retry verification and desktop timing remain open.
 
 ### Reopening compiled SDLIDE menus
 
