@@ -105,6 +105,44 @@ B% = -1
 WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
 }
 
+export function cacheSDLIDEDefaultMenuFont(source) {
+    const defaultFont = 'GUIFont$ = """"+@lib$+"DejaVuSans"",12"';
+    const readWidths = 'IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispWidths%%, @memhdc% TO crispFast%';
+    const measure = `LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%
+DIM crispWidths%% LOCAL 379
+crispFast%=FALSE
+crispDrawn%=-2
+${readWidths}
+VDU 5
+crispMenuCharHeight%=@vdu%!220`;
+    if (![defaultFont, measure].every(anchor => source.split(anchor).length === 2))
+        throw new Error('Locked SDLIDE menu font measurement no longer matches');
+
+    // The preview stages the default face from its bundled fonts. A custom
+    // face keeps per-menu measurement. Also refresh the table if the active
+    // graphics font reports a different cell height after *FONT.
+    return source.replace(defaultFont, () => defaultFont + '\ncrispDefaultMenuFont$=GUIFont$')
+        .replace(measure, `LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%, crispCacheFont%
+PRIVATE crispCachedWidths%%, crispCachedHeight%
+crispFast%=FALSE
+crispDrawn%=-2
+VDU 5
+crispMenuCharHeight%=@vdu%!220
+crispCacheFont%=GUIFont$=crispDefaultMenuFont$
+IF crispCacheFont% THEN
+IF crispCachedWidths%%=0 THEN DIM crispCachedWidths%% 379
+crispWidths%%=crispCachedWidths%%
+crispFast%=crispCachedHeight%>0 AND crispCachedHeight%=crispMenuCharHeight%
+ELSE
+DIM crispWidths%% LOCAL 379
+ENDIF
+IF NOT crispFast% THEN
+IF crispCacheFont% THEN crispCachedHeight%=0
+${readWidths}
+IF crispCacheFont% AND crispFast% THEN crispCachedHeight%=crispMenuCharHeight%
+ENDIF`);
+}
+
 export function fastSDLIDEStatusbar(source) {
     const start = source.indexOf('DEF PROCdrawstatusbar(N%, F%, force%)');
     const end = source.indexOf('\nDEF PROCdrawall(', start);

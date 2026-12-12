@@ -119,6 +119,23 @@ between acceptance and issuing `*RUN`. During that interval the editor made
 marker appeared 429 ms after the successful `*RUN` reply. Profile the work
 before launch alongside the menu drawing when measuring Run latency.
 
+### Reopening compiled SDLIDE menus
+
+The compiled preview reuses the printable ASCII widths for its bundled
+default menu font while the current cell height matches. The first menu
+still measures the font. A custom face uses the live measurements on
+every opening.
+
+Headless X11 tests on Linux x64 opened the Run menu twice per editor.
+Before saving the pixels behind the menu, the second open made three
+renderer requests with the bundled-font cache, down from 16. Each first
+opening and both openings with a custom font still measured the table.
+The visible second opening took 217–241 ms with the cache and 370–442 ms
+in the two baseline trials. All five completed trials matched the
+menu pixels on both openings and the child bitmap after Run. An initial
+baseline trial delivered Escape but timed out comparing the whole
+closed-menu crop. Waiting for the restored menu area passed on retry.
+
 ### Compiled SDLIDE status-bar measurement
 
 The compiled preview now measures the four ASCII status fields with one
