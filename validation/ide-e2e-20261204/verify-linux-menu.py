@@ -69,6 +69,16 @@ def run(package, output, reference):
     def save_frame(data, name):
         Image.frombytes('RGB', MENU_REGION[2:], data, 'raw', 'BGRX').save(output / name)
 
+    def move(window, point):
+        screen = root.translate_coords(window, *point)
+        xtest.fake_input(x11, X.MotionNotify, x=screen.x, y=screen.y)
+        x11.sync()
+
+    def click():
+        xtest.fake_input(x11, X.ButtonPress, 1)
+        xtest.fake_input(x11, X.ButtonRelease, 1)
+        x11.flush()
+
     def send_key(name):
         key = x11.keysym_to_keycode(XK.string_to_keysym(name))
         xtest.fake_input(x11, X.KeyPress, key)
@@ -87,9 +97,7 @@ def run(package, output, reference):
                       'compiled editor input readiness', 120)
             window.set_input_focus(X.RevertToParent, X.CurrentTime)
             # Move the mouse to the Run label before timing the button.
-            point = root.translate_coords(window, *RUN_MENU)
-            xtest.fake_input(x11, X.MotionNotify, x=point.x, y=point.y)
-            x11.sync()
+            move(window, RUN_MENU)
             time.sleep(0.6)
             samples = []
             for index in range(6):
@@ -111,15 +119,16 @@ def run(package, output, reference):
                     return None
 
                 clicked = time.monotonic()
-                xtest.fake_input(x11, X.ButtonPress, 1)
-                xtest.fake_input(x11, X.ButtonRelease, 1)
-                x11.flush()
+                click()
                 samples.append(round(until(visible_menu, f'Run menu sample {index + 1}'), 2))
+                save_frame(candidate, 'run-menu.png')
+                save_frame(closed, 'closed-menu.png')
                 if index + 1 != 6:
-                    send_key('Escape')
-                    until(lambda: True if capture(window) == closed else None, 'Run menu to close')
-            save_frame(candidate, 'run-menu.png')
-            save_frame(closed, 'closed-menu.png')
+                    move(window, (550, 170))
+                    click()
+                    until(lambda: True if capture(window) != candidate else None, 'Run menu to close')
+                    move(window, RUN_MENU)
+                    time.sleep(0.05)
             send_key('r')
             bitmap = work / 'chained.bmp'
             until(lambda: True if bitmap.exists() and hashlib.sha256(bitmap.read_bytes()).hexdigest() == EXPECTED_CHILD else None,
