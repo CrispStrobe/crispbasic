@@ -8,6 +8,7 @@ import {verifyNativeCompiledExecutable} from '../../src/compiler-targets.mjs';
 import {validateSDLAssetPath} from '../../src/bundle-sdl.mjs';
 import {isFileWithinDirectory} from '../../src/bundle-paths.mjs';
 import {sdlNativeTarget, verifySDLNativeBinary} from '../../scripts/sdl-native-targets.mjs';
+import {arm64DesktopDebugger} from './sdl-debug-arm64.mjs';
 
 const [buildPath, runtimePath, outputPath] = process.argv.slice(2);
 if (process.platform !== 'linux' || !buildPath || !runtimePath || !outputPath)
@@ -28,23 +29,35 @@ async function copyInProcessRuntime(destination) {
     const pack = await realpath(runtimePath);
     const target = sdlNativeTarget(runtime.target);
     const libraries = ['libstb.so', 'libSDL2-2.0.so.0', 'libSDL2_ttf-2.0.so.0', 'libSDL2_net-2.0.so.0'];
+    const debuggerPath = 'lib/sdldebug.bbc';
+    const adjustDebugger = build.arch === 'arm64';
     if (!Array.isArray(runtime.files) ||
         !runtime.files.some(file => file.path === 'bbcsdl' && file.executable === true) ||
         !libraries.every(path => runtime.files.some(file => file.path === path)))
         throw new Error('Incomplete Linux SDL runtime pack');
+    let debuggerEntry;
     for (const file of runtime.files) {
         const path = validateSDLAssetPath(file.path);
         const input = await realpath(join(pack, path));
         if (!isFileWithinDirectory(pack, input)) throw new Error('SDL runtime file escapes its pack: ' + path);
-        const bytes = await readFile(input);
+        let bytes = await readFile(input);
         if (digest(bytes) !== file.sha256 || bytes.length !== file.bytes)
             throw new Error('SDL runtime SHA-256/size mismatch: ' + path);
         if (path === 'bbcsdl' || libraries.includes(path)) verifySDLNativeBinary(bytes, target);
+        if (adjustDebugger && path === debuggerPath) {
+            bytes = arm64DesktopDebugger(bytes);
+            debuggerEntry = {...file, bytes: bytes.length, sha256: digest(bytes)};
+        }
         const outputFile = join(destination, path);
         await mkdir(dirname(outputFile), {recursive: true});
         await writeFile(outputFile, bytes, {flag: 'wx', mode: file.executable ? 0o755 : 0o644});
     }
-    await writeFile(join(destination, 'runtime.json'), runtimeReceipt, {flag: 'wx'});
+    if (adjustDebugger && !debuggerEntry) throw new Error('Missing ARM64 SDL debugger module');
+    const packagedReceipt = debuggerEntry ? JSON.stringify({...runtime,
+        files: runtime.files.map(file => file.path === debuggerPath ? debuggerEntry : file),
+        previewAdjustments: [{path: debuggerPath, description: 'Apply the ARM64 desktop debugger callback fixes'}]
+    }, null, 2) + '\n' : runtimeReceipt;
+    await writeFile(join(destination, 'runtime.json'), packagedReceipt, {flag: 'wx'});
 }
 
 await mkdir(dirname(output), {recursive: true});

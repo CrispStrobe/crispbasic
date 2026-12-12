@@ -175,6 +175,35 @@ stepped into and over code by keyboard, verified that Stop ended the
 debugged process, and reran the fixture. The menu action replaced an
 initial synthetic Ctrl+B chord that did not reliably set the breakpoint.
 
+### Linux ARM64 in-process IDE preview
+
+The VPS cross-built the SDL runtime and both editor shared libraries
+from `8367cc0e` for AArch64, then packaged them with ARM64 Node 22 under
+QEMU user-mode emulation. The archive passed checksum verification and
+both launchers ran from an extracted path with spaces using SDL's dummy
+display.
+Both editors saved the same 233-byte edit and matched the reference
+child bitmap. SDLIDE completed Run and exited with status 0. TouchIDE
+completed CHAIN and returned the fixture's exit status 7.
+
+SDLIDE's light and dark File and Run menus passed the colour checks.
+The File menu focus outline, dimmed Save icon and PRINT tooltip also
+passed. TouchIDE completed rename, copy, paste, delete and new folder
+operations.
+
+The original ARM64 debugger reached a breakpoint and stalled on Step Into.
+Applying the existing ARM64 desktop debugger callback fixes to the Linux
+preview made Step Into, Step Over, Stop and Run pass in one emulated
+trial. A later replay missed the breakpoint under VPS load. The preview
+receipt records the packaged module's digest. Linux verification now
+cleans up detached renderer processes on timeout.
+
+The invalid-interpreter recovery probe still needs a native ARM64 run.
+Under QEMU, a separate `posix_spawn` test of an invalid executable
+returned success and the child then exited with status 127. That
+behavior prevented the probe from seeing the launch-error dialog.
+Native desktop timing also remains open.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled

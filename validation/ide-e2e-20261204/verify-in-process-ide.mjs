@@ -8,6 +8,7 @@ import {copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'no
 import {tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
+import {observeProcess, stopOwnedProcess} from '../../scripts/ide-process-lifecycle.mjs';
 import {runMacOSSigningTool} from '../../src/sdl-macos-signing.mjs';
 import {prepareSource} from '../../src/source.mjs';
 import {inProcessDispatchSource, inProcessLibraryName} from './in-process-dispatch.mjs';
@@ -200,6 +201,7 @@ ENDPROC
 `;
 async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
     const child = spawn(executable, commandArgs, {cwd, env, detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']});
+    const owned = linux ? observeProcess(child) : null;
     const killGroup = signal => {
         if (!child.pid) return;
         if (windows) { child.kill(signal); return; }
@@ -223,17 +225,24 @@ async function runEditor(executable, commandArgs, cwd, env, timeout = 90000) {
         }
     });
     child.stderr.on('data', chunk => { stderr = (stderr + chunk.toString('utf8')).slice(-16000); });
-    let timedOut = false, killTimer;
-    const watchdog = setTimeout(() => {
-        timedOut = true;
-        killGroup('SIGTERM');
-        killTimer = setTimeout(() => killGroup('SIGKILL'), 5000);
-    }, timeout);
-    try {
-        const code = await new Promise((resolveStatus, reject) => {
+    let timedOut = false, watchdog, killTimer;
+    const completion = owned ? owned.completion.then(({code, signal}) => code ?? signal) :
+        new Promise((resolveStatus, reject) => {
             child.once('error', reject);
             child.once('close', (code, signal) => resolveStatus(code ?? signal));
         });
+    try {
+        const code = await Promise.race([completion, new Promise(resolveTimeout => {
+            watchdog = setTimeout(() => {
+                timedOut = true;
+                if (owned) resolveTimeout('timeout');
+                else {
+                    killGroup('SIGTERM');
+                    killTimer = setTimeout(() => killGroup('SIGKILL'), 5000);
+                }
+            }, timeout);
+        })]);
+        if (owned && timedOut) await stopOwnedProcess(owned, {grace: 5000, closeTimeout: 5000});
         return {code: timedOut ? 'timeout' : code, stdout, stderr, recoveryDiagnostic, addinRendered, reopenedEditVisible};
     } finally {
         clearTimeout(watchdog);
