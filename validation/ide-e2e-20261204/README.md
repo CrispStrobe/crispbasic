@@ -408,6 +408,14 @@ CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs
   --app 'CrispBASIC IDEs In Process/CrispBASIC TouchIDE' PACKAGE_TOUCHIDE_RESULT
 ```
 
+The recovery probe injects a failing child launch into a private copy of
+the package, then dismisses the alert, saves an edit and retries Run.
+
+```sh
+CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app 'CrispBASIC IDEs In Process/CrispBASIC SDLIDE' PACKAGE_RECOVERY_RESULT
+```
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed

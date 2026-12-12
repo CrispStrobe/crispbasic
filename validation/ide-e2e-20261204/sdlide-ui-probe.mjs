@@ -179,14 +179,17 @@ OTHERWISE: MOUSE r%(0),r%(1),r%(2)
 ENDCASE
 rc%=3`;
 
-// The first Run goes through SDLIDE's usual asynchronous child command.
-// Keep its private interpreter non-executable until just before the retry.
+// The first Run goes through SDLIDE's normal asynchronous child command.
+// Linux uses an invalid executable that still passes an access check.
 export const recoverySetup = 'probeStage%=50:recoveryDue%=0';
-export const recoveryInput = `CASE probeStage% OF
+export const recoveryInput = (linux = false) => `CASE probeStage% OF
 WHEN 50:
 IF a%(0)=0 THEN
-SYS "chmod", @lib$+"../bbcsdl", &180 TO recoveryResult%
-IF recoveryResult% THEN ERROR 254,"Cannot disable the preview child interpreter"
+${linux ? `SYS "rename", @lib$+"../bbcsdl", @lib$+"../bbcsdl.recovery-original" TO recoveryResult%
+IF recoveryResult% THEN ERROR 254,"Cannot move the preview child interpreter"
+SYS "rename", @lib$+"../bbcsdl.recovery-invalid", @lib$+"../bbcsdl" TO recoveryResult%` :
+        'SYS "chmod", @lib$+"../bbcsdl", &180 TO recoveryResult%'}
+IF recoveryResult% THEN ERROR 254,"Cannot prepare a failing preview child interpreter"
 PROCprobeEvent(&401,251,9,""):probeStage%=51
 ENDIF
 ENDPROC
@@ -203,9 +206,10 @@ WHEN 53:
 IF a%(0)=0 AND TIME>=recoveryDue% THEN probeStage%=0
 ENDPROC
 ENDCASE`;
-export const recoveryRetry = `probeFile%=OPENIN("chained.bmp")
+export const recoveryRetry = (linux = false) => `probeFile%=OPENIN("chained.bmp")
 IF probeFile% CLOSE#probeFile%:ERROR 254,"First Run unexpectedly reached the child program"
-SYS "chmod", @lib$+"../bbcsdl", &1C0 TO recoveryResult%
+${linux ? 'SYS "rename", @lib$+"../bbcsdl.recovery-original", @lib$+"../bbcsdl" TO recoveryResult%' :
+        'SYS "chmod", @lib$+"../bbcsdl", &1C0 TO recoveryResult%'}
 IF recoveryResult% THEN ERROR 254,"Cannot restore the preview child interpreter"
 `;
 

@@ -154,6 +154,16 @@ marker and reference bitmap beside the selected program and preserved
 the original document bytes. The final Run-menu trials matched the
 pinned menu pixels and exited cleanly.
 
+On Linux, plain **Run Program** in the in-process preview now starts the
+child interpreter directly and reports an error if the OS cannot execute
+it. The previous package silently accepted an executable file with an
+invalid format. In the relocated-package recovery probe, SDLIDE showed
+the error, saved a 233-byte edit after the alert was dismissed, and ran
+the edited fixture after the original interpreter was restored. The
+child bitmap matched the reference. An X11 trial also ran a text BASIC
+document passed to the launcher from a path with spaces and verified
+that SDLIDE reaped the child while the editor stayed open.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled

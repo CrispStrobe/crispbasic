@@ -97,7 +97,7 @@ assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
 const windowsArm64 = windows && process.arch === 'arm64';
 const debugReplay = windowsArm64 ? windowsArm64DebugInput : debugInput;
-const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
+const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile, windows) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput(linux) + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
 IF probeSample%=3 THEN PROCprobeEvent(&303,0,0," headless-check")
@@ -108,7 +108,7 @@ IF a%(0)=0 AND probeStage%=0 THEN
 ${reopen ? `IF probeSample%=0 THEN probeSample%=TIME+35
 IF TIME<probeSample% THEN ENDPROC
 ${hiddenCocoa ? checkHiddenCocoa : ''}OSCLI "SCREENSAVE reopened-editor.bmp"
-` : ''}${recovery ? recoveryRetry : ''}probeStage%=1
+` : ''}${recovery ? recoveryRetry(linux) : ''}probeStage%=1
 PROCprobeEvent(&401,251,9,"")
 ENDPROC
 ENDIF
@@ -387,6 +387,9 @@ PROCrespond`) + profiling;
             const copy = join(scratch, 'Relocated IDEs');
             await cp(dirname(bundle), copy, {recursive: true});
             await copyFile(program, join(copy, 'Resources', 'program', name, 'dispatcher.bas'));
+            if (linux && recovery)
+                await writeFile(join(copy, 'Resources/runtime/bbcsdl.recovery-invalid'),
+                    'invalid preview test executable\n', {mode: 0o700});
             launcher = join(copy, basename(bundle));
         } else {
             const copy = join(scratch, 'Relocated ' + name + '.app');

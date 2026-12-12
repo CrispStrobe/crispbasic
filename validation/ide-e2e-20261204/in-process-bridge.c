@@ -11,6 +11,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef __linux__
+#include <spawn.h>
+#include <sys/wait.h>
+extern char **environ;
+#endif
+
 extern int crispbasic_sdl_editor(int argc, char **argv);
 #ifdef _WIN32
 #ifndef _WIN32_WINNT
@@ -47,6 +53,44 @@ static size_t output_length;
 static int ready, finished, exit_status;
 static int32_t response_status, response_count, response[RESULT_WORDS];
 static char program[4096], document[4096];
+
+#ifdef __linux__
+struct launched_program {
+    pid_t pid;
+    struct launched_program *next;
+};
+static struct launched_program *launched;
+
+/* These calls are confined to BBCSDL's interpreter thread. Reap only
+ * children started here; the interpreter may also be waiting in OSCLI. */
+static void reap_programs(void) {
+    struct launched_program **link = &launched;
+    while (*link) {
+        struct launched_program *child = *link;
+        pid_t status = waitpid(child->pid, NULL, WNOHANG);
+        if (status > 0 || (status < 0 && errno == ECHILD)) {
+            *link = child->next;
+            free(child);
+        } else {
+            link = &child->next;
+        }
+    }
+}
+
+BRIDGE_API int crispbasic_sdl_run_document(char *runner, char *filename) {
+    struct launched_program *child = malloc(sizeof *child);
+    if (!child) return ENOMEM;
+    char *args[] = {runner, filename, NULL};
+    int status = posix_spawn(&child->pid, runner, NULL, NULL, args, environ);
+    if (status) {
+        free(child);
+        return status;
+    }
+    child->next = launched;
+    launched = child;
+    return 0;
+}
+#endif
 
 static int32_t exchange(int32_t operation, const void *payload, size_t length,
         int32_t *results, int32_t count) {
@@ -172,6 +216,7 @@ BRIDGE_API intptr_t crispbasic_sdl_wait(void) {
 #ifdef _WIN32
         SleepConditionVariableSRW(&available, &lock, 1, 0);
 #elif defined(__linux__)
+        reap_programs();
         struct timespec deadline;
         if (clock_gettime(CLOCK_REALTIME, &deadline) == 0) {
             deadline.tv_nsec += 1000000;
