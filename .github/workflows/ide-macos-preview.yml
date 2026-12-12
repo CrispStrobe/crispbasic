@@ -7,6 +7,10 @@ on:
         description: Desktop preview target
         type: string
         required: true
+      linux_in_process:
+        description: Build the in-process preview for a Linux target
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       platform:
@@ -14,6 +18,10 @@ on:
         type: choice
         options: [macos-arm64, linux-x64, macos-x64, linux-arm64, windows-x64, windows-arm64]
         default: macos-arm64
+      linux_in_process:
+        description: Build the in-process preview for a Linux target
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -139,14 +147,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
-      - name: Build and stage the runtime and both editors
+      - name: Build and stage the Linux runtime
         run: |
           npm run build:sdl:native
           npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack ".build/sdl/native/$CRISP_BASIC_TARGET/runtime" --output .build/linux-ide-fonts
           npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/linux-ide-fonts --output .build/linux-ide-runtime
+      - name: Compile and package the separate-renderer preview
+        if: ${{ !inputs.linux_in_process }}
+        run: |
           node validation/ide-e2e-20261204/build-ide.mjs .build/linux-compiled-ides --readable-menus
           node validation/ide-e2e-20261204/bundle-linux.mjs .build/linux-compiled-ides .build/linux-ide-runtime '.build/CrispBASIC IDEs'
       - name: Verify the relocated archive and both launchers
+        if: ${{ !inputs.linux_in_process }}
         run: |
           tar -czf ".build/crispbasic-ides-$CRISP_BASIC_TARGET.tar.gz" -C .build 'CrispBASIC IDEs'
           mkdir '.build/Relocated Preview'
@@ -172,15 +184,49 @@ jobs:
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-reopen \
             --reopen .build/linux-touchide-check/program/hello.bbc
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-new --new-file
+      - name: Compile and package the in-process preview
+        if: inputs.linux_in_process
+        run: |
+          scripts=validation/ide-e2e-20261204
+          node "$scripts/build-ide.mjs" .build/linux-preview-c --readable-menus --emit-only
+          node "$scripts/build-in-process-ide.mjs" .build/linux-preview-c .build/linux-preview-native
+          node "$scripts/bundle-linux.mjs" .build/linux-preview-native .build/linux-ide-runtime '.build/CrispBASIC IDEs In Process'
+      - name: Verify the relocated in-process archive
+        if: inputs.linux_in_process
+        run: |
+          archive="crispbasic-ides-in-process-$CRISP_BASIC_TARGET.tar.gz"
+          (
+            cd .build
+            tar -czf "$archive" 'CrispBASIC IDEs In Process'
+            sha256sum "$archive" > "$archive.sha256"
+            sha256sum -c "$archive.sha256"
+          )
+          mkdir '.build/Relocated Preview'
+          tar -xzf ".build/$archive" -C '.build/Relocated Preview'
+          app="$PWD/.build/Relocated Preview/CrispBASIC IDEs In Process"
+          verifier=validation/ide-e2e-20261204/verify-in-process-ide.mjs
+          CRISPBASIC_IDE_RECOVERY=1 node "$verifier" --app "$app/CrispBASIC SDLIDE" .build/linux-in-process-recovery
+          CRISPBASIC_IDE_EDIT=1 node "$verifier" --app "$app/CrispBASIC TouchIDE" .build/linux-in-process-touchide
       - name: Retain qualified Linux package
+        if: ${{ !inputs.linux_in_process }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}
           path: .build/crispbasic-ides-${{ inputs.platform }}.tar.gz
           if-no-files-found: error
           retention-days: 14
+      - name: Retain qualified in-process Linux package
+        if: inputs.linux_in_process
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.platform }}-compiled-ide-in-process-package-${{ github.sha }}
+          path: |
+            .build/crispbasic-ides-in-process-${{ inputs.platform }}.tar.gz
+            .build/crispbasic-ides-in-process-${{ inputs.platform }}.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 14
       - name: Archive the compiled editor files with their permissions
-        if: always()
+        if: ${{ always() && !inputs.linux_in_process }}
         run: |
           if [ -f .build/linux-compiled-ides/build.json ]; then
             tar -czf .build/linux-compiled-ides.tar.gz -C .build/linux-compiled-ides .
@@ -197,6 +243,10 @@ jobs:
             .build/linux-sdlide-reopen/summary.json
             .build/linux-touchide-reopen/summary.json
             .build/linux-touchide-new/summary.json
+            .build/linux-preview-c/build.json
+            .build/linux-preview-native/build.json
+            .build/linux-in-process-recovery/
+            .build/linux-in-process-touchide/
           if-no-files-found: warn
           retention-days: 14
 

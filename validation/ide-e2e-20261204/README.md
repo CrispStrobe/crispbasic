@@ -429,6 +429,12 @@ CRISPBASIC_IDE_FILES=1 node validation/ide-e2e-20261204/verify-in-process-ide.mj
   --app 'CrispBASIC IDEs In Process/CrispBASIC TouchIDE' PACKAGE_FILES_RESULT
 ```
 
+The **Compiled desktop IDE previews** workflow also accepts
+`linux_in_process=true` when dispatched for `linux-x64` or `linux-arm64`.
+The selected Linux job builds one archive, checks its checksum and runs
+the relocated SDLIDE recovery and TouchIDE edit probes before uploading
+it. The default workflow selection builds the separate-renderer preview.
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed
