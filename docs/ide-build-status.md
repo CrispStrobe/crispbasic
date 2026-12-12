@@ -354,6 +354,25 @@ The Linux dummy-display menu probe now flushes the first listing for
 the readiness check and supplies the synthetic pointer position.
 It completed all 30 menu samples and exited cleanly.
 
+### Compiled TouchIDE on X11
+
+The same Linux x64 package was extracted under a path with spaces and
+run under Xvfb. Switching between the original and updated launchers
+kept the compiled editor and runtime fixed. Two taps on the fixture with
+each launcher preserved the source file, ran it through CHAIN in the
+same interpreter, matched the reference bitmap, and returned status 7.
+The updated launcher used SDL's native X11 framebuffer. TouchIDE's
+right-click file menu also ran the fixture through **Open**.
+
+The fixture marker appeared 471–478 ms after releasing the tap with
+the updated launcher and 494–517 ms with the original launcher. The
+file-list startup measurements overlapped. TouchIDE draws a selection
+highlight and waits 25 centiseconds before leaving its file menu. These
+trials qualify the X11 renderer change for TouchIDE's file workflows.
+With SDL's dummy driver, the updated package saved and reopened the
+exact 233-byte edit, ran it by tapping the file entry, and passed the
+rename, copy, paste, delete and new-folder checks.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic
