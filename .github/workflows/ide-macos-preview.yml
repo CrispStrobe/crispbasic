@@ -15,7 +15,7 @@ on:
         options: [macos-arm64, linux-x64, macos-x64, linux-arm64, windows-x64, windows-arm64]
         default: macos-arm64
       profile_dev11:
-        description: Compare the public dev.11 Linux ARM64 IDE with this checkout's renderer
+        description: Compare the public dev.11 Linux IDE with this checkout's renderer
         type: boolean
         default: false
 
@@ -205,10 +205,12 @@ jobs:
           retention-days: 14
 
   profile-linux:
-    if: github.event_name == 'workflow_dispatch' && inputs.profile_dev11 && inputs.platform == 'linux-arm64'
-    name: Profile dev.11 IDE on Linux ARM64
-    runs-on: ubuntu-24.04-arm
+    if: github.event_name == 'workflow_dispatch' && inputs.profile_dev11 && startsWith(inputs.platform, 'linux-')
+    name: Profile dev.11 IDE on ${{ inputs.platform }}
+    runs-on: ${{ inputs.platform == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 12
+    env:
+      CRISP_MENU_TARGET: ${{ inputs.platform }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Install the release runtime and virtual X11 display
@@ -225,7 +227,7 @@ jobs:
       - name: Verify and extract the published archive
         run: |
           cd .build/menu-profile
-          archive=crispbasic-ides-linux-arm64.tar.gz
+          archive="crispbasic-ides-$CRISP_MENU_TARGET.tar.gz"
           base=https://github.com/CrispStrobe/crispbasic/releases/download/v0.1.0-dev.11
           curl --fail --silent --show-error --location --retry 2 -O "$base/$archive"
           curl --fail --silent --show-error --location --retry 2 -O "$base/SHA256SUMS"
@@ -267,7 +269,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: linux-arm64-ide-menu-${{ github.sha }}
+          name: ${{ inputs.platform }}-ide-menu-${{ github.sha }}
           path: |
             .build/menu-profile/host.txt
             .build/menu-profile/*/menu-sample.json
