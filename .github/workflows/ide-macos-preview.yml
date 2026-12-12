@@ -167,6 +167,10 @@ jobs:
           probe=validation/ide-e2e-20261204/headless.mjs
           node "$probe" SDLIDE "$app/Resources/program/SDLIDE/SDLIDE" "$app/Resources/runtime" .build/linux-sdlide-check
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-check
+          node "$probe" SDLIDE "$app/Resources/program/SDLIDE/SDLIDE" "$app/Resources/runtime" .build/linux-sdlide-reopen \
+            --reopen .build/linux-sdlide-check/program/hello.bbc
+          node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-reopen \
+            --reopen .build/linux-touchide-check/program/hello.bbc
           node "$probe" touchide "$app/Resources/program/touchide/touchide" "$app/Resources/runtime" .build/linux-touchide-new --new-file
       - name: Retain qualified Linux package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -190,6 +194,8 @@ jobs:
             .build/linux-compiled-ides.tar.gz
             .build/linux-sdlide-check/summary.json
             .build/linux-touchide-check/summary.json
+            .build/linux-sdlide-reopen/summary.json
+            .build/linux-touchide-reopen/summary.json
             .build/linux-touchide-new/summary.json
           if-no-files-found: warn
           retention-days: 14
