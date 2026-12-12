@@ -24,21 +24,25 @@ const {values, positionals} = parseArgs({allowPositionals: true, options: {
 }});
 const packaged = values.app !== undefined;
 const windows = process.platform === 'win32';
+const linux = process.platform === 'linux';
+const macOS = process.platform === 'darwin';
 const bundle = packaged ? resolve(values.app) : undefined;
-const resources = packaged ? (windows ? join(dirname(bundle), 'Resources') : join(bundle, 'Contents', 'Resources')) : undefined;
-if ((packaged && (!(windows || process.platform === 'darwin') || positionals.length !== 1 || !bundle.endsWith(windows ? '.exe' : '.app'))) ||
+const resources = packaged ? (macOS ? join(bundle, 'Contents', 'Resources') : join(dirname(bundle), 'Resources')) : undefined;
+if ((packaged && (!(windows || linux || macOS) || positionals.length !== 1 ||
+        (!linux && !bundle.endsWith(windows ? '.exe' : '.app')))) ||
     (!packaged && (positionals.length !== 4 || !['SDLIDE', 'touchide'].includes(positionals[0]) || values.reopen !== undefined)))
     throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
-        'For a relocated desktop preview: verify-in-process-ide.mjs --app PREVIEW.app|PREVIEW.exe NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
+        'For a relocated desktop preview: verify-in-process-ide.mjs --app LAUNCHER NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
 let name = positionals[0], readableMenus = false;
-if (packaged && windows) {
-    const labels = new Map([['CrispBASIC SDLIDE.exe', 'SDLIDE'], ['CrispBASIC TouchIDE.exe', 'touchide']]);
+if (packaged && !macOS) {
+    const extension = windows ? '.exe' : '';
+    const labels = new Map([['CrispBASIC SDLIDE' + extension, 'SDLIDE'], ['CrispBASIC TouchIDE' + extension, 'touchide']]);
     name = labels.get(basename(bundle));
-    assert.ok(name, 'Expected a compiled CrispBASIC Windows editor');
-    readableMenus = true;
+    assert.ok(name, 'Expected a compiled CrispBASIC editor launcher');
+    readableMenus = windows;
 } else if (packaged) {
     runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
@@ -85,7 +89,7 @@ const inputReady = join(scratch, 'input-ready');
 const unbufferedOutput = addin || menuTiming || (reopen && sdlide) ? {NSUnbufferedIO: 'YES'} : {};
 // An invisible Cocoa OpenGL drawable may never receive a sync tick.
 const hiddenWindowTiming = hiddenDriver ? {SDL_RENDER_VSYNC: '0'} : {};
-const directory = packaged ? join(state, windows ? name : name + ' In Process', 'Workspace') : join(scratch, 'work');
+const directory = packaged ? join(state, macOS ? name + ' In Process' : name, 'Workspace') : join(scratch, 'work');
 const home = join(scratch, 'home'), temporary = join(scratch, 'tmp');
 const source = inProcessDispatchSource();
 const anchor = 'CASE op% OF\nWHEN -1,0';
@@ -374,11 +378,11 @@ PROCrespond`) + profiling;
             if (reopen) await writeFile(join(directory, 'hello.bbc'), savedFixture);
             else await writeFile(join(directory, chooserFilename), makeHello(chooserRemark));
         }
-        const dispatcher = windows ? join(resources, 'program', name, 'dispatcher.bas') : join(resources, 'program', 'dispatcher.bas');
+        const dispatcher = macOS ? join(resources, 'program', 'dispatcher.bas') : join(resources, 'program', name, 'dispatcher.bas');
         const expected = prepareSource(source, {filename: dispatcher}).numberedSource;
         assert.ok((await readFile(dispatcher, 'latin1')) === expected, 'Rebuild the preview with the current BASIC dispatcher');
         let launcher;
-        if (windows) {
+        if (!macOS) {
             await Promise.all([state, temporary].map(path => mkdir(path, {recursive: true})));
             const copy = join(scratch, 'Relocated IDEs');
             await cp(dirname(bundle), copy, {recursive: true});
@@ -402,7 +406,7 @@ PROCrespond`) + profiling;
     } else {
         const env = {...process.env, ...unbufferedOutput, ...hiddenWindowTiming, CRISP_BASIC_SOURCE: program, CRISP_BASIC_PROGRAM_PATH: program, CRISP_BASIC_BATCH: '1',
             CRISP_BASIC_CWD: directory, CRISP_BASIC_VDU_STDOUT: '1', CFFIXED_USER_HOME: home, TMPDIR: temporary, CRISPBASIC_SDL_TEMP_DIR: temporary,
-            ...(process.platform === 'linux' ? {XDG_DATA_HOME: home} : {}),
+            ...(linux ? {XDG_DATA_HOME: home} : {}),
             SDL_VIDEODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1', SDL_RENDER_DRIVER: 'software', SDL_AUDIODRIVER: 'dummy'};
         if (hiddenCocoa) {
             env.SDL_VIDEODRIVER = 'cocoa';
@@ -456,10 +460,10 @@ PROCrespond`) + profiling;
     const exitCode = run.code;
     const debugEvents = debug ? (await readFile(join(directory, 'debug-probe.log'), 'latin1').catch(() => '')).trim() : undefined;
     const launchesProgram = !sdlide && !newFile && !files;
-    assert.equal(exitCode, launchesProgram ? (packaged && !windows ? 1 : 7) : 0,
+    assert.equal(exitCode, launchesProgram ? (packaged && macOS ? 1 : 7) : 0,
         JSON.stringify({debugEvents, ...(files ? {fileEvents: await readFile(join(directory, 'file-probe.log'), 'latin1').catch(() => '')} : {}),
             stderr: run.stderr, vduTail: run.stdout.slice(-1600)}));
-    if (packaged && !windows && launchesProgram) assert.match(run.stderr, /exited with status 7/);
+    if (packaged && macOS && launchesProgram) assert.match(run.stderr, /exited with status 7/);
     if (recovery) assert.ok(run.recoveryDiagnostic, 'Expected the SDLIDE child launch diagnostic in the editor display');
     if (files) {
         const original = await readFile(join(packaged ? resources : app, 'hello.bbc'));

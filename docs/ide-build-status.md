@@ -141,6 +141,12 @@ Both matched the pinned menu pixels and child bitmap, and SDLIDE exited
 cleanly. The first X11 attempt timed out at menu detection. The repeat
 waited longer for the editor and watched the menu area below the toolbar.
 
+The opt-in Linux archive was extracted and exercised again from a path
+with spaces. Both packaged editors saved the same 233-byte edit and ran
+the fixture. A fresh SDLIDE launch reopened the exact save and produced
+the same child bitmap. The launcher stopped its runtime and removed the
+private session directory when it received SIGTERM.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled

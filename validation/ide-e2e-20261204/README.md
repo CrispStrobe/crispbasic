@@ -385,6 +385,22 @@ This preview loads the editor library into the BBCSDL process. Use it with
 the trusted compiled assets produced by the build. The standard Linux
 package launches its editor with a separate renderer.
 
+Pass the in-process build directory to the Linux bundler to make a
+relocatable preview. After extracting the archive, run either launcher
+beside its `Resources` directory. The default workspaces are under
+`$XDG_DATA_HOME/CrispBASIC IDE In Process`, or under `~/.local/share`
+when `XDG_DATA_HOME` is absent. The preview seeds missing files and
+keeps existing edits and preferences.
+
+```sh
+node validation/ide-e2e-20261204/bundle-linux.mjs IN_PROCESS STAGED_RUNTIME 'CrispBASIC IDEs In Process'
+tar -czf crispbasic-ides-in-process-linux-x64.tar.gz 'CrispBASIC IDEs In Process'
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app 'CrispBASIC IDEs In Process/CrispBASIC SDLIDE' PACKAGE_SDLIDE_RESULT
+CRISPBASIC_IDE_EDIT=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app 'CrispBASIC IDEs In Process/CrispBASIC TouchIDE' PACKAGE_TOUCHIDE_RESULT
+```
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed
