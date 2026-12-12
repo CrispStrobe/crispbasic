@@ -87,6 +87,38 @@ Run shortcut. An X11 window lookup error stopped the second dev.11 sample
 before timing. The samples establish visible menu equivalence for these
 fixtures. Repeatable desktop Run and physical-display timing remain open.
 
+### Linux x64 Run input and request trace
+
+The [diagnostic launcher and probe](https://github.com/CrispStrobe/crispbasic/tree/f96221da/validation/ide-e2e-20261204)
+ran sequentially in Xvfb on Ubuntu 24.04 x86-64 on a VPS. Both packages used
+the public dev.11 editor and runtime, with the current renderer provider in
+the candidate package. The launcher recorded renderer calls and responses
+while the probe sent X11 input and checked the child's files.
+
+| Provider | Click **Run Program** | Run-menu mnemonic **R** |
+| --- | ---: | ---: |
+| Dev.11 | 2 of 3, including one retry | 2 of 2 |
+| Current | 2 of 2 | 2 of 2 |
+
+Each successful run recorded the mouse-down event or `INKEY(4)` returning
+114, a successful `*RUN` reply, the child's startup marker and the pinned
+child bitmap. All eight successful samples captured identical menu pixels.
+The failed dev.11 attempt received no mouse-down event for the initial
+menu-opening click and never reached Run.
+
+Candidate menu samples took 201–515 ms on this VPS. Ten or eleven renderer
+memory reads totalled 34–133 ms and eight SYS requests totalled 45–86 ms.
+One memory range was read three times in each sample. SYS included three
+text-width calls taking 26–34 ms combined, two allocations and two frees.
+The data supports profiling repeated font-height reads and text measurement
+with their existing renderer ordering preserved.
+
+One candidate mnemonic sample delivered the key promptly and spent 2.15 s
+between acceptance and issuing `*RUN`. During that interval the editor made
+59 renderer memory reads, 60 writes and 46 VDU batches. The child startup
+marker appeared 429 ms after the successful `*RUN` reply. Profile the work
+before launch alongside the menu drawing when measuring Run latency.
+
 ## 0.1.0-dev.10 package verification
 
 The [tagged build](https://github.com/CrispStrobe/crispbasic/actions/runs/47990603561)
