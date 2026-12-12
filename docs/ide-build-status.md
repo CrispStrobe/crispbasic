@@ -144,6 +144,24 @@ child bitmap. Two initial click trials captured a toolbar change before
 the menu appeared. Both passed on retry when the probe waited for the
 complete expected menu. The comparison used Xvfb on the VPS.
 
+The compiled editor also reuses the active menu's font measurements when
+restoring the neutral status bar. Each redraw reads the glyph height once.
+Two warning-free Linux x64 builds, using the same pipe launcher and renderer,
+were compared under Xvfb. The interval ends at the first `*DISPLAY` request
+that restores the area behind the menu.
+
+| From accepted Run input to menu restoration | Before | With reuse |
+| --- | ---: | ---: |
+| Keyboard requests | 48 | 18 |
+| Keyboard elapsed time | 467 ms | 203 ms |
+| Mouse requests | 57 | 27 |
+| Mouse elapsed time | 947 ms | 370 ms |
+
+Both routes dropped 14 renderer memory reads and six SYS requests in that
+interval. Each route ran once per build. All four runs matched the menu,
+status-bar and child bitmap images, and exited cleanly. The time from input to
+child dispatch varied with the work after menu restoration.
+
 ### Compiled preview path requests
 
 The desktop preview launcher now passes through the renderer's support for

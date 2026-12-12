@@ -111,28 +111,45 @@ export function fastSDLIDEStatusbar(source) {
     if (start < 0 || end < 0 || !source.includes('DEF FN_crisp_menuwidth('))
         throw new Error('Locked SDLIDE status-bar measurement procedure not found');
     const status = source.slice(start, end);
+    const definition = 'DEF PROCdrawstatusbar(N%, F%, force%)';
+    const menuRestore = 'IF S% >= -1 PROCdrawstatusbar(0, FALSE, FALSE)';
+    const position = 'MOVE 10, STATUSBARHEIGHT DIV 2 + @vdu%!220';
     const title = 'PRINT Title$ + ", Â© R.T.Russell " + Year$ + ".  Press F1 for Help";';
     const helper = 'DEF PROCcentretext(RETURN X%, W%, a$)';
     const fields = /^PROCcentretext\(X%, FN_stringwidth\(([^\n]+)\)$/gm;
-    if (status.split(title).length !== 2 || status.split(helper).length !== 2 ||
+    if (source.split(menuRestore).length !== 2 || status.split(position).length !== 2 ||
+        status.split(title).length !== 2 || status.split(helper).length !== 2 ||
         [...status.matchAll(fields)].length !== 4 || status.split('L% = FN_stringwidth(a$)').length !== 2 ||
+        status.slice(status.indexOf(helper)).split('@vdu%!220').length !== 3 ||
         (source.match(/\bPROCcentretext\(/g) ?? []).length !== 5)
         throw new Error('Locked SDLIDE status-bar fields no longer match');
 
-    // Measure the fixed ASCII status fields in the current graphics font.
-    // Match FN_stringwidth's graphics-text mode for the subsequent PRINTs.
-    const adjusted = status.replace(title, `${title}
-LOCAL crispStatusWidths%%, crispStatusFast%
+    // The menu restores its status bar while the same GUI font is still
+    // selected. Other callers measure after selecting their own font.
+    const adjusted = status.replace(definition, `${definition}
+PROCcrisp_drawstatusbar(N%, F%, force%, 0, FALSE)
+ENDPROC
+
+DEF PROCcrisp_drawstatusbar(N%, F%, force%, crispStatusWidths%%, crispStatusFast%)`)
+        .replace(position, `LOCAL crispStatusHeight%
+crispStatusHeight%=@vdu%!220
+MOVE 10, STATUSBARHEIGHT DIV 2 + crispStatusHeight%`)
+        .replace(title, `${title}
+IF NOT crispStatusFast% THEN
 DIM crispStatusWidths%% LOCAL 379
-crispStatusFast%=FALSE
 IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispStatusWidths%%, @memhdc% TO crispStatusFast%
+ENDIF
 IF crispStatusFast% THEN VDU 5,23,16,64;0;0;0;`)
         .replace(fields, (_, args) =>
             'PROCcentretext(X%, FN_crisp_menuwidth(crispStatusWidths%%, crispStatusFast%, ' +
-            args + ', crispStatusWidths%%, crispStatusFast%)')
-        .replace(helper, 'DEF PROCcentretext(RETURN X%, W%, a$, crispStatusWidths%%, crispStatusFast%)')
-        .replace('L% = FN_stringwidth(a$)', 'L% = FN_crisp_menuwidth(crispStatusWidths%%, crispStatusFast%, a$)');
-    return source.slice(0, start) + adjusted + source.slice(end);
+            args + ', crispStatusWidths%%, crispStatusFast%, crispStatusHeight%)')
+        .replace(helper, 'DEF PROCcentretext(RETURN X%, W%, a$, crispStatusWidths%%, crispStatusFast%, crispStatusHeight%)')
+        .replace('L% = FN_stringwidth(a$)', 'L% = FN_crisp_menuwidth(crispStatusWidths%%, crispStatusFast%, a$)')
+        .replace(' (W% - L%) DIV 2, @vdu%!220', ' (W% - L%) DIV 2, crispStatusHeight%')
+        .replace('STATUSBARHEIGHT DIV 2 - @vdu%!220', 'STATUSBARHEIGHT DIV 2 - crispStatusHeight%');
+    return source.slice(0, start).replace(menuRestore,
+        'IF S% >= -1 PROCcrisp_drawstatusbar(0, FALSE, FALSE, crispWidths%%, crispFast%)') +
+        adjusted + source.slice(end);
 }
 
 export function writeSDLIDEColourSwatches(source) {
