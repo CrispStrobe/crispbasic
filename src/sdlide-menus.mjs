@@ -166,6 +166,42 @@ export function prioritiseSDLIDERun(source) {
         .replace(repaint, 'IF click%(0) = 137 OR Click%(0) = 350 THEN\nELSE IF Refresh% THEN;');
 }
 
+export function fastSDLIDEToolbar(source) {
+    const start = source.indexOf('DEF PROChilite(N%)');
+    const end = source.indexOf('\nDEF PROCrefresh(', start);
+    const hotspotStart = source.indexOf('DEF PROChotspot(N%, RETURN X%, RETURN Y%, RETURN W%, RETURN H%)');
+    const hotspotEnd = source.indexOf('\nDEF ', hotspotStart + 1);
+    const call = 'PROChotspot(N%, X%, Y%, W%, H%)';
+    const sync = 'IF POS REM SDL thread sync.';
+    const height = /2 *\* *@vdu%!212/g;
+    const fill = 'GCOL 2, COL_HILITEAND\nRECTANGLE FILL X%, Y%, W%, H%\n' +
+        'GCOL 1, COL_HILITEOR\nRECTANGLE FILL X%, Y%, W%, H%';
+    const toolbar = source.slice(start, end);
+    const hotspot = source.slice(hotspotStart, hotspotEnd);
+    if (start < 0 || end < 0 || hotspotStart < end || hotspotEnd < 0 ||
+        toolbar.split(call + '\n' + sync).length !== 2 || toolbar.split(fill).length !== 2 ||
+        (source.match(/\bPROChotspot\(/g) ?? []).length !== 2 ||
+        [...toolbar.matchAll(height)].length !== 5 || [...hotspot.matchAll(height)].length !== 2)
+        throw new Error('Locked SDLIDE toolbar geometry no longer matches');
+
+    // The toolbar bitmap, its buttons and the hotspot drawn over them all
+    // use one window height for the frame. The next redraw samples it again.
+    const adjusted = toolbar.replace(height, 'crispGraphicsHeight%')
+        .replace(call + '\n' + sync, `LOCAL crispGraphicsHeight%
+${sync}
+crispGraphicsHeight%=2*@vdu%!212
+PROChotspot(N%, X%, Y%, W%, H%, crispGraphicsHeight%)`)
+        // The labels are part of the toolbar bitmap. Keep those pixels
+        // intact when drawing the existing focus outline around a menu.
+        .replace(fill, `IF N% < IDMENU1 OR N% > IDMENU6 THEN
+${fill}
+ENDIF`);
+    const hotspotAdjusted = hotspot.replace('RETURN H%)', 'RETURN H%, crispGraphicsHeight%)')
+        .replace(height, 'crispGraphicsHeight%');
+    return source.slice(0, start) + adjusted + source.slice(end, hotspotStart) +
+        hotspotAdjusted + source.slice(hotspotEnd);
+}
+
 export function writeSDLIDEColourSwatches(source) {
     const savePalette = 'IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE savpal% = !@hpal%\n';
     const restorePalette = 'IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%\n';

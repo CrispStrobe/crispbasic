@@ -162,6 +162,21 @@ interval. Each route ran once per build. All four runs matched the menu,
 status-bar and child bitmap images, and exited cleanly. The time from input to
 child dispatch varied with the work after menu restoration.
 
+### Compiled SDLIDE toolbar hover
+
+The toolbar now reads the window height once per redraw and uses that
+height for the background, buttons and focus outline. The top-level menus
+keep their original label pixels inside the outline. The previous fill
+covered the active label in the compiled Linux preview.
+
+Headless X11 captures confirmed that the Run label stayed visible on hover
+in light mode at 960 × 600 and after resizing to 1024 × 648, and in dark
+mode at 960 × 600. In both light-mode comparisons the full interval from
+pointer movement to the visible outline contained 14 window-height reads
+before the change and three afterward, including the surrounding input and
+hit-testing work. Each candidate trial ran the fixture once and matched
+its reference bitmap.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic
