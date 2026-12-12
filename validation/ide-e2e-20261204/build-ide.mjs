@@ -15,7 +15,8 @@ import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {decodeInterpreterSource} from '../../src/detokenize.mjs';
-import {fastSDLIDEMenus, loadSDLIDEKeywords, readableSDLIDEMenus, writeSDLIDEColourSwatches} from '../../src/sdlide-menus.mjs';
+import {fastSDLIDEMenus, fastSDLIDEStatusbar, loadSDLIDEKeywords, readableSDLIDEMenus,
+    writeSDLIDEColourSwatches} from '../../src/sdlide-menus.mjs';
 import {compileSource} from '../../src/compiler/index.mjs';
 import {loadLockedLibraries} from '../../src/library-lock.mjs';
 import {validateIDEResourceLock} from '../../src/ide-resources.mjs';
@@ -159,6 +160,8 @@ for (const file of lock.files) {
         }
         adjusted = fastSDLIDEMenus(adjusted);
         sourceAdjustments.push('measure menu labels and row height with the SDL graphics font and reuse unchanged menu frames');
+        adjusted = fastSDLIDEStatusbar(adjusted);
+        sourceAdjustments.push('measure status-bar fields from a single graphics font snapshot');
     }
     let started = process.hrtime.bigint();
     const result = compileSource(adjusted, {target: 'native', numericProfile: 'native-bbcsdl', allowFileIO: true,

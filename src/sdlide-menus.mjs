@@ -105,6 +105,36 @@ B% = -1
 WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
 }
 
+export function fastSDLIDEStatusbar(source) {
+    const start = source.indexOf('DEF PROCdrawstatusbar(N%, F%, force%)');
+    const end = source.indexOf('\nDEF PROCdrawall(', start);
+    if (start < 0 || end < 0 || !source.includes('DEF FN_crisp_menuwidth('))
+        throw new Error('Locked SDLIDE status-bar measurement procedure not found');
+    const status = source.slice(start, end);
+    const title = 'PRINT Title$ + ", Â© R.T.Russell " + Year$ + ".  Press F1 for Help";';
+    const helper = 'DEF PROCcentretext(RETURN X%, W%, a$)';
+    const fields = /^PROCcentretext\(X%, FN_stringwidth\(([^\n]+)\)$/gm;
+    if (status.split(title).length !== 2 || status.split(helper).length !== 2 ||
+        [...status.matchAll(fields)].length !== 4 || status.split('L% = FN_stringwidth(a$)').length !== 2 ||
+        (source.match(/\bPROCcentretext\(/g) ?? []).length !== 5)
+        throw new Error('Locked SDLIDE status-bar fields no longer match');
+
+    // Measure the fixed ASCII status fields in the current graphics font.
+    // Match FN_stringwidth's graphics-text mode for the subsequent PRINTs.
+    const adjusted = status.replace(title, `${title}
+LOCAL crispStatusWidths%%, crispStatusFast%
+DIM crispStatusWidths%% LOCAL 379
+crispStatusFast%=FALSE
+IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispStatusWidths%%, @memhdc% TO crispStatusFast%
+IF crispStatusFast% THEN VDU 5,23,16,64;0;0;0;`)
+        .replace(fields, (_, args) =>
+            'PROCcentretext(X%, FN_crisp_menuwidth(crispStatusWidths%%, crispStatusFast%, ' +
+            args + ', crispStatusWidths%%, crispStatusFast%)')
+        .replace(helper, 'DEF PROCcentretext(RETURN X%, W%, a$, crispStatusWidths%%, crispStatusFast%)')
+        .replace('L% = FN_stringwidth(a$)', 'L% = FN_crisp_menuwidth(crispStatusWidths%%, crispStatusFast%, a$)');
+    return source.slice(0, start) + adjusted + source.slice(end);
+}
+
 export function writeSDLIDEColourSwatches(source) {
     const savePalette = 'IF BB4W% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE savpal% = !@hpal%\n';
     const restorePalette = 'IF BB4W% SYS "SetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE !@hpal% = savpal%\n';

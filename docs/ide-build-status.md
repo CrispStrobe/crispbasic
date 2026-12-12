@@ -119,6 +119,31 @@ between acceptance and issuing `*RUN`. During that interval the editor made
 marker appeared 429 ms after the successful `*RUN` reply. Profile the work
 before launch alongside the menu drawing when measuring Run latency.
 
+### Compiled SDLIDE status-bar measurement
+
+The compiled preview now measures the four ASCII status fields with one
+graphics font table per redraw. The renderer uses the same glyph advances
+as VDU printing. The existing measurement routine is the fallback when
+that table is unavailable.
+
+The [X11 probe](https://github.com/CrispStrobe/crispbasic/blob/5b6469f3/validation/ide-e2e-20261204/verify-linux-menu.py)
+waited for the visible Run-menu hint before sending the mnemonic, forcing
+both builds to restore the neutral status bar. In that paired Linux x64 VPS
+test, from accepted input to the start of `*RUN`:
+
+| Measurement | Release editor | Rebuilt editor |
+| --- | ---: | ---: |
+| Elapsed time | 709 ms | 273 ms |
+| Renderer requests | 186 | 68 |
+| Renderer memory writes | 56 | 1 |
+| Caret queries | 24 | 0 |
+
+Eight successful keyboard and click trials across the two builds matched
+the menu pixels, the status-bar pixels before and after Run, and the pinned
+child bitmap. Two initial click trials captured a toolbar change before
+the menu appeared. Both passed on retry when the probe waited for the
+complete expected menu. The comparison used Xvfb on the VPS.
+
 ## 0.1.0-dev.10 package verification
 
 The [tagged build](https://github.com/CrispStrobe/crispbasic/actions/runs/47990603561)
