@@ -3,6 +3,7 @@
 """Measure SDLIDE's Run menu on an isolated X11 display with real XTest input."""
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -13,10 +14,11 @@ import time
 
 from PIL import Image
 from Xlib import X, XK, display, error, protocol
-from Xlib.ext import xtest
+from Xlib.ext import randr, xtest
 
 
 RUN_MENU = (251, 9)
+RUN_ITEM = (272, 41)
 MENU_REGION = (245, 33, 180, 90)
 EXPECTED_CHILD = 'a549acab8c38cb9edbf3b7ff59e13cf3795a4fc0c0cac38eb286863d2abc11dd'
 
@@ -31,7 +33,35 @@ def until(get, description, seconds=15):
     raise RuntimeError(f'Timed out waiting for {description}')
 
 
-def run(package, output, reference):
+def summarize_trace(trace, sample):
+    profile = {}
+    reads = Counter()
+    if 'menuClickUs' in sample and 'menuVisibleUs' in sample:
+        for event in trace:
+            if not sample['menuClickUs'] <= event['start'] <= sample['menuVisibleUs']:
+                continue
+            operation = event['operation']
+            names = [str(operation)]
+            if operation == 22 and event.get('name'):
+                names.append(f"22 {event['name']}")
+            if operation == 51:
+                reads[event['range']] += 1
+            for name in names:
+                timing = profile.setdefault(name, {'calls': 0, 'us': 0})
+                timing['calls'] += 1
+                timing['us'] += event['end'] - event['start']
+
+    action = [event for event in trace if event['end'] >= sample.get('actionSentUs', float('inf'))]
+    command = next((event for event in action if event.get('command', '').upper().startswith('RUN ')), None)
+    observed = [event for event in action if isinstance(event.get('reply'), list) and (
+        (event['operation'] == 3 and event['reply'][0] in (ord('r'), ord('R'))) or
+        (event['operation'] == 5 and event['reply'][2] & 1) or
+        (event['operation'] == 24 and event['reply'][1] in (0x201, 0x202)))]
+    return {'menuRequests': profile, 'menuMemoryReadCounts': sorted(reads.values(), reverse=True),
+            'actionInputObserved': observed[:8], 'runCommand': command}
+
+
+def run(package, output, reference, input_mode):
     output.mkdir()
     runtime = package / 'Resources/runtime'
     state = output / 'state'
@@ -48,6 +78,9 @@ def run(package, output, reference):
     home.mkdir()
     env = dict(os.environ, HOME=str(home), SDL_VIDEODRIVER='x11', SDL_RENDER_DRIVER='software',
                SDL_AUDIODRIVER='dummy', CRISPBASIC_IDE_PREVIEW_HOME=str(state))
+    trace_file = output / 'renderer-trace.json'
+    if not reference:
+        env['CRISPBASIC_IDE_TRACE'] = str(trace_file)
     env.pop('CRISPBASIC_IDE_PREVIEW_HEADLESS', None)
     x11 = display.Display()
     root = x11.screen().root
@@ -57,7 +90,7 @@ def run(package, output, reference):
             try:
                 if 'SDLIDE' in (window.get_wm_name() or '') and window.get_attributes().map_state == X.IsViewable:
                     return window
-            except error.BadWindow:
+            except (error.BadWindow, randr.BadRRModeError):
                 # SDL can destroy a temporary startup window between queries.
                 continue
         return None
@@ -73,8 +106,11 @@ def run(package, output, reference):
         xtest.fake_input(x11, X.MotionNotify, x=screen.x, y=screen.y)
         x11.sync()
 
-    def click():
+    def click(hold=0):
         xtest.fake_input(x11, X.ButtonPress, 1)
+        if hold:
+            x11.flush()
+            time.sleep(hold)
         xtest.fake_input(x11, X.ButtonRelease, 1)
         x11.flush()
 
@@ -84,12 +120,13 @@ def run(package, output, reference):
         xtest.fake_input(x11, X.KeyRelease, key)
         x11.sync()
 
+    sample = {'input': input_mode}
     with (output / 'process.log').open('wb') as log:
         start = time.monotonic()
         child = subprocess.Popen(command, cwd=output, env=env, stdout=log, stderr=log, start_new_session=True)
         try:
             window = until(find_window, 'SDLIDE window', 120)
-            window_ms = (time.monotonic() - start) * 1000
+            sample['windowMs'] = round((time.monotonic() - start) * 1000, 2)
             if not reference:
                 launch_log = state / 'SDLIDE/launch.log'
                 until(lambda: True if launch_log.exists() and 'ready SDLIDE' in launch_log.read_text() else None,
@@ -119,21 +156,34 @@ def run(package, output, reference):
             # Use a fresh editor for each sample so closing a previous
             # dropdown cannot change the measured input or screen state.
             clicked = time.monotonic()
+            sample['menuClickUs'] = int(clicked * 1000000)
             click()
             menu_ms = until(visible_menu, 'Run menu')
             save_frame(candidate, 'run-menu.png')
-            sample = {'windowMs': round(window_ms, 2), 'menuMs': round(menu_ms, 2)}
-            (output / 'menu-sample.json').write_text(json.dumps(sample, indent=2) + '\n')
-            send_key('r')
+            sample.update(menuMs=round(menu_ms, 2), menuVisibleUs=int(changed * 1000000))
+            if input_mode == 'click':
+                move(window, RUN_ITEM)
+            sample['actionSentUs'] = time.monotonic_ns() // 1000
+            if input_mode == 'click':
+                click(0.06)
+            else:
+                send_key('r')
+            marker = work / 'chained.txt'
+            until(lambda: True if marker.is_file() and marker.read_bytes().strip() else None,
+                  'child program startup marker', 25)
+            sample['childStartedUs'] = time.monotonic_ns() // 1000
             bitmap = work / 'chained.bmp'
             until(lambda: True if bitmap.exists() and hashlib.sha256(bitmap.read_bytes()).hexdigest() == EXPECTED_CHILD else None,
                   'child program screenshot', 25)
+            sample['childSha256'] = EXPECTED_CHILD
+            sample['childOutputUs'] = time.monotonic_ns() // 1000
             # The fixture waits three seconds after drawing before it quits.
             time.sleep(3.1)
             window.send_event(protocol.event.ClientMessage(window=window, client_type=x11.intern_atom('WM_PROTOCOLS'),
                 data=(32, [x11.intern_atom('WM_DELETE_WINDOW'), X.CurrentTime, 0, 0, 0])))
             x11.flush()
-            assert child.wait(timeout=20) == 0
+            sample['exitCode'] = child.wait(timeout=20)
+            assert sample['exitCode'] == 0
         finally:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGTERM)
@@ -143,8 +193,15 @@ def run(package, output, reference):
                     os.killpg(child.pid, signal.SIGKILL)
                     child.wait()
             x11.close()
+            if trace_file.is_file():
+                sample.update(summarize_trace(json.loads(trace_file.read_text()), sample))
+            (output / 'summary.json').write_text(json.dumps(sample, indent=2) + '\n')
+            print(json.dumps(sample), flush=True)
+    if not reference:
+        command = sample.get('runCommand')
+        if not command or command.get('reply') != [0]:
+            raise RuntimeError('No successful *RUN request in the launcher trace')
 
-    return {**sample, 'childSha256': EXPECTED_CHILD}
 
 
 def main():
@@ -152,11 +209,10 @@ def main():
     args.add_argument('package', type=Path)
     args.add_argument('output', type=Path)
     args.add_argument('--reference', action='store_true')
+    args.add_argument('--input', choices=('click', 'keyboard'), default='click')
     options = args.parse_args()
     output = options.output.resolve()
-    result = run(options.package.resolve(), output, options.reference)
-    (output / 'summary.json').write_text(json.dumps(result, indent=2) + '\n')
-    print(json.dumps(result))
+    run(options.package.resolve(), output, options.reference, options.input)
 
 
 if __name__ == '__main__':

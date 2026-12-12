@@ -234,7 +234,10 @@ jobs:
           tar -xzf "$archive" -C 'Release install'
           tar -xzf "$archive" -C 'Candidate install'
           cp ../../src/native-sdl-graphics.mjs 'Candidate install/CrispBASIC IDEs/Resources/driver/src/'
-      - name: Compare both compiled launchers and the interpreter on X11
+          for installation in 'Release install' 'Candidate install'; do
+            cp ../../validation/ide-e2e-20261204/launch-compiled-ide.mjs "$installation/CrispBASIC IDEs/Resources/driver/launch.mjs"
+          done
+      - name: Compare the visible Run action and mnemonic on X11
         run: |
           work="$PWD/.build/menu-profile"
           release="$work/Release install/CrispBASIC IDEs"
@@ -242,18 +245,21 @@ jobs:
           probe=validation/ide-e2e-20261204/verify-linux-menu.py
           test -d "$release"
           result=0
-          for sample in release-1 candidate-1 reference-1 reference-2 candidate-2 release-2; do
-            flags=()
+          for sample in release-click-1 candidate-click-1 release-keyboard-1 candidate-keyboard-1 \
+                        candidate-click-2 release-click-2 candidate-keyboard-2 release-keyboard-2; do
             case "$sample" in
               candidate-*) package="$candidate" ;;
-              reference-*) package="$release"; flags=(--reference) ;;
               release-*) package="$release" ;;
             esac
-            xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$package" "$work/$sample" "${flags[@]}" || result=1
+            case "$sample" in
+              *-click-*) input=click ;;
+              *-keyboard-*) input=keyboard ;;
+            esac
+            xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$package" "$work/$sample" --input "$input" || result=1
           done
-          if [ "$result" = 0 ]; then
-            for sample in release-2 candidate-1 candidate-2; do
-              cmp "$work/release-1/run-menu.png" "$work/$sample/run-menu.png"
+          if [ -f "$work/release-click-1/run-menu.png" ]; then
+            for frame in "$work"/*/run-menu.png; do
+              cmp "$work/release-click-1/run-menu.png" "$frame" || result=1
             done
           fi
           exit "$result"
@@ -266,6 +272,7 @@ jobs:
             .build/menu-profile/host.txt
             .build/menu-profile/*/menu-sample.json
             .build/menu-profile/*/summary.json
+            .build/menu-profile/*/renderer-trace.json
             .build/menu-profile/*/run-menu.png
             .build/menu-profile/*/closed-menu.png
             .build/menu-profile/*/process.log
