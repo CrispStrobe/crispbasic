@@ -61,7 +61,7 @@ def summarize_trace(trace, sample):
             'actionInputObserved': observed[:8], 'runCommand': command}
 
 
-def run(package, output, reference, input_mode):
+def run(package, output, reference, input_mode, expected_menu=None, wait_hint=False):
     output.mkdir()
     runtime = package / 'Resources/runtime'
     state = output / 'state'
@@ -101,6 +101,13 @@ def run(package, output, reference, input_mode):
     def save_frame(data, name):
         Image.frombytes('RGB', MENU_REGION[2:], data, 'raw', 'BGRX').save(output / name)
 
+    def save_statusbar(window, name):
+        geometry = window.get_geometry()
+        size = (geometry.width, 24)
+        frame = window.get_image(0, geometry.height - size[1], *size, X.ZPixmap, 0xFFFFFFFF)
+        Image.frombytes('RGB', size, frame.data, 'raw', 'BGRX').save(output / name)
+        return frame.data
+
     def move(window, point):
         screen = root.translate_coords(window, *point)
         xtest.fake_input(x11, X.MotionNotify, x=screen.x, y=screen.y)
@@ -137,6 +144,7 @@ def run(package, output, reference, input_mode):
             time.sleep(0.6)
             closed = capture(window)
             save_frame(closed, 'closed-menu.png')
+            neutral = save_statusbar(window, 'status-before.png')
             candidate = None
             changed = 0
 
@@ -144,7 +152,8 @@ def run(package, output, reference, input_mode):
                 nonlocal candidate, changed
                 current = capture(window)
                 now = time.monotonic()
-                if current == closed:
+                if current == closed or (expected_menu is not None and
+                        Image.frombytes('RGB', MENU_REGION[2:], current, 'raw', 'BGRX').tobytes() != expected_menu):
                     candidate = None
                     return None
                 if current != candidate:
@@ -157,10 +166,16 @@ def run(package, output, reference, input_mode):
             # dropdown cannot change the measured input or screen state.
             clicked = time.monotonic()
             sample['menuClickUs'] = int(clicked * 1000000)
-            click()
+            click(0.035)
             menu_ms = until(visible_menu, 'Run menu')
             save_frame(candidate, 'run-menu.png')
             sample.update(menuMs=round(menu_ms, 2), menuVisibleUs=int(changed * 1000000))
+            if wait_hint:
+                x, y = 0, window.get_geometry().height - 24
+                width = window.get_geometry().width
+                until(lambda: True if window.get_image(x, y, width, 24, X.ZPixmap, 0xFFFFFFFF).data != neutral else None,
+                      'Run menu hint to replace the neutral status bar')
+                save_statusbar(window, 'status-menu-hint.png')
             if input_mode == 'click':
                 move(window, RUN_ITEM)
             sample['actionSentUs'] = time.monotonic_ns() // 1000
@@ -179,6 +194,7 @@ def run(package, output, reference, input_mode):
             sample['childOutputUs'] = time.monotonic_ns() // 1000
             # The fixture waits three seconds after drawing before it quits.
             time.sleep(3.1)
+            save_statusbar(window, 'status-after.png')
             window.send_event(protocol.event.ClientMessage(window=window, client_type=x11.intern_atom('WM_PROTOCOLS'),
                 data=(32, [x11.intern_atom('WM_DELETE_WINDOW'), X.CurrentTime, 0, 0, 0])))
             x11.flush()
@@ -209,10 +225,13 @@ def main():
     args.add_argument('package', type=Path)
     args.add_argument('output', type=Path)
     args.add_argument('--reference', action='store_true')
+    args.add_argument('--expected-menu', type=Path)
+    args.add_argument('--wait-hint', action='store_true')
     args.add_argument('--input', choices=('click', 'keyboard'), default='click')
     options = args.parse_args()
     output = options.output.resolve()
-    run(options.package.resolve(), output, options.reference, options.input)
+    expected = Image.open(options.expected_menu).convert('RGB').tobytes() if options.expected_menu else None
+    run(options.package.resolve(), output, options.reference, options.input, expected, options.wait_hint)
 
 
 if __name__ == '__main__':
