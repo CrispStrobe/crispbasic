@@ -177,6 +177,17 @@ before the change and three afterward, including the surrounding input and
 hit-testing work. Each candidate trial ran the fixture once and matched
 its reference bitmap.
 
+### Disabled toolbar icons on Linux
+
+The Linux software renderer now applies logical GCOL operations to the
+pixels already in a filled rectangle. SDLIDE uses those operations to dim
+disabled toolbar icons. With the released runtime, Save, Cut and Paste
+appeared as solid rectangles in both themes. Headless X11 captures from the
+same compiled editor showed the three dimmed glyphs with the rebuilt
+runtime. All four runs launched the fixture and matched its reference
+bitmap. The native VDU regression also confirmed clipped OR and AND
+rectangle fills against known pixel values.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic
