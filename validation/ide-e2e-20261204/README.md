@@ -416,6 +416,19 @@ CRISPBASIC_IDE_RECOVERY=1 node validation/ide-e2e-20261204/verify-in-process-ide
   --app 'CrispBASIC IDEs In Process/CrispBASIC SDLIDE' PACKAGE_RECOVERY_RESULT
 ```
 
+Run the debugger, File and Run menu colour, or TouchIDE file-management
+checks against the same archive. The colour check expects an editor
+built with `build-ide.mjs --readable-menus`.
+
+```sh
+CRISPBASIC_IDE_DEBUG=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app 'CrispBASIC IDEs In Process/CrispBASIC SDLIDE' PACKAGE_DEBUG_RESULT
+CRISPBASIC_IDE_UI=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --readable-menus --app 'CrispBASIC IDEs In Process/CrispBASIC SDLIDE' PACKAGE_UI_RESULT
+CRISPBASIC_IDE_FILES=1 node validation/ide-e2e-20261204/verify-in-process-ide.mjs \
+  --app 'CrispBASIC IDEs In Process/CrispBASIC TouchIDE' PACKAGE_FILES_RESULT
+```
+
 ## Finder previews on macOS
 
 Bundle the compiled editors and locked resources into two ad-hoc signed

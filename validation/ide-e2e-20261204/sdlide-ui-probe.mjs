@@ -43,13 +43,18 @@ export function verifyRunMenuColours(bitmap, dark) {
         foreground: dark ? 0xb8b8b8 : 0x686868, background, minimumBackground: 500});
 }
 
-export function verifyFileMenuHoverColours(title, row, dark, {windows = false} = {}) {
+export function verifyFileMenuHoverColours(title, row, dark, {windows = false, linux = false} = {}) {
     const theme = dark ? 'dark' : 'light';
     const foreground = dark ? 0xffffff : 0x001f3f;
     // The pinned SDL software renderer uses a different XOR blend on Windows.
     const background = windows ? (dark ? 0x40bfbf : 0x78f1ff) : (dark ? 0x407f7f : 0x80ffff);
+    const toolbarBackground = dark ? 0x404040 : 0xf0f0f0;
     verifyMenuColours(title, {label: `${theme} hovered File title`, bounds: [4, 5, 39, 23],
-        foreground, background, minimumBackground: 300});
+        foreground: dark ? 0xffffff : 0x000000, background: toolbarBackground, minimumBackground: 300});
+    verifyMenuColours(title, {label: `${theme} File focus outline`, bounds: [0, 2, 41, 5],
+        foreground: dark ? 0x007fff : 0x0080ff, background: toolbarBackground, minimumBackground: 32});
+    if (linux) verifyMenuColours(title, {label: `${theme} disabled toolbar Save`, bounds: [64, 36, 89, 61],
+        foreground: dark ? 0x7f7f7f : 0xb0b0b0, background: toolbarBackground, minimumBackground: 200});
     verifyMenuColours(row, {label: `${theme} highlighted New row`, bounds: [34, 32, 90, 50],
         foreground, background, minimumBackground: 450});
 }

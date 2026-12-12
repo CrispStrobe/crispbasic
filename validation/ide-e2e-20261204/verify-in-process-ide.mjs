@@ -20,7 +20,8 @@ import {filesSetup, filesInput, filesPointer, filesProcedures, tapPointer} from 
 import {makeHello} from './make-hello.mjs';
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {
-    app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}, 'hidden-windows': {type: 'boolean'}
+    app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}, 'hidden-windows': {type: 'boolean'},
+    'readable-menus': {type: 'boolean'}
 }});
 const packaged = values.app !== undefined;
 const windows = process.platform === 'win32';
@@ -36,19 +37,19 @@ if ((packaged && (!(windows || linux || macOS) || positionals.length !== 1 ||
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
-let name = positionals[0], readableMenus = false;
+let name = positionals[0], readableMenus = values['readable-menus'] === true;
 if (packaged && !macOS) {
     const extension = windows ? '.exe' : '';
     const labels = new Map([['CrispBASIC SDLIDE' + extension, 'SDLIDE'], ['CrispBASIC TouchIDE' + extension, 'touchide']]);
     name = labels.get(basename(bundle));
     assert.ok(name, 'Expected a compiled CrispBASIC editor launcher');
-    readableMenus = windows;
+    readableMenus ||= windows;
 } else if (packaged) {
     runMacOSSigningTool('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     const metadata = JSON.parse(await readFile(join(resources, 'program.json'), 'utf8'));
     assert.ok(metadata.inProcess && ['SDLIDE', 'touchide'].includes(metadata.name), 'Expected a compiled in-process IDE preview');
     name = metadata.name;
-    readableMenus = metadata.contrast === true;
+    readableMenus ||= metadata.contrast === true;
 }
 const sdlide = name === 'SDLIDE';
 const reopen = values.reopen !== undefined;
@@ -513,12 +514,13 @@ PROCrespond`) + profiling;
                 const [menu, title, row, runMenu] = await Promise.all(['file-menu', 'title-hover', 'row-hover', 'run-menu']
                     .map(state => readFile(join(result, `${theme}-${state}.bmp`))));
                 verifyFileMenuColours(menu, theme === 'dark');
-                verifyFileMenuHoverColours(title, row, theme === 'dark', {windows});
+                verifyFileMenuHoverColours(title, row, theme === 'dark', {windows, linux});
                 verifyRunMenuColours(runMenu, theme === 'dark');
             }
         }
         const summary = {name, exitCode, darkMode: true, keywordTooltip: 'PRINT',
-            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true, runMenuColours: ['light', 'dark']} : {})};
+            ...(readableMenus ? {fileMenuColours: ['light', 'dark'], fileMenuHover: true, runMenuColours: ['light', 'dark']} : {}),
+            ...(readableMenus && linux ? {disabledToolbarIcon: 'Save'} : {})};
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary) + '\n');
         console.log(JSON.stringify(summary));
     } else {

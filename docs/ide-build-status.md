@@ -164,6 +164,17 @@ child bitmap matched the reference. An X11 trial also ran a text BASIC
 document passed to the launcher from a path with spaces and verified
 that SDLIDE reaped the child while the editor stayed open.
 
+Two debugger trials on the relocated Linux x64 package reached a
+breakpoint, stepped into and over code, stopped, then ran again and
+matched the reference child bitmap. The SDLIDE UI probe also verified
+the PRINT tooltip, readable File and Run menus in both themes, the File
+focus outline and the dimmed Save icon. TouchIDE completed rename, copy,
+paste, delete and new folder operations. These probes used SDL's dummy
+video driver. An X11 trial then set the breakpoint through the Run menu,
+stepped into and over code by keyboard, verified that Stop ended the
+debugged process, and reran the fixture. The menu action replaced an
+initial synthetic Ctrl+B chord that did not reliably set the breakpoint.
+
 ### Reopening compiled SDLIDE menus
 
 The compiled preview reuses the printable ASCII widths for its bundled
