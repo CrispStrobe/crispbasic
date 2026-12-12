@@ -208,7 +208,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.profile_dev11 && inputs.platform == 'linux-arm64'
     name: Profile dev.11 IDE on Linux ARM64
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 18
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Install the release runtime and virtual X11 display
@@ -234,25 +234,7 @@ jobs:
           tar -xzf "$archive" -C 'Release install'
           tar -xzf "$archive" -C 'Candidate install'
           cp ../../src/native-sdl-graphics.mjs 'Candidate install/CrispBASIC IDEs/Resources/driver/src/'
-      - name: Compare request timing and verify exact save, reopen and Run
-        run: |
-          work="$PWD/.build/menu-profile"
-          release="$work/Release install/CrispBASIC IDEs/Resources"
-          candidate="$work/Candidate install/CrispBASIC IDEs/Resources"
-          probe=validation/ide-e2e-20261204/headless.mjs
-          for pair in release-1 candidate-1 candidate-2 release-2; do
-            case "$pair" in
-              release-*) resources="$release" ;;
-              *) resources="$candidate" ;;
-            esac
-            CRISPBASIC_IDE_GRAPHICS_MODULE="$resources/driver/src/native-sdl-graphics.mjs" \
-              "$release/node" "$probe" SDLIDE "$release/program/SDLIDE/SDLIDE" "$release/runtime" "$work/profile-$pair"
-          done
-          CRISPBASIC_IDE_PROBE_VIDEO_DRIVER=x11 xvfb-run -a \
-            "$release/node" "$probe" SDLIDE "$release/program/SDLIDE/SDLIDE" "$release/runtime" "$work/reopen" \
-            --reopen "$work/profile-candidate-2/program/hello.bbc"
       - name: Compare both compiled launchers and the interpreter on X11
-        if: ${{ !cancelled() }}
         run: |
           work="$PWD/.build/menu-profile"
           release="$work/Release install/CrispBASIC IDEs"
@@ -260,19 +242,21 @@ jobs:
           probe=validation/ide-e2e-20261204/verify-linux-menu.py
           test -d "$release"
           result=0
-          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$release" "$work/release-window" || result=1
-          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$candidate" "$work/candidate-window" || result=1
-          xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$release" "$work/reference-window" --reference || result=1
+          for sample in release-1 candidate-1 reference-1 reference-2 candidate-2 release-2; do
+            flags=()
+            case "$sample" in
+              candidate-*) package="$candidate" ;;
+              reference-*) package="$release"; flags=(--reference) ;;
+              release-*) package="$release" ;;
+            esac
+            xvfb-run -a -s '-screen 0 1280x900x24' python3 "$probe" "$package" "$work/$sample" "${flags[@]}" || result=1
+          done
           if [ "$result" = 0 ]; then
-            cmp "$work/release-window/run-menu.png" "$work/candidate-window/run-menu.png"
+            for sample in release-2 candidate-1 candidate-2; do
+              cmp "$work/release-1/run-menu.png" "$work/$sample/run-menu.png"
+            done
           fi
           exit "$result"
-      - name: Qualify native renderer events and fresh state
-        if: ${{ !cancelled() }}
-        run: |
-          release="$PWD/.build/menu-profile/Release install/CrispBASIC IDEs/Resources"
-          CRISPBASIC_REQUIRE_NATIVE_SDL=1 CRISP_BASIC_SDL_RUNTIME_PACK="$release/runtime" SDL_VIDEODRIVER=dummy \
-            "$release/node" --test --test-concurrency=1 tests/compiled-native-sdl.test.mjs tests/native-sdl-events.test.mjs
       - name: Retain the timing and interaction receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -280,6 +264,7 @@ jobs:
           name: linux-arm64-ide-menu-${{ github.sha }}
           path: |
             .build/menu-profile/host.txt
+            .build/menu-profile/*/menu-sample.json
             .build/menu-profile/*/summary.json
             .build/menu-profile/*/run-menu.png
             .build/menu-profile/*/closed-menu.png

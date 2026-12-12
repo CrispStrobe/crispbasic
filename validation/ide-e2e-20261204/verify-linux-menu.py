@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import signal
-import statistics
 import subprocess
 import time
 
@@ -99,36 +98,32 @@ def run(package, output, reference):
             # Move the mouse to the Run label before timing the button.
             move(window, RUN_MENU)
             time.sleep(0.6)
-            samples = []
-            for index in range(6):
-                closed = capture(window)
-                candidate = None
-                changed = 0
+            closed = capture(window)
+            save_frame(closed, 'closed-menu.png')
+            candidate = None
+            changed = 0
 
-                def visible_menu():
-                    nonlocal candidate, changed
-                    current = capture(window)
-                    now = time.monotonic()
-                    if current == closed:
-                        candidate = None
-                        return None
-                    if current != candidate:
-                        candidate, changed = current, now
-                    if now - changed >= 0.025:
-                        return (changed - clicked) * 1000
+            def visible_menu():
+                nonlocal candidate, changed
+                current = capture(window)
+                now = time.monotonic()
+                if current == closed:
+                    candidate = None
                     return None
+                if current != candidate:
+                    candidate, changed = current, now
+                if now - changed >= 0.025:
+                    return (changed - clicked) * 1000
+                return None
 
-                clicked = time.monotonic()
-                click()
-                samples.append(round(until(visible_menu, f'Run menu sample {index + 1}'), 2))
-                save_frame(candidate, 'run-menu.png')
-                save_frame(closed, 'closed-menu.png')
-                if index + 1 != 6:
-                    move(window, (550, 170))
-                    click()
-                    until(lambda: True if capture(window) != candidate else None, 'Run menu to close')
-                    move(window, RUN_MENU)
-                    time.sleep(0.05)
+            # Use a fresh editor for each sample so closing a previous
+            # dropdown cannot change the measured input or screen state.
+            clicked = time.monotonic()
+            click()
+            menu_ms = until(visible_menu, 'Run menu')
+            save_frame(candidate, 'run-menu.png')
+            sample = {'windowMs': round(window_ms, 2), 'menuMs': round(menu_ms, 2)}
+            (output / 'menu-sample.json').write_text(json.dumps(sample, indent=2) + '\n')
             send_key('r')
             bitmap = work / 'chained.bmp'
             until(lambda: True if bitmap.exists() and hashlib.sha256(bitmap.read_bytes()).hexdigest() == EXPECTED_CHILD else None,
@@ -149,8 +144,7 @@ def run(package, output, reference):
                     child.wait()
             x11.close()
 
-    return {'windowMs': round(window_ms, 2), 'coldRunMenuMs': samples[0], 'warmRunMenuMs': samples[1:],
-            'warmMedianMs': statistics.median(samples[1:]), 'childSha256': EXPECTED_CHILD}
+    return {**sample, 'childSha256': EXPECTED_CHILD}
 
 
 def main():
