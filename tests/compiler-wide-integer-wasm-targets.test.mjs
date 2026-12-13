@@ -126,6 +126,88 @@ END
         assert.equal(result.toString('latin1'), '4660:255:-1:-1\r\n88:0\r\n8\r\n');
     });
 
+    test(`${target}: editing a tokenized line through PTR preserves ordinary string copies`, options, async t => {
+        const source = `DIM f$(0)
+f$(0)="abc"
+a$=f$(0)
+p%%=PTR(a$)
+b$=a$
+p%%?1=88
+PRINT a$;":";f$(0);":";b$
+f$(0)=a$
+ON ERROR PRINT ;ERR;":";a$ : END
+p%%?LEN(a$)=13
+END
+`;
+        const result = await run(t, target, {id: 'edit-string-byte-view', source});
+        assert.equal(result.toString('latin1'), 'aXc:abc:abc\r\n8:aXc\r\n');
+    });
+
+    test(`${target}: Undo records use a bounded byte array and the SDL workspace path`, options, async t => {
+        const source = `DIM b&(7), out&(7)
+b&()=7,0,128,255,13,91,92,93
+out&()=99
+F%=OPENOUT("/workspace/undo.tmp")
+PRINT #F%,11,-2,LEFT$($^b&(0),4)
+CLOSE #F%
+F%=OPENIN("/workspace/undo.tmp")
+INPUT #F%,X%,Y%,$^out&(2)
+PRINT ;X%;":";Y%;":";LEN$^out&(2);":";out&(1);":";out&(2);":";out&(3);":";out&(4);":";out&(5);":";out&(6);":";out&(7)
+PRINT ;LEN$^out&(7)
+CLOSE #F%
+PRINT ;OPENIN("/workspace/../undo.tmp")
+OSCLI "DELETE /workspace/stale.bbc"
+F%=OPENIN("undo.tmp")
+INPUT #F%,X%,Y%
+ON ERROR PRINT ;ERR;":";out&(5);":";out&(6);":";out&(7) : END
+INPUT #F%,$^out&(5)
+END
+`;
+        const {c, metadata} = compileSource(source, {target, allowFileIO: true, filename: 'undo-record.bas'});
+        assert.equal(metadata.memoryProfile, 2);
+        const result = await runCompiledWasm(await build(t, target, c), {workspace: {'stale.bbc': Uint8Array.of(42)}});
+        assert.equal(result.exitCode, 0, Buffer.from(result.stderr).toString());
+        assert.equal(Buffer.from(result.stdout).toString('latin1'), '11:-2:4:99:7:0:128:255:13:99\r\n1\r\n0\r\n8:255:13:99\r\n');
+        assert.deepEqual(Object.keys(result.workspace), ['undo.tmp']);
+    });
+
+    test(`${target}: popup array initializers call a parameterized FN inside a routine`, options, async t => {
+        const source = `DIM menu%(2)
+PROCpopup
+PRINT ;menu%(0);":";menu%(1);":";menu%(2)
+END
+DEF PROCpopup
+menu%()=FNitem(7), FNitem(8)
+ENDPROC
+DEF FNitem(value%)
+PRINT "called";
+=value%
+`;
+        const result = await run(t, target, {id: 'popup-initializer', source});
+        assert.equal(result.toString('latin1'), 'calledcalled7:8:0\r\n');
+    });
+
+    test(`${target}: an unavailable Android provider raises 51 before reading its arguments`, options, async t => {
+        const source = `calls%=0
+ON ERROR PRINT ;ERR;":";calls% : END
+card$=FNsdcard$
+END
+DEF FNarg%
+calls%+=1
+=calls%
+DEF FNsdcard$
+LOCAL env%%
+SYS "SDL_AndroidGetJNIEnv", FNarg% TO env%%
+=STR$(]env%%)
+`;
+        const result = await run(t, target, {id: 'unavailable-android-provider', source});
+        assert.equal(result.toString('latin1'), '51:0\r\n');
+        for (const program of [
+            source.replace('LOCAL env%%\n', 'LOCAL env%%\nenv%%=0\n'),
+            source + 'DATA 42\n'
+        ]) assert.throws(() => compileSource(program, {target}), {code: 'unsupported-memory-profile'});
+    });
+
     test(`${target}: desktop printer command reports failure without a host request`, options, async t => {
         const source = `ON ERROR PRINT ;ERR;":";calls%;":";REPORT$ : END
 OSCLI "RUN lp -c """ + FNfile$ + """"

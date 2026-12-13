@@ -96,9 +96,12 @@ bundles and AOT applications keep distinct capability and package receipts.
 - [x] **Support the string-array moves in both unchanged editors.** Both WASM targets support insertion and deletion using the editors’ two-word descriptor copies and clears. [String-array descriptor evidence](validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
 - [x] **Preserve TouchIDE's binary save template.** Both WASM targets read the original records after `DEF PROCinit` and write the exact bytes for a new `.bbc` file. [Binary save evidence](validation/ide-rest-20261204/README.md#wasm-binary-save-template)
 - [x] **Support TouchIDE’s private browser clipboard.** Compiled WASM can allocate, copy, read and release its NUL-terminated clipboard buffers and reproduce the pinned SDL clipboard wrappers.
-- [x] **Read tokenized lines through WASM string views.** Both targets support read-only byte and word indirection through `PTR(string$)`, including strings stored in arrays.
+- [x] **Read and renumber tokenized lines through WASM string views.** Both targets support byte and word reads and in-bounds byte writes through `PTR(string$)`, including strings stored in arrays.
 - [x] **Recognize SDLIDE’s direct window flag query and desktop print request.** Window flags use the existing SDL mailbox. The desktop printer command reports BASIC error 255 in the browser.
-- [ ] **Resolve the next browser compiler refusals.** SDLIDE reaches the byte-array input in Undo at 1671:22. TouchIDE reaches the Android JNI routine at 2382:28.
+- [x] **Compile SDLIDE’s Undo records and popup initializers.** Both targets handle bounded `$^byteArray&(index)` reads and `INPUT#` destinations, and parameterized `FN` calls at the start of an array initializer inside a routine.
+- [x] **Emit C for unchanged TouchIDE on both WASM targets.** The trailing Android-only function raises BASIC error 51 if called in a browser.
+- [ ] **Render TouchIDE’s browser file list.** Startup reaches the dynamic `*DIR` inside `FNdirscan` at line 279. The listing needs the editor’s `WIDTH` and `COUNT` behavior and must spool into a file the compiled editor can read back.
+- [ ] **Give browser SDLIDE a child session for Run.** The unchanged source reaches the desktop `OSCLI "RUN ..."` launcher at 3450:1. SDLIDE needs a child session so the editor can stay open.
 - [ ] **Connect browser save and run.** Pass edits from the compiled file workspace to the SDL filesystem so the unchanged editors can save and run the same program.
 - [ ] **Qualify an offline browser editor.** Edit and save to its virtual filesystem, reopen, run, cancel and start a fresh session. Record the browser and device. Qualify mobile input and native mobile packaging separately. [Web host](SDL-WEB.md)
 

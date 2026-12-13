@@ -3,7 +3,7 @@
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
-    wasmStringViews = false, nativeApp = false) {
+    wasmStringViews = false, nativeApp = false, wasmStringWrites = false) {
 const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
@@ -408,7 +408,12 @@ static cb_value cb_string_value(const unsigned char *bytes, size_t length) {
 static cb_value cb_copy(cb_value value) {
     if(value.string && value.text) value.text->references++;
     return value;
-}
+}${wasmStringWrites ? `
+static cb_value cb_read_value(cb_value value) {
+    if(value.string && value.text->logical_address)
+        return cb_string_value(value.text->data, value.text->length);
+    return cb_copy(value);
+}` : ''}
 static void cb_release(cb_value value) {
     if(value.string && value.text && --value.text->references==0) ${releaseString}
 }
@@ -472,7 +477,7 @@ static cb_value cb_get(cb_var *variable) {
     if(cb_raw_pending)cb_raw_pending_var(variable,0);
 #endif
     if(!variable->defined)cb_fail_literal("no such variable");${descriptorRead}
-    return cb_copy(variable->value);
+    return ${wasmStringWrites ? 'cb_read_value' : 'cb_copy'}(variable->value);
 }
 static void cb_set(cb_var *variable, cb_value value) {
     if((variable->kind==2)!=value.string)cb_fail_literal("type mismatch in assignment");

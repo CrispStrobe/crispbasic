@@ -411,6 +411,18 @@ record’s line-number word, a high-bit byte, a signed word and repeated
 address-of on the same element. Additional WASM tests cover a zero-padded
 word and rejection of a released view.
 
+For renumbering, `pointer%%?offset = byte%` can update a position within
+the current string. The pinned SDL web interpreter and both compiled
+targets preserve an ordinary assignment made before or after taking
+`PTR`. The compiled tests also check that a write at the end of the string
+raises BASIC error 8 and leaves its contents intact.
+
+The Undo fixture compares mixed numeric and string records with the SDL
+web interpreter. It checks bytes 0, 128 and 255, the carriage-return
+terminator and surrounding elements after an `INPUT#` into
+`$^out&(index)`. Both compiled targets also test bounded reads without
+a terminator and reject a record that cannot fit.
+
 Both locked-source audits emitted two native C files identical to the
 previous audit. SDLIDE's first WASM refusal moved from `HIMEM` at 17:1 to
 `SDL_SetWindowTitle` at 49:1. TouchIDE's file-enabled WASM audit moved

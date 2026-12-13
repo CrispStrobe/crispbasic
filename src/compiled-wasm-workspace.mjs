@@ -26,6 +26,13 @@ function validName(name) {
         !/[^\x20-\xff]|[\x7f\\:"]/u.test(name) &&
         name.split('/').every(part => part && part !== '.' && part !== '..');
 }
+function workspaceName(bytes) {
+    const path = String.fromCharCode(...bytes);
+    // The SDL renderer returns absolute paths inside this virtual mount.
+    // Keep host input and output keys relative, with identical validation.
+    const name = path.startsWith('/workspace/') ? path.slice('/workspace/'.length) : path;
+    return validName(name) ? name : null;
+}
 
 function workspaceEntries(workspace, copyBytes) {
     if (!isWorkspaceRecord(workspace))
@@ -62,7 +69,7 @@ export function workspaceTransport(snapshot, memoryBytes) {
         request(operation, handle, first, second) {
             if (operation === DELETE) {
                 if (handle !== 0 || second < 1 || second > 255) return -1;
-                const name = String.fromCharCode(...memoryBytes(first, second));
+                const name = workspaceName(memoryBytes(first, second));
                 const file = files.get(name);
                 if (!file || [...channels.values()].some(channel => channel.file === file)) return -1;
                 files.delete(name);
@@ -71,8 +78,8 @@ export function workspaceTransport(snapshot, memoryBytes) {
             }
             if (operation === OPEN) {
                 if (handle < 0 || handle > 2 || second < 1 || second > 255) return 0;
-                const name = String.fromCharCode(...memoryBytes(first, second));
-                if (!validName(name) || channels.size === MAX_CHANNELS) return 0;
+                const name = workspaceName(memoryBytes(first, second));
+                if (!name || channels.size === MAX_CHANNELS) return 0;
                 let file = files.get(name);
                 if (handle === 1) {
                     if (!file) {

@@ -23,7 +23,7 @@ import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
     wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime, wasmTextHeapRuntime,
-    wasmStringViewRuntime} from './wasm-memory.mjs';
+    wasmStringViewRuntime, wasmByteArrayStringRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -701,13 +701,15 @@ function stringPrefix(node) {
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
 // INPUT# into an indirection writes raw memory like a raw store.
-const isRawFileInput = node => node.kind === 'file-input' && node.variables.some(variable => variable.kind === 'raw-peek');
+const isRawFileInput = node => node.kind === 'file-input' &&
+    node.variables.some(variable => variable.kind === 'raw-peek' || variable.kind === 'wasm-byte-array-string');
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
     // EVAL's result type is the evaluated text's, known only at run time.
     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
-    if (node.kind === 'string' || node.kind === 'report-string' || node.kind === 'time-string' || (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
+    if (['string', 'report-string', 'time-string', 'wasm-byte-array-string'].includes(node.kind) ||
+        (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
     if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
@@ -942,6 +944,8 @@ class Parser {
     }
     memoryUnary(t) {
         const next = this.tokens[this.i + 1];
+        const byteArray = this.wasmByteArrayString();
+        if (byteArray) return byteArray;
         if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'sysvar' && next.value === '@hpal%') {
             this.i += 2;
             return this.webPaletteWord(t, {kind: 'number', value: '0', t});
@@ -981,6 +985,17 @@ class Parser {
             return {kind: 'wasm-memory-value', type, address, programText, t, endLine: this.tokens[this.i - 1].line};
         }
         return parseRawUnary(this);
+    }
+    wasmByteArrayString() {
+        const t = this.token, address = this.tokens[this.i + 1], name = this.tokens[this.i + 2],
+            open = this.tokens[this.i + 3];
+        if (!this.wasmTarget || this.guest || !this.is('$') || address?.kind !== 'operator' ||
+            address.value !== '^' || name?.kind !== 'name' || !name.value.endsWith('&') || /^(?:PROC|FN)/.test(name.value) ||
+            open?.kind !== 'operator' || open.value !== '(') return null;
+        this.i += 2;
+        const variable = this.variable();
+        this.hasWasmByteArrayStrings = true;
+        return {kind: 'wasm-byte-array-string', type: 128, variable, t, endLine: this.tokens[this.i - 1].line};
     }
     memoryInfix(variable) {
         const t = this.token, base = this.tokens[this.i - 1];
@@ -2376,9 +2391,11 @@ class Parser {
             // The reference first tries the initializer as an array name
             // (getvar), which raises No such FN/PROC until its DEF scan has
             // run, at the first PROC/FN call. Inside a routine it has run.
-            // The WASM reference refuses that function-pointer lookup (255),
-            // so only the hosted native route (memory profile 1) admits it.
-            if (arrayInitializer && t.value.startsWith('FN') && (!this.context || this.memoryRefusal !== null))
+            // Both the hosted native and SDL WASM interpreters can call a
+            // parameterized FN here after a routine has been entered.
+            const wasmArrayCall = this.wasmTarget && !this.guest && this.is('(');
+            if (arrayInitializer && t.value.startsWith('FN') &&
+                (!this.context || this.memoryRefusal !== null && !wasmArrayCall))
                 this.error('the first array initializer requires parentheses around a user function call', t, 'unsupported-array-initializer');
             if (!this.dataExpression && !t.value.startsWith('FN') && (this.is('{') || this.is('.'))) {
                 const node = this.parseStructAccess(t);
@@ -2676,7 +2693,7 @@ class Parser {
                     def.endLineEntry = this.claimLineEntry(endTok);
                 }
             } else {
-                def.body = this.sequence(['DEF']);
+                def.body = this.wasmUnavailableAndroidFunction() ?? this.sequence(['DEF']);
                 // Reaching the next DEF skips its header and shares the later
                 // records (e.g. dlglib FN_getproc).
                 if (this.is('DEF') && this.tokens[this.i + 1]?.kind === 'name' &&
@@ -2700,6 +2717,37 @@ class Parser {
         }
         this.definitions.push(def);
         return {kind: 'noop', multilineDef: !isSingleLineDef, definition: def, t};
+    }
+    wasmUnavailableAndroidFunction() {
+        if (!this.wasmTarget || this.guest || this.linkUnit !== null) return null;
+        const tokens = this.tokens;
+        let first = this.i;
+        while (tokens[first]?.kind === 'keyword' && tokens[first].value === 'LOCAL') {
+            do { first++; } while (!['eol', 'eof'].includes(tokens[first].kind) && tokens[first].value !== ':');
+            if (tokens[first].kind !== 'eol') return null;
+            while (tokens[first].kind === 'eol') first++;
+        }
+        const call = tokens[first], name = tokens[first + 1];
+        if (call?.kind !== 'keyword' || call.value !== 'SYS' || name?.kind !== 'string' ||
+            !['SDL_AndroidGetJNIEnv', 'SDL_AndroidGetActivity'].includes(name.value) ||
+            !this.sysNameEnd(tokens[first + 2])) return null;
+
+        // The literal call raises error 51 before reading any arguments.
+        // A trailing FN with only LOCAL declarations before it has no path
+        // to the JNI body. Keep checking other definitions and any DATA or
+        // handler declaration that could carry state outside that path.
+        const end = tokens.findIndex((token, index) => index > first && token.kind === 'eof');
+        if (end < 0 || tokens.slice(this.i, end).some(token => token.kind === 'keyword' &&
+            ['DATA', 'DEF', 'INSTALL', 'ERROR', 'ON'].includes(token.value))) return null;
+        const body = [];
+        while (this.i <= first) {
+            const lineEntry = this.claimLineEntry(this.token), statement = this.statement();
+            if (lineEntry !== undefined) statement.lineEntry = lineEntry;
+            body.push(statement);
+            this.separators(body);
+        }
+        this.i = end;
+        return body;
     }
     shadow(def) {
         def.key = `${routineKey(def)}\u0000shadowed${++this.shadowedDefinitions}`;
@@ -3488,7 +3536,7 @@ class Parser {
                     // An indirection target ($^b&(0) at SDLIDE 1671): the
                     // address is taken before the item is read (getput).
                     if (this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
-                        variables.push(parseRawUnary(this));
+                        variables.push(this.wasmByteArrayString() || parseRawUnary(this));
                         continue;
                     }
                     variables.push(parseRawInfix(this, this.variable()));
@@ -4485,6 +4533,20 @@ class Generator {
         this.emit(`int64_t ${base} = cb_wasm_address(${this.expression(target.base)});`);
         return `cb_wasm_displace(${base}, cb_wasm_address(${this.expression(target.offset)}))`;
     }
+    withWasmByteArraySpan(target, access) {
+        const owner = {}, arrays = [], pending = this.pendingExpressionValues(1);
+        const element = this.pointer(target.variable, {
+            readArray: true, arrayOut: owner, owners: arrays,
+            onOwner: array => {
+                if (pending) this.emit(`${pending.values}[0].value.array = ${array}; ${pending.values}[0].kind = 2;`);
+            }
+        });
+        if (this.parser.hasContinuations) this.sourceLine(target.endLine);
+        const value = access(`${element}, ${owner.array}.count - (size_t)(${element} - ${owner.array}.items)`);
+        this.consumedExpressionValues(pending);
+        this.emit(`cb_free_array(&${owner.array});`);
+        return value;
+    }
     expressionValue(e) {
         switch (e.kind) {
             case 'data-error':
@@ -4576,6 +4638,8 @@ class Generator {
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
                 return this.temp(`cb_integer_value(cb_wasm_string_address(${pointer}))`);
             }
+            case 'wasm-byte-array-string':
+                return this.withWasmByteArraySpan(e, span => this.temp(`cb_wasm_byte_array_read(${span})`));
             case 'wasm-array-element-address': {
                 const owner = {};
                 const element = this.pointer(e.variable, {readArray: true, arrayOut: owner});
@@ -6355,15 +6419,16 @@ class Generator {
             }
             case 'raw-store':
                 if (s.target.kind === 'guest-peek') guestStore(this, s);
+                else if (s.target.kind === 'wasm-byte-array-string')
+                    this.error('WASM byte-array strings accept writes through INPUT#', s.target.t, 'unsupported-memory-profile');
                 else if (s.target.kind === 'wasm-low-word')
                     this.error('use ordinary assignment to write the 64-bit variable', s.target.t, 'unsupported-memory-profile');
                 else if (s.target.kind === 'wasm-memory-value') {
-                    if (s.target.type === 1)
-                        this.error('WASM BASIC string byte views are read-only', s.target.t, 'unsupported-memory-profile');
+                    if (s.target.type === 1) this.hasWasmStringWrites = true;
                     if (s.target.programText)
                         this.error('tokenized program text is read-only', s.target.t, 'unsupported-memory-profile');
-                    const address = this.fresh('wasm_address'), kind = s.target.type === 4 ? 'word'
-                        : s.target.type === 130 ? 'text_heap' : 'string';
+                    const address = this.fresh('wasm_address'), kind = s.target.type === 1 ? 'string_view'
+                        : s.target.type === 4 ? 'word' : s.target.type === 130 ? 'text_heap' : 'string';
                     this.emit(`int64_t ${address} = ${this.wasmMemoryAddress(s.target)};`);
                     if (this.parser.hasWasmArrayDescriptors && s.op === '=' && kind === 'word' &&
                         s.value.kind === 'wasm-memory-value' && s.value.type === 4) {
@@ -6377,7 +6442,8 @@ class Generator {
                     const pending = this.pendingExpressionValues(s.op === '=' ? 1 : 2);
                     this.stageExpressionValue(pending, 0, value);
                     if (s.op !== '=') {
-                        const old = this.temp(`cb_wasm_${kind}_peek(${address})`);
+                        const read = s.target.type === 1 ? 'cb_wasm_string_view_byte' : `cb_wasm_${kind}_peek`;
+                        const old = this.temp(`${read}(${address})`);
                         this.stageExpressionValue(pending, 1, old);
                         value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
                         this.stageExpressionValue(pending, 0, value);
@@ -6446,6 +6512,11 @@ class Generator {
                 for (const variable of s.variables) {
                     if (variable.kind === 'raw-peek') {
                         rawFileInput(this, variable, ch);
+                        continue;
+                    }
+                    if (variable.kind === 'wasm-byte-array-string') {
+                        this.withWasmByteArraySpan(variable, span =>
+                            this.emit(`cb_wasm_byte_array_input(${span}, cb_file_input_item(${ch}, 2));`));
                         continue;
                     }
                     const pointer = this.pointer(variable, {createArray: true});
@@ -7308,7 +7379,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken && !wasmTarget ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping || nativeApp ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || parser.hasWasmByteArrayStrings || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -7330,7 +7401,8 @@ typedef long double cb_real;
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
-                parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
+                generator.hasWasmStringWrites).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7367,8 +7439,9 @@ typedef long double cb_real;
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
-            (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime : '') +
-            (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime : '') +
+            (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +
+            (parser.hasWasmByteArrayStrings ? '\n' + wasmByteArrayStringRuntime : '') +
+            (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
                 parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords, parser.hasWasmStringViews) : '') +
             (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
@@ -7393,7 +7466,7 @@ typedef long double cb_real;
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
                 parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText || parser.hasWasmTextHeap ||
-                parser.hasWasmStringViews ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
+                parser.hasWasmStringViews || parser.hasWasmByteArrayStrings ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             ...(parser.webGraphicsRevision ? {graphicsRevision: parser.webGraphicsRevision} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),

@@ -41,11 +41,13 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   Support both editors’ string-array descriptor moves and clears.
   WASM targets can compile tokenized `.bbc` files and preserve definition
   records as read-only data for TouchIDE's binary save routine. Support its
-  private clipboard and read-only views of BASIC string bytes. SDLIDE's
+  private clipboard and support bounded writes through BASIC string byte
+  views for renumbering. SDLIDE's
   direct window flag query uses the SDL web mailbox. Its desktop print
-  request reports BASIC error 255 in the browser. The unchanged editors
-  now reach byte-array input in SDLIDE's Undo routine and Android JNI
-  indirection in TouchIDE.
+  request reports BASIC error 255 in the browser. Support SDLIDE's Undo
+  records and popup array initializers. Unchanged TouchIDE emits C for both
+  WASM targets with browser file I/O enabled. SDLIDE reaches its native
+  child-program launcher.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

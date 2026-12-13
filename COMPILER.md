@@ -1108,9 +1108,19 @@ new binary file.
 targets. Read one byte with `?` or a signed little-endian word with `!`.
 A view expires when the last compiled reference to that string is released.
 Word reads fill their high bytes with zeros when the read reaches the end
-of a string. TouchIDE and SDLIDE use this form to read line numbers from
-tokenized records.
+of a string. Byte writes through `?` can change bytes within the current
+string length. A write to the end or beyond raises BASIC error 8. Ordinary
+string assignment keeps an independent value. TouchIDE and SDLIDE read
+line numbers from tokenized records this way, and TouchIDE uses byte writes
+to renumber a line.
 [WASM string byte view evidence](validation/ide-memory-20261204/README.md#wasm-string-byte-views)
+
+`$^byteArray&(index)` reads up to a carriage return or the end of the
+array. With managed file I/O, `INPUT#` can store a string and its trailing
+carriage return at this address. If the record and terminator would exceed
+the array, BASIC error 8 leaves the destination bytes intact. File commands
+that open or delete managed files accept both a relative name and its
+absolute `/workspace/` spelling.
 
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 

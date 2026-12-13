@@ -297,7 +297,8 @@ static void cb_wasm_text_heap_poke(int64_t address, cb_value value) {
 }
 `;
 
-export const wasmStringViewRuntime = String.raw`
+export function wasmStringViewRuntime(writable) {
+    return String.raw`
 /* A view lives as long as its shared string value. Entries are in address
  * order for binary search, with released entries compacted when growing. */
 #define CB_WASM_STRING_VIEW_BASE INT64_C(0x40000000)
@@ -344,7 +345,15 @@ static void cb_wasm_string_view_reserve(void) {
 static int64_t cb_wasm_string_address(cb_var *variable) {
     if (!variable->defined) cb_fail_literal("no such variable");
     cb_string *text = cb_text(variable->value);
-    if (!text->logical_address) {
+    if (!text->logical_address) {${writable ? `
+        /* Ordinary BASIC string assignment copies bytes. Detach the
+         * compiler's shared value before granting a writable view. */
+        if (text->references > 1) {
+            const cb_value copy = cb_string_value(text->data, text->length);
+            cb_release(variable->value);
+            variable->value = copy;
+            text = copy.text;
+        }` : ''}
         if (text->length + 4u > (uint64_t)(CB_WASM_STRING_VIEW_LIMIT - cb_wasm_string_view_next))
             cb_fail("WASM string address space exhausted");
         cb_wasm_string_view_reserve();
@@ -369,9 +378,46 @@ static cb_value cb_wasm_string_view_read(int64_t address, size_t width) {
 static cb_value cb_wasm_string_view_byte(int64_t address) {
     return cb_wasm_string_view_read(address, 1);
 }
+${writable ? String.raw`static void cb_wasm_string_view_poke(int64_t address, cb_value value) {
+    const cb_wasm_string_view *view = cb_wasm_string_view_lookup(address);
+    if (!view || !view->text || address - view->address >= (int64_t)view->text->length)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    cb_var byte = {5, 0, {0}};
+    if (value.string) cb_fail_literal("type mismatch in assignment");
+    cb_set(&byte, value);
+    view->text->data[(size_t)(address - view->address)] = (unsigned char)byte.value.whole;
+}
+` : ''}`;
+}
+
+export const wasmByteArrayStringRuntime = String.raw`
+/* A CR-terminated byte view of the remaining elements of a BASIC array.
+ * The array stores independent C variables, so neither operation casts them
+ * to a byte buffer or reads a neighboring allocation. */
+static cb_value cb_wasm_byte_array_read(const cb_var *items, size_t count) {
+    size_t length = 0;
+    while (length < count && items[length].value.whole != 13) ++length;
+    unsigned char *bytes = cb_allocate(length);
+    for (size_t i = 0; i < length; ++i) bytes[i] = (unsigned char)items[i].value.whole;
+    const cb_value result = cb_string_value(bytes, length);
+    free(bytes);
+    return result;
+}
+static void cb_wasm_byte_array_input(cb_var *items, size_t count, cb_value value) {
+    const cb_string *text = cb_text(value);
+    if (text->length >= count) {
+        cb_release(value);
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    }
+    for (size_t i = 0; i < text->length; ++i)
+        cb_set(items + i, cb_integer_value(text->data[i]));
+    cb_set(items + text->length, cb_integer_value(13));
+    cb_release(value);
+}
 `;
 
-export const wasmArrayDescriptorRuntime = String.raw`
+export function wasmArrayDescriptorRuntime(writableStrings) {
+    return String.raw`
 /* Each exposed array has an eight-byte descriptor slot per element. The
  * first word can transfer the payload between slots without exposing a C
  * pointer. The second word is the visible string length. */
@@ -447,7 +493,7 @@ static size_t cb_wasm_descriptor_visible_length(cb_var *variable) {
 static cb_value cb_wasm_descriptor_read(cb_var *variable) {
     const size_t length = cb_wasm_descriptor_visible_length(variable);
     const cb_string *payload = variable->value.text;
-    return length == payload->length ? cb_copy(variable->value) : cb_string_value(payload->data, length);
+    return length == payload->length ? ${writableStrings ? 'cb_read_value' : 'cb_copy'}(variable->value) : cb_string_value(payload->data, length);
 }
 static void cb_wasm_descriptor_reset(cb_var *variable) {
     uint32_t *length = cb_wasm_descriptor_override(variable);
@@ -496,6 +542,7 @@ static void cb_wasm_descriptor_poke(int64_t address, int32_t word) {
     }
 }
 `;
+}
 
 export function wasmWordRuntime(directory, descriptors, infix, stringViews) {
     return String.raw`
