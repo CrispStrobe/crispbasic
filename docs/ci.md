@@ -225,8 +225,11 @@ staging below remain required for a release cut.
 
 ## Cutting a release
 
-1. Set `package.json` `version` to the release version (for example `0.1.0`)
-   on `main`, and let CI pass.
+1. Prepare the version and matching changelog on `main`, then run the
+   [source-package inventory check](#verify-the-source-package-before-a-release).
+   Replay the [native file-record tests](../tests/compiler-file-record-native.test.mjs)
+   with the pinned headless BBCSDL build. They exchange files in both directions
+   and check exact bytes after mixed byte and record writes.
 2. Dry run: `gh workflow run ci.yml --ref main -f release_dry_run=true`. Check
    that the `release` job is green and that the `crispbasic-release-<sha>`
    artifact holds the IDE packages for all six targets, the flat WASM
@@ -234,8 +237,11 @@ staging below remain required for a release cut.
    holds `crispbasic-linux-x64.tar.gz`, `crispbasic-linux-arm64.tar.gz`,
    both SDK install receipts and `verify-linux-sdk.mjs`. The two Linux
    IDE jobs build and verify these SDKs from their existing SDL builds.
-   Dispatching against an existing version tag also only stages assets; manual
-   dispatch never publishes, and omitting `release_dry_run` skips release staging.
+   The rehearsal also checks the source package and changelog. It retains the
+   Linux native, WASM and portable CLI gates and all six IDE builds. The
+   standalone macOS and Windows compiler jobs and the compiled board jobs
+   run on tag pushes and ordinary full qualification dispatches. A dry run
+   dispatched against an existing tag stages assets without publishing.
 3. Tag that same commit and push the tag:
    `git tag -a v0.1.0 -m "CrispBASIC 0.1.0" <sha> && git push origin v0.1.0`.
    The tag run rebuilds, qualifies and publishes the release. It refuses a tag

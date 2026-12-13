@@ -90,6 +90,9 @@ Optional [CrispLib](https://github.com/CrispStrobe/CrispLib) providers add
 checksums, encoders, parsers and arithmetic routines. Use the separate
 CrispLib-enabled WASM release archive or link individual providers into a
 compiled BASIC program. [Provider setup](docs/workflows.md#use-crisplib-providers)
+For device firmware, the portable-integer compiler can link
+[named CrispLib Circuit calls](COMPILER.md#crisplib-circuit-firmware) to a
+matching board provider.
 
 ## Documentation and licensing
 

@@ -11,6 +11,13 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 - Stage the x64 and ARM64 Linux desktop SDKs, their install receipts and a
   standalone verifier alongside the WASM and compiled IDE release downloads.
+- Speed up compiled Linux IDE startup on X11. Keep SDLIDE menu labels and
+  disabled toolbar icons visible in software rendering, and let users retry
+  Run after a child fails to launch. [IDE validation](docs/ide-build-status.md)
+- Compile [named CrispLib Circuit calls](COMPILER.md#crisplib-circuit-firmware)
+  with the portable-integer C89 profile. Circuit providers stay opt-in.
+- Exercise mixed byte and record writes across the native interpreter and
+  compiled C, with exact comparisons after exchanging and updating files.
 
 ## [0.1.0-dev.11] - 2026-12-12
 

@@ -81,6 +81,16 @@ test('the existing Linux release jobs qualify SDKs for the exact release commit'
     assert.match(release, /--linux-sdk "\$RUNNER_TEMP\/linux-sdk" --source-commit "\$GITHUB_SHA"/);
 });
 
+test('release staging checks the source package before restoring built assets', () => {
+    const inventory = release.indexOf('- name: Verify the release source package and changelog');
+    const download = release.indexOf('- name: Restore this commit\'s qualified WASM build');
+    assert.ok(inventory >= 0 && inventory < download);
+    const step = release.slice(inventory, download);
+    assert.match(step, /version=\$\{TAG#v\}/);
+    assert.match(step, /require\('\.\/package\.json'\)\.version/);
+    assert.match(step, /npm run verify:release -- --version "\$version" --require-changelog --require-clean-git/);
+});
+
 // Evaluate the actual workflow expressions. Unknown expression syntax must fail
 // rather than silently selecting the wrong qualification tier.
 const qualificationFiles = ['ci.yml', 'cpu-emulation.yml', 'sdl-bundles.yml',
@@ -110,7 +120,7 @@ function qualificationContext(item = {}) {
             event: {action: item.action || 'synchronize', label: {name: item.label || ''},
                 pull_request: {draft: item.draft || false}}
         },
-        inputs: {suite: item.suite || 'all'},
+        inputs: {suite: item.suite || 'all', release_dry_run: item.releaseDryRun || false},
         labelNames: item.labels || [],
         contains: (values, value) => values.includes(value)
     };
@@ -122,6 +132,18 @@ function jobSelected(filename, name, item) {
     assert.ok(match, filename + ': ' + name + ' has an explicit selection gate');
     return Boolean(actionsValue(match[1], qualificationContext(item)));
 }
+
+test('the native matrix reuses the required source job on a release rehearsal', () => {
+    const native = jobBlock(workflow, 'native');
+    const step = native.match(/- name: Check source preparation and release workflow\n\s+(?:#.*\n\s+)*if: \$\{\{ (.+) \}\}/);
+    assert.ok(step);
+    const selected = (event, releaseDryRun) =>
+        Boolean(actionsValue(step[1], qualificationContext({event, releaseDryRun})));
+    assert.equal(selected('workflow_dispatch', true), false);
+    assert.equal(selected('workflow_dispatch', false), true);
+    assert.equal(selected('push', false), true);
+    assert.equal(selected('pull_request', false), true);
+});
 
 test('qualification labels select every host job and its WASM prerequisite', () => {
     const jobNames = ['native', 'wasm', 'portable-cli', 'compiled-boards', 'macos-compiler', 'windows-compiler', 'windows-arm64-compiler'];
@@ -155,6 +177,11 @@ test('qualification labels select every host job and its WASM prerequisite', () 
         {name: 'draft full label', labels: ['ci:full'], draft: true, action: 'labeled', label: 'ci:full', want: none},
         {name: 'release tag push', event: 'push', refType: 'tag', want: all},
         {name: 'manual qualification', event: 'workflow_dispatch', want: all},
+        {name: 'release rehearsal on main', event: 'workflow_dispatch', releaseDryRun: true,
+            want: [true, true, true, false, false, false, false]},
+        {name: 'release rehearsal on a tag', event: 'workflow_dispatch', refType: 'tag', releaseDryRun: true,
+            want: [true, true, true, false, false, false, false]},
+        {name: 'published release tag', event: 'push', refType: 'tag', want: all},
         {name: 'explicit manual qualification bypasses draft selection', event: 'workflow_dispatch', draft: true, want: all}
     ];
     for (const item of selections) {
