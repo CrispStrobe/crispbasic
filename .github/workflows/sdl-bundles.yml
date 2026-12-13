@@ -111,6 +111,15 @@ jobs:
           SDL_RENDER_DRIVER: software
           SDL_AUDIODRIVER: dummy
         run: xvfb-run -a npm run test:compiler:sdl-native
+      - name: Execute the extracted compiled-app SDL renderer and its shutdown protocol
+        if: matrix.target == 'linux-x64'
+        env:
+          CRISPBASIC_REQUIRE_APP_SDL: '1'
+          CRISPBASIC_REQUIRE_APP_SDL_REFERENCE: '1'
+          SDL_VIDEODRIVER: x11
+          SDL_RENDER_DRIVER: software
+          SDL_AUDIODRIVER: dummy
+        run: xvfb-run -a npm run test:compiled-app:sdl
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

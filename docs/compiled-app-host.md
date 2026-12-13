@@ -6,7 +6,9 @@ native C executable. It uses no scripting runner, graphics pipes, interpreter
 dispatcher or command-line renaming of `main` and `exit`.
 
 This is the host boundary, entry and cooperative cancellation slice of
-**CBAPP-01/02**. A complete SDL provider, window lifecycle, instance cleanup and distributable graphical
+**CBAPP-01/02**. The [SDL development host](compiled-app-sdl.md) implements
+ordered drawing/readback and joined-worker shutdown using this interface.
+Keyboard, mouse, audio, instance cleanup and distributable graphical
 packages remain open in the [application roadmap](../COMPILED-APP-ROADMAP.md).
 The descriptor's first application profile remains Linux x64 and binary64.
 Other native hosts are development compiler checks, not qualified app targets.

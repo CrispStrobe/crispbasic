@@ -1,0 +1,345 @@
+/* SPDX-License-Identifier: BSD-3-Clause
+ * A single synchronous mailbox keeps borrowed callback buffers alive until
+ * the main thread consumes them. No interpreter, dispatcher program, pipe,
+ * detached worker or unbounded output queue is involved.
+ */
+#include "host.h"
+#include "renderer.h"
+#include "crispbasic-app-host.h"
+#include <SDL.h>
+#include <inttypes.h>
+#include <signal.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+
+enum cb_command { CB_IDLE, CB_WRITE_BYTE, CB_REQUEST };
+struct cb_sdl_app {
+    SDL_mutex *mutex;
+    SDL_cond *reply;
+    SDL_atomic_t cancelled, host_failed;
+    Uint32 wake_event;
+    Uint64 clock_origin, clock_frequency;
+    int done, program_status;
+    enum cb_command pending;
+    uint8_t byte;
+    int32_t operation, count, result_count, callback_status;
+    const int32_t *args;
+    int32_t *results;
+    FILE *vdu_file, *request_file;
+    uint64_t vdu_bytes, request_sequence;
+    const struct cb_sdl_app_options *options;
+};
+
+static volatile sig_atomic_t interrupted;
+static void interrupt_handler(int signal_number) { interrupted = signal_number; }
+
+static void wake_display(struct cb_sdl_app *app) {
+    SDL_Event event;
+    SDL_zero(event);
+    event.type = app->wake_event;
+    /* A full SDL event queue cannot deadlock the mailbox: the main thread
+     * also checks it after each bounded event pump and 8 ms timed wait. */
+    (void)SDL_PushEvent(&event);
+}
+
+static int32_t cancel_requested(void *context) {
+    return SDL_AtomicGet(&((struct cb_sdl_app *)context)->cancelled);
+}
+
+/* mutex is held by the worker. CondWait releases it while the display owns
+ * the borrowed args/results. Cancellation also takes this mutex before
+ * releasing a waiting callback, so it cannot race a renderer buffer access. */
+static int32_t wait_for_display(struct cb_sdl_app *app) {
+    int32_t status;
+    wake_display(app);
+    while (app->pending != CB_IDLE && !SDL_AtomicGet(&app->cancelled)) {
+        if (SDL_CondWait(app->reply, app->mutex) != 0) {
+            SDL_AtomicSet(&app->host_failed, 1);
+            SDL_AtomicSet(&app->cancelled, 1);
+            app->pending = CB_IDLE;
+            break;
+        }
+    }
+    status = SDL_AtomicGet(&app->cancelled) ? 255 : app->callback_status;
+    app->args = NULL;
+    app->results = NULL;
+    SDL_UnlockMutex(app->mutex);
+    return status;
+}
+
+static int32_t write_byte(void *context, uint8_t byte) {
+    struct cb_sdl_app *app = context;
+    SDL_LockMutex(app->mutex);
+    if (SDL_AtomicGet(&app->cancelled)) {
+        SDL_UnlockMutex(app->mutex);
+        return 255;
+    }
+    app->byte = byte;
+    app->pending = CB_WRITE_BYTE;
+    return wait_for_display(app);
+}
+
+static int32_t read_byte(void *context) {
+    (void)context;
+    /* INPUT is refused by the development builder. Never substitute stdin
+     * for the future SDL keyboard/input provider. */
+    return -2;
+}
+
+static uint32_t time_cs(void *context) {
+    const struct cb_sdl_app *app = context;
+    Uint64 elapsed = SDL_GetPerformanceCounter() - app->clock_origin;
+    Uint64 whole = elapsed / app->clock_frequency;
+    Uint64 remainder = elapsed % app->clock_frequency;
+    return (uint32_t)(whole * 100u + remainder * 100u / app->clock_frequency);
+}
+
+static int32_t request(void *context, int32_t operation, const int32_t *args,
+        int32_t count, int32_t *results, int32_t result_count) {
+    struct cb_sdl_app *app = context;
+    /* Validate before the diagnostic recorder or display can access memory.
+     * The renderer independently validates each operation's exact shape. */
+    if (count < 0 || count > (operation == 16 ? 65536 : 2) ||
+            result_count < 0 || result_count > 1 ||
+            (count && !args) || (result_count && !results)) return 255;
+    SDL_LockMutex(app->mutex);
+    if (SDL_AtomicGet(&app->cancelled)) {
+        SDL_UnlockMutex(app->mutex);
+        return 255;
+    }
+    app->operation = operation;
+    app->args = args;
+    app->count = count;
+    app->results = results;
+    app->result_count = result_count;
+    app->pending = CB_REQUEST;
+    return wait_for_display(app);
+}
+
+static int run_program(void *context) {
+    struct cb_sdl_app *app = context;
+    struct crispbasic_app_host host = {
+        CRISPBASIC_APP_HOST_ABI_VERSION, sizeof host, app,
+        write_byte, read_byte, time_cs, request
+    };
+    struct crispbasic_app_control control = {
+        CRISPBASIC_APP_CONTROL_ABI_VERSION, sizeof control, app, cancel_requested
+    };
+    int result = crispbasic_app_run_controlled(&host, &control);
+    SDL_LockMutex(app->mutex);
+    app->program_status = result;
+    app->done = 1;
+    SDL_UnlockMutex(app->mutex);
+    wake_display(app);
+    return 0;
+}
+
+/* Called on the display thread with the mutex held, while borrowed request
+ * buffers still belong to the blocked worker. */
+static int record_request(struct cb_sdl_app *app, int status) {
+    int32_t i;
+    FILE *file = app->request_file;
+    ++app->request_sequence;
+    if (!file) return 0;
+    fprintf(file, "{\"sequence\":%" PRIu64 ",\"vduBytes\":%" PRIu64
+        ",\"operation\":%" PRId32 ",\"args\":[",
+        app->request_sequence, app->vdu_bytes, app->operation);
+    for (i = 0; i < app->count; ++i) {
+        int32_t value = app->operation == 16 ?
+            ((const unsigned char *)(const void *)app->args)[i] : app->args[i];
+        fprintf(file, "%s%" PRId32, i ? "," : "", value);
+    }
+    fprintf(file, "],\"status\":%d,\"results\":[", status);
+    if (!status) for (i = 0; i < app->result_count; ++i)
+        fprintf(file, "%s%" PRId32, i ? "," : "", app->results[i]);
+    fputs("]}\n", file);
+    return ferror(file) ? -1 : 0;
+}
+
+static void cancel_program(struct cb_sdl_app *app) {
+    SDL_LockMutex(app->mutex);
+    if (!SDL_AtomicGet(&app->cancelled)) {
+        if (app->pending == CB_REQUEST &&
+                record_request(app, CRISPBASIC_APP_CANCELLED)) SDL_AtomicSet(&app->host_failed, 1);
+        SDL_AtomicSet(&app->cancelled, 1);
+        app->callback_status = 255;
+        app->pending = CB_IDLE;
+        SDL_CondBroadcast(app->reply);
+    }
+    SDL_UnlockMutex(app->mutex);
+}
+
+static void handle_event(struct cb_sdl_app *app, const SDL_Event *event) {
+    if (event->type == SDL_QUIT ||
+            (event->type == SDL_WINDOWEVENT &&
+             event->window.event == SDL_WINDOWEVENT_CLOSE &&
+             event->window.windowID == SDL_GetWindowID(cb_sdl_renderer_window())))
+        cancel_program(app);
+}
+
+static int inject_quit(struct cb_sdl_app *app) {
+    SDL_Event event;
+    SDL_zero(event);
+    event.type = SDL_QUIT;
+    if (SDL_PushEvent(&event) == 1) return 0;
+    fprintf(stderr, "CrispBASIC SDL: could not queue close event: %s\n", SDL_GetError());
+    SDL_AtomicSet(&app->host_failed, 1);
+    cancel_program(app);
+    return -1;
+}
+
+static int close_capture(FILE **file) {
+    int result;
+    if (!*file) return 0;
+    result = fclose(*file);
+    *file = NULL;
+    return result;
+}
+
+static int distinct_captures(const struct cb_sdl_app_options *options) {
+    const char *paths[3] = {options->capture_vdu, options->capture_requests, options->snapshot};
+    int i, j;
+    for (i = 0; i < 3; ++i) for (j = i + 1; j < 3; ++j) {
+        struct stat left, right;
+        if (!paths[i] || !paths[j]) continue;
+        if (!strcmp(paths[i], paths[j]) ||
+                (!stat(paths[i], &left) && !stat(paths[j], &right) &&
+                 left.st_dev == right.st_dev && left.st_ino == right.st_ino)) {
+            fprintf(stderr, "CrispBASIC SDL: capture and snapshot paths must name distinct files.\n");
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
+    struct cb_sdl_app app;
+    SDL_Thread *worker = NULL;
+    Uint32 started, presented;
+    void (*old_int)(int) = SIG_ERR, (*old_term)(int) = SIG_ERR;
+    int initialized = 0, close_sent = 0, exit_status = 70;
+    memset(&app, 0, sizeof app);
+    if (!options) return 70;
+    app.options = options;
+    if (!distinct_captures(options)) return 64;
+    if (options->capture_vdu && !(app.vdu_file = fopen(options->capture_vdu, "wb"))) {
+        perror("CrispBASIC SDL VDU capture"); goto cleanup;
+    }
+    /* Recheck after creation so different relative spellings of a previously
+     * absent output cannot alias another capture or the final snapshot. */
+    if (!distinct_captures(options)) { exit_status = 64; goto cleanup; }
+    if (options->capture_requests && !(app.request_file = fopen(options->capture_requests, "wb"))) {
+        perror("CrispBASIC SDL request capture"); goto cleanup;
+    }
+    if (!distinct_captures(options)) { exit_status = 64; goto cleanup; }
+    /* The first extraction explicitly selects SDL's software renderer. GPU
+     * driver parity and production package qualification are separate work. */
+    if (cb_sdl_renderer_init(options->title ? options->title : "CrispBASIC compiled application", 1)) {
+        fprintf(stderr, "CrispBASIC SDL: %s\n", cb_sdl_renderer_error()); goto cleanup;
+    }
+    initialized = 1;
+    app.mutex = SDL_CreateMutex();
+    app.reply = SDL_CreateCond();
+    app.wake_event = SDL_RegisterEvents(1);
+    app.clock_frequency = SDL_GetPerformanceFrequency();
+    app.clock_origin = SDL_GetPerformanceCounter();
+    if (!app.mutex || !app.reply || app.wake_event == (Uint32)-1 || !app.clock_frequency) {
+        fprintf(stderr, "CrispBASIC SDL bootstrap: %s\n", SDL_GetError()); goto cleanup;
+    }
+    interrupted = 0;
+    old_int = signal(SIGINT, interrupt_handler);
+    old_term = signal(SIGTERM, interrupt_handler);
+    started = presented = SDL_GetTicks();
+    worker = SDL_CreateThread(run_program, "crispbasic-app", &app);
+    if (!worker) {
+        fprintf(stderr, "CrispBASIC SDL worker: %s\n", SDL_GetError()); goto cleanup;
+    }
+    for (;;) {
+        SDL_Event event;
+        int done, events = 0, close_pending = 0;
+        /* Bound the pump so a stream of window events cannot starve the
+         * compiled program, its cancellation, or display presentation. */
+        while (events++ < 128 && SDL_PollEvent(&event)) handle_event(&app, &event);
+        if (interrupted) cancel_program(&app);
+        if (!close_sent && options->close_after_ms &&
+                (Uint32)(SDL_GetTicks() - started) >= options->close_after_ms) {
+            close_sent = 1;
+            inject_quit(&app);
+            continue;
+        }
+        SDL_LockMutex(app.mutex);
+        done = app.done;
+        if (!done && !SDL_AtomicGet(&app.cancelled) && app.pending != CB_IDLE) {
+            if (!close_sent && app.pending == CB_REQUEST && options->close_on_request &&
+                    app.operation == options->close_on_request) {
+                close_pending = 1;
+            } else {
+                int status, capture_failed = 0;
+                if (app.pending == CB_WRITE_BYTE) {
+                    status = cb_sdl_renderer_write_byte(app.byte);
+                    if (!status) {
+                        ++app.vdu_bytes;
+                        if (app.vdu_file && fputc(app.byte, app.vdu_file) == EOF) {
+                            capture_failed = 1;
+                            status = -1;
+                        }
+                    }
+                } else {
+                    status = cb_sdl_renderer_request(app.operation, app.args, app.count,
+                        app.results, app.result_count);
+                    if (record_request(&app, status)) { capture_failed = 1; status = -1; }
+                }
+                app.callback_status = status ? 255 : 0;
+                app.pending = CB_IDLE;
+                if (status) {
+                    if (capture_failed) perror("CrispBASIC SDL capture write");
+                    else fprintf(stderr, "CrispBASIC SDL provider: %s\n", cb_sdl_renderer_error());
+                    SDL_AtomicSet(&app.host_failed, 1);
+                    SDL_AtomicSet(&app.cancelled, 1);
+                }
+                SDL_CondBroadcast(app.reply);
+            }
+        }
+        SDL_UnlockMutex(app.mutex);
+        if (done) break;
+        if (close_pending) {
+            close_sent = 1;
+            inject_quit(&app);
+            continue;
+        }
+        if (!SDL_AtomicGet(&app.host_failed) && (Uint32)(SDL_GetTicks() - presented) >= 16u) {
+            presented = SDL_GetTicks();
+            if (cb_sdl_renderer_present()) {
+                fprintf(stderr, "CrispBASIC SDL presentation: %s\n", cb_sdl_renderer_error());
+                SDL_AtomicSet(&app.host_failed, 1);
+                cancel_program(&app);
+            }
+        }
+        if (SDL_WaitEventTimeout(&event, 8)) handle_event(&app, &event);
+    }
+    SDL_WaitThread(worker, NULL);
+    worker = NULL;
+    fprintf(stderr, "CrispBASIC SDL: program returned %d; worker joined before renderer shutdown.\n",
+        app.program_status);
+    if (!SDL_AtomicGet(&app.host_failed) && cb_sdl_renderer_present()) SDL_AtomicSet(&app.host_failed, 1);
+    if (!SDL_AtomicGet(&app.host_failed) && options->snapshot && cb_sdl_renderer_snapshot(options->snapshot)) {
+        fprintf(stderr, "CrispBASIC SDL snapshot: %s\n", cb_sdl_renderer_error());
+        SDL_AtomicSet(&app.host_failed, 1);
+    }
+    exit_status = SDL_AtomicGet(&app.host_failed) ? 70 : app.program_status == CRISPBASIC_APP_CANCELLED ? 130 :
+        app.program_status >= 0 && app.program_status <= 255 ? app.program_status : 70;
+cleanup:
+    if (worker) {
+        cancel_program(&app);
+        SDL_WaitThread(worker, NULL);
+    }
+    if (old_int != SIG_ERR) signal(SIGINT, old_int);
+    if (old_term != SIG_ERR) signal(SIGTERM, old_term);
+    if (app.reply) SDL_DestroyCond(app.reply);
+    if (app.mutex) SDL_DestroyMutex(app.mutex);
+    if (initialized) cb_sdl_renderer_destroy();
+    if (close_capture(&app.vdu_file)) { perror("CrispBASIC SDL VDU capture close"); exit_status = 70; }
+    if (close_capture(&app.request_file)) { perror("CrispBASIC SDL request capture close"); exit_status = 70; }
+    return exit_status;
+}

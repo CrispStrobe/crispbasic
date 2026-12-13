@@ -1,10 +1,12 @@
-# Next compiled SDL provider
+# Compiled SDL renderer source boundary
 
-The next host step is **CBAPP-01b.1**, a Linux x64 SDL2 bootstrap with ordered
-VDU output and synchronous graphics readback. The compiled worker can now
-use [cooperative cancellation](compiled-app-host.md#cooperative-cancellation)
-when the display thread closes the window. No standalone SDL provider or
-graphical package is implemented by this inventory.
+**CBAPP-01b.1** now has a [Linux x64 SDL2 development bootstrap](compiled-app-sdl.md)
+using the source boundary below, ordered VDU output and synchronous graphics
+readback. Its main-thread display and compiled worker use
+[cooperative cancellation](compiled-app-host.md#cooperative-cancellation)
+and join before renderer destruction. This document retains the extraction
+rationale and acceptance requirements. Input/audio, reusable instances and
+graphical package delivery remain separate work.
 
 ## Checked source boundary
 
@@ -72,7 +74,7 @@ readback only after preceding VDU bytes are applied. On close, set a
 synchronized cancellation flag and wake outstanding callbacks; join the
 worker before releasing renderer/context state.
 
-Before closing CBAPP-01b.1:
+The CBAPP-01b.1 qualification requires:
 
 1. Link the generated program and provider separately. Inspect the final link
    map and symbols for the compiled entry and absence of an interpreter or

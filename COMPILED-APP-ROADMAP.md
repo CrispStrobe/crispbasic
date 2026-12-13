@@ -32,6 +32,10 @@ CBAPP-00 has an implemented supplier admission slice, described in
 [direct C callback boundary and callable entry](docs/compiled-app-host.md).
 CBAPP-02b.1 adds cooperative cancellation through a separate control entry,
 including compute-only loops and provider-owned wake/join behavior.
+CBAPP-01b.1 adds the [Linux SDL renderer development host](docs/compiled-app-sdl.md),
+with separately linked generated BASIC, ordered graphics readback and actual
+SDL event-loop cancellation. Its execution evidence is dummy/software;
+physical desktop and distribution qualification remain open.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -172,14 +176,19 @@ descriptor and negative cases are consumed by both repositories.
   callbacks with the pinned renderer, extract the required initialization
   state and identify the complete linked dependency closure. Close the
   window/pixel/input/sound acceptance below with actual SDL execution.
-  - **CBAPP-01b.1: renderer and readback.** Use the [verified extraction
-    boundary](docs/compiled-app-sdl-extraction.md) for a Linux x64 SDL2 bootstrap,
-    ordered VDU bytes and POINT/TINT/cursor/character/WIDTH readback. Admit only
-    implemented capabilities and close/join the compiled worker using the
-    controlled entry. Compare pixels and bytes with the pinned reference and
-    inspect the final dependency closure before claiming an interpreter-free
-    executable.
-  - **CBAPP-01b.2: keyboard, mouse and audio.** Add provider-owned input queues,
+  - [x] **CBAPP-01b.1: renderer and readback development bootstrap.** The
+    [development builder](docs/compiled-app-sdl.md) uses the [verified source
+    boundary](docs/compiled-app-sdl-extraction.md), owned renderer state and
+    digest-checked bitmap font extraction. Generated BASIC links separately
+    into a Linux x64 ELF with no interpreter/dispatcher symbols. Tests compare
+    exact VDU bytes, complete RGB frames and POINT/TINT/cursor/character/WIDTH
+    results with the patched pinned reference. Real SDL_QUIT events cancel
+    compute-only and pending-readback programs, with wake/join before renderer
+    destruction; AddressSanitizer checks invalid accesses. Evidence is
+    dummy/software, with system SDL dependencies and a one-run process
+    lifetime. Input/audio, physical desktop and distributable package
+    acceptance remain open. [Execution record](validation/compiled-app-sdl-20261213/README.md)
+  - [ ] **CBAPP-01b.2: keyboard, mouse and audio.** Add provider-owned input queues,
     coordinate mapping, SOUND/ENVELOPE state, cancellation of queued/waiting
     work and independent PCM/input comparisons. This completes the wider
     fixture only after the actual device/window acceptance succeeds.
@@ -194,9 +203,12 @@ descriptor and negative cases are consumed by both repositories.
   must not be hidden in this extraction. Brickwright can use SDL3 for its new
   app host through an explicit provider adapter; each provider records its
   major version and ABI, without requiring an all-at-once BBCSDL migration.
-- [ ] Link one generated C program directly to the host. Publish the exact
-  linked-component inventory. If a service still requires interpreter state,
-  keep its boundary explicit and do not claim a C-only profile for it.
+- [x] Link a renderer/readback program directly to the host and publish the
+  exact linked-component inventory. `build-receipt.json`, `app.map`, program
+  and executable symbols, ELF dependencies and resolved library hashes
+  accompany each development build. Unsupported input/audio/WAIT/resources
+  fail admission. Raw VDU services outside the renderer fail explicitly.
+  This bounded profile does not qualify the wider input/sound fixture below.
 
 **Done when:** a native app launched without Node/Python/BASIC executables
 opens a window, draws text and primitives, accepts keyboard/mouse input,
@@ -225,14 +237,18 @@ bytes, request order and sound completion with the pinned reference.
   probes cover tight loops, recursion, provider wake/join and compatibility
   with the original host ABI. Providers must wake their own blocked callbacks;
   long runtime operations have no fixed cancellation-latency guarantee.
-- [ ] **CBAPP-02b.2: renderer shutdown and reclamation.** Use the controlled
-  entry in the actual SDL worker/display protocol, release its queued work,
-  and join before context destruction. Own and reclaim BASIC allocations and
-  reset global state before admitting reusable instances or restart.
+- [ ] **CBAPP-02b.2: renderer shutdown and reclamation.** The actual SDL
+  worker/display protocol now wakes pending callbacks and joins before
+  releasing renderer-owned state, with normal/compute/readback sanitizer
+  checks. BASIC allocations and the upstream graphics scratch cache still
+  have process lifetime. Own and reclaim them and reset global state before
+  admitting reusable instances or restart; input/audio cleanup follows their
+  provider implementation.
 
-- [ ] Connect the documented generated-program entry/exit interface to the
-  actual display host. Keep synchronous BASIC semantics while the
-  platform-owned display thread remains responsive.
+- [x] Connect the documented generated-program entry/exit interface to the
+  actual Linux SDL display host. A synchronous bounded mailbox keeps byte and
+  request ordering while the main thread pumps events and presentation.
+  Other platforms and the wider input/audio lifecycle remain unqualified.
 - [ ] Define how input, timers, `WAIT`, sound, errors and cancellation cross
   the worker/event-loop boundary. Browser suspension must preserve the C
   stack; mobile suspend/resume must not restart a program silently.
