@@ -3,6 +3,21 @@
 For desktop SDK delivery, start with **native Linux ARM64 qualification of the staged SDK**. The [Linux installation replay](validation/linux-sdk-20261213/README.md) covers native x86-64 and AArch64 under QEMU.
 For debugger work, start with **verification of the mixed debugger on Brickwright's deployed site and compiler service**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
+## Native compiler host and library
+
+The [native compiler roadmap](NATIVE-COMPILER-ROADMAP.md) defines NCOMP-00–11,
+with dependencies, scoped work, conformance and artifact acceptance gates.
+Start directly with a QuickJS(-NG) spike rather than Node SEA; the embedded
+compiler is Node-free, not JavaScript-free. Keep the existing JS compiler
+and CBAPP/NA export work moving independently.
+
+- [ ] **Prove QuickJS compatibility and pin the engine (NCOMP-00).** Bundle the actual browser-safe compiler core, compare generated C and diagnostics with Node, measure latency/size/memory and document the chosen runtime.
+- [ ] **Provide a versioned C ABI and restricted compiler library (NCOMP-01/02).** Define context, ownership, errors, limits, cancellation and trusted embedded source/bytecode; prove independent compilations and resource-failure recovery.
+- [ ] **Ship a Node-free compiler CLI, then toolchain drivers (NCOMP-03/04).** Emit C first; port actual build routes separately and preserve source/target/diagnostic contracts, SDK checks and atomic output.
+- [ ] **Qualify packages and embedded consumers (NCOMP-05/06).** Differential tests, six native desktop cells, offline relocation, mobile and browser worker/FFI paths, license and release receipts. C emission does not imply local native app linkage or execution.
+- [ ] **Extract shared assets and incrementally port the compiler to C++ (NCOMP-07–10).** Keep the JS oracle, preserve C99/C89 and target semantics, and gate every parser, generator and advanced-feature slice.
+- [ ] **Adopt the JS-free native core only after parity (NCOMP-11).** Qualify the same C ABI across platforms, use a pinned supplier in Brickwright and retain explicit rollback before retiring the redundant implementation.
+
 ## Compiled graphical application export
 
 The [compiled application roadmap](COMPILED-APP-ROADMAP.md) scopes native
