@@ -115,13 +115,14 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
     const cc = options.cc ?? env.CC ?? 'cc';
     const commands = [];
     const toolOutput = [];
-    const run = (command, args, {cwd = root, input} = {}) => {
+    const run = (command, args, {cwd = root, input, binary = false} = {}) => {
         commands.push({command, args: [...args]});
-        const result = spawnSync(command, args, {cwd, env, input, encoding: 'utf8',
+        const result = spawnSync(command, args, {cwd, env, input, encoding: binary ? null : 'utf8',
             maxBuffer: 32 << 20, timeout: 120000, stdio: 'pipe'});
-        if (result.stderr) toolOutput.push({commandIndex: commands.length - 1, stderr: result.stderr});
+        const stderr = result.stderr?.toString();
+        if (stderr) toolOutput.push({commandIndex: commands.length - 1, stderr});
         if (result.error || result.signal || result.status !== 0)
-            throw failure('app-sdl-tool-failed', `${command} failed: ${result.stderr?.trim() || result.error?.message || result.signal || result.status}`, 'toolchain');
+            throw failure('app-sdl-tool-failed', `${command} failed: ${stderr?.trim() || result.error?.message || result.signal || result.status}`, 'toolchain');
         return result.stdout;
     };
     const pkgConfig = options.pkgConfig ?? env.PKG_CONFIG ?? 'pkg-config';
@@ -153,7 +154,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const entry = lock.files.find(file => file.path === path);
         if (!entry) throw failure('app-sdl-source-integrity', `Missing upstream identity for ${path}`, 'inputs');
         let bytes;
-        try { bytes = isGit ? Buffer.from(run('git', ['-C', upstream, 'show', `${lock.commit}:${path}`]), 'utf8') : readFileSync(join(upstream, path)); }
+        try { bytes = isGit ? run('git', ['-C', upstream, 'show', `${lock.commit}:${path}`], {binary: true}) : readFileSync(join(upstream, path)); }
         catch (error) { throw failure('app-sdl-source-unavailable', `Cannot read pinned ${path}: ${error.message}`, 'inputs'); }
         if (digest(bytes) !== entry.sha256) throw failure('app-sdl-source-integrity', `Pinned SDL source SHA-256 mismatch: ${path}`, 'inputs');
         originals.set(path, bytes);
