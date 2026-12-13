@@ -11,7 +11,10 @@
  * compiled worker before destroying this state. */
 int cb_sdl_renderer_init(const char *title, int software);
 int cb_sdl_renderer_write_byte(uint8_t byte);
-int cb_sdl_renderer_request(int32_t operation, const int32_t *args,
+struct cb_sdl_input;
+void cb_sdl_renderer_resize(int width, int height);
+int cb_sdl_renderer_request(struct cb_sdl_input *input, int32_t operation,
+                            const int32_t *args,
                             int32_t count, int32_t *results,
                             int32_t result_count);
 int cb_sdl_renderer_present(void);

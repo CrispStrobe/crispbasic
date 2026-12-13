@@ -9,15 +9,20 @@ const descriptor = {schemaVersion: 1, id: 'org.crispbasic.renderertest', name: '
     capabilities: ['bbc.vdu', 'clock'], resources: []};
 const plan = (source, extra = {}) => prepareCompiledApp({descriptor: {...descriptor, ...extra}, source, host: 'direct-c-v1'});
 
-test('SDL admission accepts graphics, keyboard and waits but refuses unimplemented services', () => {
+test('SDL admission accepts graphics, keyboard, mouse and waits but refuses unimplemented services', () => {
     const valid = plan('10 MODE 8\n20 PRINT POINT(0,0),TINT(0,0),POS,VPOS,GET(0,0),WIDTH("ABC"),TIME\n30 END\n');
     assert.equal(requireCompiledAppSDLProfile(valid), valid);
     for (const [source, capability] of [
         ['10 INPUT A$\n', 'bbc.keyboard'],
-        ['10 MOUSE X,Y,B\n', 'bbc.mouse'], ['10 SOUND 1,-15,100,10\n', 'bbc.sound']]) {
+        ['10 SOUND 1,-15,100,10\n', 'bbc.sound']]) {
         assert.throws(() => requireCompiledAppSDLProfile(plan(source, {capabilities: [...descriptor.capabilities, capability]})),
             {code: 'unsupported-app-sdl-capability'});
     }
+    const mouse = plan('10 MOUSE ON 130\n20 MOUSE TO 1,2\n30 MOUSE X,Y,B\n40 MOUSE OFF\n',
+        {capabilities: ['bbc.vdu', 'bbc.mouse']});
+    assert.equal(requireCompiledAppSDLProfile(mouse), mouse);
+    assert.deepEqual(mouse.requirements.graphics.operations, [5, 10, 11, 12]);
+    assert.throws(() => plan('10 MOUSE X,Y,B\n'), {code: 'missing-app-capability'});
     const keyboard = plan('10 PRINT GET,INKEY(0),INKEY(-66),INKEY(-10),INKEY(-255)\n20 WAIT 1\n30 WAIT\n40 END\n',
         {capabilities: [...descriptor.capabilities, 'bbc.keyboard']});
     assert.equal(requireCompiledAppSDLProfile(keyboard), keyboard);

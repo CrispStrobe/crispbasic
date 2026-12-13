@@ -58,6 +58,7 @@ const controlledAppFiles = new Set(['examples/compiler/compiled-app-cancel.bas']
 // This graphical example needs SDL keyboard state and deliberately waits
 // for Q or window close. The four ordinary census targets have no such host.
 const keyboardApp = 'examples/compiler/compiled-app-input.bas';
+const mouseApp = 'examples/compiler/compiled-app-mouse.bas';
 const controlledAppRequirement = () => ({status: 'unavailable-host-feature',
     reason: 'Requires the controlled direct C application entry. ' +
         'tests/compiled-app-cancellation-native.test.mjs executes this deliberate endless loop ' +
@@ -123,6 +124,7 @@ const compilerRefusals = new Map([
     ['interpreter:fixed line input and byte input', {code: 'unsupported-graphics-target', line: 3, token: 'graphics host'}],
     ...[...graphicsFiles].map(([filename, line]) => [`file:${filename}`,
         {code: 'unsupported-graphics-target', line, token: 'graphics host'}]),
+    [`file:${mouseApp}`, {code: 'unsupported-graphics-target', line: 4, column: 1, token: 'MOUSE'}],
     [`file:${keyboardApp}`, {code: 'unsupported-graphics-target', line: 8, column: 6, token: 'INKEY'}],
     // The function-key fixture now inspects the renderer's pending expansion
     // byte. The VDU read is rejected before the ordinary graphics-host gate
@@ -232,6 +234,9 @@ function expectedOutcome(fixture, backend) {
 
 export async function referenceRun(fixture, backend, options) {
     if (controlledAppFiles.has(fixture.sourcePath)) return controlledAppRequirement();
+    if (fixture.sourcePath === mouseApp) return {status: 'unavailable-host-feature',
+        reason: 'Requires the direct SDL mouse provider. tests/compiled-app-sdl-input.test.mjs ' +
+            'builds the paint example and verifies controlled window close.'};
     if (fixture.sourcePath === keyboardApp) return {status: 'unavailable-host-feature',
         reason: 'Requires the direct SDL keyboard and wait provider. tests/compiled-app-sdl-input.test.mjs ' +
             'builds the descriptor and executes the original program with controlled window close.'};
@@ -380,6 +385,7 @@ export async function auditCorpus(options = {}) {
             ...(fixture.logicalPins ? {host: 'static-logical-pins'} : {}),
             ...(starterSDLFiles.has(fixture.sourcePath) ? {host: 'full-sdl'} : {}),
             ...(controlledAppFiles.has(fixture.sourcePath) ? {host: 'controlled-direct-c'} : {}),
+            ...(fixture.sourcePath === mouseApp ? {host: 'direct-sdl-mouse'} : {}),
             ...(fixture.sourcePath === keyboardApp ? {host: 'direct-sdl-keyboard'} : {}),
             preparation: {}, references: {}, compiler: {}};
         report.fixtures.push(entry);

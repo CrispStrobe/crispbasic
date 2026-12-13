@@ -13,6 +13,7 @@ struct cb_sdl_input {
     uint8_t bytes[256];
     uint8_t read_index, write_index;
     uint8_t held[SDL_NUM_SCANCODES];
+    int mouse_x, mouse_y;
     uint32_t mouse_buttons;
     int escape_pending;
 };

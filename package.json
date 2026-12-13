@@ -108,7 +108,7 @@
     "test:compiled-app": "node --test tests/compiled-app-descriptor.test.mjs tests/compiled-app-source.test.mjs tests/compiled-app-project.test.mjs tests/compiled-app-cli.test.mjs tests/compiled-app-host.test.mjs tests/compiled-app-sdl-fonts.test.mjs tests/compiled-app-sdl-build.test.mjs",
     "test:compiled-app:native": "node --test tests/compiled-app-native.test.mjs tests/compiled-app-direct-native.test.mjs tests/compiled-app-cancellation-native.test.mjs",
     "build:compiled-app:sdl": "node scripts/build-compiled-app-sdl.mjs",
-    "test:compiled-app:sdl": "node --test --test-concurrency=1 tests/compiled-app-sdl-fonts.test.mjs tests/compiled-app-sdl-build.test.mjs tests/compiled-app-sdl-input-map.test.mjs tests/compiled-app-sdl.test.mjs tests/compiled-app-sdl-input.test.mjs"
+    "test:compiled-app:sdl": "node --test --test-concurrency=1 tests/compiled-app-sdl-fonts.test.mjs tests/compiled-app-sdl-build.test.mjs tests/compiled-app-sdl-input-map.test.mjs tests/compiled-app-sdl-mouse-map.test.mjs tests/compiled-app-sdl.test.mjs tests/compiled-app-sdl-input.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

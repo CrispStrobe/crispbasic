@@ -29,6 +29,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 #include "renderer.h"
+#include "input.h"
+#include "mouse.h"
 #include <SDL_ttf.h>
 #include <limits.h>
 #include <stddef.h>
@@ -85,6 +87,8 @@ extern int getwid_(int, char *);
 extern void flip7(void);
 
 static SDL_Texture *screen;
+static SDL_Cursor *owned_cursor, *original_cursor;
+static int original_visibility = -1;
 static SDL_threadID owner_thread;
 static int sdl_started, ttf_started;
 static uint8_t vdu_queue[11];
@@ -167,6 +171,8 @@ int cb_sdl_renderer_init(const char *title, int software)
         goto failed;
     }
     ttf_started = 1;
+    original_cursor = SDL_GetCursor();
+    original_visibility = SDL_ShowCursor(SDL_QUERY);
     SDL_GetVersion(&version);
     platform = ((unsigned)version.major << 24) |
         ((unsigned)version.minor << 16) | ((unsigned)version.patch << 8) | 1u;
@@ -353,7 +359,69 @@ static int32_t packed_character(int x, int y)
     return (int32_t)packed;
 }
 
-int cb_sdl_renderer_request(int32_t operation, const int32_t *args,
+/* Use the same rectangle for both painting and hit testing, including
+ * immediately after a MODE or resize, before the next display refresh. */
+static SDL_Rect destination_rect(void)
+{
+    float scale = (float)zoom / 32768.0f;
+    return (SDL_Rect){(int)(-panx * scale), (int)(-pany * scale),
+        (int)(sizex * scale), (int)(sizey * scale)};
+}
+
+void cb_sdl_renderer_resize(int width, int height)
+{
+    int wx = 0, wy = 0, px = 0, py = 0;
+    int64_t w, h;
+    if (ready() || width <= 0 || height <= 0 || sizex <= 0 || sizey <= 0) return;
+    SDL_GetWindowSize(hwndProg, &px, &py);
+    SDL_GL_GetDrawableSize(hwndProg, &wx, &wy);
+    if (px <= 0 || py <= 0 || wx <= 0 || wy <= 0) return;
+    /* Desktop BBCSDL fits and centres the display, with 1:1 minimum zoom.
+     * As in its resize handler, apply the integer drawable ratio first. */
+    w = (int64_t)width * (wx / px);
+    h = (int64_t)height * (wy / py);
+    if (w <= 0 || h <= 0 || w > XSCREEN || h > YSCREEN) return;
+    zoom = (unsigned)(w * sizey > h * sizex ? 32768 * h / sizey : 32768 * w / sizex);
+    if (zoom < 32768) zoom = 32768;
+    panx = (int)((sizex - 32768 * w / zoom) / 2);
+    pany = (int)((sizey - 32768 * h / zoom) / 2);
+    bChanged = 1;
+}
+
+static struct cb_sdl_mouse_view mouse_view(void)
+{
+    struct cb_sdl_mouse_view view = {destination_rect(), sizex, sizey,
+        offsetx, offsety, origx, origy, 0, 0, 0, 0};
+    /* SDL_GetRendererOutputSize here would measure the backing texture. */
+    SDL_GetWindowSize(hwndProg, &view.ptsx, &view.ptsy);
+    SDL_GL_GetDrawableSize(hwndProg, &view.winx, &view.winy);
+    return view;
+}
+
+static int show_pointer(int type)
+{
+    int mapped = cb_sdl_mouse_cursor(type);
+    SDL_Cursor *next;
+    if (mapped < 0 || mapped >= SDL_NUM_SYSTEM_CURSORS)
+        return fail("Unsupported MOUSE ON cursor type");
+    next = SDL_CreateSystemCursor((SDL_SystemCursor)mapped);
+    if (next) {
+        SDL_SetCursor(next);
+        if (owned_cursor) SDL_FreeCursor(owned_cursor);
+        owned_cursor = next;
+    } else if (SDL_GetDefaultCursor()) {
+        return sdl_fail("Cannot create SDL system cursor");
+    } else {
+        /* Headless SDL drivers have visibility state but no cursor image. */
+        fprintf(stderr, "CrispBASIC SDL: no system cursors on %s, visibility only.\n",
+            SDL_GetCurrentVideoDriver());
+    }
+    if (SDL_ShowCursor(SDL_ENABLE) < 0) return sdl_fail("Cannot show SDL cursor");
+    return 0;
+}
+
+int cb_sdl_renderer_request(struct cb_sdl_input *input, int32_t operation,
+                            const int32_t *args,
                             int32_t count, int32_t *results,
                             int32_t result_count)
 {
@@ -369,6 +437,37 @@ int cb_sdl_renderer_request(int32_t operation, const int32_t *args,
         results[0] = operation == 1 ? nearest_colour(args[0], args[1]) :
             operation == 2 ? pixel_colour(args[0], args[1]) : packed_character(args[0], args[1]);
         return 0;
+    case 5: {
+        struct cb_sdl_mouse_view view;
+        if (!input || count != 0 || result_count != 3)
+            return fail("Invalid MOUSE request shape");
+        view = mouse_view();
+        if (cb_sdl_mouse_read(&view, input->mouse_x, input->mouse_y,
+                input->mouse_buttons, results))
+            return fail("Invalid MOUSE geometry");
+        return 0;
+    }
+    case 10:
+        if (count != 1 || result_count != 0) return fail("Invalid MOUSE ON request shape");
+        return show_pointer(args[0]);
+    case 11:
+        if (count != 0 || result_count != 0) return fail("Invalid MOUSE OFF request shape");
+        if (SDL_ShowCursor(SDL_DISABLE) < 0) return sdl_fail("Cannot hide SDL cursor");
+        return 0;
+    case 12: {
+        struct cb_sdl_mouse_view view;
+        int position[2];
+        if (!input || count != 2 || result_count != 0)
+            return fail("Invalid MOUSE TO request shape");
+        view = mouse_view();
+        if (cb_sdl_mouse_warp(&view, args[0], args[1], position))
+            return fail("Invalid MOUSE TO geometry");
+        SDL_WarpMouseInWindow(hwndProg, position[0], position[1]);
+        /* A compositor may constrain or defer the warp. Sample SDL's actual
+         * position now and consume any later motion on the next event pump. */
+        SDL_GetMouseState(&input->mouse_x, &input->mouse_y);
+        return 0;
+    }
     case 13:
     case 14:
         if (count != 0 || result_count != 1)
@@ -457,10 +556,7 @@ int cb_sdl_renderer_present(void)
         bChanged = 1;
     }
     source = (SDL_Rect){offsetx, offsety, sizex, sizey};
-    destination.x = -(int)((int64_t)panx * zoom / 32768);
-    destination.y = -(int)((int64_t)pany * zoom / 32768);
-    destination.w = (int)((int64_t)sizex * zoom / 32768);
-    destination.h = (int)((int64_t)sizey * zoom / 32768);
+    destination = destination_rect();
     SDL_GetRenderDrawColor(memhdc, &red, &green, &blue, &alpha);
     if (SDL_SetRenderTarget(memhdc, NULL) != 0)
         return sdl_fail("Cannot select SDL window target");
@@ -518,6 +614,14 @@ void cb_sdl_renderer_destroy(void)
             TTFcache[i] = NULL;
         }
     }
+    if (owned_cursor) {
+        SDL_SetCursor(original_cursor ? original_cursor : SDL_GetDefaultCursor());
+        SDL_FreeCursor(owned_cursor);
+        owned_cursor = NULL;
+    }
+    original_cursor = NULL;
+    if (original_visibility >= 0) SDL_ShowCursor(original_visibility);
+    original_visibility = -1;
     if (hfont) TTF_CloseFont(hfont);
     hfont = NULL;
     if (screen) SDL_DestroyTexture(screen);

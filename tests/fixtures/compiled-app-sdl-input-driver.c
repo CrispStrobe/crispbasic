@@ -13,7 +13,7 @@ struct probe {
     const char *scenario;
     uint64_t sequence;
     Uint32 pending_since;
-    int sent, failed, emit, escaped;
+    int sent, failed, emit, escaped, mouse_step;
 };
 
 static void push(struct probe *probe, SDL_Event *event) {
@@ -78,6 +78,67 @@ static void batch(struct probe *probe, Uint32 window) {
     tap(probe, window, SDL_SCANCODE_BACKSPACE, SDLK_BACKSPACE, 0);
 }
 
+/* GET is a barrier. Enqueue the byte last so that MOUSE always samples
+ * after the requested events, even when SDL splits a batch across pumps. */
+static void mouse_batch(struct probe *probe, Uint32 window) {
+    SDL_Event event;
+    SDL_zero(event);
+    switch (++probe->mouse_step) {
+    case 1:
+        event.type = SDL_MOUSEMOTION;
+        event.motion.windowID = window;
+        event.motion.x = 17;
+        event.motion.y = 22;
+        event.motion.state = SDL_BUTTON_LMASK | SDL_BUTTON_X1MASK;
+        push(probe, &event);
+        event.motion.windowID = window + 1;
+        event.motion.x = 555;
+        event.motion.state = SDL_BUTTON_RMASK;
+        push(probe, &event);
+        break;
+    case 2:
+    case 3:
+        event.type = probe->mouse_step == 2 ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+        event.button.windowID = window;
+        event.button.x = 40;
+        event.button.y = 51;
+        event.button.button = probe->mouse_step == 2 ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
+        push(probe, &event);
+        event.button.windowID = window + 1;
+        event.button.x = 120;
+        event.button.button = SDL_BUTTON_X2;
+        push(probe, &event);
+        break;
+    case 4:
+        focus_loss(probe, window);
+        break;
+    case 5:
+        /* 640x512 in a 1100x768 display uses 1.5x scale and a centred
+         * horizontal margin. Check that a foreign resize has no effect. */
+        event.type = SDL_WINDOWEVENT;
+        event.window.event = SDL_WINDOWEVENT_RESIZED;
+        event.window.windowID = window;
+        event.window.data1 = 1100;
+        event.window.data2 = 768;
+        push(probe, &event);
+        event.window.windowID = window + 1;
+        event.window.data1 = 640;
+        event.window.data2 = 512;
+        push(probe, &event);
+        SDL_zero(event);
+        event.type = SDL_MOUSEMOTION;
+        event.motion.windowID = window;
+        event.motion.x = 220;
+        event.motion.y = 151;
+        event.motion.state = SDL_BUTTON_MMASK;
+        push(probe, &event);
+        break;
+    default:
+        probe->failed = 1;
+    }
+    text(probe, window, "M");
+}
+
 static void pump(void *context, uint32_t window, int32_t operation,
         uint64_t sequence) {
     struct probe *probe = context;
@@ -92,6 +153,13 @@ static void pump(void *context, uint32_t window, int32_t operation,
     elapsed = SDL_GetTicks() - probe->pending_since;
     if (!strcmp(probe->scenario, "batch") && sequence == 1 && operation == 4) {
         batch(probe, window);
+    } else if (!strcmp(probe->scenario, "mouse") && operation == 4) {
+        if (SDL_ShowCursor(SDL_QUERY) != (probe->mouse_step ? SDL_ENABLE : SDL_DISABLE))
+            probe->failed = 1;
+        if (probe->mouse_step && !strcmp(SDL_GetCurrentVideoDriver(), "x11") &&
+                (!SDL_GetCursor() || SDL_GetCursor() == SDL_GetDefaultCursor()))
+            probe->failed = 1;
+        mouse_batch(probe, window);
     } else if (!strcmp(probe->scenario, "held")) {
         switch (sequence) {
             case 1: key(probe, window, SDL_KEYDOWN, SDL_SCANCODE_A, SDLK_a, 0); break;

@@ -15,15 +15,15 @@ import {extractCompiledAppSDLFonts} from './compiled-app-sdl-fonts.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const failure = (code, message, stage = 'host') => new CompiledAppError(code, message, {stage});
-const supportedOperations = new Set([1, 2, 3, 4, 6, 13, 14, 15, 16, 21]);
-const supportedCapabilities = new Set(['bbc.vdu', 'bbc.keyboard', 'clock']);
+const supportedOperations = new Set([1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 21]);
+const supportedCapabilities = new Set(['bbc.vdu', 'bbc.keyboard', 'bbc.mouse', 'clock']);
 const rendererSources = ['bbcvdu', 'bbcvtx', 'flood', 'SDL2_gfxPrimitives', 'SDL2_rotozoom'];
 const upstreamPaths = ['licence.txt', 'src/bbdata_x86_64.nas', 'src/bbcmos.c', 'src/bbcsdl.c',
     ...rendererSources.map(name => `src/${name}.c`),
     ...['BBC.h', 'bbcsdl.h', 'version.h', 'SDL2_gfxPrimitives.h', 'SDL2_gfxPrimitives_font.h',
         'SDL2_rotozoom.h', 'SDL_stbimage.h', 'stb_image.h', 'dr_mp3.h'].map(name => `include/${name}`)];
 const localPaths = ['sdl/app/main.c', 'sdl/app/host.c', 'sdl/app/host.h',
-    'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/app/input.c', 'sdl/app/input.h',
+    'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/app/input.c', 'sdl/app/input.h', 'sdl/app/mouse.h',
     'sdl/patch-upstream.mjs', 'sdl/upstream.lock.json',
     'scripts/compiled-app-sdl-build.mjs', 'scripts/compiled-app-sdl-fonts.mjs'];
 const forbiddenSymbols = new Set(['basic', 'expr', 'lexan', 'xeq', 'error', 'trap',
@@ -38,7 +38,7 @@ export function requireCompiledAppSDLProfile(plan) {
         throw failure('unsupported-app-sdl-profile', 'The SDL development host requires direct-c-v1, bbc-aot-v1, Linux x64 and control ABI 1');
     const capabilities = new Set([...plan.descriptor.capabilities, ...plan.requirements.capabilities]);
     for (const capability of capabilities) if (!supportedCapabilities.has(capability))
-        throw failure('unsupported-app-sdl-capability', `The SDL development provider does not implement ${capability}; mouse coordinates and audio remain CBAPP-01b.2`);
+        throw failure('unsupported-app-sdl-capability', `The SDL development provider does not implement ${capability}`);
     if (plan.requirements.input !== 'none')
         throw failure('unsupported-app-sdl-capability', 'The SDL development provider supports typed GET/INKEY, but has no INPUT byte stream');
     for (const operation of plan.requirements.graphics.operations) if (!supportedOperations.has(operation))
@@ -242,7 +242,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const retainedDecoders = [...new Set(names.map(symbol => symbol.name).filter(name => /^(stbi_|drmp3_)/.test(name)))];
         const receipt = {
             schemaVersion: 1, format: 'crispbasic-compiled-app-sdl-build', target: 'linux-x64',
-            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v1',
+            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v2',
             upstreamCommit: lock.commit, sourceInputs, localInputs, fonts: fonts.tables,
             compiledSources: ['program.c', 'build/fonts.c',
                 ...['main', 'host', 'renderer', 'input'].map(name => `build/local/sdl/app/${name}.c`),
@@ -255,6 +255,10 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
             input: {queueCapacity: 255, overflow: 'drop-newest', text: 'SDL UTF-8 bytes',
                 heldKeys: 'pinned BBCSDL negative INKEY map; mouse buttons included',
                 escape: 'BASIC error 17 at the next typed request; default entry fails without a handler',
+                mouse: {position: 'window points to drawable pixels to BBC graphics units',
+                    buttons: 'left=4, middle=2, right=1, X1=8, X2=16',
+                    warp: 'SDL_WarpMouseInWindow, subject to display driver constraints',
+                    cursor: 'SDL system cursors and BBC aliases, visibility only on cursorless drivers'},
                 lineInput: false},
             waits: {unit: 'centiseconds', milliseconds: 'uint32 multiplication by 10',
                 negative: 'yield', zero: 'at least one millisecond',
@@ -277,7 +281,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
             commands, readiness: {nativeExecutable: true, nativePackage: false,
                 desktopWindowQualified: false, resourceDelivery: false, reusableInstances: false},
             limitations: ['Development executable with system SDL dependencies; no distribution package',
-                'INPUT line editing, MOUSE coordinates/cursor control, audio and resource delivery are unavailable',
+                'INPUT line editing, audio and resource delivery are unavailable',
                 'Physical keyboard layouts, IME composition and desktop input remain unqualified',
                 'Single invocation per process; BASIC allocations are reclaimed only by process exit',
                 'A successful build does not establish display, pixel, cancellation or desktop execution evidence']

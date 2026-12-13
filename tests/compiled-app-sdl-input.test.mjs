@@ -46,7 +46,7 @@ function sanitizedOptions() {
         env: {ASAN_OPTIONS: 'detect_leaks=0:abort_on_error=1:symbolize=0'}};
 }
 
-async function build(source, name, record, {hook = false, sanitized = false, example} = {}) {
+async function build(source, name, record, {hook = false, sanitized = false, example, mouse = false} = {}) {
     await mkdir(output, {recursive: true});
     const directory = await mkdtemp(join(output, name + '-'));
     const descriptorPath = example ?? join(directory, 'app.json');
@@ -57,7 +57,7 @@ async function build(source, name, record, {hook = false, sanitized = false, exa
         await writeFile(join(directory, 'program.bas'), source, 'latin1');
         await writeFile(descriptorPath, JSON.stringify({schemaVersion: 1, id: 'org.crispbasic.input.' + name,
             name: 'SDL input ' + name, entry: 'program.bas', profile: 'bbc-aot-v1', target: 'linux-x64',
-            numericProfile: 'binary64', encoding: 'latin1', capabilities: ['bbc.vdu', 'bbc.keyboard', 'clock'],
+            numericProfile: 'binary64', encoding: 'latin1', capabilities: ['bbc.vdu', 'bbc.keyboard', 'clock', ...(mouse ? ['bbc.mouse'] : [])],
             resources: [], build: {optimization: '1'}}));
     }
     const built = join(directory, 'build'), options = sanitized ? sanitizedOptions() : {};
@@ -170,6 +170,57 @@ verify('the shipped keyboard example runs as a relocated unmodified ELF and clos
     assert.deepEqual(actual.requests.at(-1).results, []);
 });
 
+verify('the shipped paint example relocates, samples the mouse and closes with its cursor active', async (_t, record) => {
+    const app = await build(null, 'paint', record, {example: join(root, 'examples/compiler/compiled-app-mouse.json')});
+    const actual = await run(app, 'close-paint', 130, ['--close-on-request', '6']);
+    assert.equal(record.productionExecutableSha256, record.executedExecutableSha256);
+    assert.equal(record.testHook, false);
+    assert.equal(record.build.provider, 'sdl2-renderer-input-v2');
+    assert.ok(record.build.localInputs.some(file => file.path === 'sdl/app/mouse.h'));
+    assert.match(actual.text, /Left draws\. Right erases/);
+    assert.deepEqual(actual.requests.map(({operation, args}) => [operation, ...args]),
+        [[10, 3], [12, 640, 512], [5], [3, 0], [6, 1]]);
+    assert.equal(actual.requests[2].results.length, 3);
+    assert.equal(actual.requests.at(-1).status, -3);
+    const cancelled = await run(app, 'close-mouse', 130, ['--close-on-request', '5']);
+    assert.equal(cancelled.requests.at(-1).operation, 5);
+    assert.equal(cancelled.requests.at(-1).status, -3);
+    assert.deepEqual(cancelled.requests.at(-1).results, []);
+});
+
+verify('MOUSE TO, graphics origin and POINT agree with the pinned SDL interpreter', async (t, record) => {
+    const source = 'MODE 8\nOFF\nMOUSE OFF\nWAIT 3\nMOUSE TO 201,301\nWAIT 3\n' +
+        'MOUSE x%,y%,b%\nGCOL 0,2\nRECTANGLE FILL 190,290,20,20\n' +
+        'PRINT "|MOUSE|";x%;",";y%;",";b%;",";POINT(x%,y%)\n' +
+        'ORIGIN 101,-11\nMOUSE x%,y%,b%\nPRINT "|ORIGIN|";x%;",";y%;",";POINT(x%,y%)\n' +
+        'MOUSE TO -41,101\nWAIT 3\nMOUSE x%,y%,b%\nPRINT "|WARP|";x%;",";y%;",";b%\nEND\n';
+    const app = await build(source, 'warp', record, {mouse: true});
+    const actual = await run(app, 'warp');
+    assert.match(actual.text, /\|MOUSE\|200,300,0,2\r\n/);
+    assert.match(actual.text, /\|ORIGIN\|99,311,2\r\n\|WARP\|-41,101,0\r\n/);
+    assert.deepEqual(actual.requests.filter(r => r.operation === 5).map(r => r.results),
+        [[200, 300, 0], [99, 311, 0], [-41, 101, 0]]);
+    await reference(t, app, actual, source);
+});
+
+verify('MOUSE and held keys share window-scoped events across cursor changes, focus loss and resize', async (_t, record) => {
+    // The test driver queues motion/button/focus events followed by 'M'.
+    // GET consumes that byte only after all preceding SDL events were read.
+    const source = 'MODE 8\nORIGIN 10,20\nMOUSE OFF\nWAIT 3\n' +
+        'FOR i%=1 TO 5\nIF i%=2 THEN MOUSE ON 130\nIF i%=3 THEN MOUSE ON 135\n' +
+        'IF i%=4 THEN MOUSE ON\nk%=GET\nMOUSE x%,y%,b%\n' +
+        'PRINT "|EVENT|";k%;",";b%;",";INKEY(-10);",";INKEY(-11);",";INKEY(-12)\nNEXT\nEND\n';
+    const app = await build(source, 'mouse', record, {mouse: true, hook: true, sanitized: true});
+    const actual = await run(app, 'mouse');
+    assert.deepEqual(actual.requests.filter(r => r.operation === 5).map(r => r.results),
+        [[24, 958, 12], [70, 900, 13], [70, 900, 9], [70, 900, 0], [190, 802, 2]]);
+    assert.deepEqual(actual.requests.filter(r => r.operation === 10).map(r => r.args), [[130], [135], [0]]);
+    assert.deepEqual(actual.text.match(/\|EVENT\|[^\r]+/g), [
+        '|EVENT|77,12,-1,0,0', '|EVENT|77,13,-1,0,-1', '|EVENT|77,9,0,0,-1',
+        '|EVENT|77,0,0,0,0', '|EVENT|77,2,0,-1,0']);
+    assert.ok(actual.requests.every(request => request.status === 0));
+});
+
 verify('SDL text and control keys reach compiled GET in order and match the pinned interpreter', async (t, record) => {
     const source = 'PRINT "|KEYS|";\nFOR i%=1 TO 9\nk%=GET:PRINT;k%;",";\nNEXT\n' +
         'PRINT\nPRINT "|EMPTY|";INKEY(0);",";LEN(INKEY$(0));",";INKEY(-66);",";INKEY(-255)\nEND\n';
@@ -266,6 +317,8 @@ after(async () => {
     await mkdir(output, {recursive: true});
     const sources = ['tests/compiled-app-sdl-input.test.mjs', 'tests/fixtures/compiled-app-sdl-input-driver.c',
         'examples/compiler/compiled-app-input.bas', 'examples/compiler/compiled-app-input.json',
+        'examples/compiler/compiled-app-mouse.bas', 'examples/compiler/compiled-app-mouse.json',
+        'sdl/app/mouse.h', 'sdl/app/renderer.c', 'sdl/app/renderer.h',
         'sdl/app/host.c', 'sdl/app/host.h', 'sdl/app/input.c', 'sdl/app/input.h', 'scripts/compiled-app-sdl-build.mjs'];
     const sourceInputs = Object.fromEntries(await Promise.all(sources.map(async path => [path, digest(await readFile(join(root, path)))])));
     await writeFile(join(output, 'qualification.json'), JSON.stringify({schemaVersion: 1,
@@ -273,7 +326,7 @@ after(async () => {
         passed: records.length > 0 && records.every(record => record.status === 'passed'),
         host: {platform: process.platform, architecture: process.arch, node: process.version},
         display: displayEnv, referenceRequired: requireReference, referenceAvailable,
-        referenceComplete: records.filter(record => record.reference).length === 2,
+        referenceComplete: records.filter(record => record.reference?.executed).length === 3,
         scope: 'Linux x64 SDL2 synthetic events and software display; no physical input/audio, restart or package qualification',
         sourceInputs, tests: records}, null, 2) + '\n');
 });
