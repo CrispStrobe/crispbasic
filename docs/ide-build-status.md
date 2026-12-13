@@ -373,6 +373,21 @@ With SDL's dummy driver, the updated package saved and reopened the
 exact 233-byte edit, ran it by tapping the file entry, and passed the
 rename, copy, paste, delete and new-folder checks.
 
+### Compiled IDEs on Wayland
+
+The relocated Linux x64 package ran under headless Weston 13 on the VPS
+with Pixman for the compositor and Mesa llvmpipe for the clients. The
+SDLIDE UI probe used a 960 × 600 output. It checked the File and Run
+menus in both themes, the focus outline, the disabled Save icon and the
+PRINT tooltip.
+
+At 640 × 500, both editors saved the exact 233-byte edit and matched the
+reference child bitmap. SDLIDE exited with status 0 after Run, and
+TouchIDE returned the fixture's status 7 after CHAIN. A startup trace
+confirmed that SDLIDE, its Run child and TouchIDE all used the native
+Wayland driver with `SDL_FRAMEBUFFER_ACCELERATION` unset. Input was
+injected through SDL during these headless checks.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic
