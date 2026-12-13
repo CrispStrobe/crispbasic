@@ -17,6 +17,7 @@ All standalone shell commands below and in the linked manuals are relative to th
 | Step through a compiled native program and inspect scalars or array elements | [Native source debug protocol](debug-protocol.md), [debugger architecture](../ARCHITECTURE.md#2-source-debugger) |
 | Verify the source package before a release | [Package inventory and release gates](ci.md#verify-the-source-package-before-a-release) |
 | Package a graphical BASIC application | [Linux/macOS/Windows SDL bundles](../SDL-BUNDLING.md), [offline HTML bundles](../SDL-WEB.md) |
+| Deliver compiled graphical apps on desktop, mobile and web | [Compiled application roadmap](../COMPILED-APP-ROADMAP.md), [active export tasks](../PLAN.md#compiled-graphical-application-export) |
 | Build the graphical runtime, stage/run unchanged SDLIDE or investigate whole-IDE compilation | [IDE build and compilation status](ide-build-status.md), [pinned resource inventory](../ide/resources.lock.json) |
 | Build a native desktop executable or assess release readiness | [C99 compilation](workflows.md#compile-to-c-and-native-code), [platform matrix](../PLATFORM-SUPPORT.md), [versioned delivery milestone](ack-em-roadmap.md#em44-and-desktop-delivery-milestone) |
 | Package a console application | [Headless bundles](../BUNDLING.md) |

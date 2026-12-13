@@ -1,0 +1,361 @@
+# Compiled graphical application roadmap
+
+## Goal and scope
+
+Deliver graphical applications whose authored program is compiled ahead of
+time, with native packages for Linux, macOS, Windows, Android and iOS, and a
+compiled WebAssembly application for the web. The application opens its own
+window or browser canvas, handles input and sound, and carries its declared
+resources. A recipient does not need Brickwright, Node.js, Python, a BASIC
+installation or a C compiler to run a native package.
+
+This plan owns the CrispBASIC compiler, BBC graphics host, application SDK and
+packager work. Brickwright owns Blocks/pseudocode semantics, its shared app
+runtime and the export UI in the [native application compilation
+roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md).
+The two repositories qualify the complete path using immutable supplier pins.
+SDL supplies display, input and audio services; it is not an intermediate
+source language. BBCSDL is also the existing interpreter/reference host.
+
+The initial compiled route is supported BASIC to CrispBASIC C99 to Clang and
+the target SDK, linked with the application host. Brickwright may lower a
+qualified pseudocode subset to that BASIC route, or compile its own generated
+C against a separately specified app runtime. BBC VDU/graphics support alone
+does not implement Scratch sprites, costumes, broadcasts or concurrent scripts.
+CrispLLVM can provide a qualified browser C-to-Wasm toolchain; target SDK and
+linking evidence are required before advertising any additional output there.
+ACK remains useful for its separate compact/retro and future native targets;
+its current C89 subset is not a prerequisite for rich C99 graphical delivery.
+
+All CBAPP tasks below are open. Existing implementations and observations in
+the next section are starting evidence, not completion of general app export.
+Task IDs describe work in this repository; they do not replace P19/P20, SC,
+EM or W64 acceptance in the [shared roadmap](docs/ack-em-roadmap.md).
+
+## Starting evidence, 13 December 2026
+
+Inspected source: `dce4f8bca704db539fd8dd28820550980f01f828`.
+
+| Existing route | What it establishes | Remaining app-export work |
+| --- | --- | --- |
+| Independent C99 compiler and native artifact validation | Supported BASIC produces executable C, with actual ELF, Mach-O and PE qualification on declared desktop cells | A general graphical application descriptor, host linkage and distributable app package |
+| `runCompiledNativeSDL` | Compiled application exchanges ordered VDU and typed requests with the pinned SDL renderer | The public runner uses Node and a separate renderer process; it is a development interface |
+| IDE-specific in-process previews | Generated editor code runs in a shared library, with a compiled worker and a memory bridge to BBCSDL on desktop platforms | The fixed dispatcher is still BASIC executed by the full BBCSDL host; this is not yet a general C-only graphics host or public app SDK |
+| SDL interpreter bundles | Native and web packages include BASIC, a verified interpreter/runtime, explicit assets and notices | Preserve this compatibility route as interpreter-backed packaging; do not report it as AOT compilation |
+| Compiled WASM sessions and `createSDLStream` | Compiled logic can use live graphics, input, sound and readback through the versioned browser host | Standalone compiled-app export, lifecycle and resource packaging independent of the editor/compiler service |
+
+See [compiler commands](COMPILER.md), [platform execution evidence](PLATFORM-SUPPORT.md),
+[graphics contracts](GRAPHICS.md), [IDE results](docs/ide-build-status.md),
+[in-process builder](validation/ide-e2e-20261204/build-in-process-ide.mjs),
+[bridge](validation/ide-e2e-20261204/in-process-bridge.c) and
+[dispatcher](validation/ide-e2e-20261204/in-process-dispatch.mjs).
+The existing [desktop CMake project](sdl/desktop/CMakeLists.txt) links the
+interpreter core as well as SDL; a new host must identify which services and
+state it actually needs before claiming that the interpreter is absent.
+The latest browser startup-call work and Brickwright's compiled Arcade route
+are useful integration evidence, not mobile or native-package qualification.
+
+## Product and dependency contract
+
+An AOT application may include its C support runtime, SDL and other declared
+libraries. Its ordinary program logic must execute generated native code, or
+generated Wasm on the web. No request may silently switch to interpreting
+authored BASIC because a compiler feature, library or SDK is missing.
+The separately named interpreter bundle remains available for programs outside
+the compiled profile. A hybrid application that deliberately runs BASIC
+children must declare that interpreter component and the relevant source in
+its package receipt.
+
+The new dependency policy accepts MIT/BSD/Apache, the already accepted MPL,
+and **LGPL components**. Original compiler and runtime code stays BSD-3-Clause;
+upstream SDL/BBCSDL and other code retain their actual licenses. For each LGPL
+component, record its exact version, license version, link mode, source and
+modifications, notices, and the applicable replacement/relinking and source
+delivery obligations. Choose a distribution arrangement that satisfies those
+terms on the target platform. LGPL acceptance is not permission to relabel
+GPL-only libraries or fonts; those retain their explicit optional/reference
+role under [SC05](docs/ack-em-roadmap.md#sc05). Audit the selected toolchain,
+SDK, linked libraries, fonts, media and redistributed tools separately.
+
+Native artifacts remain platform-specific. A successful C build is followed
+by linking, execution, package relocation and distribution checks for that
+OS/CPU. Store submission, credentialed signing and physical-device behavior
+are separate results. Web output is Wasm plus its browser host and resources,
+not an ELF/Mach-O/PE executable.
+
+## Delivery order
+
+First close CBAPP-00 through CBAPP-03 with one graphical Linux fixture. Run
+the same fixture on macOS and Windows next. Start Android, iOS and web host
+experiments against that ABI early enough to expose event-loop and threading
+constraints, then qualify each platform package independently. Expand source
+compatibility through CBAPP-10, without making whole-IDE parity a prerequisite
+for a bounded first app. CBAPP-11 ties the supplier to actual Brickwright
+exports and published packages.
+
+## CBAPP-00 — Application descriptor and capability profiles
+
+**Owner:** compiler/host maintainers, with the Brickwright app-runtime owner.
+
+- [ ] Specify a versioned descriptor for entry source/module, target OS/CPU,
+  numeric profile, required host operations, resources, app identity and
+  build settings. Choose the public CLI/API only after comparing the existing
+  `compile`, `bundle` and compiled-session APIs; no new command is implemented
+  by this plan.
+- [ ] Name the AOT, interpreter-bundle and explicit hybrid profiles. Define
+  supported `SYS`, `OSCLI`, `EVAL`, `CHAIN`/`RUN`, files and native libraries
+  per profile. A closed set of precompiled children can use a compiled entry
+  registry; dynamic BASIC loading requires a declared compatibility runtime
+  or a positioned refusal.
+- [ ] Agree on the host boundary with Brickwright: BBC byte/VDU semantics,
+  scalar widths, buffers and ownership, event ordering, time, cancellation,
+  return/error values and capability negotiation. Keep generic sprite/runtime
+  calls distinct from the BBC graphics adapter.
+
+**Done when:** one descriptor selects an admitted graphical fixture and
+rejects an unsupported operation before producing a runnable package. Missing
+SDKs and unsupported profiles are distinguished from source errors. The
+descriptor and negative cases are consumed by both repositories.
+
+## CBAPP-01 — Promote the in-process host into a reusable C library
+
+**Depends on:** CBAPP-00. **Owner:** native graphics/runtime maintainers.
+
+- [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
+  VDU/text/palette implementation, sound queues and typed request handlers.
+  Reuse verified behavior while removing IDE filenames, menus and launch
+  assumptions from the public host.
+- [ ] Implement a C-callable graphics host and native bootstrap. Replace the
+  interpreted request dispatcher for the AOT profile. Prefer the pinned SDL2
+  and existing renderer semantics for the first slice; a separate SDL upgrade
+  must not be hidden in this extraction. Brickwright can use SDL3 for its new
+  app host through an explicit provider adapter; each provider records its
+  major version and ABI, without requiring an all-at-once BBCSDL migration.
+- [ ] Link one generated C program directly to the host. Publish the exact
+  linked-component inventory. If a service still requires interpreter state,
+  keep its boundary explicit and do not claim a C-only profile for it.
+
+**Done when:** a native app launched without Node/Python/BASIC executables
+opens a window, draws text and primitives, accepts keyboard/mouse input,
+plays a short sound, reads a pixel and closes normally. Its link map and
+execution evidence show the authored program compiled to machine code and
+no interpreted control dispatcher on the selected AOT path. Compare pixels,
+bytes, request order and sound completion with the pinned reference.
+
+## CBAPP-02 — Compiled entry, event loop and lifetime
+
+**Depends on:** CBAPP-01. **Owner:** compiler/runtime maintainers.
+
+- [ ] Add a documented generated-program entry/exit interface instead of
+  relying on IDE-specific `main`/`exit` macro replacements. Keep synchronous
+  BASIC semantics while the platform-owned display thread remains responsive.
+- [ ] Define how input, timers, `WAIT`, sound, errors and cancellation cross
+  the worker/event-loop boundary. Browser suspension must preserve the C
+  stack; mobile suspend/resume must not restart a program silently.
+- [ ] Make allocations, windows, devices, streams and outstanding requests
+  belong to an app instance. Define restart/quit and avoid a detached worker
+  accessing freed renderer state. Reuse existing ordered-request tests where
+  they express the same contract.
+
+**Done when:** the fixture survives repeated start/stop, blocked input,
+queued audio, resize and error exit without leaks, stale callbacks or a hung
+window. Platform-specific termination is recorded; safe in-process reuse is
+not inferred from process-exit cleanup.
+
+## CBAPP-03 — Resources, filesystem and deterministic packaging
+
+**Depends on:** CBAPP-00 and CBAPP-02. **Owner:** package/runtime maintainers.
+
+- [ ] Generalize the existing asset, hash, notice and architecture checks
+  for compiled apps. Include images, audio, fonts, optional compiled modules,
+  entry metadata and icons explicitly; validate paths and reject collisions.
+- [ ] Separate read-only packaged resources, user documents, preferences and
+  temporary storage. Preserve byte-oriented BASIC files and define platform
+  path/text conversion. Do not silently reinterpret Latin-1 BASIC strings as
+  Unicode source or discard characters from Brickwright input.
+- [ ] Record source-to-BASIC/C mappings, supplier/toolchain/SDK identities,
+  flags, ABI, runtime/resource digests and license inventory. Build a minimal
+  native launcher where platform packaging needs one; recipients must not
+  rely on a separately installed scripting runtime.
+
+**Done when:** move the package to a path with spaces, remove access to the
+build tree, disable network access and run/edit/save/reopen the fixture on
+its declared host. Missing or modified required assets and wrong-architecture
+libraries fail clearly. Inspect the package's complete dependency closure.
+
+## CBAPP-04 — Linux graphical packages
+
+**Depends on:** CBAPP-03. **Owner:** Linux SDK/package maintainers.
+
+- [ ] Deliver x86-64 first, then AArch64, using Clang plus a declared libc/OS
+  baseline and matching SDL/runtime libraries. Keep the existing GCC route
+  as an explicitly inventoried comparison/build option.
+- [ ] Publish a relocatable app directory/archive with an ELF launcher and
+  desktop entry. Select any AppImage or other installer as an additional
+  packaging format, not a substitute for dependency and execution checks.
+- [ ] Exercise the declared X11/Wayland paths, audio and input, resource
+  writes and cleanup. Retain dummy/Xvfb probes for automation while recording
+  real desktop qualification separately.
+
+**Done when:** clean-install and relocated-package replay pass natively on
+both CPUs, with window interaction, sound and saved bytes recorded. An ARM64
+cross-build or QEMU run alone does not close its native cell.
+
+## CBAPP-05 — macOS graphical applications
+
+**Depends on:** CBAPP-03. **Owner:** macOS SDK/package maintainers.
+
+- [ ] Produce a Mach-O `.app` with Apple Clang and the matching SDK on ARM64
+  and x86-64. Keep code, frameworks, resources and writable user data in their
+  appropriate locations. A universal binary is optional after both slices pass.
+- [ ] Support the SDL main-thread/event contract, keyboard/IME input,
+  Retina scaling, audio, document paths and app termination. Replace any
+  prototype scripting launcher with a native entry point.
+- [ ] Separate local ad-hoc execution from Developer ID signing,
+  notarization/stapling and any store distribution. Preserve nested code
+  signatures and record the minimum supported macOS version.
+
+**Done when:** both native CPU packages run after relocation with no build
+tools installed. A credentialed downloaded-package replay is required before
+claiming a notarized distribution; local preview success remains useful on
+its own recorded terms.
+
+## CBAPP-06 — Windows graphical applications
+
+**Depends on:** CBAPP-03. **Owner:** Windows SDK/package maintainers.
+
+- [ ] Produce GUI-subsystem PE applications for x64 and ARM64 using a pinned
+  LLVM-MinGW route or another explicitly qualified Clang/Windows SDK ABI.
+  Package required DLLs/runtime files and inspect imported dependencies.
+- [ ] Generalize the existing native wide-path and launcher handling for app
+  assets, writable directories and documents. Qualify UTF-16 paths, DPI,
+  keyboard/IME, mouse/touch, audio and window shutdown.
+- [ ] Ship a portable app ZIP first; add installer and Authenticode steps as
+  distinct distribution tasks with their own receipts.
+
+**Done when:** both native CPU artifacts run from a clean relocated package,
+with no installed Node/BASIC/compiler and no unresolved non-system DLLs.
+The ARM64 cell requires ARM64 execution, not an x64 app under emulation.
+
+## CBAPP-07 — Android graphical applications
+
+**Depends on:** CBAPP-00 through CBAPP-03. **Owner:** mobile host/package maintainers.
+
+- [ ] Pin Android SDK/NDK and Gradle inputs. Compile generated C and the host
+  with NDK Clang, integrate SDL's Android application/activity lifecycle, and
+  package arm64-v8a native libraries, resources and a manifest in an APK.
+- [ ] Add x86-64 emulator coverage for development independently of physical
+  ARM64 execution. Specify the minimum API level, permissions, writable app
+  storage and document import/export.
+- [ ] Exercise touch, soft keyboard/IME, orientation, background/foreground,
+  surface recreation and audio interruption. Ship generated native code in
+  the package; on-device compilation or downloaded executable modules are
+  separate capabilities, not implicit prerequisites.
+
+**Done when:** install, launch, suspend/resume, save/reopen and uninstall the
+APK on an actual ARM64 device. Record the device/API/ABI, visible graphics,
+input and sound. Produce an AAB/store-ready signing path as a separate
+distribution result; an emulator-only run does not close this task.
+
+## CBAPP-08 — iOS graphical applications
+
+**Depends on:** CBAPP-00 through CBAPP-03. **Owner:** mobile host/package maintainers.
+
+- [ ] Provide a pinned Xcode project/toolchain recipe using Apple Clang,
+  generated C, SDL's iOS host and declared frameworks. Link program modules
+  ahead of time; do not copy the desktop `dlopen`/child-process architecture
+  into the iOS app lifecycle.
+- [ ] Build an ARM64 device app and a matching simulator build as separate
+  artifacts. Define bundle assets, sandbox documents, file-picker exchange,
+  touch/IME, safe areas, orientation and audio-session behavior.
+- [ ] Qualify suspend/resume, interruption and process restoration. Record
+  provisioning/signing inputs separately from source compatibility. Review
+  the actual distribution route and dependency arrangement before a store
+  submission; a simulator build is not an installable signed device release.
+
+**Done when:** the compiled fixture installs and runs on a physical iOS
+device, survives the lifecycle cases and preserves saved data. Simulator,
+device and credentialed distribution receipts identify their SDK and artifact
+hashes independently. No universal BBCSDL/desktop SYS compatibility is implied.
+
+## CBAPP-09 — Standalone compiled web applications
+
+**Depends on:** CBAPP-00 through CBAPP-03. **Owner:** compiled-WASM/SDL web maintainers.
+
+- [ ] Package emitted Wasm, the browser host, resources and notices without
+  the Brickwright editor or a runtime compiler-service dependency. Preserve
+  the existing compiled-worker/SDL-stream route while qualifying a reusable
+  C/SDL web host against the same app fixture.
+- [ ] Qualify Emscripten/Clang SDK output and the exact CrispLLVM input,
+  imports, libc/math, exceptions and graphics ABI it can supply. WASI console
+  output alone does not establish an SDL graphical build.
+- [ ] Declare worker/thread and COOP/COEP requirements, startup audio gesture,
+  storage persistence, input/touch and resource loading. An offline HTTP/PWA
+  package can require a local origin; `file:` support is a separately tested
+  capability. Provide an actionable result for missing required features.
+
+**Done when:** the exported package runs with the editor and build service
+unavailable, from a declared local/static origin with network disabled after
+installation. Qualify Chromium, Firefox and Safari/WebKit independently,
+including actual Android/iOS browsers for mobile claims, and record graphics,
+sound, save/reopen, stop/restart and cache-upgrade behavior.
+
+## CBAPP-10 — Compiler compatibility and source diagnostics
+
+**Depends on:** CBAPP-00; grows with each host slice. **Owner:** compiler maintainers.
+
+- [ ] Define the first admitted BASIC graphics/app corpus and keep its
+  numeric, string, array, procedure, error and file semantics. Preserve
+  target-specific refusals and independent BBCSDL comparison anchors.
+- [ ] Audit `SYS`, raw memory, callbacks, dynamic libraries, `EVAL` and
+  `CHAIN` individually. Add compiled implementations in bounded slices where
+  needed; record interpreter-backed children only in the explicit hybrid
+  profile. Desktop IDE compatibility and mobile app compatibility have
+  different host requirements.
+- [ ] Compose source locations from Brickwright blocks/pseudocode through
+  generated BASIC and C to runtime diagnostics and available native/Wasm
+  debug metadata. Runtime errors must identify authored code, not just a
+  support-runtime C line. Decide which debugger operations each app permits.
+
+**Done when:** the same source fixture produces independently checked results
+on its admitted profiles, an intentionally unsupported operation retains its
+authored location, and one runtime error and one breakpoint map back through
+the exported program. No automatic BASIC coercion may silently change the
+consumer's pseudocode semantics.
+
+## CBAPP-11 — Brickwright adoption, releases and user workflow
+
+**Depends on:** the chosen platform task, CBAPP-10 and matching Brickwright tasks.
+**Owner:** package maintainers with the Brickwright export owner.
+
+- [ ] Publish versioned host headers/libraries, build recipes and fixtures.
+  Bind each exported app to the actual compiler/runtime/SDK version and
+  immutable Brickwright supplier pin. Keep per-target support and release
+  availability visible in machine-readable capability metadata.
+- [ ] In Brickwright, compile an authored graphical Blocks/pseudocode project
+  through the qualified frontend, then repeat with authored BASIC. Export,
+  relocate and execute the apps without the editor. Include real assets,
+  input, animation, sound and saved state; unsupported sprite/concurrency or
+  hardware features must be diagnosed before export.
+- [ ] Document build-machine prerequisites versus recipient requirements,
+  package formats and signing/distribution state. Test downloaded release
+  artifacts from clean environments and preserve source/resource/license
+  receipts with the release.
+
+**Done when:** each advertised platform has a completed end-to-end exported
+application receipt, independent output anchors and documented limitations.
+No global completion mark substitutes for an untested OS/CPU, mobile device,
+browser or distribution route.
+
+## Verification and roadmap maintenance
+
+Implementation follows the [compiler working rules](PLAN.md#working-rules)
+and [CI/integration policy](docs/ci.md). Existing renderer, compiler, package,
+source-mapping and lifecycle suites are reused where they verify the new
+contract. Add tests for remaining semantic or host risks, not copies of
+implementation details. C emission, linking, execution, packaging and public
+download verification are recorded separately with exact commits and inputs.
+
+This document adds planning scope only. It does not enable a new export
+command, broaden a runtime capability, qualify a platform or change existing
+application behavior.

@@ -3,6 +3,24 @@
 For desktop SDK delivery, start with **native Linux ARM64 qualification of the staged SDK**. The [Linux installation replay](validation/linux-sdk-20261213/README.md) covers native x86-64 and AArch64 under QEMU.
 For debugger work, start with **verification of the mixed debugger on Brickwright's deployed site and compiler service**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
+## Compiled graphical application export
+
+The [compiled application roadmap](COMPILED-APP-ROADMAP.md) scopes native
+Linux, macOS, Windows, Android and iOS apps plus compiled web applications.
+It connects the existing C99 compiler and IDE-specific in-process SDL work to
+[Brickwright's Blocks/pseudocode export plan](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md).
+The newly accepted dependency policy includes LGPL; each shipped component
+still retains its license and required distribution material. Interpreter
+bundles and AOT applications keep distinct capability and package receipts.
+
+- [ ] **Specify the app descriptor and admitted profile (CBAPP-00).** Agree on entry points, host operations, resources, numeric/encoding rules and positioned refusals with Brickwright. Keep the public command/API choice part of implementation design.
+- [ ] **Promote the in-process prototype into a reusable C graphics host (CBAPP-01/02).** Reuse the proven IDE bridge and BBC renderer behavior, replace its interpreted control dispatcher on the AOT path, and define the generated program's entry, event loop and cleanup. First prove a window, drawing, input, sound and readback in one native app.
+- [ ] **Package resources and compiled apps (CBAPP-03).** Record exact compiler/SDK/runtime inputs and license obligations, compose source maps and run after relocation without installed Node, Python, BASIC or build tools.
+- [ ] **Qualify Linux, macOS and Windows packages separately (CBAPP-04/05/06).** Cover x64 and ARM64 with actual native execution, platform dependencies, window/input/audio behavior and downloaded artifacts. Signing and store/installer delivery have their own acceptance.
+- [ ] **Deliver Android and iOS hosts (CBAPP-07/08).** Build AOT native code through the NDK or Xcode and exercise graphics, touch/IME, sound, storage and suspend/resume on physical devices. Keep simulator/emulator and signed distribution results separate.
+- [ ] **Export compiled graphical web apps (CBAPP-09).** Package Wasm, its SDL/browser host and assets independently of the editor and compiler service; qualify required headers/workers, offline use, input/audio and storage on named browsers.
+- [ ] **Close language and consumer evidence (CBAPP-10/11).** Preserve BASIC and pseudocode semantics, source diagnostics and explicit unsupported features; adopt an immutable supplier in Brickwright and run the actual exported Blocks/pseudocode and BASIC projects on every advertised platform.
+
 ## Inline assembly
 
 - [x] **Qualify the [compiled 6502 guest](examples/assembler/README.md).** A WASI SDK build passed all 253 input pairs. Compare each return against the [source interpreter](examples/assembler/INTERPRETER.md), including memory and CPU traces, with `npm run test:assembler:wasm`.

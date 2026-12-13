@@ -544,11 +544,18 @@ CrispBASIC build/runtime maintainers. Priority: P0 inventory, P2 replacement.**
 - [ ] Inventory each frontend, compiler, assembler, linker, SDK, linked helper,
       runtime archive and shipped payload by source/version/license and role:
       default production, explicit optional build, test/reference or distributed.
-- [ ] Apply the requested policy: normal production paths use permitted
-      permissive components, with MIT/BSD/Apache as the default choices;
-      GPL/copyleft tools remain explicit optional
+- [ ] Apply the requested policy, updated 13 December 2026: normal production
+      paths may use MIT/BSD/Apache, the already accepted MPL, and LGPL
+      components. Keep original compiler code BSD-3-Clause and preserve each
+      dependency's actual license. GPL-only components remain explicit optional
       build/reference paths. Record and replace remaining default dependencies
       with proven alternatives before declaring the policy complete.
+- [ ] For LGPL dependencies, record the exact license version, link mode,
+      source/modifications and applicable notices, source delivery and
+      replacement/relinking material. Qualify the selected arrangement on
+      each distribution platform, including mobile packages. The
+      [compiled graphical app roadmap](../COMPILED-APP-ROADMAP.md#product-and-dependency-contract)
+      applies this accepted policy to new app SDK/runtime packages.
 - [ ] Record the actual licences and disposition of existing components,
       including BBCSDL/PicoBB zlib and the desktop FreeType FTL notices.
       Preserve those notices without relabelling them MIT/BSD/Apache. Qualify
