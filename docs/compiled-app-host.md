@@ -5,8 +5,8 @@ entry and synchronous host callbacks. The program can link directly into a
 native C executable. It uses no scripting runner, graphics pipes, interpreter
 dispatcher or command-line renaming of `main` and `exit`.
 
-This is the host boundary and entry slice of **CBAPP-01/02**. A complete SDL
-provider, window lifecycle, instance cleanup and distributable graphical
+This is the host boundary, entry and cooperative cancellation slice of
+**CBAPP-01/02**. A complete SDL provider, window lifecycle, instance cleanup and distributable graphical
 packages remain open in the [application roadmap](../COMPILED-APP-ROADMAP.md).
 The descriptor's first application profile remains Linux x64 and binary64.
 Other native hosts are development compiler checks, not qualified app targets.
@@ -98,9 +98,9 @@ source line on standard error; it never switches to another host.
 A global BASIC error handler remains active inside its own body. If recovery
 uses the same failing provider, disable that handler first, for example
 `ON ERROR ON ERROR OFF:PRINT ERR:END`. Otherwise repeated failures can reenter
-the handler, as in the existing BASIC runtime. This entry API does not impose
-an execution deadline or cancel an arbitrary loop; those belong to the host
-lifecycle work.
+the handler, as in the existing BASIC runtime. Provider-controlled cancellation
+uses the separate control entry below, bypassing BASIC recovery. The original
+`crispbasic_app_run` entry does not impose a deadline or cancel a loop itself.
 
 ## Entry and lifetime
 
@@ -128,6 +128,89 @@ The callbacks run on the thread that calls `crispbasic_app_run`. This does
 not itself establish the main-thread/event-loop requirements of SDL, macOS,
 mobile platforms or browsers.
 
+## Cooperative cancellation
+
+The same emitted program also exports `crispbasic_app_run_controlled`. It
+accepts a separate control table; the original host table's ABI, field layout
+and entry remain compatible with providers built against the earlier header.
+Re-emit the application to obtain the controlled entry and its compiler polls.
+The control ABI version is independent of the host and graphics ABI versions.
+
+```c
+#define CRISPBASIC_APP_CONTROL_ABI_VERSION 1u
+#define CRISPBASIC_APP_CANCELLED (-3)
+
+struct crispbasic_app_control {
+    uint32_t abi_version;
+    size_t struct_size;
+    void *context;
+    int32_t (*cancel_requested)(void *context);
+};
+
+int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
+    const struct crispbasic_app_control *control);
+```
+
+Initialize the control ABI, structure size, context and callback. Return zero
+from `cancel_requested` to continue or any nonzero value to stop. Passing
+`NULL` for the whole control table is equivalent to the original entry.
+A non-null control with the wrong version, insufficient size or a null
+callback returns `-1` without consuming the first valid run. The two entries
+share the one-run guard: a second call or callback reentry returns `-2`.
+
+The entry copies both tables before executing BASIC. The provider owns both
+contexts, which can be different objects, and keeps them alive until the
+entry returns. The cancellation callback runs synchronously on the BASIC
+thread. Keep it short; use an atomic or mutex-protected flag when another
+thread requests cancellation. A signal handler can set a `sig_atomic_t` flag;
+it must not call the generated entry or jump out of the running program.
+
+The generated program polls before execution, at every executed statement
+boundary, at loop backedges (including empty loops), and around each output,
+input, clock and graphics callback. Inline IF statements and recursive
+functions/procedures also reach cancellation checks. Once a poll observes
+cancellation, the entry returns `CRISPBASIC_APP_CANCELLED` directly. BASIC
+`ON ERROR` cannot catch it, the negative result is not narrowed to a QUIT
+byte, and no further provider callback runs for that invocation. Both table
+copies are cleared before return.
+
+A provider remains responsible for waking its own blocked operations. For
+example, when the display thread sees a window-close request, it can set
+the cancellation flag, wake a worker blocked on input/readback, and let that
+callback return normally. The compiler polls immediately after the callback
+returns, before using its result or reporting an error. Cancellation therefore
+takes precedence over a simultaneous input failure, graphics failure or
+Escape response. Join the worker before destroying its renderer or context.
+The compiler neither interrupts a blocked OS call nor creates a worker.
+
+This is cooperative cancellation, with no fixed latency guarantee inside a
+long runtime operation, allocation, OS call or provider callback. Completed
+output and other effects are not rolled back. Cancellation uses the same
+one-run/process-lifetime allocation boundary as END and fatal errors: it does
+not reclaim abandoned BASIC scopes or make the generated unit reusable.
+Renderer/audio cleanup, allocation ownership and restart remain CBAPP-02 work.
+
+### Build a cancellable console example
+
+The Linux example uses a monotonic deadline and Ctrl-C, and checks its input
+wait every 20 ms. Emit and link it as a native executable:
+
+```sh
+node bin/crispbasic.mjs app emit-c examples/compiler/compiled-app-cancel.json \
+  --host direct-c-v1 --output app-cancel-c
+cc -std=c99 -O2 -I app-cancel-c app-cancel-c/program.c \
+  examples/compiler/app-cancel-host.c -lm -o app-cancel-c/cancel-probe
+./app-cancel-c/cancel-probe 250
+```
+
+The authored program prints one line, then loops without reading input or the
+clock. The host stops it after approximately 250 ms, reports the cancellation
+reason on stderr and maps `-3` to process exit status **130**. To try Ctrl-C
+instead, pass a longer deadline, such as `60000`. The same provider handles
+`INPUT` without waiting indefinitely after its deadline. Its output stream
+can still block, and a long BASIC runtime operation can delay the next poll.
+It supplies no SDL graphics or package qualification.
+
 ## JavaScript and compiler APIs
 
 ```js
@@ -136,6 +219,8 @@ import {prepareCompiledApp} from '@crispstrobe/crispbasic/compiler/app';
 const plan = prepareCompiledApp({descriptor, source, host: 'direct-c-v1'});
 // plan.c contains the generated entry; plan.hostHeader is the provider header.
 // plan.requirements.host identifies direct-c, ABI 1 and crispbasic_app_run.
+// plan.requirements.cancellation identifies control ABI 1, the controlled
+// entry, cooperative polling and cancelledStatus: -3.
 ```
 
 `prepareCompiledAppProject(path, {host: 'direct-c-v1'})` and
@@ -164,3 +249,11 @@ entry without `main`, process-exit, interpreter or renderer-pipe imports.
 Those tests establish the C interface and native execution. Pixel, window,
 sound-device, relocation and distribution acceptance still require the
 actual platform provider and package.
+
+The cancellation suite separately links and executes controlled programs,
+including empty/compute loops, recursion, error recovery, invalid controls,
+table mutation and reentry. A POSIX condition-variable provider verifies
+blocked input/GET/WAIT cancellation and worker join. The Linux example's exact
+source/provider is exercised for deadline and SIGINT cancellation; the generic
+corpus retains its C-emission coverage and records that this deliberately
+endless fixture requires its dedicated control host for execution.

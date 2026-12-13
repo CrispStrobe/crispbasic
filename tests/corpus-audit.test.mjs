@@ -36,6 +36,18 @@ test('the corpus gate does not turn a new unsupported construct into a passing r
         source: 'END\n'}, compilerProfiles[0]), /refusal unexpectedly became accepted/);
 });
 
+test('the deliberate cancellation example retains C emission and identifies its required execution host', async () => {
+    const fixture = (await discoverCorpus()).find(entry => entry.filename === 'examples/compiler/compiled-app-cancel.bas');
+    assert.ok(fixture);
+    for (const profile of compilerProfiles) assert.equal(compileFixture(fixture, profile).status, 'emitted', profile.id);
+    for (const backend of ['native', 'binary64']) {
+        const reference = await referenceRun(fixture, backend, {});
+        assert.equal(reference.status, 'unavailable-host-feature');
+        assert.match(reference.reason, /controlled direct C application entry/);
+        assert.match(reference.reason, /compiled-app-cancellation-native\.test\.mjs/);
+    }
+});
+
 test('function-key VDU status retains its reviewed census refusal and both WASM routes', async () => {
     const fixture = (await discoverCorpus()).find(entry => entry.filename === 'examples/compiler/interactive-function-key.bas');
     assert.ok(fixture);

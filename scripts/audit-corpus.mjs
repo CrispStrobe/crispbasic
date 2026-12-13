@@ -51,6 +51,14 @@ const starterGraphicsFiles = new Map([
     ['solver', 17, 12], ['turtle', 603, 8]
 ].map(([name, line, column]) => [`examples/electron-starter/${name}.bas`, {line, column}]));
 const starterSDLFiles = new Set([...starterGraphicsFiles.keys(), 'examples/electron-starter/intro.bas']);
+// This example deliberately cannot complete without a provider cancellation.
+// Keep it in all four emission profiles; its owning native suite executes the
+// actual source and C provider instead of the audit's uncontrolled main().
+const controlledAppFiles = new Set(['examples/compiler/compiled-app-cancel.bas']);
+const controlledAppRequirement = () => ({status: 'unavailable-host-feature',
+    reason: 'Requires the controlled direct C application entry. ' +
+        'tests/compiled-app-cancellation-native.test.mjs executes this deliberate endless loop ' +
+        'with its deadline/SIGINT provider and verifies cancellation, return and exact output.'});
 // These source fixtures exercise an explicitly linked SDK. Without the
 // provider, the compiler and both reference interpreters stop at the first call.
 const sortProviderFixtures = new Set([
@@ -173,6 +181,7 @@ export async function discoverCorpus(directory = root) {
     assert.equal(new Set(fixtures.map(fixture => fixture.id)).size, fixtures.length, 'Duplicate corpus identities');
     for (const id of compilerRefusals.keys()) assert.ok(fixtures.some(fixture => fixture.id === id), `Stale refusal: ${id}`);
     for (const filename of pinFiles) assert.ok(files.includes(filename), `Stale logical-host entry: ${filename}`);
+    for (const filename of controlledAppFiles) assert.ok(files.includes(filename), `Stale controlled-app entry: ${filename}`);
     return fixtures;
 }
 
@@ -218,6 +227,7 @@ function expectedOutcome(fixture, backend) {
 }
 
 export async function referenceRun(fixture, backend, options) {
+    if (controlledAppFiles.has(fixture.sourcePath)) return controlledAppRequirement();
     if (isAssemblyFixture(fixture.sourcePath) && fixture.sourcePath.startsWith('examples/assembler/electron/')) {
         return {status: 'unavailable-host-feature',
             reason: 'Requires the NMOS 6502 guest and Electron memory map. See examples/assembler/ELECTRON.md ' +
@@ -271,6 +281,7 @@ function execute(binary, input, tracePath) {
 }
 
 async function compiledRun(fixture, profile, generated, reference, options, stem) {
+    if (controlledAppFiles.has(fixture.sourcePath)) return controlledAppRequirement();
     const cPath = path.join(options.workDir, `${stem}-${profile.id}.c`);
     const binary = path.join(options.workDir, `${stem}-${profile.id}`);
     const tracePath = `${binary}.trace.jsonl`;
@@ -335,6 +346,7 @@ export async function auditCorpus(options = {}) {
             'Portable pin comparisons use matching static logical hosts; they do not simulate electrical circuits, CAD physics or scheduled external inputs.',
             'The CAD robot requires external encoder input; its floating-input failure is recorded, not a completed robot simulation.',
             'Electron starter activities remain in the census with reviewed SDL boundaries; their dedicated SDL tests own runtime qualification.',
+            'The deliberate cancellation example remains in the emission census; its native control-host tests own execution and return qualification.',
             'No physical hardware or full SDL graphics/audio host is executed by this audit.'
         ], fixtures: [], failures: []};
     await mkdir(options.workDir, {recursive: true});
@@ -358,7 +370,9 @@ export async function auditCorpus(options = {}) {
         const entry = {id: fixture.id, sourcePath: fixture.sourcePath, filename: fixture.filename,
             sourceSha256: digest(fixture.source), ...(fixture.fileSha256 ? {fileSha256: fixture.fileSha256} : {}),
             ...(fixture.logicalPins ? {host: 'static-logical-pins'} : {}),
-            ...(starterSDLFiles.has(fixture.sourcePath) ? {host: 'full-sdl'} : {}), preparation: {}, references: {}, compiler: {}};
+            ...(starterSDLFiles.has(fixture.sourcePath) ? {host: 'full-sdl'} : {}),
+            ...(controlledAppFiles.has(fixture.sourcePath) ? {host: 'controlled-direct-c'} : {}),
+            preparation: {}, references: {}, compiler: {}};
         report.fixtures.push(entry);
         try {
             const prepared = prepareSource(fixture.source, {filename: fixture.filename});

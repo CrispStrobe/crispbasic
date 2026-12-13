@@ -61,6 +61,13 @@ status to its caller. The compiled unit accepts one valid invocation per
 process. It supplies no SDL renderer or runnable package. The default
 `native-pipe` mode keeps its existing `main` and development transport.
 
+The optional `crispbasic_app_run_controlled` entry accepts a separate control
+table and polls it at statements, loop boundaries and around host calls.
+Provider cancellation returns `-3` directly, including from compute-only
+loops, and bypasses BASIC error handlers. The receipt exposes that entry and
+control ABI under `requirements.cancellation`. Blocked callbacks must be
+woken by the provider; allocation cleanup and restart remain open.
+
 See the [C host guide](docs/compiled-app-host.md) for a runnable console
 example, callback ownership, error handling and remaining lifecycle limits.
 The JavaScript APIs accept the same `host: 'direct-c-v1'` option; browser
@@ -240,14 +247,16 @@ inferred from BBC VDU support.
 
 CBAPP-00 remains open until both repositories consume the contract. The
 direct C boundary and callable entry close the first supplier substeps of
-CBAPP-01/02. Next, connect a reusable C-only SDL provider for the bounded
+CBAPP-01/02. Cooperative cancellation adds a host stop path while retaining
+the one-run allocation boundary. Next, connect a reusable C-only SDL provider for the bounded
 graphical fixture and qualify its event loop, cleanup and resource package.
 Global BASIC state and allocations still require deliberate ownership before
 the runtime can provide repeated in-process start/stop.
 
 Run the portable contract tests with `npm run test:compiled-app`. The
 `npm run test:compiled-app:native` additionally links and executes the pipe
-and direct C probes, including a separate C provider translation unit and
-the one-run entry/error contract. Both are part of `npm run test:compiler`.
+and direct C probes, including a separate C provider translation unit,
+cooperative cancellation and the one-run entry/error contract. These native
+tests are also part of `npm run test:compiler`.
 This is source/emission/protocol evidence; SDL pixels, app relocation and
 standalone package qualification remain separate.

@@ -30,6 +30,8 @@ its current C89 subset is not a prerequisite for rich C99 graphical delivery.
 CBAPP-00 has an implemented supplier admission slice, described in
 [Preparing a compiled application](COMPILED-APPS.md). CBAPP-01a/02a add a
 [direct C callback boundary and callable entry](docs/compiled-app-host.md).
+CBAPP-02b.1 adds cooperative cancellation through a separate control entry,
+including compute-only loops and provider-owned wake/join behavior.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -145,6 +147,17 @@ descriptor and negative cases are consumed by both repositories.
   callbacks with the pinned renderer, extract the required initialization
   state and identify the complete linked dependency closure. Close the
   window/pixel/input/sound acceptance below with actual SDL execution.
+  - **CBAPP-01b.1: renderer and readback.** Use the [verified extraction
+    boundary](docs/compiled-app-sdl-extraction.md) for a Linux x64 SDL2 bootstrap,
+    ordered VDU bytes and POINT/TINT/cursor/character/WIDTH readback. Admit only
+    implemented capabilities and close/join the compiled worker using the
+    controlled entry. Compare pixels and bytes with the pinned reference and
+    inspect the final dependency closure before claiming an interpreter-free
+    executable.
+  - **CBAPP-01b.2: keyboard, mouse and audio.** Add provider-owned input queues,
+    coordinate mapping, SOUND/ENVELOPE state, cancellation of queued/waiting
+    work and independent PCM/input comparisons. This completes the wider
+    fixture only after the actual device/window acceptance succeeds.
 
 - [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
   VDU/text/palette implementation, sound queues and typed request handlers.
@@ -180,6 +193,17 @@ bytes, request order and sound completion with the pinned reference.
   Global BASIC storage and allocations are not yet reusable app instances.
   Qualify worker/display scheduling, blocked input, cancellation, reclamation
   and restart before advertising repeated in-process start/stop.
+- [x] **CBAPP-02b.1: cooperative provider cancellation.** The additive
+  `crispbasic_app_run_controlled` entry copies a separate versioned control
+  table, polls executed statements/loop boundaries and host calls, and returns
+  `CRISPBASIC_APP_CANCELLED` (`-3`) without entering BASIC `ON ERROR`. Native
+  probes cover tight loops, recursion, provider wake/join and compatibility
+  with the original host ABI. Providers must wake their own blocked callbacks;
+  long runtime operations have no fixed cancellation-latency guarantee.
+- [ ] **CBAPP-02b.2: renderer shutdown and reclamation.** Use the controlled
+  entry in the actual SDL worker/display protocol, release its queued work,
+  and join before context destruction. Own and reclaim BASIC allocations and
+  reset global state before admitting reusable instances or restart.
 
 - [ ] Connect the documented generated-program entry/exit interface to the
   actual display host. Keep synchronous BASIC semantics while the
