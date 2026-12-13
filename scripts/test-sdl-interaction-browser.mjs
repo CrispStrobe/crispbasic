@@ -362,6 +362,42 @@ LOCAL @char.x%,@char.y%
 ERROR 123,"discard metrics saves"
 ENDPROC
 `);
+const vduSnapshotFixture = 'sdlide-vdu-snapshot';
+const vduSnapshotCase = 'window fullscreen and VDU fields match the SDL interpreter';
+let vduSnapshotFont;
+if (!focus || ['wasm32-wasi', 'wasm32-brickwright'].some(target => `${target} ${vduSnapshotCase}`.includes(focus))) {
+    const lock = JSON.parse(await readFile(join(root, 'sdl/reference-fonts.lock.json'), 'utf8'));
+    const font = lock.files.find(file => file.sourcePath === 'lib/DejaVuSans.ttf');
+    const checkout = resolve(process.env.CRISP_BASIC_UPSTREAM || join(root, '.build/BBCSDL'));
+    vduSnapshotFont = execFileSync('git', ['-C', checkout, 'show', `${lock.bbcSDL.commit}:${font.sourcePath}`]);
+    assert.equal(vduSnapshotFont.length, font.bytes);
+    assert.equal(digest(vduSnapshotFont), font.sha256);
+}
+sources.set(vduSnapshotFixture, `MODE 8
+*FONT "/workspace/snapshot.ttf",17
+initial%=WIDTH("Wig")
+@vdu.l.x%=31 : @vdu.l.y%=42 : @vdu%!64=&04020203
+PROCsave
+PRINT ;size%;":";(initial%>0);":";(other%<>initial%);":";(restored%=initial%)
+PRINT ;@vdu.l.x%;":";@vdu.l.y%;":";@vdu%!64
+*FONT
+END
+DEF PROCsave
+LOCAL @char.x%,@char.y%,saved{},alternate{}
+DIM saved{}=@vdu{},alternate{}=@vdu{}
+size%=DIM(saved{})
+saved{}=@vdu{}
+saved{}=@vdu{}
+REM Reference detaches the saved font here
+*FONT "/workspace/snapshot.ttf",26
+other%=WIDTH("Wig")
+@vdu.l.x%=1 : @vdu.l.y%=2 : @vdu%!64=3
+alternate{}=@vdu{}
+REM Reference closes its temporary font here
+@vdu{}=saved{}
+restored%=WIDTH("Wig")
+ENDPROC
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -456,7 +492,8 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js',
+    'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
     'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
@@ -591,7 +628,8 @@ document.getElementById('start').onclick=async()=>{
   const child=fixture==='${chainFixture}' ? new Uint8Array(await(await fetch('/chain-child.bbc')).arrayBuffer()) : null;
   const workspace=child ? {'touchide/template.bbc':child,'touchide/child.bbc':Uint8Array.of(0),
     'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} :
-    fixture==='${runFixture}' ? {'run-child.bbc':new Uint8Array(await(await fetch('/run-child.bbc')).arrayBuffer())} : undefined;
+    fixture==='${runFixture}' ? {'run-child.bbc':new Uint8Array(await(await fetch('/run-child.bbc')).arrayBuffer())} :
+    fixture==='${vduSnapshotFixture}' ? {'snapshot.ttf':new Uint8Array(await(await fetch('/snapshot.ttf')).arrayBuffer())} : undefined;
   window.workspace=workspace;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
@@ -667,6 +705,7 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.keyQueueOperations,
         [GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH]);
     assert.equal(runtime.capabilities.compiledGraphics.vduMetricScopeOperation, GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE);
+    assert.equal(runtime.capabilities.compiledGraphics.vduSnapshotOperation, GRAPHICS_OPERATIONS.VDU_SNAPSHOT);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -698,8 +737,14 @@ before(async () => {
         ['/run-child', [Buffer.from(childHTML), 'text/html']]
     ]);
     if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
-    for (const [name, source] of sources) routes.set('/source/' + name + '.bas',
-        [Buffer.from(prepareSource(source).numberedSource, 'latin1'), 'application/octet-stream']);
+    if (vduSnapshotFont) routes.set('/snapshot.ttf', [vduSnapshotFont, 'application/octet-stream']);
+    for (const [name, source] of sources) {
+        const referenceSource = name === vduSnapshotFixture ? source
+            .replace('REM Reference detaches the saved font here', '@vdu.hf%=0')
+            .replace('REM Reference closes its temporary font here', '*FONT') : source;
+        routes.set('/source/' + name + '.bas',
+            [Buffer.from(prepareSource(referenceSource).numberedSource, 'latin1'), 'application/octet-stream']);
+    }
     async function addModules(directory) {
         for (const entry of await readdir(directory, {withFileTypes: true})) {
             const path = join(directory, entry.name);
@@ -1315,7 +1360,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(record.cleanup, sortFixture);
     });
 
-    verify(`${target} window fullscreen and VDU fields match the SDL interpreter`, async (record, t) => {
+    verify(`${target} ${vduSnapshotCase}`, async (record, t) => {
         const fixture = 'window-vdu';
         const runWindow = async page => {
             const fullscreen = () => document.fullscreenElement?.contains(document.getElementById('canvas')) === true;
@@ -1405,6 +1450,24 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         ]);
         record.characterMetrics = {output: metricsOutput, scopes};
         released(await bounded(metrics.evaluate(() => disposeDisplay()), 'character metrics display disposal'), characterMetricsFixture);
+
+        const snapshotReference = await open(t, vduSnapshotFixture, {reference: true});
+        const snapshotExpected = await finished(snapshotReference);
+        const snapshotOutput = Buffer.from(snapshotExpected.stdout).toString('latin1');
+        assert.equal(snapshotOutput, '\x16\x08' + '80:-1:-1:-1\r\n31:42:67240451\r\n');
+        await bounded(snapshotReference.evaluate(() => disposeDisplay()), 'snapshot reference disposal');
+
+        const snapshot = await open(t, vduSnapshotFixture);
+        assert.deepEqual(await snapshot.evaluate(() => stream.request(82, [1, 1])), [0],
+            'a session cannot restore an unknown ticket');
+        await snapshot.evaluate(target => run(target), target);
+        const snapshotActual = await finished(snapshot);
+        assert.deepEqual(snapshotActual.stdout, snapshotExpected.stdout);
+        const tickets = snapshotActual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.VDU_SNAPSHOT)
+            .map(({args, results}) => [args[0], args[1], results[0]]);
+        assert.deepEqual(tickets, [[0, 0, 1], [0, 0, 2], [2, 1, 1], [0, 0, 3], [1, 2, 1], [2, 3, 1], [2, 2, 1]]);
+        record.vduSnapshots = {output: snapshotOutput, tickets, fontSha256: digest(vduSnapshotFont)};
+        released(await bounded(snapshot.evaluate(() => disposeDisplay()), 'snapshot display disposal'), vduSnapshotFixture);
     });
 
     verify(`${target} ${keyQueueCase}`, async (record, t) => {

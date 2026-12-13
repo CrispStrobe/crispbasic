@@ -115,6 +115,40 @@ static void cb_finish_web_metric(cb_scope_record *record, int restore) {
 }
 `;
 
+export const webVduSnapshotRuntime = String.raw`
+static cb_struct *cb_web_vdu_template(void) {
+    static cb_struct *format;
+    if (!format) {
+        format = cb_struct_new(0);
+        format->web_vdu_format = 1;
+    }
+    return format;
+}
+static int32_t cb_web_vdu_snapshot_request(int32_t action, int32_t ticket) {
+    const int32_t args[2] = {action, ticket};
+    int32_t result = 0;
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_SNAPSHOT}, args, 2, &result, 1);
+    return result;
+}
+static void cb_release_web_vdu_snapshot(int32_t ticket) {
+    const int32_t args[2] = {2, ticket};
+    int32_t result;
+    (void)cb_platform_graphics_call(${GRAPHICS_OPERATIONS.VDU_SNAPSHOT}, args, 2, &result, 1);
+}
+static void cb_capture_web_vdu_snapshot(cb_struct *s) {
+    if (!s || !s->web_vdu_format) cb_fail("VDU snapshots need a DIM prototype of @vdu{}");
+    const int32_t ticket = cb_web_vdu_snapshot_request(0, 0), previous = s->web_vdu_ticket;
+    if (!ticket) cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
+    s->web_vdu_ticket = ticket;
+    if (previous) cb_release_web_vdu_snapshot(previous);
+}
+static void cb_restore_web_vdu_snapshot(const cb_struct *s) {
+    if (!s || !s->web_vdu_format) cb_fail("VDU snapshots need a DIM prototype of @vdu{}");
+    if (!s->web_vdu_ticket || !cb_web_vdu_snapshot_request(1, s->web_vdu_ticket))
+        cb_basic_error(56, cb_string_value((const unsigned char *)"Bad use of structure", 20));
+}
+`;
+
 /** C: the templates `DIM s{} = @vdu{}` clones (with @vdu{}'s explicit
  * member offsets), and loads/stores of a whole system structure. Requires
  * CB_HAS_STRUCTS and the raw-memory runtime with renderer memory. */

@@ -92,6 +92,38 @@ static int BBC_PeepEvents(`);
     if (!running && (reflag == 2 || (!bChanged && bBackground == 0)))
         crisp_sdl_complete(exitcode);
 }`);
+    } else if (path === 'src/bbcvdu.c') {
+        replace(`TTF_Font *openfont_ (char *filename, int sizestyle)
+{
+	SDL_Texture **p ;
+	if (hfont)
+		{
+			TTF_CloseFont (hfont) ;
+			hfont = NULL ;
+		}
+
+	for (p = TTFcache; p < TTFcache + 65536; p++)
+		if (*p != NULL)
+		{
+			SDL_DestroyTexture (*p) ;
+			*p = NULL ;
+		}
+`, `extern void crisp_web_close_vdu_font(TTF_Font *font);
+void crisp_web_clear_vdu_font_cache(void)
+{
+    for (SDL_Texture **p = TTFcache; p < TTFcache + 65536; p++) {
+        if (*p) SDL_DestroyTexture(*p);
+        *p = NULL;
+    }
+}
+TTF_Font *openfont_ (char *filename, int sizestyle)
+{
+    if (hfont) {
+        crisp_web_close_vdu_font(hfont);
+        hfont = NULL;
+    }
+    crisp_web_clear_vdu_font_cache();
+`);
     } else if (path === 'src/bbasmb_wasm32.c') {
         // The pinned source tree does not contain the optional Box2D object.
         // Remove its name/address pair so SYS reports an unknown call, rather

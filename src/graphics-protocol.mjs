@@ -2,8 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 19;
-export const SDL_WEB_MAILBOX_REVISION = 19;
+export const GRAPHICS_ABI_REVISION = 20;
+export const SDL_WEB_MAILBOX_REVISION = 20;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -63,7 +63,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // when the renderer's interpreter has accepted the file and now runs it].
     CHAIN: 80,
     // Revision 19: save and clear or retire a scoped character metric.
-    VDU_METRIC_SCOPE: 81
+    VDU_METRIC_SCOPE: 81,
+    // Revision 20: capture, restore or release the renderer's VDU state.
+    VDU_SNAPSHOT: 82
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -83,6 +85,7 @@ const webCaptureCounts = {73: [1, 1]};
 const webWindowMatchCounts = {74: [1, 1]};
 const webKeyQueueCounts = {78: [1, 1], 79: [1, 0]};
 const webMetricScopeCounts = {81: [2, 1]};
+const webVduSnapshotCounts = {82: [2, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -91,6 +94,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webVduSnapshotCounts[operation]) return 20;
     if (webMetricScopeCounts[operation]) return 19;
     if (webKeyQueueCounts[operation]) return 18;
     if (operation === GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL) return 17;
@@ -125,13 +129,13 @@ export function graphicsOperation(operation) {
         !memoryCounts[operation] && !displayOriginCounts[operation] && !audioDeviceCounts[operation] &&
         !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation] &&
         !webRevision13Counts[operation] && !webCaptureCounts[operation] && !webWindowMatchCounts[operation] &&
-        !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation]))
+        !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation] && !webVduSnapshotCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
         webDisplayCounts[operation] ?? webStartupCounts[operation] ?? webRevision13Counts[operation] ??
         webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ??
-        webMetricScopeCounts[operation] ?? counts[operation - 1];
+        webMetricScopeCounts[operation] ?? webVduSnapshotCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
@@ -175,6 +179,9 @@ export function graphicsArguments(operation, values) {
         if (operation === GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE &&
             (!webVduMetricOffset(args[0]) || args[1] === -2147483648))
             throw new RangeError('Invalid SDL character metric scope request');
+        if (operation === GRAPHICS_OPERATIONS.VDU_SNAPSHOT &&
+            (args[0] < 0 || args[0] > 2 || (args[0] === 0 ? args[1] !== 0 : args[1] <= 0)))
+            throw new RangeError('Invalid SDL VDU snapshot request');
         return args;
     }
     if ((!Array.isArray(values) && !(values instanceof Uint8Array)) || values.length > shape.maxArguments)

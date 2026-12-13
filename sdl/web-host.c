@@ -11,6 +11,7 @@
 #include <emscripten/html5.h>
 #include <emscripten/threading.h>
 #include <SDL.h>
+#include <SDL_ttf.h>
 #include "vdu-stream.h"
 extern int putkey(char);
 extern int crisp_sdl_main(int, char **);
@@ -179,6 +180,63 @@ static int crisp_vdu_metric_scope_on_gui(int offset, int ticket) {
     free(save);
     return 1;
 }
+/* vdustr in bin/wasm/bbdata_wasm32.c describes 80 bytes at vduvar.
+ * The hfont and hrect pointers stay inside the renderer. hrect points at
+ * the renderer's static rectangle. Fonts are held while a save can restore them. */
+enum { CRISP_VDU_SNAPSHOT_BYTES = 80, CRISP_VDU_FONT_OFFSET = 56 };
+struct crisp_vdu_snapshot {
+    struct crisp_vdu_snapshot *next;
+    int32_t ticket;
+    TTF_Font *font;
+    unsigned char state[CRISP_VDU_SNAPSHOT_BYTES];
+};
+static struct crisp_vdu_snapshot *crisp_vdu_snapshots;
+static int32_t crisp_vdu_snapshot_ticket;
+extern void crisp_web_clear_vdu_font_cache(void);
+
+static TTF_Font *crisp_vdu_font(void) {
+    TTF_Font *font;
+    memcpy(&font, (unsigned char *)vduvar + CRISP_VDU_FONT_OFFSET, sizeof font);
+    return font;
+}
+void crisp_web_close_vdu_font(TTF_Font *font) {
+    for (const struct crisp_vdu_snapshot *save = crisp_vdu_snapshots; save; save = save->next)
+        if (save->font == font) return;
+    TTF_CloseFont(font);
+}
+static void crisp_vdu_snapshot_release(struct crisp_vdu_snapshot **link) {
+    struct crisp_vdu_snapshot *save = *link;
+    *link = save->next;
+    if (save->font && save->font != crisp_vdu_font()) crisp_web_close_vdu_font(save->font);
+    free(save);
+}
+static int crisp_vdu_snapshot_on_gui(int action, int ticket) {
+    if (crisp_disposed) return 0;
+    if (action == 0) {
+        if (crisp_vdu_snapshot_ticket == INT32_MAX) return 0;
+        struct crisp_vdu_snapshot *save = malloc(sizeof *save);
+        if (!save) return 0;
+        memcpy(save->state, vduvar, sizeof save->state);
+        save->font = crisp_vdu_font();
+        save->ticket = ++crisp_vdu_snapshot_ticket;
+        save->next = crisp_vdu_snapshots;
+        crisp_vdu_snapshots = save;
+        return save->ticket;
+    }
+    struct crisp_vdu_snapshot **link = &crisp_vdu_snapshots;
+    while (*link && (*link)->ticket != ticket) link = &(*link)->next;
+    if (!*link) return 0;
+    if (action == 2) crisp_vdu_snapshot_release(link);
+    else {
+        TTF_Font *old = crisp_vdu_font();
+        if (old != (*link)->font) {
+            crisp_web_clear_vdu_font_cache();
+            if (old) crisp_web_close_vdu_font(old);
+        }
+        memcpy(vduvar, (*link)->state, sizeof (*link)->state);
+    }
+    return 1;
+}
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
@@ -256,6 +314,14 @@ static int crisp_request_key(int32_t wait, int indefinitely) {
 static void crisp_request_run(void) {
     int32_t *a = crisp_request_buffer, *r = crisp_request_buffer + 16;
     r[0] = r[1] = r[2] = r[3] = r[4] = 0;
+    if (crisp_request_operation == 82 && a[0] == 2) {
+        /* Dropping a snapshot can run while BASIC is unwinding an error.
+         * Leave a pending Escape for the next executable request. */
+        r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
+            (void *)crisp_vdu_snapshot_on_gui, a[0], a[1]);
+        crisp_request_complete();
+        return;
+    }
     if (crisp_request_operation == 21 && !a[0] && crisp_escape_pending) {
         /* The handler is gone: an Escape still pending ends the program as
          * an untrapped error 17, exactly as without report mode. */
@@ -464,6 +530,10 @@ static void crisp_request_run(void) {
             r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
                 (void *)crisp_vdu_metric_scope_on_gui, a[0], a[1]);
             break;
+        case 82:
+            r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
+                (void *)crisp_vdu_snapshot_on_gui, a[0], a[1]);
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -589,7 +659,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 19; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 20; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -647,6 +717,10 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         const int offset = crisp_request_buffer[0];
         if (arguments != 2 || results != 1 || (offset != 216 && offset != 220) ||
             crisp_request_buffer[1] == INT32_MIN) return -1;
+    } else if (operation == 82) {
+        const int action = crisp_request_buffer[0], ticket = crisp_request_buffer[1];
+        if (arguments != 2 || results != 1 || action < 0 || action > 2 ||
+            (action == 0 ? ticket != 0 : ticket <= 0)) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65 || operation == 77) {
@@ -713,6 +787,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_dispose(void) {
     crisp_sdl_stop();
     crisp_web_release_fullscreen();
     crisp_sdl_remove_audio_unlock_listeners();
+    while (crisp_vdu_snapshots) crisp_vdu_snapshot_release(&crisp_vdu_snapshots);
     crisp_sdl_shutdown();
     while (crisp_metric_scope) {
         struct crisp_metric_save *save = crisp_metric_scope;

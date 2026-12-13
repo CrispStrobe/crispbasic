@@ -1194,6 +1194,11 @@ Revision 19 supports `LOCAL @char.x%` and `LOCAL @char.y%` for
 message boxes and nested routines. The renderer keeps the saved
 character dimensions until BASIC restores or discards the scope.
 [Character metric scopes](docs/compiled-graphics-abi.md#character-metric-scopes-revision-19-operation-81)
+
+Revision 20 supports `DIM saved{} = @vdu{}`, `saved{} = @vdu{}`
+and `@vdu{} = saved{}` on both WASM targets. A saved VDU record stays
+in the renderer, where it can retain the original TrueType font.
+[VDU snapshots](docs/compiled-graphics-abi.md#vdu-snapshots-revision-20-operation-82)
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.
 [Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)

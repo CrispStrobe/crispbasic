@@ -16,7 +16,7 @@ import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureView
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime,
-    webVduMetricScopeRuntime} from './vdu-variables.mjs';
+    webVduMetricScopeRuntime, webVduSnapshotRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
@@ -1131,8 +1131,8 @@ class Parser {
             return {kind: 'struct-size', ref, endLine: this.tokens[this.i - 1].line, t};
         }
         if (this.token.kind === 'sysvar' && Object.hasOwn(VDU_STRUCTURES, this.token.value)) {
-            const ref = this.parseStructRef();
-            return {kind: 'number', value: String(VDU_STRUCTURES[ref.name].size), t};
+            const ref = this.parseStructRef(false);
+            return {kind: 'number', value: String(this.wasmTarget ? 80 : VDU_STRUCTURES[ref.name].size), t};
         }
         const variable = this.wholeArrayOperand();
         let axis = null;
@@ -1229,11 +1229,12 @@ class Parser {
         } else admitRawMemory(this, t, operation);
         this.hasStructViews = true;
     }
-    parseStructRef() {
+    parseStructRef(useSnapshot = true) {
         const t = this.token;
         if (t.kind === 'sysvar' && Object.hasOwn(VDU_STRUCTURES, t.value)) {
-            const node = this.vduVariable(t);
+            const node = this.vduVariable(t, true);
             if (node.kind !== 'sys-struct-ref') this.error('expected a structure reference ending with {}', t, 'syntax');
+            if (this.wasmTarget && useSnapshot) this.webVduSnapshot(t);
             return node;
         }
         if (t.kind !== 'name' || /^(PROC|FN)/.test(t.value))
@@ -1552,7 +1553,12 @@ class Parser {
     // W1b: @vdu%, @vdu{}, @char{} and @size{} live in the native SDL
     // renderer. Members become indirections at renderer addresses (the raw
     // memory runtime carries them there); @vdu% is the renderer's vduvar.
-    vduVariable(t) {
+    webVduSnapshot(t) {
+        this.hasStructs = true;
+        this.hasWasmVduSnapshots = true;
+        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_SNAPSHOT);
+    }
+    vduVariable(t, whole = false) {
         this.i++;
         if (!this.wasmTarget) {
             this.sysRoute(t, 'unsupported-system-variable');
@@ -1580,8 +1586,8 @@ class Parser {
             this.i++;
             this.expect('}');
             if (!this.is('.')) {
-                if (this.wasmTarget)
-                    this.error('whole VDU structures are outside the SDL web mailbox', t, 'unsupported-system-variable');
+                if (this.wasmTarget && (!whole || this.guest || t.value !== '@vdu'))
+                    this.error('this use of a whole VDU structure is outside the SDL web mailbox', t, 'unsupported-system-variable');
                 return {kind: 'sys-struct-ref', name: t.value, index: layout.index, t, endLine: t.line};
             }
         }
@@ -3222,7 +3228,7 @@ class Parser {
         }
         if (t.kind === 'sysvar' && (isVduVariable(t.value) || Object.hasOwn(SYS_VARIABLES, t.value))) {
             let target;
-            if (isVduVariable(t.value)) target = this.vduVariable(t);
+            if (isVduVariable(t.value)) target = this.vduVariable(t, true);
             else {
                 this.i++;
                 const palette = this.webPaletteInfix(t);
@@ -3234,6 +3240,7 @@ class Parser {
             if (target.kind === 'raw-peek' || target.kind === 'web-vdu-field') return parseRawStore(this, target, t);
             if (target.kind === 'sys-struct-ref') {
                 this.expect('=');
+                if (this.wasmTarget) this.webVduSnapshot(t);
                 return {kind: 'struct-assign', target, source: this.parseStructRef(), t};
             }
             this.error(`assignment to system variable ${t.value} is outside the compiled subset`, t, 'unsupported-system-variable');
@@ -4459,7 +4466,8 @@ class Generator {
     emitStructBuild(fields, proto, register = null) {
         if (proto?.kind === 'sys-struct-ref') {
             const out = this.fresh('struct');
-            this.emit(`cb_struct *${out} = cb_struct_clone_zero(cb_vdu_template(${proto.index}));`);
+            const format = this.parser.wasmTarget ? 'cb_web_vdu_template()' : `cb_vdu_template(${proto.index})`;
+            this.emit(`cb_struct *${out} = cb_struct_clone_zero(${format});`);
             if (register) register(out);
             return out;
         }
@@ -6318,6 +6326,13 @@ class Generator {
                 // A system structure (@vdu{}, @char{}, @size{}) is bytes in
                 // the renderer; bbexec.c copies whole structures by length.
                 if (s.target.kind === 'sys-struct-ref' || s.source.kind === 'sys-struct-ref') {
+                    if (this.parser.wasmTarget) {
+                        if (s.target.kind !== 'sys-struct-ref')
+                            this.emit(`cb_capture_web_vdu_snapshot(*${this.structSlotPtr(s.target)});`);
+                        else if (s.source.kind !== 'sys-struct-ref')
+                            this.emit(`cb_restore_web_vdu_snapshot(*${this.structSlotPtr(s.source)});`);
+                        break;
+                    }
                     if (s.target.kind === 'sys-struct-ref' && s.source.kind === 'sys-struct-ref')
                         this.emit(`cb_vdu_struct_copy(${s.target.index}, ${s.source.index});`);
                     else if (s.target.kind === 'sys-struct-ref')
@@ -7552,7 +7567,7 @@ typedef long double cb_real;
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
                 parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
                 generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO,
-                parser.hasWasmStructViews, parser.hasWebVduMetricScopes).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmStructViews, parser.hasWebVduMetricScopes, parser.hasWasmVduSnapshots).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7577,7 +7592,7 @@ typedef long double cb_real;
                 parser.hasWasmStringViews) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
-            (parser.hasWasmStructSize && !parser.hasWasmStructViews ? '\n' + wasmStructSizeRuntime : '') +
+            (parser.hasWasmStructSize && !parser.hasWasmStructViews ? '\n' + wasmStructSizeRuntime(parser.hasWasmVduSnapshots) : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
             (parser.hasHostRoutines ? '\n' + (wasmTarget
                 ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
@@ -7585,6 +7600,7 @@ typedef long double cb_real;
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime(parser.hasWebVduLocalRequest) : '') +
             (parser.hasWebVduMetricScopes ? '\n' + webVduMetricScopeRuntime : '') +
+            (parser.hasWasmVduSnapshots ? '\n' + webVduSnapshotRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasWebRun ? '\n' + webRunRuntime : '') +
             (parser.hasWebOpenURL ? '\n' + webURLRuntime : '') +
@@ -7593,7 +7609,7 @@ typedef long double cb_real;
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
-            (parser.hasWasmStructViews ? '\n' + wasmStructureViewRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasWasmStructViews ? '\n' + wasmStructureViewRuntime(parser.hasWasmVduSnapshots).replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasWasmIndirectHeap ? '\n' + wasmIndirectHeapRuntime : '') +
             (parser.hasWasmKeyQueue ? '\n' + wasmKeyQueueRuntime : '') +
             (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +

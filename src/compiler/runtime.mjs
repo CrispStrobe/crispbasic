@@ -4,7 +4,7 @@ import {rawMemoryPrototypes, structureViewPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
     wasmStringViews = false, nativeApp = false, wasmStringWrites = false, wasmWorkspaceCommands = false,
-    wasmStructureViews = false, webVduMetricScopes = false) {
+    wasmStructureViews = false, webVduMetricScopes = false, webVduSnapshots = false) {
 const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
@@ -65,7 +65,7 @@ typedef struct { cb_struct_array *ptr; int declared; } cb_struct_array_var;
 static void cb_struct_release(cb_struct *s);
 static cb_struct *cb_struct_retain(cb_struct *s);
 static void cb_struct_bind(cb_struct_var *slot, cb_struct *s);
-static void cb_struct_array_release(cb_struct_array *sa);
+${webVduSnapshots ? 'static void cb_release_web_vdu_snapshot(int32_t ticket);\n' : ''}static void cb_struct_array_release(cb_struct_array *sa);
 static cb_struct_array *cb_struct_array_retain(cb_struct_array *sa);
 static void cb_struct_array_bind(cb_struct_array_var *slot, cb_struct_array *sa);
 #endif
@@ -1260,7 +1260,7 @@ struct cb_struct {
     const size_t *offsets;
     /* A struct view (raw-memory.mjs): its data is raw memory at data. */
     int bound;
-    int64_t data;
+    int64_t data;${webVduSnapshots ? '\n    int web_vdu_format;\n    int32_t web_vdu_ticket;' : ''}
 };
 struct cb_struct_array {
     size_t references;
@@ -1276,7 +1276,7 @@ static cb_struct *cb_struct_retain(cb_struct *s) {
 static void cb_struct_release(cb_struct *s) {
     size_t i;
     if (!s || --s->references) return;
-#ifdef CB_STRUCT_VIEWS
+${webVduSnapshots ? '    const int32_t vdu_ticket = s->web_vdu_ticket;\n' : ''}#ifdef CB_STRUCT_VIEWS
     if (s->bound) cb_view_forget(s);
 #endif
     for (i = 0; i < s->count; i++) {
@@ -1289,7 +1289,7 @@ static void cb_struct_release(cb_struct *s) {
         }
     }
     free(s->fields);
-    free(s);
+    free(s);${webVduSnapshots ? '\n    if (vdu_ticket) cb_release_web_vdu_snapshot(vdu_ticket);' : ''}
 }
 static void cb_struct_bind(cb_struct_var *slot, cb_struct *s) {
     cb_struct *retained = cb_struct_retain(s);
@@ -1344,7 +1344,7 @@ static cb_struct *cb_struct_new(size_t count) {
     s->count = count;
     s->offsets = NULL;
     s->bound = 0;
-    s->data = 0;
+    s->data = 0;${webVduSnapshots ? '\n    s->web_vdu_format = 0;\n    s->web_vdu_ticket = 0;' : ''}
     s->fields = count ? cb_allocate(count * sizeof(cb_struct_field)) : NULL;
     if (count) memset(s->fields, 0, count * sizeof(cb_struct_field));
     return s;
@@ -1374,7 +1374,7 @@ static cb_struct *cb_struct_clone_zero(const cb_struct *proto) {
     if (!proto) cb_fail("type mismatch: unknown structure prototype");
     copy = cb_struct_new(proto->count);
     copy->format_identity = proto->format_identity;
-    copy->offsets = proto->offsets;
+    copy->offsets = proto->offsets;${webVduSnapshots ? '\n    copy->web_vdu_format = proto->web_vdu_format;' : ''}
     for (i = 0; i < proto->count; i++) {
         const cb_struct_field *f = &proto->fields[i];
         if (f->kind == 0) {
@@ -1392,7 +1392,7 @@ static cb_struct *cb_struct_clone_zero(const cb_struct *proto) {
 }
 static int cb_struct_compatible(const cb_struct *a, const cb_struct *b) {
     size_t i, d;
-    if (!a || !b || a->count != b->count) return 0;
+    if (!a || !b || a->count != b->count) return 0;${webVduSnapshots ? '\n    if (a->web_vdu_format != b->web_vdu_format) return 0;' : ''}
     for (i = 0; i < a->count; i++) {
         const cb_struct_field *fa = &a->fields[i], *fb = &b->fields[i];
         if (fa->kind != fb->kind || strcmp(fa->name, fb->name)) return 0;
@@ -1442,7 +1442,7 @@ static void cb_struct_copy_values(cb_struct *dst, cb_struct *src) {
     size_t i, j;
     if (!dst || !src) cb_fail("Unknown structure");
     if (!cb_struct_compatible(dst, src)) cb_fail("type mismatch in structure copy");
-    if (dst == src) return;
+    if (dst == src) return;${webVduSnapshots ? '\n    if (dst->web_vdu_format) cb_fail("VDU snapshots are assigned through @vdu{}");' : ''}
 #ifdef CB_STRUCT_VIEWS
     cb_view_whole(src); cb_view_whole(dst);
 #endif
