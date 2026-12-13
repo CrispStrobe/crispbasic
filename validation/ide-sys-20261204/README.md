@@ -95,6 +95,22 @@ at 9:4 to `SYS "SDL_PushEvent", ev{}` at 13:1. The WASI recovery inventory
 went from 327 to 323 TouchIDE diagnostics. SDLIDE still reaches its
 PAGE/HIMEM boundary at 17:1 on both WASM targets.
 
+## Absent IDE symbols on WASM
+
+The browser reference resolves 37 literal IDE symbols to zero. They
+include the three Android probes, `SDL_PushEvent`, `SDL_MaximizeWindow`,
+five SDL_ttf names and the Windows API names in the provider table. Direct
+calls to `SDL_PushEvent` and `SDL_IsChromebook` raise error 51 before
+evaluating their arguments. Both compiled WASM targets agree with the
+reference on each lookup and on both errors. The compiled fixture makes
+zero graphics requests.
+
+The first TouchIDE refusal on both WASM targets moved to `@ox%` at 37:24.
+The WASI inventory narrowed from 323 to 309 diagnostics for TouchIDE and
+from 800 to 730 for SDLIDE, including linked libraries. The audit still
+records two C emissions and 76 explicit refusals. Both native C outputs
+matched the previous audit byte for byte.
+
 ## Open
 
 - **Linux.** The VPS has no SDL2 development packages (`libsdl2-dev`,

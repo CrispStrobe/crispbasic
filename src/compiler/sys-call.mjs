@@ -122,8 +122,22 @@ export function sysProvider(name) {
     return typeof name === 'string' && Object.hasOwn(SYS_PROVIDERS, name) ? SYS_PROVIDERS[name] : null;
 }
 
-// The native Android SDL backend supplies these names. Both WASM hosts lack it.
-const wasmMissingSymbols = new Set(['SDL_IsChromebook', 'SDL_AndroidGetActivity', 'SDL_AndroidGetJNIEnv']);
+// Literal SYS lookups for these names return zero in the pinned SDL web
+// interpreter. Linking SDL functionality into the web host does not make
+// it discoverable by the interpreter's SYS resolver.
+const wasmMissingSymbols = new Set([
+    'SDL_IsChromebook', 'SDL_AndroidGetActivity', 'SDL_AndroidGetJNIEnv',
+    'SDL_MaximizeWindow', 'SDL_PushEvent',
+    'TTF_RenderUTF8_Blended', 'TTF_RenderUTF8_Shaded', 'TTF_SetFontDirection',
+    'TTF_SetFontScriptName', 'TTF_SizeUTF8',
+    'CloseClipboard', 'DeleteObject', 'EmptyClipboard', 'GetClipboardData',
+    'GetForegroundWindow', 'GetPaletteEntries', 'GetProcAddress', 'GlobalAlloc',
+    'GlobalLock', 'GlobalUnlock', 'IsClipboardFormatAvailable', 'IsZoomed',
+    'LoadLibraryA', 'MultiByteToWideChar', 'OpenClipboard', 'QueryPerformanceCounter',
+    'SelectObject', 'SendMessage', 'SetClipboardData', 'SetPaletteEntries',
+    'SetStretchBltMode', 'SetWindowText', 'ShellExecute', 'ShellExecuteA',
+    'ShowWindow', 'WideCharToMultiByte', 'WinExec'
+]);
 
 export function wasmMissingSysSymbol(name) {
     return wasmMissingSymbols.has(name);

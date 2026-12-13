@@ -9,6 +9,7 @@ import {mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, join, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {compileSource} from '../src/compiler/index.mjs';
+import {SYS_PROVIDERS, wasmMissingSysSymbol} from '../src/compiler/sys-call.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
 import {GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
@@ -19,7 +20,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pack = resolve(process.env.CRISP_BASIC_SDL_WEB_PACK || join(root, '.build/sdl-web'));
 const artifacts = join(root, '.build/sdl-interactive-applications');
 const engine = process.env.CRISPBASIC_BROWSER || 'chromium';
-const receiptPath = join(root, `.build/sdl-interaction-${engine}.json`);
+const focus = process.env.CRISP_BASIC_SDL_INTERACTION_CASE;
+const receiptPath = join(root, `.build/sdl-interaction-${engine}${focus ? '-focused' : ''}.json`);
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine));
 const headless = process.env.CRISPBASIC_BROWSER_HEADLESS ?? '1';
 assert.ok(['0', '1'].includes(headless));
@@ -30,16 +32,22 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
-sources.set('sys-android-probes', `chromebook%=0:side%=0
-IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO chromebook%
-PRINT ;chromebook%;":";SYS("SDL_AndroidGetActivity");":";SYS("SDL_AndroidGetJNIEnv")
-ON ERROR PRINT ;ERR;":";REPORT$;":";side% : END
-SYS "SDL_IsChromebook", FNside TO chromebook%
-PRINT "unexpected call"
-END
-DEF FNside
-side%+=1
-=0
+const missingSysNames = Object.keys(SYS_PROVIDERS).filter(wasmMissingSysSymbol);
+sources.set('sys-missing-probes', `10 chromebook%=0:side%=0
+20 IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO chromebook%
+30 PRINT ;chromebook%
+${missingSysNames.map((name, i) => `${100 + i} PRINT "${name}:";SYS("${name}")`).join('\n')}
+200 ON ERROR PRINT ;ERR;":";REPORT$;":";side% : GOTO 300
+210 SYS "SDL_IsChromebook", FNside TO chromebook%
+220 PRINT "unexpected call" : END
+300 DIM ev{type%, stamp%, winid%, event%, data1%, data2%}
+310 ev.type% = &2000
+320 ON ERROR PRINT ;ERR;":";REPORT$;":";side% : END
+330 SYS "SDL_PushEvent", ev{}, FNside
+340 PRINT "unexpected call" : END
+350 DEF FNside
+360 side%+=1
+370 =0
 `);
 sources.set('event-timer-progress', `n%=0:depth%=0:peak%=0
 ON TIME PROCtick : RETURN
@@ -60,19 +68,21 @@ ENDPROC
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
-    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
+    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
     'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'tests/fixtures/sdl-text-queries.mjs'];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
     const bytes = await readFile(join(root, path)); return {path, bytes: bytes.length, sha256: digest(bytes)};
 }));
 const report = {schemaVersion: 1, suite: 'interactive-sdl-compiled-wasm', engine,
     node: process.version, startedAt: new Date().toISOString(), sourceInputs: await fingerprints(), tests: []};
+if (focus) report.focus = focus;
 let browser, server, origin, runtime, runtimeJS, runtimeWasm;
 const records = [];
 const headers = {'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin'};
 
 function verify(name, run) {
+    if (focus && !name.includes(focus)) return;
     records.push(name);
     test(`${engine}: ${name}`, {timeout: 90000}, async t => {
         const record = {name, status: 'running'}, started = performance.now();
@@ -620,25 +630,26 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(record.cleanup, 'completed os-commands');
         await bounded(reference.evaluate(() => disposeDisplay()), 'reference display disposal');
 
-        const probeReference = await open(t, 'sys-android-probes', {reference: true});
+        const probeReference = await open(t, 'sys-missing-probes', {reference: true});
         let expectedProbe;
         try {
             expectedProbe = await finished(probeReference);
         } catch (cause) {
-            record.sysAndroidProbes = await probeReference.evaluate(() => ({
+            record.sysMissingProbes = await probeReference.evaluate(() => ({
                 output: String.fromCharCode(...byteOutput()), messages: runtimeMessages
             }));
             throw cause;
         }
-        const probe = await open(t, 'sys-android-probes');
+        const probe = await open(t, 'sys-missing-probes');
         await probe.evaluate(target => run(target), target);
         const actualProbe = await finished(probe);
         const expectedOutput = Buffer.from(expectedProbe.stdout).toString('latin1');
-        assert.equal(expectedOutput, '0:0:0\r\n51:No such system call:0\r\n');
+        assert.deepEqual(lines(expectedProbe.stdout), ['0', ...missingSysNames.map(name => name + ':0'),
+            '51:No such system call:0', '51:No such system call:0', '']);
         assert.deepEqual(actualProbe.stdout, expectedProbe.stdout);
         assert.deepEqual(actualProbe.requests, []);
-        record.sysAndroidProbes = {output: expectedOutput, graphicsRequests: actualProbe.requests.length};
-        released(await bounded(probe.evaluate(() => disposeDisplay()), 'SYS probe disposal'), 'SYS Android probes');
+        record.sysMissingProbes = {output: expectedOutput, graphicsRequests: actualProbe.requests.length};
+        released(await bounded(probe.evaluate(() => disposeDisplay()), 'SYS probe disposal'), 'Missing SYS probes');
         await bounded(probeReference.evaluate(() => disposeDisplay()), 'SYS probe reference disposal');
     });
 
@@ -882,3 +893,5 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.cases.push({fixture, reference: source.result, ...outcome, cleanup});
     });
 }
+
+assert.ok(records.length, `No SDL interaction cases match ${JSON.stringify(focus)}`);

@@ -61,7 +61,7 @@ test('the provider table is closed and names each refused function', () => {
         assert.ok(['call', 'absent', 'refused'].includes(entry.kind), name);
 });
 
-test('only known missing Android SYS names are admitted without a WASM provider', () => {
+test('only known missing SYS names are admitted without a WASM provider', () => {
     const guarded = 'IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO c% ELSE c%=1\nPRINT c%\n';
     for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const options = {target};
@@ -71,10 +71,20 @@ test('only known missing Android SYS names are admitted without a WASM provider'
         assert.equal(metadata.sysProvider, undefined);
         refusal('PRINT SYS("SDL_IsChromebook" + "")\n', options, 'unsupported-sys-call', 1, 7);
         refusal('SYS "SDL_AndroidGetActivity"+""\n', options, 'unsupported-sys-call', 1, 1);
+        const push = 'DIM ev{type%, stamp%, winid%, event%, data1%, data2%}\nev.type% = &2000\n' +
+            'PRINT SYS("SDL_PushEvent")\nSYS "SDL_PushEvent", ev{}\n';
+        const compiled = compileSource(push, options);
+        assert.match(compiled.c, /cb_integer_value\(INT64_C\(51\)\)/);
+        assert.doesNotMatch(compiled.c, /^#define CB_(GRAPHICS_HOST|HAS_SYS) 1$/m);
+        for (const name of ['SDL_MaximizeWindow', 'TTF_SizeUTF8', 'ShowWindow'])
+            assert.equal(compileSource(`PRINT SYS("${name}")\n`, options).metadata.sysProvider, undefined);
+        for (const name of ['SDL_CloseAudioDevice', 'SDL_GetWindowFlags', 'emscripten_run_script_string'])
+            refusal(`PRINT SYS("${name}")\n`, options, 'unsupported-sys-call', 1, 7);
         refusal('PRINT SYS("SDL_GetPlatform")\n', options, 'unsupported-sys-call', 1, 7);
     }
     refusal(guarded, {target: 'native'}, 'unsupported-sys-call', 1, 4);
     assert.equal(compileSource(guarded, native).metadata.sysProvider, 'native-sdl');
+    assert.equal(compileSource('PRINT SYS("SDL_PushEvent")\n', native).metadata.sysProvider, 'native-sdl');
 });
 
 test('arguments that point into the compiled program, wrong kinds and other destinations are refused by name', () => {

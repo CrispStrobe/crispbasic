@@ -220,12 +220,12 @@ provider table covering every name in the two IDE bodies (see the
 emit C on the native SDL route. The provider admits typed arguments and
 documented copies between the compiled program and renderer memory.
 
-The two WASM targets can now query three SDL names that are absent from
-the WASM reference. Literal lookups of `SDL_IsChromebook`,
-`SDL_AndroidGetActivity` and `SDL_AndroidGetJNIEnv` return 0. Direct
-calls raise BASIC error 51 before evaluating their arguments. The
-unchanged TouchIDE moves from line 9 to line 13, where `SDL_PushEvent`
-needs a browser host contract. [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-android-symbols-on-wasm)
+Both WASM targets recognise 37 literal IDE symbols that are absent from
+the pinned SDL web interpreter, including `SDL_PushEvent`, the Android
+probes and Windows API names. Lookups return zero. Direct calls raise
+BASIC error 51 before evaluating arguments. TouchIDE's next boundary is
+the display origin at `@ox%` on line 37. SDLIDE still reaches its
+PAGE/HIMEM boundary on line 17. [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 
 Build native calls on the qualified memory contract. Define
 argument/result types, calling conventions, integer/pointer conversions,
