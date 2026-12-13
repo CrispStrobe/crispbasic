@@ -445,6 +445,23 @@ This sends input through Weston's seat and works without a desktop
 window. The fixture writes `chained.txt` and `chained.bmp` beside
 `hello.bbc` in the workspace.
 
+For the SDLIDE X11 timing probe, install Python Xlib and Pillow and start
+a fresh private display for each run. Give it a new result directory.
+
+```sh
+xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+  python3 validation/ide-e2e-20261204/verify-linux-menu.py \
+  'CrispBASIC IDEs In Process' /tmp/sdlide-run-click
+```
+
+Use `--input keyboard` to select Run Program with the menu mnemonic,
+`--expected-menu RESULT/run-menu.png` to require a matching crop, and
+`--wait-hint` to capture the Run hint before launching the program. The
+separate-renderer archive also supports `--reference` to launch its
+pinned SDLIDE source and `--trace` to record compiled renderer requests.
+The trace requires an archive built with the trace-enabled launcher.
+Every mode checks the 640 × 500 child bitmap and SDLIDE's exit status.
+
 When a packaged Linux editor exits and a probe fails, look in
 `NEW_RESULT_DIR/failure` for its exit status, output and any captured
 probe files. The verifier still removes its temporary workspace and

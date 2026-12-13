@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Entry point of the compiled IDE preview with a separate pipe renderer.
 import {constants} from 'node:fs';
-import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm} from 'node:fs/promises';
+import {appendFile, copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {resolveSDLIDEDocument} from './src/sdlide-document.mjs';
@@ -32,6 +32,10 @@ const cancel = () => controller.abort();
 const signals = ['SIGHUP', 'SIGINT', 'SIGTERM'];
 for (const signal of signals) process.on(signal, cancel);
 const headless = process.env.CRISPBASIC_IDE_PREVIEW_HEADLESS === '1';
+const traceFile = process.env.CRISPBASIC_IDE_TRACE;
+const trace = [], sysNames = new Map();
+const now = () => Number(process.hrtime.bigint() / 1000n);
+const address = ([lo, hi]) => BigInt.asIntN(64, (BigInt(hi) << 32n) | BigInt(lo >>> 0));
 
 let renderer;
 try {
@@ -61,11 +65,39 @@ try {
             ...(headless ? {SDL_AUDIODRIVER: 'dummy', SDL_MAC_BACKGROUND_APP: '1'} : {})},
         maxRequests: 1000000, maxOutputBytes: 64 << 20
     });
+    const sysABI = traceFile && await import('./src/compiler/sys-call.mjs');
+    async function record(operation, args, request) {
+        if (trace.length >= 20000) return request();
+        const start = now();
+        const reply = await request();
+        const event = {operation, start, end: now()};
+        if ([3, 5, 24].includes(operation)) {
+            event.args = args;
+            event.reply = reply;
+        } else if (operation === 22 && Array.isArray(reply)) {
+            const call = sysABI.decodeSysRequest(args);
+            if (call.sub === sysABI.SYS_RESOLVE) {
+                if (address(reply)) sysNames.set(address(reply), call.name);
+                event.name = call.name;
+            } else if (call.sub === sysABI.SYS_CALL) {
+                event.name = sysNames.get(call.address);
+            }
+        } else if (operation === 40) {
+            const text = Buffer.from(args).toString('latin1');
+            event.command = /^RUN(?: |$)/i.test(text) ? text : text.split(' ', 1)[0].toUpperCase();
+            event.reply = reply;
+        } else if (operation === 51) {
+            event.range = args.join(',');
+        }
+        trace.push(event);
+        return reply;
+    }
     let ready = false;
     const provider = {
         eventPendingPath: renderer.eventPendingPath,
         wideHostText: renderer.wideHostText,
-        onOutput: (bytes, context) => renderer.onOutput(bytes, context),
+        onOutput: traceFile ? (bytes, context) => record(0, [], () => renderer.onOutput(bytes, context))
+            : (bytes, context) => renderer.onOutput(bytes, context),
         async request(operation, args, context) {
             if ((operation === 41 || operation === 54) && (args[0] === 3 || args[0] === 4)) {
                 const value = Buffer.from((args[0] === 3 ? user : temporary) + '/');
@@ -80,7 +112,8 @@ try {
                 await log('ready ' + name + ' renderer=' + renderer.pid);
                 if (headless) setImmediate(cancel);
             }
-            return renderer.request(operation, args, context);
+            return traceFile ? record(operation, args, () => renderer.request(operation, args, context))
+                : renderer.request(operation, args, context);
         }
     };
     const result = await runCompiledNativeGraphics(executable, {
@@ -99,4 +132,8 @@ try {
     await renderer?.dispose();
     await rm(temporary, {recursive: true, force: true});
     for (const signal of signals) process.off(signal, cancel);
+    if (traceFile) {
+        try { await writeFile(traceFile, JSON.stringify(trace) + '\n'); }
+        catch (error) { await log('trace write failed: ' + error.message); }
+    }
 }

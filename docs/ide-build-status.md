@@ -364,6 +364,25 @@ menu replay with the updated launcher matched all 12 menu crops from
 the original launcher's light and dark captures. The explicit override
 and the dummy-display Run recovery also passed.
 
+The recovered X11 probe from `work/linux-ide-latency-20261212` ran seven
+fresh Xvfb windows on the VPS. Each run matched the child bitmap and
+exited cleanly. The in-process click and keyboard trials also matched
+the Run menu crop byte for byte. The hint capture showed the expected
+Run help text.
+
+| SDLIDE path | Input | Menu visible | Action to child marker |
+|---|---|---:|---:|
+| In-process preview | Click, two samples | 52–53 ms | 243–252 ms |
+| In-process preview | Menu mnemonic | 62 ms | 188 ms |
+| Pinned SDLIDE source | Click | 65 ms | 424 ms |
+| Separate renderer with request tracing | Click, two samples | 418–535 ms | 1,134–1,144 ms |
+| Separate renderer | Menu mnemonic | 417 ms | 830 ms |
+
+The separate-renderer traces recorded 22–23 memory reads in the menu
+interval, including 11–12 reads at one range. Both traces recorded a
+successful `*RUN` request. The in-process, interpreted and separate-renderer trials
+used their respective retained packages. [X11 probe instructions](../validation/ide-e2e-20261204/README.md)
+
 The Linux dummy-display menu probe now flushes the first listing for
 the readiness check and supplies the synthetic pointer position.
 It completed all 30 menu samples and exited cleanly.
