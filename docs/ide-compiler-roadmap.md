@@ -309,9 +309,12 @@ commands and `OSCLI`, literal or computed, through one run-time dispatcher
 over the reference command table. Host commands run in the SDL host
 (operation 40). Filesystem commands run natively, through the `bbccli.c`
 port, or in the WASM host. `*HEX 64`, `*FLOAT` other than 40,
-`*LOWERCASE ON`, RUN/CHAIN and the process family are refused precisely.
-`GET$#` BY/TO follows the reference read loop. RUN and CHAIN stay open below.
-Specify RUN, CHAIN, OS commands and child-program behavior:
+`GET$#` BY/TO follows the reference read loop. Native CHAIN and RUN with a
+file name use operation 80. The browser uses operation 66 to stage a
+tokenized file on its SDL filesystem and launch it in the same display
+after the compiled producer exits. The browser still needs a way to
+pass files saved by the compiled IDE to the renderer.
+Specify the remaining OS commands and child-program behavior:
 arguments, working directory, byte paths, environment, status, cancellation
 and resource ownership. An explicitly declared external runtime may execute
 the user's edited BASIC program when that is the supported original workflow;

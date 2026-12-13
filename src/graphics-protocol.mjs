@@ -2,7 +2,7 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 10;
+export const GRAPHICS_ABI_REVISION = 11;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -37,6 +37,8 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     DISPLAY_TRANSFORM_GET: 60, DISPLAY_TRANSFORM_SET: 61,
     // Revision 10: SDL web window controls and selected VDU fields.
     WINDOW_FLAGS: 62, WINDOW_FULLSCREEN: 63, VDU_FIELD_GET: 64, VDU_FIELD_SET: 65,
+    // Revision 11: stage tokenized BASIC and launch it when the stream closes.
+    WEB_CHAIN: 66,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -48,7 +50,7 @@ export const GRAPHICS_EVENT_KINDS = Object.freeze({TIME: 1, CLOSE: 2, MOVE: 3, S
 export const MAX_GRAPHICS_MEMORY_READ = 64;
 export const MAX_GRAPHICS_MEMORY_WRITE = 4096;
 export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
-const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1], 54: [2, 16]};
+const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1], 54: [2, 16], 66: [null, 1]};
 const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [null, 1]};
 const displayOriginCounts = {55: [1, 1], 56: [2, 0]};
 const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
@@ -62,6 +64,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (operation === GRAPHICS_OPERATIONS.WEB_CHAIN) return 11;
     if (webDisplayCounts[operation]) return 10;
     if (displayTransformCounts[operation]) return 9;
     if (audioDeviceCounts[operation]) return 8;

@@ -92,12 +92,11 @@ function memoryRefusalFor(target, numericProfile) {
         return `PAGE and HIMEM need hosted memory profile 1; ${numericProfile} numbers are not an exact address contract`;
     return null;
 }
-// CHAIN/RUN name$ hands the run to the native SDL renderer (graphics ABI
-// revision 5, operation 80), so it needs the native graphics pipe.
+// CHAIN/RUN name$ hands the run to the SDL renderer.
 const defaultChainRefusal = 'it needs the native graphics pipe (native target, allowNativeGraphics)';
-function chainRefusalFor(target, nativeGraphics) {
+function chainRefusalFor(target, nativeGraphics, assembler) {
     if (target === 'wasm32-wasi' || target === 'wasm32-brickwright')
-        return 'the SDL web renderer has no program-transfer operation';
+        return assembler ? 'browser program transfer does not carry guest assembly state' : null;
     if (target !== 'native') return `${target} has no such renderer`;
     return nativeGraphics ? null : 'it needs the native graphics pipe (allowNativeGraphics)';
 }
@@ -1226,11 +1225,8 @@ class Parser {
         this.graphicsToken ??= t;
     }
     // CHAIN name$ and RUN name$ (bbexec.c TCHAIN; RUN with an argument is
-    // CHAIN). The native SDL renderer is the pinned BBCSDL interpreter: it
-    // loads and runs the file in the same window, with the state the
-    // reference keeps (graphics ABI revision 5, operation 80). Bare RUN
-    // restarts this program and stays refused. The route is checked after
-    // parsing (compileLinkedSource).
+    // CHAIN). The SDL renderer loads and runs the file in the same window.
+    // Bare RUN would restart the compiled program with cleared variables.
     chain(t) {
         if (t.value === 'RUN' && this.endStatement())
             this.error('RUN restarts the program with its variables cleared; that is outside the compiled subset', t, 'forbidden-feature');
@@ -1239,7 +1235,8 @@ class Parser {
         if (this.chainRefusal !== null)
             this.error(`${t.value} runs the chained program in the native SDL renderer's BBCSDL interpreter; ${this.chainRefusal}`, t, 'unsupported-chain');
         this.chainToken ??= t;
-        this.graphics(t);
+        if (this.wasmTarget) this.webGraphics(t, GRAPHICS_OPERATIONS.WEB_CHAIN);
+        else this.graphics(t);
         this.hasChain = true;
         this.hasOSCommands = true;
         this.hasHostValues = true;
@@ -6900,7 +6897,7 @@ function compileLinkedSource(
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
-        chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries, assembler, wasmTarget});
+        chainRefusal: chainRefusalFor(target, enableNativeGraphics, assembler), libraries, assembler, wasmTarget});
     const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents)});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
@@ -6992,7 +6989,7 @@ typedef long double cb_real;
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory) : '') +
-            (parser.hasChain ? '\n' + chainRuntime : '') +
+            (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +
             (debug ? '\n' + debugRuntime(target, assembler).replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),

@@ -1125,6 +1125,9 @@ Revision 9 adds reads and assignments for `@panx%`, `@pany%` and
 Revision 10 adds the window flags and fullscreen statements used by
 TouchIDE, plus selected VDU fields with assignment and `LOCAL`.
 [Window controls and VDU fields](docs/compiled-graphics-abi.md#sdl-web-window-controls-and-vdu-fields-revision-10-operations-6265)
+Revision 11 supports `CHAIN name$` and `RUN name$` on both WASM targets.
+The SDL renderer loads a tokenized BASIC file from its virtual filesystem.
+[Browser handoff contract](docs/compiled-graphics-abi.md#chain-through-the-sdl-web-renderer-revision-11-operation-66)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

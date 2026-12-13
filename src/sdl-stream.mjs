@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
-import {GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
+import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
+import {copyWorkspace} from './compiled-wasm-workspace.mjs';
 
-const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10]);
+const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
@@ -36,7 +37,7 @@ function byteView(value) {
  */
 export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob,
     wasmBinary, locateFile, capture = false, maxQueuedBytes = 1024 * 1024,
-    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal} = {}) {
+    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal, workspace} = {}) {
     if (typeof createModule !== 'function') throw new TypeError('createModule must be the pinned SDL module factory');
     if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('canvas must be an HTML canvas');
     if (typeof mainScriptUrlOrBlob !== 'string' || !mainScriptUrlOrBlob || mainScriptUrlOrBlob.includes('\0'))
@@ -54,8 +55,17 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer !== 'function')
         throw error('isolation-required', 'The SDL stream needs HTTP cross-origin isolation headers and SharedArrayBuffer');
     const wasm = wasmBinary === undefined ? undefined : Uint8Array.from(byteView(wasmBinary));
+    const files = workspace === undefined ? undefined : Object.entries(copyWorkspace(workspace));
 
     let runtime, state = 'starting', problem, timer, startupTimer, closing;
+    let producerEnded = false;
+    const checkProducer = () => {
+        if (producerEnded) throw error('closed', 'The SDL stream producer has handed off to a BASIC program');
+    };
+    const producerFailure = failure => {
+        if (!producerEnded || failure.code !== 'closed') fail(failure);
+        throw failure;
+    };
     let audioContext;
     let queuedBytes = 0, queuedRequests = 0, bytesWritten = 0, chain = Promise.resolve(), output = new Uint8Array();
     let resolveClosed, rejectClosed, rejectStartup;
@@ -174,6 +184,16 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     throw problem;
                 }
                 module.FS.mkdirTree('/lib');
+                if (files) {
+                    module.FS.mkdirTree('/workspace');
+                    for (const [name, bytes] of files) {
+                        const path = '/workspace/' + name;
+                        module.FS.mkdirTree(path.slice(0, path.lastIndexOf('/')));
+                        module.FS.writeFile(path, bytes);
+                    }
+                    module.ENV.CRISP_BASIC_PROGRAM_PATH = '/workspace/program.bas';
+                    module.ENV.CRISP_BASIC_CWD = '/workspace';
+                }
                 module.FS.writeFile('/program.bas', new Uint8Array([49, 48, 32, 69, 78, 68, 13]));
                 module.ENV.CRISP_BASIC_SOURCE = '/program.bas';
                 module.ENV.CRISP_BASIC_BATCH = '1';
@@ -239,6 +259,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 let bytes;
                 try {
                     check();
+                    checkProducer();
                     if (state !== 'open') throw error('closed', 'Cannot write after closing the SDL stream');
                     const view = byteView(value);
                     if (view.length > maxQueuedBytes - queuedBytes)
@@ -248,6 +269,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 queuedBytes += bytes.length;
                 const pending = chain.then(async () => {
                     check();
+                    checkProducer();
                     for (let offset = 0; offset < bytes.length;) {
                         check(); inspect(); check();
                         const length = Math.min(capacity, bytes.length - offset);
@@ -263,7 +285,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         offset += written; bytesWritten += written;
                         if (!written) await delay();
                     }
-                }).catch(failure => { fail(failure); throw failure; })
+                }).catch(producerFailure)
                     .finally(() => { queuedBytes -= bytes.length; });
                 chain = pending.catch(() => {});
                 return pending;
@@ -272,6 +294,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 let shape, args, requestBytes = 0;
                 try {
                     check();
+                    checkProducer();
                     if (state !== 'open') throw error('closed', 'Cannot request graphics after closing the SDL stream');
                     if (requestExports.some(name => typeof runtime[name] !== 'function'))
                         throw error('unsupported-runtime', 'Build a current SDL runtime with compiled graphics request exports');
@@ -298,6 +321,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 if (requestSignal?.aborted) abortRequest();
                 const pending = chain.then(async () => {
                     check();
+                    checkProducer();
                     const pointer = runtime._crisp_sdl_request_buffer();
                     const view = () => {
                         const bytes = runtime.HEAPU8;
@@ -335,8 +359,10 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         : revision >= 4 ? incoming.getInt32(pointer + 76, true) : 0;
                     if (requestStatus === GRAPHICS_STATUS_ESCAPE) return {status: GRAPHICS_STATUS_ESCAPE};
                     if (requestStatus !== 0) throw error('invalid-runtime', 'SDL graphics request returned an invalid status');
-                    return Array.from({length: shape.resultsCount}, (_, index) => incoming.getInt32(pointer + 64 + index * 4, true));
-                }).catch(failure => { fail(failure); throw failure; }).finally(() => {
+                    const results = Array.from({length: shape.resultsCount}, (_, index) => incoming.getInt32(pointer + 64 + index * 4, true));
+                    if (operation === GRAPHICS_OPERATIONS.WEB_CHAIN && results[0] === 0) producerEnded = true;
+                    return results;
+                }).catch(producerFailure).finally(() => {
                     queuedRequests--; queuedBytes -= requestBytes;
                     requestSignal?.removeEventListener('abort', abortRequest);
                 });

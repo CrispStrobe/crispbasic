@@ -19,7 +19,7 @@ const emcc = process.env.EMCC || 'emcc';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const localSourceInputs = [
     'scripts/build-sdl-web.mjs', 'sdl/upstream.lock.json', 'sdl/patch-upstream.mjs',
-    'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
+    'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
     'sdl/web-fullscreen.js',
     'src/toolchain-command.mjs', 'wasm/toolchain.lock.json', 'LICENSE',
     ...toolchain.notices.map(notice => notice.path)
@@ -109,9 +109,11 @@ for (const name of sourceNames) {
     runCompiler([...common, '-c', join(work, 'src', name + '.c'), '-o', object]);
     objects.push(object);
 }
-const hostObject = join(work, 'web-host.o');
-runCompiler([...common, '-c', join(root, 'sdl/web-host.c'), '-o', hostObject]);
-objects.push(hostObject);
+for (const name of ['web-host', 'web-chain']) {
+    const object = join(work, name + '.o');
+    runCompiler([...common, '-c', join(root, 'sdl', name + '.c'), '-o', object]);
+    objects.push(object);
+}
 const settings = [
     '-O2', '-pthread', '-sUSE_SDL=2', '-sUSE_SDL_TTF=2', '-sUSE_SDL_NET=2',
     '-Wno-pthreads-mem-growth', '-sMODULARIZE=1', '-sEXPORT_NAME=createCrispBasicSDL',
@@ -169,10 +171,10 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
-        compiledGraphics: {version: 1, revision: 10, operations: 24, hostOSOperations: [40, 41, 42],
+        compiledGraphics: {version: 1, revision: 11, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],
             displayTransformOperations: [60, 61], windowOperations: [62, 63],
-            vduFieldOperations: [64, 65], maxArguments: 14,
+            vduFieldOperations: [64, 65], programTransferOperation: 66, maxArguments: 14,
             maxTextBytes: 65536, maxResults: 4, ordered: true}
     },
     limitations: [

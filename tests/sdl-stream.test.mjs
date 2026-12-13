@@ -370,7 +370,7 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 6, 11, 1.5]) {
+    for (const revision of [1, 0, 6, 12, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
@@ -418,6 +418,35 @@ test('SDL web window and VDU field requests require revision 10', async () => {
     assert.deepEqual(await stream.request(63, [4097]), [7]);
     assert.deepEqual(await stream.request(64, [208]), [7]);
     assert.deepEqual(await stream.request(65, [74, 128]), []);
+    await stream.dispose();
+});
+
+test('SDL web CHAIN seals producer input only after a successful revision-11 response', async () => {
+    const old = requestFixture({revision: 10}), oldStream = await createSDLStream(old.options);
+    assert.equal(oldStream.supportsOperation(66), false);
+    await assert.rejects(oldStream.request(66, Uint8Array.of(1)), {code: 'unsupported-runtime'});
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 11});
+    const submit = f.runtime._crisp_sdl_request_submit;
+    let response = 214;
+    f.runtime._crisp_sdl_request_submit = (operation, length, results) => {
+        assert.equal(operation, 66);
+        assert.deepEqual(f.runtime.HEAPU8.slice(65536, 65536 + length), Uint8Array.of(1));
+        const status = submit(operation, length, results);
+        new DataView(f.runtime.HEAPU8.buffer).setInt32(1088, response, true);
+        return status;
+    };
+    const stream = await createSDLStream(f.options);
+    assert.deepEqual(await stream.request(66, Uint8Array.of(1)), [214]);
+    await stream.write(Uint8Array.of(65));
+    response = 0;
+    const accepted = stream.request(66, Uint8Array.of(1));
+    const queuedWrite = assert.rejects(stream.write(Uint8Array.of(66)), {code: 'closed'});
+    const queuedRequest = assert.rejects(stream.request(13), {code: 'closed'});
+    assert.deepEqual(await accepted, [0]);
+    await Promise.all([queuedWrite, queuedRequest]);
+    assert.deepEqual([...(await stream.close()).output], [65]);
     await stream.dispose();
 });
 

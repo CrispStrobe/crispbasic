@@ -170,8 +170,8 @@ Writing past the end of the `@cmd$` slot is the existing raw-memory refusal
   and `compiler-os-command-native` (`*RUN`/`*ES OFF` now run), and
   `compiler.test.mjs` (CHAIN on the default route is still a refusal at the
   source line).
-- **CHAIN on other routes** is a statement refusal (`unsupported-chain`), so
-  recovery continues past it. The wasm32-wasi inventory keeps its full count.
+- At this native checkpoint, other routes refused CHAIN with
+  `unsupported-chain`. Browser support is recorded below.
 
 ## Counts (`node scripts/inventory-ide.mjs --primary-only`)
 
@@ -232,7 +232,18 @@ did not execute. The child printed the following inherited values.
 | `@dir$` | `/tmp/touchide-probe/` |
 | `HIMEM - PAGE` | `33554432` |
 
-The compiled WASM profile now supplies the static-word, directory and
-HIMEM state before this statement. The next implementation step is the
-browser renderer transfer and its failure reply, with the compiled caller
-able to continue after a failed transfer.
+## Browser handoff
+
+The headless Chromium interaction test compares the pinned interpreter
+with independent C compiled for `wasm32-wasi` and `wasm32-brickwright`.
+The parent handles a missing file and retries with a relative,
+extensionless path. The child inherits the static integers, error and
+report, directory, command line and a changed HIMEM. It reads keyboard
+input from the browser on the same SDL canvas. The test holds EOF to check that the
+child starts after the compiled producer exits, then checks disposal
+while a second child is blocked on input.
+
+The unchanged-source audit with browser file I/O enabled advances
+TouchIDE from `CHAIN` at 358:24 to `^file$(carety%)` at 492:7 on both
+targets. SDLIDE reaches `SDL_SetWindowTitle` at 49:1. The two native C
+outputs have the same hashes as before the browser handoff.

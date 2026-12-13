@@ -805,7 +805,7 @@ static cb_value cb_file_get_bytes(int64_t channel, int mode, int32_t operand) {
  * Reply: 0 when the renderer accepted the file (it now runs it), otherwise
  * the reference's error from its own OPENIN/CHAIN, with REPORT$ as host
  * text 0. State that cannot cross into another process is refused. */
-export const chainRuntime = String.raw`
+export const chainRuntime = (wasm, wasmDirectory) => String.raw`
 #ifdef CB_HAS_CHAIN
 static int32_t cb_chain_static(int index);
 static unsigned char cb_chain_bytes[65536];
@@ -838,12 +838,17 @@ static void cb_chain(cb_value value) {
     /* bbccli.c keeps liston across CHAIN; the renderer's interpreter has its own. */
     if (cb_lowercase) { cb_release(value); cb_chain_refuse("with *LOWERCASE ON: the reference keeps the flag for the chained program, and the renderer's interpreter that runs it has its own"); }
 #endif
+${wasm ? String.raw`    flags |= 1u;
 #ifdef CB_HAS_MEMORY_PROFILE
+    himem = (uint32_t)(cb_memory_himem_value() - cb_memory_page());
+#else
+    himem = UINT32_C(0x2000000);
+#endif` : String.raw`#ifdef CB_HAS_MEMORY_PROFILE
     if (cb_memory_base && cb_memory_himem != (uint32_t)CB_MEMORY_DEFAULT_RAM) {
         flags |= 1u;
         himem = cb_memory_himem - (uint32_t)CB_MEMORY_PAGE_OFFSET;
     }
-#endif
+#endif`}
     at = cb_chain_put(at, flags);
     at = cb_chain_put(at, himem);
     for (i = 0; i < 27; i++) at = cb_chain_put(at, (uint32_t)cb_chain_static(i));
@@ -876,7 +881,11 @@ static void cb_chain(cb_value value) {
             cb_chain_put(at, (uint32_t)length);
         } else
 #endif
-        {
+${wasmDirectory ? String.raw`        if (i == 2 && cb_wasm_directory_ready) {
+            memcpy(slot, cb_wasm_directory_bytes, sizeof cb_wasm_directory_bytes);
+            cb_chain_put(at, (uint32_t)cb_wasm_directory_length);
+        } else
+` : ''}        {
             cb_value text;
             cb_string *bytes;
             /* @lib$ @usr$ @tmp$ are the renderer's own; @dir$ and @cmd$ are
@@ -897,8 +906,7 @@ static void cb_chain(cb_value value) {
     if (name->length) memcpy(cb_chain_bytes + at, name->data, name->length);
     at += name->length;
     cb_release(value);
-    cb_os_sync_directory();
-    cb_platform_graphics_request(80, (const int32_t *)(const void *)cb_chain_bytes, (int32_t)at, results, 1);
+${wasm ? '' : '    cb_os_sync_directory();\n'}    cb_platform_graphics_request(${wasm ? 66 : 80}, (const int32_t *)(const void *)cb_chain_bytes, (int32_t)at, results, 1);
     if (results[0]) {
         if (results[0] < 0 || results[0] > 255) cb_fail("graphics host reported an invalid CHAIN error");
         n = cb_host_text_read(0);

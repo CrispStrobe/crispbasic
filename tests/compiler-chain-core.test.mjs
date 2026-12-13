@@ -33,15 +33,22 @@ test('operation 80 is a revision-5 byte operation with one result', () => {
     assert.throws(() => graphicsOperation(81), RangeError);
 });
 
-test('CHAIN and RUN name$ need the native graphics pipe; bare RUN stays refused', () => {
+test('CHAIN and RUN name$ need an SDL host; bare RUN stays refused', () => {
     refusal('PRINT 1\nCHAIN "x"\n', {target: 'native'}, 'unsupported-chain', 2, 1, /needs the native graphics pipe/);
     refusal('CHAIN "x"\n', {target: 'native', allowFileIO: true}, 'unsupported-chain', 1, 1, /needs the native graphics pipe/);
-    refusal('CHAIN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /SDL web renderer has no program-transfer operation/);
-    refusal('RUN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /^c\.bas:1:1: RUN needs browser program transfer/);
+    refusal('CHAIN "x"\n', {target: 'wasm32-wasi', assembler: 'nmos6502'}, 'unsupported-chain', 1, 1, /does not carry guest assembly state/);
     refusal('RUN\n', graphics, 'forbidden-feature', 1, 1, /RUN restarts the program/);
     refusal('IF X% RUN ELSE PRINT\n', graphics, 'forbidden-feature', 1, 7, /RUN restarts/);
-    for (const source of ['CHAIN "x"\n', 'RUN "x"+".bbc"\n', 'a$="x":CHAIN a$\n'])
+    assert.deepEqual(graphicsOperation(66), graphicsOperation(80));
+    assert.equal(graphicsOperationRevision(66), 11);
+    for (const source of ['CHAIN "x"\n', 'RUN "x"+".bbc"\n', 'a$="x":CHAIN a$\n']) {
         assert.match(compileSource(source, graphics).c, /cb_chain\(/);
+        for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+            const {c, metadata} = compileSource(source, {target});
+            assert.equal(metadata.graphicsRevision, 11);
+            assert.match(c, /cb_platform_graphics_request\(66,/);
+        }
+    }
 });
 
 test('native models all host string slots and WASM models the directory slot', () => {

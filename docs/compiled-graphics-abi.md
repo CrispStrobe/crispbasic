@@ -94,11 +94,12 @@ memory, native pipe only) and 80 (CHAIN, native pipe only). Revision 6
 adds native wide host text at 54. Revision 7 adds SDL web display origin
 at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
 revision 9 adds SDL web pan and zoom at 60–61. Revision 10 adds SDL web
-window controls and selected VDU fields at 62–65. The current SDL web
-pack lists these operation groups in its build receipt, and
-`_crisp_sdl_request_revision()` returns 10.
+window controls and selected VDU fields at 62–65. Revision 11 adds SDL web
+program transfer at 66. The current SDL web pack lists these operation groups
+in its build receipt, and `_crisp_sdl_request_revision()` returns 11.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. Revision-9 and older packs refuse 62–65.
+before accessing mailbox memory. Revision 10 and older packs refuse 66.
+Revision-9 and older packs refuse 62–65.
 Revision 8 stops at operation 59, revision 7 at 56, and revision 5 at 42
 on the web route.
 A revision-4 pack refuses 22–24 and 40–42,
@@ -693,9 +694,8 @@ native SDL route the renderer is BBCSDL itself, so `CHAIN name$` and
 `RUN name$` hand the run to it: after operation 80 succeeds, the renderer
 runs the chained program and the compiled program exits 0. The run's exit
 status is the chained program's (`QUIT n`), reported by the provider as
-`chained: {exitCode, signal}`. Bare `RUN` (restart with variables cleared) is
-refused at compile time, and CHAIN on any other route is refused as
-`unsupported-chain`.
+`chained: {exitCode, signal}`. Bare `RUN` restarts with variables cleared
+and remains outside the compiled subset.
 
 **Payload** (little-endian): flags (bit 0: HIMEM was changed), HIMEM−PAGE,
 27 words for `@%` and `A%`–`Z%`, `ERR`, the `REPORT$` length and bytes
@@ -729,3 +729,31 @@ at PAGE−&500 (`@dir$`), −&400 (`@lib$`), −&300 (`@usr$`), −&200 (`@tmp$`
 filled from the host values on first use; afterwards reads of the host
 strings come from the slots, so `$PTR(@dir$) = d$ : !(^@dir$+4) = LEN(d$)`
 changes `@dir$` exactly as in TouchIDE.
+
+## CHAIN through the SDL web renderer (revision 11, operation 66)
+
+Both compiled WASM targets can hand `CHAIN name$` and `RUN name$` to the
+SDL renderer. The operation has byte arguments and one result. It uses
+the native payload layout above with the logical `HIMEM - PAGE` and only
+the `@dir$` and `@cmd$` string slots. The child also inherits `@%`,
+`A%`–`Z%`, `ERR`, `REPORT$` and the renderer's display state. Its
+`ERL` starts at zero and the compiled caller's event traps are cleared.
+
+The renderer resolves the name in its virtual filesystem and supplies
+`.bbc` when the name has no extension. Optionally pass a `workspace`
+record to `createSDLStream` to place files under `/workspace` and start
+there. The snapshot accepts up to 256 relative names and 16 MiB of
+`Uint8Array` data. The compiled file workspace and the SDL filesystem
+have separate lifetimes. To run a file written through the compiled
+file API, the host must make its bytes available to SDL.
+
+The renderer stages a tokenized program and checks its record framing
+before acknowledging the transfer. File errors are trappable in the
+compiled caller and operation 41 supplies the error text. Missing paths
+return 214. Malformed files return 189. Insufficient BASIC memory returns
+254. On success, the compiled producer exits and the stream rejects
+further producer writes and queries. At EOF from `close()`, BBCSDL runs
+the child in the existing renderer worker and canvas. Captured stream
+output includes both programs, and disposal can stop the child while it
+waits for input. Open compiled files, retained compiled libraries,
+`*LOWERCASE ON` and guest assembly state remain outside this handoff.

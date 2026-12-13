@@ -55,6 +55,11 @@ void oswrch (unsigned char vdu)
             'crisp_sdl_input_ready();\n    const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    int crisp_result = crisp_stream_mode ? crisp_sdl_stream_run() : basic(progRAM, userTOP,');
         replace('pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',
             'if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));');
+    } else if (path === 'src/bbmain.c') {
+        replace('int basic (void *ecx, void *edx, void *prompt)',
+            'extern void crisp_web_chain_restore(void);\nint basic (void *ecx, void *edx, void *prompt)');
+        replace('if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP',
+            'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();');
     } else if (path === 'src/bbcsdl.c') {
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',

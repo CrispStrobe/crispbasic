@@ -22,6 +22,8 @@
 #define ESCFLG 2
 typedef uintptr_t SDL_threadID;
 typedef int SDL_atomic_t;
+typedef struct SDL_Window SDL_Window;
+typedef uint32_t SDL_AudioDeviceID;
 typedef struct { int code; void *first; void *second; } SDL_Event;
 typedef struct {
     pthread_mutex_t mutex;
@@ -44,6 +46,40 @@ static const unsigned char expected_bytes[] = {5, 6, 7, 8};
 jmp_buf env;
 int sysvar[128], stavar[128], vduvar[64];
 char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
+
+enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI };
+
+static uint32_t SDL_GetWindowFlags(SDL_Window *window) {
+    (void)window;
+    abort();
+}
+
+static void SDL_CloseAudioDevice(SDL_AudioDeviceID device) {
+    (void)device;
+    abort();
+}
+
+static int emscripten_sync_run_in_main_runtime_thread(int signature, void *target, ...) {
+    (void)signature;
+    (void)target;
+    abort();
+}
+
+static int crisp_web_set_fullscreen(int fullscreen) {
+    (void)fullscreen;
+    abort();
+}
+
+int crisp_web_chain_stage(const unsigned char *bytes, size_t length, const char **message) {
+    (void)bytes;
+    (void)length;
+    (void)message;
+    abort();
+}
+
+int crisp_web_chain_run(void) {
+    abort();
+}
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,

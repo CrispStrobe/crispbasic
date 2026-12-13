@@ -35,6 +35,36 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const chainCase = 'CHAIN recovers from a missing file and hands the display to tokenized BASIC';
+const chainFixture = 'chain-handoff';
+sources.set(chainFixture, `A%=123 : Z%=-7 : @%=&90A
+PROCmissing
+D$="/workspace/touchide/"
+$PTR(@dir$)=D$ : !(^@dir$+4)=LEN(D$)
+HIMEM=PAGE+&1000000
+PRINT "handoff"
+CHAIN "touchide/child"
+PRINT "unexpected return"
+END
+DEF PROCmissing
+ON ERROR LOCAL PRINT ;ERR;":";REPORT$ : ENDPROC
+CHAIN "touchide/missing"
+ENDPROC
+`);
+// Token records use a length byte, a little-endian line number and a CR.
+const chainChild = Buffer.concat([
+    '\xF1 "child ";A%;":";Z%;":";@%;":";\x9F',
+    '\xF1 \xF6$',
+    '\xF1 "[";@dir$;"]"',
+    '\xF1 "[";$\x8F(@dir$);"]"',
+    '\xF1 "@cmd$=[";@cmd$;"]"',
+    '\xF1 ;\x93-\x90',
+    '\xF1 "key:";',
+    '\xF1 \xBE',
+    '\xE0'
+].map((line, index) => Buffer.from(
+    String.fromCharCode(line.length + 4, (index + 1) * 10, 0) + line + '\r', 'latin1'
+)).concat(Buffer.of(0)));
 const memoryCase = 'BASIC memory bounds and directory descriptor match the SDL interpreter';
 sources.set('memory-directory', `p%=PAGE
 PRINT ;HIMEM-PAGE;":";(^Z%-^A%)
@@ -221,9 +251,9 @@ ENDPROC
 `);
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
-    'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
+    'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
     'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
@@ -321,6 +351,7 @@ window.disposeDisplay=async()=>{
 };
 document.getElementById('start').onclick=async()=>{
  try{
+  const child=fixture==='${chainFixture}' ? new Uint8Array(await(await fetch('/chain-child.bbc')).arrayBuffer()) : null;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
    const sortlib=fixture==='${sortFixture}' ? new Uint8Array(await(await fetch('/sortlib.bbc')).arrayBuffer()) : null;
@@ -328,6 +359,8 @@ document.getElementById('start').onclick=async()=>{
     locateFile:()=>location.origin+'/runtime.wasm',print:()=>{},printErr:()=>{},
     preRun:[m=>{m.FS.mkdirTree('/lib');m.FS.writeFile('/program.bas',program);
      if(sortlib)m.FS.writeFile('/lib/sortlib.bbc',sortlib);
+     if(child){m.FS.mkdirTree('/workspace/touchide');m.FS.writeFile('/workspace/touchide/child.bbc',child);
+      m.ENV.CRISP_BASIC_PROGRAM_PATH='/workspace/program.bas';m.ENV.CRISP_BASIC_CWD='/workspace';}
      m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';}]});
    if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed (exit '+
     module._crisp_sdl_exit_code()+'): '+runtimeMessages.join(' | '));
@@ -338,13 +371,14 @@ document.getElementById('start').onclick=async()=>{
    },5);
   }else{
    window.stream=await createSDLStream({createModule,canvas,mainScriptUrlOrBlob:location.origin+'/runtime.js',
-    locateFile:()=>location.origin+'/runtime.wasm',capture:true});
+    locateFile:()=>location.origin+'/runtime.wasm',capture:true,...(child?{workspace:{
+     'touchide/child.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)}}:{})});
    if(!stream.supportsRequests)throw Error('compiled graphics exports unavailable');
    window.ready=true;
   }
  }catch(error){window.failure={code:error.code,message:String(error)};}
 };
-window.run=async(target,cancelOperation=0)=>{
+window.run=async(target,cancelOperation=0,deferClose=false)=>{
  window.cancelOnSubmit=cancelOperation;window.session=createCompiledWasmSession({timeoutMs:20000});
  const wasm=new Uint8Array(await(await fetch('/'+target+'-'+fixture+'.wasm')).arrayBuffer());
  window.producer=session.run(wasm,{onStdout:bytes=>stream.write(bytes),onGraphics:async(operation,args,options)=>{
@@ -354,9 +388,10 @@ window.run=async(target,cancelOperation=0)=>{
   request.elapsedMs=performance.now()-request.startedAt;request.ticksAfter=timerTicks;
   return request.results;
  }}).then(async application=>{
+  if(deferClose)await new Promise(resolve=>window.finishProducer=resolve);
   const display=await stream.close();window.result={exitCode:application.exitCode,stdout:[...application.stdout],
    stderr:[...application.stderr],displayed:[...display.output],requests};return window.result;
- }).catch(error=>{window.failure={code:error.code,message:String(error),stdout:[...error.stdout]};})
+ }).catch(error=>{window.failure={code:error.code,message:String(error),stdout:[...(error.stdout??[])]};})
  .finally(async()=>{await session.dispose();window.producerFinished=true;});
 };
 window.pageReady=true;
@@ -378,6 +413,7 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayTransformOperations, [60, 61]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.windowOperations, [62, 63]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduFieldOperations, [64, 65]);
+    assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -392,7 +428,8 @@ before(async () => {
         receiptSha256: digest(receiptBytes), moduleSha256: digest(runtimeJS), wasmSha256: digest(runtimeWasm)};
     const routes = new Map([
         ['/', [Buffer.from(html), 'text/html']], ['/runtime.js', [runtimeJS, 'text/javascript']],
-        ['/runtime.wasm', [runtimeWasm, 'application/wasm']]
+        ['/runtime.wasm', [runtimeWasm, 'application/wasm']],
+        ['/chain-child.bbc', [chainChild, 'application/octet-stream']]
     ]);
     if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
     for (const [name, source] of sources) routes.set('/source/' + name + '.bas',
@@ -553,12 +590,12 @@ async function open(t, fixture, {reference = false} = {}) {
     return page;
 }
 
-async function finished(page) {
+async function finished(page, {handoff = false} = {}) {
     await page.waitForFunction(() => window.result || window.failure, undefined, {timeout: 25000});
     const outcome = await page.evaluate(() => ({result: window.result, failure: window.failure}));
     assert.equal(outcome.failure, undefined, JSON.stringify(outcome.failure));
     assert.equal(outcome.result.exitCode, 0);
-    assert.deepEqual(outcome.result.stdout, outcome.result.displayed);
+    if (!handoff) assert.deepEqual(outcome.result.stdout, outcome.result.displayed);
     if (outcome.result.stderr) assert.deepEqual(outcome.result.stderr, []);
     return outcome.result;
 }
@@ -808,6 +845,54 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
         released(record.cleanup, fixture);
+    });
+
+    verify(`${target} ${chainCase}`, async (record, t) => {
+        const reference = await open(t, chainFixture, {reference: true});
+        await marker(reference, 'key:');
+        await reference.keyboard.press('q');
+        const expected = await finished(reference);
+        const prefix = '214:File or path not found\r\nhandoff\r\n';
+        assert.equal(Buffer.from(expected.stdout).toString('latin1'), prefix + [
+            'child 123:-7:2314:214', 'File or path not found', '[/workspace/touchide/]', '[/workspace/touchide/]',
+            '@cmd$=[/program.bas]',
+            '16777216', 'key:q', ''
+        ].join('\r\n'));
+        await bounded(reference.evaluate(() => disposeDisplay()), 'CHAIN reference disposal');
+
+        const page = await open(t, chainFixture);
+        const malformed = await page.evaluate(async operation => {
+            const name = new TextEncoder().encode('touchide/bad');
+            const request = new Uint8Array(125 + name.length);
+            request.set(name, 125);
+            return stream.request(operation, request);
+        }, GRAPHICS_OPERATIONS.WEB_CHAIN);
+        assert.deepEqual(malformed, [189]);
+        await page.evaluate(target => run(target, 0, true), target);
+        await page.waitForFunction(() => window.finishProducer || window.failure);
+        assert.equal(await page.evaluate(() => window.failure), undefined);
+        assert.equal(await page.evaluate(() => String.fromCharCode(...byteOutput())), prefix);
+        assert.equal(await page.evaluate(() => stream.write(Uint8Array.of(33)).catch(error => error.code)), 'closed');
+        await page.evaluate(() => { window.finishProducer(); });
+        await marker(page, 'key:');
+        await page.keyboard.press('q');
+        const actual = await finished(page, {handoff: true});
+        assert.equal(Buffer.from(actual.stdout).toString('latin1'), prefix);
+        assert.deepEqual(actual.displayed, expected.displayed);
+        const results = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.WEB_CHAIN)
+            .map(request => request.results[0]);
+        assert.deepEqual(results, [214, 0]);
+        record.chain = {results, output: Buffer.from(actual.displayed).toString('latin1')};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'CHAIN display disposal');
+        released(record.cleanup, chainFixture);
+
+        const blocked = await open(t, chainFixture);
+        await blocked.evaluate(target => run(target), target);
+        await marker(blocked, 'key:');
+        record.cancelledChildCleanup = await bounded(blocked.evaluate(() => disposeDisplay()), 'CHAIN child disposal');
+        released(record.cancelledChildCleanup, chainFixture);
+        await blocked.waitForFunction(() => window.producerFinished);
+        assert.equal(await blocked.evaluate(() => window.failure?.code), 'cancelled');
     });
 
     verify(`${target} ${memoryCase}`, async (record, t) => {

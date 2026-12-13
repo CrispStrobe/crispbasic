@@ -138,6 +138,10 @@ extern int stavar[];
 static unsigned char crisp_os_error[256];
 static uint32_t crisp_os_error_length;
 static char crisp_os_cwd[4100];
+static int crisp_chain_pending;
+static int crisp_child_running;
+extern int crisp_web_chain_stage(const unsigned char *, size_t, const char **);
+extern int crisp_web_chain_run(void);
 /* Revision 5 events (bin/wasm/bbcsdl.h): timtrp, clotrp, siztrp, systrp and
  * moutrp are consecutive heapptrs at stavar+388..404; eventq is the int ring
  * at stavar+432; evtqw/evtqr are the bytes at vduvar+205/206. The upstream
@@ -157,8 +161,9 @@ static int crisp_request_cancelled(void) {
  * waits. A shutdown wake must never be lost to a later synchronous request.
  * Only the owning worker may jump to the frame established by stream_run. */
 void crisp_sdl_stream_check_cancelled(void) {
-    if (__atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) &&
-        SDL_ThreadID() == crisp_dispatch_thread && crisp_request_cancelled()) longjmp(env, 130);
+    if (crisp_request_cancelled() && __atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) &&
+        SDL_ThreadID() == crisp_dispatch_thread)
+        longjmp(env, crisp_child_running ? ~130 : 130);
 }
 
 static int crisp_request_key(int32_t wait, int indefinitely) {
@@ -283,24 +288,33 @@ static void crisp_request_run(void) {
             break;
         }
         case 21: break;
-        case 40: {
-            /* The reference oscli() on the exact command text. Its BASIC
+        case 40: case 66: {
+            /* The reference oscli() or CHAIN file setup. Their BASIC
              * errors complete this request with the error number; the text
              * stays for operation 41. Escape, cancellation and QUIT jumps
              * continue to the outer handler. */
             jmp_buf saved;
             int code;
-            crisp_request_bytes[crisp_request_length] = 13;
             crisp_os_error_length = 0;
             memcpy(&saved, &env, sizeof env);
             code = setjmp(env);
-            if (code == 0) oscli((char *)crisp_request_bytes);
+            if (code == 0 && crisp_request_operation == 40) {
+                crisp_request_bytes[crisp_request_length] = 13;
+                oscli((char *)crisp_request_bytes);
+            } else if (code == 0) {
+                const char *text;
+                r[0] = crisp_web_chain_stage(crisp_request_bytes, crisp_request_length, &text);
+                if (r[0]) {
+                    crisp_os_error_length = (uint32_t)strlen(text);
+                    memcpy(crisp_os_error, text, crisp_os_error_length);
+                } else __atomic_store_n(&crisp_chain_pending, 1, __ATOMIC_RELEASE);
+            }
             memcpy(&env, &saved, sizeof env);
             if (code != 0) {
                 if (code < 0 || code > 255 || code == 17 || crisp_request_cancelled()) longjmp(env, code);
                 const char *text = CRISP_SDL_ERRTXT;
                 uint32_t n = 0;
-                while (text && text[n] && n < sizeof crisp_os_error) { crisp_os_error[n] = (unsigned char)text[n]; ++n; }
+                while (text && n < sizeof crisp_os_error && text[n]) { crisp_os_error[n] = (unsigned char)text[n]; ++n; }
                 crisp_os_error_length = n;
                 r[0] = code;
             }
@@ -450,13 +464,22 @@ int crisp_sdl_stream_run(void) {
         if (byte >= 0) oswrch((unsigned char)byte);
         else if (byte == -1) SDL_Delay(1);
         else {
+            if (byte == -2 && __atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE)) {
+                jmp_buf saved;
+                memcpy(&saved, &env, sizeof env);
+                crisp_child_running = 1;
+                const int code = crisp_web_chain_run();
+                crisp_child_running = 0;
+                memcpy(&env, &saved, sizeof env);
+                return crisp_sdl_stream_finish(crisp_request_cancelled() ? 130 : code);
+            }
             return crisp_sdl_stream_finish(byte == -2 ? 0 : 130);
         }
     }
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 10; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 11; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -490,7 +513,9 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation == 62 || operation == 63) {
+    if (operation == 66) {
+        if (arguments < 0 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY || results != 1) return -1;
+    } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65) {
         const int writing = operation == 65;
@@ -514,9 +539,10 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         results != crisp_request_counts[operation - 1][1]) return -1;
     if (!__atomic_load_n(&crisp_stream_ready, __ATOMIC_ACQUIRE) ||
         __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE) == 1 ||
-        __atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE) || crisp_request_cancelled()) return 0;
+        __atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE) ||
+        __atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE) || crisp_request_cancelled()) return 0;
     crisp_request_operation = (uint32_t)operation;
-    if (operation == 16 || operation == 20 || operation == 40 || operation == 42) {
+    if (operation == 16 || operation == 20 || operation == 40 || operation == 42 || operation == 66) {
         crisp_request_length = (uint32_t)arguments;
         memset(crisp_request_bytes + crisp_request_length, 0, 4);
     }
@@ -530,7 +556,10 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_capacity(void) { return CRISP_SDL
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_is_ready(void) {
     return __atomic_load_n(&crisp_stream_ready, __ATOMIC_ACQUIRE);
 }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write(uint32_t length) { return crisp_stream_write(length); }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write(uint32_t length) {
+    if (__atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE)) return 0;
+    return crisp_stream_write(length);
+}
 EMSCRIPTEN_KEEPALIVE void crisp_sdl_stream_close(void) {
     __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
 }
