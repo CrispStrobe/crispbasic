@@ -11,6 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {compileSource} from '../src/compiler/index.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
+import {GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
 import {runRecordedBrowserCase, finalizeBrowserReceipt} from './browser-qualification-receipt.mjs';
 
@@ -29,6 +30,22 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('event-timer-progress', `n%=0:depth%=0:peak%=0
+ON TIME PROCtick : RETURN
+FOR i%=1 TO 3
+target%=n%+1
+REPEAT UNTIL n%>=target%
+PRINT ;i%;":";depth%;":";peak%
+NEXT
+ON TIME OFF
+END
+DEF PROCtick
+depth%+=1
+IF depth%>peak% THEN peak%=depth%
+p%=POINT(0,0):p%=POINT(0,0)
+n%+=1:depth%-=1
+ENDPROC
+`);
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
@@ -726,6 +743,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const push = (page, ...args) => page.evaluate(args => module._crisp_sdl_test_push_event(...args), args);
         const inject = {
             'event-time': async () => {},
+            'event-timer-progress': async () => {},
             'event-mouse': async page => {
                 await marker(page, 'CLICK:');
                 await page.waitForFunction(() => {
@@ -764,14 +782,29 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             await inject[fixture](page);
             const actual = await finished(page);
             assert.deepEqual(actual.stdout, source.stdout, `${fixture}: complete binary output matches the reference`);
-            const delivered = actual.requests.filter(request => request.operation === 24 && request.results?.[0]);
-            assert.ok(actual.requests.some(request => request.operation === 23 && request.args[1] === 1), fixture);
+            const {EVENT_POLL, EVENT_TRAP, POINT} = GRAPHICS_OPERATIONS;
+            const polls = actual.requests.filter(request => request.operation === EVENT_POLL);
+            const traps = actual.requests.filter(request => request.operation === EVENT_TRAP);
+            const delivered = polls.filter(request => request.results?.[0]);
+            assert.ok(traps.some(request => request.args[1] === 1), fixture);
             assert.ok(delivered.length >= 1, fixture + ' delivered an event through operation 24');
+            const referenceOutput = Buffer.from(source.stdout).toString('latin1');
+            const observation = {fixture, reference: referenceOutput, trapRequests: traps.map(request => request.args),
+                delivered: delivered.map(request => request.results), polls: polls.length};
+            if (fixture === 'event-timer-progress') {
+                assert.equal(referenceOutput, '1:0:1\r\n2:0:1\r\n3:0:1\r\n');
+                const reads = actual.requests.filter(request => request.operation === POINT).length;
+                assert.ok(reads >= 6 && reads % 2 === 0 && reads <= 2 * delivered.length,
+                    `${reads} reads across ${delivered.length} delivered timer events`);
+                const lastPoll = polls.at(-1), elapsedMs = lastPoll.startedAt + lastPoll.elapsedMs - traps[0].startedAt;
+                const emptyPolls = polls.length - delivered.length;
+                const emptyPollLimit = Math.ceil(elapsedMs / 10) + delivered.length + traps.length + 2;
+                assert.ok(emptyPolls <= emptyPollLimit, `${emptyPolls} empty polls in ${elapsedMs} ms`);
+                Object.assign(observation, {reads, emptyPolls, emptyPollLimit, elapsedMs});
+            }
             const cleanup = await bounded(page.evaluate(() => disposeDisplay()), fixture + ' compiled disposal');
             released(cleanup, fixture);
-            record.cases.push({fixture, reference: Buffer.from(source.stdout).toString('latin1'),
-                trapRequests: actual.requests.filter(request => request.operation === 23).map(request => request.args),
-                delivered: delivered.map(request => request.results), polls: actual.requests.filter(request => request.operation === 24).length});
+            record.cases.push(observation);
         }
     });
 
