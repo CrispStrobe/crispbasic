@@ -242,8 +242,10 @@ Revision 12 admits SDLIDE's window title, performance counter and render-scale
 hint. The WASM memory profile handles its string-accumulator lookup at
 152:45 and the guarded `EVAL` tokeniser read. Revision 13 adds palette words
 and the selected read-only VDU bytes. The WASM compiler saves and restores
-the timer routine's guarded snapshot through `LOCAL $$Accs%%`. The
-unchanged SDLIDE audit reaches `SDL_CaptureMouse` at 1270:14 on both routes.
+the timer routine's guarded snapshot through `LOCAL $$Accs%%`. Revision 14
+dispatches `SDL_CaptureMouse` to the browser backend with its reference result
+conventions. The unchanged SDLIDE audit reaches the window-handle comparison
+through `@hwnd%` at 1288:53 on both routes.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)

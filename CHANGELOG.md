@@ -30,7 +30,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   guarded read of the string accumulator after `EVAL`, aligned SDL
   palette reads and writes, and selected VDU status bytes. The timer
   routine can save and restore the guarded accumulator with `LOCAL $$Accs%%`.
-  SDLIDE's unchanged-source audit reaches `SDL_CaptureMouse` at 1270:14.
+  Match the pinned browser backend’s mouse-capture and clipboard status
+  calls. SDLIDE's unchanged-source audit reaches `@hwnd%` at 1288:53.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

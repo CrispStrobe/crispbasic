@@ -1595,6 +1595,9 @@ class Parser {
             this.webGraphics(t, operation);
             return {kind: 'graphics-command', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
         }
+        if (this.wasmTarget && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1]) &&
+            ['SDL_CaptureMouse', 'SDL_SetClipboardText', 'SDL_HasClipboardText'].includes(first.value))
+            return this.webMouseClipboardSys(t, first.value);
         const startup = this.wasmTarget && first.kind === 'string' && webStartupCalls.get(first.value);
         if (startup && this.sysNameEnd(this.tokens[this.i + 1])) return this.webStartupSys(t, first, startup);
         this.sysRoute(t);
@@ -1629,6 +1632,30 @@ class Parser {
         if (this.token.kind !== 'sysvar' || this.token.value !== name)
             this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
         this.i++;
+    }
+    webMouseClipboardSys(t, name) {
+        this.i++;
+        const capture = name === 'SDL_CaptureMouse', setClipboard = name === 'SDL_SetClipboardText';
+        let value, gui = false;
+        if (capture || setClipboard) {
+            this.expect(',');
+            value = this.expression();
+            if (capture && this.take(',')) {
+                this.webSysMarker('@memhdc%', name);
+                gui = true;
+            }
+        }
+        const variables = this.sysDestination(name), endLine = this.tokens[this.i - 1].line;
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        if (!capture) {
+            // Pinned BBC_Set/HasClipboardText ignore the value and return -1/0.
+            return {kind: 'graphics-command', args: [], variables, discardedValue: value,
+                constantResult: setClipboard ? -1 : 0, t, endLine};
+        }
+        const operation = GRAPHICS_OPERATIONS.MOUSE_CAPTURE;
+        this.webGraphics(t, operation);
+        return {kind: 'graphics-command', operation, args: [value], variables, unsignedWide: gui, t, endLine};
     }
     webStartupSys(t, first, operation) {
         this.i++;
@@ -5342,6 +5369,13 @@ class Generator {
                 break;
             }
             case 'graphics-command': {
+                if (s.constantResult !== undefined) {
+                    if (s.discardedValue) this.emit(`cb_release(${this.expression(s.discardedValue)});`);
+                    if (this.parser.hasContinuations) this.sourceLine(s.endLine);
+                    if (s.variables.length)
+                        this.emit(`cb_set(${this.pointer(s.variables[0])}, cb_integer_value(${s.constantResult}));`);
+                    break;
+                }
                 const resultCount = s.wide ? 2 : s.variables ? 1 : 0;
                 let result;
                 if (s.text) {
@@ -5357,8 +5391,12 @@ class Generator {
                 } else result = this.graphicsRequest(s.operation, s.args, resultCount, s.t, s.endLine);
                 if (s.variables?.length) {
                     const target = this.pointer(s.variables[0]);
-                    const value = s.wide && s.variables[0].name.endsWith('%%')
-                        ? `(int64_t)${result}[1] * INT64_C(4294967296) + (uint32_t)${result}[0]` : `${result}[0]`;
+                    let value = `${result}[0]`;
+                    if (s.variables[0].name.endsWith('%%')) {
+                        if (s.wide) value = `(int64_t)${result}[1] * INT64_C(4294967296) + (uint32_t)${result}[0]`;
+                        // BBCSDL's WASM guicall() returns unsigned size_t.
+                        else if (s.unsignedWide) value = `(uint32_t)${result}[0]`;
+                    }
                     this.emit(`cb_set(${target}, cb_integer_value(${value}));`);
                 }
                 break;

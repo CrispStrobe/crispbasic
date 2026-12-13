@@ -370,7 +370,7 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 6, 14, 1.5]) {
+    for (const revision of [1, 0, 6, 15, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
@@ -418,6 +418,17 @@ test('SDL web window and VDU field requests require revision 10', async () => {
     assert.deepEqual(await stream.request(63, [4097]), [7]);
     assert.deepEqual(await stream.request(64, [208]), [7]);
     assert.deepEqual(await stream.request(65, [74, 128]), []);
+    await stream.dispose();
+});
+
+test('mouse capture requires revision 14 and preserves the signed SDL argument', async () => {
+    const old = requestFixture({revision: 13}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(73, [-1]), {code: 'unsupported-runtime'});
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 14}), stream = await createSDLStream(f.options);
+    assert.deepEqual(await stream.request(73, [-1]), [7]);
+    assert.deepEqual(f.calls, [{operation: 73, args: [-1], priorBytes: []}]);
     await stream.dispose();
 });
 

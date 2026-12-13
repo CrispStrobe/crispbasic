@@ -13,6 +13,7 @@ const cases = [
     'CHAIN recovers from a missing file and hands the display to tokenized BASIC',
     'SDLIDE window title, performance counter and render hint match the SDL interpreter',
     'SDLIDE palette save and restore match SDL interpreter colours',
+    'SDLIDE mouse capture and clipboard calls match the SDL interpreter',
     'audio device closes and reopens like the SDL interpreter',
     'OS commands and host values match actual full SDL source',
     'cancellation releases blocked input timing sound and readback requests',

@@ -154,6 +154,24 @@ PRINT @vdu%?65, @vdu%?70, @vdu%?71, @vdu%?207
     }
 });
 
+test('WASM mouse capture preserves both SYS return conventions and clipboard status is local', () => {
+    const capture = 'SYS "SDL_CaptureMouse", -1, @memhdc% TO gui%%\nSYS "SDL_CaptureMouse", 0 TO direct%%\n';
+    const clipboard = 'SYS "SDL_SetClipboardText", "copied" TO copied%\nSYS "SDL_HasClipboardText" TO has%\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const compiled = compileSource(capture, options);
+        assert.equal(compiled.metadata.graphicsRevision, 14);
+        assert.match(compiled.c, /cb_platform_graphics_request\(73, .* 1, .* 1\);/);
+        assert.match(compiled.c, /cb_integer_value\(\(uint32_t\)cb_graphics_results_\d+\[0\]\)/);
+        assert.match(compiled.c, /cb_integer_value\(cb_graphics_results_\d+\[0\]\)/);
+        const local = compileSource(clipboard, options);
+        assert.equal(local.metadata.graphicsHostABI, undefined);
+        assert.match(local.c, /cb_set\(.*cb_integer_value\(-1\)\)/);
+        assert.match(local.c, /cb_set\(.*cb_integer_value\(0\)\)/);
+        refusal('SYS "SDL_CaptureMouse", 1, 0\n', options, 'unsupported-sys-call', 1, 28, /requires @memhdc%/);
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Execution against an independent fake renderer.
 

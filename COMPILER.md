@@ -1140,6 +1140,9 @@ and render-scale quality hint. [SDLIDE startup calls](docs/compiled-graphics-abi
 Revision 13 adds aligned palette words through `!@hpal%` and
 `@hpal%!offset`, plus selected read-only VDU bytes.
 [Palette and VDU status](docs/compiled-graphics-abi.md#sdl-web-palette-and-vdu-status-revision-13-operations-7072)
+Revision 14 calls the SDL web backend for `SDL_CaptureMouse`. The two
+clipboard status calls reproduce the pinned BBCSDL web results in compiled
+code. [Mouse capture and clipboard status](docs/compiled-graphics-abi.md#sdl-web-mouse-capture-and-clipboard-status)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

@@ -86,6 +86,7 @@ its own documented device behavior.
 | 70 | Read a palette word (SDL web) | aligned byte offset from 0 to 1020 | signed 32-bit view of the colour word |
 | 71 | Write a palette word (SDL web) | aligned byte offset and signed 32-bit word | none |
 | 72 | Read a selected VDU status byte (SDL web) | byte offset 65, 70, 71 or 207 | unsigned byte |
+| 73 | `SYS "SDL_CaptureMouse", enabled% [, @memhdc%]` (SDL web) | signed 32-bit enable value | SDL result as a signed 32-bit word |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Requests have fixed arities or bounded byte payloads. A host
@@ -103,11 +104,13 @@ at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
 revision 9 adds SDL web pan and zoom at 60–61. Revision 10 adds SDL web
 window controls and selected VDU fields at 62–65. Revision 11 adds SDL web
 program transfer at 66. Revision 12 adds the SDLIDE startup calls at 67–69.
-Revision 13 adds palette words and VDU status bytes at 70–72.
+Revision 13 adds palette words and VDU status bytes at 70–72. Revision 14
+adds mouse capture at 73.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 13.
+and `_crisp_sdl_request_revision()` returns 14.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. Revision 12 and older packs refuse 70–72.
+before accessing mailbox memory. Revision 13 and older packs refuse 73.
+Revision 12 and older packs refuse 70–72.
 Revision 11 and older packs refuse 67–69.
 Revision 10 and older packs refuse 66.
 Revision-9 and older packs refuse 62–65.
@@ -806,3 +809,18 @@ reader and leaves the legacy `keyexp` byte zero during that expansion.
 All four bytes are read-only through this operation.
 
 [Browser palette and keyboard evidence](../validation/ide-memory-20261204/README.md#wasm-palette-and-vdu-status)
+
+## SDL web mouse capture and clipboard status
+
+Operation 73 calls `SDL_CaptureMouse` on the renderer's GUI thread. The
+pinned SDL 2.28.4 browser backend returns `-1` for enable and disable.
+The optional `@memhdc%` marker determines how a `TO result%%` destination
+interprets the word. With the marker BBCSDL reads a 32-bit unsigned GUI
+result, so `-1` becomes `4294967295`. Without it the result stays `-1`.
+A `%` destination receives the signed word either way.
+
+`SYS "SDL_SetClipboardText", value$` evaluates its argument and returns
+`-1` if a result is requested. `SYS "SDL_HasClipboardText"` returns zero.
+Both reproduce the pinned BBCSDL web wrappers directly in the compiled
+program. They make no renderer or browser clipboard requests.
+[Headless comparison](../validation/ide-sys-20261204/README.md#sdlide-web-mouse-capture-and-clipboard-status)

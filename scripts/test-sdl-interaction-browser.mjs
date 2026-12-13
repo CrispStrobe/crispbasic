@@ -35,6 +35,24 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const captureCase = 'SDLIDE mouse capture and clipboard calls match the SDL interpreter';
+const captureFixture = 'sdlide-capture';
+sources.set(captureFixture, `calls%=0
+SYS "SDL_CaptureMouse", FNflag, @memhdc% TO gui%%
+SYS "SDL_CaptureMouse", 0 TO released%
+SYS "SDL_CaptureMouse", -1 TO direct%%
+SYS "SDL_CaptureMouse", 0, @memhdc% TO narrow%
+SYS "SDL_SetClipboardText", FNclipboard TO set%%
+SYS "SDL_HasClipboardText" TO has%
+PRINT ;(gui%%=4294967295);":";(direct%%=-1);":";released%;":";narrow%;":";set%%;":";has%;":";calls%
+END
+DEF FNflag
+calls%+=1
+=TRUE
+DEF FNclipboard
+calls%+=1
+="copy test"
+`);
 const paletteCase = 'SDLIDE palette save and restore match SDL interpreter colours';
 const paletteFixture = 'sdlide-palette';
 sources.set(paletteFixture, `MODE 8
@@ -480,6 +498,7 @@ before(async () => {
         GRAPHICS_OPERATIONS.PALETTE_WORD_GET, GRAPHICS_OPERATIONS.PALETTE_WORD_SET
     ]);
     assert.equal(runtime.capabilities.compiledGraphics.vduStatusOperation, GRAPHICS_OPERATIONS.VDU_STATUS_GET);
+    assert.equal(runtime.capabilities.compiledGraphics.mouseCaptureOperation, GRAPHICS_OPERATIONS.MOUSE_CAPTURE);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -911,6 +930,26 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
         released(record.cleanup, fixture);
+    });
+
+    verify(`${target} ${captureCase}`, async (record, t) => {
+        const reference = await open(t, captureFixture, {reference: true});
+        const expected = await finished(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, '-1:-1:-1:-1:-1:0:2\r\n');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE capture reference disposal');
+
+        const page = await open(t, captureFixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const requests = actual.requests.map(({operation, args, results}) => [operation, args, results]);
+        const capture = GRAPHICS_OPERATIONS.MOUSE_CAPTURE;
+        assert.deepEqual(requests, [[capture, [-1], [-1]], [capture, [0], [-1]],
+            [capture, [-1], [-1]], [capture, [0], [-1]]]);
+        record.capture = {output, requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'SDLIDE capture disposal');
+        released(record.cleanup, captureFixture);
     });
 
     verify(`${target} ${paletteCase}`, async (record, t) => {

@@ -23,6 +23,7 @@
 typedef uintptr_t SDL_threadID;
 typedef int SDL_atomic_t;
 typedef struct SDL_Window SDL_Window;
+typedef int SDL_bool;
 typedef uint32_t SDL_AudioDeviceID;
 typedef struct { int code; void *first; void *second; } SDL_Event;
 typedef struct {
@@ -58,6 +59,10 @@ static uint32_t SDL_GetWindowFlags(SDL_Window *window) {
 static void SDL_SetWindowTitle(SDL_Window *window, const char *title) {
     (void)window;
     (void)title;
+    abort();
+}
+static int SDL_CaptureMouse(SDL_bool enabled) {
+    (void)enabled;
     abort();
 }
 

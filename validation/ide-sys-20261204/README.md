@@ -232,3 +232,19 @@ With browser file I/O enabled, the unchanged SDLIDE audit advances from
 `SDL_SetWindowTitle` at 49:1 to the string-accumulator lookup at 152:45
 on both targets. Both native C outputs retain their previous SHA-256
 hashes.
+
+## SDLIDE web mouse capture and clipboard status
+
+The pinned SDL web interpreter returns `-1` for mouse capture and release.
+The browser comparison checks both call forms, both integer destination
+sizes and the argument's side effect. A `%%` result with `@memhdc%`
+matches the reference's zero-extended GUI return word. Both compiled
+WASM targets call the SDL backend and produce the reference output.
+
+The pinned `SDL_SetClipboardText` wrapper returns `-1`, while
+`SDL_HasClipboardText` returns zero. The same browser comparison verifies
+these values and confirms that the copy argument still runs once.
+
+The unchanged SDLIDE audit passes `SDL_CaptureMouse` at 1270:14. It next
+reaches `@hwnd%` at 1288:53 on both WASM routes. Both native C outputs
+retain their previous hashes.
