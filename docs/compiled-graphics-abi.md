@@ -109,8 +109,9 @@ Revision 13 adds palette words and VDU status bytes at 70–72. Revision 14
 adds mouse capture at 73. Revision 15 adds window identity comparison at 74.
 Revision 16 adds the browser host callbacks for Run and Help at 75 and 76.
 Revision 17 extends the SDL mailbox for toolbar VDU state and request wakeups.
+Revision 18 adds keyboard queue reads and synthetic byte insertion at 78–79.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 15.
+and `_crisp_sdl_request_revision()` returns 18.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -889,3 +890,20 @@ The renderer exports the shared mailbox state address and notifies a
 waiter after publishing a reply. The browser uses `Atomics.waitAsync`
 when available and timed polling with older renderers or browsers.
 Display work still waits for the SDL frame or display event it requires.
+
+## Synthetic keyboard input (revision 18, operations 78–79)
+
+Operation 78 reads the SDL keyboard ring's write cursor for selector 0
+or read cursor for selector 1. Both cursors wrap at 256. Operation 79
+takes one byte and calls the existing queue producer on the SDL GUI
+thread. The producer uses the current write cursor and drops the byte
+when the ring is full.
+
+On compiled WASM, `@vdu%?203` and `@vdu%?204` read those cursors.
+The keyboard buffer pointer slots `!428` and `]428` yield the same
+logical address. A byte store to that buffer stages one byte locally.
+Setting `@vdu%?203` to the successor of its staged slot commits the
+byte. A cursor write without a matching stage raises BASIC error 8.
+The renderer exposes neither the queue pointer nor a cursor setter.
+This keeps synthetic writes ordered with SDL input without overwriting
+a byte that SDL queued between the cursor read and commit.

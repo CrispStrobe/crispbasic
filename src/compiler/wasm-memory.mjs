@@ -315,6 +315,32 @@ static int cb_wasm_text_heap_is_allocate(cb_value value) {
 }
 `;
 
+export const wasmKeyQueueRuntime = String.raw`
+/* A byte store targets the logical queue slot. Advancing the write cursor
+ * commits that byte through the renderer's bounded queue producer. */
+#define CB_WASM_KEY_QUEUE_BASE INT64_C(0x03000100)
+static int cb_wasm_key_queue_slot = -1;
+static int32_t cb_wasm_key_queue_byte;
+
+static int cb_wasm_key_queue_stage(int64_t address, cb_value value) {
+    if (address < CB_WASM_KEY_QUEUE_BASE || address >= CB_WASM_KEY_QUEUE_BASE + 256) return 0;
+    cb_var byte = {5, 0, {0}};
+    cb_set(&byte, cb_copy(value));
+    cb_wasm_key_queue_byte = (int32_t)byte.value.whole;
+    cb_wasm_key_queue_slot = (int)(address - CB_WASM_KEY_QUEUE_BASE);
+    return 1;
+}
+static void cb_wasm_key_queue_commit(cb_value value) {
+    cb_var cursor = {5, 0, {0}};
+    cb_set(&cursor, value);
+    const int slot = cb_wasm_key_queue_slot;
+    cb_wasm_key_queue_slot = -1;
+    if (slot < 0 || ((slot + 1) & 255) != cursor.value.whole)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH}, &cb_wasm_key_queue_byte, 1, NULL, 0);
+}
+`;
+
 export function wasmStringViewRuntime(writable) {
     return String.raw`
 /* A view lives as long as its shared string value. Entries are in address

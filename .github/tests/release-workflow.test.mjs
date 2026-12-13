@@ -551,6 +551,7 @@ test('SDL interaction receipts distinguish missing, repeated and failed cases on
         {name: `${target} SDLIDE window title, performance counter and render hint match the SDL interpreter`, status: 'passed'},
         {name: `${target} SDLIDE palette save and restore match SDL interpreter colours`, status: 'passed'},
         {name: `${target} SDLIDE mouse capture and clipboard calls match the SDL interpreter`, status: 'passed'},
+        {name: `${target} SDLIDE synthetic keys preserve byte order and queue bounds`, status: 'passed'},
         {name: `${target} audio device closes and reopens like the SDL interpreter`, status: 'passed'}
     ]);
     const tests = [...receipt.tests, ...deviceCases];

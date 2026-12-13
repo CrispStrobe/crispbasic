@@ -14,6 +14,7 @@ const cases = [
     'SDLIDE window title, performance counter and render hint match the SDL interpreter',
     'SDLIDE palette save and restore match SDL interpreter colours',
     'SDLIDE mouse capture and clipboard calls match the SDL interpreter',
+    'SDLIDE synthetic keys preserve byte order and queue bounds',
     'audio device closes and reopens like the SDL interpreter',
     'OS commands and host values match actual full SDL source',
     'cancellation releases blocked input timing sound and readback requests',

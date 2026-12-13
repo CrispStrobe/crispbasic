@@ -61,6 +61,34 @@ calls%+=1
 ="copy test"
 `);
 const paletteCase = 'SDLIDE palette save and restore match SDL interpreter colours';
+const keyQueueCase = 'SDLIDE synthetic keys preserve byte order and queue bounds';
+const keyQueueFixture = 'sdlide-key-queue';
+sources.set(keyQueueFixture, `BB4W%=0
+PRINT ;@vdu%?203;":";@vdu%?204
+PROCputkey(65)
+PROCputkey(200)
+PRINT ;@vdu%?203;":";@vdu%?204
+PRINT ;INKEY(0);":";INKEY(0);":";INKEY(0)
+PRINT ;@vdu%?203;":";@vdu%?204
+FOR i%=1 TO 257 : PROCputkey(66) : NEXT
+PRINT ;@vdu%?203;":";@vdu%?204
+count%=0 : sum%=0
+REPEAT
+  k%=INKEY(0)
+  IF k%>=0 count%+=1 : sum%+=k%
+UNTIL k%<0
+PRINT ;count%;":";sum%;":";@vdu%?203;":";@vdu%?204
+END
+DEF PROCputkey(K%)
+LOCAL A%, B%
+B% = @vdu%?203 : A% = (B% + 1) AND &FF
+IF NOT BB4W% IF @platform% AND &40 THEN
+IF A% <> @vdu%?204 ?(]428 + B%) = K% : @vdu%?203 = A%
+ELSE
+IF A% <> @vdu%?204 ?(!428 + B%) = K% : @vdu%?203 = A%
+ENDIF
+ENDPROC
+`);
 const paletteFixture = 'sdlide-palette';
 sources.set(paletteFixture, `MODE 8
 OFF
@@ -609,6 +637,8 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.windowOperations, [62, 63]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduFieldOperations, [64, 65]);
     assert.equal(runtime.capabilities.compiledGraphics.vduLocalOperation, GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.keyQueueOperations,
+        [GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH]);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -1325,6 +1355,36 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.deepEqual(saved, [...fields, ...fields]);
         record.toolbarVdu = {output: toolbarOutput, saved};
         released(await bounded(toolbar.evaluate(() => disposeDisplay()), 'toolbar display disposal'), toolbarFixture);
+    });
+
+    verify(`${target} ${keyQueueCase}`, async (record, t) => {
+        const fixture = keyQueueFixture;
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await finished(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, '0:0\r\n2:0\r\n65:200:-1\r\n2:2\r\n1:2\r\n255:16830:1:1\r\n');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'keyboard queue reference disposal');
+
+        const page = await open(t, fixture);
+        const rejected = await page.evaluate(() => {
+            const args = new Int32Array(module.HEAPU8.buffer, module._crisp_sdl_request_buffer(), 1);
+            const before = module._crisp_sdl_request_state(), previous = args[0];
+            args[0] = 2;
+            const selector = module._crisp_sdl_request_submit(78, 1, 1);
+            args[0] = 256;
+            const byte = module._crisp_sdl_request_submit(79, 1, 0);
+            args[0] = previous;
+            return {selector, byte, unchanged: before === module._crisp_sdl_request_state()};
+        });
+        assert.deepEqual(rejected, {selector: -1, byte: -1, unchanged: true});
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const bytes = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH)
+            .map(request => request.args[0]);
+        assert.deepEqual(bytes, [65, 200, ...Array(255).fill(66)]);
+        record.keyQueue = {output, bytesEnqueued: bytes.length};
+        released(await bounded(page.evaluate(() => disposeDisplay()), 'keyboard queue display disposal'), fixture);
     });
 
     verify(`${target} display pan and zoom match the SDL interpreter`, async (record, t) => {

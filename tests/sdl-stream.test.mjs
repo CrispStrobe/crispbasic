@@ -351,6 +351,23 @@ test('SDL revision 17 bounds toolbar fields and preserves pre-revision admission
     await stream.dispose();
 });
 
+test('SDL revision 18 admits only byte pushes and the two keyboard queue cursors', async () => {
+    const old = requestFixture({revision: 17}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(78, [0]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(79, [65]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 18}), stream = await createSDLStream(f.options);
+    await assert.rejects(stream.request(78, [2]), /keyboard queue index/);
+    await assert.rejects(stream.request(79, [-1]), /keyboard queue byte/);
+    await assert.rejects(stream.request(79, [256]), /keyboard queue byte/);
+    assert.deepEqual(await stream.request(78, [0]), [7]);
+    assert.deepEqual(await stream.request(78, [1]), [7]);
+    assert.deepEqual(await stream.request(79, [255]), []);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

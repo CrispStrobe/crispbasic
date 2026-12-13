@@ -1185,6 +1185,10 @@ Revision 13 adds aligned palette words through `!@hpal%` and
 Revision 14 calls the SDL web backend for `SDL_CaptureMouse`. The two
 clipboard status calls reproduce the pinned BBCSDL web results in compiled
 code. [Mouse capture and clipboard status](docs/compiled-graphics-abi.md#sdl-web-mouse-capture-and-clipboard-status)
+
+SDLIDE's synthetic key routine can read the SDL keyboard queue cursors and
+stage a byte through the logical keyboard buffer. Advancing the write
+cursor appends the byte to the renderer queue. [Synthetic keyboard input](docs/compiled-graphics-abi.md#synthetic-keyboard-input-revision-18-operations-7879)
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.
 [Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)

@@ -56,6 +56,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   sizes used by SDLIDE Compare on both WASM targets. Rebind numeric
   structures to checked BASIC or SDL memory and traverse the resulting
   edit list.
+- Support SDLIDE's synthetic keyboard input on both WASM targets
+  through the revision 18 SDL web mailbox.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

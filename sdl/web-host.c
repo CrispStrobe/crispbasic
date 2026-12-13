@@ -141,6 +141,14 @@ static int *crisp_display_transform(int field) {
 }
 /* Selected scalar fields from the pinned WASM vduvar layout. */
 extern int vduvar[];
+/* kbdqw and kbdqr in the pinned bin/wasm/bbcsdl.h. Queue producers
+ * run on the GUI thread, including ordinary SDL key events. */
+static int crisp_key_queue_index_on_gui(int cursor) {
+    return ((unsigned char *)vduvar)[203 + cursor];
+}
+static void crisp_key_queue_push_on_gui(int value) {
+    putkey((char)value);
+}
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
@@ -414,6 +422,14 @@ static void crisp_request_run(void) {
             r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_II,
                 (void *)crisp_window_matches_on_gui, a[0]);
             break;
+        case 78:
+            r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_II,
+                (void *)crisp_key_queue_index_on_gui, a[0]);
+            break;
+        case 79:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI,
+                (void *)crisp_key_queue_push_on_gui, a[0]);
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -539,7 +555,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 17; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 18; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -589,6 +605,10 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
             (offset != 65 && offset != 70 && offset != 71 && offset != 207)) return -1;
     } else if (operation == 73 || operation == 74) {
         if (arguments != 1 || results != 1) return -1;
+    } else if (operation == 78 || operation == 79) {
+        const int arg = crisp_request_buffer[0];
+        if (arguments != 1 || results != (operation == 78) ||
+            arg < 0 || arg > (operation == 78 ? 1 : 255)) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65 || operation == 77) {

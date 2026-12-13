@@ -271,9 +271,10 @@ pinned interpreter in headless Chromium on normal return and when an
 error discards the saved fields. Both WASM targets now compile Compare's
 indirect allocator calls and read the packed byte size of a structure
 format. Numeric views also let Compare rebind structure pointers while
-walking the list of allocated edits. The unchanged SDLIDE source reaches
-`@vdu%?203` at 4820:6 in `PROCputkey`, which reads the keyboard queue
-before injecting a byte. The recovery inventory also reaches indirect
+walking the list of allocated edits. Revision 18 lets `PROCputkey`
+read the SDL keyboard queue and enqueue a synthetic byte. The unchanged
+SDLIDE source reaches `LOCAL @char.x%, @char.y%` at 4882:7 in its
+message-box routine. The recovery inventory also reaches indirect
 dialog callbacks in `dlglib` and whole VDU structures.
 Desktop launcher flags and debugger sessions remain separate.
 

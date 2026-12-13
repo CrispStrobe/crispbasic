@@ -26,7 +26,7 @@ import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
     wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime, wasmTextHeapRuntime,
-    wasmHeapFunctionHandles, wasmIndirectHeapRuntime,
+    wasmHeapFunctionHandles, wasmIndirectHeapRuntime, wasmKeyQueueRuntime,
     wasmStringViewRuntime, wasmByteArrayStringRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
@@ -734,7 +734,7 @@ function expressionTypes(node, functionTypes = null) {
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address',
+        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
         'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
@@ -966,6 +966,13 @@ class Parser {
         const next = this.tokens[this.i + 1];
         const byteArray = this.wasmByteArrayString();
         if (byteArray) return byteArray;
+        if (this.wasmTarget && !this.guest && (t.value === '!' || t.value === ']') &&
+            next?.kind === 'number' && next.value === '428') {
+            this.i += 2;
+            this.hasWasmKeyQueue = true;
+            this.webGraphics(t, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH);
+            return {kind: 'wasm-key-queue-pointer', t, endLine: next.line};
+        }
         if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'sysvar' && next.value === '@hpal%') {
             this.i += 2;
             return this.webPaletteWord(t, {kind: 'number', value: '0', t});
@@ -1601,6 +1608,11 @@ class Parser {
             base: null, offset: null, t, vdu: `${t.value}.${path.join('.')}`, endLine: previous.line};
     }
     webVduField(offset, type, t) {
+        if (type === 1 && (offset === 203 || offset === 204)) {
+            const operation = GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX;
+            this.webGraphics(t, operation);
+            return {kind: 'web-vdu-field', type, offset, operation, t, endLine: this.tokens[this.i - 1].line};
+        }
         const status = type === 1 && webVduStatusOffset(offset);
         if (!status && webVduFieldWidth(offset) !== type)
             this.error('this VDU field is outside the SDL web mailbox', t, 'unsupported-system-variable');
@@ -1609,6 +1621,11 @@ class Parser {
         return {kind: 'web-vdu-field', type, offset, operation, t, endLine: this.tokens[this.i - 1].line};
     }
     webVduWrite(target, t) {
+        if (target.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX && target.offset === 203) {
+            this.hasWasmKeyQueue = true;
+            this.webGraphics(t, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH);
+            return;
+        }
         if (!webVduFieldWidth(target.offset, true))
             this.error('this SDL web VDU field is read-only', t, 'unsupported-system-variable');
         this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_SET, webVduFieldRevision(target.offset));
@@ -4728,6 +4745,8 @@ class Generator {
             }
             case 'wasm-accumulator-pair':
                 return this.temp('cb_integer_value(CB_WASM_LINE_BUFFER * INT64_C(4294967296) + CB_WASM_ACCUMULATOR)');
+            case 'wasm-key-queue-pointer':
+                return this.temp('cb_integer_value(CB_WASM_KEY_QUEUE_BASE)');
             case 'wasm-memory-value': {
                 const read = e.type === 1 ? 'cb_wasm_string_view_byte' : e.type === 4 ? 'cb_wasm_word_peek'
                     : e.type === 130 ? 'cb_wasm_text_heap_peek'
@@ -4770,8 +4789,9 @@ class Generator {
             case 'raw-ptr':
                 return rawExpression(this, e);
             case 'web-vdu-field': {
+                const selector = e.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX ? e.offset - 203 : e.offset;
                 const result = this.graphicsRequest(e.operation,
-                    [{kind: 'number', value: String(e.offset), t: e.t}], 1, e.t, e.endLine);
+                    [{kind: 'number', value: String(selector), t: e.t}], 1, e.t, e.endLine);
                 return this.temp(`cb_integer_value(${result}[0])`);
             }
             case 'web-palette-word': {
@@ -6533,6 +6553,8 @@ class Generator {
                     this.error('WASM byte-array strings accept writes through INPUT#', s.target.t, 'unsupported-memory-profile');
                 else if (s.target.kind === 'wasm-low-word')
                     this.error('use ordinary assignment to write the 64-bit variable', s.target.t, 'unsupported-memory-profile');
+                else if (s.target.kind === 'wasm-key-queue-pointer')
+                    this.error('the WASM keyboard queue pointer is read-only', s.target.t, 'unsupported-memory-profile');
                 else if (s.target.kind === 'wasm-memory-value') {
                     if (s.target.type === 1) this.hasWasmStringWrites = true;
                     if (s.target.programText)
@@ -6560,7 +6582,9 @@ class Generator {
                         if (pending) this.emit(`${pending.values}[1].kind = 0;`);
                     }
                     this.sourceLine(s.t.line);
-                    this.emit(`cb_wasm_${kind}_poke(${address}, ${value});`);
+                    const stage = s.target.type === 1 && this.parser.hasWasmKeyQueue
+                        ? `if (!cb_wasm_key_queue_stage(${address}, ${value})) ` : '';
+                    this.emit(`${stage}cb_wasm_${kind}_poke(${address}, ${value});`);
                     this.consumedExpressionValues(pending);
                     this.emit(`cb_release(${value});`);
                 }
@@ -6580,6 +6604,11 @@ class Generator {
                     if (s.op !== '=') {
                         const old = this.expression(s.target);
                         value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    }
+                    if (s.target.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX) {
+                        this.sourceLine(s.t.line);
+                        this.emit(`cb_wasm_key_queue_commit(${value});`);
+                        break;
                     }
                     const holder = this.fresh('vdu_value'), args = this.fresh('vdu_args');
                     this.emit(`cb_var ${holder} = {${s.target.type === 1 ? 5 : 1}, 0, {0}};`);
@@ -7555,6 +7584,7 @@ typedef long double cb_real;
             (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
             (parser.hasWasmStructViews ? '\n' + wasmStructureViewRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasWasmIndirectHeap ? '\n' + wasmIndirectHeapRuntime : '') +
+            (parser.hasWasmKeyQueue ? '\n' + wasmKeyQueueRuntime : '') +
             (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmByteArrayStrings ? '\n' + wasmByteArrayStringRuntime : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime(generator.hasWasmStringWrites) : '') +
