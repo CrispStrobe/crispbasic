@@ -19,7 +19,7 @@ import {evalPrelude, evalRuntime, readsEvalAccumulator} from './eval.mjs';
 import {prepareAssembly, parseAssemblyItem, guestStatement, parseGuestMemory, parseGuestCall, guestInvocation, guestCall, guestRead, guestStore} from './assembly.mjs';
 import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
-import {hostRoutineRuntime} from './host-routines.mjs';
+import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -1767,8 +1767,9 @@ class Parser {
         }
         if (t.kind === 'keyword' && t.value === 'EVAL' && !this.dataExpression) {
             // Run-time EVAL (src/compiler/eval.mjs): the operand is an item.
-            if (!this.nativeHost)
-                this.error('EVAL needs the native target: its run-time evaluator reads the program\'s variables by name and the host\'s @ values', t, 'unsupported-eval');
+            if (!this.nativeHost && !this.wasmTarget)
+                this.error('EVAL needs a hosted target: its run-time evaluator reads the program\'s variables by name and the host\'s @ values', t, 'unsupported-eval');
+            if (this.wasmTarget) this.webGraphics(t, GRAPHICS_OPERATIONS.HOST_TEXT);
             this.i++;
             const value = this.primary();
             this.hasEval = true;
@@ -1903,7 +1904,7 @@ class Parser {
             }
             if (t.value === '@fn%') {
                 // fnarr: the interpreter's entry points (host-routines.mjs).
-                admitRawMemory(this, t, '@fn%()');
+                if (!this.wasmTarget) admitRawMemory(this, t, '@fn%()');
                 this.hasHostRoutines = true;
                 this.expect('(');
                 const index = this.expression();
@@ -2677,7 +2678,7 @@ class Parser {
     // getvar() accepts as a variable; the compiled forms are scalars and
     // array elements (host-routines.mjs).
     callStatement(t) {
-        admitRawMemory(this, t, 'CALL');
+        if (!this.wasmTarget) admitRawMemory(this, t, 'CALL');
         this.hasHostRoutines = true;
         const target = this.expression(), parameters = [];
         while (this.take(',')) {
@@ -2687,6 +2688,8 @@ class Parser {
             if (v.kind !== 'variable' || v.indices?.length === 0)
                 this.error('CALL parameters are compiled for scalar variables and array elements', v.t, 'unsupported-call');
             parameters.push(v);
+            if (this.wasmTarget && parameters.length > 255)
+                this.error('CALL has more than 255 parameters', v.t, 'unsupported-call');
         }
         return {kind: 'call-statement', target, parameters, t};
     }
@@ -5615,6 +5618,9 @@ class Generator {
                 // TCALL: the address, then each parameter's getvar(), then
                 // the call with C% (stavar[3]) as the count.
                 const target = this.expression(s.target), parameters = this.fresh('call_parameters');
+                const wasm = this.parser.wasmTarget, arrays = [], arrayParameters = s.parameters.filter(v => v.indices !== null);
+                const pending = wasm ? this.pendingExpressionValues(1 + arrayParameters.length) : null;
+                this.stageExpressionValue(pending, 0, target);
                 const items = s.parameters.map(v => {
                     const type = variableKind(v.name);
                     if (v.indices === null) {
@@ -5622,11 +5628,26 @@ class Generator {
                         this.emit(`if (!${this.name(v)}.defined) cb_fail("no such variable");`);
                         return `{&${this.name(v)}, NULL, 0, cb_call_type(${type})}`;
                     }
+                    if (wasm) {
+                        const arrayOut = {};
+                        const element = this.pointer(v, {readArray: true, arrayOut, owners: arrays,
+                            onOwner: array => {
+                                if (pending) this.emit(`${pending.values}[${arrays.length}].value.array = ${array}; ${pending.values}[${arrays.length}].kind = 2;`);
+                            }});
+                        const name = arrayOut.array;
+                        return `{NULL, &${name}, (size_t)(${element} - ${name}.items), cb_call_type(${type})}`;
+                    }
                     const element = this.pointer(v, {readArray: true}), name = this.name(v);
                     return `{NULL, &${name}, (size_t)(${element} - ${name}.items), cb_call_type(${type})}`;
                 });
                 if (items.length) this.emit(`cb_call_parameter ${parameters}[${items.length}] = {${items.join(', ')}};`);
-                this.emit(`cb_call(${target}, ${items.length ? parameters : 'NULL'}, ${items.length}u, cb_as_int32(cb_raw_current(&${this.name({name: 'C%', indices: null})})));`);
+                const count = this.name({name: 'C%', indices: null});
+                const value = wasm ? `${count}.value` : `cb_raw_current(&${count})`;
+                this.emit(`cb_call(${target}, ${items.length ? parameters : 'NULL'}, ${items.length}u, cb_as_int32(${value}));`);
+                if (arrays.length) this.hasWasmSortArrays = true;
+                this.consumedExpressionValues(pending);
+                if (wasm) this.emit(`cb_release(${target});`);
+                for (const array of arrays) this.emit(`cb_free_array(&${array});`);
                 break;
             }
             case 'guest-asm':
@@ -6587,7 +6608,7 @@ class Generator {
                 ...[...this.variables].map(([name, c]) => [name, c, 0]),
                 ...[...this.arrays].map(([name, c]) => [strip(name) + '(', c, 1]),
                 ...[...this.structs.keys()].map(name => [strip(name) + '{', null, 2])],
-            {hostValues: this.parser.hasHostValues}));
+            {hostValues: this.parser.hasHostValues, wasmHost: this.parser.wasmTarget}));
         }
         declarations.push(`static size_t cb_data_pos = ${this.programDataStart()};`,
             'static void cb_read_item(cb_var *target);',
@@ -6680,7 +6701,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         if (libraries !== null) throw new TypeError('Guest assembly does not support linked libraries');
         prepareAssembly(prepared, tokenize, CompileError, assembler);
     }
-    const link = linkLibraries(prepared, libraries, tokenize);
+    const link = linkLibraries(prepared, libraries, tokenize, {wasmTarget});
     linkContext = link;
     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibCircuit,
         circuitApi: circuitApiSignatures(circuitApi, allowCrispLibCircuit), allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16, allowCrispLibSort,
@@ -6849,7 +6870,7 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -6892,7 +6913,7 @@ typedef long double cb_real;
             (parser.memoryToken ? '\n' + memoryProfileRuntime : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
-            (parser.hasHostRoutines ? '\n' + hostRoutineRuntime : '') +
+            (parser.hasHostRoutines ? '\n' + (wasmTarget ? wasmSortRuntime : hostRoutineRuntime) : '') +
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime : '') +

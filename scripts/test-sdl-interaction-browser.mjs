@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import test, {before, after} from 'node:test';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
+import {execFileSync} from 'node:child_process';
 import {mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {dirname, isAbsolute, join, relative, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -13,6 +14,8 @@ import {SYS_PROVIDERS, wasmMissingSysSymbol} from '../src/compiler/sys-call.mjs'
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
 import {GRAPHICS_ABI_REVISION, GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
+import {decodeInterpreterSource} from '../src/detokenize.mjs';
+import {readLibraryLock} from '../src/library-lock.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
 import {runRecordedBrowserCase, finalizeBrowserReceipt} from './browser-qualification-receipt.mjs';
 
@@ -32,6 +35,47 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const sortCase = 'locked directory sort and EVAL match the SDL interpreter';
+const sortFixture = 'directory-sort-eval';
+const sortFixturePath = 'validation/ide-e2e-20261204/fixtures/touchide-directory-sort.bas.txt';
+let sortlibBytes, sortLibraries;
+if (!focus || ['wasm32-wasi', 'wasm32-brickwright'].some(target =>
+    `${target} ${sortCase}`.includes(focus))) {
+    const lock = readLibraryLock().bbcSDL;
+    const library = lock.libraries.find(entry => entry.install === 'sortlib.bbc');
+    const checkout = resolve(process.env.CRISP_BASIC_UPSTREAM || join(root, '.build/BBCSDL'));
+    sortlibBytes = execFileSync('git', ['-C', checkout, 'show', `${lock.commit}:${library.path}`]);
+    assert.equal(sortlibBytes.length, library.bytes);
+    assert.equal(digest(sortlibBytes), library.sha256);
+    sortLibraries = {'@lib$/sortlib.bbc': {filename: library.path, sha256: library.sha256,
+        source: decodeInterpreterSource(sortlibBytes, {filename: library.path})}};
+    const fixture = await readFile(join(root, sortFixturePath), 'utf8');
+    sources.set(sortFixture, fixture.replace(/END\s*$/, `Sort%% = FN_sortinit(1,0)
+CALL Sort%%, type&(1), name$(1)
+FOR I%=0 TO 7:PRINT ;type&(I%);"/";ASC(name$(I%));"/";LEN(name$(I%)):NEXT
+DIM sortA%(1), sortB%(1), sortNames$(1)
+sortA%()=2,1 : sortB%()=9,8 : sortNames$()="two","one"
+C%=2 : Sort%%=FN_sortinit(0,0)
+CALL Sort%%, sortA%(0), sortNames$(FNswapSortArray)
+PRINT ;sortA%(0);":";sortB%(0);":";sortNames$(0)
+dir$=""
+PROCrun(dir$, "@lib$")
+PRINT ;(dir$=@lib$)
+PROCrun(dir$, "@usr$")
+PRINT ;(dir$=@usr$)
+PRINT ;EVAL("@platform% AND &F")
+PRINT ;EVAL("N%+type&(0)")
+ON ERROR PRINT ;ERR;":";REPORT$ : END
+PRINT EVAL("@doesnotexist$")
+END
+DEF PROCrun(RETURN dir$, file$)
+IF RIGHT$(file$) = "$" dir$ = EVAL(file$) : ENDPROC
+ENDPROC
+DEF FNswapSortArray
+SWAP sortA%(),sortB%()
+=0
+`));
+}
 sources.set('window-vdu', `MODE 8
 SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO before%
 PRINT ;(before%<>0);":";(before% AND &1001)
@@ -157,7 +201,9 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs'];
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
+    'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
+    'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
     const bytes = await readFile(join(root, path)); return {path, bytes: bytes.length, sha256: digest(bytes)};
 }));
@@ -189,7 +235,8 @@ async function buildApplications() {
         for (const name of sources.keys()) {
             const source = sources.get(name);
             const id = target + '-' + name;
-            const generated = compileSource(source, {target, filename: `interactive-${name}.bas`}).c;
+            const generated = compileSource(source, {target, filename: `interactive-${name}.bas`,
+                ...(name === sortFixture ? {libraries: sortLibraries} : {})}).c;
             const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
                 wasm: join(artifacts, id + '.wasm'), build: join(artifacts, id + '.build.json')};
             let reusable = false, wasm;
@@ -254,9 +301,11 @@ document.getElementById('start').onclick=async()=>{
  try{
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
+   const sortlib=fixture==='${sortFixture}' ? new Uint8Array(await(await fetch('/sortlib.bbc')).arrayBuffer()) : null;
    await createModule({canvas,arguments:['/program.bas'],mainScriptUrlOrBlob:location.origin+'/runtime.js',
     locateFile:()=>location.origin+'/runtime.wasm',print:()=>{},printErr:()=>{},
     preRun:[m=>{m.FS.mkdirTree('/lib');m.FS.writeFile('/program.bas',program);
+     if(sortlib)m.FS.writeFile('/lib/sortlib.bbc',sortlib);
      m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';}]});
    if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed (exit '+
     module._crisp_sdl_exit_code()+'): '+runtimeMessages.join(' | '));
@@ -323,6 +372,7 @@ before(async () => {
         ['/', [Buffer.from(html), 'text/html']], ['/runtime.js', [runtimeJS, 'text/javascript']],
         ['/runtime.wasm', [runtimeWasm, 'application/wasm']]
     ]);
+    if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
     for (const [name, source] of sources) routes.set('/source/' + name + '.bas',
         [Buffer.from(prepareSource(source).numberedSource, 'latin1'), 'application/octet-stream']);
     async function addModules(directory) {
@@ -738,6 +788,29 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(record.cleanup, fixture);
     });
 
+    verify(`${target} ${sortCase}`, async (record, t) => {
+        const reference = await open(t, sortFixture, {reference: true});
+        const expected = await finished(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, [
+            '9/76/1', '1/200/1', '1/65/1', '1/97/1', '1/97/2', '2/112/1', '2/112/1', '8/82/1',
+            '9/76/1', '2/112/1', '2/112/1', '1/97/2', '1/97/1', '1/65/1', '1/200/1', '8/82/1',
+            '9:1:one', '-1', '-1', '5', '15', '16:Syntax error', ''
+        ].join('\r\n'));
+        await bounded(reference.evaluate(() => disposeDisplay()), 'directory sort reference disposal');
+
+        const page = await open(t, sortFixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const selectors = actual.requests.filter(request => request.operation === 41 && request.args[1] === 0)
+            .map(request => request.args[0]);
+        assert.deepEqual(selectors, [1, 6, 6, 6, 1, 1, 3, 3, 6]);
+        record.directorySort = {output, selectors, sortlibSha256: digest(sortlibBytes)};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'directory sort display disposal');
+        released(record.cleanup, sortFixture);
+    });
+
     verify(`${target} window fullscreen and VDU fields match the SDL interpreter`, async (record, t) => {
         const fixture = 'window-vdu';
         const runWindow = async page => {
@@ -1119,6 +1192,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             await inject[fixture](reference);
             const source = await finished(reference);
             await bounded(reference.evaluate(() => disposeDisplay()), fixture + ' reference disposal');
+            await reference.context().close();
             const page = await open(t, fixture);
             await page.evaluate(target => run(target), target);
             await inject[fixture](page);
@@ -1150,6 +1224,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             }
             const cleanup = await bounded(page.evaluate(() => disposeDisplay()), fixture + ' compiled disposal');
             released(cleanup, fixture);
+            await page.context().close();
             record.cases.push(observation);
         }
     });

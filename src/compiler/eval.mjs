@@ -118,7 +118,7 @@ static unsigned char cb_eval_accs[65537];
 
 /** The evaluator and the program's name table, emitted after the variable
  * declarations. Kinds identify scalar and array bindings and refused structures. */
-export function evalRuntime(names, {hostValues}) {
+export function evalRuntime(names, {hostValues, wasmHost = false}) {
     const table = names.map(([name, c, kind]) =>
         `    {${JSON.stringify(name).replace(/[^\x20-\x7e]/g, ch => '\\' + ch.charCodeAt(0).toString(8).padStart(3, '0'))}, ${c ? '&' + c : 'NULL'}, ${kind}},`);
     const itemTokens = ITEM_TOKENS.map(name => byte(T[name]));
@@ -429,11 +429,11 @@ static cb_value cb_eval_variable(void) {
     }
     if (al > 'Z' && (al < '_' || al > 'z')) cb_fail("Syntax error");
     if (al == '@') {
-        size_t i;
+        size_t i;${wasmHost ? '' : String.raw`
 #if CB_FATAL_ERROR_CODE == 255
         /* The binary64 profile's reference (WASM BBCSDL) has no @ variables. */
         cb_eval_refuse("@ system variables in EVAL text have no binary64 reference");
-#endif
+#endif`}
         for (i = 0; cb_eval_system[i]; i++) {
             const char *name = cb_eval_system[i];
             used = cb_eval_match(cb_eval_p + 1, name, 1);

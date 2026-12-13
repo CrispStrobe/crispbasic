@@ -230,7 +230,8 @@ The mailbox reads and writes the renderer's pan and zoom slots. Revision
 10 adds the window flags and fullscreen calls and scalar VDU fields used
 by TouchIDE. A default browser audit reaches the file-open expression at
 115:6. With `npm run audit:ide -- --browser-file-io` the audit reaches the
-directory sort at 327:1 on both WASM targets. SDLIDE reaches its PAGE/HIMEM
+address of `A%` in the static-word reset at 353:11 on both WASM targets.
+SDLIDE reaches its PAGE/HIMEM
 boundary at 17:1 on both.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
@@ -265,20 +266,20 @@ hash-locked BBCSDL libraries (ide/libraries.lock.json). Compiled INSTALL
 follows the reference: a path string loads once; the program's DEF wins, then
 the last library; error 29 is raised before INSTALL; a HIMEM raise discards
 the libraries; errors in library code have ERL 0 and the module name in
-REPORT$. Computed paths are refused. EVAL stays refused: all 8 uses need
-run-time parsing. No call into the six libraries is still undefined. SDLIDE
+REPORT$. Computed paths are refused. Run-time `EVAL` covers the documented
+expression subset, including named browser host values. SDLIDE
 native: 320 → 31 own + 116 linked diagnostics. TouchIDE: 39 → 20 + 13.
-TouchIDE's first refusal with the browser file profile is at its directory
-sort. The locked `FN_sortinit` takes the WASM branch through `@fn%(14/15)`.
-Use the existing host sort semantics as a starting point for compiling that
-branch and qualify the resulting array order against the web interpreter.
+Both WASM routes compile the locked `FN_sortinit` through `@fn%(14/15)`.
+The paired type and name arrays match the browser interpreter in ascending
+and descending order. The same fixture exercises TouchIDE's `EVAL(file$)`
+assignment to a `RETURN` directory parameter.
+[Sort and lookup evidence](../validation/ide-rest-20261204/README.md#wasm-directory-sort-and-eval)
+
 Still open:
 - indirect `FN(ptr)`/`PROC(ptr)` with `^FN`/`^PROC` (42 of the 74 linked
   dlglib diagnostics);
 - callbacks passed to RETURN parameters;
-- script's SYS calls;
-- browser dispatch for sortlib's `@fn%` entries and the corresponding
-  `CALL`, with the CPU-specific library branch kept outside that route.
+- script's SYS calls and the remaining browser launch contracts.
 Inventory actual INSTALL, library, callable-definition and
 dynamic-expression requirements in each IDE and its dependency closure.
 The [development resource manifest](../ide/resources.lock.json) is useful input;

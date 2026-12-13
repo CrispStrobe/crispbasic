@@ -86,10 +86,16 @@ test('the accumulator is readable only in the statement IF EVAL(...) guards, and
     }
 });
 
-test('EVAL compiles on the native target only; its operand is an item', () => {
-    for (const target of ['wasm32-wasi'])
-        assert.throws(() => compileSource('PRINT EVAL("1")\n', {target}), error =>
-            error instanceof CompileError && error.code === 'unsupported-eval' && error.line === 1 && error.column === 7);
+test('EVAL compiles on hosted targets and its operand is an item', () => {
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {c, metadata} = compileSource('PRINT EVAL("@lib$")\n', {target});
+        assert.equal(metadata.graphicsHostABI, 1);
+        assert.equal(metadata.graphicsRevision, 5);
+        assert.match(c, /if \(!strcmp\(name, "lib\$"\)\) return cb_eval_string_item\(cb_host_string\(1\)\)/);
+        assert.doesNotMatch(c, /system variables in EVAL text have no binary64 reference/);
+    }
+    assert.throws(() => compileSource('PRINT EVAL("1")\n', {target: 'c64'}), error =>
+        error instanceof CompileError && error.code === 'unsupported-eval' && error.line === 1 && error.column === 7);
     const c = compileSource('PRINT EVAL a$ + "x"\n').c;
     assert.match(c, /cb_eval\(cb_t_\d+\);\n(?:[^\n]*\n)?[^\n]*cb_binary\("\\053", cb_t_\d+/);
     assert.match(c, /#define CB_HAS_EVAL 1/);

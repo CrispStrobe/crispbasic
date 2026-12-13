@@ -1096,6 +1096,10 @@ The hosted compiler implements a subset of [run-time EVAL](validation/ide-eval-2
 [raw memory](validation/ide-memory-20261204/README.md), [SYS calls](validation/ide-sys-20261204/README.md),
 [OS commands](validation/ide-oscmd-20261204/README.md) and [CHAIN/RUN](validation/ide-chain-20261204/README.md).
 Each linked contract identifies the required target, options and supported operations.
+On both WASM targets, `EVAL` uses the browser graphics host for the
+supported `@` values. `CALL` can sort bounded slices of BASIC arrays
+through `@fn%(14)` and `@fn%(15)`, including the initializer from the
+locked `sortlib`. [Sort and lookup contract](validation/ide-rest-20261204/README.md#wasm-directory-sort-and-eval)
 Both WASM targets also support literal probes for 37 IDE symbols absent from
 the pinned SDL web interpreter. The lookup returns zero and a direct call
 raises error 51 before evaluating its arguments. [Supported names and behavior](validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)

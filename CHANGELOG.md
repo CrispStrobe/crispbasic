@@ -19,8 +19,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Match the SDL web interpreter's missing `SYS` symbols on both WASM
   compiler targets. Support TouchIDE's display origin, pan, zoom and audio
   device lifecycle in the SDL web renderer. Add window flags, browser
-  fullscreen and selected VDU fields. With browser file I/O enabled, the
-  unchanged TouchIDE audit now reaches its directory sort.
+  fullscreen and selected VDU fields. Support TouchIDE's directory sort
+  through the locked sortlib and evaluate its virtual directory names
+  through `EVAL`. With browser file I/O enabled, the unchanged TouchIDE
+  audit reaches the static-word reset before launching a program.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

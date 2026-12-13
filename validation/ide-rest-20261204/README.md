@@ -6,9 +6,10 @@ EVAL, display variables, RESTORE LOCAL with RETURN).
 
 Reference: BBCSDL 6c302988 (sources in `.build/BBCSDL`) and the native console
 reference `.build/crispbasic-native` (macOS arm64, `@platform%` = &42).
-Native route only: memory profile 1, `native-bbcsdl` numbers. Every new form
-except structure-member RETURN actuals of unbound structures needs memory
-profile 1; other routes refuse it with `unsupported-memory-profile`.
+The December 4 qualification used memory profile 1 and `native-bbcsdl`
+numbers. Structure-member RETURN actuals of unbound structures also
+compile on the native binary64 route.
+The December 13 follow-up adds the [WASM sort and `EVAL` contract](#wasm-directory-sort-and-eval).
 
 ## 1. Structure members given to RETURN parameters (dlglib FN_textbox@dlg)
 
@@ -79,6 +80,58 @@ double), string bytes as plain `char` (signed on macOS arm64 and x86-64, so
 CHR$200 sorts before "A"), then length. The sort is not stable; ties keep
 whatever order the gap passes leave, which the compiled port reproduces
 exactly because it is the same algorithm over the same comparisons.
+
+### WASM directory sort and EVAL
+
+Both compiled WASM targets expose `@fn%(14)` and `@fn%(15)` as handles
+for the ascending and descending BASIC sort. `CALL` takes scalar or array
+element parameters and sorts `C%` elements from the selected positions,
+moving the columns together. It checks every parameter's available length
+before the first swap. String keys compare signed bytes and then length.
+Numeric keys use their stored BBC BASIC types. A zero or negative count
+leaves the values as they are. Other addresses, including the OS call
+range, raise a compiled-runtime error. The runtime retains each resolved
+array until the call completes, so a later argument can rebind a name
+without changing which array gets sorted. The sort makes zero graphics
+requests.
+
+The linker keeps the hash-locked sortlib's `(@platform% AND &F) >= 5`
+branch in `FN_sortinit`. A host outside that branch reports a library
+error. The existing installation and routine lookup rules still apply.
+`EVAL` uses the browser's host-directory values alongside the previously
+qualified expression parser. The comparison fixture uses the real
+`PROCrun` assignment shape with a `RETURN` directory parameter.
+
+Headless Chromium ran the locked TouchIDE directory fixture against the
+pinned SDL web interpreter and both compiled targets. The outputs were
+byte-identical in ascending and descending order, including the ordering
+of `CHR$(200)` and the two untouched array endpoints. A sort whose second
+subscript swapped two array bindings still updated the original first
+array, as in the interpreter. Both targets
+resolved `@lib$` and `@usr$` through `EVAL`, read the web platform nibble
+as `5`, evaluated an array expression and trapped the unknown `@` name as
+error 16. Direct WASM runs also checked exact 64-bit keys above 2^53, zero
+count, an oversized slice, an OS address and invalid `@fn%` indices.
+
+The broader Linux Chromium run passed 35 of 36 cases. The Brickwright
+event case recorded all six checks and reached the time limit during
+cleanup. It passed in isolation on Linux. The event harness now closes
+each reference and compiled browser context after disposing its renderer,
+and both targets passed the event case on headless macOS Chromium with
+that change.
+
+The unchanged audit with browser file I/O advanced TouchIDE from `CALL`
+at 327:1 to `^A%` at 353:11. The WASI recovery inventory fell from 149 to
+128 diagnostics for TouchIDE and from 336 to 314 for SDLIDE, including
+linked libraries. Both audits still emitted two native C files, identical
+to the previous audit. SDLIDE's browser boundary is `HIMEM` at 17:1.
+
+A separate headless web interpreter probe confirmed that `^Z% - ^A%` is
+100 bytes. TouchIDE's word loop cleared the static integers while `@%`
+kept its value. Updating `@dir$` through its data and descriptor made the
+new directory visible to BASIC. The following HIMEM assignment preserved
+`PAGE` and set `HIMEM - PAGE` to 33,554,432 bytes. These are the next
+browser memory and launch contracts.
 
 Both IDEs call `FN_sortinit` (SDLIDE 149, TouchIDE 36) and `CALL Sort%%`
 (SDLIDE 2150 `d$(1), l%(1)`, 3240 and TouchIDE 327 `type&(1), name$(1)`).
