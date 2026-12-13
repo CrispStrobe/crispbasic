@@ -38,6 +38,23 @@ function routineKey(node) {
         ? node.params.length > 0 : node.args?.length > 0)) ? '(' : '');
 }
 
+function admittedInkeyArgument(node) {
+    // Parentheses are already removed by the parser. Only unary signs may
+    // surround the literal: evaluating arbitrary BASIC expressions here would
+    // duplicate its numeric semantics and still not bound dynamic values.
+    let sign = 1;
+    while (node?.kind === 'unary' && (node.op === '+' || node.op === '-')) {
+        if (node.op === '-') sign = -sign;
+        node = node.value;
+    }
+    if (node?.kind !== 'number') return false;
+    const value = sign * Number(node.value);
+    // Signed-32 conversion happens before the host receives the argument.
+    // This range prevents a wide positive literal wrapping to -256, whose
+    // console-identity fast path differs from the graphics provider's path.
+    return Number.isInteger(value) && value >= -255 && value <= 2147483647;
+}
+
 function refusal(message, token, filename, code = 'unsupported-app-feature') {
     return new CompileError(`${profile}: ${message}`, token, filename, code);
 }
@@ -57,7 +74,11 @@ function remapUnsupported(error, filename) {
  * trace. INPUT additionally needs a byte input stream; it does not use GET's
  * typed graphics operation. Ordinary ON ERROR is supported and graphics may
  * then negotiate Escape reporting (operation 21). Platform event traps are
- * outside this first profile.
+ * outside this first profile. INKEY/INKEY$ accept only integer literals from
+ * -255 to 2147483647, with parentheses/unary signs; other forms could query
+ * interpreter identity through a spelling-dependent compiler/host route.
+ * RND requires clock even with an explicit negative seed: its runtime reads
+ * the initial clock before applying that seed.
  *
  * The emitted unit retains the existing process-lifetime main/exit contract.
  * The returned compiler metadata describes that unit, not its eventual host
@@ -110,8 +131,10 @@ export function compileAppSource(source, descriptor) {
             throw refusal(`${node.t?.value ?? node.kind} is outside the compiled-app profile`, node.t, filename);
         if (['call', 'procedure'].includes(node.kind) && boardRoutines.has(node.name) && !definitions.has(routineKey(node)))
             throw refusal(`${node.name} is a board/simulation extension, not an app host operation`, node.t, filename);
-        if (node.kind === 'graphics-value' && node.identity)
-            throw refusal('interpreter identity queries are outside the compiled-app profile', node.t, filename);
+        if (node.kind === 'graphics-value' && node.operation === GRAPHICS_OPERATIONS.INKEY &&
+            !admittedInkeyArgument(node.args[0]))
+            throw refusal(`${node.name} requires a literal integer from -255 to 2147483647; ` +
+                'computed/dynamic operands and interpreter identity queries need a separately qualified host contract', node.t, filename);
         if (['graphics-value', 'graphics-command', 'graphics-bytes'].includes(node.kind)) requireOperation(node.operation, node.t);
         if (node.kind === 'graphics-mouse') requireOperation(GRAPHICS_OPERATIONS.MOUSE, node.t);
         if (node.kind === 'graphics-width') requireOperation(GRAPHICS_OPERATIONS.WIDTH, node.t);
@@ -119,7 +142,8 @@ export function compileAppSource(source, descriptor) {
             input = true;
             requireCapability('bbc.keyboard', node.t);
         }
-        if (node.kind === 'time' || (node.kind === 'constant' && node.value === 'TIME'))
+        if (node.kind === 'time' || (node.kind === 'constant' && node.value === 'TIME') ||
+            (node.kind === 'builtin' && node.name === 'RND'))
             requireCapability('clock', node.t);
         for (const [key, value] of Object.entries(node)) {
             if (key !== 't') visit(value);

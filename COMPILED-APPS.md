@@ -92,7 +92,7 @@ fresh, deeply frozen descriptor with sorted capabilities and resource paths.
 | `bbc.keyboard` | Keyboard input, including `INPUT`, `GET` and `INKEY` |
 | `bbc.mouse` | Mouse queries and controls |
 | `bbc.sound` | `SOUND` and `ENVELOPE` operations |
-| `clock` | Program time and waits |
+| `clock` | Program time, waits and `RND`'s initial seed |
 
 Admission uses the compiler's parsed source, including procedure bodies and
 nested expressions. A keyword inside a string, comment or longer identifier
@@ -107,6 +107,15 @@ semantics within the selected numeric profile, strings, arrays, procedures,
 control flow and ordinary error handling. A refused feature does not fall
 back to the interpreter. BASIC compilation still has its own supported
 language boundaries in [COMPILER.md](COMPILER.md).
+
+For this first profile, `INKEY` and `INKEY$` accept integer literal arguments
+from -255 through 2147483647, including parentheses and unary signs. This
+covers literal key-state checks and timeouts. Computed or variable arguments
+and the interpreter identity query -256 are refused. The existing compiler
+handles the identity query differently depending on its spelling and the
+other graphics in a program; extending this app boundary requires a uniform
+host contract. `RND` requires `clock` even with a negative seed because the
+existing runtime initializes its random state from the clock first.
 
 The result includes the graphics ABI, minimum revision and a sorted upper
 bound of typed request operations, together with required capabilities and

@@ -76,6 +76,54 @@ test('sound and mouse operations require only their declared capability in addit
         error.code === 'missing-app-capability' && /bbc\.mouse/.test(error.message));
 });
 
+test('every RND form declares clock, including explicit seeds and calls in uncalled functions', () => {
+    for (const expression of ['RND', 'RND(0)', 'RND(1)', 'RND(-100)']) {
+        const source = `10 REM header\n200 PRINT ${expression}\n`;
+        assert.throws(() => compile(source, {capabilities: ['bbc.vdu']}), error => {
+            assert.equal(error.code, 'missing-app-capability');
+            assert.equal(error.line, 2);
+            assert.equal(error.basicLine, 200);
+            assert.equal(error.column, 8);
+            assert.match(error.message, /clock/);
+            return true;
+        });
+        assert.deepEqual(compile(source).requirements.capabilities, ['bbc.vdu', 'clock']);
+        assert.deepEqual(compile(source).requirements.graphics.operations, []);
+    }
+    assert.throws(() => compile('END\nDEF FNunused=RND(-100)\n', {capabilities: ['bbc.vdu']}),
+        {code: 'missing-app-capability', line: 2, column: 14});
+});
+
+test('INKEY admits literal key checks and timeouts with safe integer conversion', () => {
+    for (const name of ['INKEY', 'INKEY$']) {
+        for (const argument of ['-255', '-1', '0', '10', '1E3', '((+10))', '((-1))', '2147483647']) {
+            const result = compile(`PRINT ${name}(${argument})\n`, {capabilities: ['bbc.vdu', 'bbc.keyboard']});
+            assert.deepEqual(result.requirements.capabilities, ['bbc.keyboard', 'bbc.vdu']);
+            assert.deepEqual(result.requirements.graphics.operations, [3]);
+            assert.equal(result.metadata.graphicsHostABI, 1);
+        }
+    }
+});
+
+test('INKEY identity cannot enter through grouping, arithmetic, variables, fractions or signed32 wrapping', () => {
+    for (const name of ['INKEY', 'INKEY$']) {
+        for (const argument of ['-256', '((-256))', '-128*2', 'n%', '-257', '0.5', '4294967040',
+            '-4294967552', '2147483648', 'FNvalue', 'ABS(n%)']) {
+            const source = `10 n%=-256\n200 PRINT ${name}(${argument})\n300 END\n400 DEF FNvalue=-256\n`;
+            assert.throws(() => compile(source), error => {
+                assert.equal(error.code, 'unsupported-app-feature', `${name}(${argument})`);
+                assert.equal(error.line, 2);
+                assert.equal(error.basicLine, 200);
+                assert.equal(error.column, 8);
+                assert.match(error.message, /requires a literal integer from -255 to 2147483647/);
+                return true;
+            });
+        }
+    }
+    // Having another graphical operation must not change this policy.
+    assert.throws(() => compile('PRINT POINT(1,2);INKEY(-256)\n'), {code: 'unsupported-app-feature'});
+});
+
 test('ON ERROR adds the Escape reporting operation without admitting asynchronous event traps', () => {
     const result = compile('ON ERROR PRINT ERR:END\nPRINT POINT(1,2)\nEND\n');
     assert.deepEqual(result.requirements.graphics, {abi: 1, revision: 4, operations: [1, 21]});
