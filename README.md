@@ -55,6 +55,12 @@ node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
 See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
+For the developing Brickwright-to-native-app route,
+[`crispbasic app check`](COMPILED-APPS.md) validates an explicit application
+profile, source capabilities and resource hashes. `app emit-c` produces C
+and an input receipt. Standalone graphical app linking and packaging remain
+the next steps in the [application roadmap](COMPILED-APP-ROADMAP.md).
+
 ## Electron-inspired starter programs
 
 The [starter collection](examples/electron-starter/README.md) covers all

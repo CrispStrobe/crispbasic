@@ -85,9 +85,17 @@ test('other commands, hosts and ambiguous forms are refused with exact locations
     assert.throws(() => wasm('PRINT 1:\\\n\\*ESC OFF\n'), CompileError);
     refuses('*ESC OFF \\\n\\x\n', 'unsupported-continuation', 1, 1);
     // A non-start '*' keeps the original multiplication/indirection boundary.
-    // The '!' is indirection: outside hosted memory profile 1 it is a
-    // memory-profile refusal at its own column (W3).
-    refuses('REPEAT:UNTIL 1:!x=1\n', 'unsupported-memory-profile', 1, 16);
+    // The '!' is indirection. WASM memory profile 2 now admits its syntax
+    // and checks the logical address at runtime; it is not a star command.
+    const indirect = 'REPEAT:UNTIL 1:!x=1\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const compiled = compileSource(indirect, {target});
+        assert.equal(compiled.metadata.memoryProfile, 2);
+        assert.equal(compiled.metadata.rawMemory, undefined);
+        assert.equal(compiled.metadata.graphicsHostABI, undefined);
+        assert.match(compiled.c.slice(compiled.c.indexOf('static void cb_program(')), /cb_wasm_word_poke\(/);
+    }
+    refuses(indirect, 'unsupported-memory-profile', 1, 16, {target: 'pico'});
 });
 
 test('*DIR runs only as the native port (it formats with the program\'s COUNT and WIDTH), never in a host', () => {
