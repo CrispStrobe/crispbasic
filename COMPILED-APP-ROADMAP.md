@@ -27,8 +27,11 @@ linking evidence are required before advertising any additional output there.
 ACK remains useful for its separate compact/retro and future native targets;
 its current C89 subset is not a prerequisite for rich C99 graphical delivery.
 
-All CBAPP tasks below are open. Existing implementations and observations in
-the next section are starting evidence, not completion of general app export.
+CBAPP-00 has an implemented supplier admission slice, described in
+[Preparing a compiled application](COMPILED-APPS.md). Its consumer adoption
+and every complete CBAPP acceptance task below remain open. Existing
+implementations and observations in the next section are starting evidence,
+not completion of general app export.
 Task IDs describe work in this repository; they do not replace P19/P20, SC,
 EM or W64 acceptance in the [shared roadmap](docs/ack-em-roadmap.md).
 
@@ -97,11 +100,22 @@ exports and published packages.
 
 **Owner:** compiler/host maintainers, with the Brickwright app-runtime owner.
 
+- [x] **CBAPP-00a: supplier admission and C emission.** The browser-safe
+  `compiler/app` API and `app check` / `app emit-c` CLI implement version-1
+  descriptors for the bounded `bbc-aot-v1` Linux x64/binary64 profile. Parsed
+  source requirements, physical/BASIC locations, exact resource checks and
+  input/C hashes are available. `app build` reports `app-host-unavailable`;
+  no standalone graphics provider or runnable package is implied.
+- [ ] **CBAPP-00b: consumer adoption.** Brickwright must consume the exact
+  supplier revision and share the positive/negative contract fixtures,
+  before the joint descriptor acceptance below is complete.
+
 - [ ] Specify a versioned descriptor for entry source/module, target OS/CPU,
   numeric profile, required host operations, resources, app identity and
   build settings. Choose the public CLI/API only after comparing the existing
-  `compile`, `bundle` and compiled-session APIs; no new command is implemented
-  by this plan.
+  `compile`, `bundle` and compiled-session APIs. The implemented `app` command
+  keeps descriptor-based preparation separate from those existing routes;
+  host linkage and consumer acceptance remain open.
 - [ ] Name the AOT, interpreter-bundle and explicit hybrid profiles. Define
   supported `SYS`, `OSCLI`, `EVAL`, `CHAIN`/`RUN`, files and native libraries
   per profile. A closed set of precompiled children can use a compiled entry
