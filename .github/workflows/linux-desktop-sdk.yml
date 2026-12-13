@@ -1,0 +1,78 @@
+name: Linux desktop SDK qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Linux SDK to build and verify
+        type: choice
+        options: [linux-arm64, linux-x64]
+        default: linux-arm64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-desktop-sdk-${{ github.ref }}-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  install:
+    name: Relocate and run the ${{ inputs.target }} SDK
+    runs-on: ${{ inputs.target == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    env:
+      CRISP_BASIC_TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22}
+      - name: Build the pinned runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
+          npm run build:sdl:native
+      - name: Verify reproducible staging and the integrity checks
+        run: |
+          sdk="$PWD/.build/desktop-sdk"
+          pack=".build/sdl/native/$CRISP_BASIC_TARGET/runtime"
+          archive="crispbasic-$CRISP_BASIC_TARGET.tar.gz"
+          node scripts/package-linux-x64.mjs --target "$CRISP_BASIC_TARGET" --runtime-pack "$pack" --output "$sdk/$archive"
+          node scripts/package-linux-x64.mjs --target "$CRISP_BASIC_TARGET" --runtime-pack "$pack" --output "$sdk/repeat.tar.gz"
+          cmp "$sdk/$archive" "$sdk/repeat.tar.gz"
+          rm "$sdk/repeat.tar.gz"
+          node --test --test-concurrency=1 tests/linux-x64-install-integrity.test.mjs
+          cp scripts/verify-linux-x64-install.mjs "$sdk/"
+          cd "$sdk"
+          sha256sum "$archive" > "$archive.sha256"
+      - name: Install and execute offline in a checkout-free container
+        run: |
+          image=crispbasic-sdk-verifier
+          docker build --tag "$image" - <<'DOCKER'
+          FROM ubuntu:24.04
+          RUN apt-get update && \
+              apt-get install -y --no-install-recommends ca-certificates tar gzip clang binutils libc6-dev zlib1g libfreetype6 libharfbuzz0b && \
+              apt-get satisfy -y --no-install-recommends "$(apt-cache show --no-all-versions libsdl2-2.0-0 | sed -n 's/^Depends: //p')" && \
+              rm -rf /var/lib/apt/lists/*
+          DOCKER
+          sdk="$PWD/.build/desktop-sdk"
+          report="$PWD/.build/desktop-sdk-receipt"
+          mkdir "$report"
+          archive="crispbasic-$CRISP_BASIC_TARGET.tar.gz"
+          read -r digest filename < "$sdk/$archive.sha256"
+          test "$filename" = "$archive"
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=512m \
+            --user "$(id -u):$(id -g)" -e CC=/usr/bin/clang -e GITHUB_SHA \
+            --volume "${sdk}:/sdk:ro" --volume "${report}:/receipt" \
+            --volume "$(dirname "$(command -v node)"):/runner-node:ro" "$image" \
+            /runner-node/node /sdk/verify-linux-x64-install.mjs --target "$CRISP_BASIC_TARGET" \
+            --archive "/sdk/$archive" --sha256 "$digest" --output /receipt/install-receipt.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-${{ inputs.target }}-desktop-sdk-${{ github.sha }}
+          path: |
+            .build/desktop-sdk/
+            .build/desktop-sdk-receipt/install-receipt.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
