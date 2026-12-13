@@ -40,7 +40,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(option, "--close-after-ms") && !number(argv[i], 86400000u, &value))
             options.close_after_ms = value;
         else if (!strcmp(option, "--close-on-request") && !number(argv[i], 21u, &value) &&
-                (value == 1 || value == 2 || (value >= 13 && value <= 16) || value == 21))
+                ((value >= 1 && value <= 4) || value == 6 || (value >= 13 && value <= 16) || value == 21))
             options.close_on_request = (int32_t)value;
         else { fprintf(stderr, "Invalid option or value: %s\n", option); return 64; }
     }

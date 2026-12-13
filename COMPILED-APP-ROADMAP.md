@@ -36,6 +36,9 @@ CBAPP-01b.1 adds the [Linux SDL renderer development host](docs/compiled-app-sdl
 with separately linked generated BASIC, ordered graphics readback and actual
 SDL event-loop cancellation. Its execution evidence is dummy/software;
 physical desktop and distribution qualification remain open.
+CBAPP-01b.2a adds provider-owned keyboard state and cancellable GET/INKEY/WAIT,
+with independent pinned input/timing comparisons and synthetic SDL events.
+Physical keyboard/layout/IME, full mouse services and audio remain open.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -192,6 +195,21 @@ descriptor and negative cases are consumed by both repositories.
     coordinate mapping, SOUND/ENVELOPE state, cancellation of queued/waiting
     work and independent PCM/input comparisons. This completes the wider
     fixture only after the actual device/window acceptance succeeds.
+    - [x] **CBAPP-01b.2a: keyboard and cancellable waits, headless implementation.**
+      The host owns the 255-byte queue and held-key/button state, preserves
+      pinned SDL text/special-key mappings, and implements GET/GET$, timed
+      and negative INKEY, and WAIT without blocking the display thread.
+      Window close wakes active requests before worker join; Escape remains
+      a catchable error at the typed-request boundary. Independent source
+      mapping, actual interpreter input/timing comparisons and sanitizer
+      cancellation checks are recorded in the [execution evidence](validation/compiled-app-sdl-input-20261213/README.md).
+      The ordinary executable has no test event-injection hook. Physical
+      keyboard layouts, IME composition and real held-key/device behavior
+      remain separate acceptance; line INPUT is still refused.
+    - [ ] **CBAPP-01b.2b: mouse coordinates, cursor and audio.** Implement
+      MOUSE coordinates/cursor control, line-input editing, SOUND/ENVELOPE
+      queues and device ownership. Compare coordinate transforms and PCM,
+      then exercise the complete window/input/sound fixture on a real desktop.
 
 - [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
   VDU/text/palette implementation, sound queues and typed request handlers.
@@ -206,8 +224,9 @@ descriptor and negative cases are consumed by both repositories.
 - [x] Link a renderer/readback program directly to the host and publish the
   exact linked-component inventory. `build-receipt.json`, `app.map`, program
   and executable symbols, ELF dependencies and resolved library hashes
-  accompany each development build. Unsupported input/audio/WAIT/resources
-  fail admission. Raw VDU services outside the renderer fail explicitly.
+  accompany each development build. Line INPUT, full mouse/audio services
+  and resources fail admission; keyboard and WAIT use the bounded provider.
+  Raw VDU services outside the renderer fail explicitly.
   This bounded profile does not qualify the wider input/sound fixture below.
 
 **Done when:** a native app launched without Node/Python/BASIC executables
@@ -242,8 +261,9 @@ bytes, request order and sound completion with the pinned reference.
   releasing renderer-owned state, with normal/compute/readback sanitizer
   checks. BASIC allocations and the upstream graphics scratch cache still
   have process lifetime. Own and reclaim them and reset global state before
-  admitting reusable instances or restart; input/audio cleanup follows their
-  provider implementation.
+  admitting reusable instances or restart. The fixed keyboard state has no
+  separate heap allocation and text input stops after worker join; audio
+  cleanup follows its provider implementation.
 
 - [x] Connect the documented generated-program entry/exit interface to the
   actual Linux SDL display host. A synchronous bounded mailbox keeps byte and

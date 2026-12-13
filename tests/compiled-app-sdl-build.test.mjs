@@ -9,16 +9,21 @@ const descriptor = {schemaVersion: 1, id: 'org.crispbasic.renderertest', name: '
     capabilities: ['bbc.vdu', 'clock'], resources: []};
 const plan = (source, extra = {}) => prepareCompiledApp({descriptor: {...descriptor, ...extra}, source, host: 'direct-c-v1'});
 
-test('renderer/readback admission accepts graphics and clock but refuses unimplemented services', () => {
+test('SDL admission accepts graphics, keyboard and waits but refuses unimplemented services', () => {
     const valid = plan('10 MODE 8\n20 PRINT POINT(0,0),TINT(0,0),POS,VPOS,GET(0,0),WIDTH("ABC"),TIME\n30 END\n');
     assert.equal(requireCompiledAppSDLProfile(valid), valid);
     for (const [source, capability] of [
-        ['10 INPUT A$\n', 'bbc.keyboard'], ['10 PRINT GET\n', 'bbc.keyboard'],
+        ['10 INPUT A$\n', 'bbc.keyboard'],
         ['10 MOUSE X,Y,B\n', 'bbc.mouse'], ['10 SOUND 1,-15,100,10\n', 'bbc.sound']]) {
         assert.throws(() => requireCompiledAppSDLProfile(plan(source, {capabilities: [...descriptor.capabilities, capability]})),
             {code: 'unsupported-app-sdl-capability'});
     }
-    assert.throws(() => requireCompiledAppSDLProfile(plan('10 WAIT 1\n')), {code: 'unsupported-app-sdl-operation'});
+    const keyboard = plan('10 PRINT GET,INKEY(0),INKEY(-66),INKEY(-10),INKEY(-255)\n20 WAIT 1\n30 WAIT\n40 END\n',
+        {capabilities: [...descriptor.capabilities, 'bbc.keyboard']});
+    assert.equal(requireCompiledAppSDLProfile(keyboard), keyboard);
+    assert.deepEqual(keyboard.requirements.graphics.operations, [3, 4, 6]);
+    const wait = plan('10 WAIT 0\n20 WAIT -2147483648\n30 WAIT 429496730\n');
+    assert.equal(requireCompiledAppSDLProfile(wait), wait);
     assert.throws(() => requireCompiledAppSDLProfile(plan('10 END\n', {capabilities: [...descriptor.capabilities, 'bbc.sound']})),
         {code: 'unsupported-app-sdl-capability'});
     assert.throws(() => requireCompiledAppSDLProfile(prepareCompiledApp({descriptor, source: '10 END\n'})),

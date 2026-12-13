@@ -2,6 +2,22 @@
 
 This history covers the compiler, runtime and delivery work recorded through 13 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
 
+## Compiled SDL keyboard input and waits on 13 December 2026
+
+The direct SDL application host now owns keyboard bytes and held-key state,
+implements GET/INKEY and WAIT, and continues pumping display events while its
+compiled worker waits. It preserves the pinned BBCSDL keyboard mappings,
+255-byte queue boundary and timeout arithmetic. Escape reaches BASIC error
+handling at a typed request; window close cancels pending input or waits and
+joins the worker before cleanup. The builder records these operations under
+`sdl2-renderer-input-v1`, with source hashes and the input adapter's notices.
+
+The [keyboard example](examples/compiler/compiled-app-input.bas) builds to a
+native Linux x64 executable. [Headless input evidence](validation/compiled-app-sdl-input-20261213/README.md)
+covers independent reference input/timing, queue bounds, event ownership and
+sanitized shutdown. Physical keyboard/layout/IME behavior, line INPUT, full
+mouse services, audio, reusable instances and packages remain roadmap work.
+
 ## Compiled SDL renderer on 13 December 2026
 
 The [development host](docs/compiled-app-sdl.md) links a Linux x64 graphical

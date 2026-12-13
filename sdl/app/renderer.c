@@ -398,8 +398,9 @@ int cb_sdl_renderer_request(int32_t operation, const int32_t *args,
     case 21:
         if (count != 1 || result_count != 0 || (args[0] != 0 && args[0] != 1))
             return fail("Invalid Escape-report request shape");
-        /* This provider has no keyboard Escape source. Window-close uses the
-         * control ABI, which bypasses BASIC error-handler state. */
+        /* Keyboard Escape belongs to the event-loop host, which reports it
+         * at a typed request boundary. Window close uses the control ABI
+         * independently of BASIC error-handler state. */
         return 0;
     default:
         return fail("Graphics operation unavailable in the renderer-only host");
