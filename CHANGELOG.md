@@ -23,8 +23,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   through the locked sortlib and evaluate its virtual directory names
   through `EVAL`. Add the WASM `PAGE` and `HIMEM` profile, static-word
   indirection and the `@dir$` descriptor. Browser `CHAIN` can hand the same
-  SDL display to a tokenized BASIC program. With browser file I/O enabled,
-  the unchanged TouchIDE audit reaches string-array address-of at 492:7.
+  SDL display to a tokenized BASIC program.
   Support SDLIDE's browser window title, performance counter and render-scale
   quality hint. The WASM compiler also supports the IDE tokeniser's
   guarded read of the string accumulator after `EVAL`, aligned SDL
@@ -32,7 +31,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   routine can save and restore the guarded accumulator with `LOCAL $$Accs%%`.
   Match the pinned browser backend’s mouse-capture and clipboard status
   calls. Support equality and inequality with `@hwnd%` through SDL web.
-  SDLIDE's unchanged-source audit reaches string-array address-of at 1401:7.
+  Support both editors’ string-array descriptor moves and clears. SDLIDE's
+  unchanged-source audit now reaches its native print command at 1567:1.
+  TouchIDE reaches its binary save routine's procedure lookup at 919:13.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

@@ -179,9 +179,141 @@ static void cb_wasm_string_poke(int64_t address, cb_value value) {
 }
 `;
 
-export function wasmWordRuntime(directory) {
+export const wasmArrayDescriptorRuntime = String.raw`
+/* Each exposed array has an eight-byte descriptor slot per element. The
+ * first word can transfer the payload between slots without exposing a C
+ * pointer. The second word is the visible string length. */
+#define CB_WASM_DESCRIPTOR_BASE INT64_C(0x10000000)
+#define CB_WASM_DESCRIPTOR_LIMIT INT64_C(0x80000000)
+typedef struct cb_wasm_descriptor_image {
+    struct cb_wasm_descriptor_image *next;
+    cb_var *items;
+    size_t count;
+    int64_t address, limit;
+    /* A zero entry means the current payload length; otherwise length + 1. */
+    uint32_t lengths[];
+} cb_wasm_descriptor_image;
+typedef struct {
+    cb_var *element;
+    uint32_t *length;
+} cb_wasm_descriptor_slot;
+static cb_wasm_descriptor_image *cb_wasm_descriptor_images;
+static int64_t cb_wasm_descriptor_next = CB_WASM_DESCRIPTOR_BASE;
+
+static void cb_wasm_descriptor_fault(void) {
+    cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+}
+static int64_t cb_wasm_descriptor_address(const cb_array *array, cb_var *element) {
+    if (array->kind != 2) cb_fail("type mismatch: expected a string array");
+    cb_wasm_descriptor_image *image = cb_wasm_descriptor_images;
+    while (image && image->items != array->items) image = image->next;
+    if (!image) {
+        if (array->count > (uint64_t)(CB_WASM_DESCRIPTOR_LIMIT - cb_wasm_descriptor_next) / 8 ||
+            array->count > (SIZE_MAX - sizeof *image) / sizeof(uint32_t))
+            cb_fail("WASM string descriptor space exhausted");
+        image = cb_allocate(sizeof *image + array->count * sizeof(uint32_t));
+        image->items = array->items;
+        image->count = array->count;
+        image->address = cb_wasm_descriptor_next;
+        image->limit = image->address + (int64_t)array->count * 8;
+        memset(image->lengths, 0, array->count * sizeof(uint32_t));
+        cb_wasm_descriptor_next = image->limit;
+        image->next = cb_wasm_descriptor_images;
+        cb_wasm_descriptor_images = image;
+    }
+    return image->address + (int64_t)(element - array->items) * 8;
+}
+static void cb_wasm_descriptor_forget(cb_var *items) {
+    cb_wasm_descriptor_image **link = &cb_wasm_descriptor_images;
+    while (*link && (*link)->items != items) link = &(*link)->next;
+    if (*link) {
+        cb_wasm_descriptor_image *image = *link;
+        for (size_t i = 0; i < image->count; ++i)
+            cb_wasm_descriptor_overrides -= image->lengths[i] != 0;
+        *link = image->next;
+        free(image);
+    }
+}
+static uint32_t *cb_wasm_descriptor_override(cb_var *element) {
+    for (cb_wasm_descriptor_image *image = cb_wasm_descriptor_images; image; image = image->next) {
+        const uintptr_t base = (uintptr_t)image->items, address = (uintptr_t)element;
+        if (address >= base && (address - base) % sizeof(cb_var) == 0) {
+            const uintptr_t index = (address - base) / sizeof(cb_var);
+            if (index < image->count) return image->lengths + index;
+        }
+    }
+    return NULL;
+}
+static size_t cb_wasm_descriptor_visible_length(cb_var *variable) {
+    const uint32_t *length = cb_wasm_descriptor_overrides ? cb_wasm_descriptor_override(variable) : NULL;
+    const size_t bytes = variable->value.text->length;
+    if (!length || !*length) return bytes;
+    const size_t visible = *length - 1u;
+    if (visible > bytes) cb_wasm_descriptor_fault();
+    return visible;
+}
+static cb_value cb_wasm_descriptor_read(cb_var *variable) {
+    const size_t length = cb_wasm_descriptor_visible_length(variable);
+    const cb_string *payload = variable->value.text;
+    return length == payload->length ? cb_copy(variable->value) : cb_string_value(payload->data, length);
+}
+static void cb_wasm_descriptor_reset(cb_var *variable) {
+    uint32_t *length = cb_wasm_descriptor_override(variable);
+    if (length && *length) {
+        --cb_wasm_descriptor_overrides;
+        *length = 0;
+    }
+}
+static cb_wasm_descriptor_slot cb_wasm_descriptor_at(int64_t address) {
+    cb_wasm_descriptor_image *image = cb_wasm_descriptor_images;
+    while (image && (address < image->address || address >= image->limit)) image = image->next;
+    if (!image || (address & 3)) {
+        cb_wasm_descriptor_fault();
+        return (cb_wasm_descriptor_slot){NULL, NULL};
+    }
+    const size_t index = (size_t)((address - image->address) / 8);
+    return (cb_wasm_descriptor_slot){image->items + index, image->lengths + index};
+}
+static size_t cb_wasm_descriptor_length(cb_wasm_descriptor_slot slot) {
+    return *slot.length ? *slot.length - 1u : slot.element->value.text->length;
+}
+static void cb_wasm_descriptor_set_length(cb_wasm_descriptor_slot slot, size_t length) {
+    cb_wasm_descriptor_overrides -= *slot.length != 0;
+    *slot.length = length == slot.element->value.text->length ? 0 : (uint32_t)length + 1u;
+    cb_wasm_descriptor_overrides += *slot.length != 0;
+}
+static void cb_wasm_descriptor_set_payload(cb_wasm_descriptor_slot slot, cb_value payload) {
+    const size_t length = cb_wasm_descriptor_length(slot);
+    cb_release(slot.element->value);
+    slot.element->value = payload;
+    cb_wasm_descriptor_set_length(slot, length);
+}
+static cb_value cb_wasm_descriptor_peek(int64_t address) {
+    const cb_wasm_descriptor_slot slot = cb_wasm_descriptor_at(address);
+    if (!(address & 4)) cb_fail("WASM string descriptor payload requires a direct word copy");
+    return cb_integer_value((int64_t)cb_wasm_descriptor_length(slot));
+}
+static void cb_wasm_descriptor_poke(int64_t address, int32_t word) {
+    const cb_wasm_descriptor_slot slot = cb_wasm_descriptor_at(address);
+    if (address & 4) {
+        if (word < 0 || word > 0xFFFFFF) cb_wasm_descriptor_fault();
+        cb_wasm_descriptor_set_length(slot, (size_t)word);
+    } else {
+        if (word) cb_wasm_descriptor_fault();
+        cb_wasm_descriptor_set_payload(slot, cb_zero(2));
+    }
+}
+`;
+
+export function wasmWordRuntime(directory, descriptors, infix) {
     return String.raw`
-static cb_var *cb_raw_static_binding(int index);
+${infix ? String.raw`static int64_t cb_wasm_displace(int64_t base, int64_t offset) {
+    if ((offset > 0 && base > INT64_MAX - offset) ||
+        (offset < 0 && base < INT64_MIN - offset))
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    return base + offset;
+}
+` : ''}static cb_var *cb_raw_static_binding(int index);
 static cb_var *cb_wasm_static_word(int64_t address) {
     if (address < CB_WASM_STATIC_BASE || address > CB_WASM_STATIC_BASE + 26 * 4 || (address & 3))
         cb_fail("WASM word indirection requires an aligned static variable or @dir$ descriptor field");
@@ -189,7 +321,8 @@ static cb_var *cb_wasm_static_word(int64_t address) {
 }
 static cb_value cb_wasm_word_peek(int64_t address) {
     if (address == 332) return cb_integer_value(CB_WASM_ACCUMULATOR);
-${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
+${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) return cb_wasm_descriptor_peek(address);
+` : ''}${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_wasm_directory_init();
         return cb_integer_value(address == CB_WASM_DIRECTORY_DESCRIPTOR ? CB_WASM_DIRECTORY_BYTES : cb_wasm_directory_length);
     }
@@ -198,7 +331,13 @@ ${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || addr
 static void cb_wasm_word_poke(int64_t address, cb_value value) {
     if (address == 332) cb_fail("the WASM accumulator pointer is read-only");
     if (value.string) cb_fail("type mismatch in assignment");
-${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
+${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) {
+        cb_var checked = {1, 0, {0}};
+        cb_set(&checked, value);
+        cb_wasm_descriptor_poke(address, (int32_t)checked.value.whole);
+        return;
+    }
+` : ''}${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_var checked = {1, 0, {0}};
         cb_wasm_directory_init();
         cb_set(&checked, value);
@@ -208,6 +347,16 @@ ${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         return;
     }
 ` : ''}    cb_set(cb_wasm_static_word(address), value);
-}
+}${descriptors ? String.raw`
+static void cb_wasm_word_copy(int64_t destination, int64_t source) {
+    if (destination >= CB_WASM_DESCRIPTOR_BASE && source >= CB_WASM_DESCRIPTOR_BASE &&
+        !(destination & 4) && !(source & 4)) {
+        const cb_wasm_descriptor_slot from = cb_wasm_descriptor_at(source);
+        const cb_wasm_descriptor_slot to = cb_wasm_descriptor_at(destination);
+        cb_wasm_descriptor_set_payload(to, cb_copy(from.element->value));
+        return;
+    }
+    cb_wasm_word_poke(destination, cb_wasm_word_peek(source));
+}` : ''}
 `;
 }

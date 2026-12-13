@@ -372,6 +372,32 @@ ceiling. Direct WASM executions checked 11 limit and error cases on each
 target, including fatal ceiling violations, out-of-range word stores,
 unaligned addresses and directory slot overflow.
 
+## WASM string-array descriptors
+
+`^lines$(index)` addresses an eight-byte descriptor `slot`. Both WASM
+targets accept an adjacent `p%%!offset` or unary `!(p%%+offset)`. The first
+word transfers the string payload directly between descriptor slots, or
+clears the payload when assigned zero. The second word holds the visible
+length. Word assignments run in source order, so the two words can be
+copied on separate BASIC records.
+
+The descriptor address follows its array storage through parameter binding
+and `SWAP`. It expires when the last binding releases that storage. Taking
+a new array address allocates a different logical range. Direct numeric
+reads of the payload word are outside this profile. A length longer than
+the current payload raises error 8 when the string is read. An ordinary
+string assignment replaces the payload and length together.
+
+Both compiled targets match a headless pinned SDL web interpreter fixture
+for forward deletion, backward insertion, embedded NUL data and a
+multidimensional array passed to a procedure. The WASM tests also replay
+the three recorded descriptor shifts and check that stale addresses raise
+error 8 after `LOCAL` storage goes out of scope.
+
+The unchanged-source audit with browser file I/O first refuses SDLIDE's
+native print command at 1567:1 and TouchIDE's `PTR(PROCinit)` at 919:13.
+Both native emitted C outputs retain their previous SHA-256 hashes.
+
 Both locked-source audits emitted two native C files identical to the
 previous audit. SDLIDE's first WASM refusal moved from `HIMEM` at 17:1 to
 `SDL_SetWindowTitle` at 49:1. TouchIDE's file-enabled WASM audit moved

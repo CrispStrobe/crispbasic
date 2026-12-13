@@ -245,12 +245,15 @@ and the selected read-only VDU bytes. The WASM compiler saves and restores
 the timer routine's guarded snapshot through `LOCAL $$Accs%%`. Revision 14
 dispatches `SDL_CaptureMouse` to the browser backend with its reference result
 conventions. Revision 15 passes SDLIDE's window-handle comparison at 1288:53.
-With browser file I/O, both editors now reach the descriptor moves behind
-string-array address-of. The first is `^Buffer$(CaretY%)` at 1401:7 in SDLIDE
-and `^file$(carety%)` at 492:7 in TouchIDE.
+The WASM memory profile now handles descriptor moves for line and range edits
+in both editors. With browser file I/O, SDLIDE reaches `OSCLI "RUN lp ..."`
+at 1567:1 and TouchIDE reaches `PTR(PROCinit)` at 919:13 in its binary save
+routine. The print branch and the serialized procedure records need separate
+browser implementations.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)
+[WASM string-array descriptor evidence](../validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
 [SDLIDE startup evidence](../validation/ide-sys-20261204/README.md#sdlide-web-startup)
 [SDLIDE window comparison evidence](../validation/ide-sys-20261204/README.md#sdlide-web-window-identity)
 

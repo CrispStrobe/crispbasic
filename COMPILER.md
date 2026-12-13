@@ -1090,6 +1090,13 @@ the accumulator after an evaluation that left it intact.
 `LOCAL $$address` inside a procedure or function can save that snapshot
 when the address is the logical accumulator base. A normal return restores
 the caller's snapshot, including after a timer interrupts a guarded read.
+
+`^lines$(index)` gives the logical address of an eight-byte string-array
+descriptor. Assign the payload word directly from another descriptor or
+clear it with zero. Read or write the length word at offset four. These
+assignments support the shifts used when the editors insert or delete lines.
+[String-array descriptor contract](validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
+
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

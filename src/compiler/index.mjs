@@ -21,7 +21,7 @@ import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
-    wasmAccumulatorLocalsRuntime} from './wasm-memory.mjs';
+    wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -704,7 +704,7 @@ function expressionTypes(node, functionTypes = null) {
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match'].includes(node.kind)) return NUMBER_RESULT;
+        'web-window-marker', 'web-window-match', 'wasm-array-element-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
@@ -944,6 +944,19 @@ class Parser {
             return {kind: 'wasm-memory-value', type, address: this.primary(), t, endLine: this.tokens[this.i - 1].line};
         }
         return parseRawUnary(this);
+    }
+    memoryInfix(variable) {
+        const t = this.token, base = this.tokens[this.i - 1];
+        if (this.wasmTarget && !this.guest && this.is('!') && variable.kind === 'variable' &&
+            variable.indices === null && variable.name.endsWith('%%') &&
+            base.line === t.line && base.column + base.value.length === t.column) {
+            this.i++;
+            this.hasWasmStaticWords = true;
+            this.hasWasmInfixWords = true;
+            const offset = this.primary();
+            return {kind: 'wasm-memory-value', type: 4, base: variable, offset, t, endLine: this.tokens[this.i - 1].line};
+        }
+        return parseRawInfix(this, variable);
     }
     expect(value) {
         const t = this.take(value);
@@ -1872,6 +1885,14 @@ class Parser {
                 this.wasmDirectoryMemory(t);
                 return {kind: 'wasm-directory-address', data: false, t, endLine: next.line};
             }
+            if (this.wasmTarget && !this.guest && next?.kind === 'name' && next.value.endsWith('$') &&
+                !/^(?:PROC|FN)/.test(next.value) && this.tokens[this.i + 2]?.value === '(') {
+                this.i++;
+                const variable = this.variable();
+                this.hasWasmStaticWords = true;
+                this.hasWasmArrayDescriptors = true;
+                return {kind: 'wasm-array-element-address', variable, t, endLine: this.tokens[this.i - 1].line};
+            }
             return parseAddressOf(this);
         }
         if (t.kind === 'keyword' && fileIOKeywords.has(t.value) && !this.allowFileIO)
@@ -2292,7 +2313,7 @@ class Parser {
                 return {kind: 'call', name: t.value, paren: hasArgs, args, endLine: this.tokens[this.i - 1].line, t};
             const variable = {kind: 'variable', name: t.value, indices: hasArgs ? args : null, indexStartLine, t};
             if (this.guest && (this.is('?') || this.is('!'))) return parseGuestMemory(this, variable);
-            return parseRawInfix(this, variable);
+            return this.memoryInfix(variable);
         }
         // Numeric DATA is interpreted only when READ executes. Keep a
         // malformed primary in the expression so earlier reads/arithmetic
@@ -3786,7 +3807,7 @@ class Parser {
             if (variable.kind === 'variable') {
                 if (this.guest && (this.is('?') || this.is('!')))
                     return parseRawStore(this, parseGuestMemory(this, variable), t);
-                const infix = parseRawInfix(this, variable);
+                const infix = this.memoryInfix(variable);
                 if (infix !== variable) return parseRawStore(this, infix, t);
             }
             if (variable.kind === 'struct-ref') {
@@ -4366,6 +4387,12 @@ class Generator {
     consumedExpressionValues(owner) {
         if (owner) this.emit(`cb_pending_top = ${owner.pending}.prev;`);
     }
+    wasmMemoryAddress(target) {
+        if (!target.base) return `cb_wasm_address(${this.expression(target.address)})`;
+        const base = this.fresh('wasm_base');
+        this.emit(`int64_t ${base} = cb_wasm_address(${this.expression(target.base)});`);
+        return `cb_wasm_displace(${base}, cb_wasm_address(${this.expression(target.offset)}))`;
+    }
     expressionValue(e) {
         switch (e.kind) {
             case 'data-error':
@@ -4448,10 +4475,16 @@ class Generator {
                 return this.temp(`cb_integer_value(CB_WASM_STATIC_BASE + ${4 * e.index})`);
             case 'wasm-directory-address':
                 return this.temp(`cb_integer_value(cb_wasm_directory_address(${e.data ? 1 : 0}))`);
+            case 'wasm-array-element-address': {
+                const owner = {};
+                const element = this.pointer(e.variable, {readArray: true, arrayOut: owner});
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cb_wasm_descriptor_address(&${owner.array}, ${element}))`);
+            }
             case 'wasm-accumulator-pair':
                 return this.temp('cb_integer_value(CB_WASM_LINE_BUFFER * INT64_C(4294967296) + CB_WASM_ACCUMULATOR)');
             case 'wasm-memory-value':
-                return this.temp(`cb_wasm_${e.type === 4 ? 'word' : 'string'}_peek(cb_wasm_address(${this.expression(e.address)}))`);
+                return this.temp(`cb_wasm_${e.type === 4 ? 'word' : 'string'}_peek(${this.wasmMemoryAddress(e)})`);
             case 'sys-address':
                 // SYS(name$): the renderer's sysadr(), 0 when it is missing.
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -6195,7 +6228,15 @@ class Generator {
                 if (s.target.kind === 'guest-peek') guestStore(this, s);
                 else if (s.target.kind === 'wasm-memory-value') {
                     const address = this.fresh('wasm_address'), kind = s.target.type === 4 ? 'word' : 'string';
-                    this.emit(`int64_t ${address} = cb_wasm_address(${this.expression(s.target.address)});`);
+                    this.emit(`int64_t ${address} = ${this.wasmMemoryAddress(s.target)};`);
+                    if (this.parser.hasWasmArrayDescriptors && s.op === '=' && kind === 'word' &&
+                        s.value.kind === 'wasm-memory-value' && s.value.type === 4) {
+                        const source = this.fresh('wasm_address');
+                        this.emit(`int64_t ${source} = ${this.wasmMemoryAddress(s.value)};`);
+                        this.sourceLine(this.parser.hasContinuations ? s.value.endLine : s.t.line);
+                        this.emit(`cb_wasm_word_copy(${address}, ${source});`);
+                        break;
+                    }
                     let value = this.expression(s.value);
                     const pending = this.pendingExpressionValues(s.op === '=' ? 1 : 2);
                     this.stageExpressionValue(pending, 0, value);
@@ -7136,7 +7177,8 @@ typedef long double cb_real;
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
-            runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval).replace(/\blong double\b/g, 'cb_real') +
+            runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
+                parser.hasWasmArrayDescriptors).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7161,7 +7203,8 @@ typedef long double cb_real;
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
-            (parser.hasHostRoutines ? '\n' + (wasmTarget ? wasmSortRuntime : hostRoutineRuntime) : '') +
+            (parser.hasHostRoutines ? '\n' + (wasmTarget
+                ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime : '') +
@@ -7169,7 +7212,9 @@ typedef long double cb_real;
             (parser.hasHostValues ? '\n' + hostValueRuntime(parser.hasWasmDirectoryMemory) + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
-            (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory) : '') +
+            (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime : '') +
+            (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
+                parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords) : '') +
             (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
             (parser.hasWasmAccumulatorLocals ? '\n' + wasmAccumulatorLocalsRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +

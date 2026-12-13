@@ -64,7 +64,10 @@ const shellSort = boundsFailure => String.raw`static void cb_shellsort(int dir, 
 }
 `;
 
-export const wasmSortRuntime = String.raw`
+export function wasmSortRuntime(descriptors) {
+    const sourceLength = descriptors ? 'source_length' : 'source->length';
+    const destinationLength = descriptors ? 'destination_length' : 'destination->length';
+    return String.raw`
 /* WASM CALL admits only the two compiled sort handles. */
 static const unsigned char cb_fn_entries[2] = {0};
 static int64_t cb_fn_entry(cb_value index) {
@@ -80,14 +83,16 @@ ${callParameters}static cb_var *cb_call_element(const cb_call_parameter *p, size
 static int cb_sort_compare(const cb_call_parameter *p, size_t si, size_t di) {
     const cb_value s = cb_call_element(p, si)->value, d = cb_call_element(p, di)->value;
     if (p->type == 136) {
-        const cb_string *source = s.text, *destination = d.text;
-        size_t length = source->length < destination->length ? source->length : destination->length, i;
+        const cb_string *source = s.text, *destination = d.text;${descriptors ? `
+        const size_t source_length = cb_wasm_descriptor_visible_length(cb_call_element(p, si));
+        const size_t destination_length = cb_wasm_descriptor_visible_length(cb_call_element(p, di));` : ''}
+        size_t length = ${sourceLength} < ${destinationLength} ? ${sourceLength} : ${destinationLength}, i;
         for (i = 0; i < length; i++) {
             /* The pinned WASM interpreter sorts strings by signed char. */
             const int sc = (int8_t)source->data[i], dc = (int8_t)destination->data[i];
             if (sc != dc) return (dc > sc) - (dc < sc);
         }
-        return (destination->length > source->length) - (destination->length < source->length);
+        return (${destinationLength} > ${sourceLength}) - (${destinationLength} < ${sourceLength});
     }
     return cb_compare(d, s);
 }
@@ -101,6 +106,7 @@ ${shellSort('cb_fail("CALL sort count extends beyond a parameter")')}static void
     cb_shellsort(descending, c, p, count);
 }
 `;
+}
 
 export const hostRoutineRuntime = String.raw`
 /* ---- @fn%(), CALL and the inline assembler (host-routines.mjs) ---- */

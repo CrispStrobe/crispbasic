@@ -2,13 +2,26 @@
 // Independent C99 support routines for generated programs, never a BASIC VM.
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
-export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false) {
+export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false) {
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
 const restoreAccumulator = wasmAccumulatorLocals ? `
         if(r->array==9){cb_wasm_restore_accumulator(r->address);free(r);continue;}` : '';
 const discardAccumulator = wasmAccumulatorLocals ? `
         if(record->array==9){free(record->address);free(record);continue;}` : '';
+const descriptorDeclarations = wasmArrayDescriptors ? `
+static size_t cb_wasm_descriptor_overrides;
+static size_t cb_wasm_descriptor_visible_length(cb_var *variable);
+static cb_value cb_wasm_descriptor_read(cb_var *variable);
+static void cb_wasm_descriptor_reset(cb_var *variable);
+static void cb_wasm_descriptor_forget(cb_var *items);` : '';
+const descriptorRead = wasmArrayDescriptors ? `
+    if(variable->kind==2 && cb_wasm_descriptor_overrides)return cb_wasm_descriptor_read(variable);` : '';
+const descriptorReset = wasmArrayDescriptors ? `
+    if(variable->kind==2 && cb_wasm_descriptor_overrides)cb_wasm_descriptor_reset(variable);` : '';
+const descriptorForget = wasmArrayDescriptors ? '\n        cb_wasm_descriptor_forget(array->items);' : '';
+const descriptorLength = wasmArrayDescriptors ? 'visible' : 'text->length';
+const descriptorMeasure = wasmArrayDescriptors ? 'const size_t visible=cb_wasm_descriptor_visible_length(&array->items[i]);' : '';
 return String.raw`
 /* Original CrispBASIC compiled runtime, BSD-3-Clause. */
 #ifdef CB_REAL_BINARY64
@@ -32,7 +45,7 @@ return String.raw`
 typedef struct cb_string { size_t references, length; unsigned char data[]; } cb_string;
 typedef struct { int string; long double number; cb_string *text; int integer; int64_t whole; } cb_value;
 typedef struct { int kind, defined; cb_value value; } cb_var;
-typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;
+typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;${descriptorDeclarations}
 #ifdef CB_HAS_STRUCTS
 typedef struct cb_struct cb_struct;
 typedef struct { cb_struct *ptr; int local_null; } cb_struct_var;
@@ -452,7 +465,7 @@ static cb_value cb_get(cb_var *variable) {
 #ifdef CB_HAS_RAW_MEMORY
     if(cb_raw_pending)cb_raw_pending_var(variable,0);
 #endif
-    if(!variable->defined)cb_fail_literal("no such variable");
+    if(!variable->defined)cb_fail_literal("no such variable");${descriptorRead}
     return cb_copy(variable->value);
 }
 static void cb_set(cb_var *variable, cb_value value) {
@@ -489,7 +502,7 @@ static void cb_set(cb_var *variable, cb_value value) {
             value=(encoding>>32)==0?cb_integer_value(0):cb_number_value(stored);
         }
         /* Unsuffixed numeric storage retains exact integer expression values. */
-    }
+    }${descriptorReset}
     if(variable->defined)cb_release(variable->value);
     variable->value=value;variable->defined=1;
 }
@@ -571,14 +584,14 @@ static void cb_free_array(cb_array *array) {
 #ifdef CB_HAS_RAW_MEMORY
         /* Before the values go: an array image writes them to its bytes. */
         cb_raw_forget(array->items);
-#endif
+#endif${descriptorForget}
         for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
         free(array->items);free(array->bounds-1);
     }
 #else
 #ifdef CB_HAS_RAW_MEMORY
     cb_raw_forget(array->items);
-#endif
+#endif${descriptorForget}
     for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
     free(array->items);free(array->bounds);
 #endif
@@ -1092,10 +1105,10 @@ static cb_value cb_array_sum(const cb_array *array,int lengths) {
          * overflow explicitly instead of reproducing undefined signed C
          * overflow or allocating with a wrapped concatenation length. */
         for(i=0;i<array->count;i++) {
-            text=cb_text(array->items[i].value);
-            if(text->length>INT32_MAX||length>(uint64_t)INT32_MAX-text->length)
+            ${descriptorMeasure || 'text=cb_text(array->items[i].value);'}
+            if(${descriptorLength}>INT32_MAX||length>(uint64_t)INT32_MAX-${descriptorLength})
                 cb_fail("array string reduction exceeds signed32 length");
-            length+=text->length;
+            length+=${descriptorLength};
         }
         if(lengths)return cb_integer_value((int64_t)length);
         if(length>SIZE_MAX-sizeof(cb_string)-1)cb_fail_literal("string too long");
@@ -1103,9 +1116,9 @@ static cb_value cb_array_sum(const cb_array *array,int lengths) {
         result.text=cb_allocate(sizeof(cb_string)+(size_t)length+1);
         result.text->references=1;result.text->length=(size_t)length;
         for(i=0;i<array->count;i++) {
-            text=cb_text(array->items[i].value);
-            if(text->length)memcpy(result.text->data+offset,text->data,text->length);
-            offset+=text->length;
+            text=cb_text(array->items[i].value);${descriptorMeasure ? '\n            ' + descriptorMeasure : ''}
+            if(${descriptorLength})memcpy(result.text->data+offset,text->data,${descriptorLength});
+            offset+=${descriptorLength};
         }
         result.text->data[offset]=0;return result;
     }
