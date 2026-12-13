@@ -46,15 +46,20 @@ function sanitizedOptions() {
         env: {ASAN_OPTIONS: 'detect_leaks=0:abort_on_error=1:symbolize=0'}};
 }
 
-async function build(source, name, record, {hook = false, sanitized = false} = {}) {
+async function build(source, name, record, {hook = false, sanitized = false, example} = {}) {
     await mkdir(output, {recursive: true});
     const directory = await mkdtemp(join(output, name + '-'));
-    const descriptorPath = join(directory, 'app.json');
-    await writeFile(join(directory, 'program.bas'), source, 'latin1');
-    await writeFile(descriptorPath, JSON.stringify({schemaVersion: 1, id: 'org.crispbasic.input.' + name,
-        name: 'SDL input ' + name, entry: 'program.bas', profile: 'bbc-aot-v1', target: 'linux-x64',
-        numericProfile: 'binary64', encoding: 'latin1', capabilities: ['bbc.vdu', 'bbc.keyboard', 'clock'],
-        resources: [], build: {optimization: '1'}}));
+    const descriptorPath = example ?? join(directory, 'app.json');
+    if (example) {
+        const descriptor = JSON.parse(await readFile(example, 'utf8'));
+        source = await readFile(join(dirname(example), descriptor.entry), 'latin1');
+    } else {
+        await writeFile(join(directory, 'program.bas'), source, 'latin1');
+        await writeFile(descriptorPath, JSON.stringify({schemaVersion: 1, id: 'org.crispbasic.input.' + name,
+            name: 'SDL input ' + name, entry: 'program.bas', profile: 'bbc-aot-v1', target: 'linux-x64',
+            numericProfile: 'binary64', encoding: 'latin1', capabilities: ['bbc.vdu', 'bbc.keyboard', 'clock'],
+            resources: [], build: {optimization: '1'}}));
+    }
     const built = join(directory, 'build'), options = sanitized ? sanitizedOptions() : {};
     const receipt = await buildCompiledAppSDL(descriptorPath, built, options);
     assert.equal(receipt.readiness.nativePackage, false);
@@ -153,6 +158,18 @@ async function reference(t, app, actual, source) {
     if (!skipped) assert.equal(app.record.reference?.executed, true, 'independent reference comparison completed');
 }
 
+verify('the shipped keyboard example runs as a relocated unmodified ELF and closes during WAIT', async (_t, record) => {
+    const app = await build(null, 'example', record, {example: join(root, 'examples/compiler/compiled-app-input.json')});
+    const actual = await run(app, 'close-wait', 130, ['--close-on-request', '6']);
+    assert.equal(record.productionExecutableSha256, record.executedExecutableSha256);
+    assert.equal(record.testHook, false);
+    assert.match(actual.text, /Move with the arrow keys/);
+    assert.deepEqual(actual.requests.map(({operation, args}) => [operation, ...args]),
+        [[3, -26], [3, -122], [3, -58], [3, -42], [3, 0], [6, 2]]);
+    assert.equal(actual.requests.at(-1).status, -3);
+    assert.deepEqual(actual.requests.at(-1).results, []);
+});
+
 verify('SDL text and control keys reach compiled GET in order and match the pinned interpreter', async (t, record) => {
     const source = 'PRINT "|KEYS|";\nFOR i%=1 TO 9\nk%=GET:PRINT;k%;",";\nNEXT\n' +
         'PRINT\nPRINT "|EMPTY|";INKEY(0);",";LEN(INKEY$(0));",";INKEY(-66);",";INKEY(-255)\nEND\n';
@@ -248,6 +265,7 @@ after(async () => {
     if (!required) return;
     await mkdir(output, {recursive: true});
     const sources = ['tests/compiled-app-sdl-input.test.mjs', 'tests/fixtures/compiled-app-sdl-input-driver.c',
+        'examples/compiler/compiled-app-input.bas', 'examples/compiler/compiled-app-input.json',
         'sdl/app/host.c', 'sdl/app/host.h', 'sdl/app/input.c', 'sdl/app/input.h', 'scripts/compiled-app-sdl-build.mjs'];
     const sourceInputs = Object.fromEntries(await Promise.all(sources.map(async path => [path, digest(await readFile(join(root, path)))])));
     await writeFile(join(output, 'qualification.json'), JSON.stringify({schemaVersion: 1,
