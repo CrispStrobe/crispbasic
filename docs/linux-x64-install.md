@@ -30,6 +30,13 @@ sdk="$PWD/CrispBASIC SDK"
 "$sdk/examples/hello-sdl"
 ```
 
+For a GitHub release download, use the matching line in the release's
+`SHA256SUMS` in place of the standalone archive checksum.
+
+```sh
+awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum -c --strict -
+```
+
 To make an SDL application from your own source, run `"$sdk/bin/crispbasic" bundle my-program.bas -o ./my-app`. The launcher extracts to a private directory and requires a writable temporary filesystem that permits execution. For headless execution set `SDL_VIDEODRIVER=dummy`, `SDL_AUDIODRIVER=dummy`, `SDL_RENDER_DRIVER=software`, `CRISP_BASIC_VDU_STDOUT=1` and `CRISP_BASIC_BATCH=1`.
 
 ## Rebuild the candidate
@@ -59,3 +66,6 @@ three SDL shared objects supplied by the archive.
 The artifact contains the archive, its checksum, the standalone verifier
 and the install receipt. The receipt records the compiler and Node
 versions, ELF dependencies, glibc floor and redistributed notice hashes.
+Release builds run the same checks in the existing Linux IDE jobs using
+their base SDL runtime. Dry runs and tags stage both SDKs, their install
+receipts, and `verify-linux-sdk.mjs` alongside the IDE and WASM assets.

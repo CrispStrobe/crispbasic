@@ -107,7 +107,8 @@ job is not target-execution evidence.
   verifies the extracted baseline remains in history, and checks the generated
   board-target catalog against bw-board at the `pins.json` commit. On a `v*` tag push
   it publishes the qualified WASM runtime, a separate CrispLib-enabled WASM
-  archive, and the IDE packages for macOS, Linux and Windows on x64 and ARM64.
+  archive, the IDE packages for macOS, Linux and Windows on x64 and ARM64,
+  and both Linux desktop SDKs with their install receipts.
   `SHA256SUMS` covers the complete release. The `release_dry_run` dispatch
   stages the same assets as an Actions artifact without publishing.
   The independent compiler runs against native and binary64 interpreter
@@ -228,8 +229,11 @@ staging below remain required for a release cut.
    on `main`, and let CI pass.
 2. Dry run: `gh workflow run ci.yml --ref main -f release_dry_run=true`. Check
    that the `release` job is green and that the `crispbasic-release-<sha>`
-   artifact holds the desktop packages for all six targets, the flat WASM
-   files, `crispbasic-wasm-crisplib.tar.gz` and `SHA256SUMS`.
+   artifact holds the IDE packages for all six targets, the flat WASM
+   files, `crispbasic-wasm-crisplib.tar.gz` and `SHA256SUMS`. It also
+   holds `crispbasic-linux-x64.tar.gz`, `crispbasic-linux-arm64.tar.gz`,
+   both SDK install receipts and `verify-linux-sdk.mjs`. The two Linux
+   IDE jobs build and verify these SDKs from their existing SDL builds.
    Dispatching against an existing version tag also only stages assets; manual
    dispatch never publishes, and omitting `release_dry_run` skips release staging.
 3. Tag that same commit and push the tag:

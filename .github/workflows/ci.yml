@@ -772,6 +772,7 @@ jobs:
     uses: ./.github/workflows/ide-macos-preview.yml
     with:
       platform: ${{ matrix.platform }}
+      linux_sdk: ${{ startsWith(matrix.platform, 'linux-') }}
 
   release:
     # A tag publishes the same assets a release dry run stages and checks.
@@ -801,13 +802,19 @@ jobs:
         with:
           pattern: '*-compiled-ide-package-${{ github.sha }}'
           path: ${{ runner.temp }}/desktops
+      - name: Restore both qualified Linux SDKs for this commit
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: 'crispbasic-linux-*-desktop-sdk-${{ github.sha }}'
+          path: ${{ runner.temp }}/linux-sdk
       - name: Stage and authenticate the release assets
         env:
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           set -euo pipefail
           assets="$RUNNER_TEMP/assets"
-          node scripts/stage-release.mjs --from "$RUNNER_TEMP/wasm" --out "$assets" ${TAG:+--tag "$TAG"}
+          node scripts/stage-release.mjs --from "$RUNNER_TEMP/wasm" --out "$assets" ${TAG:+--tag "$TAG"} \
+            --linux-sdk "$RUNNER_TEMP/linux-sdk" --source-commit "$GITHUB_SHA"
           install -m 644 "$RUNNER_TEMP/crisplib/crispbasic-wasm-crisplib.tar.gz" "$assets/"
           for target in macos-arm64 macos-x64 linux-arm64 linux-x64 windows-arm64 windows-x64; do
             package="$RUNNER_TEMP/desktops/$target-compiled-ide-package-$GITHUB_SHA"
@@ -826,7 +833,8 @@ jobs:
             esac
           done
           (cd "$assets" && sha256sum --check --strict SHA256SUMS)
-          (cd "$assets" && sha256sum -- *.tar.gz *.zip >> SHA256SUMS && sha256sum --check --strict SHA256SUMS)
+          (cd "$assets" && sha256sum -- crispbasic-wasm-crisplib.tar.gz crispbasic-ides-* \
+            crispbasic-sdlide-*.app.zip crispbasic-touchide-*.app.zip >> SHA256SUMS && sha256sum --check --strict SHA256SUMS)
       - name: Retain the staged assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -845,6 +853,8 @@ jobs:
           cat > "$RUNNER_TEMP/release-notes.md" <<EOF
           CrispBASIC $GITHUB_REF_NAME includes native SDLIDE and TouchIDE previews
           for macOS, Linux and Windows on x64 and ARM64.
+          The Linux x64 and ARM64 SDK archives add the CLI, C99 compiler
+          frontend and full SDL runtime. Each has an installation receipt.
 
           The flat WASM files provide the restricted interpreter.
           The separate crispbasic-wasm-crisplib.tar.gz archive includes the

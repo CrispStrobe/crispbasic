@@ -65,7 +65,20 @@ test('one tagged commit supplies all desktop packages and both WASM variants', (
     const providerArtifact = 'name: crispbasic-wasm-crisplib-${{ github.sha }}';
     assert.ok(jobBlock(workflow, 'wasm').includes(providerArtifact));
     assert.ok(release.includes(providerArtifact));
-    assert.ok(release.includes('sha256sum -- *.tar.gz *.zip >> SHA256SUMS'));
+    assert.match(release, /sha256sum -- crispbasic-wasm-crisplib.tar.gz crispbasic-ides-\*/);
+    assert.doesNotMatch(release, /sha256sum -- \*\.tar\.gz/);
+});
+
+test('the existing Linux release jobs qualify SDKs for the exact release commit', () => {
+    const desktop = jobBlock(workflow, 'release-desktop');
+    const preview = readFileSync(new URL('../workflows/ide-macos-preview.yml', import.meta.url), 'utf8');
+    const linux = jobBlock(preview, 'linux');
+    assert.ok(desktop.includes("linux_sdk: ${{ startsWith(matrix.platform, 'linux-') }}"));
+    assert.match(linux, /Stage and verify the Linux SDK offline\n\s+if: inputs.linux_sdk/);
+    assert.match(linux, /qualify-linux-desktop-sdk\.sh "\$CRISP_BASIC_TARGET" "\.build\/sdl\/native\/\$CRISP_BASIC_TARGET\/runtime"/);
+    assert.ok(linux.includes('name: crispbasic-${{ inputs.platform }}-desktop-sdk-${{ github.sha }}'));
+    assert.ok(release.includes("pattern: 'crispbasic-linux-*-desktop-sdk-${{ github.sha }}'"));
+    assert.match(release, /--linux-sdk "\$RUNNER_TEMP\/linux-sdk" --source-commit "\$GITHUB_SHA"/);
 });
 
 // Evaluate the actual workflow expressions. Unknown expression syntax must fail
@@ -457,10 +470,12 @@ test('manual Linux SDK qualification uses one runner and verifies the sealed arc
     const jobs = sdk.split(/^jobs:\s*\n/m)[1];
     assert.deepEqual([...jobs.matchAll(/^  ([\w-]+):/gm)].map(([, name]) => name), ['install']);
     assert.match(jobs, /inputs\.target == 'linux-arm64' && 'ubuntu-24.04-arm'/);
-    assert.match(jobs, /cmp "\$sdk\/\$archive" "\$sdk\/repeat.tar.gz"/);
-    assert.match(jobs, /bwrap --unshare-net --clearenv/);
-    assert.match(jobs, /--ro-bind "\$sdk" \/sdk/);
-    assert.match(jobs, /--archive "\/sdk\/\$archive" --sha256 "\$digest"/);
+    assert.match(jobs, /qualify-linux-desktop-sdk\.sh/);
+    const qualifier = readFileSync(new URL('../../scripts/qualify-linux-desktop-sdk.sh', import.meta.url), 'utf8');
+    assert.match(qualifier, /cmp "\$sdk\/\$archive" "\$sdk\/repeat.tar.gz"/);
+    assert.match(qualifier, /bwrap --unshare-net --clearenv/);
+    assert.match(qualifier, /--ro-bind "\$sdk" \/sdk/);
+    assert.match(qualifier, /--archive "\/sdk\/\$archive" --sha256 "\$digest"/);
 });
 
 test('Linux x64 qualifies both compiled editors against the staged runtime and retains their receipts', () => {

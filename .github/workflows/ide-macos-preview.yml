@@ -11,6 +11,10 @@ on:
         description: Build the in-process preview for a Linux target
         type: boolean
         default: false
+      linux_sdk:
+        description: Stage and verify the Linux SDK with the base SDL runtime
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       platform:
@@ -147,11 +151,26 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
+      - name: Install Linux SDK verification tools
+        if: inputs.linux_sdk
+        run: sudo apt-get install -y --no-install-recommends bubblewrap clang
       - name: Build and stage the Linux runtime
         run: |
           npm run build:sdl:native
           npm run stage:sdl-fonts -- --upstream .build/BBCSDL --runtime-pack ".build/sdl/native/$CRISP_BASIC_TARGET/runtime" --output .build/linux-ide-fonts
           npm run stage:ide -- --upstream .build/BBCSDL --runtime-pack .build/linux-ide-fonts --output .build/linux-ide-runtime
+      - name: Stage and verify the Linux SDK offline
+        if: inputs.linux_sdk
+        run: bash scripts/qualify-linux-desktop-sdk.sh "$CRISP_BASIC_TARGET" ".build/sdl/native/$CRISP_BASIC_TARGET/runtime" .build/desktop-sdk
+      - name: Retain the verified Linux SDK
+        if: inputs.linux_sdk
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: crispbasic-${{ inputs.platform }}-desktop-sdk-${{ github.sha }}
+          path: .build/desktop-sdk/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
       - name: Compile and package the separate-renderer preview
         if: ${{ !inputs.linux_in_process }}
         run: |
