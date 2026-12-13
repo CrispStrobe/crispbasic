@@ -30,7 +30,7 @@ jobs:
       - name: Build the pinned runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
+          sudo apt-get install -y --no-install-recommends build-essential bubblewrap clang nasm libsdl2-dev libsdl2-ttf-dev libsdl2-net-dev zlib1g-dev
           npm run build:sdl:native
       - name: Verify reproducible staging and the integrity checks
         run: |
@@ -45,26 +45,26 @@ jobs:
           cp scripts/verify-linux-x64-install.mjs "$sdk/"
           cd "$sdk"
           sha256sum "$archive" > "$archive.sha256"
-      - name: Install and execute offline in a checkout-free container
+      - name: Install and execute offline in a checkout-free sandbox
         run: |
-          image=crispbasic-sdk-verifier
-          docker build --tag "$image" - <<'DOCKER'
-          FROM ubuntu:24.04
-          RUN apt-get update && \
-              apt-get install -y --no-install-recommends ca-certificates tar gzip clang binutils libc6-dev zlib1g libfreetype6 libharfbuzz0b && \
-              apt-get satisfy -y --no-install-recommends "$(apt-cache show --no-all-versions libsdl2-2.0-0 | sed -n 's/^Depends: //p')" && \
-              rm -rf /var/lib/apt/lists/*
-          DOCKER
           sdk="$PWD/.build/desktop-sdk"
           report="$PWD/.build/desktop-sdk-receipt"
           mkdir "$report"
           archive="crispbasic-$CRISP_BASIC_TARGET.tar.gz"
           read -r digest filename < "$sdk/$archive.sha256"
           test "$filename" = "$archive"
-          docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=512m \
-            --user "$(id -u):$(id -g)" -e CC=/usr/bin/clang -e GITHUB_SHA \
-            --volume "${sdk}:/sdk:ro" --volume "${report}:/receipt" \
-            --volume "$(dirname "$(command -v node)"):/runner-node:ro" "$image" \
+          triplet="$(gcc -dumpmachine)"
+          masked=()
+          for library in libSDL2-2.0.so.0 libSDL2_ttf-2.0.so.0 libSDL2_net-2.0.so.0; do
+            resolved="$(realpath -e "/usr/lib/$triplet/$library")"
+            masked+=(--ro-bind /dev/null "$resolved")
+          done
+          sudo bwrap --unshare-net --clearenv --setenv CC /usr/bin/clang --setenv GITHUB_SHA "$GITHUB_SHA" \
+            --setenv PATH /runner-node:/usr/bin:/bin --ro-bind /usr /usr \
+            --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+            --ro-bind /etc/os-release /etc/os-release "${masked[@]}" \
+            --dev /dev --proc /proc --tmpfs /tmp --chdir /tmp \
+            --ro-bind "$sdk" /sdk --bind "$report" /receipt --ro-bind "$(command -v node)" /runner-node/node \
             /runner-node/node /sdk/verify-linux-x64-install.mjs --target "$CRISP_BASIC_TARGET" \
             --archive "/sdk/$archive" --sha256 "$digest" --output /receipt/install-receipt.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

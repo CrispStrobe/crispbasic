@@ -125,6 +125,10 @@ job is not target-execution evidence.
   ARMv7-under-QEMU execution, plus complete offline HTML builds and actual
   isolated Chromium graphics/audio/input/file/byte comparisons. It uploads
   matching runtime packs and single-file sample applications.
+- [`linux-desktop-sdk.yml`](../.github/workflows/linux-desktop-sdk.yml): manual
+  verification of one Linux desktop SDK target. The selected native job
+  builds reproducible archives, runs the integrity checks and installs the
+  archive offline. It uploads the archive and install receipt together.
 
 The integration checks that stay in Brickwright cover the GUI packaging, the
 generator round trips, the controller profiles, CAD physics and the production

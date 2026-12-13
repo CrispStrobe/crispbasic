@@ -1,6 +1,6 @@
 # CrispBASIC work plan
 
-For desktop packaging, start with **the public dev.11 archive on a clean Linux ARM64 desktop**. The [Linux x86-64 installation record](validation/linux-x64-install-20261205/README.md) provides the compiler and SDL checks.
+For desktop SDK delivery, start with **native Linux ARM64 qualification of the staged SDK**. The [Linux installation replay](validation/linux-sdk-20261213/README.md) covers native x86-64 and AArch64 under QEMU.
 For debugger work, start with **verification of the mixed debugger on Brickwright's deployed site and compiler service**. See [HISTORY.md](HISTORY.md) for completed work and its evidence.
 
 ## Inline assembly
@@ -42,7 +42,8 @@ For debugger work, start with **verification of the mixed debugger on Brickwrigh
 ## Desktop packages and release
 
 - [x] **Publish the desktop IDE previews on all six hosts.** [Dev.11](https://github.com/CrispStrobe/crispbasic/releases/tag/v0.1.0-dev.11) includes both compiled editors for macOS, Linux and Windows on x64 and ARM64, plus the WASM interpreter and CrispLib archive. The published asset digests were verified.
-- [ ] **Qualify the downloaded Linux ARM64 installation (P19).** Use the public archive on a clean ARM64 desktop. Relocate under a path with spaces, then run both SDL samples and compile edited BASIC through the installed toolchain. Record hashes, dependencies, notices and the tested OS/libc. Repeat the installed-toolchain checks on the remaining desktop hosts. [Six-host acceptance](docs/ack-em-roadmap.md#six-desktop-cells-and-two-delivery-tracks)
+- [x] **Build and relocate the Linux x64 and ARM64 SDK candidates (P19).** Both archives passed reproducible staging, integrity controls and offline installation. The ARM64 replay used an emulated Ubuntu userspace. [Installation receipts](validation/linux-sdk-20261213/README.md)
+- [ ] **Qualify the Linux ARM64 SDK on native hardware and verify the release download (P19).** Run the one-target native qualification, then repeat from the published archive on a clean ARM64 desktop. Extend the installed-toolchain checks to the remaining desktop hosts. [Six-host acceptance](docs/ack-em-roadmap.md#six-desktop-cells-and-two-delivery-tracks)
 - [ ] **Ship the compact EM tools per host.** Qualify the relocated EM22 provider on Linux x86-64 using the staged package, corpus and failure controls, then qualify both models on the remaining desktop hosts with their packaged assembler, linker, libraries and runner. Check missing helpers, corrupt assets and wrong architectures. Document each dependency’s production, optional or reference role. [Dependency policy](docs/ack-em-roadmap.md#sc05)
 - [ ] **Stage the release candidate (P11/P12).** Set the selected version (target `0.2.0`) and changelog. For 0.2.0, run `npm run verify:release -- --version 0.2.0 --require-changelog --require-clean-git`. Replay the [native file-record tests](tests/compiler-file-record-native.test.mjs) in both write/read directions, including mixed byte/record I/O. Run the release dry run and verify staged assets, hashes and notices. [Release procedure](docs/ci.md#cutting-a-release)
 - [ ] **Qualify macOS distribution.** Sign with Developer ID, notarize and staple the release app. Download and relocate the archive, verify its signature and launch it on the declared macOS/CPU combinations. [Signing procedure](docs/ide-build-status.md#macos-signing-and-distribution)

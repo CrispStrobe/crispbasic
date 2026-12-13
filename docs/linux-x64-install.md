@@ -53,7 +53,9 @@ The packager prints a standard SHA-256 line for the archive. `SDK.json` identifi
 
 The manual **Linux desktop SDK qualification** workflow builds one
 selected architecture. It compares two staged archives, tests damaged
-inputs and verifies a relocated install in an offline Ubuntu container.
+inputs and verifies a relocated install in an offline Ubuntu sandbox.
+The sandbox exposes host tools and system dependencies and masks the
+three SDL shared objects supplied by the archive.
 The artifact contains the archive, its checksum, the standalone verifier
 and the install receipt. The receipt records the compiler and Node
 versions, ELF dependencies, glibc floor and redistributed notice hashes.
