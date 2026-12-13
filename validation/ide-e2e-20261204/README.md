@@ -429,6 +429,12 @@ CRISPBASIC_IDE_FILES=1 node validation/ide-e2e-20261204/verify-in-process-ide.mj
   --app 'CrispBASIC IDEs In Process/CrispBASIC TouchIDE' PACKAGE_FILES_RESULT
 ```
 
+To exercise the Wayland driver without opening a desktop window, point
+`XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY` at a headless compositor and add
+`--wayland` to a packaged Linux probe. Use a 640 × 500 output for the
+child bitmap comparison when the compositor maximizes application
+windows.
+
 The **Compiled desktop IDE previews** workflow also accepts
 `linux_in_process=true` when dispatched for `linux-x64` or `linux-arm64`.
 The selected Linux job builds one archive, checks its checksum and runs

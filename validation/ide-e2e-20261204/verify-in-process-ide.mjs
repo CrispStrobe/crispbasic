@@ -22,19 +22,21 @@ import {makeHello} from './make-hello.mjs';
 
 const {values, positionals} = parseArgs({allowPositionals: true, options: {
     app: {type: 'string'}, reopen: {type: 'string'}, 'hidden-cocoa': {type: 'boolean'}, 'hidden-windows': {type: 'boolean'},
-    'readable-menus': {type: 'boolean'}
+    'readable-menus': {type: 'boolean'}, wayland: {type: 'boolean'}
 }});
 const packaged = values.app !== undefined;
 const windows = process.platform === 'win32';
 const linux = process.platform === 'linux';
 const macOS = process.platform === 'darwin';
+const wayland = values.wayland === true;
+if (wayland && !(linux && packaged)) throw new Error('--wayland requires a packaged Linux IDE preview');
 const bundle = packaged ? resolve(values.app) : undefined;
 const resources = packaged ? (macOS ? join(bundle, 'Contents', 'Resources') : join(dirname(bundle), 'Resources')) : undefined;
 if ((packaged && (!(windows || linux || macOS) || positionals.length !== 1 ||
         (!linux && !bundle.endsWith(windows ? '.exe' : '.app')))) ||
     (!packaged && (positionals.length !== 4 || !['SDLIDE', 'touchide'].includes(positionals[0]) || values.reopen !== undefined)))
     throw new Error('Usage: verify-in-process-ide.mjs SDLIDE|touchide APP_DIR STAGED_RUNTIME NEW_RESULT_DIR\n' +
-        'For a relocated desktop preview: verify-in-process-ide.mjs --app LAUNCHER NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa]');
+        'For a relocated desktop preview: verify-in-process-ide.mjs --app LAUNCHER NEW_RESULT_DIR [--reopen SAVED.bbc] [--hidden-cocoa] [--wayland]');
 
 const [, app, pack] = positionals;
 const output = positionals.at(-1);
@@ -99,6 +101,8 @@ assert.equal(source.split(anchor).length, 2);
 const runProgram = {x: 290, y: 39};
 const windowsArm64 = windows && process.arch === 'arm64';
 const debugReplay = windowsArm64 ? windowsArm64DebugInput : linux ? linuxDebugInput : debugInput;
+// The Linux recovery replay already exercises the Run menu on its first attempt.
+const recoveryShortcut = recovery && linux;
 const input = tap ? 'REM No keyboard input in the tap scenario' : debug ? debugReplay : ui ? uiInput : menuTiming ? menuTimingInput(inputReady, hiddenDriver, profile) : files ? filesInput : addin ? addinInput(inputReady) : sdlide ? `${recovery ? recoveryInput(linux) + '\n' : ''}${chooser ? chooserInput + '\n' : ''}${edit ? `IF probeStage%=0 AND a%(0)=0 THEN
 probeSample%+=1
 IF probeSample%=1 THEN PROCprobeEvent(&300,&4000004D,0,"")
@@ -110,18 +114,13 @@ IF a%(0)=0 AND probeStage%=0 THEN
 ${reopen ? `IF probeSample%=0 THEN probeSample%=TIME+35
 IF TIME<probeSample% THEN ENDPROC
 ${hiddenCocoa ? checkHiddenCocoa : ''}OSCLI "SCREENSAVE reopened-editor.bmp"
-` : ''}${recovery ? recoveryRetry(linux, makeHello(' headless-check').length) : ''}probeStage%=1
-PROCprobeEvent(&401,251,9,"")
+` : ''}${recovery ? recoveryRetry(linux, makeHello(' headless-check').length) : ''}${recoveryShortcut
+        ? 'probeStage%=4:PROCprobeEvent(&300,&40000042,0,"")'
+        : 'probeStage%=1\nPROCprobeEvent(&401,251,9,"")'}
 ENDPROC
 ENDIF
 IF a%(0)=4 AND probeStage%=1 THEN
-SYS "SDL_GetPerformanceCounter" TO probeStop%%
-SYS "SDL_GetPerformanceFrequency" TO probeFrequency%%
-probeFile%=OPENOUT("menu-ms.txt")
-PRINT #probeFile%,STR$(1000*(probeStop%%-probeStart%%)/probeFrequency%%)
-CLOSE#probeFile%
-${profile ? 'PROCprobeReport' : ''}
-OSCLI "SCREENSAVE menu.bmp"
+PROCprobeRunMenu
 probeStage%=2
 ENDPROC
 ENDIF
@@ -163,7 +162,7 @@ ENDCASE` : `probeSample%+=1
 IF probeSample%=1 OR probeSample%=3 OR probeSample%=5 OR probeSample%=7 THEN PROCprobeEvent(&300,&40000051,0,"")
 IF probeSample%=9 THEN PROCprobeEvent(&300,13,0,"")`;
 const driver = `DEF PROCprobeInput
-LOCAL probeFile%, probeStop%%, probeFrequency%%
+LOCAL probeFile%
 ${input}
 ENDPROC
 DEF PROCprobeEvent(et%,ex%,ey%,et$)
@@ -183,6 +182,16 @@ WHEN &303:
 FOR eb%=1 TO LEN(et$):eb%%?(11+eb%)=ASC(MID$(et$,eb%,1)):NEXT
 ENDCASE
 SYS "SDL_PushEvent",eb%%
+ENDPROC
+DEF PROCprobeRunMenu
+LOCAL probeFile%, probeStop%%, probeFrequency%%
+SYS "SDL_GetPerformanceCounter" TO probeStop%%
+SYS "SDL_GetPerformanceFrequency" TO probeFrequency%%
+probeFile%=OPENOUT("menu-ms.txt")
+PRINT #probeFile%,STR$(1000*(probeStop%%-probeStart%%)/probeFrequency%%)
+CLOSE#probeFile%
+${profile ? 'PROCprobeReport' : ''}
+OSCLI "SCREENSAVE menu.bmp"
 ENDPROC
 `;
 const profiling = `DEF PROCprobeReport
@@ -295,9 +304,9 @@ try {
     if (debug) {
         const setup = windows ? debugSetup + '\ndebugStageRecorded%=0:debugFrameDue%=0' : debugSetup;
         instrumented = instrumented.replace('\nPROCbridge\n', '\n' + setup + '\nPROCbridge\n') + debugProcedures;
-        if (windows) instrumented = instrumented.replace('DEF PROCprobeInput\nLOCAL probeFile%, probeStop%%, probeFrequency%%',
+        if (windows) instrumented = instrumented.replace('DEF PROCprobeInput\nLOCAL probeFile%',
             `DEF PROCprobeInput
-LOCAL probeFile%, probeStop%%, probeFrequency%%
+LOCAL probeFile%
 IF probeStage%<>debugStageRecorded% OR (debugFrameDue%>0 AND TIME>=debugFrameDue%) THEN
 IF probeStage%=debugStageRecorded% THEN debugFrameDue%=0 ELSE debugFrameDue%=TIME+100
 debugStageRecorded%=probeStage%
@@ -414,8 +423,10 @@ PROCrespond`) + profiling;
         }
         run = await runEditor(launcher, [], scratch, {
             ...process.env, ...unbufferedOutput, ...hiddenWindowTiming,
-            CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
+            CRISP_BASIC_VDU_STDOUT: '1', CRISPBASIC_IDE_PREVIEW_HEADLESS: wayland ? '0' : '1',
+            CRISPBASIC_IDE_PREVIEW_HEADLESS_COCOA: hiddenCocoa ? '1' : '0',
             CRISPBASIC_IDE_PREVIEW_HEADLESS_WINDOWS: hiddenWindows ? '1' : '0',
+            ...(wayland ? {SDL_VIDEODRIVER: 'wayland', SDL_AUDIODRIVER: 'dummy'} : {}),
             ...(windows ? {TMPDIR: temporary} : {}),
             CRISPBASIC_IDE_PREVIEW_HOME: state
         });
@@ -509,7 +520,7 @@ PROCrespond`) + profiling;
         console.log(JSON.stringify(summary));
     } else if (menuTiming) {
         const menus = summarizeMenuTimes(await readFile(join(directory, 'menu-timing.csv'), 'latin1'));
-        const summary = {name, exitCode, videoDriver: hiddenDriver ?? 'dummy',
+        const summary = {name, exitCode, videoDriver: hiddenDriver ?? (wayland ? 'wayland' : 'dummy'),
             ...(hiddenDriver ? {vsync: false} : {}), menus};
         await mkdir(result);
         if (profile) {

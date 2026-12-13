@@ -388,6 +388,13 @@ confirmed that SDLIDE, its Run child and TouchIDE all used the native
 Wayland driver with `SDL_FRAMEBUFFER_ACCELERATION` unset. Input was
 injected through SDL during these headless checks.
 
+The Wayland recovery probe chose Run from the SDLIDE menu, checked the
+missing-interpreter alert, saved the edit, restored the interpreter and
+retried with F9. The recovered Run matched the reference child bitmap.
+TouchIDE also passed rename, copy, delete, paste and new folder checks
+under Wayland. A fresh Weston instance reopened the saved TouchIDE
+program byte for byte and reproduced its CHAIN output and exit status.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic

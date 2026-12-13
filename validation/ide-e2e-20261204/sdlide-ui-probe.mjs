@@ -201,7 +201,9 @@ PROCprobeEvent(&401,251,9,""):probeStage%=51
 ENDIF
 ENDPROC
 WHEN 51:
-IF a%(0)=4 THEN PROCprobeEvent(&303,0,0,"r"):probeStage%=52
+IF a%(0)=4 THEN
+${linux ? 'PROCprobeRunMenu\n' : ''}PROCprobeEvent(&303,0,0,"r"):probeStage%=52
+ENDIF
 ENDPROC
 WHEN 52:
 REM SDLIDE polls its message box with INKEY(5) after drawing the dialog.
