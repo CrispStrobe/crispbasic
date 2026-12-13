@@ -103,6 +103,7 @@ bundles and AOT applications keep distinct capability and package receipts.
 - [x] **Render TouchIDE’s browser file list.** Both WASM targets spool the `*DIR` listing and read it back with the editor’s `WIDTH` and `COUNT` behavior. The unchanged editor displays its file menu and runs a seeded program in headless Chromium.
 - [ ] **Give browser SDLIDE a child session for Run.** The unchanged source reaches the desktop `OSCLI "RUN ..."` launcher at 3450:1. SDLIDE needs a child session so the editor can stay open.
 - [x] **Connect managed browser saves to CHAIN.** Apply workspace changes before the renderer loads a tokenized program. Both compiled WASM targets run the newly saved bytes and recover from a deleted file in headless Chromium.
+- [x] **Edit, save and run in compiled TouchIDE in Chromium.** Open a tokenized program from the file menu, edit a string, confirm Save, and run from the file list. The child displays the updated string.
 - [ ] **Qualify an offline browser editor.** Edit and save to its virtual filesystem, reopen, run, cancel and start a fresh session. Record the browser and device. Qualify mobile input and native mobile packaging separately. [Web host](SDL-WEB.md)
 
 ## Debugger and graphics

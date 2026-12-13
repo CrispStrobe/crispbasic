@@ -258,7 +258,9 @@ that display TouchIDE’s file list and run a seeded program in headless
 Chromium. The 20-column `*DIR` output goes to a temporary spool file the
 compiled editor can read back. The browser handoff test overwrites a
 tokenized file, deletes another file, and checks that SDL sees both
-changes at `CHAIN`.
+changes at `CHAIN`. The unchanged TouchIDE UI also passed an edit, save and
+run smoke test in headless Chromium on both targets. The child program
+printed the updated text from the saved file.
 SDLIDE’s first remaining refusal is the native child-program launcher
 at 3450:1.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
