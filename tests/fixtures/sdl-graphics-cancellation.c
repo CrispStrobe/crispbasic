@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <pthread.h>
 #include <setjmp.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,7 @@
 typedef uintptr_t SDL_threadID;
 typedef int SDL_atomic_t;
 typedef struct SDL_Window SDL_Window;
+typedef struct { int closes; } TTF_Font;
 typedef int SDL_bool;
 typedef uint32_t SDL_AudioDeviceID;
 typedef struct { int code; void *first; void *second; } SDL_Event;
@@ -42,6 +44,8 @@ static size_t iResult = 42;
 static unsigned decoded, fences, queries, sound_calls;
 static unsigned quiet_calls, exit_events;
 static int flags, bBackground, published_exit;
+static int crisp_disposed;
+static unsigned font_cache_clears;
 static void *progRAM, *userTOP;
 static const unsigned char expected_bytes[] = {5, 6, 7, 8};
 jmp_buf env;
@@ -85,11 +89,21 @@ static void SDL_CloseAudioDevice(SDL_AudioDeviceID device) {
     (void)device;
     abort();
 }
+static void TTF_CloseFont(TTF_Font *font) {
+    assert(font->closes == 0);
+    ++font->closes;
+}
+void crisp_web_clear_vdu_font_cache(void) {
+    ++font_cache_clears;
+}
 
 static int emscripten_sync_run_in_main_runtime_thread(int signature, void *target, ...) {
-    (void)signature;
-    (void)target;
-    abort();
+    assert(signature == EM_FUNC_SIG_III);
+    va_list args;
+    va_start(args, target);
+    const int first = va_arg(args, int), second = va_arg(args, int);
+    va_end(args);
+    return ((int (*)(int, int))target)(first, second);
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
@@ -362,10 +376,41 @@ static void run(unsigned selected) {
     assert(pthread_cond_destroy(&semaphore.changed) == 0);
     assert(pthread_mutex_destroy(&semaphore.mutex) == 0);
 }
+static void verify_vdu_snapshot_cleanup(void) {
+    TTF_Font original = {0}, replacement = {0};
+    TTF_Font *font = &original;
+    memcpy((unsigned char *)vduvar + CRISP_VDU_FONT_OFFSET, &font, sizeof font);
+    vduvar[2] = 31;
+    int saved = crisp_vdu_snapshot_on_gui(0, 0);
+    assert(saved > 0);
+    crisp_web_close_vdu_font(font);
+    assert(original.closes == 0);
+    font = &replacement;
+    memcpy((unsigned char *)vduvar + CRISP_VDU_FONT_OFFSET, &font, sizeof font);
+    vduvar[2] = 42;
+    assert(crisp_vdu_snapshot_on_gui(1, saved) == 1);
+    assert(crisp_vdu_font() == &original && vduvar[2] == 31);
+    assert(replacement.closes == 1 && font_cache_clears == 1);
+
+    crisp_escape_pending = crisp_escape_report = 1;
+    crisp_request_operation = 82;
+    crisp_request_buffer[0] = 2;
+    crisp_request_buffer[1] = saved;
+    crisp_request_run();
+    assert(crisp_request_buffer[16] == 1 && crisp_request_buffer[20] == 0);
+    assert(crisp_escape_pending && !crisp_vdu_snapshots);
+    assert(crisp_vdu_snapshot_on_gui(1, saved) == 0);
+    assert(original.closes == 0);
+    crisp_escape_pending = crisp_escape_report = 0;
+    crisp_web_close_vdu_font(&original);
+    font = NULL;
+    memcpy((unsigned char *)vduvar + CRISP_VDU_FONT_OFFSET, &font, sizeof font);
+}
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
     assert(crisp_window_matches_on_gui(0) == 0);
+    verify_vdu_snapshot_cleanup();
     for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

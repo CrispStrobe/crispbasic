@@ -384,6 +384,21 @@ test('SDL character metric scopes require revision 19 and the font dimension off
     await stream.dispose();
 });
 
+test('SDL VDU snapshot requests require revision 20 and a ticket for restore and release', async () => {
+    const old = requestFixture({revision: 19}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(82, [0, 0]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 20}), stream = await createSDLStream(f.options);
+    for (const args of [[-1, 0], [3, 0], [0, 1], [1, 0], [2, -1]])
+        await assert.rejects(stream.request(82, args), /Invalid SDL VDU snapshot/);
+    assert.deepEqual(await stream.request(82, [0, 0]), [7]);
+    assert.deepEqual(await stream.request(82, [1, 7]), [7]);
+    assert.deepEqual(await stream.request(82, [2, 7]), [7]);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

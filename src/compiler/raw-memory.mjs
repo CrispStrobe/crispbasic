@@ -304,9 +304,9 @@ static int64_t cb_struct_sub_offset(cb_struct *s, const char *name) {
     return 0;
 }`;
 
-export const wasmStructSizeRuntime = memoryKindWidth + '\n' + structureLayoutSize + String.raw`
+export const wasmStructSizeRuntime = (vduSnapshots = false) => memoryKindWidth + '\n' + structureLayoutSize + String.raw`
 static size_t cb_struct_dim_size(const cb_struct *s) {
-    if (!s) cb_basic_error(56, cb_string_value((const unsigned char *)"Bad use of structure", 20));
+    if (!s) cb_basic_error(56, cb_string_value((const unsigned char *)"Bad use of structure", 20));${vduSnapshots ? '\n    if (s->web_vdu_format) return 80;' : ''}
     return cb_struct_layout_size(s);
 }
 `;
@@ -320,7 +320,7 @@ static int64_t cb_view_member_address(cb_struct *s, size_t index);
 static void cb_view_return_store(int64_t address, cb_var *cell);
 `;
 
-const wasmStructureStorage = String.raw`
+const wasmStructureStorage = (vduSnapshots = false) => String.raw`
 /* Structures materialized in BASIC's address range survive rebinding, just
  * as their original DIM blocks do. SDL_free only sees the separate SDL heap. */
 static cb_wasm_text_block *cb_wasm_struct_blocks;
@@ -358,7 +358,7 @@ static int64_t cb_wasm_struct_allocate(size_t size) {
     cb_wasm_struct_next += (int64_t)size;
     return block->address;
 }
-static void cb_wasm_struct_check_numeric(const cb_struct *s) {
+static void cb_wasm_struct_check_numeric(const cb_struct *s) {${vduSnapshots ? '\n    if (s->web_vdu_format) cb_raw_refuse("VDU snapshots have no BASIC byte address", 0);' : ''}
     for (size_t i = 0; i < s->count; i++) {
         const cb_struct_field *field = &s->fields[i];
         if (field->kind == 2) cb_wasm_struct_check_numeric(field->sub);
@@ -376,9 +376,9 @@ static void cb_view_store(int64_t address, int kind, cb_value value) {
 }
 `;
 
-export const wasmStructureViewRuntime = [
-    wasmStructSizeRuntime, memoryDiagnostics, memoryGrow, memorySameValue, memoryNumericCells, memoryCurrentValue,
-    structureMemberOffset, structureViewSetup(true), wasmStructureStorage, structureViewAccess, structureSubOffset,
+export const wasmStructureViewRuntime = (vduSnapshots = false) => [
+    wasmStructSizeRuntime(vduSnapshots), memoryDiagnostics, memoryGrow, memorySameValue, memoryNumericCells, memoryCurrentValue,
+    structureMemberOffset, structureViewSetup(true), wasmStructureStorage(vduSnapshots), structureViewAccess, structureSubOffset,
     String.raw`
 static int64_t cb_struct_data(cb_struct *s) {
     if (!s) cb_raw_error(56, "Bad use of structure");

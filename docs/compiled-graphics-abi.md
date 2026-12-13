@@ -111,8 +111,9 @@ Revision 16 adds the browser host callbacks for Run and Help at 75 and 76.
 Revision 17 extends the SDL mailbox for toolbar VDU state and request wakeups.
 Revision 18 adds keyboard queue reads and synthetic byte insertion at 78–79.
 Revision 19 adds scoped character dimensions at 81.
+Revision 20 adds whole VDU snapshots at 82.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 19.
+and `_crisp_sdl_request_revision()` returns 20.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -925,3 +926,22 @@ its field. A successful retirement returns 1, and an invalid or retired
 ticket returns zero. The renderer retains the saved values and the
 existing scalar write operation continues to refuse both dimensions.
 Renderer disposal releases any remaining scope records.
+
+## VDU snapshots (revision 20, operation 82)
+
+Operation 82 takes an action and a ticket. Action 0 with ticket zero
+captures the pinned 80-byte VDU record on the GUI thread and returns a
+positive ticket. Action 1 restores the saved record and keeps the ticket
+live. Action 2 releases it. Restore and release return 1 for a live
+ticket and zero otherwise. Release can run during BASIC unwinding and
+leaves a pending Escape for the next executable request.
+
+`DIM saved{} = @vdu{}` declares an opaque snapshot. `saved{} = @vdu{}`
+captures state, replacing its previous save, and `@vdu{} = saved{}`
+restores it. The renderer retains the saved font until it is no longer
+active or held by a snapshot. It clears cached text textures when
+restoring a different font. Palette entries, character dimensions,
+pixels and the clipping rectangle bytes remain separate from this
+record. The snapshot structure reports its declared size through
+`DIM(saved{})`. Its fields and renderer addresses are unavailable
+as ordinary BASIC data in this profile.

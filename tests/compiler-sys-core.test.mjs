@@ -465,6 +465,21 @@ test('WASM LOCAL saves font metrics without admitting ordinary metric writes', (
     }
 });
 
+test('WASM whole VDU assignment uses scoped renderer tickets through an explicit prototype', () => {
+    const source = 'PROCsave\nEND\nDEF PROCsave\nLOCAL saved{}\nDIM saved{}=@vdu{}\n' +
+        'saved{}=@vdu{}\n@vdu{}=saved{}\nPRINT ;DIM(saved{});DIM(@vdu{})\nENDPROC\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {metadata, c} = compileSource(source, {target});
+        assert.equal(metadata.graphicsRevision, 20);
+        assert.match(c, /cb_struct_clone_zero\(cb_web_vdu_template\(\)\)/);
+        assert.match(c, /cb_capture_web_vdu_snapshot\(\*cb_/);
+        assert.match(c, /cb_restore_web_vdu_snapshot\(\*cb_/);
+        assert.doesNotMatch(c, /^#define CB_HAS_RAW_MEMORY/m);
+        assert.throws(() => compileSource('PRINT @vdu{}\n', {target}), {code: 'unsupported-system-variable'});
+        assert.throws(() => compileSource('DIM saved{}=@char{}\n', {target}), {code: 'unsupported-system-variable'});
+    }
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);

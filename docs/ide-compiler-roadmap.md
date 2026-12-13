@@ -273,11 +273,13 @@ indirect allocator calls and read the packed byte size of a structure
 format. Numeric views also let Compare rebind structure pointers while
 walking the list of allocated edits. Revision 18 lets `PROCputkey`
 read the SDL keyboard queue and enqueue a synthetic byte. Revision 19
-supports `LOCAL @char.x%, @char.y%` in the message-box routine. The
-unchanged SDLIDE source reaches `DIM svdu{} = @vdu{}` at 4882:69.
-The browser's pinned VDU format occupies 80 bytes and includes the
-renderer-owned font and clipping rectangle references. The recovery
-inventory also reaches indirect dialog callbacks in `dlglib`.
+supports `LOCAL @char.x%, @char.y%` in the message-box routine.
+Revision 20 saves and restores its 80-byte VDU state. Renderer-owned
+font and clipping references stay inside SDL. The unchanged SDLIDE
+source reaches the palette `SYS "SDL_memcpy"` at 4883:86. Saving the
+palette and clipping rectangle contents remains separate from restoring
+the VDU references. The recovery inventory also reaches indirect
+dialog callbacks in `dlglib`.
 Desktop launcher flags and debugger sessions remain separate.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
