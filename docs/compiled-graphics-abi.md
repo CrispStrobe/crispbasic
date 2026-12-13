@@ -107,6 +107,7 @@ window controls and selected VDU fields at 62–65. Revision 11 adds SDL web
 program transfer at 66. Revision 12 adds the SDLIDE startup calls at 67–69.
 Revision 13 adds palette words and VDU status bytes at 70–72. Revision 14
 adds mouse capture at 73. Revision 15 adds window identity comparison at 74.
+Revision 16 adds the browser host callbacks for Run and Help at 75 and 76.
 The current SDL web pack lists these operation groups in its build receipt,
 and `_crisp_sdl_request_revision()` returns 15.
 The browser stream rejects native-only operations 22, 50–54 and 80
@@ -845,3 +846,27 @@ compare unequal. A string raises BASIC error 6.
 The browser compiler still refuses direct reads, ordering comparisons and
 arithmetic on `@hwnd%`.
 [Headless comparison](../validation/ide-sys-20261204/README.md#sdlide-web-window-identity)
+
+## Browser Run and Help links (revision 16, operations 75–76)
+
+These are JavaScript browser host requests. The SDL renderer mailbox stays
+at revision 15.
+
+- Operation 75 carries up to 255 bytes of managed file path and returns a
+  BASIC status word. The compiled host resolves the path in the current
+  workspace or its private temporary directory and checks tokenized record
+  framing. On success it attaches the absolute virtual `path`, owned
+  `program` bytes and a copy of the public `workspace` in
+  `context.workspaceProgram`. The SDL stream passes that record to
+  `onRun`. The embedding application can start a separate SDL interpreter
+  while the original producer and its display remain open.
+- Operation 76 carries up to 4,096 bytes of URL text and returns a BASIC
+  status word. The SDL stream validates and normalizes HTTP, HTTPS and
+  mail links before calling `onOpenURL`. The compiler recognizes the
+  specific Help link construction in SDLIDE.
+
+Both callbacks receive an abort signal. A missing provider or a callback
+that returns `false` reports BASIC error 255. An invalid path or URL
+reports error 204, a missing program reports 214, and malformed tokenized
+records report 189. The quoted BBC runtime command forms accept an empty
+flag string for browser Run. Desktop process flags are unavailable.

@@ -4,7 +4,8 @@
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
 import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth, webVduStatusOffset} from '../graphics-protocol.mjs';
-import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
+import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime,
+    webRunRuntime, webURLRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
@@ -697,6 +698,22 @@ function stringPrefix(node) {
     if (!left?.complete) return left;
     const right = stringPrefix(node.right);
     return right ? {text: left.text + right.text, complete: right.complete} : {text: left.text, complete: false};
+}
+// SDLIDE's two quoted BBC runtime launchers have the same filename and
+// flag operands. Preserve those operands without constructing a command.
+function browserRunOperands(node) {
+    const tail = [];
+    for (let i = 0; i < 6; i++) {
+        if (node.kind !== 'binary' || node.op !== '+') return null;
+        tail.unshift(node.right);
+        node = node.left;
+    }
+    const [library, runtime, file, separator, flags, background] = tail;
+    const literal = (value, text) => value.kind === 'string' && value.value === text;
+    if (!literal(node, 'RUN "') || library.kind !== 'host-value' || library.name !== '@lib$' ||
+        runtime.kind !== 'string' || !['../bbcsdl" "', '..\\bbcwrun6.exe" "'].includes(runtime.value) ||
+        !literal(separator, '" ') || !literal(background, ';')) return null;
+    return {file, flags};
 }
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
@@ -1480,6 +1497,13 @@ class Parser {
     // command with its resolved name when it executes.
     osCli(t) {
         const value = this.expression();
+        const run = this.wasmTarget && !this.guest && this.allowFileIO && browserRunOperands(value);
+        if (run) {
+            this.hasFileIO = true;
+            this.hasWebRun = true;
+            this.webGraphics(t, GRAPHICS_OPERATIONS.WEB_RUN);
+            return {kind: 'web-run', ...run, t};
+        }
         const prefix = stringPrefix(value);
         // SDLIDE builds this desktop print command on several platforms.
         // The WASM interpreter's RUN path takes JavaScript, and never
@@ -1629,6 +1653,24 @@ class Parser {
     // here. A numeric expression is an address that the renderer returned.
     sysStatement(t) {
         const first = this.token;
+        if (this.wasmTarget && !this.guest && first.kind === 'string' &&
+            first.value === 'emscripten_run_script_string' && this.tokens[this.i + 1]?.value === ',') {
+            this.i += 2;
+            const call = this.expression();
+            const start = call.left?.left, suffix = call.right;
+            if (call.kind !== 'binary' || call.op !== '+' || call.left.kind !== 'binary' || call.left.op !== '+' ||
+                start.kind !== 'string' || start.value !== 'window.open("' ||
+                suffix.kind !== 'string' || suffix.value !== '", "_blank")')
+                this.error('The browser host supports the SDLIDE Help link form of this SYS call', first, 'unsupported-sys-call');
+            this.expect(',');
+            this.webSysMarker('@memhdc%', first.value);
+            if (!this.endStatement())
+                this.error('The browser Help link call does not accept a result or further arguments', this.token, 'unsupported-sys-call');
+            this.hasOSCommands = true;
+            this.hasWebOpenURL = true;
+            this.webGraphics(t, GRAPHICS_OPERATIONS.WEB_OPEN_URL);
+            return {kind: 'web-open-url', value: call.left.right, t};
+        }
         if (this.wasmTarget && first.kind === 'string' && wasmMissingSysSymbol(first.value) &&
             this.sysNameEnd(this.tokens[this.i + 1])) {
             this.i++;
@@ -5685,6 +5727,22 @@ class Generator {
                 this.emit(`cb_os_command(${value});`);
                 break;
             }
+            case 'web-run': {
+                const pending = this.pendingExpressionValues(1);
+                const file = this.expression(s.file);
+                this.stageExpressionValue(pending, 0, file);
+                const flags = this.expression(s.flags);
+                this.consumedExpressionValues(pending);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_web_run(${file}, ${flags});`);
+                break;
+            }
+            case 'web-open-url': {
+                const url = this.expression(s.value);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_web_open_url(${url});`);
+                break;
+            }
             case 'chain': {
                 const value = this.expression(s.value);
                 this.sourceLine(s.t.line);
@@ -7444,6 +7502,8 @@ typedef long double cb_real;
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
+            (parser.hasWebRun ? '\n' + webRunRuntime : '') +
+            (parser.hasWebOpenURL ? '\n' + webURLRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime(parser.hasWasmDirectoryMemory) + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +

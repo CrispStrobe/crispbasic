@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // A fresh dedicated worker owns each compiled WASM application invocation.
 import {copyStarterData} from './assembler/electron-checkpoint.mjs';
-import {copyWorkspace, validateWorkspace, workspaceChanges} from './compiled-wasm-workspace.mjs';
+import {copyWorkspace, validateWorkspace, workspaceChanges, workspaceProgram} from './compiled-wasm-workspace.mjs';
 import {CompiledWasmError, normalizeWasmDebugReply, validateWasmDebugEvent} from './compiled-wasm.mjs';
 import {MAX_ELECTRON_REPLY_BYTES, electronReply} from './compiled-wasm-electron.mjs';
 import {MAX_DEBUG_COMMAND_BYTES, parseDebugEvent} from './debug-protocol.mjs';
@@ -155,7 +155,7 @@ function graphicsChannel(onGraphics, limit = DEFAULT_GRAPHICS_REQUESTS) {
 
 function receiveGraphics(active, message) {
     const channel = active.graphics;
-    let shape, args, changes;
+    let shape, args, changes, program;
     try {
         if (!channel || channel.pending || channel.error || active.stream?.pending || active.stream?.error ||
             active.debug?.pending || active.debug?.error ||
@@ -168,6 +168,11 @@ function receiveGraphics(active, message) {
                 throw new Error('Workspace changes require a browser CHAIN request');
             changes = workspaceChanges(message.workspaceChanges);
         }
+        if (message.workspaceProgram !== undefined || message.operation === GRAPHICS_OPERATIONS.WEB_RUN) {
+            if (message.operation !== GRAPHICS_OPERATIONS.WEB_RUN)
+                throw new Error('A workspace program requires a browser launch request');
+            program = workspaceProgram(message.workspaceProgram);
+        }
     } catch (error) {
         active.settle('error', sessionError('worker-protocol', `Invalid compiled graphics request: ${messageOf(error)}`));
         return;
@@ -176,7 +181,8 @@ function receiveGraphics(active, message) {
     channel.pending = true;
     Promise.resolve().then(() => {
         if (!active.settled) return channel.callback(message.operation, args,
-            {signal: channel.controller.signal, ...(changes && {workspaceChanges: changes})});
+            {signal: channel.controller.signal, ...(changes && {workspaceChanges: changes}),
+                ...(program && {workspaceProgram: program})});
     }).then(result => {
         if (active.settled) return;
         const {status, results: values} = graphicsReply(result, shape.resultsCount, 'graphics results');

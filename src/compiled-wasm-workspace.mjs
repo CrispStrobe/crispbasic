@@ -8,7 +8,9 @@ const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5, DELETE = 6;
 const OPEN_DIRECTORY = 3, OPEN_APPEND = 4;
 const WORKSPACE_ROOT = '/workspace', TEMP_ROOT = '/tmp';
 const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
+const {get: typedArrayBuffer} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'buffer');
 const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength');
+const {get: typedArrayByteOffset} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteOffset');
 const {get: typedArrayName} = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag);
 const objectConstructorSource = Function.prototype.toString.call(Object);
 
@@ -93,6 +95,33 @@ export function workspaceChanges(changes, copyBytes = false) {
     return {files, deleted};
 }
 
+function validProgram(bytes) {
+    if (!bytes[0]) return false;
+    for (let offset = 0; offset < bytes.length && bytes[offset];) {
+        const size = bytes[offset];
+        if (size < 4 || size > bytes.length - offset || bytes[offset + size - 1] !== 13) return false;
+        offset += size;
+    }
+    return true;
+}
+
+export function workspaceProgram(value, copyBytes = false) {
+    if (!isWorkspaceRecord(value) || typeof value.path !== 'string' || value.path.length > 255 ||
+        (!value.path.startsWith(WORKSPACE_ROOT + '/') && !value.path.startsWith(TEMP_ROOT + '/')) ||
+        workspaceName(value.path) === null || typedArrayName.call(value.program) !== 'Uint8Array' ||
+        typedArrayByteLength.call(value.program) > MAX_BYTES)
+        throw new TypeError('Invalid compiled workspace program');
+    const bytes = new Uint8Array(typedArrayBuffer.call(value.program), typedArrayByteOffset.call(value.program),
+        typedArrayByteLength.call(value.program));
+    const program = copyBytes ? new Uint8Array(bytes) : bytes;
+    if (!validProgram(program)) throw new TypeError('Invalid tokenized BASIC records');
+    return {
+        path: value.path,
+        program,
+        workspace: Object.fromEntries(workspaceEntries(value.workspace, copyBytes))
+    };
+}
+
 export function workspaceTransport(snapshot, memoryBytes) {
     const files = new Map(Object.entries(snapshot).map(([name, bytes]) => [name, {bytes, size: bytes.length}]));
     const channels = new Map();
@@ -103,6 +132,10 @@ export function workspaceTransport(snapshot, memoryBytes) {
         else changed.delete(name);
     };
     let capacity = [...files.values()].reduce((sum, file) => sum + file.bytes.length, 0);
+    const snapshotFiles = () => {
+        const retained = [...files].filter(([name]) => !name.startsWith('/'));
+        return Object.fromEntries(retained.map(([name, file]) => [name, file.bytes.slice(0, file.size)]));
+    };
 
     return {
         request(operation, handle, first, second) {
@@ -231,9 +264,19 @@ export function workspaceTransport(snapshot, memoryBytes) {
             changed.clear();
             return {files: Object.fromEntries(updated), deleted};
         },
-        snapshot() {
-            const retained = [...files].filter(([name]) => !name.startsWith('/'));
-            return Object.fromEntries(retained.map(([name, file]) => [name, file.bytes.slice(0, file.size)]));
-        }
+        launch(path) {
+            const name = workspaceName(path);
+            if (!name) return {error: 204};
+            const temporary = name.startsWith('/');
+            const absolute = temporary ? name : WORKSPACE_ROOT + '/' + name;
+            if (absolute.length > 255) return {error: 204};
+            const file = files.get(name);
+            if (!file) return {error: 214};
+            if ([...channels.values()].some(channel => channel.file === file && channel.writable) ||
+                !validProgram(file.bytes.subarray(0, file.size))) return {error: 189};
+            const workspace = snapshotFiles();
+            return {path: absolute, program: temporary ? file.bytes.slice(0, file.size) : workspace[name], workspace};
+        },
+        snapshot: snapshotFiles
     };
 }

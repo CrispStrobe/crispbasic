@@ -755,10 +755,17 @@ export async function runCompiledWasm(wasm, options = {}) {
                 : Array.from({length: argsCount}, (_, index) => view.getInt32(argsPointer + index * 4, true));
             let result;
             try {
-                const workspaceChanges = operation === GRAPHICS_OPERATIONS.WEB_CHAIN ? file?.takeChanges() : undefined;
-                result = workspaceChanges === undefined
-                    ? onGraphics(operation, args)
-                    : onGraphics(operation, args, {workspaceChanges});
+                if (operation === GRAPHICS_OPERATIONS.WEB_RUN) {
+                    const program = file?.launch(String.fromCharCode(...args));
+                    result = !program || program.error
+                        ? [program?.error ?? 255]
+                        : onGraphics(operation, args, {workspaceProgram: program});
+                } else {
+                    const workspaceChanges = operation === GRAPHICS_OPERATIONS.WEB_CHAIN ? file?.takeChanges() : undefined;
+                    result = workspaceChanges === undefined
+                        ? onGraphics(operation, args)
+                        : onGraphics(operation, args, {workspaceChanges});
+                }
             }
             catch (error) {
                 if (live && error instanceof CompiledWasmError) throw error;

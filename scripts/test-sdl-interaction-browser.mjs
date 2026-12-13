@@ -13,7 +13,7 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {SYS_PROVIDERS, wasmMissingSysSymbol} from '../src/compiler/sys-call.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
-import {GRAPHICS_ABI_REVISION, GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
+import {SDL_WEB_MAILBOX_REVISION, GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
 import {decodeInterpreterSource} from '../src/detokenize.mjs';
 import {readLibraryLock} from '../src/library-lock.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
@@ -136,6 +136,38 @@ const chainChild = Buffer.concat([
     '\xF1 \xBE',
     '\xE0'
 ].map((line, index) => Buffer.from(
+    String.fromCharCode(line.length + 4, (index + 1) * 10, 0) + line + '\r', 'latin1'
+)).concat(Buffer.of(0)));
+const runFixture = 'sdlide-run';
+sources.set(runFixture, `PROCtry("/tmp/missing.tmp", "")
+PROCtry("/tmp/../escape.tmp", "")
+source%=OPENIN("run-child.bbc")
+save%=OPENOUT("/tmp/child.tmp")
+WHILE NOT EOF#source%
+BPUT#save%,BGET#source%
+ENDWHILE
+CLOSE #0
+PROCtry("/tmp/child.tmp", "-hidden")
+PRINT "editor before"
+PROCexecute("/tmp/child.tmp", "")
+PROChelp("https://www.bbcbasic.co.uk/wiki/")
+PROChelp("data:text/plain,no")
+PRINT "editor waiting"
+PRINT GET$
+END
+DEF PROCtry(path$, flags$)
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PROCexecute(path$, flags$)
+ENDPROC
+DEF PROCexecute(bbcfile$, flag$)
+OSCLI "RUN """ + @lib$ + "../bbcsdl"" """ + bbcfile$ + """ " + flag$ + ";"
+ENDPROC
+DEF PROChelp(url$)
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+SYS "emscripten_run_script_string", "window.open(""" + url$ + """, ""_blank"")", @memhdc%
+ENDPROC
+`);
+const runChild = Buffer.concat(['\xF1 "separate child"', '\xE0'].map((line, index) => Buffer.from(
     String.fromCharCode(line.length + 4, (index + 1) * 10, 0) + line + '\r', 'latin1'
 )).concat(Buffer.of(0)));
 const memoryCase = 'BASIC memory bounds and directory descriptor match the SDL interpreter';
@@ -379,7 +411,7 @@ async function buildApplications() {
             const source = sources.get(name);
             const id = target + '-' + name;
             const generated = compileSource(source, {target, filename: `interactive-${name}.bas`,
-                ...(name === chainFixture ? {allowFileIO: true} : {}),
+                ...([chainFixture, runFixture].includes(name) ? {allowFileIO: true} : {}),
                 ...(name === sortFixture ? {libraries: sortLibraries} : {})}).c;
             const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
                 wasm: join(artifacts, id + '.wasm'), build: join(artifacts, id + '.build.json')};
@@ -405,6 +437,35 @@ async function buildApplications() {
     }
     return fixtures;
 }
+
+const childHTML = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas" width="640" height="500"></canvas>
+<script src="/runtime.js"></script><script>
+let child;
+window.startChild=async({path,program,workspace})=>{
+ child=await createCrispBasicSDL({canvas,mainScriptUrlOrBlob:location.origin+'/runtime.js',
+   locateFile:()=>location.origin+'/runtime.wasm',arguments:[path],print:()=>{},printErr:()=>{},
+   preRun:[m=>{
+    for (const [name,bytes] of [...Object.entries(workspace).map(([name,bytes])=>['/workspace/'+name,bytes]),[path,program]]) {
+      m.FS.mkdirTree(name.slice(0,name.lastIndexOf('/')));
+      m.FS.writeFile(name,new Uint8Array(bytes));
+    }
+    const bootstrap=Uint8Array.from('10 CHAIN "'+path+'"\\r',c=>c.charCodeAt(0));
+    m.FS.writeFile('/program.bas',bootstrap);
+    Object.assign(m.ENV,{CRISP_BASIC_SOURCE:'/program.bas',CRISP_BASIC_PROGRAM_PATH:path,CRISP_BASIC_CWD:'/workspace',
+      CRISP_BASIC_BATCH:'1',CRISP_BASIC_CAPTURE_VDU:'1'});
+   }]});
+};
+window.childResult=()=>{
+ if (!child?._crisp_sdl_finished()) return null;
+ const p=child._crisp_sdl_output(), n=child._crisp_sdl_output_length();
+ return {exitCode:child._crisp_sdl_exit_code(),text:String.fromCharCode(...child.HEAPU8.slice(p,p+n))};
+};
+window.disposeChild=()=>{
+ if(!child)return;
+ child._crisp_sdl_stop();child._crisp_sdl_dispose();child.PThread.terminateAllThreads();
+ return child.PThread.runningWorkers.length+child.PThread.unusedWorkers.length;
+};
+</script>`;
 
 const html = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><button id="start">Start</button><canvas id="canvas" tabindex="0" width="640" height="500"></canvas>
 <script src="/runtime.js"></script><script type="module">
@@ -437,6 +498,10 @@ const createModule=async options=>{
  return module;
 };
 window.disposeDisplay=async()=>{
+ if(window.childFrame){
+  try{window.childWorkers=childFrame.contentWindow.disposeChild?.();}
+  finally{childFrame.remove();}
+ }
  if(window.stream)await stream.dispose();
  else if(window.module){module._crisp_sdl_stop();module._crisp_sdl_dispose();module.PThread.terminateAllThreads();}
  return sdlResources.snapshot();
@@ -445,7 +510,8 @@ document.getElementById('start').onclick=async()=>{
  try{
   const child=fixture==='${chainFixture}' ? new Uint8Array(await(await fetch('/chain-child.bbc')).arrayBuffer()) : null;
   const workspace=child ? {'touchide/template.bbc':child,'touchide/child.bbc':Uint8Array.of(0),
-    'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} : undefined;
+    'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} :
+    fixture==='${runFixture}' ? {'run-child.bbc':new Uint8Array(await(await fetch('/run-child.bbc')).arrayBuffer())} : undefined;
   window.workspace=workspace;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
@@ -467,7 +533,16 @@ document.getElementById('start').onclick=async()=>{
    },5);
   }else{
    window.stream=await createSDLStream({createModule,canvas,mainScriptUrlOrBlob:location.origin+'/runtime.js',
-    locateFile:()=>location.origin+'/runtime.wasm',capture:true,workspace});
+    locateFile:()=>location.origin+'/runtime.wasm',capture:true,workspace,...(fixture==='${runFixture}'?{
+      onOpenURL(url){ window.openedURL=url; },
+      async onRun(program){
+        const frame=document.createElement('iframe');
+        frame.title='BASIC child session';
+        const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));
+        frame.src='/run-child';document.body.append(frame);window.childFrame=frame;
+        await loaded;await frame.contentWindow.startChild(program);
+      }
+    }:{})});
    if(!stream.supportsRequests)throw Error('compiled graphics exports unavailable');
    window.ready=true;
   }
@@ -500,7 +575,7 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, GRAPHICS_ABI_REVISION);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, SDL_WEB_MAILBOX_REVISION);
     assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayOriginOperations, [55, 56]);
@@ -533,7 +608,9 @@ before(async () => {
     const routes = new Map([
         ['/', [Buffer.from(html), 'text/html']], ['/runtime.js', [runtimeJS, 'text/javascript']],
         ['/runtime.wasm', [runtimeWasm, 'application/wasm']],
-        ['/chain-child.bbc', [chainChild, 'application/octet-stream']]
+        ['/chain-child.bbc', [chainChild, 'application/octet-stream']],
+        ['/run-child.bbc', [runChild, 'application/octet-stream']],
+        ['/run-child', [Buffer.from(childHTML), 'text/html']]
     ]);
     if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
     for (const [name, source] of sources) routes.set('/source/' + name + '.bas',
@@ -1087,6 +1164,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(record.cancelledChildCleanup, chainFixture);
         await blocked.waitForFunction(() => window.producerFinished);
         assert.equal(await blocked.evaluate(() => window.failure?.code), 'cancelled');
+
+        const editor = await open(t, runFixture);
+        await editor.evaluate(target => run(target), target);
+        await marker(editor, 'editor waiting');
+        await editor.waitForFunction(() => window.childFrame?.contentWindow.childResult?.() || window.failure);
+        assert.deepEqual(await editor.evaluate(() => childFrame.contentWindow.childResult()),
+            {exitCode: 0, text: 'separate child\r\n'});
+        assert.equal(await editor.evaluate(() => openedURL), 'https://www.bbcbasic.co.uk/wiki/');
+        assert.equal(await editor.evaluate(() => session.state), 'running');
+        await editor.locator('#canvas').focus();
+        await editor.keyboard.press('q');
+        const runResult = await finished(editor);
+        assert.equal(Buffer.from(runResult.stdout).toString('latin1'),
+            '214\r\n204\r\n255\r\neditor before\r\n204\r\neditor waiting\r\nq\r\n');
+        const launches = runResult.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.WEB_RUN);
+        assert.equal(launches.length, 1);
+        assert.equal(Buffer.from(launches[0].args).toString('latin1'), '/tmp/child.tmp');
+        assert.deepEqual(launches[0].results, [0]);
+        record.run = {parent: Buffer.from(runResult.stdout).toString('latin1'), child: 'separate child\r\n'};
+        released(await bounded(editor.evaluate(() => disposeDisplay()), 'Run display disposal'), runFixture);
+        assert.equal(await editor.evaluate(() => childWorkers), 0);
     });
 
     verify(`${target} ${memoryCase}`, async (record, t) => {

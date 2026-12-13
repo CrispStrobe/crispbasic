@@ -2,7 +2,8 @@
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
 import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
-import {copyWorkspace, workspaceChanges as copyWorkspaceChanges} from './compiled-wasm-workspace.mjs';
+import {copyWorkspace, workspaceChanges as copyWorkspaceChanges, workspaceProgram as copyWorkspaceProgram}
+    from './compiled-wasm-workspace.mjs';
 
 const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
@@ -19,6 +20,15 @@ export class SDLStreamError extends Error {
     constructor(code, message) { super(message); this.name = 'SDLStreamError'; this.code = code; }
 }
 const error = (code, message) => new SDLStreamError(code, message);
+
+function browserURL(bytes) {
+    const text = String.fromCharCode(...bytes);
+    if (/[\x00-\x20\x7f]/u.test(text)) return null;
+    try {
+        const url = new URL(text);
+        return ['http:', 'https:', 'mailto:'].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+    } catch { return null; }
+}
 
 function byteView(value) {
     if (value instanceof ArrayBuffer) return new Uint8Array(value);
@@ -37,12 +47,14 @@ function byteView(value) {
  */
 export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob,
     wasmBinary, locateFile, capture = false, maxQueuedBytes = 1024 * 1024,
-    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal, workspace} = {}) {
+    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal, workspace, onRun, onOpenURL} = {}) {
     if (typeof createModule !== 'function') throw new TypeError('createModule must be the pinned SDL module factory');
     if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('canvas must be an HTML canvas');
     if (typeof mainScriptUrlOrBlob !== 'string' || !mainScriptUrlOrBlob || mainScriptUrlOrBlob.includes('\0'))
         throw new TypeError('mainScriptUrlOrBlob must identify the trusted SDL runtime script');
     if (locateFile !== undefined && typeof locateFile !== 'function') throw new TypeError('locateFile must be a function');
+    if (onRun !== undefined && typeof onRun !== 'function') throw new TypeError('onRun must be a function');
+    if (onOpenURL !== undefined && typeof onOpenURL !== 'function') throw new TypeError('onOpenURL must be a function');
     if (typeof capture !== 'boolean') throw new TypeError('capture must be a boolean');
     if (!Number.isSafeInteger(maxQueuedBytes) || maxQueuedBytes < 1 || maxQueuedBytes > MAX_QUEUE)
         throw new RangeError('maxQueuedBytes must be an integer from 1 to 16777216');
@@ -71,6 +83,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     let bytesWritten = 0, chain = Promise.resolve(), output = new Uint8Array();
     let resolveClosed, rejectClosed, rejectStartup;
     const messages = [];
+    const hostRequests = new AbortController();
     const closed = new Promise((resolve, reject) => { resolveClosed = resolve; rejectClosed = reject; });
     // A caller can observe failure through write()/close(); suppress an unhandled
     // rejection when it has not yet subscribed to the separate closed promise.
@@ -103,6 +116,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         clearTimeout(startupTimer);
         signal?.removeEventListener('abort', abort);
         if (release) {
+            hostRequests.abort();
             audioTarget?.removeEventListener('pointerdown', resumeAudio, {capture: true});
             audioTarget?.removeEventListener('keydown', resumeAudio, {capture: true});
             // A completed stream keeps its renderer active to present and
@@ -229,6 +243,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         };
         const supportsOperation = operation => {
             try { graphicsOperation(operation); } catch { return false; }
+            if (operation === GRAPHICS_OPERATIONS.WEB_RUN) return onRun !== undefined;
+            if (operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL) return onOpenURL !== undefined;
             // SYS (revision 5) has a native renderer provider only. A browser
             // provider would need its own imports and evidence.
             // Renderer memory, wide host text and CHAIN also require the native pipe.
@@ -318,17 +334,21 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 chain = pending.catch(() => {});
                 return pending;
             },
-            request(operation, values = [], {signal: requestSignal, workspaceChanges} = {}) {
-                let shape, args, changes, requestBytes = 0;
+            request(operation, values = [], {signal: requestSignal, workspaceChanges, workspaceProgram} = {}) {
+                let shape, args, changes, program, requestBytes = 0;
+                const run = operation === GRAPHICS_OPERATIONS.WEB_RUN;
+                const openURL = operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL;
                 try {
                     check();
                     checkProducer();
                     if (state !== 'open') throw error('closed', 'Cannot request graphics after closing the SDL stream');
-                    if (requestExports.some(name => typeof runtime[name] !== 'function'))
-                        throw error('unsupported-runtime', 'Build a current SDL runtime with compiled graphics request exports');
                     shape = graphicsOperation(operation);
-                    if (!supportsOperation(operation))
-                        throw error('unsupported-runtime', 'The SDL runtime does not support this compiled graphics operation revision');
+                    if (!run && !openURL) {
+                        if (requestExports.some(name => typeof runtime[name] !== 'function'))
+                            throw error('unsupported-runtime', 'Build a current SDL runtime with compiled graphics request exports');
+                        if (!supportsOperation(operation))
+                            throw error('unsupported-runtime', 'The SDL runtime does not support this compiled graphics operation revision');
+                    }
                     args = graphicsArguments(operation, values);
                     requestBytes = shape.argumentType === 'bytes' ? args.length : 0;
                     if (requestBytes > maxQueuedBytes - queuedBytes)
@@ -338,17 +358,21 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     if (requestSignal?.aborted) throw error('cancelled', 'SDL graphics request was cancelled');
                     if (queuedRequests >= maxQueuedRequests)
                         throw error('queue-limit', 'SDL graphics request queue is full; await outstanding requests');
+                    if ((workspaceChanges !== undefined || workspaceProgram !== undefined) && queuedWorkspaceUpdate)
+                        throw error('queue-limit', 'Await the outstanding SDL workspace request');
                     if (workspaceChanges !== undefined) {
                         if (operation !== GRAPHICS_OPERATIONS.WEB_CHAIN || files === undefined)
                             throw error('workspace-path', 'Workspace changes require browser CHAIN and an initialized SDL workspace');
-                        if (queuedWorkspaceUpdate)
-                            throw error('queue-limit', 'Await the outstanding SDL workspace update');
                         changes = copyWorkspaceChanges(workspaceChanges, true);
+                    }
+                    if (workspaceProgram !== undefined) {
+                        if (!run) throw error('workspace-path', 'A workspace program requires browser Run');
+                        program = copyWorkspaceProgram(workspaceProgram, true);
                     }
                 } catch (failure) { return Promise.reject(failure); }
                 queuedRequests++;
                 queuedBytes += requestBytes;
-                if (changes) queuedWorkspaceUpdate = true;
+                if (changes || program) queuedWorkspaceUpdate = true;
                 // A cancelled request can own an in-flight GET/SOUND on the
                 // SDL worker. Dispose the display to release its event and
                 // audio waits; do not leave that worker running invisibly.
@@ -358,6 +382,17 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 const pending = chain.then(async () => {
                     check();
                     checkProducer();
+                    if (run || openURL) {
+                        const url = openURL ? browserURL(args) : null;
+                        if (openURL && !url) return [204];
+                        if (run && !program) return [214];
+                        const provider = run ? onRun : onOpenURL;
+                        if (!provider) return [255];
+                        const accepted = await Promise.race([
+                            provider(run ? program : url, {signal: hostRequests.signal}), startupFailure
+                        ]);
+                        return [accepted === false ? 255 : 0];
+                    }
                     const pointer = runtime._crisp_sdl_request_buffer();
                     const view = () => {
                         const bytes = runtime.HEAPU8;
@@ -401,7 +436,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     return results;
                 }).catch(producerFailure).finally(() => {
                     queuedRequests--; queuedBytes -= requestBytes;
-                    if (changes) queuedWorkspaceUpdate = false;
+                    if (changes || program) queuedWorkspaceUpdate = false;
                     requestSignal?.removeEventListener('abort', abortRequest);
                 });
                 chain = pending.catch(() => {});
