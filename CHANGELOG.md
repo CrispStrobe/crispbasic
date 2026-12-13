@@ -9,6 +9,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stage the x64 and ARM64 Linux desktop SDKs, their install receipts and a
+  standalone verifier alongside the WASM and compiled IDE release downloads.
+
 ## [0.1.0-dev.11] - 2026-12-12
 
 - Exercise save, reopen, edit, Run and exit in both compiled Linux IDEs after

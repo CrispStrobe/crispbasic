@@ -34,3 +34,15 @@ Failed staging preserved the previously written archive.
 Native ARM64 execution and download verification from a published SDK
 release remain open. The [manual workflow](../../.github/workflows/linux-desktop-sdk.yml)
 selects one native Linux runner for that check.
+
+The shared release helper at `aaf13a2` also passed on native Ubuntu x64 with
+GCC using the sealed x64 SDL runtime from this replay. It produced identical
+archives, passed all eight integrity cases and verified the relocated install
+offline. The install receipt recorded the helper's source commit and archive
+SHA-256 `413b1a052e082bed519325a1a7f3583c669dd6f4416d96bae27093424822f315`.
+
+A local replay of the release assembly combined the 18 published dev.11
+assets with both SDKs from `98cd52d`, their two install receipts and the
+shared verifier. All 23 checksum entries were unique and matched the staged
+files. The original 18 assets retained their published checksums. A hosted
+release dry run still needs to exercise artifact transfer between runners.
