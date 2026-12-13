@@ -1,6 +1,21 @@
 # CrispBASIC development history
 
-This history covers the compiler, runtime and delivery work recorded through 13 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
+This history covers the compiler, runtime and delivery work recorded through 14 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
+
+## Compiled SDL mouse input on 14 December 2026
+
+[The Linux x64 host](docs/compiled-app-sdl.md#mouse-coordinates-and-cursor-control)
+now handles MOUSE reads, movement and system cursor changes on the display
+thread. It maps window points through the displayed rectangle into BBC graphics
+units, shares held buttons with INKEY and restores cursor state on shutdown.
+The provider receipt identifies `sdl2-renderer-input-v2`. The host and
+control ABIs remain at version 1.
+
+The [paint example](examples/compiler/compiled-app-mouse.bas) demonstrates the
+compiled path with keyboard polling, drawing and a movable pointer.
+[Independent mapping tests](tests/compiled-app-sdl-mouse-map.test.mjs)
+use the locked BBCSDL sources. Physical mouse devices, line editing, sound
+and distributable packages remain open.
 
 ## Compiled SDL keyboard input and waits on 13 December 2026
 

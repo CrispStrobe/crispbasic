@@ -9,6 +9,11 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Draw with the mouse in [compiled Linux SDL apps](docs/compiled-app-sdl.md).
+  The development host supports MOUSE reads, pointer movement and system
+  cursors. The [paint example](examples/compiler/compiled-app-mouse.bas)
+  shows how to combine them with keyboard polling and WAIT.
+
 - Wait for complete palette presentation in browser qualification. Sample both
   rectangles and the final text cell from one frame, then retain exact full-frame
   equality with the SDL reference; partial or permanently wrong frames still fail.

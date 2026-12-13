@@ -60,9 +60,11 @@ For the developing Brickwright-to-native-app route,
 profile, source capabilities and resource hashes. `app emit-c` produces C
 and an input receipt; [`--host direct-c-v1`](docs/compiled-app-host.md) adds
 a callable entry and a versioned C provider header. The
-[Linux SDL development host](docs/compiled-app-sdl.md) links a native drawing
-and readback executable with system SDL dependencies. Input/audio, reusable
-instances and distributable graphical packages remain in the
+[Linux SDL development host](docs/compiled-app-sdl.md) links native drawing
+and readback programs with keyboard and mouse input and cancellable waits.
+Try the [paint example](examples/compiler/compiled-app-mouse.bas) on Linux x64
+with SDL2 and SDL2_ttf. Line input, audio, reusable instances and
+distributable graphical packages remain in the
 [application roadmap](COMPILED-APP-ROADMAP.md).
 
 ## Electron-inspired starter programs
