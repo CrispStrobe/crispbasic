@@ -3,6 +3,7 @@
  * production launcher and provider are built without the test hook macro.
  */
 #include "host.h"
+#include "renderer.h"
 #include <SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -139,6 +140,38 @@ static void mouse_batch(struct probe *probe, Uint32 window) {
     text(probe, window, "M");
 }
 
+/* Exercise the unchanged paint example between frames. A WAIT keeps the
+ * event loop active through the next pump. The following INKEY provides
+ * an observation point after the compiled program has drawn its stroke. */
+static void paint(struct probe *probe, Uint32 window, int32_t operation) {
+    if (operation == 6 && probe->mouse_step < 3) {
+        SDL_Event event;
+        int step = ++probe->mouse_step;
+        SDL_zero(event);
+        event.button.windowID = window;
+        event.button.x = step == 3 ? 360 : 200;
+        event.button.y = 301;
+        if (step > 1) {
+            event.type = SDL_MOUSEBUTTONUP;
+            event.button.button = step == 2 ? SDL_BUTTON_LEFT : SDL_BUTTON_RIGHT;
+            push(probe, &event);
+        }
+        event.type = SDL_MOUSEBUTTONDOWN;
+        event.button.button = step == 2 ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
+        event.button.state = SDL_PRESSED;
+        push(probe, &event);
+        if (step == 3) text(probe, window, "Q");
+    } else if (operation == 3 && probe->mouse_step > 0) {
+        int32_t pixels[2] = {-1, -1};
+        for (int i = 0; i < 2; ++i) {
+            int32_t point[2] = {i ? 720 : 400, 420};
+            if (cb_sdl_renderer_request(NULL, 1, point, 2, &pixels[i], 1))
+                probe->failed = 1;
+        }
+        fprintf(stderr, "test paint %d: %d,%d\n", probe->mouse_step, pixels[0], pixels[1]);
+    }
+}
+
 static void pump(void *context, uint32_t window, int32_t operation,
         uint64_t sequence) {
     struct probe *probe = context;
@@ -153,6 +186,8 @@ static void pump(void *context, uint32_t window, int32_t operation,
     elapsed = SDL_GetTicks() - probe->pending_since;
     if (!strcmp(probe->scenario, "batch") && sequence == 1 && operation == 4) {
         batch(probe, window);
+    } else if (!strcmp(probe->scenario, "paint")) {
+        paint(probe, window, operation);
     } else if (!strcmp(probe->scenario, "mouse") && operation == 4) {
         if (SDL_ShowCursor(SDL_QUERY) != (probe->mouse_step ? SDL_ENABLE : SDL_DISABLE))
             probe->failed = 1;

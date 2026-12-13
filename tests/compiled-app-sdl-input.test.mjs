@@ -188,6 +188,20 @@ verify('the shipped paint example relocates, samples the mouse and closes with i
     assert.deepEqual(cancelled.requests.at(-1).results, []);
 });
 
+verify('the compiled paint example draws, erases, paints elsewhere and exits on Q', async (_t, record) => {
+    const app = await build(null, 'strokes', record, {hook: true,
+        example: join(root, 'examples/compiler/compiled-app-mouse.json')});
+    const actual = await run(app, 'paint');
+    assert.deepEqual(actual.requests.filter(r => r.operation === 5).slice(1).map(r => r.results),
+        [[400, 420, 4], [400, 420, 1], [720, 420, 4]]);
+    assert.deepEqual(actual.stderr.match(/test paint [^\n]+/g),
+        ['test paint 1: 3,0', 'test paint 2: 0,0', 'test paint 3: 0,3']);
+    assert.equal(actual.requests.filter(r => r.operation === 3).at(-1).results[0], 81);
+    assert.equal(actual.requests.at(-1).operation, 10);
+    assert.deepEqual(actual.requests.at(-1).args, [0]);
+    assert.ok(actual.requests.every(request => request.status === 0));
+});
+
 verify('MOUSE TO, graphics origin and POINT agree with the pinned SDL interpreter', async (t, record) => {
     const source = 'MODE 8\nOFF\nMOUSE OFF\nWAIT 3\nMOUSE TO 201,301\nWAIT 3\n' +
         'MOUSE x%,y%,b%\nGCOL 0,2\nRECTANGLE FILL 190,290,20,20\n' +

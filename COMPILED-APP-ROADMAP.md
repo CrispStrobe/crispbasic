@@ -213,7 +213,7 @@ descriptor and negative cases are consumed by both repositories.
         implements MOUSE reads and ON/OFF/TO. A shared display rectangle
         accounts for resize, zoom and pan. Motion, button and focus events
         update the same state as held-button INKEY. The [paint example](examples/compiler/compiled-app-mouse.bas)
-        uses generated native code. The [mapping test](tests/compiled-app-sdl-mouse-map.test.mjs)
+        uses generated native code. The [qualification](validation/compiled-app-sdl-mouse-20261214/README.md)
         checks both transforms and the cursor aliases against pinned C.
         Physical devices, desktop cursor appearance and compositor restrictions
         still need separate qualification.
