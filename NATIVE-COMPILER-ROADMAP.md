@@ -43,6 +43,28 @@ and esbuild are acceptable in the QuickJS phase; delivered compiler
 artifacts must not need either. No new JS engine is required in Brickwright
 web: retain its current JS path until a native-core Wasm build is qualified.
 
+### Relationship to CBAPP and Brickwright NA
+
+NCOMP produces a CLI, library and embeddable **compiler**. QuickJS is an engine
+for the existing compiler implementation in Track A. Track B replaces that
+implementation behind the same compiler ABI. Both tracks can proceed in
+parallel with the [compiled application work](COMPILED-APP-ROADMAP.md#relationship-to-brickwright-na-and-ncomp),
+which can already obtain C from the reference compiler.
+
+CBAPP owns the emitted application's descriptor, renderer, lifecycle,
+resources and distribution packages. Brickwright
+[NA](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md)
+owns authored-source integration, export and execution qualification.
+NCOMP-05/06 describe platforms that run the compiler. CBAPP-04–09 and
+NA-05–09 describe platforms that run an exported application.
+
+The NCOMP-04 build driver is eligible for CBAPP/NA adoption after parity tests
+check the same input and options against the reference compiler, compare
+diagnostics and source maps, and verify toolchain identity, generated C and
+artifact validation results. CBAPP and NA then exercise the actual application
+with their own graphical, lifecycle and relocation tests. The compiler ABI
+and the application host ABI have independent versions and release evidence.
+
 ### Starting points
 
 - [Compiler core](src/compiler/index.mjs): tokenize, Parser, Generator,

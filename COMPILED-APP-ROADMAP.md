@@ -89,6 +89,31 @@ OS/CPU. Store submission, credentialed signing and physical-device behavior
 are separate results. Web output is Wasm plus its browser host and resources,
 not an ELF/Mach-O/PE executable.
 
+## Relationship to Brickwright NA and NCOMP
+
+CBAPP supplies the compiled BASIC application profile. Brickwright
+[NA-09](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md#na-09--adopt-the-compiled-crispbasic-application-sdk)
+pins that profile, connects authoring and export, and verifies the returned
+application. Use the same descriptor, capability decisions and source map at
+both ends. CBAPP-04–09 qualify runnable BASIC packages. Brickwright verifies
+its own export path and package receipts using the exact supplier pin.
+
+Keep BASIC VDU state, readback and ordered requests in the CBAPP provider.
+Use a provider adapter if Brickwright NA-04 adopts shared platform services
+for frame presentation, input, audio or storage. Preserve the `direct-c-v1`
+callback contract and the controlled entry. Qualify shutdown and reclamation
+under CBAPP-02b.2 before reusing a provider across runs. Scratch keeps the
+sb3-creator game model and Arcade keeps its PXT-referenced semantics.
+[Shared platform interface](https://github.com/CrispStrobe/brickwright/blob/main/docs/NATIVE-APP-COMPILATION-ROADMAP.md#na-04--provide-the-sdl-application-host)
+
+The [NCOMP roadmap](NATIVE-COMPILER-ROADMAP.md#relationship-to-cbapp-and-brickwright-na)
+changes how the BASIC compiler is built, run and embedded. CBAPP can use the
+current compiler while NCOMP progresses in parallel. NCOMP-04 can become an
+optional provider once it preserves admission, generated output, diagnostics,
+source maps and artifact receipts. The app package lists the libraries needed
+at runtime. A tool needed only to produce the build belongs in its build
+receipt.
+
 ## Delivery order
 
 First close CBAPP-00 through CBAPP-03 with one graphical Linux fixture. Run
