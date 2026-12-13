@@ -3,6 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
+import {GRAPHICS_OPERATIONS, graphicsOperationRevision} from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -101,6 +102,7 @@ function chainRefusalFor(target, nativeGraphics) {
 // operation 22): the native target, exact 64-bit integers for addresses,
 // and the opted-in native graphics pipe that reaches the renderer.
 const defaultSysRefusal = 'SYS needs the native SDL provider (native target, native-bbcsdl numbers, native graphics)';
+const webDisplayOriginAxes = Object.freeze({'@ox%': 0, '@oy%': 1});
 function sysRefusalFor(target, numericProfile, nativeGraphics) {
     if (numericProfile === 'portable-integer')
         return 'SYS needs the native SDL provider; compact targets have no native calls';
@@ -851,6 +853,7 @@ class Parser {
         // SDL route. A statement refusal, so recovery continues past it.
         this.chainRefusal = chainRefusal;
         this.hasSys = false;
+        this.hasWebDisplayOrigin = false;
         this.rawMemoryToken = null;
         this.prepared = prepared;
         this.i = 0;
@@ -1447,6 +1450,11 @@ class Parser {
         this.hasSys = true;
         this.graphics(t);
     }
+    webDisplayOrigin(t) {
+        this.hasWebDisplayOrigin = true;
+        this.graphics(t);
+        return webDisplayOriginAxes[t.value];
+    }
     sysNameEnd(token) {
         return token.kind === 'eof' || token.kind === 'eol' ||
             (!['string', 'number', 'name', 'data', 'oscommand', 'sysvar'].includes(token.kind) &&
@@ -1795,6 +1803,11 @@ class Parser {
                 this.graphics(t);
                 this.hasEvents = true;
                 return {kind: 'event-value', index: eventValue, t};
+            }
+            if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
+                const axis = this.webDisplayOrigin(t);
+                return {kind: 'graphics-value', name: t.value, operation: GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET,
+                    args: [{kind: 'number', value: String(axis), t}], endLine: t.line, t};
             }
             if (Object.hasOwn(SYS_VARIABLES, t.value)) {
                 // A renderer handle: meaningful only as a value passed back
@@ -2701,6 +2714,11 @@ class Parser {
         if (t.kind === 'sysvar' && SYS_SETTABLE_VARIABLES.has(t.value) && this.tokens[this.i + 1]?.value === '=') {
             // The renderer's audio device handle (W1c) and display origin,
             // zoom and pan: 32-bit variables in the renderer.
+            if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
+                const axis = this.webDisplayOrigin(t);
+                this.i += 2;
+                return {kind: 'sys-variable-set', originAxis: axis, value: this.expression(), t};
+            }
             this.sysRoute(t, 'unsupported-system-variable');
             this.i += 2;
             return {kind: 'sys-variable-set', variable: SYS_VARIABLES[t.value], value: this.expression(), t};
@@ -5131,7 +5149,11 @@ class Generator {
                 this.emit(`cb_var ${holder} = {1, 0, {0}};`);
                 this.emit(`cb_set(&${holder}, ${value});`);
                 this.sourceLine(s.t.line);
-                this.emit(`cb_sys_set_variable(${s.variable}, (int32_t)${holder}.value.whole);`);
+                if (s.originAxis !== undefined) {
+                    const args = this.fresh('origin_args');
+                    this.emit(`const int32_t ${args}[2] = {${s.originAxis}, (int32_t)${holder}.value.whole};`);
+                    this.emit(`cb_platform_graphics_request(${GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET}, ${args}, 2, NULL, 0);`);
+                } else this.emit(`cb_sys_set_variable(${s.variable}, (int32_t)${holder}.value.whole);`);
                 break;
             }
             case 'sys-call': {
@@ -6773,6 +6795,7 @@ typedef long double cb_real;
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken ? {memoryProfile: 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
+            ...(parser.hasWebDisplayOrigin ? {graphicsRevision: graphicsOperationRevision(GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET)} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),
             ...(parser.hasLibraries ? {libraries: link.units.map(unit => ({install: unit.keys, filename: unit.filename, sha256: unit.sha256,
                 definitions: parser.definitions.filter(def => libraryUnitOf(def.t.line) === link.units.indexOf(unit) && !def.key)

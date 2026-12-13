@@ -3,8 +3,7 @@
 // the module itself is safe to import without a DOM, Node API or side effects.
 import {GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
 
-// The browser mailbox implements revisions through 5. Revision 6 is native-only.
-const SDL_MAILBOX_MAX_REVISION = 5;
+const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
@@ -211,11 +210,11 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             try { graphicsOperation(operation); } catch { return false; }
             // SYS (revision 5) has a native renderer provider only. A browser
             // provider would need its own imports and evidence.
-            // CHAIN (80) hands the window to the native renderer's interpreter.
-            if (operation === 22 || operation === 80) return false;
+            // Renderer memory, wide host text and CHAIN also require the native pipe.
+            if (operation === 22 || (operation >= 50 && operation <= 54) || operation === 80) return false;
             const revision = requestRevision();
-            return Number.isInteger(revision) && revision >= graphicsOperationRevision(operation) &&
-                revision <= SDL_MAILBOX_MAX_REVISION && (graphicsOperation(operation).argumentType !== 'bytes' ||
+            return SDL_MAILBOX_REVISIONS.has(revision) && revision >= graphicsOperationRevision(operation) &&
+                (graphicsOperation(operation).argumentType !== 'bytes' ||
                     ['_crisp_sdl_request_bytes_buffer', '_crisp_sdl_request_bytes_capacity']
                         .every(name => typeof runtime[name] === 'function'));
         };

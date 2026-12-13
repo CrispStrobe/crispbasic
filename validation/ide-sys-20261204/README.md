@@ -116,6 +116,21 @@ from 800 to 730 for SDLIDE, including linked libraries. The audit still
 records two C emissions and 76 explicit refusals. Both native C outputs
 matched the previous audit byte for byte.
 
+## SDL web display origin
+
+The revision-7 browser mailbox reads and writes `@ox%` and `@oy%`. A
+headless Chromium 149 replay on Linux x86-64 compared each compiled WASM
+target with the pinned SDL interpreter. Both began at zero, truncated
+fractional inputs to signed integers and shifted the same mouse position
+by `24:-14` after writing offsets `12:7`. An overflowing write raised
+error 20 and left both offsets intact. The browser rejected five
+malformed mailbox requests before changing the request state.
+
+The unchanged TouchIDE audit first refuses `@hwo%` at 61:4 on both WASM
+targets. Its WASI recovery inventory went from 309 diagnostics to 305.
+The SDLIDE first refusal is still PAGE/HIMEM at 17:1. Both native C
+outputs matched the previous audit byte for byte.
+
 ## Open
 
 - **Linux.** The VPS has no SDL2 development packages (`libsdl2-dev`,

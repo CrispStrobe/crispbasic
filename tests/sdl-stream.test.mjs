@@ -370,7 +370,7 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 6, 1.5]) {
+    for (const revision of [1, 0, 6, 8, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
@@ -379,6 +379,32 @@ test('revision-one and unknown-revision SDL hosts refuse new queries before read
         assert.deepEqual(f.calls, []); assert.equal(stream.state, 'open');
         await stream.write(Uint8Array.of(65)); await stream.close(); await stream.dispose();
     }
+});
+
+test('only a revision-7 web mailbox accepts ordered display-origin requests', async () => {
+    const old = requestFixture({revision: 5});
+    const oldStream = await createSDLStream(old.options);
+    for (const [operation, args] of [[55, [0]], [56, [1, -8]]])
+        await assert.rejects(oldStream.request(operation, args), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 7});
+    const stream = await createSDLStream(f.options);
+    for (const operation of [22, 50, 51, 52, 53, 54, 80]) assert.equal(stream.supportsOperation(operation), false);
+    await assert.rejects(stream.request(55, [2]), /display origin axis/);
+    await assert.rejects(stream.request(56, [-1, 0]), /display origin axis/);
+    assert.deepEqual(f.calls, []);
+    const bytes = stream.write(Uint8Array.of(22, 8));
+    const set = stream.request(56, [1, -8]), get = stream.request(55, [0]);
+    await bytes;
+    assert.deepEqual(await set, []);
+    assert.deepEqual(await get, [7]);
+    assert.deepEqual(f.calls, [
+        {operation: 56, args: [1, -8], priorBytes: [22, 8]},
+        {operation: 55, args: [0], priorBytes: [22, 8]}
+    ]);
+    await stream.dispose();
 });
 
 test('invalid SDL byte mailboxes fail without writing fixed request or unrelated runtime memory', async () => {

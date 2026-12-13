@@ -68,6 +68,8 @@ its own documented device behavior.
 | 40 | `*command`, `OSCLI` (host family) | raw command bytes (≤ 65,536), CR excluded | BASIC error code, 0 for success |
 | 41 | `@lib$`, `@dir$`, `@usr$`, `@tmp$`, `@cmd$`, `@platform%`, last error | selector 0–7, chunk offset | byte length, then up to 8 bytes packed little-endian |
 | 42 | (native runtime) directory sync | raw directory bytes (≤ 4,096) | 0 on success, else nonzero |
+| 55 | `@ox%`, `@oy%` (SDL web) | axis, 0 for x or 1 for y | signed 32-bit display offset |
+| 56 | `@ox% =`, `@oy% =` (SDL web) | axis and signed 32-bit display offset | none |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
@@ -79,15 +81,14 @@ explicit graphics-host resource bound: longer strings fail, never truncate.
 Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
 appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
 (event handlers), 40–42 (OS commands and host values), 50–53 (renderer
-memory, native pipe only) and 80 (CHAIN, native pipe only); 25–39, 43–49,
-54–79 and 81 and up are unassigned. `graphicsOperationRevision(op)` returns 5 for each of them. The
-current SDL pack source advertises `compiledGraphics: {version: 1, revision: 5,
-operations: 24, hostOSOperations: [40, 41, 42], maxArguments: 14,
-maxTextBytes: 65536, maxResults: 4, ordered: true}` in its verified build
-receipt. `_crisp_sdl_request_revision()` returns 5. The browser pack has no SYS
-provider: it rejects operation 22 at submission, and
-`createSDLStream().supportsOperation(22)` is false before the mailbox is
-touched. A revision-4 pack refuses 22–24 and 40–42, a revision-3 pack refuses
+memory, native pipe only) and 80 (CHAIN, native pipe only). Revision 6
+adds native wide host text at 54. Revision 7 adds display origin at 55–56
+for SDL web. The current SDL web pack advertises revision 7,
+`hostOSOperations: [40, 41, 42]` and `displayOriginOperations: [55, 56]`
+in its build receipt. `_crisp_sdl_request_revision()` returns 7.
+The browser stream rejects native-only operations 22, 50–54 and 80
+before accessing mailbox memory. A revision-5 pack refuses 55–56,
+a revision-4 pack refuses 22–24 and 40–42, a revision-3 pack refuses
 21 and later, and a revision-2 pack refuses 17 and later,
 before the mailbox is touched. An older
 pack with request exports but no revision export is revision 1; it can still
@@ -370,11 +371,8 @@ Observable differences from the reference:
 
 Operation 22 carries `SYS` to the renderer process that owns the SDL window.
 Only the native target with `native-bbcsdl` numbers and the native graphics
-pipe admits it; every other route refuses `SYS`, `SYS()` and the renderer
-handles with `unsupported-sys-call` (or `unsupported-system-variable`) and
-its reason. The browser SDL host has no SYS provider: `supportsOperation(22)`
-is false there. The web pack reports revision 5 for the event and OS
-operations (23–24, 40–42) and rejects operation 22 at submission.
+pipe admits it. The browser SDL host rejects operation 22 at submission.
+Its event, OS and display-origin operations have their own contracts.
 
 **Where a call executes.** In the native SDL dispatcher, a BASIC program in
 the pinned BBCSDL interpreter. It resolves a name with the interpreter's own
@@ -551,6 +549,21 @@ The native launcher advertises support to a compiled child only when
 its provider supports wide replies. The compiled child uses the
 three-word operation 41 with older providers and in WASM. The keyboard
 state selectors 8 and 9 continue to use operation 41.
+
+## SDL web display origin (revision 7, operations 55–56)
+
+The browser interpreter stores `@ox%` and `@oy%` as signed 32-bit display
+offsets at system variable offsets 88 and 100. Operation 55 reads the
+selected value. Operation 56 writes the value after the compiler applies
+BASIC's integer assignment rules. A failed conversion raises the BASIC
+error before submitting a request. Both operations are ordered with prior
+VDU bytes and graphics requests. The same renderer fields affect the
+visible source rectangle, caret and mouse coordinate conversion.
+
+The mailbox accepts selectors 0 and 1 and checks the exact argument and
+result counts before publishing a request. Both compiled WASM targets
+use these operations. The native compiler continues to use operation 22
+for display origin through its native renderer provider.
 
 ## Renderer memory (revision 5, operations 50–53)
 

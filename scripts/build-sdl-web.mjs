@@ -167,7 +167,8 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
-        compiledGraphics: {version: 1, revision: 5, operations: 24, hostOSOperations: [40, 41, 42], maxArguments: 14,
+        compiledGraphics: {version: 1, revision: 7, operations: 24, hostOSOperations: [40, 41, 42],
+            displayOriginOperations: [55, 56], maxArguments: 14,
             maxTextBytes: 65536, maxResults: 4, ordered: true}
     },
     limitations: [

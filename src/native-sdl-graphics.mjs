@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, sdlNativeTarget} from '../scripts/sdl-native-targets.mjs';
-import {graphicsArguments, graphicsOperation, graphicsValues, GRAPHICS_ABI_REVISION,
+import {graphicsArguments, graphicsOperation, graphicsOperationRevision, graphicsValues, NATIVE_GRAPHICS_ABI_REVISION,
     DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS} from './graphics-protocol.mjs';
 import {decodeSysRequest, sysCallRefusal, sysPointerParam, sysProvider, SYS_CALL, SYS_RESOLVE} from './compiler/sys-call.mjs';
 import {createRendererMemoryPolicy} from './renderer-memory.mjs';
@@ -810,7 +810,7 @@ export async function createNativeSDLGraphics(options = {}) {
         signal?.addEventListener('abort', cancelled, {once: true});
         await waitResponse(0, 0, startupTimeoutMs);
         const receipt = Object.freeze({schemaVersion: 1, provider: 'native-sdl-mailbox', target,
-            graphicsHostABI: 1, graphicsRevision: GRAPHICS_ABI_REVISION,
+            graphicsHostABI: 1, graphicsRevision: NATIVE_GRAPHICS_ABI_REVISION,
             upstreamCommit: bundled.metadata.upstreamCommit, sourceSha256: bundled.metadata.sourceSha256,
             dispatcherSourceSha256: digest(Buffer.from(source, 'ascii')), bundleSha256: bundled.sha256,
             runtimeFiles: bundled.metadata.runtimeFiles});
@@ -860,7 +860,10 @@ export async function createNativeSDLGraphics(options = {}) {
             request(operation, args, {signal: requestSignal} = {}) {
                 let values, shape, sys;
                 try {
-                    shape = graphicsOperation(operation); values = graphicsArguments(operation, args);
+                    shape = graphicsOperation(operation);
+                    if (graphicsOperationRevision(operation) > NATIVE_GRAPHICS_ABI_REVISION)
+                        throw error('unsupported-runtime', 'The native SDL renderer does not support this compiled graphics operation revision');
+                    values = graphicsArguments(operation, args);
                     if (operation === 22) sys = admitSys(values);
                 } catch (cause) { return Promise.reject(cause); }
                 if (memory.handles(operation)) {

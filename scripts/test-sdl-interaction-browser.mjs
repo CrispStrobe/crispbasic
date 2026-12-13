@@ -32,6 +32,25 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('display-origin', `MODE 8
+MOUSE ON
+PRINT ;@ox%;":";@oy%
+@ox%=-8.75 : @oy%=12.75
+PRINT ;@ox%;":";@oy%
+@ox%=0 : @oy%=0
+PRINT "BEFORE:"
+key%=GET
+MOUSE x0%,y0%,b%
+@ox%=12 : @oy%=7
+PRINT "AFTER:"
+key%=GET
+MOUSE x%,y%,b%
+PRINT ;x%-x0%;":";y%-y0%
+ON ERROR PRINT ;ERR;":";@ox%;":";@oy% : END
+@ox%=2147483648
+PRINT "unexpected assignment"
+END
+`);
 const missingSysNames = Object.keys(SYS_PROVIDERS).filter(wasmMissingSysSymbol);
 sources.set('sys-missing-probes', `10 chromebook%=0:side%=0
 20 IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO chromebook%
@@ -211,9 +230,10 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 5);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 7);
     assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.displayOriginOperations, [55, 56]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -604,6 +624,65 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             if (fixture === 'readback') await textQueries(record, t, target);
         });
     }
+
+    verify(`${target} display origin shifts mouse coordinates like the SDL interpreter`, async (record, t) => {
+        const fixture = 'display-origin';
+        const sample = async page => {
+            await marker(page, 'BEFORE:');
+            await page.waitForFunction(() => {
+                const canvas = document.getElementById('canvas');
+                return canvas.width === 640 && canvas.height === 512;
+            });
+            await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
+                width: '640px', height: '512px', maxWidth: 'none', border: 'none',
+                padding: '0', margin: '0', display: 'block', position: 'fixed', left: '0', top: '0'}));
+            await page.mouse.click(123, 234);
+            await page.keyboard.press('Space');
+            await marker(page, 'AFTER:');
+            await page.keyboard.press('Space');
+            return finished(page);
+        };
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await sample(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, '\x16\x080:0\r\n-8:12\r\nBEFORE:\r\nAFTER:\r\n24:-14\r\n20:12:7\r\n');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'display origin reference disposal');
+
+        const page = await open(t, fixture);
+        const invalid = await page.evaluate(() => {
+            const pointer = module._crisp_sdl_request_buffer();
+            const args = new DataView(module.HEAPU8.buffer, pointer, 8);
+            const before = module._crisp_sdl_request_state(), axis = args.getInt32(0, true);
+            const rejected = [
+                module._crisp_sdl_request_submit(55, 0, 1),
+                module._crisp_sdl_request_submit(56, 1, 0),
+                module._crisp_sdl_request_submit(56, 2, 1)
+            ];
+            args.setInt32(0, 2, true);
+            rejected.push(module._crisp_sdl_request_submit(55, 1, 1));
+            args.setInt32(0, -1, true);
+            rejected.push(module._crisp_sdl_request_submit(56, 2, 0));
+            args.setInt32(0, axis, true);
+            return {before, after: module._crisp_sdl_request_state(), rejected};
+        });
+        assert.deepEqual(invalid.rejected, [-1, -1, -1, -1, -1]);
+        assert.equal(invalid.after, invalid.before);
+        await page.evaluate(target => run(target), target);
+        const actual = await sample(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const {DISPLAY_ORIGIN_GET, DISPLAY_ORIGIN_SET} = GRAPHICS_OPERATIONS;
+        const originRequests = actual.requests.filter(request =>
+            request.operation === DISPLAY_ORIGIN_GET || request.operation === DISPLAY_ORIGIN_SET);
+        assert.deepEqual(originRequests.map(request => [request.operation, request.args, request.results]), [
+            [55, [0], [0]], [55, [1], [0]],
+            [56, [0, -8], []], [56, [1, 12], []], [55, [0], [-8]], [55, [1], [12]],
+            [56, [0, 0], []], [56, [1, 0], []], [56, [0, 12], []], [56, [1, 7], []],
+            [55, [0], [12]], [55, [1], [7]]
+        ]);
+        record.origin = {output, requests: originRequests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'display origin disposal');
+        released(record.cleanup, fixture);
+    });
 
     verify(`${target} OS commands and host values match actual full SDL source`, async (record, t) => {
         // Host operations 40-42 (revision 5). The reference page runs the

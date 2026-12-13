@@ -270,6 +270,23 @@ test('the display origin, zoom and pan are 32-bit renderer variables (TouchIDE 3
     refusal('@ox% += 1\n', native, 'unsupported-system-variable', 1, 1, /assignment to system variable @ox%/);
 });
 
+test('WASM display origin uses signed integer stores and revision 7 without enabling SYS', () => {
+    const source = '@ox%=0 : @oy%=-7.9\nPRINT ;@ox%;":";@oy%\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsHostABI, 1);
+        assert.equal(metadata.graphicsRevision, 7);
+        assert.equal(metadata.sysProvider, undefined);
+        assert.match(c, /cb_set\(&cb_sys_holder/);
+        assert.match(c, /cb_platform_graphics_request\(55,[^;]+, 1,[^;]+, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(56,[^;]+, 2, NULL, 0\)/);
+        refusal('@ox% += 1\n', options, 'unsupported-system-variable', 1, 1);
+        refusal('@zoom% = 32768\n', options, 'unsupported-system-variable', 1, 1);
+        refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7);
+    }
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);
