@@ -368,6 +368,22 @@ test('SDL revision 18 admits only byte pushes and the two keyboard queue cursors
     await stream.dispose();
 });
 
+test('SDL character metric scopes require revision 19 and the font dimension offsets', async () => {
+    const old = requestFixture({revision: 18}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(81, [216, 0]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 19}), stream = await createSDLStream(f.options);
+    await assert.rejects(stream.request(81, [208, 0]), /character metric scope/);
+    await assert.rejects(stream.request(81, [216, -2147483648]), /character metric scope/);
+    await assert.rejects(stream.request(65, [216, 15]), /outside the browser mailbox/);
+    assert.deepEqual(await stream.request(81, [216, 0]), [7]);
+    assert.deepEqual(await stream.request(81, [216, 7]), [7]);
+    assert.deepEqual(await stream.request(81, [220, -8]), [7]);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

@@ -110,8 +110,9 @@ adds mouse capture at 73. Revision 15 adds window identity comparison at 74.
 Revision 16 adds the browser host callbacks for Run and Help at 75 and 76.
 Revision 17 extends the SDL mailbox for toolbar VDU state and request wakeups.
 Revision 18 adds keyboard queue reads and synthetic byte insertion at 78–79.
+Revision 19 adds scoped character dimensions at 81.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 18.
+and `_crisp_sdl_request_revision()` returns 19.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -907,3 +908,20 @@ byte. A cursor write without a matching stage raises BASIC error 8.
 The renderer exposes neither the queue pointer nor a cursor setter.
 This keeps synthetic writes ordered with SDL input without overwriting
 a byte that SDL queued between the cursor read and commit.
+
+## Character metric scopes (revision 19, operation 81)
+
+`@char.x%` and `@char.y%` are the average character width and height in
+pixels. The compiler uses operation 81 for `LOCAL` of either dimension.
+The request takes the pinned VDU offset (216 or 220) and a signed ticket.
+Ticket zero saves the metric and clears it on the SDL GUI thread. The
+renderer returns a positive ticket for the save, or zero when it cannot
+allocate a record.
+
+Positive tickets restore saved values. Negative tickets discard their
+saves without changing the current dimension during BASIC error unwind.
+In both cases, the request must match the most recent live ticket and
+its field. A successful retirement returns 1, and an invalid or retired
+ticket returns zero. The renderer retains the saved values and the
+existing scalar write operation continues to refuse both dimensions.
+Renderer disposal releases any remaining scope records.

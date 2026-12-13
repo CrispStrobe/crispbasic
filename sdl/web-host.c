@@ -149,6 +149,36 @@ static int crisp_key_queue_index_on_gui(int cursor) {
 static void crisp_key_queue_push_on_gui(int value) {
     putkey((char)value);
 }
+/* The GUI thread owns character geometry. Guest code gets a ticket for
+ * the saved scalar, so a restore can only write the value we cleared. */
+struct crisp_metric_save {
+    struct crisp_metric_save *previous;
+    int32_t ticket, offset, value;
+};
+static struct crisp_metric_save *crisp_metric_scope;
+static int32_t crisp_metric_ticket;
+
+static int crisp_vdu_metric_scope_on_gui(int offset, int ticket) {
+    int *metric = &vduvar[offset / 4];
+    struct crisp_metric_save *save = crisp_metric_scope;
+    if (ticket == 0) {
+        if (crisp_metric_ticket == INT32_MAX) return 0;
+        save = malloc(sizeof *save);
+        if (!save) return 0;
+        save->previous = crisp_metric_scope;
+        save->ticket = ++crisp_metric_ticket;
+        save->offset = offset;
+        save->value = *metric;
+        crisp_metric_scope = save;
+        *metric = 0;
+        return save->ticket;
+    }
+    if (!save || save->offset != offset || save->ticket != (ticket > 0 ? ticket : -ticket)) return 0;
+    if (ticket > 0) *metric = save->value;
+    crisp_metric_scope = save->previous;
+    free(save);
+    return 1;
+}
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
@@ -430,6 +460,10 @@ static void crisp_request_run(void) {
             emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI,
                 (void *)crisp_key_queue_push_on_gui, a[0]);
             break;
+        case 81:
+            r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
+                (void *)crisp_vdu_metric_scope_on_gui, a[0], a[1]);
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -555,7 +589,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 18; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 19; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -609,6 +643,10 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         const int arg = crisp_request_buffer[0];
         if (arguments != 1 || results != (operation == 78) ||
             arg < 0 || arg > (operation == 78 ? 1 : 255)) return -1;
+    } else if (operation == 81) {
+        const int offset = crisp_request_buffer[0];
+        if (arguments != 2 || results != 1 || (offset != 216 && offset != 220) ||
+            crisp_request_buffer[1] == INT32_MIN) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65 || operation == 77) {
@@ -676,6 +714,11 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_dispose(void) {
     crisp_web_release_fullscreen();
     crisp_sdl_remove_audio_unlock_listeners();
     crisp_sdl_shutdown();
+    while (crisp_metric_scope) {
+        struct crisp_metric_save *save = crisp_metric_scope;
+        crisp_metric_scope = save->previous;
+        free(save);
+    }
     /* BBCSDL adds a window fullscreen handler outside SDL's window handler
      * table. Remove every handler belonging to this Emscripten module. */
     emscripten_html5_remove_all_event_listeners();

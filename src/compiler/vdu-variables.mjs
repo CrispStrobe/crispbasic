@@ -13,6 +13,8 @@
 // although hr%% is at offset 0. @size{} is sizex/sizey at vduvar+208 and
 // @char{} is charx/chary at vduvar+216, both with the {x%,y%} format (ptfmt).
 
+import {GRAPHICS_OPERATIONS} from '../graphics-protocol.mjs';
+
 const point = Object.freeze([['x%', 0], ['y%', 4]]);
 const bytes4 = Object.freeze([['a&', 0], ['b&', 1], ['c&', 2], ['d&', 3]]);
 const scalar = (name, offset) => Object.freeze({name, offset});
@@ -87,6 +89,31 @@ static void cb_local_web_vdu(cb_scope_record **scope, int32_t field) {
 }
 `;
 }
+
+export const webVduMetricScopeRuntime = String.raw`
+static void cb_local_web_metric(cb_scope_record **scope, int32_t field) {
+    const int32_t args[2] = {field, 0};
+    cb_scope_record *record = cb_allocate(sizeof *record);
+    record->array = 10;
+    record->address = NULL;
+    record->saved.web_vdu[0] = field;
+    record->saved.web_vdu[1] = 0;
+    record->next = *scope;
+    *scope = record;
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE}, args, 2, &record->saved.web_vdu[1], 1);
+    if (!record->saved.web_vdu[1])
+        cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
+}
+static void cb_finish_web_metric(cb_scope_record *record, int restore) {
+    const int32_t ticket = record->saved.web_vdu[1];
+    const int32_t args[2] = {record->saved.web_vdu[0], restore ? ticket : -ticket};
+    free(record);
+    if (!ticket) return;
+    int32_t done = 0;
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE}, args, 2, &done, 1);
+    if (!done) cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+}
+`;
 
 /** C: the templates `DIM s{} = @vdu{}` clones (with @vdu{}'s explicit
  * member offsets), and loads/stores of a whole system structure. Requires
