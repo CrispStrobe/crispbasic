@@ -2,7 +2,10 @@
 // Independent C99 support routines for generated programs, never a BASIC VM.
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
-export default String.raw`
+export default function runtime(webVduLocals = false) {
+const restoreWebVdu = webVduLocals ? `
+        if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
+return String.raw`
 /* Original CrispBASIC compiled runtime, BSD-3-Clause. */
 #ifdef CB_REAL_BINARY64
 #define fabsl fabs
@@ -40,7 +43,7 @@ static void cb_struct_array_bind(cb_struct_array_var *slot, cb_struct_array *sa)
 #endif
 typedef struct cb_scope_record {
     int array; void *address;
-    union { cb_var scalar; cb_array vector;
+    union { cb_var scalar; cb_array vector;${webVduLocals ? '\n        int32_t web_vdu[2];' : ''}
 #ifdef CB_HAS_STRUCTS
         cb_struct_var structure;
         cb_struct_array_var struct_array;
@@ -48,7 +51,8 @@ typedef struct cb_scope_record {
     } saved;
     struct cb_scope_record *next;
 } cb_scope_record;
-/* *LOWERCASE (liston bit 3): bbeval.c con() then also reads a lowercase e
+${webVduLocals ? `static void cb_platform_graphics_request(int32_t operation, const int32_t *args,
+    int32_t arg_count, int32_t *results, int32_t result_count);\n` : ''}/* *LOWERCASE (liston bit 3): bbeval.c con() then also reads a lowercase e
  * as the exponent (VAL, INPUT, READ, EVAL), and bbmain.c tokit()/lexan()
  * tokenise lowercase keywords in EVAL text. Constant 0 unless the program
  * can set it. */
@@ -832,7 +836,7 @@ static int cb_private_restore(cb_scope_record *record) {
 #endif
 #if defined(CB_RETURN_PARAMETERS) || defined(CB_HAS_ERROR_TRAPPING) || defined(CB_HAS_GOSUB)
 static void cb_restore_to(cb_scope_record **scope,cb_scope_record *end) {
-    while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;
+    while(*scope!=end){cb_scope_record *r=*scope;*scope=r->next;${restoreWebVdu}
         if(!r->address){free(r);continue;}
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
@@ -874,7 +878,7 @@ static void cb_preserve_return_array_target(cb_scope_record *scope,cb_array *tar
 /* Keep the established restore path unchanged for programs without RETURN
  * parameters, including firmware with a small remaining flash budget. */
 static void cb_restore(cb_scope_record **scope) {
-    while(*scope){cb_scope_record *r=*scope;*scope=r->next;
+    while(*scope){cb_scope_record *r=*scope;*scope=r->next;${restoreWebVdu}
 #ifdef CB_HAS_RAW_MEMORY
         if(r->array==6){cb_raw_restore_record(r->address);free(r);continue;}
         if(!r->array && cb_raw_pending)cb_raw_pending_var(r->address,1);
@@ -2572,6 +2576,7 @@ static void cb_quit(cb_value value){
     exit(1);
 }
 `;
+}
 
 export const fileIORuntime = String.raw`
 /* Managed regular-file channels use an original explicit byte-window model.

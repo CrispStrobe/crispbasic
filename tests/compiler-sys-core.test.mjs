@@ -323,6 +323,30 @@ test('WASM admits only the SDL renderer audio device lifecycle at revision 8', (
     }
 });
 
+test('WASM window calls and named or fixed VDU fields declare revision 10', () => {
+    const source = 'SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO F%\n' +
+        'SYS "SDL_SetWindowFullscreen", @hwnd%, &1001, @memhdc% TO result%%\n' +
+        'PRINT @vdu%!208\n@vdu.m.c& OR= &80\nPROCtest\nEND\n' +
+        'DEF PROCtest\nLOCAL @vdu.l.x%,@vdu%!252\nENDPROC\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {metadata, c} = compileSource(source, {target});
+        assert.equal(metadata.graphicsRevision, 10);
+        assert.equal(metadata.sysProvider, undefined);
+        assert.doesNotMatch(c, /^#define CB_HAS_RAW_MEMORY/m);
+        assert.match(c, /cb_platform_graphics_request\(62, NULL, 0,[^;]+, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(63,[^;]+, 1,[^;]+, 1\)/);
+        assert.match(c, /cb_local_web_vdu\(&cb_scope, 8\)/);
+        assert.match(c, /cb_local_web_vdu\(&cb_scope, 252\)/);
+        assert.match(c, /cb_platform_graphics_request\(65,[^;]+, 2, NULL, 0\)/);
+        for (const source of ['PRINT @vdu%\n', 'PRINT @vdu%!F%\n', 'PRINT @vdu%!56\n',
+            '@vdu%!208=1\n', 'PRINT @vdu.hf%%\n', 'PRINT @vdu{}\n'])
+            assert.throws(() => compileSource(source, {target}), {code: 'unsupported-system-variable'});
+        for (const source of ['SYS "SDL_GetWindowFlags", 1, @memhdc%\n',
+            'SYS "SDL_GetWindowFlags", @hwnd%, 0\n', 'SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO result\n'])
+            assert.throws(() => compileSource(source, {target}), {code: 'unsupported-sys-call'});
+    }
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);

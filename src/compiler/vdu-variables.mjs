@@ -70,6 +70,23 @@ export function resolveVduMember(structure, path) {
     return {error: `${structure}{} member path is incomplete`};
 }
 
+/** Save a browser renderer field in the ordinary BASIC scope chain. */
+export const webVduLocalRuntime = String.raw`
+static void cb_local_web_vdu(cb_scope_record **scope, int32_t field) {
+    int32_t previous, reset[2] = {field, 0};
+    cb_scope_record *record;
+    cb_platform_graphics_request(64, &field, 1, &previous, 1);
+    record = cb_allocate(sizeof *record);
+    record->array = 8;
+    record->address = NULL;
+    record->saved.web_vdu[0] = field;
+    record->saved.web_vdu[1] = previous;
+    record->next = *scope;
+    *scope = record;
+    cb_platform_graphics_request(65, reset, 2, NULL, 0);
+}
+`;
+
 /** C: the templates `DIM s{} = @vdu{}` clones (with @vdu{}'s explicit
  * member offsets), and loads/stores of a whole system structure. Requires
  * CB_HAS_STRUCTS and the raw-memory runtime with renderer memory. */

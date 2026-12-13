@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {GRAPHICS_OPERATIONS, graphicsOperationRevision} from '../graphics-protocol.mjs';
+import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth} from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -11,7 +11,7 @@ import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfil
 import {rawFileInput, rawMemoryRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
-import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime} from './vdu-variables.mjs';
+import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
@@ -697,7 +697,8 @@ function expressionTypes(node, functionTypes = null) {
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
-    if (node.kind === 'raw-peek' || node.kind === 'guest-peek') return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
+    if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field')
+        return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
     if (node.kind === 'routine-address' || node.kind === 'indirect-call') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
@@ -1400,17 +1401,24 @@ class Parser {
     // memory runtime carries them there); @vdu% is the renderer's vduvar.
     vduVariable(t) {
         this.i++;
-        this.sysRoute(t, 'unsupported-system-variable');
-        admitRawMemory(this, t, `the VDU variable ${t.value}`);
-        this.hasVduVariables = true;
+        if (!this.wasmTarget) {
+            this.sysRoute(t, 'unsupported-system-variable');
+            admitRawMemory(this, t, `the VDU variable ${t.value}`);
+            this.hasVduVariables = true;
+        }
         const adjacentTo = (left, right) => right.line === left.line && right.column === left.column + String(left.value).length;
         if (t.value === '@vdu%') {
             const pointer = {kind: 'vdu-pointer', t, endLine: t.line};
             const op = this.token;
             if ((this.is('!') || this.is('?')) && adjacentTo(t, op)) {
                 this.i++;
-                return {kind: 'raw-peek', type: op.value === '?' ? 1 : 4, address: null, base: pointer, offset: this.primary(), t: op};
+                const type = op.value === '?' ? 1 : 4, offset = this.primary();
+                if (this.wasmTarget)
+                    return this.webVduField(offset.kind === 'number' ? Number(offset.value) : NaN, type, t);
+                return {kind: 'raw-peek', type, address: null, base: pointer, offset, t: op};
             }
+            if (this.wasmTarget)
+                this.error('the SDL web renderer exposes only named VDU fields and fixed supported offsets', t, 'unsupported-system-variable');
             return pointer;
         }
         const layout = VDU_STRUCTURES[t.value];
@@ -1418,7 +1426,11 @@ class Parser {
             if (!adjacentTo(t, this.token)) this.error('a structure name and its opening brace must be adjacent', this.token, 'syntax');
             this.i++;
             this.expect('}');
-            if (!this.is('.')) return {kind: 'sys-struct-ref', name: t.value, index: layout.index, t, endLine: t.line};
+            if (!this.is('.')) {
+                if (this.wasmTarget)
+                    this.error('whole VDU structures are outside the SDL web mailbox', t, 'unsupported-system-variable');
+                return {kind: 'sys-struct-ref', name: t.value, index: layout.index, t, endLine: t.line};
+            }
         }
         const path = [];
         let previous = this.tokens[this.i - 1];
@@ -1439,8 +1451,20 @@ class Parser {
             this.error(`${t.value}{} has no array members`, this.token, 'unsupported-system-variable');
         const member = resolveVduMember(t.value, path);
         if (member.error) this.error(member.error, t, 'unsupported-system-variable');
+        if (this.wasmTarget) return this.webVduField(member.offset, member.type, t);
         return {kind: 'raw-peek', type: member.type, address: {kind: 'vdu-address', offset: member.offset, t},
             base: null, offset: null, t, vdu: `${t.value}.${path.join('.')}`, endLine: previous.line};
+    }
+    webVduField(offset, type, t) {
+        if (webVduFieldWidth(offset) !== type)
+            this.error('this VDU field is outside the SDL web mailbox', t, 'unsupported-system-variable');
+        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_GET);
+        return {kind: 'web-vdu-field', type, offset, t, endLine: this.tokens[this.i - 1].line};
+    }
+    webVduWrite(target, t) {
+        if (!webVduFieldWidth(target.offset, true))
+            this.error('this SDL web VDU field is read-only', t, 'unsupported-system-variable');
+        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_SET);
     }
     // A renderer handle followed directly by ! or ? (@hpal%!n): an
     // indirection at a renderer address.
@@ -1505,6 +1529,26 @@ class Parser {
             this.webGraphics(t, operation);
             return {kind: 'graphics-command', operation, args: [], t};
         }
+        if (this.wasmTarget && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1]) &&
+            ['SDL_GetWindowFlags', 'SDL_SetWindowFullscreen'].includes(first.value)) {
+            this.i++;
+            const setting = first.value === 'SDL_SetWindowFullscreen';
+            this.expect(',');
+            this.webSysMarker('@hwnd%', first.value);
+            const args = [];
+            if (setting) {
+                this.expect(',');
+                args.push(this.expression());
+            }
+            this.expect(',');
+            this.webSysMarker('@memhdc%', first.value);
+            const variables = this.sysDestination(first.value);
+            if (!this.endStatement())
+                this.error(`unexpected argument to SYS "${first.value}"`, this.token, 'unsupported-sys-call');
+            const operation = setting ? GRAPHICS_OPERATIONS.WINDOW_FULLSCREEN : GRAPHICS_OPERATIONS.WINDOW_FLAGS;
+            this.webGraphics(t, operation);
+            return {kind: 'graphics-command', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
+        }
         this.sysRoute(t);
         if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             this.i++;
@@ -1532,6 +1576,11 @@ class Parser {
         const args = this.sysArguments(null, null);
         const variables = this.sysDestination(null);
         return {kind: 'sys-call', address, args, variables, t, endLine: this.tokens[this.i - 1].line};
+    }
+    webSysMarker(name, call) {
+        if (this.token.kind !== 'sysvar' || this.token.value !== name)
+            this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
+        this.i++;
     }
     sysArguments(name, entry) {
         const args = [], label = name === null ? 'SYS by address' : `SYS "${name}"`;
@@ -2776,7 +2825,8 @@ class Parser {
                 this.sysRoute(t, 'unsupported-system-variable');
                 target = this.sysVariableInfix({kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line});
             }
-            if (target.kind === 'raw-peek') return parseRawStore(this, target, t);
+            if (target.kind === 'web-vdu-field') this.webVduWrite(target, t);
+            if (target.kind === 'raw-peek' || target.kind === 'web-vdu-field') return parseRawStore(this, target, t);
             if (target.kind === 'sys-struct-ref') {
                 this.expect('=');
                 return {kind: 'struct-assign', target, source: this.parseStructRef(), t};
@@ -3306,8 +3356,12 @@ class Parser {
                 }
                 if (!isPrivate && this.token.kind === 'sysvar' && isVduVariable(this.token.value)) {
                     const lt = this.token, target = this.vduVariable(lt);
-                    if (target.kind !== 'raw-peek')
+                    if (target.kind !== 'raw-peek' && target.kind !== 'web-vdu-field')
                         this.error(`LOCAL ${lt.value} needs a member or an indirection`, lt, 'unsupported-system-variable');
+                    if (target.kind === 'web-vdu-field') {
+                        this.webVduWrite(target, lt);
+                        this.hasWebVduLocals = true;
+                    }
                     variables.push({kind: 'raw-local', target, t: lt});
                     continue;
                 }
@@ -3881,8 +3935,9 @@ class Generator {
         // program's strings.
         if (!node || typeof node !== 'object') return false;
         if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen, programOnly));
-        if (programOnly && ['raw-store', 'raw-local'].includes(node.kind) && node.target?.kind === 'raw-peek' &&
-            !node.target.base && node.target.address?.kind === 'vdu-address')
+        if (programOnly && ['raw-store', 'raw-local'].includes(node.kind) &&
+            (node.target?.kind === 'web-vdu-field' || node.target?.kind === 'raw-peek' &&
+                !node.target.base && node.target.address?.kind === 'vdu-address'))
             return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, seen, programOnly);
         if (typeof node.kind === 'string' && /indirect|poke|^sys|machine|memory-(?:store|write|assign)/.test(node.kind)) return true;
         // Hosted memory profile 1: indirection stores (? ! | ] $ $$ and op=),
@@ -3915,7 +3970,7 @@ class Generator {
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
             : node.kind === 'slice-assign' ? [node.target]
             : node.kind === 'swap' ? [node.left, node.right]
-            : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'sys-call'].includes(node.kind) ? node.variables : [];
+            : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'graphics-command', 'sys-call'].includes(node.kind) ? node.variables ?? [] : [];
         if (writes.some(same) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
             const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
@@ -4263,6 +4318,11 @@ class Generator {
             case 'raw-address':
             case 'raw-ptr':
                 return rawExpression(this, e);
+            case 'web-vdu-field': {
+                const result = this.graphicsRequest(GRAPHICS_OPERATIONS.VDU_FIELD_GET,
+                    [{kind: 'number', value: String(e.offset), t: e.t}], 1, e.t, e.endLine);
+                return this.temp(`cb_integer_value(${result}[0])`);
+            }
             case 'routine-address':
                 return routineAddressExpression(this, e);
             case 'indirect-call':
@@ -5147,9 +5207,14 @@ class Generator {
                 this.emit('cb_fail("Not in a function");');
                 break;
             }
-            case 'graphics-command':
-                this.graphicsRequest(s.operation, s.args, 0, s.t);
+            case 'graphics-command': {
+                const result = this.graphicsRequest(s.operation, s.args, s.variables ? 1 : 0, s.t, s.endLine);
+                if (s.variables?.length) {
+                    const target = this.pointer(s.variables[0]);
+                    this.emit(`cb_set(${target}, cb_integer_value(${result}[0]));`);
+                }
                 break;
+            }
             case 'os-command': {
                 // The literal command text, executed by the run-time dispatcher.
                 const bytes = this.fresh('os_text');
@@ -5740,7 +5805,9 @@ class Generator {
                         continue;
                     }
                     if (v.kind === 'raw-local') {
-                        rawLocal(this, v);
+                        if (v.target.kind === 'web-vdu-field')
+                            this.emit(`cb_local_web_vdu(&cb_scope, ${v.target.offset});`);
+                        else rawLocal(this, v);
                         continue;
                     }
                     if (v.kind === 'struct-var') {
@@ -5888,6 +5955,19 @@ class Generator {
             }
             case 'raw-store':
                 if (s.target.kind === 'guest-peek') guestStore(this, s);
+                else if (s.target.kind === 'web-vdu-field') {
+                    let value = this.expression(s.value);
+                    if (s.op !== '=') {
+                        const old = this.expression(s.target);
+                        value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    }
+                    const holder = this.fresh('vdu_value'), args = this.fresh('vdu_args');
+                    this.emit(`cb_var ${holder} = {${s.target.type === 1 ? 5 : 1}, 0, {0}};`);
+                    this.emit(`cb_set(&${holder}, ${value});`);
+                    this.emit(`const int32_t ${args}[2] = {${s.target.offset}, (int32_t)${holder}.value.whole};`);
+                    this.sourceLine(s.t.line);
+                    this.emit(`cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_FIELD_SET}, ${args}, 2, NULL, 0);`);
+                }
                 else rawStore(this, s);
                 break;
             case 'install': {
@@ -6789,7 +6869,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
-            runtime.replace(/\blong double\b/g, 'cb_real') +
+            runtime(parser.hasWebVduLocals).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -6815,6 +6895,7 @@ typedef long double cb_real;
             (parser.hasHostRoutines ? '\n' + hostRoutineRuntime : '') +
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
+            (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasHostValues ? '\n' + hostValueRuntime + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +

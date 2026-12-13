@@ -18,8 +18,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   with the portable-integer C89 profile. Circuit providers stay opt-in.
 - Match the SDL web interpreter's missing `SYS` symbols on both WASM
   compiler targets. Support TouchIDE's display origin, pan, zoom and audio
-  device lifecycle in the SDL web renderer. The unchanged TouchIDE audit
-  now reaches its fullscreen check.
+  device lifecycle in the SDL web renderer. Add window flags, browser
+  fullscreen and selected VDU fields. With browser file I/O enabled, the
+  unchanged TouchIDE audit now reaches its directory sort.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

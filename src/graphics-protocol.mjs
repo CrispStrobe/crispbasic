@@ -2,7 +2,7 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 9;
+export const GRAPHICS_ABI_REVISION = 10;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -35,6 +35,8 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     AUDIO_DEVICE_GET: 57, AUDIO_DEVICE_CLOSE: 58, AUDIO_DEVICE_CLEAR: 59,
     // Revision 9: SDL web pan and zoom. Fields 0–2 are pan x, pan y and zoom.
     DISPLAY_TRANSFORM_GET: 60, DISPLAY_TRANSFORM_SET: 61,
+    // Revision 10: SDL web window controls and selected VDU fields.
+    WINDOW_FLAGS: 62, WINDOW_FULLSCREEN: 63, VDU_FIELD_GET: 64, VDU_FIELD_SET: 65,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -51,6 +53,7 @@ const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [n
 const displayOriginCounts = {55: [1, 1], 56: [2, 0]};
 const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
 const displayTransformCounts = {60: [1, 1], 61: [2, 0]};
+const webDisplayCounts = {62: [0, 1], 63: [1, 1], 64: [1, 1], 65: [2, 0]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -59,6 +62,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webDisplayCounts[operation]) return 10;
     if (displayTransformCounts[operation]) return 9;
     if (audioDeviceCounts[operation]) return 8;
     if (displayOriginCounts[operation]) return 7;
@@ -81,11 +85,11 @@ export function graphicsReply(reply, count, label = 'graphics results') {
 export function graphicsOperation(operation) {
     if (!Number.isInteger(operation) || operation < 1 || (operation > counts.length && !hostOSCounts[operation] &&
         !memoryCounts[operation] && !displayOriginCounts[operation] && !audioDeviceCounts[operation] &&
-        !displayTransformCounts[operation]))
+        !displayTransformCounts[operation] && !webDisplayCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
-        counts[operation - 1];
+        webDisplayCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
@@ -112,6 +116,9 @@ export function graphicsArguments(operation, values) {
             throw new RangeError('SDL display origin axis must be 0 (x) or 1 (y)');
         if (displayTransformCounts[operation] && (args[0] < 0 || args[0] > 2))
             throw new RangeError('SDL display transform field must be 0 (pan x), 1 (pan y) or 2 (zoom)');
+        if ((operation === 64 || operation === 65) &&
+            !webVduFieldWidth(args[0], operation === 65))
+            throw new RangeError('SDL VDU field is outside the browser mailbox');
         return args;
     }
     if ((!Array.isArray(values) && !(values instanceof Uint8Array)) || values.length > shape.maxArguments)
@@ -120,6 +127,15 @@ export function graphicsArguments(operation, values) {
     if (snapshot.some(value => !Number.isInteger(value) || value < 0 || value > 255))
         throw new TypeError('graphics text must contain unsigned bytes');
     return Uint8Array.from(snapshot);
+}
+
+/** Width of a pinned browser VDU field, shared with the compiler parser.
+ * Frame and font dimensions are read-only. No renderer pointers are exposed. */
+export function webVduFieldWidth(offset, writing = false) {
+    if ([68, 69, 72, 73, 74, 78].includes(offset)) return 1;
+    if ([8, 12, 48, 52, 252].includes(offset)) return 4;
+    if (!writing && [208, 212, 216, 220].includes(offset)) return 4;
+    return 0;
 }
 export function graphicsValues(values, count, label = 'graphics values') {
     if ((!Array.isArray(values) && !(values instanceof Int32Array)) || values.length !== count)

@@ -38,6 +38,15 @@ EM_JS_DEPS(crisp_audio_unlock, "$crispRemoveAudioUnlockListeners");
 EM_JS(void, crisp_sdl_remove_audio_unlock_listeners, (void), {
     crispRemoveAudioUnlockListeners();
 });
+/* The GUI thread owns fullscreen, and disposal releases this canvas's
+ * fullscreen state before tearing down the SDL window. */
+EM_JS_DEPS(crisp_fullscreen, "$crispSetFullscreen,$crispReleaseFullscreen");
+EM_JS(void, crisp_web_set_fullscreen, (int flag), {
+    crispSetFullscreen(flag);
+});
+EM_JS(void, crisp_web_release_fullscreen, (void), {
+    crispReleaseFullscreen();
+});
 
 #define CRISP_SDL_CAPTURE_LIMIT (16u * 1024u * 1024u)
 static unsigned char crisp_capture[CRISP_SDL_CAPTURE_LIMIT];
@@ -84,6 +93,11 @@ static const unsigned char crisp_request_counts[24][2] = {
 /* In the pinned WASM headers (bin/wasm/BBC.h) this byte is not a separate
  * object: @flags% lives in the system-variable list at byte offset 183. */
 extern int sysvar[];
+/* @hwnd% is the SDL window pointer at byte 60 in bin/wasm/bbcsdl.h. */
+static int crisp_window_flags_on_gui(void) {
+    SDL_Window *window = *(SDL_Window **)((char *)sysvar + 60);
+    return (int)SDL_GetWindowFlags(window);
+}
 /* @hwo% is the SDL_AudioDeviceID at byte 328 in pinned bin/wasm/bbcsdl.h. */
 #define CRISP_SDL_AUDIO_DEVICE sysvar[328 / 4]
 static void crisp_close_audio_on_gui(int device) {
@@ -99,6 +113,16 @@ static int *crisp_display_origin(int axis) {
 static int *crisp_display_transform(int field) {
     static const int offsets[] = {380 / 4, 396 / 4, 212 / 4};
     return &sysvar[offsets[field]];
+}
+/* Selected scalar fields from the pinned WASM vduvar layout. */
+extern int vduvar[];
+static int crisp_vdu_field_width(int offset, int writing) {
+    switch (offset) {
+        case 68: case 69: case 72: case 73: case 74: case 78: return 1;
+        case 8: case 12: case 48: case 52: case 252: return 4;
+        case 208: case 212: case 216: case 220: return writing ? 0 : 4;
+        default: return 0;
+    }
 }
 #define CRISP_SDL_FLAGS ((unsigned char *)((char *)sysvar + 183))
 #define CRISP_SDL_ESCDIS 0x40
@@ -120,7 +144,6 @@ static char crisp_os_cwd[4100];
  * SDL thread queues events with putevt() only while the matching trap is
  * nonzero, so operation 23 stores the compiled handler id there in place of
  * a BASIC text address, and the unchanged event code does the rest. */
-extern int vduvar[];
 #define CRISP_SDL_TRAP(kind) (*(volatile int *)((char *)stavar + 384 + 4 * (kind)))
 #define CRISP_SDL_EVENTQ (*(int **)((char *)stavar + 432))
 #define CRISP_SDL_EVTQW (*(volatile unsigned char *)((char *)vduvar + 205))
@@ -300,6 +323,23 @@ static void crisp_request_run(void) {
         case 59: CRISP_SDL_AUDIO_DEVICE = 0; break;
         case 60: r[0] = *crisp_display_transform(a[0]); break;
         case 61: *crisp_display_transform(a[0]) = a[1]; break;
+        case 62:
+            r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
+                (void *)crisp_window_flags_on_gui);
+            break;
+        case 63:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI,
+                (void *)crisp_web_set_fullscreen, a[0]);
+            r[0] = 0;
+            break;
+        case 64:
+            if (crisp_vdu_field_width(a[0], 0) == 1) r[0] = ((unsigned char *)vduvar)[a[0]];
+            else r[0] = vduvar[a[0] / 4];
+            break;
+        case 65:
+            if (crisp_vdu_field_width(a[0], 1) == 1) ((unsigned char *)vduvar)[a[0]] = (unsigned char)a[1];
+            else vduvar[a[0] / 4] = a[1];
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -416,7 +456,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 9; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 10; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -450,7 +490,13 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation >= 57 && operation <= 59) {
+    if (operation == 62 || operation == 63) {
+        if (arguments != (operation == 63) || results != 1) return -1;
+    } else if (operation == 64 || operation == 65) {
+        const int writing = operation == 65;
+        if (arguments != 1 + writing || results != 1 - writing ||
+            !crisp_vdu_field_width(crisp_request_buffer[0], writing)) return -1;
+    } else if (operation >= 57 && operation <= 59) {
         if (arguments != 0 || results != (operation == 57)) return -1;
     } else if (operation == 55 || operation == 56 || operation == 60 || operation == 61) {
         const int writing = operation == 56 || operation == 61;
@@ -502,6 +548,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_dispose(void) {
     if (crisp_disposed) return;
     crisp_disposed = 1;
     crisp_sdl_stop();
+    crisp_web_release_fullscreen();
     crisp_sdl_remove_audio_unlock_listeners();
     crisp_sdl_shutdown();
     /* BBCSDL adds a window fullscreen handler outside SDL's window handler

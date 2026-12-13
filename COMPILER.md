@@ -1106,6 +1106,9 @@ Revision 8 adds reads of the renderer's `@hwo%`, the literal
 `@hwo% = 0`. [Audio device](docs/compiled-graphics-abi.md#sdl-web-audio-device-revision-8-operations-5759)
 Revision 9 adds reads and assignments for `@panx%`, `@pany%` and
 `@zoom%`. [Pan and zoom](docs/compiled-graphics-abi.md#sdl-web-pan-and-zoom-revision-9-operations-6061)
+Revision 10 adds the window flags and fullscreen statements used by
+TouchIDE, plus selected VDU fields with assignment and `LOCAL`.
+[Window controls and VDU fields](docs/compiled-graphics-abi.md#sdl-web-window-controls-and-vdu-fields-revision-10-operations-6265)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

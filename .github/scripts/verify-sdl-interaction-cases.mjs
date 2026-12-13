@@ -7,6 +7,7 @@ const cases = [
         fixture => fixture + ' matches actual full SDL source'),
     'display origin shifts mouse coordinates like the SDL interpreter',
     'display pan and zoom match the SDL interpreter',
+    'window fullscreen and VDU fields match the SDL interpreter',
     'audio device closes and reopens like the SDL interpreter',
     'OS commands and host values match actual full SDL source',
     'cancellation releases blocked input timing sound and readback requests',

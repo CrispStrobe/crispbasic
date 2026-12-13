@@ -12,7 +12,7 @@ import {compileSource} from '../src/compiler/index.mjs';
 import {SYS_PROVIDERS, wasmMissingSysSymbol} from '../src/compiler/sys-call.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
 import {prepareSource} from '../src/source.mjs';
-import {GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
+import {GRAPHICS_ABI_REVISION, GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
 import {runRecordedBrowserCase, finalizeBrowserReceipt} from './browser-qualification-receipt.mjs';
 
@@ -32,6 +32,38 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('window-vdu', `MODE 8
+SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO before%
+PRINT ;(before%<>0);":";(before% AND &1001)
+PRINT "ENTER:"
+key%=GET
+SYS "SDL_SetWindowFullscreen", @hwnd%, &1001, @memhdc% TO result%
+PRINT ;result%
+PRINT "LEAVE:"
+key%=GET
+SYS "SDL_SetWindowFullscreen", @hwnd%, 0, @memhdc%
+PRINT "RESTORED:"
+key%=GET
+SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO F%%
+PRINT ;(F%% AND &1001)
+@vdu.m.a&=&FF : @vdu.m.b&=&F
+@vdu.m.c& OR= &80
+PRINT ;@vdu.m.a&;":";@vdu.m.b&;":";@vdu.m.c&
+@vdu.m.c& AND= &7F
+PRINT ;@vdu.m.c&
+VDU 20
+fence%=POS
+PRINT ;(@vdu%!208=@size.x%);":";(@vdu%!212=@size.y%);":";@char.x%;":";@char.y%
+@vdu.l.x%=-12 : @vdu%!252=17
+PROCtest
+PRINT ;@vdu.l.x%;":";@vdu%!252
+END
+DEF PROCtest
+LOCAL @vdu.l.x%,@vdu%!252
+PRINT ;@vdu.l.x%;":";@vdu%!252
+@vdu.l.x%=44 : @vdu%!252=23
+ENDPROC
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -267,12 +299,14 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 9);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, GRAPHICS_ABI_REVISION);
     assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayOriginOperations, [55, 56]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.audioDeviceOperations, [57, 58, 59]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayTransformOperations, [60, 61]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.windowOperations, [62, 63]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.vduFieldOperations, [64, 65]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -701,6 +735,55 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.ok(requests.every(request => request.args.length === 0));
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
+        released(record.cleanup, fixture);
+    });
+
+    verify(`${target} window fullscreen and VDU fields match the SDL interpreter`, async (record, t) => {
+        const fixture = 'window-vdu';
+        const runWindow = async page => {
+            const fullscreen = () => document.fullscreenElement?.contains(document.getElementById('canvas')) === true;
+            await marker(page, 'ENTER:');
+            assert.equal(await page.evaluate(fullscreen), false);
+            await page.keyboard.press('Space');
+            await marker(page, 'LEAVE:');
+            await page.waitForFunction(fullscreen, undefined, {timeout: 5000});
+            await page.keyboard.press('Space');
+            await marker(page, 'RESTORED:');
+            await page.waitForFunction(() => document.fullscreenElement === null, undefined, {timeout: 5000});
+            await page.keyboard.press('Space');
+            return finished(page);
+        };
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await runWindow(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.ok(output.startsWith('\x16\x08-1:0\r\nENTER:\r\n0\r\nLEAVE:\r\nRESTORED:\r\n0\r\n'));
+        assert.match(output, /255:15:128\r\n0\r\n\x14-1:-1:[1-9][0-9]*:[1-9][0-9]*\r\n0:0\r\n-12:17\r\n$/);
+        await bounded(reference.evaluate(() => disposeDisplay()), 'window reference disposal');
+
+        const page = await open(t, fixture);
+        const invalid = await page.evaluate(() => {
+            const args = new DataView(module.HEAPU8.buffer, module._crisp_sdl_request_buffer(), 8);
+            const before = module._crisp_sdl_request_state(), field = args.getInt32(0, true);
+            const rejected = [module._crisp_sdl_request_submit(62, 1, 1), module._crisp_sdl_request_submit(63, 1, 0)];
+            args.setInt32(0, 56, true);
+            rejected.push(module._crisp_sdl_request_submit(64, 1, 1));
+            args.setInt32(0, 208, true);
+            rejected.push(module._crisp_sdl_request_submit(65, 2, 0));
+            args.setInt32(0, field, true);
+            return {before, after: module._crisp_sdl_request_state(), rejected};
+        });
+        assert.deepEqual(invalid.rejected, [-1, -1, -1, -1]);
+        assert.equal(invalid.after, invalid.before);
+        await page.evaluate(target => run(target), target);
+        const actual = await runWindow(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const requests = actual.requests.filter(request => request.operation >= 62 && request.operation <= 65);
+        assert.deepEqual(requests.slice(0, 4).map(request => [request.operation, request.args]),
+            [[62, []], [63, [4097]], [63, [0]], [62, []]]);
+        assert.deepEqual(requests.filter(request => request.operation === 65).slice(-4).map(request => request.args),
+            [[8, 44], [252, 23], [252, 17], [8, -12]]);
+        record.windowVdu = {output, requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'window display disposal');
         released(record.cleanup, fixture);
     });
 

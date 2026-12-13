@@ -226,9 +226,12 @@ probes and Windows API names. Lookups return zero. Direct calls raise
 BASIC error 51 before evaluating arguments. Both WASM targets also read
 and write TouchIDE's `@ox%` and `@oy%` through the SDL web mailbox.
 The browser provider also handles TouchIDE's audio device close and clear.
-The mailbox reads and writes the renderer's pan and zoom slots. The
-next boundary is `SDL_GetWindowFlags` on line 108. SDLIDE still
-reaches its PAGE/HIMEM boundary on line 17.
+The mailbox reads and writes the renderer's pan and zoom slots. Revision
+10 adds the window flags and fullscreen calls and scalar VDU fields used
+by TouchIDE. A default browser audit reaches the file-open expression at
+115:6. With `npm run audit:ide -- --browser-file-io` the audit reaches the
+directory sort at 327:1 on both WASM targets. SDLIDE reaches its PAGE/HIMEM
+boundary at 17:1 on both.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 
@@ -265,12 +268,17 @@ the libraries; errors in library code have ERL 0 and the module name in
 REPORT$. Computed paths are refused. EVAL stays refused: all 8 uses need
 run-time parsing. No call into the six libraries is still undefined. SDLIDE
 native: 320 → 31 own + 116 linked diagnostics. TouchIDE: 39 → 20 + 13.
-TouchIDE's first refusal has moved past its INSTALL to 108:1. Still open:
+TouchIDE's first refusal with the browser file profile is at its directory
+sort. The locked `FN_sortinit` takes the WASM branch through `@fn%(14/15)`.
+Use the existing host sort semantics as a starting point for compiling that
+branch and qualify the resulting array order against the web interpreter.
+Still open:
 - indirect `FN(ptr)`/`PROC(ptr)` with `^FN`/`^PROC` (42 of the 74 linked
   dlglib diagnostics);
 - callbacks passed to RETURN parameters;
 - script's SYS calls;
-- sortlib's `@fn%`, assembler and DATA.
+- browser dispatch for sortlib's `@fn%` entries and the corresponding
+  `CALL`, with the CPU-specific library branch kept outside that route.
 Inventory actual INSTALL, library, callable-definition and
 dynamic-expression requirements in each IDE and its dependency closure.
 The [development resource manifest](../ide/resources.lock.json) is useful input;

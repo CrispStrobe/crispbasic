@@ -20,6 +20,7 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const localSourceInputs = [
     'scripts/build-sdl-web.mjs', 'sdl/upstream.lock.json', 'sdl/patch-upstream.mjs',
     'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
+    'sdl/web-fullscreen.js',
     'src/toolchain-command.mjs', 'wasm/toolchain.lock.json', 'LICENSE',
     ...toolchain.notices.map(notice => notice.path)
 ].map(path => ({path, sha256: digest(readFileSync(join(root, path)))}));
@@ -118,7 +119,8 @@ const settings = [
     '-sINITIAL_MEMORY=134217728', '-sMAXIMUM_MEMORY=1073741824', '-sSTACK_SIZE=5242880',
     '-sASSERTIONS=1', '-sEXPORTED_RUNTIME_METHODS=["FS","ENV","HEAPU8","PThread"]',
     '-sEXPORTED_FUNCTIONS=["_main","_crisp_sdl_output","_crisp_sdl_output_length","_crisp_sdl_output_overflow","_crisp_sdl_finished","_crisp_sdl_exit_code","_crisp_sdl_startup_failed","_crisp_sdl_write_key","_crisp_sdl_stop","_crisp_sdl_dispose","_crisp_sdl_stream_buffer","_crisp_sdl_stream_capacity","_crisp_sdl_stream_is_ready","_crisp_sdl_stream_write","_crisp_sdl_stream_close","_crisp_sdl_request_buffer","_crisp_sdl_request_state","_crisp_sdl_request_submit","_crisp_sdl_request_revision","_crisp_sdl_request_bytes_buffer","_crisp_sdl_request_bytes_capacity","_crisp_sdl_test_push_event"]',
-    '-lidbfs.js', '--js-library', join(root, 'sdl', 'web-audio-lifecycle.js')
+    '-lidbfs.js', '--js-library', join(root, 'sdl', 'web-audio-lifecycle.js'),
+    '--js-library', join(root, 'sdl', 'web-fullscreen.js')
 ];
 runCompiler([...objects, ...settings, '-o', join(work, 'crispbasic-sdl.js')]);
 
@@ -167,9 +169,10 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
-        compiledGraphics: {version: 1, revision: 9, operations: 24, hostOSOperations: [40, 41, 42],
+        compiledGraphics: {version: 1, revision: 10, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],
-            displayTransformOperations: [60, 61], maxArguments: 14,
+            displayTransformOperations: [60, 61], windowOperations: [62, 63],
+            vduFieldOperations: [64, 65], maxArguments: 14,
             maxTextBytes: 65536, maxResults: 4, ordered: true}
     },
     limitations: [

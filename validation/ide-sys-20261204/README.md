@@ -172,6 +172,38 @@ at 108:1. Its WASI recovery inventory went from 302 diagnostics to 299.
 SDLIDE still reaches PAGE/HIMEM at 17:1. Both native C outputs matched
 the previous audit byte for byte.
 
+## SDL web fullscreen and VDU fields
+
+Revision 10 uses the SDL window owned by the web renderer and exposes the
+selected VDU fields through typed, bounded requests. On both compiled
+WASM targets, headless Chromium 149 entered and exited actual browser
+fullscreen after keyboard input. The fixtures matched the interpreter's
+output byte for byte through flag queries, palette changes, font and
+window dimensions, and restoration of two VDU fields after `ENDPROC`.
+The compiled host releases its fullscreen container and listener. The
+browser also rejected invalid window arities, a VDU font pointer and a
+write to a read-only display dimension before publishing a request.
+The focused pan and zoom and audio close and reopen cases also passed on
+both targets against the same freshly built runtime.
+
+Both audits read the unchanged IDE and library blobs. Each recorded 78
+attempts, two C emissions and 76 explicit refusals. The native C files
+were byte-identical to the previous audit. TouchIDE's default first
+browser refusal is `OPENOUT` at 115:6. With `--browser-file-io` it is
+`CALL Sort%%` at 327:1 on both targets. The WASI recovery inventory went
+from 299 to 218 diagnostics for TouchIDE and from 730 to 493 for SDLIDE.
+Enabling browser file I/O leaves 149 and 336, respectively. These counts
+include linked libraries.
+
+Two headless Chromium 151 interpreter probes on macOS ARM64 establish
+the next browser contracts. The locked sortlib ran the existing TouchIDE
+directory fixture with the same byte order as the Linux x64 reference,
+including `CHR$(200)` before ASCII names in the same file type and
+unchanged array endpoints. The SDLIDE `HIMEM = PAGE + &1000000` probe
+succeeded, left `PAGE` fixed and set the difference to 16,777,216 bytes.
+A compiled browser memory profile must account for the guest stack and
+runtime in addition to that region.
+
 ## Open
 
 - **Linux.** The VPS has no SDL2 development packages (`libsdl2-dev`,

@@ -75,6 +75,10 @@ its own documented device behavior.
 | 59 | `@hwo% = 0` (SDL web) | none | none |
 | 60 | `@panx%`, `@pany%`, `@zoom%` (SDL web) | field, 0 for pan x, 1 for pan y, 2 for zoom | signed 32-bit view of the selected slot |
 | 61 | `@panx% =`, `@pany% =`, `@zoom% =` (SDL web) | field and signed 32-bit assignment | none |
+| 62 | `SYS "SDL_GetWindowFlags", @hwnd%, @memhdc%` (SDL web) | none | SDL window flags |
+| 63 | `SYS "SDL_SetWindowFullscreen", @hwnd%, flag%, @memhdc%` (SDL web) | fullscreen flag | zero, matching the WASM interpreter wrapper |
+| 64 | Read supported scalar VDU field (SDL web) | field byte offset | unsigned byte or signed 32-bit value |
+| 65 | Write supported scalar VDU field (SDL web) | field byte offset and value | none |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
@@ -89,13 +93,14 @@ appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
 memory, native pipe only) and 80 (CHAIN, native pipe only). Revision 6
 adds native wide host text at 54. Revision 7 adds SDL web display origin
 at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
-revision 9 adds SDL web pan and zoom at 60–61. The current SDL web pack
-advertises revision 9 and lists the display origin, audio device and
-display transform operations in its build receipt.
-`_crisp_sdl_request_revision()` returns 9.
+revision 9 adds SDL web pan and zoom at 60–61. Revision 10 adds SDL web
+window controls and selected VDU fields at 62–65. The current SDL web
+pack lists these operation groups in its build receipt, and
+`_crisp_sdl_request_revision()` returns 10.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. A revision-8 pack refuses 60–61, a
-revision-7 pack refuses 57–61, and a revision-5 pack refuses 55–61.
+before accessing mailbox memory. Revision-9 and older packs refuse 62–65.
+Revision 8 stops at operation 59, revision 7 at 56, and revision 5 at 42
+on the web route.
 A revision-4 pack refuses 22–24 and 40–42,
 a revision-3 pack refuses
 21 and later, and a revision-2 pack refuses 17 and later,
@@ -598,6 +603,33 @@ The mailbox validates the field and request shape before publication.
 The same renderer slots control where the frame appears and how mouse
 positions map to BASIC coordinates. The native compiler continues to
 use its operation-22 provider for these variables.
+
+## SDL web window controls and VDU fields (revision 10, operations 62–65)
+
+Both window statements take the literal `@hwnd%` and `@memhdc%` markers.
+The renderer supplies its window and runs the call on the SDL main thread.
+Either statement accepts an optional scalar integer `TO` destination.
+`SDL_GetWindowFlags` returns the renderer's SDL flags.
+`SDL_SetWindowFullscreen` requests browser fullscreen for a nonzero flag
+and exits it for zero. Its zero result reports that the call was issued.
+Entering fullscreen requires browser user activation, and the browser
+may decline the request. An exit applies to this renderer's canvas.
+
+VDU access is limited to these offsets in the pinned WASM layout.
+
+| BASIC field | Byte offsets | Access |
+| --- | --- | --- |
+| `@vdu.l.x%`, `.l.y%`, `.c.x%`, `.c.y%` | 8, 12, 48, 52 | Read, write, `LOCAL` |
+| `@vdu.t.a&`, `.t.b&`, `.m.a&`, `.m.b&`, `.m.c&`, `.w.c&` | 68, 69, 72, 73, 74, 78 | Read, write, `LOCAL` |
+| `@size.x%`, `@size.y%`, `@char.x%`, `@char.y%` | 208, 212, 216, 220 | Read |
+| `@vdu%!252` | 252 | Read, write, `LOCAL` |
+
+A literal `@vdu%` indirection selects the same fields when its width
+matches. Each `LOCAL` saves the previous value, clears the field and
+restores it with the other procedure bindings. Stores use checked BASIC
+integer conversion, including low-byte narrowing for byte fields. The
+mailbox rejects whole structures, addresses, computed offsets and writes
+to display or font dimensions.
 
 ## Renderer memory (revision 5, operations 50–53)
 
