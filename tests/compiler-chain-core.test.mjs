@@ -30,7 +30,14 @@ test('operation 80 is a revision-5 byte operation with one result', () => {
     assert.equal(GRAPHICS_OPERATIONS.CHAIN, 80);
     assert.deepEqual(graphicsOperation(80), {argumentsCount: null, resultsCount: 1, argumentType: 'bytes', maxArguments: 65536});
     assert.equal(graphicsOperationRevision(80), 5);
-    assert.throws(() => graphicsOperation(81), RangeError);
+});
+
+test('the operation after CHAIN is a revision-19 web metric scope', () => {
+    assert.equal(GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE, 81);
+    assert.deepEqual(graphicsOperation(81), {argumentsCount: 2, resultsCount: 1});
+    assert.equal(graphicsOperationRevision(81), 19);
+    const beyondLastOperation = Math.max(...Object.values(GRAPHICS_OPERATIONS)) + 1;
+    assert.throws(() => graphicsOperation(beyondLastOperation), RangeError);
 });
 
 test('CHAIN and RUN name$ need an SDL host; bare RUN stays refused', () => {
