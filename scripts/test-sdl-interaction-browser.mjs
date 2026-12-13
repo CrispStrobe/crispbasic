@@ -32,6 +32,20 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('audio-device', `PRINT ;@hwo%
+SOUND 1,0,100,1
+before%=@hwo%
+PRINT ;(before%<>0)
+IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%
+PRINT ;(@hwo%=before%)
+@hwo%=0
+PRINT ;@hwo%
+SOUND 1,0,100,1
+PRINT ;(@hwo%<>0)
+IF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo%=0
+PRINT ;@hwo%
+END
+`);
 sources.set('display-origin', `MODE 8
 MOUSE ON
 PRINT ;@ox%;":";@oy%
@@ -88,7 +102,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'tests/fixtures/sdl-text-queries.mjs'];
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs'];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
     const bytes = await readFile(join(root, path)); return {path, bytes: bytes.length, sha256: digest(bytes)};
 }));
@@ -230,10 +244,11 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 7);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 8);
     assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayOriginOperations, [55, 56]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.audioDeviceOperations, [57, 58, 59]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -354,11 +369,19 @@ function trackSDLResources() {
 async function observeAudio(context) {
     await context.addInitScript(() => {
         window.observedAudioSamples = 0;
+        window.observedAudioDevices = {opened: 0, closed: 0};
         const Audio = window.AudioContext || window.webkitAudioContext;
         if (!Audio) return;
         const original = Audio.prototype.createScriptProcessor;
         Audio.prototype.createScriptProcessor = function(...args) {
             const node = original.apply(this, args);
+            observedAudioDevices.opened++;
+            const disconnect = node.disconnect;
+            node.disconnect = function(...args) {
+                const result = disconnect.apply(this, args);
+                observedAudioDevices.closed++;
+                return result;
+            };
             let prototype = node, descriptor;
             while (prototype && !descriptor) {
                 descriptor = Object.getOwnPropertyDescriptor(prototype, 'onaudioprocess');
@@ -624,6 +647,38 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             if (fixture === 'readback') await textQueries(record, t, target);
         });
     }
+
+    verify(`${target} audio device closes and reopens like the SDL interpreter`, async (record, t) => {
+        const fixture = 'audio-device';
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await finished(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, '0\r\n-1\r\n-1\r\n0\r\n-1\r\n0\r\n');
+        const referenceDevices = await reference.evaluate(() => observedAudioDevices);
+        assert.deepEqual(referenceDevices, {opened: 2, closed: 2});
+        record.referenceCleanup = await bounded(reference.evaluate(() => disposeDisplay()), 'audio device reference disposal');
+        released(record.referenceCleanup, 'audio device reference');
+
+        const page = await open(t, fixture);
+        assert.deepEqual(await page.evaluate(() => [
+            module._crisp_sdl_request_submit(57, 1, 1),
+            module._crisp_sdl_request_submit(58, 1, 0),
+            module._crisp_sdl_request_submit(59, 0, 1)
+        ]), [-1, -1, -1]);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const compiledDevices = await page.evaluate(() => observedAudioDevices);
+        assert.deepEqual(compiledDevices, referenceDevices);
+        const {AUDIO_DEVICE_GET, AUDIO_DEVICE_CLOSE, AUDIO_DEVICE_CLEAR} = GRAPHICS_OPERATIONS;
+        const requests = actual.requests.filter(request =>
+            [AUDIO_DEVICE_GET, AUDIO_DEVICE_CLOSE, AUDIO_DEVICE_CLEAR].includes(request.operation));
+        assert.deepEqual(requests.map(request => request.operation), [57, 57, 57, 58, 57, 59, 57, 57, 57, 58, 59, 57]);
+        assert.ok(requests.every(request => request.args.length === 0));
+        record.audioDevice = {output, referenceDevices, compiledDevices, requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
+        released(record.cleanup, fixture);
+    });
 
     verify(`${target} display origin shifts mouse coordinates like the SDL interpreter`, async (record, t) => {
         const fixture = 'display-origin';

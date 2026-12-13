@@ -224,8 +224,9 @@ Both WASM targets recognise 37 literal IDE symbols that are absent from
 the pinned SDL web interpreter, including `SDL_PushEvent`, the Android
 probes and Windows API names. Lookups return zero. Direct calls raise
 BASIC error 51 before evaluating arguments. Both WASM targets also read
-and write TouchIDE's `@ox%` and `@oy%` through the SDL web mailbox. The
-next boundary is the audio device handle `@hwo%` on line 61. SDLIDE still
+and write TouchIDE's `@ox%` and `@oy%` through the SDL web mailbox.
+The browser provider also handles TouchIDE's audio device close and clear.
+The next boundary is `@panx%` on line 70. SDLIDE still
 reaches its PAGE/HIMEM boundary on line 17. [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 
 Build native calls on the qualified memory contract. Define
@@ -261,7 +262,7 @@ the libraries; errors in library code have ERL 0 and the module name in
 REPORT$. Computed paths are refused. EVAL stays refused: all 8 uses need
 run-time parsing. No call into the six libraries is still undefined. SDLIDE
 native: 320 → 31 own + 116 linked diagnostics. TouchIDE: 39 → 20 + 13.
-TouchIDE's first refusal has moved past its INSTALL to 61:4. Still open:
+TouchIDE's first refusal has moved past its INSTALL to 70:1. Still open:
 - indirect `FN(ptr)`/`PROC(ptr)` with `^FN`/`^PROC` (42 of the 74 linked
   dlglib diagnostics);
 - callbacks passed to RETURN parameters;

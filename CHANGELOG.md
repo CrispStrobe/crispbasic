@@ -17,9 +17,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Compile [named CrispLib Circuit calls](COMPILER.md#crisplib-circuit-firmware)
   with the portable-integer C89 profile. Circuit providers stay opt-in.
 - Match the SDL web interpreter's missing `SYS` symbols on both WASM
-  compiler targets. Read and write TouchIDE's display origin in the SDL
-  web renderer. The unchanged TouchIDE audit now reaches its audio device
-  handle.
+  compiler targets. Read and write TouchIDE's display origin and support its
+  audio device close and clear in the SDL web renderer. The unchanged
+  TouchIDE audit now reaches its pan and zoom setup.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

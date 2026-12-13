@@ -70,6 +70,9 @@ its own documented device behavior.
 | 42 | (native runtime) directory sync | raw directory bytes (≤ 4,096) | 0 on success, else nonzero |
 | 55 | `@ox%`, `@oy%` (SDL web) | axis, 0 for x or 1 for y | signed 32-bit display offset |
 | 56 | `@ox% =`, `@oy% =` (SDL web) | axis and signed 32-bit display offset | none |
+| 57 | `@hwo%` (SDL web) | none | signed 32-bit view of the current audio device ID |
+| 58 | `SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` (SDL web) | none | none |
+| 59 | `@hwo% = 0` (SDL web) | none | none |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
@@ -82,13 +85,15 @@ Operations 1–12 are revision 1; revision 2 appends 13–16, revision 3
 appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
 (event handlers), 40–42 (OS commands and host values), 50–53 (renderer
 memory, native pipe only) and 80 (CHAIN, native pipe only). Revision 6
-adds native wide host text at 54. Revision 7 adds display origin at 55–56
-for SDL web. The current SDL web pack advertises revision 7,
-`hostOSOperations: [40, 41, 42]` and `displayOriginOperations: [55, 56]`
-in its build receipt. `_crisp_sdl_request_revision()` returns 7.
+adds native wide host text at 54. Revision 7 adds SDL web display origin
+at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59.
+The current SDL web pack advertises revision 8, `hostOSOperations: [40, 41, 42]`,
+`displayOriginOperations: [55, 56]` and `audioDeviceOperations: [57, 58, 59]`
+in its build receipt. `_crisp_sdl_request_revision()` returns 8.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. A revision-5 pack refuses 55–56,
-a revision-4 pack refuses 22–24 and 40–42, a revision-3 pack refuses
+before accessing mailbox memory. A revision-7 pack refuses 57–59, and
+a revision-5 pack refuses 55–59. A revision-4 pack refuses 22–24 and 40–42,
+a revision-3 pack refuses
 21 and later, and a revision-2 pack refuses 17 and later,
 before the mailbox is touched. An older
 pack with request exports but no revision export is revision 1; it can still
@@ -564,6 +569,17 @@ The mailbox accepts selectors 0 and 1 and checks the exact argument and
 result counts before publishing a request. Both compiled WASM targets
 use these operations. The native compiler continues to use operation 22
 for display origin through its native renderer provider.
+
+## SDL web audio device (revision 8, operations 57–59)
+
+The browser renderer owns `@hwo%`, its SDL audio device ID. Operation 57
+reads the current slot. Operation 58 synchronously closes that device on
+the GUI thread and leaves the slot intact, matching the interpreter's
+literal `SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` call. Operation 59
+clears the slot so `SOUND` can open a device again. The mailbox accepts
+zero guest arguments for each operation. The compiler admits the exact
+literal close statement and `@hwo% = 0`. It keeps these operations separate
+from `SOUND OFF` and from the native SYS transport.
 
 ## Renderer memory (revision 5, operations 50–53)
 

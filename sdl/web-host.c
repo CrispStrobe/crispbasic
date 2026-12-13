@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
+#include <emscripten/threading.h>
 #include <SDL.h>
 #include "vdu-stream.h"
 extern int putkey(char);
@@ -32,6 +33,10 @@ extern jmp_buf env;
 EM_JS_DEPS(crisp_canvas_target, "$specialHTMLTargets");
 EM_JS(void, crisp_sdl_bind_canvas, (void), {
     specialHTMLTargets['#canvas'] = Module['canvas'];
+});
+EM_JS_DEPS(crisp_audio_unlock, "$crispRemoveAudioUnlockListeners");
+EM_JS(void, crisp_sdl_remove_audio_unlock_listeners, (void), {
+    crispRemoveAudioUnlockListeners();
 });
 
 #define CRISP_SDL_CAPTURE_LIMIT (16u * 1024u * 1024u)
@@ -79,6 +84,11 @@ static const unsigned char crisp_request_counts[24][2] = {
 /* In the pinned WASM headers (bin/wasm/BBC.h) this byte is not a separate
  * object: @flags% lives in the system-variable list at byte offset 183. */
 extern int sysvar[];
+/* @hwo% is the SDL_AudioDeviceID at byte 328 in pinned bin/wasm/bbcsdl.h. */
+#define CRISP_SDL_AUDIO_DEVICE sysvar[328 / 4]
+static void crisp_close_audio_on_gui(int device) {
+    SDL_CloseAudioDevice((SDL_AudioDeviceID)(uint32_t)device);
+}
 /* @ox% and @oy% are display offsets in the pinned bin/wasm/bbcsdl.h.
  * The mailbox admits only axes 0 and 1 before dispatch. */
 static int *crisp_display_origin(int axis) {
@@ -274,6 +284,14 @@ static void crisp_request_run(void) {
             break;
         case 55: r[0] = *crisp_display_origin(a[0]); break;
         case 56: *crisp_display_origin(a[0]) = a[1]; break;
+        case 57: r[0] = CRISP_SDL_AUDIO_DEVICE; break;
+        case 58:
+            /* The @memhdc% marker in BBCSDL's SYS sends the close to the
+             * GUI thread. The device slot is cleared by the next BASIC store. */
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VI,
+                (void *)crisp_close_audio_on_gui, CRISP_SDL_AUDIO_DEVICE);
+            break;
+        case 59: CRISP_SDL_AUDIO_DEVICE = 0; break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -390,7 +408,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 7; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 8; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -424,7 +442,9 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation == 55 || operation == 56) {
+    if (operation >= 57 && operation <= 59) {
+        if (arguments != 0 || results != (operation == 57)) return -1;
+    } else if (operation == 55 || operation == 56) {
         if (operation == 55 ? arguments != 1 || results != 1 : arguments != 2 || results != 0)
             return -1;
         if (crisp_request_buffer[0] < 0 || crisp_request_buffer[0] > 1) return -1;
@@ -473,6 +493,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_dispose(void) {
     if (crisp_disposed) return;
     crisp_disposed = 1;
     crisp_sdl_stop();
+    crisp_sdl_remove_audio_unlock_listeners();
     crisp_sdl_shutdown();
     /* BBCSDL adds a window fullscreen handler outside SDL's window handler
      * table. Remove every handler belonging to this Emscripten module. */

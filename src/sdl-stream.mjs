@@ -3,7 +3,7 @@
 // the module itself is safe to import without a DOM, Node API or side effects.
 import {GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
 
-const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7]);
+const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));

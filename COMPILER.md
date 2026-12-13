@@ -1099,8 +1099,11 @@ Each linked contract identifies the required target, options and supported opera
 Both WASM targets also support literal probes for 37 IDE symbols absent from
 the pinned SDL web interpreter. The lookup returns zero and a direct call
 raises error 51 before evaluating its arguments. [Supported names and behavior](validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
-With an SDL web renderer at revision 7, both WASM targets can read and
+With an SDL web renderer at revision 7 or later, both WASM targets can read and
 assign the signed display offsets `@ox%` and `@oy%`. [Display origin](docs/compiled-graphics-abi.md#sdl-web-display-origin-revision-7-operations-5556)
+Revision 8 adds reads of the renderer's `@hwo%`, the literal
+`SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` close and
+`@hwo% = 0`. [Audio device](docs/compiled-graphics-abi.md#sdl-web-audio-device-revision-8-operations-5759)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

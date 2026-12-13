@@ -2,7 +2,7 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 7;
+export const GRAPHICS_ABI_REVISION = 8;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -31,6 +31,8 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     HOST_TEXT_WIDE: 54,
     // Revision 7: SDL web display origin. An axis is 0 for x or 1 for y.
     DISPLAY_ORIGIN_GET: 55, DISPLAY_ORIGIN_SET: 56,
+    // Revision 8: SDL web audio lifecycle. The renderer owns the device.
+    AUDIO_DEVICE_GET: 57, AUDIO_DEVICE_CLOSE: 58, AUDIO_DEVICE_CLEAR: 59,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -45,6 +47,7 @@ export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
 const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1], 54: [2, 16]};
 const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [null, 1]};
 const displayOriginCounts = {55: [1, 1], 56: [2, 0]};
+const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -53,6 +56,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (audioDeviceCounts[operation]) return 8;
     if (displayOriginCounts[operation]) return 7;
     return operation === GRAPHICS_OPERATIONS.HOST_TEXT_WIDE ? 6 : operation > 21 ? 5 : operation > 20 ? 4 : operation > 16 ? 3 : operation > 12 ? 2 : 1;
 }
@@ -72,10 +76,10 @@ export function graphicsReply(reply, count, label = 'graphics results') {
 }
 export function graphicsOperation(operation) {
     if (!Number.isInteger(operation) || operation < 1 || (operation > counts.length && !hostOSCounts[operation] &&
-        !memoryCounts[operation] && !displayOriginCounts[operation]))
+        !memoryCounts[operation] && !displayOriginCounts[operation] && !audioDeviceCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
-        displayOriginCounts[operation] ?? counts[operation - 1];
+        displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.

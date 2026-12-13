@@ -370,7 +370,7 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 6, 8, 1.5]) {
+    for (const revision of [1, 0, 6, 9, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
@@ -379,6 +379,26 @@ test('revision-one and unknown-revision SDL hosts refuse new queries before read
         assert.deepEqual(f.calls, []); assert.equal(stream.state, 'open');
         await stream.write(Uint8Array.of(65)); await stream.close(); await stream.dispose();
     }
+});
+
+test('SDL web audio lifecycle requests require revision 8 and carry no device arguments', async () => {
+    const old = requestFixture({revision: 7});
+    const oldStream = await createSDLStream(old.options);
+    for (const operation of [57, 58, 59])
+        await assert.rejects(oldStream.request(operation), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 8});
+    const stream = await createSDLStream(f.options);
+    for (const operation of [57, 58, 59])
+        await assert.rejects(stream.request(operation, [7]), /exactly 0 signed 32-bit integers/);
+    assert.deepEqual(f.calls, []);
+    assert.deepEqual(await stream.request(57), [7]);
+    assert.deepEqual(await stream.request(58), []);
+    assert.deepEqual(await stream.request(59), []);
+    assert.deepEqual(f.calls.map(({operation, args}) => [operation, args]), [[57, []], [58, []], [59, []]]);
+    await stream.dispose();
 });
 
 test('only a revision-7 web mailbox accepts ordered display-origin requests', async () => {

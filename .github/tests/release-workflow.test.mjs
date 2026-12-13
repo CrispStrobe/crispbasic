@@ -541,11 +541,12 @@ test('SDL interaction receipts distinguish missing, repeated and failed cases on
     const receipt = JSON.parse(readFileSync(new URL(
         '../../validation/ide-integrate-20261204/browser/sdl-interaction-chromium.json', import.meta.url)));
     assert.throws(() => verifySDLInteractionCases(receipt), /registered SDL interaction case count/);
-    const originCases = ['wasm32-wasi', 'wasm32-brickwright'].map(target => ({
-        name: `${target} display origin shifts mouse coordinates like the SDL interpreter`, status: 'passed'
-    }));
-    const tests = [...receipt.tests, ...originCases];
-    const expectedTests = receipt.expectedTests + originCases.length;
+    const deviceCases = ['wasm32-wasi', 'wasm32-brickwright'].flatMap(target => [
+        {name: `${target} display origin shifts mouse coordinates like the SDL interpreter`, status: 'passed'},
+        {name: `${target} audio device closes and reopens like the SDL interpreter`, status: 'passed'}
+    ]);
+    const tests = [...receipt.tests, ...deviceCases];
+    const expectedTests = receipt.expectedTests + deviceCases.length;
     verifySDLInteractionCases({expectedTests, tests: tests.toReversed()});
     assert.throws(() => verifySDLInteractionCases({expectedTests: 14, tests}), /registered SDL interaction case count/);
     assert.throws(() => verifySDLInteractionCases({expectedTests, tests: tests.slice(1)}), /exactly once/);

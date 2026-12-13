@@ -853,7 +853,7 @@ class Parser {
         // SDL route. A statement refusal, so recovery continues past it.
         this.chainRefusal = chainRefusal;
         this.hasSys = false;
-        this.hasWebDisplayOrigin = false;
+        this.webGraphicsRevision = 0;
         this.rawMemoryToken = null;
         this.prepared = prepared;
         this.i = 0;
@@ -1450,10 +1450,9 @@ class Parser {
         this.hasSys = true;
         this.graphics(t);
     }
-    webDisplayOrigin(t) {
-        this.hasWebDisplayOrigin = true;
+    webGraphics(t, operation) {
+        this.webGraphicsRevision = Math.max(this.webGraphicsRevision, graphicsOperationRevision(operation));
         this.graphics(t);
-        return webDisplayOriginAxes[t.value];
     }
     sysNameEnd(token) {
         return token.kind === 'eof' || token.kind === 'eol' ||
@@ -1483,6 +1482,22 @@ class Parser {
             this.skipSysTail();
             return {kind: 'error', code: {kind: 'number', value: '51', t},
                 value: {kind: 'string', value: 'No such system call', t}, t, endLine: this.tokens[this.i - 1].line};
+        }
+        if (this.wasmTarget && first.kind === 'string' && first.value === 'SDL_CloseAudioDevice' &&
+            this.sysNameEnd(this.tokens[this.i + 1])) {
+            this.i++;
+            for (const name of ['@hwo%', '@memhdc%']) {
+                if (!this.take(',') || this.token.kind !== 'sysvar' || this.token.value !== name)
+                    this.error('The SDL web renderer requires SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%',
+                        this.token, 'unsupported-sys-call');
+                this.i++;
+            }
+            if (!this.endStatement())
+                this.error('The SDL web audio close does not return a value or accept further arguments',
+                    this.token, 'unsupported-sys-call');
+            const operation = GRAPHICS_OPERATIONS.AUDIO_DEVICE_CLOSE;
+            this.webGraphics(t, operation);
+            return {kind: 'graphics-command', operation, args: [], t};
         }
         this.sysRoute(t);
         if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
@@ -1805,9 +1820,16 @@ class Parser {
                 return {kind: 'event-value', index: eventValue, t};
             }
             if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
-                const axis = this.webDisplayOrigin(t);
-                return {kind: 'graphics-value', name: t.value, operation: GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET,
+                const operation = GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET;
+                this.webGraphics(t, operation);
+                const axis = webDisplayOriginAxes[t.value];
+                return {kind: 'graphics-value', name: t.value, operation,
                     args: [{kind: 'number', value: String(axis), t}], endLine: t.line, t};
+            }
+            if (this.wasmTarget && t.value === '@hwo%') {
+                const operation = GRAPHICS_OPERATIONS.AUDIO_DEVICE_GET;
+                this.webGraphics(t, operation);
+                return {kind: 'graphics-value', name: t.value, operation, args: [], endLine: t.line, t};
             }
             if (Object.hasOwn(SYS_VARIABLES, t.value)) {
                 // A renderer handle: meaningful only as a value passed back
@@ -2715,9 +2737,21 @@ class Parser {
             // The renderer's audio device handle (W1c) and display origin,
             // zoom and pan: 32-bit variables in the renderer.
             if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
-                const axis = this.webDisplayOrigin(t);
+                this.webGraphics(t, GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET);
+                const axis = webDisplayOriginAxes[t.value];
                 this.i += 2;
                 return {kind: 'sys-variable-set', originAxis: axis, value: this.expression(), t};
+            }
+            if (this.wasmTarget && t.value === '@hwo%') {
+                this.i += 2;
+                if (this.token.kind !== 'number' || this.token.value !== '0')
+                    this.error('The SDL web renderer only allows @hwo% = 0', this.token, 'unsupported-system-variable');
+                this.i++;
+                if (!this.endStatement())
+                    this.error('The SDL web renderer only allows @hwo% = 0', this.token, 'unsupported-system-variable');
+                const operation = GRAPHICS_OPERATIONS.AUDIO_DEVICE_CLEAR;
+                this.webGraphics(t, operation);
+                return {kind: 'graphics-command', operation, args: [], t};
             }
             this.sysRoute(t, 'unsupported-system-variable');
             this.i += 2;
@@ -6795,7 +6829,7 @@ typedef long double cb_real;
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken ? {memoryProfile: 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
-            ...(parser.hasWebDisplayOrigin ? {graphicsRevision: graphicsOperationRevision(GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET)} : {}),
+            ...(parser.webGraphicsRevision ? {graphicsRevision: parser.webGraphicsRevision} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),
             ...(parser.hasLibraries ? {libraries: link.units.map(unit => ({install: unit.keys, filename: unit.filename, sha256: unit.sha256,
                 definitions: parser.definitions.filter(def => libraryUnitOf(def.t.line) === link.units.indexOf(unit) && !def.key)

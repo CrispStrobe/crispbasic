@@ -43,7 +43,8 @@ test('SYS, SYS() and the renderer handles refuse on every route without the nati
         refusal('x%=1\nSYS "SDL_free", 0\n', options, 'unsupported-sys-call', 2, 1, reason);
         refusal('PRINT SYS("SDL_malloc")\n', options, 'unsupported-sys-call', 1, 7, reason);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7, reason);
-        refusal('PRINT @hwo%\n', options, 'unsupported-system-variable', 1, 7, reason);
+        if (!['wasm32-wasi', 'wasm32-brickwright'].includes(options.target))
+            refusal('PRINT @hwo%\n', options, 'unsupported-system-variable', 1, 7, reason);
     }
 });
 
@@ -284,6 +285,25 @@ test('WASM display origin uses signed integer stores and revision 7 without enab
         refusal('@ox% += 1\n', options, 'unsupported-system-variable', 1, 1);
         refusal('@zoom% = 32768\n', options, 'unsupported-system-variable', 1, 1);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7);
+    }
+});
+
+test('WASM admits only the SDL renderer audio device lifecycle at revision 8', () => {
+    const source = '@ox%=0\nPRINT @hwo%\nIF @hwo% SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% : @hwo%=0\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsRevision, 8);
+        assert.equal(metadata.sysProvider, undefined);
+        assert.match(c, /cb_platform_graphics_request\(57, NULL, 0,[^;]+, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(58, NULL, 0, NULL, 0\)/);
+        assert.match(c, /cb_platform_graphics_request\(59, NULL, 0, NULL, 0\)/);
+        refusal('@hwo%=1\n', options, 'unsupported-system-variable', 1, 7);
+        refusal('@hwo%=0+1\n', options, 'unsupported-system-variable', 1, 8);
+        refusal('PRINT @memhdc%\n', options, 'unsupported-system-variable', 1, 7);
+        refusal('SYS "SDL_CloseAudioDevice", 2, @memhdc%\n', options, 'unsupported-sys-call', 1, 29);
+        refusal('SYS "SDL_CloseAudioDevice", @hwo%, @memhdc% TO result%\n', options, 'unsupported-sys-call', 1, 45);
+        refusal('SYS "SDL_CloseAudioDevice", @hwo%\n', options, 'unsupported-sys-call', 1, 34);
     }
 });
 

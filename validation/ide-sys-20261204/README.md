@@ -131,6 +131,44 @@ targets. Its WASI recovery inventory went from 309 diagnostics to 305.
 The SDLIDE first refusal is still PAGE/HIMEM at 17:1. Both native C
 outputs matched the previous audit byte for byte.
 
+## SDL web audio device
+
+The pinned SDL web interpreter opens a device on `SOUND`. The
+TouchIDE close statement leaves `@hwo%` intact until the next BASIC
+assignment clears it. A later `SOUND` opens a device again. Revision 8
+preserves this sequence on both compiled WASM targets.
+
+Headless Chromium 149 on Linux x86-64 ran the interpreter and both
+compiled targets against a fresh Emscripten 3.1.64 runtime. Each run
+opened and disconnected two real WebAudio processors, matched the BASIC
+output byte for byte, and released the renderer's input listeners.
+Both sound-output cases and both display-origin cases also passed.
+
+TouchIDE's first refusal on both WASM targets moved to `@panx%` at
+70:1. The WASI recovery inventory went from 305 to 302 diagnostics.
+SDLIDE's first refusal remains PAGE/HIMEM at 17:1. The native C
+outputs matched the previous audit byte for byte.
+
+## SDL web audio device
+
+The revision-8 mailbox supports TouchIDE's literal
+`SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` call, reads of `@hwo%`
+and the explicit reset `@hwo% = 0`. The close runs on the browser GUI thread
+and preserves the slot until the BASIC reset. The mailbox owns the device
+ID and validates the three zero-argument request shapes.
+
+Headless Chromium 149 on Linux x86-64 ran the pinned SDL interpreter and
+both compiled WASM targets. Each opened, closed, reopened and closed the
+SDL output device. Each emitted the same bytes and created and disconnected
+two Web Audio processors. Disposing either renderer removed all recorded
+input listeners. The web pack now cleans up its own audio-resume listeners
+when the context changes or the display is disposed.
+
+TouchIDE's first refusal on both WASM routes is now `@panx%` at 70:1.
+Its WASI recovery inventory went from 305 diagnostics to 302. SDLIDE's
+first refusal remains PAGE/HIMEM at 17:1. Both native C outputs were
+byte-identical to the previous audit.
+
 ## Open
 
 - **Linux.** The VPS has no SDL2 development packages (`libsdl2-dev`,
