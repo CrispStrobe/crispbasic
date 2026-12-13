@@ -105,6 +105,11 @@ evaluating their arguments. Both compiled WASM targets agree with the
 reference on each lookup and on both errors. The compiled fixture makes
 zero graphics requests.
 
+Both browser cases passed in headless Chromium 149 on Linux x86-64
+against a fresh SDL web runtime built with Emscripten 3.1.64. A separate
+headless Chromium 151 run on macOS ARM64 matched the fresh interpreter's
+output to both compiled fixtures byte for byte.
+
 The first TouchIDE refusal on both WASM targets moved to `@ox%` at 37:24.
 The WASI inventory narrowed from 323 to 309 diagnostics for TouchIDE and
 from 800 to 730 for SDLIDE, including linked libraries. The audit still

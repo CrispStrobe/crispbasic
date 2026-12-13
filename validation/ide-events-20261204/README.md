@@ -85,6 +85,15 @@ BBCSDL interpreter and compiled runs all reported `1:0:1`, `2:0:1` and
 `3:0:1`. Each main-loop iteration completed outside the handler, and
 the deepest observed handler was one frame.
 
+A subsequent headless Chromium run under load completed all three
+iterations with depth zero between ticks. The reference reached nesting
+depth four in the WASI comparison and two in the Brickwright comparison.
+Both compiled runs kept a peak depth of one. The browser check now
+requires three completed iterations in both runs and verifies the
+compiled depth separately. The other event cases still compare exact
+output bytes with the reference. Both focused event cases passed in
+headless Chromium 149 on Linux x86-64 against a fresh SDL web pack.
+
 | Renderer and compiled target | Pixel reads | Delivered ticks | Empty polls | Observation window |
 |---|---:|---:|---:|---:|
 | Native SDL pipe on macOS ARM64, dummy display | 6 | 3 | 0 | — |
