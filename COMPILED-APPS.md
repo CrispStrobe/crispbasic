@@ -6,10 +6,12 @@ receipt. This is the first supplier slice of **CBAPP-00** in the
 [compiled application roadmap](COMPILED-APP-ROADMAP.md).
 
 The current profile is `bbc-aot-v1`, with `linux-x64`, `binary64` numbers and
-Latin-1 BASIC strings. **Standalone graphical app linking and packaging are
-still unavailable.** C emission can use the existing development graphics
+Latin-1 BASIC strings. **Distributable graphical app packages remain
+unavailable.** C emission can use the existing development graphics
 interface or the [direct C callback interface](docs/compiled-app-host.md).
-The SDL provider, complete app lifetime and distributable package remain
+A [Linux SDL development builder](docs/compiled-app-sdl.md) now links a
+native executable for drawing/readback with system SDL dependencies.
+Input/audio, complete app lifetime and distributable packages remain
 CBAPP-01 through CBAPP-03.
 
 ## Try the checked example

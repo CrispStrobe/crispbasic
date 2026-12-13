@@ -59,9 +59,11 @@ For the developing Brickwright-to-native-app route,
 [`crispbasic app check`](COMPILED-APPS.md) validates an explicit application
 profile, source capabilities and resource hashes. `app emit-c` produces C
 and an input receipt; [`--host direct-c-v1`](docs/compiled-app-host.md) adds
-a callable entry and a versioned C provider header. Standalone graphical
-app linking and packaging remain
-the next steps in the [application roadmap](COMPILED-APP-ROADMAP.md).
+a callable entry and a versioned C provider header. The
+[Linux SDL development host](docs/compiled-app-sdl.md) links a native drawing
+and readback executable with system SDL dependencies. Input/audio, reusable
+instances and distributable graphical packages remain in the
+[application roadmap](COMPILED-APP-ROADMAP.md).
 
 ## Electron-inspired starter programs
 

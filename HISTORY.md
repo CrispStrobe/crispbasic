@@ -1,6 +1,25 @@
 # CrispBASIC development history
 
-This history covers the compiler, runtime and delivery work recorded through 10 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
+This history covers the compiler, runtime and delivery work recorded through 13 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
+
+## Compiled SDL renderer on 13 December 2026
+
+The [development host](docs/compiled-app-sdl.md) links a Linux x64 graphical
+ELF from generated BASIC and the pinned BBCSDL renderer, without interpreter
+code, an interpreted request dispatcher or a scripting runner. It extracts
+only the required bitmap font tables, owns renderer state and uses the
+existing software-renderer patches. Build receipts preserve source and font
+digests, notices, link maps, symbols and resolved library identities.
+
+The compiled worker and main-thread display share a bounded synchronous
+mailbox. Window close cancels compute loops or pending readback, wakes the
+callback, and joins the worker before renderer destruction. Qualification
+compares complete RGB frames, exact VDU bytes and readback with the pinned
+interpreter and checks lifetime under AddressSanitizer. These are Linux
+dummy/software results; actual desktop interaction, input/audio, reusable
+instances and package delivery remain separate acceptance tasks.
+
+[Execution record](validation/compiled-app-sdl-20261213/README.md)
 
 ## Inline assembly on 10 December 2026
 
