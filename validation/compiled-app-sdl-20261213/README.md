@@ -109,7 +109,15 @@ the individual executable/capture commands are described in the
 [development host guide](../../docs/compiled-app-sdl.md).
 
 The source and native host regression suites and workflow contract tests
-remain separate from the 16 renderer qualification tests. A local broad
-source run recorded one existing DODGEMS test-process failure under concurrent
-load; its four cases passed immediately in isolation. No assembler code or
-test expectation was changed to accommodate that result.
+remain separate from the 16 renderer qualification tests. On the integrated
+source, **875 source tests passed with four expected external/platform skips**,
+all **52 direct/native app tests passed**, and all **122 workflow contract
+tests passed**. [regressions.json](regressions.json) identifies the commands,
+counts and complete-log digests.
+
+Earlier concurrent source runs recorded test-process failures in DODGEMS,
+the corpus audit and two Starter suites. All affected cases passed in
+isolation. The final complete source run used one test-file worker and a
+512 MiB V8 heap limit and passed without changing assembler, corpus or
+Starter code or test expectations. The failure cause was not established;
+this local execution configuration is distinct from hosted CI qualification.
