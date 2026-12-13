@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// The compiled WASM memory profile uses BASIC addresses. Only the modeled
+// static words and @dir$ storage are addressable through indirection.
+export const wasmMemoryLayout = String.raw`
+#define CB_WASM_PAGE INT64_C(0x31C00)
+#define CB_WASM_STATIC_BASE INT64_C(0x10000)
+#define CB_WASM_DIRECTORY_DESCRIPTOR INT64_C(0x10100)
+#define CB_WASM_DIRECTORY_BYTES (CB_WASM_PAGE - INT64_C(0x500))
+static int64_t cb_wasm_address(cb_value value) {
+    if (value.string) {
+        cb_release(value);
+        cb_fail("type mismatch: address must be numeric");
+    }
+    return cb_as_int64(value);
+}
+`;
+
+export const wasmMemoryProfileRuntime = String.raw`
+/* Pinned BBCSDL WASM layout, bin/wasm/bbcsdl.h and include/version.h.
+ * PAGE starts above the accumulator and working buffers. HIMEM tracks
+ * the BASIC ceiling independently of the generated program's C heap. */
+static int64_t cb_wasm_himem = CB_WASM_PAGE + INT64_C(0x2000000);
+static int64_t cb_memory_page(void) { return CB_WASM_PAGE; }
+static int64_t cb_memory_himem_value(void) { return cb_wasm_himem; }
+#ifdef CB_HAS_LIBRARIES
+static int64_t cb_library_current_himem(void) { return cb_memory_himem_value(); }
+#endif
+static void cb_memory_set_himem(int64_t request) {
+    int64_t aligned = request & ~INT64_C(3);
+    if (aligned < CB_WASM_PAGE + 512 || aligned > INT64_C(0x3000000))
+        cb_basic_error(0, cb_string_value((const unsigned char *)"No room", 7));
+    cb_wasm_himem = aligned;
+#ifdef CB_HAS_LIBRARIES
+    cb_library_himem((uint64_t)aligned);
+#endif
+}
+`;
+
+export const wasmDirectoryRuntime = String.raw`
+/* The five host strings are read normally until code takes @dir$'s address.
+ * The directory descriptor stores its data offset and length separately. */
+static unsigned char cb_wasm_directory_bytes[256];
+static int32_t cb_wasm_directory_length;
+static void cb_wasm_directory_init(void) {
+    cb_value value;
+    const cb_string *text;
+    if (cb_wasm_directory_ready) return;
+    value = cb_host_string(2);
+    text = cb_text(value);
+    if (text->length >= sizeof cb_wasm_directory_bytes) {
+        cb_release(value);
+        cb_fail("string too long");
+    }
+    memcpy(cb_wasm_directory_bytes, text->data, text->length);
+    cb_wasm_directory_length = (int32_t)text->length;
+    cb_release(value);
+    cb_wasm_directory_ready = 1;
+}
+static cb_value cb_wasm_directory_value(void) {
+    return cb_string_value(cb_wasm_directory_bytes, (size_t)cb_wasm_directory_length);
+}
+static int64_t cb_wasm_directory_address(int data) {
+    cb_wasm_directory_init();
+    return data ? CB_WASM_DIRECTORY_BYTES : CB_WASM_DIRECTORY_DESCRIPTOR;
+}
+static size_t cb_wasm_directory_index(int64_t address) {
+    if (address < CB_WASM_DIRECTORY_BYTES || address >= CB_WASM_DIRECTORY_BYTES + (int64_t)sizeof cb_wasm_directory_bytes)
+        cb_fail("WASM string indirection requires an address in the @dir$ slot");
+    cb_wasm_directory_init();
+    return (size_t)(address - CB_WASM_DIRECTORY_BYTES);
+}
+static cb_value cb_wasm_string_peek(int64_t address) {
+    const size_t index = cb_wasm_directory_index(address);
+    const unsigned char *start = cb_wasm_directory_bytes + index;
+    const unsigned char *end = memchr(start, 13, sizeof cb_wasm_directory_bytes - index);
+    if (!end) cb_fail("WASM indirect string has no CR inside the @dir$ slot");
+    return cb_string_value(start, (size_t)(end - start));
+}
+static void cb_wasm_string_poke(int64_t address, cb_value value) {
+    const size_t index = cb_wasm_directory_index(address);
+    const cb_string *text = cb_text(value);
+    if (text->length >= sizeof cb_wasm_directory_bytes - index) cb_fail("string too long");
+    memcpy(cb_wasm_directory_bytes + index, text->data, text->length);
+    cb_wasm_directory_bytes[index + text->length] = 13;
+}
+`;
+
+export function wasmWordRuntime(directory) {
+    return String.raw`
+static cb_var *cb_raw_static_binding(int index);
+static cb_var *cb_wasm_static_word(int64_t address) {
+    if (address < CB_WASM_STATIC_BASE || address > CB_WASM_STATIC_BASE + 26 * 4 || (address & 3))
+        cb_fail("WASM word indirection requires an aligned static variable or @dir$ descriptor field");
+    return cb_raw_static_binding((int)((address - CB_WASM_STATIC_BASE) / 4));
+}
+static cb_value cb_wasm_word_peek(int64_t address) {
+${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
+        cb_wasm_directory_init();
+        return cb_integer_value(address == CB_WASM_DIRECTORY_DESCRIPTOR ? CB_WASM_DIRECTORY_BYTES : cb_wasm_directory_length);
+    }
+` : ''}    return cb_get(cb_wasm_static_word(address));
+}
+static void cb_wasm_word_poke(int64_t address, cb_value value) {
+    if (value.string) cb_fail("type mismatch in assignment");
+${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
+        cb_var checked = {1, 0, {0}};
+        cb_wasm_directory_init();
+        cb_set(&checked, value);
+        if (checked.value.whole < 0 || checked.value.whole > 255)
+            cb_fail("WASM @dir$ descriptor length must be between 0 and 255");
+        cb_wasm_directory_length = (int32_t)checked.value.whole;
+        return;
+    }
+` : ''}    cb_set(cb_wasm_static_word(address), value);
+}
+`;
+}

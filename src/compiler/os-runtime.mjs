@@ -524,7 +524,8 @@ static void cb_os_command(cb_value value) {
 `;
 
 /* Host strings and @platform%. Selector numbers are operation 41's. */
-export const hostValueRuntime = String.raw`
+export function hostValueRuntime(wasmDirectory = false) {
+    return String.raw`
 static int cb_os_argc;
 static char **cb_os_argv;
 #if defined(CB_OS_NATIVE) && !defined(_WIN32)
@@ -692,9 +693,11 @@ static int32_t cb_host_local_platform(void) {
 }
 #endif
 /* @lib$ 1, @dir$ 2, @usr$ 3, @tmp$ 4, @cmd$ 5. A graphics program reads the
- * SDL host's directories; a native one keeps its own @dir$ and @cmd$. */
+ * SDL host's directories; a native one keeps its own @dir$ and @cmd$. */${wasmDirectory ? String.raw`
+static int cb_wasm_directory_ready;
+static cb_value cb_wasm_directory_value(void);` : ''}
 static cb_value cb_host_string(int32_t selector) {
-#ifdef CB_HAS_SYSSTR
+${wasmDirectory ? '    if (selector == 2 && cb_wasm_directory_ready) return cb_wasm_directory_value();\n' : ''}#ifdef CB_HAS_SYSSTR
     /* Once the program has the strings' addresses, their descriptors and
      * slots are the values (PTR(@dir$), ^@dir$). */
     if (cb_sysstr_ready) return cb_sysstr_value(selector);
@@ -733,6 +736,7 @@ static cb_value cb_host_platform(void) {
 #endif
 }
 `;
+}
 
 /* The reference creates @usr$ at start-up; a native console program that
  * reads @usr$ does the same before its first statement. */

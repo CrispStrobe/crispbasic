@@ -546,6 +546,7 @@ test('SDL interaction receipts distinguish missing, repeated and failed cases on
         {name: `${target} display pan and zoom match the SDL interpreter`, status: 'passed'},
         {name: `${target} window fullscreen and VDU fields match the SDL interpreter`, status: 'passed'},
         {name: `${target} locked directory sort and EVAL match the SDL interpreter`, status: 'passed'},
+        {name: `${target} BASIC memory bounds and directory descriptor match the SDL interpreter`, status: 'passed'},
         {name: `${target} audio device closes and reopens like the SDL interpreter`, status: 'passed'}
     ]);
     const tests = [...receipt.tests, ...deviceCases];

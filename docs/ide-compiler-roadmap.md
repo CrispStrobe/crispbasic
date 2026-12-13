@@ -229,12 +229,14 @@ The browser provider also handles TouchIDE's audio device close and clear.
 The mailbox reads and writes the renderer's pan and zoom slots. Revision
 10 adds the window flags and fullscreen calls and scalar VDU fields used
 by TouchIDE. A default browser audit reaches the file-open expression at
-115:6. With `npm run audit:ide -- --browser-file-io` the audit reaches the
-address of `A%` in the static-word reset at 353:11 on both WASM targets.
-SDLIDE reaches its PAGE/HIMEM
-boundary at 17:1 on both.
+115:6. With `npm run audit:ide -- --browser-file-io` it reaches `CHAIN`
+at 358:24. Both WASM routes compile SDLIDE's initial `HIMEM` assignment
+and reach `SDL_SetWindowTitle` at 49:1. The memory profile covers static
+words and the launch directory descriptor, leaving the renderer handoff
+as TouchIDE's next boundary.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
+[WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 Build native calls on the qualified memory contract. Define
 argument/result types, calling conventions, integer/pointer conversions,

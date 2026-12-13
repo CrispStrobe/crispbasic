@@ -35,6 +35,28 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const memoryCase = 'BASIC memory bounds and directory descriptor match the SDL interpreter';
+sources.set('memory-directory', `p%=PAGE
+PRINT ;HIMEM-PAGE;":";(^Z%-^A%)
+HIMEM=PAGE+&1000000+3.75
+PRINT ;HIMEM-PAGE;":";(p%=PAGE)
+A%=-1024 : M%=7 : Z%=255 : @%=&90A
+PRINT ;!^A%;":";!^M%;":";!^Z%
+FOR p%%=^A% TO ^Z% STEP 4 : !p%%=0 : NEXT
+PRINT ;A%;":";M%;":";Z%;":";@%
+!^A%+=7 : A%+=1
+PRINT ;!^A%
+len%=LEN(@dir$)
+dir$="/tmp/touchide-probe/"
+$PTR(@dir$)=dir$
+PRINT ;(LEN(@dir$)=len%);":";(!(^@dir$+4)=len%)
+!(^@dir$+4)=LEN(dir$)
+PRINT "["+@dir$+"]";":";(EVAL("@dir$")=dir$);":";($PTR(@dir$)=dir$)
+p%=PAGE
+HIMEM=HIMEM+4 : HIMEM=PAGE+&2000000
+PRINT ;HIMEM-PAGE;":";(p%=PAGE)
+END
+`);
 const sortCase = 'locked directory sort and EVAL match the SDL interpreter';
 const sortFixture = 'directory-sort-eval';
 const sortFixturePath = 'validation/ide-e2e-20261204/fixtures/touchide-directory-sort.bas.txt';
@@ -203,7 +225,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
     'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
-    'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
+    'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
 const fingerprints = async () => Promise.all(sourcePaths.map(async path => {
     const bytes = await readFile(join(root, path)); return {path, bytes: bytes.length, sha256: digest(bytes)};
 }));
@@ -785,6 +807,26 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.ok(requests.every(request => request.args.length === 0));
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
+        released(record.cleanup, fixture);
+    });
+
+    verify(`${target} ${memoryCase}`, async (record, t) => {
+        const fixture = 'memory-directory';
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await finished(reference);
+        const output = Buffer.from(expected.stdout).toString('latin1');
+        assert.equal(output, ['33554432:100', '16777216:-1', '-1024:7:255', '0:0:0:2314', '8', '-1:-1',
+            '[/tmp/touchide-probe/]:-1:-1', '33554432:-1', ''].join('\r\n'));
+        await bounded(reference.evaluate(() => disposeDisplay()), 'BASIC memory reference disposal');
+
+        const page = await open(t, fixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        const hostReads = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.HOST_TEXT && request.args[1] === 0);
+        assert.deepEqual(hostReads.map(request => request.args[0]), [2, 2]);
+        record.memory = {output, hostReads};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'BASIC memory display disposal');
         released(record.cleanup, fixture);
     });
 

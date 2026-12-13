@@ -216,3 +216,23 @@ not a compiler refusal.
 - **TouchIDE native:** no compile-time refusals. Running the full IDE
   interactively, including its font resources, is outside this item.
 - **`ERL` after CHAIN** is a declared difference (see above).
+
+## Browser handoff reference
+
+The December 13 headless Chromium 151 probe ran on macOS ARM64 using the
+pinned SDL web interpreter. The parent caught error 214 from an absent
+file, then successfully chained a tokenized `.bbc` in the virtual
+filesystem using an extensionless path. The statement following `CHAIN`
+did not execute. The child printed the following inherited values.
+
+| State | Child value |
+| --- | --- |
+| `A%`, `Z%`, `@%` | `123`, `-7`, `2314` |
+| `ERR` | `214` |
+| `@dir$` | `/tmp/touchide-probe/` |
+| `HIMEM - PAGE` | `33554432` |
+
+The compiled WASM profile now supplies the static-word, directory and
+HIMEM state before this statement. The next implementation step is the
+browser renderer transfer and its failure reply, with the compiled caller
+able to continue after a failed transfer.

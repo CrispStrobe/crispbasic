@@ -1048,8 +1048,8 @@ integer-conversion rules feed this same signed-32 mapping.
 
 ### PAGE and HIMEM (hosted memory profile 1)
 
-`PAGE` and `HIMEM` reads and `HIMEM = expression` compile only for the
-native target with `native-bbcsdl` numbers. A program that uses them reserves
+On the native target with `native-bbcsdl` numbers, a program that uses
+`PAGE`, `HIMEM` or `HIMEM = expression` reserves
 an address range for itself without access rights. Its layout follows the
 pinned SDL interpreter: `PAGE` is the base plus `&31C00`, `HIMEM` starts at
 `PAGE + &2000000`, and the range is `&100000000` bytes on 64-bit hosts and
@@ -1066,12 +1066,24 @@ as a 32-bit offset from the base, as the interpreter's `heapptr` is.
 
 The compiled program's variables, arrays and strings live in host storage
 outside the range, so `END` equals `PAGE` and lowering `HIMEM` does not limit
-them. Two reference results therefore do not carry over: a request just
-above `PAGE` that would cut into the interpreter's own program and heap, and
-a later `DIM` that would exceed the lowered `HIMEM` (error 11, `DIM space`, in
-the reference). Both succeed in compiled code. `PAGE =`, `LOMEM`, `TOP`, `END` as a value, indirection and
-every other route refuse with `unsupported-memory-profile` or their earlier
-diagnostic. Evidence: [validation/ide-himem-20261204](validation/ide-himem-20261204/README.md).
+them. A request at or above `PAGE + 512` can therefore fit even when the
+interpreter's program and heap would occupy that space. The native raw-memory
+runtime adds allocations and indirection inside the reserved region.
+[Native PAGE and HIMEM evidence](validation/ide-himem-20261204/README.md)
+
+### WASM memory profile
+
+On `wasm32-wasi` and `wasm32-brickwright`, profile 2 gives the compiled
+program logical BASIC addresses. `PAGE` is `&31C00`, `HIMEM` starts at
+`PAGE + &2000000`, and `HIMEM =` aligns down to four bytes. Its range is
+`PAGE + 512` through `&3000000`. The generated program keeps its C heap,
+stack and arrays in its existing linear-memory budget.
+
+Unary `!` reads or writes `@%` and `A%` through `Z%` by their aligned word
+addresses. With the SDL web graphics host, `PTR(@dir$)` addresses a
+256-byte slot for unary `$`, while `^@dir$ + 4` addresses its length word.
+Writing bytes and updating the descriptor length are separate operations.
+[WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries
 

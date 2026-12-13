@@ -35,11 +35,9 @@ for (const [name, statement] of forbidden) {
 }
 
 // Raw memory exists only in hosted memory profile 1 (native target with
-// native-bbcsdl numbers); every other route refuses it at the source line.
+// native-bbcsdl numbers). The WASM profile admits a bounded set of addresses.
 for (const [name, statement] of [
-    ['word indirection', 'PRINT !address%'],
     ['byte indirection', 'PRINT ?address%'],
-    ['string indirection', 'PRINT $address%'],
     ['memory DIM', 'DIM memory% 100']
 ]) {
     test(`compiler refuses ${name} outside hosted memory profile 1`, () => {

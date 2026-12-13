@@ -36,15 +36,15 @@ test('operation 80 is a revision-5 byte operation with one result', () => {
 test('CHAIN and RUN name$ need the native graphics pipe; bare RUN stays refused', () => {
     refusal('PRINT 1\nCHAIN "x"\n', {target: 'native'}, 'unsupported-chain', 2, 1, /needs the native graphics pipe/);
     refusal('CHAIN "x"\n', {target: 'native', allowFileIO: true}, 'unsupported-chain', 1, 1, /needs the native graphics pipe/);
-    refusal('CHAIN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /wasm32-wasi has no such renderer/);
-    refusal('RUN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /^c\.bas:1:1: RUN runs the chained program/);
+    refusal('CHAIN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /SDL web renderer has no program-transfer operation/);
+    refusal('RUN "x"\n', {target: 'wasm32-wasi'}, 'unsupported-chain', 1, 1, /^c\.bas:1:1: RUN needs browser program transfer/);
     refusal('RUN\n', graphics, 'forbidden-feature', 1, 1, /RUN restarts the program/);
     refusal('IF X% RUN ELSE PRINT\n', graphics, 'forbidden-feature', 1, 7, /RUN restarts/);
     for (const source of ['CHAIN "x"\n', 'RUN "x"+".bbc"\n', 'a$="x":CHAIN a$\n'])
         assert.match(compileSource(source, graphics).c, /cb_chain\(/);
 });
 
-test('PTR() and ^ of the host strings are hosted memory profile 1 forms', () => {
+test('native models all host string slots and WASM models the directory slot', () => {
     const c = compileSource('$PTR(@dir$) = "x" : !(^@dir$+4) = 1\nPRINT @dir$\n', graphics).c;
     assert.match(c, /#define CB_HAS_SYSSTR 1/);
     assert.match(c, /cb_sysstr_ptr\(2\)/);
@@ -52,6 +52,15 @@ test('PTR() and ^ of the host strings are hosted memory profile 1 forms', () => 
     refusal('PRINT PTR(@dir$)\n', {target: 'native', numericProfile: 'binary64'}, 'unsupported-memory-profile', 1, 7, /PTR\(\) needs hosted memory profile 1/);
     refusal('PRINT ^@lib$\n', {target: 'wasm32-wasi'}, 'unsupported-memory-profile', 1, 7, /address-of \^ needs/);
     refusal('PRINT PTR(@vdu%)\n', graphics, 'unsupported-system-variable', 1, 11, /PTR of system variable @vdu%/);
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {metadata, c} = compileSource('$PTR(@dir$)="x" : !(^@dir$+4)=1 : PRINT @dir$\n', {target});
+        assert.equal(metadata.memoryProfile, 2);
+        assert.equal(metadata.graphicsRevision, 5);
+        assert.match(c, /cb_wasm_directory_address\(1\)/);
+        assert.match(c, /cb_wasm_directory_address\(0\)/);
+        assert.match(c, /cb_wasm_directory_ready\) return cb_wasm_directory_value\(\)/);
+        assert.doesNotMatch(c, /#define CB_HAS_SYSSTR|#define CB_HAS_RAW_MEMORY/);
+    }
 });
 
 // ---------------------------------------------------------------------------

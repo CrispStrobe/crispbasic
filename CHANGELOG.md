@@ -21,8 +21,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   device lifecycle in the SDL web renderer. Add window flags, browser
   fullscreen and selected VDU fields. Support TouchIDE's directory sort
   through the locked sortlib and evaluate its virtual directory names
-  through `EVAL`. With browser file I/O enabled, the unchanged TouchIDE
-  audit reaches the static-word reset before launching a program.
+  through `EVAL`. Add the WASM `PAGE` and `HIMEM` profile, static-word
+  indirection and the `@dir$` descriptor. With browser file I/O enabled,
+  the unchanged TouchIDE audit reaches `CHAIN`, and SDLIDE reaches its
+  window title call.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

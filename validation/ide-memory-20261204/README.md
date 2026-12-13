@@ -18,11 +18,12 @@ code is incorporated.
 
 ### Routes
 
-Raw memory exists only where PAGE and HIMEM do: the native target with
+The full raw-memory runtime uses the native target with
 `native-bbcsdl` numbers (hosted memory profile 1, see
-[ide-himem-20261204](../ide-himem-20261204/README.md)). Every other route
-refuses the first raw form with `unsupported-memory-profile` and its own
-reason, for example `indirection needs hosted memory profile 1; wasm32-wasi
+[ide-himem-20261204](../ide-himem-20261204/README.md)). The WASM targets
+admit the [bounded memory profile below](#wasm-memory-profile). Other raw
+forms on those routes still receive `unsupported-memory-profile`, for
+example `DIM of a memory block needs hosted memory profile 1; wasm32-wasi
 has no reserved native address range`. The feature word is `indirection`,
 `address-of ^`, `PTR()` or `DIM blocks`.
 
@@ -337,3 +338,44 @@ on Linux x86-64 with `node validation/ide-memory-20261204/oracles/memory-probe.m
 after building the pinned native console. The reference executable used here
 had SHA-256 `6b677b4682056b06834e9e6b6b7ef9c821f4059b76780583203f85e05d8ad436`.
 Run `node --test tests/compiler-raw-memory-core.test.mjs` to replay it.
+
+## WASM memory profile
+
+Both WASM targets use logical BASIC addresses for `PAGE`, `HIMEM` and
+the addressable fields below in programs compiled without a guest
+assembler. The profile keeps the ordinary WASM linear
+memory budget. `HIMEM` starts 32 MiB above `PAGE`, aligns down to four
+bytes, and accepts `PAGE + 512` through `&3000000`. That range uses the
+compiled program's empty BASIC heap, with the C program and variables
+stored separately. Raising `HIMEM` above an installed library's base
+discards its linked definitions through the existing library runtime.
+
+| Address | Access |
+| --- | --- |
+| `^@%`, `^A%` through `^Z%` | Aligned `!` reads and writes to the actual compiled static bindings |
+| `PTR(@dir$)` through the end of its 256-byte slot | `$` reads a CR-terminated string and `$... =` writes bytes followed by CR |
+| `^@dir$` | `!` reads the slot address |
+| `^@dir$ + 4` | `!` reads and writes the directory descriptor's length, from 0 to 255 |
+
+The SDL web host supplies the initial directory text when the program
+first addresses its slot. After that, direct reads and `EVAL("@dir$")`
+use the local descriptor. Unsupported addresses receive an explicit
+runtime error. The directory slot detects a missing CR and rejects writes
+that would extend past the slot. Word stores apply checked signed 32-bit
+conversion.
+
+Headless Chromium 151 on macOS ARM64 compared both compiled routes with
+the pinned SDL web interpreter. The output matched byte for byte through
+the 16 MiB aligned ceiling, reset of `A%` through `Z%`, a compound word
+store, the separate bytes and length updates to `@dir$`, and the 32 MiB
+ceiling. Direct WASM executions checked 11 limit and error cases on each
+target, including fatal ceiling violations, out-of-range word stores,
+unaligned addresses and directory slot overflow.
+
+Both locked-source audits emitted two native C files identical to the
+previous audit. SDLIDE's first WASM refusal moved from `HIMEM` at 17:1 to
+`SDL_SetWindowTitle` at 49:1. TouchIDE's file-enabled WASM audit moved
+from `^A%` at 353:11 to `CHAIN` at 358:24. Its WASI recovery inventory
+fell from 128 to 111 diagnostics, and SDLIDE's fell from 314 to 269,
+including linked library code.
+[Browser CHAIN reference](../ide-chain-20261204/README.md#browser-handoff-reference)
