@@ -9,6 +9,7 @@ import path from 'node:path';
 import {describe, test} from 'node:test';
 import {createWasmSession} from '../index.mjs';
 import {compileSource} from '../src/compiler/index.mjs';
+import {compileTokenizedSource} from '../src/tokenized-compile.mjs';
 import {buildExtendedCompiledC} from '../src/compiler-extended-targets.mjs';
 import {resolveToolCommand} from '../src/toolchain-command.mjs';
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
@@ -27,15 +28,25 @@ const descriptorOracle = JSON.parse(await readFile(new URL(
     '../validation/ide-memory-20261204/oracles/reference-crisp-darwin-arm64.json', import.meta.url), 'utf8'));
 const descriptorMoves = descriptorOracle.results.filter(fixture => fixture.id.startsWith('descriptor-shift-'));
 
-async function run(t, target, fixture) {
+async function build(t, target, c) {
     const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-wide-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
     const sourcePath = path.join(directory, 'program.c'), output = path.join(directory, 'program.wasm');
-    await writeFile(sourcePath, compileSource(fixture.source, {target, filename: `${fixture.id}.bas`}).c);
+    await writeFile(sourcePath, c);
     await buildExtendedCompiledC({sourcePath, target, output, cc: compiler});
-    const result = await runCompiledWasm(await readFile(output));
+    return readFile(output);
+}
+
+async function run(t, target, fixture) {
+    const compiled = compileSource(fixture.source, {target, filename: `${fixture.id}.bas`});
+    const result = await runCompiledWasm(await build(t, target, compiled.c));
     assert.equal(result.exitCode, 0, Buffer.from(result.stderr ?? []).toString());
     return Buffer.from(result.stdout);
+}
+
+function record(line, ...parts) {
+    const body = Buffer.concat(parts.map(part => typeof part === 'number' ? Buffer.of(part) : Buffer.from(part, 'latin1')));
+    return Buffer.concat([Buffer.of(body.length + 4, line & 255, line >> 8), body, Buffer.of(13)]);
 }
 
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
@@ -50,6 +61,31 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
                 assert.deepEqual(await run(t, target, fixture), Buffer.from(reference.output));
             });
         }
+    });
+
+    test(`${target}: tokenized procedure text can seed a binary file`, options, async t => {
+        const first = record(150, 0xf1, ' "hello!"');
+        const second = record(160, 0xe0);
+        const source = Buffer.concat([
+            record(10, 0xf2, 'seed'),
+            record(20, 'F%=', 0xae, '("new.bbc")'),
+            record(30, 0xf1, ' #F%,$(', 0x8f, '(', 0xf2, 'init)+1),$(',
+                0x8f, '(', 0xf2, 'init)+1+', 0x8f, '#F%) : ', 0xd5, '#F%,0'),
+            record(40, 0xd9, '#F%'),
+            record(50, 0xee, ' ', 0x85, ' ', 0xf1, ' ;', 0x9f, ' : ', 0xe0),
+            record(60, 0xf1, ' $(', 0x8f, '(', 0xf2, 'init)+65536)'),
+            record(70, 0xe0),
+            record(100, 0xdd, ' ', 0xf2, 'seed'),
+            record(110, 0xe1),
+            record(140, 0xdd, ' ', 0xf2, 'init'),
+            first, second, record(170, 0xe1), Buffer.of(0)
+        ]);
+        const compiled = compileTokenizedSource(source, {target, allowFileIO: true, filename: 'seed-file.bbc'});
+        assert.equal(compiled.metadata.graphicsHostABI, undefined);
+        const result = await runCompiledWasm(await build(t, target, compiled.c), {workspace: {}});
+        assert.equal(result.exitCode, 0, Buffer.from(result.stderr).toString());
+        assert.deepEqual(Buffer.from(result.workspace['new.bbc']), Buffer.concat([first, second, Buffer.of(0)]));
+        assert.equal(Buffer.from(result.stdout).toString('latin1'), '8\r\n');
     });
 
     describe(`${target}: logical string array descriptors`, options, () => {

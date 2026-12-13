@@ -33,7 +33,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   calls. Support equality and inequality with `@hwnd%` through SDL web.
   Support both editors’ string-array descriptor moves and clears. SDLIDE's
   unchanged-source audit now reaches its native print command at 1567:1.
-  TouchIDE reaches its binary save routine's procedure lookup at 919:13.
+  WASM targets can compile tokenized `.bbc` files and preserve definition
+  records as read-only data for TouchIDE's binary save routine. Its
+  unchanged-source audit reaches the clipboard code at 1178:30.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

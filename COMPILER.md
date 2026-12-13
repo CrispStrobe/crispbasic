@@ -2,9 +2,10 @@
 
 `crispbasic compile` translates a defined, structured BBC BASIC subset into a
 C translation unit and invokes a real C toolchain. Generated
-programs contain C statements, C functions, and a small support runtime. They do
-not contain the BBCSDL interpreter, tokenized BASIC, an evaluator, or a bytecode
-dispatch loop.
+programs contain C statements, C functions, and a small support runtime.
+Both WASM targets accept tokenized `.bbc` input through the CLI. Code
+generation uses the decoded listing. Programs that read their own definition
+records also carry the original bytes as read-only data.
 
 The established C99 profile is described below. Small systems also have an
 explicit checked-integer C89 profile. The [compilation target guide](COMPILATION-TARGETS.md)
@@ -1096,6 +1097,12 @@ descriptor. Assign the payload word directly from another descriptor or
 clear it with zero. Read or write the length word at offset four. These
 assignments support the shifts used when the editors insert or delete lines.
 [String-array descriptor contract](validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
+
+For tokenized input, `PTR(PROCname)` can address a parameterless definition
+in the original program. Unary `$` reads its preserved bytes up to the
+next carriage return. TouchIDE uses this to write the records that seed a
+new binary file.
+[Binary save evidence](validation/ide-rest-20261204/README.md#wasm-binary-save-template)
 
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 

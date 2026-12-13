@@ -21,7 +21,7 @@ import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
-    wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime} from './wasm-memory.mjs';
+    wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -704,7 +704,7 @@ function expressionTypes(node, functionTypes = null) {
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match', 'wasm-array-element-address'].includes(node.kind)) return NUMBER_RESULT;
+        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
@@ -797,7 +797,7 @@ class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false} = {}) {
+        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null} = {}) {
         // A linked program's tokens: the program's, then each library unit's,
         // each stream ending in its own eof token.
         this.tokens = link ? [tokenize(prepared, {dataExpression}),
@@ -817,6 +817,7 @@ class Parser {
         this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
         this.guest = !!prepared.assemblyLabels;
         this.dataExpression = dataExpression;
+        this.tokenizedProgram = tokenizedProgram;
         this.hasUnclosedDataArray = false;
         this.recover = dataExpression ? null : recoverySink;
         this.rejectDataStructures = rejectDataStructures;
@@ -939,9 +940,16 @@ class Parser {
         if (this.wasmTarget && (t.value === '!' || t.value === '$' && !(next?.kind === 'operator' && next.value === '$'))) {
             this.i++;
             const type = t.value === '!' ? 4 : 128;
+            const address = this.primary();
+            let programText = false;
+            if (type === 128 && this.tokenizedProgram) {
+                let origin = address;
+                while (origin.kind === 'binary' && ['+', '-'].includes(origin.op)) origin = origin.left;
+                programText = origin.kind === 'wasm-routine-text-address';
+            }
             if (type === 4) this.hasWasmStaticWords = true;
-            else this.wasmDirectoryMemory(t);
-            return {kind: 'wasm-memory-value', type, address: this.primary(), t, endLine: this.tokens[this.i - 1].line};
+            else if (!programText) this.wasmDirectoryMemory(t);
+            return {kind: 'wasm-memory-value', type, address, programText, t, endLine: this.tokens[this.i - 1].line};
         }
         return parseRawUnary(this);
     }
@@ -1851,6 +1859,16 @@ class Parser {
             this.i += 4;
             this.wasmDirectoryMemory(t);
             return {kind: 'wasm-directory-address', data: true, t, endLine: this.tokens[this.i - 1].line};
+        }
+        if (!this.dataExpression && this.wasmTarget && !this.guest && this.tokenizedProgram &&
+            this.is('PTR') && this.tokens[this.i + 1]?.value === '(') {
+            const name = this.tokens[this.i + 2], close = this.tokens[this.i + 3];
+            const offset = name?.kind === 'name' && this.tokenizedProgram.offsets.get(name.value);
+            if (Number.isInteger(offset) && close?.kind === 'operator' && close.value === ')') {
+                this.i += 4;
+                this.hasWasmProgramText = true;
+                return {kind: 'wasm-routine-text-address', offset, t, endLine: close.line};
+            }
         }
         if (!this.dataExpression && t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
             return parsePtr(this);
@@ -4475,6 +4493,8 @@ class Generator {
                 return this.temp(`cb_integer_value(CB_WASM_STATIC_BASE + ${4 * e.index})`);
             case 'wasm-directory-address':
                 return this.temp(`cb_integer_value(cb_wasm_directory_address(${e.data ? 1 : 0}))`);
+            case 'wasm-routine-text-address':
+                return this.temp(`cb_integer_value(CB_WASM_PROGRAM_TEXT_BASE + ${e.offset})`);
             case 'wasm-array-element-address': {
                 const owner = {};
                 const element = this.pointer(e.variable, {readArray: true, arrayOut: owner});
@@ -4483,8 +4503,11 @@ class Generator {
             }
             case 'wasm-accumulator-pair':
                 return this.temp('cb_integer_value(CB_WASM_LINE_BUFFER * INT64_C(4294967296) + CB_WASM_ACCUMULATOR)');
-            case 'wasm-memory-value':
-                return this.temp(`cb_wasm_${e.type === 4 ? 'word' : 'string'}_peek(${this.wasmMemoryAddress(e)})`);
+            case 'wasm-memory-value': {
+                const read = e.type === 4 ? 'cb_wasm_word_peek' : e.programText ? 'cb_wasm_program_text_read'
+                    : this.parser.hasWasmProgramText ? 'cb_wasm_program_or_directory_read' : 'cb_wasm_string_peek';
+                return this.temp(`${read}(${this.wasmMemoryAddress(e)})`);
+            }
             case 'sys-address':
                 // SYS(name$): the renderer's sysadr(), 0 when it is missing.
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -6227,6 +6250,8 @@ class Generator {
             case 'raw-store':
                 if (s.target.kind === 'guest-peek') guestStore(this, s);
                 else if (s.target.kind === 'wasm-memory-value') {
+                    if (s.target.programText)
+                        this.error('tokenized program text is read-only', s.target.t, 'unsupported-memory-profile');
                     const address = this.fresh('wasm_address'), kind = s.target.type === 4 ? 'word' : 'string';
                     this.emit(`int64_t ${address} = ${this.wasmMemoryAddress(s.target)};`);
                     if (this.parser.hasWasmArrayDescriptors && s.op === '=' && kind === 'word' &&
@@ -6961,7 +6986,7 @@ function circuitApiSignatures(api, enabled) {
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
     allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
     memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, chainRefusal = defaultChainRefusal, nativeHost = false,
-    libraries = null, assembler = null, wasmTarget = false} = {}) {
+    libraries = null, assembler = null, wasmTarget = false, tokenizedProgram = null} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     if (typeof allowCrispLibCircuit !== 'boolean') throw new TypeError('allowCrispLibCircuit must be a boolean');
     if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
@@ -6992,7 +7017,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     linkContext = link;
     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibCircuit,
         circuitApi: circuitApiSignatures(circuitApi, allowCrispLibCircuit), allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16, allowCrispLibSort,
-        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link, wasmTarget};
+        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link, wasmTarget, tokenizedProgram};
     const forced = new Set();
     for (;;) {
         try {
@@ -7076,7 +7101,8 @@ function compileLinkedSource(
         allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         debug = false,
         assembler = null,
-        libraries = null
+        libraries = null,
+        tokenizedProgram = null
     } = {}
 ) {
     // The standard WASI and Brickwright hosts intentionally have no filesystem
@@ -7118,7 +7144,8 @@ function compileLinkedSource(
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
-        chainRefusal: chainRefusalFor(target, enableNativeGraphics, assembler), libraries, assembler, wasmTarget});
+        chainRefusal: chainRefusalFor(target, enableNativeGraphics, assembler), libraries, assembler, wasmTarget,
+        tokenizedProgram: wasmTarget && !assembler ? tokenizedProgram : null});
     const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents)});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
@@ -7199,7 +7226,7 @@ typedef long double cb_real;
             (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (wasmTarget && (parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
-                parser.hasWasmAccumulatorLocals) ? '\n' + wasmMemoryLayout : '') +
+                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
@@ -7212,6 +7239,7 @@ typedef long double cb_real;
             (parser.hasHostValues ? '\n' + hostValueRuntime(parser.hasWasmDirectoryMemory) + (parser.readsUserDirectory ? hostStartupRuntime : '') : '') +
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
+            (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
                 parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords) : '') +
@@ -7234,7 +7262,7 @@ typedef long double cb_real;
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
-                parser.hasWasmAccumulatorLocals ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
+                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             ...(parser.webGraphicsRevision ? {graphicsRevision: parser.webGraphicsRevision} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),

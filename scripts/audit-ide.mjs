@@ -11,6 +11,7 @@ import {parseArgs} from 'node:util';
 import {decodeInterpreterSource} from '../src/detokenize.mjs';
 import {prepareSource, SourceError} from '../src/source.mjs';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
+import {compileTokenizedSource} from '../src/tokenized-compile.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
 import {loadLockedLibraries} from '../src/library-lock.mjs';
 
@@ -63,7 +64,9 @@ if (values.help) {
         }
         const compilation = routes.map(options => {
             try {
-                const result = compileSource(source, {...options, filename: file.path, libraries});
+                const browser = ['wasm32-wasi', 'wasm32-brickwright'].includes(options.target);
+                const result = browser ? compileTokenizedSource(bytes, {...options, filename: file.path, libraries})
+                    : compileSource(source, {...options, filename: file.path, libraries});
                 return {...options, status: 'emitted-c', cBytes: Buffer.byteLength(result.c), cSha256: sha256(result.c),
                     ...(result.metadata.libraries ? {libraries: result.metadata.libraries} : {})};
             } catch (error) {
@@ -75,7 +78,7 @@ if (values.help) {
     });
     const sourcePaths = ['scripts/audit-ide.mjs', 'ide/upstream.lock.json', 'ide/libraries.lock.json', 'sdl/upstream.lock.json',
         'src/source.mjs', 'src/file-source.mjs', 'src/detokenize.mjs', 'src/compiler-target-catalog.mjs',
-        'src/graphics-protocol.mjs', 'src/library-lock.mjs'];
+        'src/graphics-protocol.mjs', 'src/library-lock.mjs', 'src/tokenized-compile.mjs'];
     function compilerInputs(directory) {
         for (const entry of readdirSync(directory, {withFileTypes: true})) {
             const path = join(directory, entry.name);

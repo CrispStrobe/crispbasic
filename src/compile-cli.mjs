@@ -10,6 +10,7 @@ const HELP = `Usage: crispbasic compile program.bas [options]
 
 Compile BBC BASIC's supported subset with CrispBASIC's own C code generators.
 By default write program.c and build a native executable with GCC.
+WASM targets also accept tokenized .bbc files.
 
   --target NAME       Compilation target (native by default)
   --list-targets      List compiler targets, toolchains and numeric profiles
@@ -145,7 +146,7 @@ export async function runCompileCli(
             writeOut(json ? `${JSON.stringify(result)}\n` : result.targets.map(t => `${t.id}\t${t.numericProfile}\t${t.toolchain}`).join('\n') + '\n');
             return result;
         }
-        if (positionals.length !== 1) throw new Error('Expected one .bas source file. Use compile --help.');
+        if (positionals.length !== 1) throw new Error('Expected one BASIC source file. Use compile --help.');
         for (const flag of crispLibFlags) {
             if (values[flag] && !values['emit-c'])
                 throw new Error(`--${flag} requires --emit-c so the application can link its CrispLib provider`);
@@ -192,7 +193,8 @@ export async function runCompileCli(
         });
         const raw = await readFile(filename);
         const source = sourceFromFileBytes(raw);
-        if (source instanceof Uint8Array) {
+        const tokenized = source instanceof Uint8Array;
+        if (tokenized && !['wasm32-wasi', 'wasm32-brickwright'].includes(target)) {
             throw new CompileError(
                 'tokenized .bbc binaries use the interpreter format; supply plain-text .bas source to compile',
                 null,
@@ -200,7 +202,8 @@ export async function runCompileCli(
                 'invalid-source-type'
             );
         }
-        const compiled = compileSource(source, {
+        const compile = tokenized ? (await import('./tokenized-compile.mjs')).compileTokenizedSource : compileSource;
+        const compiled = compile(source, {
             allowCrispLibCRC8: values['allow-crisplib-crc8'] ?? false,
             allowCrispLibQ8: values['allow-crisplib-q8'] ?? false,
             allowCrispLibIni: values['allow-crisplib-ini'] ?? false,

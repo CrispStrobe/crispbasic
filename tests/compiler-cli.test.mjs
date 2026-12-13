@@ -243,6 +243,19 @@ test('binary interpreter input is refused before compiler outputs are written', 
     assert.deepEqual(await readFile(join(dir, 'program.bas')), binary);
 });
 
+test('compiler CLI accepts framed BBC files on both WASM routes', async t => {
+    const dir = await workspace(t);
+    const binary = Buffer.from([6, 10, 0, 0xF1, 49, 13, 0, 255, 255]);
+    await writeFile(join(dir, 'program.bbc'), binary);
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const result = run(['program.bbc', '--target', target, '--emit-c', '--json'], dir);
+        assert.equal(result.status, 0, result.stderr || result.stdout);
+        assert.equal(JSON.parse(result.stdout).metadata.target, target);
+        assert.match(await readFile(join(dir, 'program.c'), 'utf8'), /cb_program\(/);
+    }
+    assert.deepEqual(await readFile(join(dir, 'program.bbc')), binary);
+});
+
 test('no-space numbered E-prefixed variables compile with BBCSDL line semantics', async t => {
     const dir = await workspace(t, '10E1=7\n20PRINT ;E1\n30END\n');
     const result = run(['program.bas', '--json'], dir);

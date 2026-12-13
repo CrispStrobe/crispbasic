@@ -246,14 +246,16 @@ the timer routine's guarded snapshot through `LOCAL $$Accs%%`. Revision 14
 dispatches `SDL_CaptureMouse` to the browser backend with its reference result
 conventions. Revision 15 passes SDLIDE's window-handle comparison at 1288:53.
 The WASM memory profile now handles descriptor moves for line and range edits
-in both editors. With browser file I/O, SDLIDE reaches `OSCLI "RUN lp ..."`
-at 1567:1 and TouchIDE reaches `PTR(PROCinit)` at 919:13 in its binary save
-routine. The print branch and the serialized procedure records need separate
-browser implementations.
+in both editors. Tokenized WASM input preserves TouchIDE's binary save template
+at 919:13. With browser file I/O, TouchIDE now reaches the clipboard copy
+routine at 1178:30. SDLIDE reaches `OSCLI "RUN lp ..."` at 1567:1. The
+pinned SDL web host interprets `*RUN` as JavaScript, and this printer
+command is written for a native shell.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)
 [WASM string-array descriptor evidence](../validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
+[TouchIDE binary save evidence](../validation/ide-rest-20261204/README.md#wasm-binary-save-template)
 [SDLIDE startup evidence](../validation/ide-sys-20261204/README.md#sdlide-web-startup)
 [SDLIDE window comparison evidence](../validation/ide-sys-20261204/README.md#sdlide-web-window-identity)
 

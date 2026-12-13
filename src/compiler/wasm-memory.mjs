@@ -179,6 +179,35 @@ static void cb_wasm_string_poke(int64_t address, cb_value value) {
 }
 `;
 
+export function wasmProgramTextRuntime(bytes, directory) {
+    const records = [];
+    for (let i = 0; i < bytes.length; i += 32)
+        records.push('    ' + bytes.subarray(i, i + 32).join(', ') + ',');
+    return String.raw`
+/* Check logical addresses before reading the preserved BBC file records. */
+#define CB_WASM_PROGRAM_TEXT_BASE INT64_C(0x04000000)
+static const unsigned char cb_wasm_program_text[] = {
+${records.join('\n')}
+};
+static cb_value cb_wasm_program_text_read(int64_t address) {
+    if (address < CB_WASM_PROGRAM_TEXT_BASE ||
+        address - CB_WASM_PROGRAM_TEXT_BASE >= (int64_t)sizeof cb_wasm_program_text)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    const size_t offset = (size_t)(address - CB_WASM_PROGRAM_TEXT_BASE);
+    const unsigned char *start = cb_wasm_program_text + offset;
+    const unsigned char *end = memchr(start, 13, sizeof cb_wasm_program_text - offset);
+    if (!end || end - start > 0xFFFFFF)
+        cb_basic_error(19, cb_string_value((const unsigned char *)"String too long", 15));
+    return cb_string_value(start, (size_t)(end - start));
+}
+${directory ? String.raw`static cb_value cb_wasm_program_or_directory_read(int64_t address) {
+    if (address >= CB_WASM_PROGRAM_TEXT_BASE) return cb_wasm_program_text_read(address);
+    return cb_wasm_string_peek(address);
+}
+` : ''}
+`;
+}
+
 export const wasmArrayDescriptorRuntime = String.raw`
 /* Each exposed array has an eight-byte descriptor slot per element. The
  * first word can transfer the payload between slots without exposing a C

@@ -198,6 +198,23 @@ no program text. No faithful value exists, so the form now compiles to a
 PROCinit's tokenised program text ...`), which lets TouchIDE compile; the
 refusal is reached only when the user creates a new `.bbc` file.
 
+## WASM binary save template
+
+The WASM binary input adapter decodes a tokenized `.bbc` program and keeps
+its original file records for programs that read a parameterless definition
+through `PTR(PROCname)` or `PTR(FNname)`. The compiler resolves these
+addresses from the input file. The logical address points just after
+the definition name. Unary `$` searches only within the preserved
+records for the next CR, and reads outside that range raise BASIC error 8.
+Plain-text input continues through the existing compiler path.
+
+An extracted fixture used TouchIDE's unchanged `PRINT #` save statement
+and both records after `DEF PROCinit`. The pinned interpreter in headless
+Chromium and both compiled WASM targets produced the same 107-byte file.
+The test suite also checks the CLI's binary import, a two-record save and a
+trapped out-of-range program text read. The unchanged TouchIDE audit now
+reaches `$$T% = a$` at 1178:30.
+
 ## Verification
 
 - `tests/compiler-ide-rest-cases.mjs` holds every case.
