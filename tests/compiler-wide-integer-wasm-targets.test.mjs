@@ -149,6 +149,79 @@ ENDPROC
         assert.equal(result.toString('latin1'), '17:41:12\r\n-1:-1:-1\r\nnode\r\n8\r\n56\r\n8:0\r\n');
     });
 
+    test(`${target}: structure bindings reverse SDLIDE's allocated edit list`, options, async t => {
+        const source = `DIM edit{link%%,line1%,line2%,op&}
+DIM entry{}=edit{},ep{}=edit{},behind{}=edit{},ahead{}=edit{}
+head%%=0
+FOR i%=1 TO 3
+  SYS FNalloc,DIM(edit{}) TO next%%
+  next%%=!^next%%
+  PROC_setptr(entry{},next%%)
+  entry.link%%=head%% : entry.line1%=i% : entry.line2%=i%*10 : entry.op&=i%+64
+  head%%=next%%
+NEXT
+PROC_setptr(ahead{},head%%)
+PROC_setptr(ep{},0)
+WHILE ahead{}
+  PROC_setptr(behind{},ep{})
+  PROC_setptr(ep{},ahead{})
+  PROC_setptr(ahead{},ahead.link%%)
+  ep.link%%=behind{}
+ENDWHILE
+WHILE ep{}
+  PRINT ;ep.line1%;":";ep.line2%;":";CHR$ep.op&
+  link%%=ep{}
+  PROC_setptr(ep{},ep.link%%)
+  SYS FNfree,link%%
+ENDWHILE
+PRINT ;PTR(ep{});":";DIM(ep{})
+END
+DEF FNalloc
+=SYS("SDL_malloc")
+DEF FNfree
+=SYS("SDL_free")
+DEF PROC_setptr(RETURN d{},p%%)
+PTR(d{})=p%%
+ENDPROC
+`;
+        const result = await run(t, target, {id: 'structure-edit-list', source});
+        assert.equal(result.toString('latin1'), '1:10:A\r\n2:20:B\r\n3:30:C\r\n0:17\r\n');
+    });
+
+    test(`${target}: structure aliases share bytes and check null and block bounds`, options, async t => {
+        const source = `DIM owner{kind&,tail{value%}}, alias{value%}, small{value%}
+owner.tail.value%=7
+PTR(alias{})=owner{}+owner.tail{}
+alias.value%+=5
+PRINT ;owner.tail.value%;":";(owner{}>=PAGE AND owner{}<HIMEM)
+SYS "SDL_malloc",DIM(small{}) TO p%%
+PTR(small{})=p%%
+small.value%=19
+PROCshort(p%%)
+PRINT ;small.value%
+SYS "SDL_free",p%%
+PROCexpired
+PTR(owner{})=0
+PROCnull
+PRINT ;DIM(owner{})
+END
+DEF PROCshort(p%%)
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PTR(small{})=p%%+1
+ENDPROC
+DEF PROCexpired
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PRINT ;small.value%
+ENDPROC
+DEF PROCnull
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PRINT ;owner.tail.value%
+ENDPROC
+`;
+        const result = await run(t, target, {id: 'structure-view-lifetime', source});
+        assert.equal(result.toString('latin1'), '12:-1\r\n8\r\n19\r\n8\r\n56\r\n5\r\n');
+    });
+
     test(`${target}: string byte views preserve record fields and expire with their string`, options, async t => {
         const source = `DIM f$(1)
 f$(0)=CHR$5+CHR$&34+CHR$&12+CHR$&FF

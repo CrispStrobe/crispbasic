@@ -11,7 +11,8 @@ import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
-import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
+import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureViewRuntime, systemStringRuntime,
+    rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime} from './vdu-variables.mjs';
@@ -1205,13 +1206,20 @@ class Parser {
     // a.b{} gives its offset in the parent's data. Structures then become
     // views of raw memory (raw-memory.mjs, struct views).
     structValue(node, t) {
-        admitRawMemory(this, t, 'a structure used as a value');
-        this.hasStructViews = true;
+        this.structView(t, 'a structure used as a value');
         if (node.baseIndices)
             this.error('an element of a structure array used as a value is outside the compiled subset', t, 'unsupported-raw-memory');
         if (node.path.length)
             return {kind: 'struct-offset', ref: {...node, path: node.path.slice(0, -1)}, member: node.path.at(-1), t};
         return {kind: 'struct-value', ref: node, t};
+    }
+    structView(t, operation) {
+        if (this.wasmTarget && !this.guest) {
+            this.hasWasmStructViews = true;
+            this.hasWasmTextHeap = true;
+            this.memoryProfile(t);
+        } else admitRawMemory(this, t, operation);
+        this.hasStructViews = true;
     }
     parseStructRef() {
         const t = this.token;
@@ -2011,6 +2019,15 @@ class Parser {
         if (!this.dataExpression && this.wasmTarget && !this.guest && this.is('PTR') &&
             this.tokens[this.i + 1]?.value === '(') {
             const name = this.tokens[this.i + 2];
+            if (name?.kind === 'name' && this.tokens[this.i + 3]?.value === '{') {
+                this.i += 2;
+                const ref = this.parseStructRef();
+                if (ref.baseIndices || ref.path.length)
+                    this.error('PTR() of a structure member or structure-array element is outside the compiled subset',
+                        name, 'unsupported-raw-memory');
+                this.expect(')');
+                return this.structValue(ref, t);
+            }
             if (name?.kind === 'name' && name.value.endsWith('$') && !/^(?:PROC|FN)/.test(name.value)) {
                 this.i += 2;
                 const variable = this.variable();
@@ -3108,9 +3125,9 @@ class Parser {
             this.error('continued statements are limited to assignments, PRINT, DIM, PROC calls and supported IF conditions',
                 t, 'unsupported-continuation');
         if (t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(') {
-            admitRawMemory(this, t, 'PTR() assignment');
             const name = this.tokens[this.i + 2], after = this.tokens[this.i + 3];
             if (name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) && after?.kind === 'operator' && after.value === '{') {
+                this.structView(t, 'PTR() assignment');
                 this.i += 3;
                 const ref = this.parseStructAccess(name);
                 if (ref.kind !== 'struct-ref' || ref.baseIndices || ref.path.length)
@@ -3118,9 +3135,9 @@ class Parser {
                         name, 'unsupported-raw-memory');
                 this.expect(')');
                 this.expect('=');
-                this.hasStructViews = true;
                 return {kind: 'struct-repoint', ref, value: this.expression(), t};
             }
+            admitRawMemory(this, t, 'PTR() assignment');
             if (name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) && after?.kind === 'operator' && after.value === '(') {
                 this.i += 2;
                 return parseArrayRepoint(this, t);
@@ -5123,13 +5140,9 @@ class Generator {
                 return value;
             }
             if (argument.kind === 'struct-ref' && parameter && !parameter.structArray && !parameter.array && !parameter.returnParameter &&
-                this.parser.memoryRefusal === null) {
+                (this.parser.memoryRefusal === null || (this.parser.wasmTarget && !this.parser.guest))) {
                 // A structure passed to a scalar parameter is its data pointer.
-                this.parser.rawMemoryToken ??= argument.t;
-                this.parser.memoryToken ??= argument.t;
-                this.parser.hasStructViews = true;
-                argument = argument.baseIndices || argument.path.length
-                    ? this.parser.structValue(argument, argument.t) : {kind: 'struct-value', ref: argument, t: argument.t};
+                argument = this.parser.structValue(argument, argument.t);
             }
             if (argument.kind === 'struct-ref')
                 this.error('structure arguments require a structure parameter', argument.t, 'type');
@@ -5686,6 +5699,7 @@ class Generator {
                 });
                 this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
                 const result = this.fresh('heap_result');
+                if (this.parser.hasWasmStructViews) this.emit('cb_view_flush();');
                 const call = allocate
                     ? `${allocate} ? cb_wasm_text_heap_allocate(${args[0]}) : cb_wasm_text_heap_free(${args[0]})`
                     : `cb_wasm_text_heap_${s.operation}(${args.join(', ')})`;
@@ -7498,7 +7512,8 @@ typedef long double cb_real;
             (parser.hasEval ? evalPrelude : '') +
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
                 parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
-                generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO).replace(/\blong double\b/g, 'cb_real') +
+                generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO,
+                parser.hasWasmStructViews).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7523,7 +7538,7 @@ typedef long double cb_real;
                 parser.hasWasmStringViews) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
-            (parser.hasWasmStructSize ? '\n' + wasmStructSizeRuntime : '') +
+            (parser.hasWasmStructSize && !parser.hasWasmStructViews ? '\n' + wasmStructSizeRuntime : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
             (parser.hasHostRoutines ? '\n' + (wasmTarget
                 ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
@@ -7538,6 +7553,7 @@ typedef long double cb_real;
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
+            (parser.hasWasmStructViews ? '\n' + wasmStructureViewRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasWasmIndirectHeap ? '\n' + wasmIndirectHeapRuntime : '') +
             (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmByteArrayStrings ? '\n' + wasmByteArrayStringRuntime : '') +

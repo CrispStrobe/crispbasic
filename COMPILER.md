@@ -1127,6 +1127,11 @@ WASM targets. `SYS handle, argument` calls the same program-owned heap as
 the named forms. Use `DIM(s{})` to obtain the packed byte size of a
 structure format. [WASM SDL allocation](validation/ide-memory-20261204/README.md#wasm-sdl-allocation)
 
+For numeric structures, `s{}` and `PTR(s{})` yield the logical data
+address. `PTR(s{}) = address` rebinds a whole named structure to an
+in-bounds BASIC structure span, an SDL allocation, or zero. A null
+pointer retains the structure format. [WASM numeric structure views](validation/ide-memory-20261204/README.md#wasm-numeric-structure-views)
+
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

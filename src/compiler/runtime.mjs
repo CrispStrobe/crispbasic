@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Independent C99 support routines for generated programs, never a BASIC VM.
-import {rawMemoryPrototypes} from './raw-memory.mjs';
+import {rawMemoryPrototypes, structureViewPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
-    wasmStringViews = false, nativeApp = false, wasmStringWrites = false, wasmWorkspaceCommands = false) {
+    wasmStringViews = false, nativeApp = false, wasmStringWrites = false, wasmWorkspaceCommands = false,
+    wasmStructureViews = false) {
 const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
@@ -84,7 +85,7 @@ static int cb_lowercase;
 #else
 #define cb_lowercase 0
 #endif
-${rawMemoryPrototypes}#ifdef CB_HAS_STRUCTS
+${rawMemoryPrototypes}${wasmStructureViews ? structureViewPrototypes : ''}#ifdef CB_HAS_STRUCTS
 static void cb_capture_struct(cb_scope_record **scope, cb_struct_var *slot);
 static void cb_capture_struct_array(cb_scope_record **scope, cb_struct_array_var *slot);
 #endif

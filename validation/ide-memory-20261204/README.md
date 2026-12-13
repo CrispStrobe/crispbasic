@@ -391,6 +391,30 @@ the same values in direct execution. The compiled tests also check that
 the named and indirect calls share a heap, freed blocks reject reads,
 and an invalid handle leaves an argument's side effects unexecuted.
 
+## WASM numeric structure views
+
+Both WASM targets support `s{}` and `PTR(s{})` for the data address of
+a numeric structure and `PTR(s{}) = address` for rebinding its format.
+Taking an address materializes its bytes in program-owned storage below
+`HIMEM`. The materialized storage lives until the program exits. A view
+can also point at an address within a live `SDL_malloc` block. Bind and
+access check the byte span, and views of overlapping bytes see each other's
+updates. Nested numeric members and inline numeric arrays use the packed
+layout. Formats with string members require a separate descriptor
+implementation before they can be bound to nonzero addresses.
+
+Assigning address zero keeps the format and causes member access to
+raise error 56. Binding a format past the end of a block or accessing
+bytes after `SDL_free` raises error 8. The tests cover the editor's
+`RETURN` structure parameter, list reversal, a nested alias at an
+interior address, a failed rebind, and released blocks.
+
+A separate headless Chromium 151 run used SDLIDE's matrix walk and list
+reversal from lines 4590–4669 with preloaded line hashes. The pinned SDL
+interpreter and both compiled routes produced the same three edits. The
+compiled routes sent keyboard polls and drew the results through the
+revision 17 SDL web renderer.
+
 ## WASM string-array descriptors
 
 `^lines$(index)` addresses an eight-byte descriptor `slot`. Both WASM

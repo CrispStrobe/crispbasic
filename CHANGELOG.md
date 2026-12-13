@@ -53,7 +53,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   WASM targets with browser file I/O enabled. SDLIDE reaches its native
   child-program launcher.
 - Support the two indirect SDL heap calls and packed `DIM(struct{})`
-  sizes used by SDLIDE Compare on both WASM targets.
+  sizes used by SDLIDE Compare on both WASM targets. Rebind numeric
+  structures to checked BASIC or SDL memory and traverse the resulting
+  edit list.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

@@ -270,10 +270,11 @@ toolbar colour word and graphics cursor state. Both targets match the
 pinned interpreter in headless Chromium on normal return and when an
 error discards the saved fields. Both WASM targets now compile Compare's
 indirect allocator calls and read the packed byte size of a structure
-format. The unchanged SDLIDE source reaches `WHILE ahead{}` at 4664:7
-in Compare. That loop needs to read and rebind structure pointers while
-walking a linked list of allocated edits. The recovery inventory also reaches
-indirect dialog callbacks in `dlglib` and whole VDU structures.
+format. Numeric views also let Compare rebind structure pointers while
+walking the list of allocated edits. The unchanged SDLIDE source reaches
+`@vdu%?203` at 4820:6 in `PROCputkey`, which reads the keyboard queue
+before injecting a byte. The recovery inventory also reaches indirect
+dialog callbacks in `dlglib` and whole VDU structures.
 Desktop launcher flags and debugger sessions remain separate.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
