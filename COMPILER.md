@@ -1122,6 +1122,11 @@ the array, BASIC error 8 leaves the destination bytes intact. File commands
 that open or delete managed files accept both a relative name and its
 absolute `/workspace/` spelling.
 
+`SYS("SDL_malloc")` and `SYS("SDL_free")` return numeric handles on both
+WASM targets. `SYS handle, argument` calls the same program-owned heap as
+the named forms. Use `DIM(s{})` to obtain the packed byte size of a
+structure format. [WASM SDL allocation](validation/ide-memory-20261204/README.md#wasm-sdl-allocation)
+
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

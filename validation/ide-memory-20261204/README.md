@@ -372,6 +372,25 @@ ceiling. Direct WASM executions checked 11 limit and error cases on each
 target, including fatal ceiling violations, out-of-range word stores,
 unaligned addresses and directory slot overflow.
 
+## WASM SDL allocation
+
+`SYS("SDL_malloc")` and `SYS("SDL_free")` return distinct numeric handles.
+Indirect `SYS` accepts one numeric argument and an optional `TO` integer
+variable. Both forms share the program-owned byte heap used for clipboard
+buffers. An invalid handle raises BASIC error 8 before the argument runs.
+`DIM(s{})` reports the packed byte size of its format, including inline
+arrays and nested structures. A `LOCAL` structure without a format raises
+error 56 when queried.
+
+Headless Chromium 151 on macOS ARM64 ran the pinned SDL web interpreter.
+Its fixture allocated a 17-byte edit record through an `FN` wrapper,
+wrote and read `node`, and freed the record through a second wrapper.
+The same fixture checked the 41-byte size of a mixed format and the
+12-byte size of its nested format. Both compiled WASM targets returned
+the same values in direct execution. The compiled tests also check that
+the named and indirect calls share a heap, freed blocks reject reads,
+and an invalid handle leaves an argument's side effects unexecuted.
+
 ## WASM string-array descriptors
 
 `^lines$(index)` addresses an eight-byte descriptor `slot`. Both WASM

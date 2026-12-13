@@ -209,6 +209,12 @@ ${directory ? String.raw`static cb_value cb_wasm_program_or_directory_read(int64
 `;
 }
 
+// Function handles occupy the gap above the HIMEM ceiling and below program text.
+export const wasmHeapFunctionHandles = new Map([
+    ['SDL_malloc', 0x03000010],
+    ['SDL_free', 0x03000020]
+]);
+
 export const wasmTextHeapRuntime = String.raw`
 /* These SDL calls operate on program-owned byte buffers. BASIC addresses
  * index this list and are never cast to C or renderer pointers. */
@@ -294,6 +300,18 @@ static void cb_wasm_text_heap_poke(int64_t address, cb_value value) {
     const cb_string *text = cb_text(value);
     if (text->length >= available) cb_wasm_text_heap_fault();
     memcpy(start, text->data, text->length + 1u);
+}
+`;
+
+export const wasmIndirectHeapRuntime = String.raw`
+/* Check the handle before BASIC evaluates any arguments, as for a bad
+ * address in SYS. The result selects one of the two local heap operations. */
+static int cb_wasm_text_heap_is_allocate(cb_value value) {
+    const int64_t address = cb_wasm_address(value);
+    if (address == INT64_C(${wasmHeapFunctionHandles.get('SDL_malloc')})) return 1;
+    if (address == INT64_C(${wasmHeapFunctionHandles.get('SDL_free')})) return 0;
+    cb_wasm_text_heap_fault();
+    return 0;
 }
 `;
 

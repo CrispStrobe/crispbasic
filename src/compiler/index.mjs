@@ -11,7 +11,7 @@ import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
 import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
-import {rawFileInput, rawMemoryRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
+import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime} from './vdu-variables.mjs';
@@ -25,6 +25,7 @@ import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
     wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime, wasmTextHeapRuntime,
+    wasmHeapFunctionHandles, wasmIndirectHeapRuntime,
     wasmStringViewRuntime, wasmByteArrayStringRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
@@ -1094,8 +1095,9 @@ class Parser {
             query.endBasicLine = end.basicLine;
             return query;
         }
-        if (this.token.kind === 'name' && this.tokens[this.i + 1]?.value === '{') {
-            if (this.tokens[this.i + 2]?.value === '(' && this.tokens[this.i + 3]?.value === ')' &&
+        const delimiter = this.tokens[this.i + 1]?.value;
+        if (this.token.kind === 'name' && (delimiter === '{' || (this.wasmTarget && delimiter === '.'))) {
+            if (delimiter === '{' && this.tokens[this.i + 2]?.value === '(' && this.tokens[this.i + 3]?.value === ')' &&
                 this.tokens[this.i + 4]?.value === '}') {
                 const nameTok = this.token;
                 const close = this.tokens[this.i + 4];
@@ -1113,8 +1115,9 @@ class Parser {
                     endLine: end.line, endBasicLine: end.basicLine, close, t};
             }
             // DIM(s{}): the byte length of the structure's format (bbeval.c
-            // dimfunc), laid out as hosted memory profile 1 lays it out.
-            admitRawMemory(this, t, 'DIM(struct{})');
+            // dimfunc). WASM needs the layout, without exposing an address.
+            if (this.wasmTarget && !this.guest) this.hasWasmStructSize = true;
+            else admitRawMemory(this, t, 'DIM(struct{})');
             const ref = this.parseStructRef();
             return {kind: 'struct-size', ref, endLine: this.tokens[this.i - 1].line, t};
         }
@@ -1651,7 +1654,7 @@ class Parser {
         return entry;
     }
     // A function name may be a string literal only: the table is checked
-    // here. A numeric expression is an address that the renderer returned.
+    // here. A numeric expression is a native address or a WASM heap handle.
     sysStatement(t) {
         const first = this.token;
         if (this.wasmTarget && !this.guest && first.kind === 'string' &&
@@ -1722,10 +1725,20 @@ class Parser {
             ['SDL_CaptureMouse', 'SDL_SetClipboardText', 'SDL_HasClipboardText'].includes(first.value))
             return this.webMouseClipboardSys(t, first.value);
         if (this.wasmTarget && !this.guest && first.kind === 'string' &&
-            this.sysNameEnd(this.tokens[this.i + 1]) && Object.hasOwn(wasmTextHeapCalls, first.value))
+            this.sysNameEnd(this.tokens[this.i + 1]) && Object.hasOwn(wasmTextHeapCalls, first.value)) {
+            this.i++;
             return this.webTextHeapSys(t, first.value);
+        }
         const startup = this.wasmTarget && first.kind === 'string' && webStartupCalls.get(first.value);
         if (startup && this.sysNameEnd(this.tokens[this.i + 1])) return this.webStartupSys(t, first, startup);
+        if (this.wasmTarget && !this.guest && first.kind !== 'string') {
+            const address = this.expression();
+            if (this.functionTypes && expressionTypes(address, this.functionTypes) !== NUMBER_RESULT)
+                this.error('WASM SYS by address needs a numeric SDL heap handle', first, 'unsupported-sys-call');
+            if (!this.is(','))
+                this.error('WASM SYS by address needs one argument for the SDL heap call', t, 'unsupported-sys-call');
+            return this.webTextHeapSys(t, null, address);
+        }
         this.sysRoute(t);
         if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             this.i++;
@@ -1759,23 +1772,24 @@ class Parser {
             this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
         this.i++;
     }
-    webTextHeapSys(t, name) {
-        this.i++;
-        const [operation, count] = wasmTextHeapCalls[name], args = [];
+    webTextHeapSys(t, name, address = null) {
+        const [operation, count] = address ? [null, 1] : wasmTextHeapCalls[name], args = [];
+        const label = address ? 'WASM SYS by address' : `SYS "${name}"`;
         for (let i = 0; i < count; i++) {
             this.expect(',');
             const argument = this.expression(), type = expressionTypes(argument, this.functionTypes);
             const string = operation === 'copy' && i === 1;
             if (type === (string ? NUMBER_RESULT : STRING_RESULT))
-                this.error(`SYS "${name}" argument ${i + 1} needs ${string ? 'a BASIC string' : 'a number'} on WASM`,
+                this.error(`${label} argument ${i + 1} needs ${string ? 'a BASIC string' : 'a number'} on WASM`,
                     argument.t, 'unsupported-sys-call');
             args.push(argument);
         }
         const variables = this.sysDestination(name);
         if (!this.endStatement())
-            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+            this.error(`unexpected argument to ${label}`, this.token, 'unsupported-sys-call');
         this.hasWasmTextHeap = true;
-        return {kind: 'wasm-text-heap-call', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
+        if (address) this.hasWasmIndirectHeap = true;
+        return {kind: 'wasm-text-heap-call', operation, address, args, variables, t, endLine: this.tokens[this.i - 1].line};
     }
     webMouseClipboardSys(t, name) {
         this.i++;
@@ -1916,12 +1930,14 @@ class Parser {
         const literal = this.token;
         const literalName = literal.kind === 'string' && (!open || this.tokens[this.i + 1]?.value === ')');
         const missing = this.wasmTarget && literalName && wasmMissingSysSymbol(literal.value);
-        if (!missing) this.sysRoute(t);
+        const handle = this.wasmTarget && !this.guest && literalName && wasmHeapFunctionHandles.get(literal.value);
+        if (!missing && !handle) this.sysRoute(t);
         if (!literalName)
             this.error('SYS() with a computed function name is outside the native SDL provider table; name the function with a string literal',
                 literal, 'unsupported-sys-call');
         this.i++;
         if (open) this.expect(')');
+        if (handle) return {kind: 'number', value: String(handle), t, endLine: this.tokens[this.i - 1].line};
         if (missing) return {kind: 'number', value: '0', t, endLine: this.tokens[this.i - 1].line};
         this.sysEntry(literal.value, literal, true);
         return {kind: 'sys-address', name: literal.value, t, endLine: this.tokens[this.i - 1].line};
@@ -5655,6 +5671,13 @@ class Generator {
                 break;
             }
             case 'wasm-text-heap-call': {
+                let allocate;
+                if (s.address) {
+                    const address = this.expression(s.address);
+                    allocate = this.fresh('heap_allocate');
+                    this.sourceLine(s.t.line);
+                    this.emit(`const int ${allocate} = cb_wasm_text_heap_is_allocate(${address});`);
+                }
                 const owner = s.args.length ? this.pendingExpressionValues(s.args.length) : null;
                 const args = s.args.map((argument, index) => {
                     const value = this.expression(argument);
@@ -5663,7 +5686,10 @@ class Generator {
                 });
                 this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
                 const result = this.fresh('heap_result');
-                this.emit(`const int64_t ${result} = cb_wasm_text_heap_${s.operation}(${args.join(', ')});`);
+                const call = allocate
+                    ? `${allocate} ? cb_wasm_text_heap_allocate(${args[0]}) : cb_wasm_text_heap_free(${args[0]})`
+                    : `cb_wasm_text_heap_${s.operation}(${args.join(', ')})`;
+                this.emit(`const int64_t ${result} = ${call};`);
                 for (const arg of args) this.emit(`cb_release(${arg});`);
                 this.consumedExpressionValues(owner);
                 if (s.variables.length) this.emit(`cb_set(${this.pointer(s.variables[0])}, cb_integer_value(${result}));`);
@@ -7497,6 +7523,7 @@ typedef long double cb_real;
                 parser.hasWasmStringViews) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
+            (parser.hasWasmStructSize ? '\n' + wasmStructSizeRuntime : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
             (parser.hasHostRoutines ? '\n' + (wasmTarget
                 ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
@@ -7511,6 +7538,7 @@ typedef long double cb_real;
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
+            (parser.hasWasmIndirectHeap ? '\n' + wasmIndirectHeapRuntime : '') +
             (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmByteArrayStrings ? '\n' + wasmByteArrayStringRuntime : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime(generator.hasWasmStringWrites) : '') +

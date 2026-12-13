@@ -268,9 +268,11 @@ and still accept keyboard input in the original session. Help links use
 an optional URL provider. Revision 17 saves, clears and restores SDLIDE's
 toolbar colour word and graphics cursor state. Both targets match the
 pinned interpreter in headless Chromium on normal return and when an
-error discards the saved fields. The unchanged SDLIDE source now stops
-at 4620:1 in Compare, which calls `SYS FNmalloc` and binds allocated
-structures to a linked list. The recovery inventory also reaches
+error discards the saved fields. Both WASM targets now compile Compare's
+indirect allocator calls and read the packed byte size of a structure
+format. The unchanged SDLIDE source reaches `WHILE ahead{}` at 4664:7
+in Compare. That loop needs to read and rebind structure pointers while
+walking a linked list of allocated edits. The recovery inventory also reaches
 indirect dialog callbacks in `dlglib` and whole VDU structures.
 Desktop launcher flags and debugger sessions remain separate.
 

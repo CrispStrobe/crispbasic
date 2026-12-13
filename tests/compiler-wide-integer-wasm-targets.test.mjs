@@ -109,6 +109,46 @@ END
         assert.equal(result.toString('latin1'), '-1:0\r\n-1:a:B\r\naXY\r\n0\r\n8\r\n');
     });
 
+    test(`${target}: indirect SDL allocation shares the named heap and rejects invalid handles`, options, async t => {
+        const source = `calls%=0
+DIM edit{link%%,line1%,line2%,op&}
+DIM mix{x,y#,str$,c&(2),point{r%,w%%}}
+PRINT ;DIM(edit{});":";DIM(mix{});":";DIM(mix.point{})
+PRINT ;(FNalloc<>0);":";(FNfree<>0);":";(FNalloc<>FNfree)
+SYS FNalloc,DIM(edit{}) TO p%%
+p%%=!^p%%
+SYS "SDL_memcpy",p%%,"node",5
+PRINT $$p%%
+SYS FNfree,p%%
+PROCexpired(p%%)
+SYS "SDL_malloc",16 TO q%%
+$$q%%="new"
+SYS FNfree,q%%
+PROCundimensioned
+ON ERROR PRINT ;ERR;":";calls% : END
+SYS FNalloc+1,FNsize
+END
+DEF FNalloc
+=SYS("SDL_malloc")
+DEF FNfree
+=SYS("SDL_free")
+DEF FNsize
+calls%+=1
+=16
+DEF PROCexpired(p%%)
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PRINT $$p%%
+ENDPROC
+DEF PROCundimensioned
+LOCAL s{}
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PRINT DIM(s{})
+ENDPROC
+`;
+        const result = await run(t, target, {id: 'indirect-sdl-heap', source});
+        assert.equal(result.toString('latin1'), '17:41:12\r\n-1:-1:-1\r\nnode\r\n8\r\n56\r\n8:0\r\n');
+    });
+
     test(`${target}: string byte views preserve record fields and expire with their string`, options, async t => {
         const source = `DIM f$(1)
 f$(0)=CHR$5+CHR$&34+CHR$&12+CHR$&FF

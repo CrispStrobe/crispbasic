@@ -41,10 +41,25 @@ test('SYS, SYS() and the renderer handles refuse on every route without the nati
             : options.target === 'native' ? /needs the native graphics pipe/
             : /SYS needs the native SDL provider; (compact targets have no native calls|\S+ has no SYS provider)/;
         refusal('x%=1\nSYS "SDL_memmove", 0\n', options, 'unsupported-sys-call', 2, 1, reason);
-        refusal('PRINT SYS("SDL_malloc")\n', options, 'unsupported-sys-call', 1, 7, reason);
+        refusal('PRINT SYS("SDL_memmove")\n', options, 'unsupported-sys-call', 1, 7, reason);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7, reason);
         if (!['wasm32-wasi', 'wasm32-brickwright'].includes(options.target))
             refusal('PRINT @hwo%\n', options, 'unsupported-system-variable', 1, 7, reason);
+    }
+});
+
+test('WASM SYS by address accepts one numeric argument and an optional integer result', () => {
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const compiled = compileSource('f%%=SYS("SDL_malloc") : SYS f%%,16 TO p%%\n', options);
+        assert.match(compiled.c, /cb_wasm_text_heap_is_allocate\(cb_/);
+        assert.equal(compiled.metadata.graphicsHostABI, undefined);
+        assert.equal(compiled.metadata.sysProvider, undefined);
+        refusal('SYS 0\n', options, 'unsupported-sys-call', 1, 1, /needs one argument/);
+        refusal('SYS f%%,16,0\n', options, 'unsupported-sys-call', 1, 11, /unexpected argument/);
+        refusal('SYS f%%,"16"\n', options, 'unsupported-sys-call', 1, 9, /needs a number/);
+        refusal('SYS f%%,16 TO p\n', options, 'unsupported-sys-call', 1, 15, /needs a scalar integer/);
+        refusal('SYS f$,16\n', options, 'unsupported-sys-call', 1, 5, /numeric SDL heap handle/);
     }
 });
 
@@ -62,7 +77,7 @@ test('the provider table is closed and names each refused function', () => {
         assert.ok(['call', 'absent', 'refused'].includes(entry.kind), name);
 });
 
-test('only known missing SYS names are admitted without a WASM provider', () => {
+test('known missing SYS symbols return zero on WASM', () => {
     const guarded = 'IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO c% ELSE c%=1\nPRINT c%\n';
     for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const options = {target};

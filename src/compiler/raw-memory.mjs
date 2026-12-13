@@ -36,6 +36,32 @@
 import {parseRoutineAddress, routinePrototypes} from './routines.mjs';
 import {SYS_POINTER_PARAMS} from './sys-call.mjs';
 const maxSysPointerBytes = Math.max(...Object.values(SYS_POINTER_PARAMS).map(({bytes}) => bytes));
+const memoryKindWidth = String.raw`
+static size_t cb_raw_kind_width(int kind) {
+    switch (kind) { case 0: return 10; case 1: return 4; case 2: return 8; case 3: return 8; case 4: return 8; default: return 1; }
+}`;
+const structureLayoutSize = String.raw`
+/* ---- Structure byte layout (bbexec.c structure()) ----
+ * Members in format order with no padding: & 1, % 4, # 8, variant 10, %% 8,
+ * $ 8 (a descriptor), arrays inline row-major, nested structures inline. */
+static size_t cb_struct_layout_size(const cb_struct *s) {
+    size_t i, total = 0, end;
+    if (!s) cb_fail("Unknown structure");
+    for (i = 0; i < s->count; i++) {
+        const cb_struct_field *f = &s->fields[i];
+        size_t size = f->kind == 0 ? cb_raw_kind_width(f->scalar.kind)
+            : f->kind == 1 ? f->array.count * cb_raw_kind_width(f->array.kind) : cb_struct_layout_size(f->sub);
+        if (s->offsets) { end = s->offsets[i] + size; if (end > total) total = end; }
+        else total += size;
+    }
+    return total;
+}`;
+export const wasmStructSizeRuntime = memoryKindWidth + '\n' + structureLayoutSize + String.raw`
+static size_t cb_struct_dim_size(const cb_struct *s) {
+    if (!s) cb_basic_error(56, cb_string_value((const unsigned char *)"Bad use of structure", 20));
+    return cb_struct_layout_size(s);
+}
+`;
 export const rawMemoryPrototypes = routinePrototypes + String.raw`
 #ifdef CB_HAS_RAW_MEMORY
 static size_t cb_raw_pending;
@@ -329,10 +355,7 @@ static cb_raw_place cb_raw_resolve(uint64_t requested, size_t width, int binary,
     return place;
 }
 
-/* ---- Images ---- */
-static size_t cb_raw_kind_width(int kind) {
-    switch (kind) { case 0: return 10; case 1: return 4; case 2: return 8; case 3: return 8; case 4: return 8; default: return 1; }
-}
+/* ---- Images ---- */${memoryKindWidth}
 static cb_var *cb_raw_element(const cb_raw_image *image, size_t index) {
     return image->items ? &image->items[index] : image->refs[index];
 }
@@ -1392,22 +1415,7 @@ static void cb_raw_pending_array(const cb_array *array) {
     for (i = 0; i < image->count; i++) if (image->valid[i] == 2) cb_raw_pending_refuse();
 }
 
-#ifdef CB_HAS_STRUCTS
-/* ---- Structure byte layout (bbexec.c structure()) ----
- * Members in format order with no padding: & 1, % 4, # 8, variant 10, %% 8,
- * $ 8 (a descriptor), arrays inline row-major, nested structures inline. */
-static size_t cb_struct_layout_size(const cb_struct *s) {
-    size_t i, total = 0, end;
-    if (!s) cb_fail("Unknown structure");
-    for (i = 0; i < s->count; i++) {
-        const cb_struct_field *f = &s->fields[i];
-        size_t size = f->kind == 0 ? cb_raw_kind_width(f->scalar.kind)
-            : f->kind == 1 ? f->array.count * cb_raw_kind_width(f->array.kind) : cb_struct_layout_size(f->sub);
-        if (s->offsets) { end = s->offsets[i] + size; if (end > total) total = end; }
-        else total += size;
-    }
-    return total;
-}
+#ifdef CB_HAS_STRUCTS${structureLayoutSize}
 static size_t cb_struct_member_offset(const cb_struct *s, size_t index) {
     size_t i, offset = 0;
     if (s->offsets) return s->offsets[index];
