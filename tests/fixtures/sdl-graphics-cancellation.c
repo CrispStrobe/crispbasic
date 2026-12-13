@@ -353,6 +353,9 @@ static void run(unsigned selected) {
     assert(pthread_mutex_destroy(&semaphore.mutex) == 0);
 }
 int main(void) {
+    sysvar[15] = INT32_MIN;
+    assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
+    assert(crisp_window_matches_on_gui(0) == 0);
     for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

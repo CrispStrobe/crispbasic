@@ -245,6 +245,18 @@ The pinned `SDL_SetClipboardText` wrapper returns `-1`, while
 `SDL_HasClipboardText` returns zero. The same browser comparison verifies
 these values and confirms that the copy argument still runs once.
 
-The unchanged SDLIDE audit passes `SDL_CaptureMouse` at 1270:14. It next
-reaches `@hwnd%` at 1288:53 on both WASM routes. Both native C outputs
-retain their previous hashes.
+The unchanged SDLIDE audit passes `SDL_CaptureMouse` at 1270:14.
+
+## SDLIDE web window identity
+
+The headless Chromium fixture compares both operand orders, equality and
+inequality, a fractional candidate, a wide integer and a trapped type
+mismatch with the pinned interpreter. It checks that a candidate function
+runs once and that only integral candidates in the signed 32-bit range
+reach operation 74. The renderer fixture covers equal and unequal replies
+with a known signed window word. The stream tests cover revision gating.
+
+Both WASM routes pass SDLIDE's `@hwnd%` comparison at 1288:53. With
+browser file I/O, SDLIDE first refuses at `^Buffer$(CaretY%)` at 1401:7.
+TouchIDE still first refuses at `^file$(carety%)` at 492:7. Both native
+C outputs retain their previous SHA-256 hashes.

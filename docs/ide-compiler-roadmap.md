@@ -244,12 +244,15 @@ hint. The WASM memory profile handles its string-accumulator lookup at
 and the selected read-only VDU bytes. The WASM compiler saves and restores
 the timer routine's guarded snapshot through `LOCAL $$Accs%%`. Revision 14
 dispatches `SDL_CaptureMouse` to the browser backend with its reference result
-conventions. The unchanged SDLIDE audit reaches the window-handle comparison
-through `@hwnd%` at 1288:53 on both routes.
+conventions. Revision 15 passes SDLIDE's window-handle comparison at 1288:53.
+With browser file I/O, both editors now reach the descriptor moves behind
+string-array address-of. The first is `^Buffer$(CaretY%)` at 1401:7 in SDLIDE
+and `^file$(carety%)` at 492:7 in TouchIDE.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)
 [SDLIDE startup evidence](../validation/ide-sys-20261204/README.md#sdlide-web-startup)
+[SDLIDE window comparison evidence](../validation/ide-sys-20261204/README.md#sdlide-web-window-identity)
 
 Build native calls on the qualified memory contract. Define
 argument/result types, calling conventions, integer/pointer conversions,

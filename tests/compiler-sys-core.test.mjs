@@ -172,6 +172,23 @@ test('WASM mouse capture preserves both SYS return conventions and clipboard sta
     }
 });
 
+test('WASM window equality compares values without emitting the window address', () => {
+    const source = 'IF K% <> @hwnd% THEN PRINT "different"\nPRINT @hwnd%=K%, @hwnd%=@hwnd%\n';
+    const continued = ['10 ON ERROR PRINT ERL : END', '20 IF @hwnd%=' + '\\',
+        '70 \\"bad" THEN PRINT "unexpected"', '80 END'].join('\n');
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsRevision, 15);
+        assert.equal((c.match(/cb_platform_graphics_request\(74, &word, 1, .* 1\)/g) || []).length, 2);
+        assert.doesNotMatch(c, /#define CB_HAS_SYS 1|#define CB_HAS_RAW_MEMORY 1/);
+        refusal('PRINT @hwnd%+4 = 0\n', options, 'unsupported-system-variable', 1, 7);
+        refusal('PRINT 0 < @hwnd%\n', options, 'unsupported-system-variable', 1, 11);
+        assert.match(compileSource(continued, options).c,
+            /cb_basic_line = 70;\s+if \(cb_t_\d+\.string\).*type mismatch in comparison/);
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Execution against an independent fake renderer.
 

@@ -45,6 +45,9 @@ SYS "SDL_CaptureMouse", 0, @memhdc% TO narrow%
 SYS "SDL_SetClipboardText", FNclipboard TO set%%
 SYS "SDL_HasClipboardText" TO has%
 PRINT ;(gui%%=4294967295);":";(direct%%=-1);":";released%;":";narrow%;":";set%%;":";has%;":";calls%
+PRINT ;(FNflag=@hwnd%);":";(@hwnd%<>0);":";(0.5=@hwnd%);":";(@hwnd%<>4294967296);":";(@hwnd%=@hwnd%);":";calls%
+ON ERROR PRINT ;ERR;":";REPORT$ : END
+PRINT "x"=@hwnd%
 END
 DEF FNflag
 calls%+=1
@@ -499,6 +502,7 @@ before(async () => {
     ]);
     assert.equal(runtime.capabilities.compiledGraphics.vduStatusOperation, GRAPHICS_OPERATIONS.VDU_STATUS_GET);
     assert.equal(runtime.capabilities.compiledGraphics.mouseCaptureOperation, GRAPHICS_OPERATIONS.MOUSE_CAPTURE);
+    assert.equal(runtime.capabilities.compiledGraphics.windowMatchOperation, GRAPHICS_OPERATIONS.WINDOW_MATCH);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -936,7 +940,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const reference = await open(t, captureFixture, {reference: true});
         const expected = await finished(reference);
         const output = Buffer.from(expected.stdout).toString('latin1');
-        assert.equal(output, '-1:-1:-1:-1:-1:0:2\r\n');
+        assert.equal(output, '-1:-1:-1:-1:-1:0:2\r\n0:-1:0:-1:-1:3\r\n6:Type mismatch\r\n');
         await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE capture reference disposal');
 
         const page = await open(t, captureFixture);
@@ -944,9 +948,9 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const actual = await finished(page);
         assert.deepEqual(actual.stdout, expected.stdout);
         const requests = actual.requests.map(({operation, args, results}) => [operation, args, results]);
-        const capture = GRAPHICS_OPERATIONS.MOUSE_CAPTURE;
+        const {MOUSE_CAPTURE: capture, WINDOW_MATCH: match} = GRAPHICS_OPERATIONS;
         assert.deepEqual(requests, [[capture, [-1], [-1]], [capture, [0], [-1]],
-            [capture, [-1], [-1]], [capture, [0], [-1]]]);
+            [capture, [-1], [-1]], [capture, [0], [-1]], [match, [-1], [0]], [match, [0], [0]]]);
         record.capture = {output, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'SDLIDE capture disposal');
         released(record.cleanup, captureFixture);

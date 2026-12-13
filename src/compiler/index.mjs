@@ -703,7 +703,8 @@ function expressionTypes(node, functionTypes = null) {
     if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair'].includes(node.kind)) return NUMBER_RESULT;
+        'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
+        'web-window-marker', 'web-window-match'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
@@ -2017,6 +2018,8 @@ class Parser {
                 this.webGraphics(t, operation);
                 return {kind: 'graphics-value', name: t.value, operation, args: [], endLine: t.line, t};
             }
+            if (this.wasmTarget && t.value === '@hwnd%')
+                return this.sysVariableInfix({kind: 'web-window-marker', t});
             if (Object.hasOwn(SYS_VARIABLES, t.value)) {
                 const palette = this.webPaletteInfix(t);
                 if (palette) return palette;
@@ -2346,6 +2349,15 @@ class Parser {
                 op = relops[t.value],
                 strLeft = isStringExpr(left, this.functionTypes),
                 right = this.expr3();
+            if (op === '=' || op === '<>') {
+                const leftWindow = left.kind === 'web-window-marker', rightWindow = right.kind === 'web-window-marker';
+                if (leftWindow && rightWindow) return {kind: 'number', value: op === '=' ? '-1' : '0', t};
+                if (leftWindow || rightWindow) {
+                    this.webGraphics(t, GRAPHICS_OPERATIONS.WINDOW_MATCH);
+                    const endLine = this.token.continuedBefore ? this.token.line : this.tokens[this.i - 1].line;
+                    return {kind: 'web-window-match', value: leftWindow ? right : left, negate: op === '<>', endLine, t};
+                }
+            }
             if (strLeft && ['<<', '>>', '>>>'].includes(op) && isStringExpr(right, this.functionTypes))
                 this.error('shift operators do not apply to strings', t, 'syntax');
             return {kind: 'binary', op, left, right, t};
@@ -4495,6 +4507,23 @@ class Generator {
                 return this.temp(e.name === '@platform%' ? 'cb_host_platform()' : `cb_host_string(${e.selector})`);
             case 'event-value':
                 return this.temp(`cb_integer_value(cb_event_values[${e.index}])`);
+            case 'web-window-marker':
+                this.parser.error(this.parser.sysRefusal, e.t, 'unsupported-system-variable');
+            case 'web-window-match': {
+                const value = this.expression(e.value);
+                const candidate = this.fresh('window_candidate'), match = this.fresh('window_match');
+                this.sourceLine(this.parser.hasContinuations ? e.endLine : e.t.line);
+                this.emit(`if (${value}.string) { cb_release(${value}); cb_fail_literal("type mismatch in comparison"); }`);
+                this.emit(`cb_real ${candidate} = ${value}.number;`);
+                this.emit(`int32_t ${match}[1] = {0};`);
+                // Every signed 32-bit integer is exactly representable. Casting
+                // before testing would also match truncated reals and wide words.
+                this.emit(`if (${candidate} >= INT32_MIN && ${candidate} <= INT32_MAX && truncl(${candidate}) == ${candidate}) {`);
+                this.emit(`    int32_t word = (int32_t)${candidate};`);
+                this.emit(`    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.WINDOW_MATCH}, &word, 1, ${match}, 1);`);
+                this.emit('}');
+                return this.temp(`cb_integer_value(-(${match}[0] ${e.negate ? '==' : '!='} 0))`);
+            }
             case 'graphics-value': {
                 if (e.identity && !this.parser.graphicsToken) {
                     this.emit(`cb_release(${this.expression(e.args[0])});`);

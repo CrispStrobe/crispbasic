@@ -1143,6 +1143,9 @@ Revision 13 adds aligned palette words through `!@hpal%` and
 Revision 14 calls the SDL web backend for `SDL_CaptureMouse`. The two
 clipboard status calls reproduce the pinned BBCSDL web results in compiled
 code. [Mouse capture and clipboard status](docs/compiled-graphics-abi.md#sdl-web-mouse-capture-and-clipboard-status)
+Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
+The renderer returns a BASIC Boolean and keeps the address in its own memory.
+[Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,
