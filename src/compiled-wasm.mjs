@@ -4,7 +4,7 @@
 import {prepareTargetSimulation} from './board-targets.mjs';
 import {SimulationHost} from './simulation-host.mjs';
 import {DEFAULT_SIMULATION_REQUESTS, MAX_SIMULATION_REQUESTS, SIMULATION_MODES} from './simulation-protocol.mjs';
-import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, graphicsOperation, graphicsArgumentByteLength, graphicsReply} from './graphics-protocol.mjs';
+import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, GRAPHICS_OPERATIONS, graphicsOperation, graphicsArgumentByteLength, graphicsReply} from './graphics-protocol.mjs';
 import {copyWorkspace, workspaceTransport} from './compiled-wasm-workspace.mjs';
 import {encodeDebugCommand, parseDebugEvent, validateBreakpoints} from './debug-protocol.mjs';
 
@@ -754,7 +754,12 @@ export async function runCompiledWasm(wasm, options = {}) {
                 ? new Uint8Array(view.buffer, view.byteOffset + argsPointer, argsCount).slice()
                 : Array.from({length: argsCount}, (_, index) => view.getInt32(argsPointer + index * 4, true));
             let result;
-            try { result = onGraphics(operation, args); }
+            try {
+                const workspaceChanges = operation === GRAPHICS_OPERATIONS.WEB_CHAIN ? file?.takeChanges() : undefined;
+                result = workspaceChanges === undefined
+                    ? onGraphics(operation, args)
+                    : onGraphics(operation, args, {workspaceChanges});
+            }
             catch (error) {
                 if (live && error instanceof CompiledWasmError) throw error;
                 fail('graphics-callback', `onGraphics: ${errorText(error)}`);

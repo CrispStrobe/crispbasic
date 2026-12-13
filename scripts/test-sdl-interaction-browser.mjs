@@ -103,6 +103,13 @@ END
 const chainCase = 'CHAIN recovers from a missing file and hands the display to tokenized BASIC';
 const chainFixture = 'chain-handoff';
 sources.set(chainFixture, `A%=123 : Z%=-7 : @%=&90A
+source%=OPENIN("/workspace/touchide/template.bbc")
+save%=OPENOUT("/workspace/touchide/child.bbc")
+WHILE NOT EOF#source%
+BPUT#save%,BGET#source%
+ENDWHILE
+CLOSE #0
+*DELETE "/workspace/touchide/missing.bbc"
 PROCmissing
 D$="/workspace/touchide/"
 $PTR(@dir$)=D$ : !(^@dir$+4)=LEN(D$)
@@ -371,6 +378,7 @@ async function buildApplications() {
             const source = sources.get(name);
             const id = target + '-' + name;
             const generated = compileSource(source, {target, filename: `interactive-${name}.bas`,
+                ...(name === chainFixture ? {allowFileIO: true} : {}),
                 ...(name === sortFixture ? {libraries: sortLibraries} : {})}).c;
             const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
                 wasm: join(artifacts, id + '.wasm'), build: join(artifacts, id + '.build.json')};
@@ -435,6 +443,9 @@ window.disposeDisplay=async()=>{
 document.getElementById('start').onclick=async()=>{
  try{
   const child=fixture==='${chainFixture}' ? new Uint8Array(await(await fetch('/chain-child.bbc')).arrayBuffer()) : null;
+  const workspace=child ? {'touchide/template.bbc':child,'touchide/child.bbc':Uint8Array.of(0),
+    'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} : undefined;
+  window.workspace=workspace;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
    const sortlib=fixture==='${sortFixture}' ? new Uint8Array(await(await fetch('/sortlib.bbc')).arrayBuffer()) : null;
@@ -442,7 +453,8 @@ document.getElementById('start').onclick=async()=>{
     locateFile:()=>location.origin+'/runtime.wasm',print:()=>{},printErr:()=>{},
     preRun:[m=>{m.FS.mkdirTree('/lib');m.FS.writeFile('/program.bas',program);
      if(sortlib)m.FS.writeFile('/lib/sortlib.bbc',sortlib);
-     if(child){m.FS.mkdirTree('/workspace/touchide');m.FS.writeFile('/workspace/touchide/child.bbc',child);
+     if(workspace){m.FS.mkdirTree('/workspace/touchide');
+      for(const [name,bytes] of Object.entries(workspace))m.FS.writeFile('/workspace/'+name,bytes);
       m.ENV.CRISP_BASIC_PROGRAM_PATH='/workspace/program.bas';m.ENV.CRISP_BASIC_CWD='/workspace';}
      m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';}]});
    if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed (exit '+
@@ -454,8 +466,7 @@ document.getElementById('start').onclick=async()=>{
    },5);
   }else{
    window.stream=await createSDLStream({createModule,canvas,mainScriptUrlOrBlob:location.origin+'/runtime.js',
-    locateFile:()=>location.origin+'/runtime.wasm',capture:true,...(child?{workspace:{
-     'touchide/child.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)}}:{})});
+    locateFile:()=>location.origin+'/runtime.wasm',capture:true,workspace});
    if(!stream.supportsRequests)throw Error('compiled graphics exports unavailable');
    window.ready=true;
   }
@@ -464,7 +475,7 @@ document.getElementById('start').onclick=async()=>{
 window.run=async(target,cancelOperation=0,deferClose=false)=>{
  window.cancelOnSubmit=cancelOperation;window.session=createCompiledWasmSession({timeoutMs:20000});
  const wasm=new Uint8Array(await(await fetch('/'+target+'-'+fixture+'.wasm')).arrayBuffer());
- window.producer=session.run(wasm,{onStdout:bytes=>stream.write(bytes),onGraphics:async(operation,args,options)=>{
+ window.producer=session.run(wasm,{workspace:window.workspace,onStdout:bytes=>stream.write(bytes),onGraphics:async(operation,args,options)=>{
   const request={operation,args:[...args],startedAt:performance.now(),ticksBefore:timerTicks};requests.push(request);
   try{request.results=await stream.request(operation,args,options);}
   catch(error){request.failure={code:error.code,message:String(error)};throw error;}
@@ -1047,6 +1058,11 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const results = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.WEB_CHAIN)
             .map(request => request.results[0]);
         assert.deepEqual(results, [214, 0]);
+        const files = await page.evaluate(() => ({
+            saved: [...module.FS.readFile('/workspace/touchide/child.bbc')],
+            deleted: !module.FS.analyzePath('/workspace/touchide/missing.bbc').exists
+        }));
+        assert.deepEqual(files, {saved: [...chainChild], deleted: true});
         record.chain = {results, output: Buffer.from(actual.displayed).toString('latin1')};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'CHAIN display disposal');
         released(record.cleanup, chainFixture);

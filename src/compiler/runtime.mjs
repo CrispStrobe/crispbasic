@@ -3,7 +3,7 @@
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
-    wasmStringViews = false, nativeApp = false, wasmStringWrites = false) {
+    wasmStringViews = false, nativeApp = false, wasmStringWrites = false, wasmWorkspaceCommands = false) {
 const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
@@ -1611,7 +1611,8 @@ static cb_value cb_struct_array_query_bound(size_t dimensions, const size_t *bou
 }
 #endif
 /* Raw VDU/graphics output bypasses PRINT's count and logical line width. */
-static void cb_raw(unsigned char ch){cb_platform_putchar(ch);}
+${wasmWorkspaceCommands ? `static void cb_workspace_spool_byte(unsigned char ch);
+` : ''}static void cb_raw(unsigned char ch){${wasmWorkspaceCommands ? 'cb_workspace_spool_byte(ch);' : ''}cb_platform_putchar(ch);}
 static void cb_put(unsigned char ch) {
     cb_raw(ch);
     if(ch==13)cb_column=0;
@@ -2612,7 +2613,8 @@ export const fileIORuntime = String.raw`
  * must not publish that window merely because libc flushes open FILE streams.
  * No interpreter parser, file-control block or implementation is embedded. */
 #ifdef CB_WASM_FILE_IO
-/* Operations 0–6 are open, close, read, write, seek, tell and delete. */
+/* Operations 0–6 are open, close, read, write, seek, tell and delete.
+ * Open mode 3 iterates NUL-terminated directory names. Mode 4 appends. */
 __attribute__((import_module("crispbasic_file"), import_name("request")))
 extern int32_t cb_workspace_request(int32_t operation, int32_t handle, int32_t first, int32_t second);
 typedef int32_t cb_stream;

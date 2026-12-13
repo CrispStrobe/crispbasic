@@ -245,7 +245,27 @@ static void cb_os_host(const unsigned char *text, size_t length) {
     cb_basic_error(results[0], cb_string_value(cb_host_text_bytes, n));
 }
 #endif
-#if defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS))
+#ifdef CB_WASM_FILE_IO
+/* Spool raw VDU output, including wrapping, carriage returns and output
+ * while the display is off. Leave the regular BASIC file slots untouched. */
+static cb_stream cb_workspace_spool;
+static void cb_workspace_spool_byte(unsigned char ch) {
+    if (cb_workspace_spool && cb_stream_write(&ch, 1, cb_workspace_spool) != 1) {
+        cb_stream_close(cb_workspace_spool);
+        cb_workspace_spool = 0;
+    }
+}
+static void cb_os_spool(const unsigned char *p, int append) {
+    unsigned char path[256];
+    if (cb_workspace_spool) cb_stream_close(cb_workspace_spool);
+    cb_workspace_spool = 0;
+    if (*p == 13) return;
+    cb_os_setup(path, p, ".bbc", ' ', NULL);
+    cb_workspace_spool = cb_stream_open((const char *)path, append ? 4 : 1);
+    if (!cb_workspace_spool) cb_os_error(189, append ? "Couldn't open file" : "Couldn't create file");
+}
+#endif
+#if defined(CB_WASM_FILE_IO) || (defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS)))
 /* The reference wild(): the first string may hold ? and * wildcards; each
  * byte is compared with bit 5 set (so a pattern end also matches a space). */
 static int cb_os_wild(const unsigned char *ebx, const unsigned char *edx) {
@@ -293,7 +313,10 @@ static void cb_os_dir(const unsigned char *p) {
         if (pattern == path1 || pattern[-1] == ':') { dd = 0; *++pattern = 0; }
         else { dd = *pattern; *pattern++ = 0; }
     } else {
-#ifdef _WIN32
+#if defined(CB_WASM_FILE_IO)
+        memcpy(path2, "/workspace", sizeof "/workspace");
+        dd = '/';
+#elif defined(_WIN32)
         wchar_t current[260];
         if (!_wgetcwd(current, 260) || !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, current, -1,
                 (char *)path2, sizeof path2, NULL, NULL))
@@ -311,7 +334,14 @@ static void cb_os_dir(const unsigned char *p) {
     cb_put(dd);
     cb_bytes(pattern, strlen((const char *)pattern));
     cb_newline(); cb_column = 0;
-#ifdef _WIN32
+#if defined(CB_WASM_FILE_IO)
+    unsigned char name[256];
+    cb_stream directory = cb_stream_open((const char *)q, 3);
+    if (!directory) cb_os_error(254, "Bad command");
+    while (cb_stream_read(name, sizeof name, directory))
+        cb_os_dir_entry(pattern, name);
+    cb_stream_close(directory);
+#elif defined(_WIN32)
     wchar_t directory[260];
     unsigned char name[4 * 260];
     if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)q, -1, directory, 260))
@@ -386,9 +416,14 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         if (cb_os_onoff(p)) cb_os_refuse("*LOWERCASE ON", " changes how con() reads this program's literals with a lowercase e; it is compiled only for programs without one");
 #endif
         break;
+    case CB_OS_SPOOL: case CB_OS_SPOOLON:
+#ifdef CB_WASM_FILE_IO
+        cb_os_spool(p, index == CB_OS_SPOOLON);
+        break;
+#endif
     case CB_OS_DISPLAY: case CB_OS_EGA: case CB_OS_ESC: case CB_OS_FONT: case CB_OS_FX: case CB_OS_GSAVE:
     case CB_OS_KEY: case CB_OS_NOEGA: case CB_OS_OSK: case CB_OS_REFRESH: case CB_OS_SCREENSAVE:
-    case CB_OS_SPOOL: case CB_OS_SPOOLON: case CB_OS_STEREO: case CB_OS_SYS: case CB_OS_TEMPO:
+    case CB_OS_STEREO: case CB_OS_SYS: case CB_OS_TEMPO:
     case CB_OS_TIMER: case CB_OS_VOICE:
 #ifdef CB_GRAPHICS_HOST
         cb_os_host(text, end);
@@ -403,8 +438,11 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         if (index == CB_OS_DEL || index == CB_OS_DELETE || index == CB_OS_ERA || index == CB_OS_ERASE) {
             unsigned char path[0x100];
             cb_os_setup(path, p, ".bbc", ' ', NULL);
-            if (cb_workspace_request(6, 0, (int32_t)(uintptr_t)path, (int32_t)strlen((const char *)path)))
-                cb_os_error(254, "Bad command");
+            int status = cb_workspace_request(6, 0, (int32_t)(uintptr_t)path, (int32_t)strlen((const char *)path));
+#ifdef CB_GRAPHICS_HOST
+            if (status == -2) { cb_os_host(text, end); break; }
+#endif
+            if (status) cb_os_error(254, "Bad command");
             break;
         }
 #endif
@@ -471,7 +509,7 @@ static void cb_os_command_bytes(const unsigned char *text, size_t length) {
         break;
     }
     case CB_OS_DIR:
-#if defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS))
+#if defined(CB_WASM_FILE_IO) || (defined(CB_OS_FS_LOCAL) && (!defined(_WIN32) || defined(CRISPBASIC_SDL_IN_PROCESS)))
         cb_os_dir(p);
 #elif defined(CB_GRAPHICS_HOST) && defined(CRISPBASIC_SDL_IN_PROCESS)
         cb_os_host(text, end);

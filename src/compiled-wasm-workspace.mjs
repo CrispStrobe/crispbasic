@@ -5,6 +5,8 @@ const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 256;
 const MAX_CHANNELS = 8;
 const OPEN = 0, CLOSE = 1, READ = 2, WRITE = 3, SEEK = 4, TELL = 5, DELETE = 6;
+const OPEN_DIRECTORY = 3, OPEN_APPEND = 4;
+const WORKSPACE_ROOT = '/workspace', TEMP_ROOT = '/tmp';
 const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
 const {get: typedArrayByteLength} = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'byteLength');
 const {get: typedArrayName} = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag);
@@ -26,12 +28,32 @@ function validName(name) {
         !/[^\x20-\xff]|[\x7f\\:"]/u.test(name) &&
         name.split('/').every(part => part && part !== '.' && part !== '..');
 }
-function workspaceName(bytes) {
-    const path = String.fromCharCode(...bytes);
+function workspaceName(path) {
     // The SDL renderer returns absolute paths inside this virtual mount.
     // Keep host input and output keys relative, with identical validation.
-    const name = path.startsWith('/workspace/') ? path.slice('/workspace/'.length) : path;
+    if (path.startsWith(TEMP_ROOT + '/')) {
+        return validName(path.slice(TEMP_ROOT.length + 1)) ? path : null;
+    }
+    const name = path.startsWith(WORKSPACE_ROOT + '/') ? path.slice(WORKSPACE_ROOT.length + 1) : path;
     return validName(name) ? name : null;
+}
+
+function directoryPrefix(path) {
+    if (path.endsWith('/')) path = path.slice(0, -1);
+    if (path === '.' || path === WORKSPACE_ROOT) return '';
+    if (path === TEMP_ROOT) return TEMP_ROOT + '/';
+    const name = workspaceName(path);
+    return name === null ? null : name + '/';
+}
+
+function directoryEntries(files, prefix) {
+    if (prefix === null) return null;
+    const names = new Set(['.', '..']);
+    for (const path of files.keys()) {
+        if (path.startsWith(prefix) && (prefix || !path.startsWith('/')))
+            names.add(path.slice(prefix.length).split('/', 1)[0]);
+    }
+    return prefix === '' || prefix === TEMP_ROOT + '/' || names.size > 2 ? [...names] : null;
 }
 
 function workspaceEntries(workspace, copyBytes) {
@@ -60,50 +82,94 @@ export function validateWorkspace(workspace) {
     workspaceEntries(workspace, false);
 }
 
+export function workspaceChanges(changes, copyBytes = false) {
+    if (!isWorkspaceRecord(changes) || !Array.isArray(changes.deleted) || changes.deleted.length > MAX_FILES)
+        throw new TypeError('Invalid compiled workspace changes');
+    const files = Object.fromEntries(workspaceEntries(changes.files, copyBytes));
+    const deleted = [...changes.deleted];
+    if (new Set(deleted).size !== deleted.length ||
+        deleted.some(name => typeof name !== 'string' || !validName(name) || Object.hasOwn(files, name)))
+        throw new TypeError('Invalid compiled workspace deletions');
+    return {files, deleted};
+}
+
 export function workspaceTransport(snapshot, memoryBytes) {
     const files = new Map(Object.entries(snapshot).map(([name, bytes]) => [name, {bytes, size: bytes.length}]));
     const channels = new Map();
+    const synced = new Set(files.keys()), changed = new Set();
+    const mark = name => {
+        if (name.startsWith('/')) return;
+        if (files.has(name) || synced.has(name)) changed.add(name);
+        else changed.delete(name);
+    };
     let capacity = [...files.values()].reduce((sum, file) => sum + file.bytes.length, 0);
 
     return {
         request(operation, handle, first, second) {
             if (operation === DELETE) {
                 if (handle !== 0 || second < 1 || second > 255) return -1;
-                const name = workspaceName(memoryBytes(first, second));
+                const name = workspaceName(String.fromCharCode(...memoryBytes(first, second)));
                 const file = files.get(name);
-                if (!file || [...channels.values()].some(channel => channel.file === file)) return -1;
+                // A renderer can own scratch output from commands like *GSAVE.
+                // Distinguish that lookup from a blocked or invalid deletion.
+                if (!file) return name?.startsWith(TEMP_ROOT + '/') ? -2 : -1;
+                if ([...channels.values()].some(channel => channel.file === file)) return -1;
                 files.delete(name);
                 capacity -= file.bytes.length;
+                mark(name);
                 return 0;
             }
             if (operation === OPEN) {
-                if (handle < 0 || handle > 2 || second < 1 || second > 255) return 0;
-                const name = workspaceName(memoryBytes(first, second));
-                if (!name || channels.size === MAX_CHANNELS) return 0;
+                if (handle < 0 || handle > OPEN_APPEND || second < 1 || second > 255 || channels.size === MAX_CHANNELS)
+                    return 0;
+                const path = String.fromCharCode(...memoryBytes(first, second));
+                let id = 1;
+                while (channels.has(id)) id++;
+                if (handle === OPEN_DIRECTORY) {
+                    const names = directoryEntries(files, directoryPrefix(path));
+                    if (!names) return 0;
+                    channels.set(id, {names, position: 0});
+                    return id;
+                }
+                const name = workspaceName(path);
+                if (!name) return 0;
                 let file = files.get(name);
+                const append = handle === OPEN_APPEND;
+                if (!file && (handle === 1 || append)) {
+                    if (files.size === MAX_FILES) return 0;
+                    file = {bytes: new Uint8Array(0), size: 0};
+                    files.set(name, file);
+                    mark(name);
+                }
+                if (!file) return 0;
                 if (handle === 1) {
-                    if (!file) {
-                        if (files.size === MAX_FILES) return 0;
-                        file = {bytes: new Uint8Array(0), size: 0};
-                        files.set(name, file);
-                    }
                     capacity -= file.bytes.length;
                     file.bytes = new Uint8Array(0);
                     file.size = 0;
+                    mark(name);
                 }
-                if (!file) return 0;
-                let id = 1;
-                while (channels.has(id)) id++;
-                channels.set(id, {file, position: 0, writable: handle !== 0});
+                channels.set(id, {name, file, position: append ? file.size : 0, writable: handle !== 0, append});
                 return id;
             }
             const channel = channels.get(handle);
             if (!channel) return -1;
-            const {file, position} = channel;
             if (operation === CLOSE) {
                 channels.delete(handle);
                 return 0;
             }
+            if (channel.names) {
+                if (operation !== READ || second < 1 || second > 256) return -1;
+                const name = channel.names[channel.position];
+                if (name === undefined) return 0;
+                if (name.length >= second) return -1;
+                const bytes = memoryBytes(first, second);
+                for (let i = 0; i < name.length; i++) bytes[i] = name.charCodeAt(i);
+                bytes[name.length] = 0;
+                channel.position++;
+                return name.length + 1;
+            }
+            const {file} = channel;
+            const position = channel.append && operation === WRITE ? file.size : channel.position;
             if (operation === TELL) return position;
             if (operation === SEEK) {
                 if (second < 0 || second > 2) return -1;
@@ -146,10 +212,28 @@ export function workspaceTransport(snapshot, memoryBytes) {
             file.bytes.set(bytes, position);
             file.size = Math.max(file.size, end);
             channel.position = end;
+            mark(channel.name);
             return second;
         },
+        takeChanges() {
+            if (!changed.size) return undefined;
+            const updated = [], deleted = [];
+            for (const name of changed) {
+                const file = files.get(name);
+                if (file) {
+                    updated.push([name, file.bytes.slice(0, file.size)]);
+                    synced.add(name);
+                } else {
+                    deleted.push(name);
+                    synced.delete(name);
+                }
+            }
+            changed.clear();
+            return {files: Object.fromEntries(updated), deleted};
+        },
         snapshot() {
-            return Object.fromEntries([...files].map(([name, file]) => [name, file.bytes.slice(0, file.size)]));
+            const retained = [...files].filter(([name]) => !name.startsWith('/'));
+            return Object.fromEntries(retained.map(([name, file]) => [name, file.bytes.slice(0, file.size)]));
         }
     };
 }

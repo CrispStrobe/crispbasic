@@ -100,9 +100,9 @@ bundles and AOT applications keep distinct capability and package receipts.
 - [x] **Recognize SDLIDE’s direct window flag query and desktop print request.** Window flags use the existing SDL mailbox. The desktop printer command reports BASIC error 255 in the browser.
 - [x] **Compile SDLIDE’s Undo records and popup initializers.** Both targets handle bounded `$^byteArray&(index)` reads and `INPUT#` destinations, and parameterized `FN` calls at the start of an array initializer inside a routine.
 - [x] **Emit C for unchanged TouchIDE on both WASM targets.** The trailing Android-only function raises BASIC error 51 if called in a browser.
-- [ ] **Render TouchIDE’s browser file list.** Startup reaches the dynamic `*DIR` inside `FNdirscan` at line 279. The listing needs the editor’s `WIDTH` and `COUNT` behavior and must spool into a file the compiled editor can read back.
+- [x] **Render TouchIDE’s browser file list.** Both WASM targets spool the `*DIR` listing and read it back with the editor’s `WIDTH` and `COUNT` behavior. The unchanged editor displays its file menu and runs a seeded program in headless Chromium.
 - [ ] **Give browser SDLIDE a child session for Run.** The unchanged source reaches the desktop `OSCLI "RUN ..."` launcher at 3450:1. SDLIDE needs a child session so the editor can stay open.
-- [ ] **Connect browser save and run.** Pass edits from the compiled file workspace to the SDL filesystem so the unchanged editors can save and run the same program.
+- [x] **Connect managed browser saves to CHAIN.** Apply workspace changes before the renderer loads a tokenized program. Both compiled WASM targets run the newly saved bytes and recover from a deleted file in headless Chromium.
 - [ ] **Qualify an offline browser editor.** Edit and save to its virtual filesystem, reopen, run, cancel and start a fresh session. Record the browser and device. Qualify mobile input and native mobile packaging separately. [Web host](SDL-WEB.md)
 
 ## Debugger and graphics

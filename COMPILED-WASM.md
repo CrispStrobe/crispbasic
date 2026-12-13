@@ -227,7 +227,7 @@ inside a worker when it is terminated. No partial output is invented.
 | `args` / `env` | Empty; explicit UTF-8 argument/environment data, at most 1 MiB combined and 1,024 entries each. No ambient environment is inherited. |
 | `maxOutputBytes` | 1 MiB combined stdout/stderr; configurable from zero through 64 MiB. A failure retains the accepted prefix. |
 | `onStdout` / `onStderr` | Optional byte-snapshot consumers. Synchronous in the direct host; optionally asynchronous with bounded backpressure in a worker. |
-| `onGraphics` | Optional typed graphics request callback. Receives `(operation, args)` and returns an exact array of signed 32-bit results; a worker callback may be asynchronous and receives `{signal}` as its third argument. |
+| `onGraphics` | Optional typed graphics request callback. Receives `(operation, args, context)` and returns an exact array of signed 32-bit results. A worker callback may be asynchronous and receives an abort `signal` in its context. Managed browser `CHAIN` can also supply `workspaceChanges`. |
 | `maxGraphicsRequests` | Defaults to 100,000; an integer from 1 through 1,000,000. Independent of output and simulation budgets. |
 | `workspace` | Optional record of relative file names and `Uint8Array` contents for managed BASIC file channels. |
 | `maxMemoryBytes` | 64 MiB host ceiling; a multiple of 64 KiB through 2 GiB. Generated applications still declare their fixed 16 MiB memory. |
@@ -269,11 +269,29 @@ components. Empty components, `.`, `..`, drive names and backslashes are
 rejected. BASIC's default `.bbc` extension still applies. Up to 256 files,
 16 MiB of file data and eight open channels fit in a workspace.
 
+`*DIR` lists the managed workspace with the BASIC program's `COUNT` and
+`WIDTH`. It accepts directories implied by file paths and uses wildcards
+on the final path component. A listing without a directory starts at
+`/workspace`. `*SPOOL` and `*SPOOLON` capture the complete emitted VDU
+stream, including line wrapping, to a managed file. An empty spool command
+closes it. File channels and spool commands may also use `/tmp/` for
+invocation-local scratch files. Scratch files share the workspace limits
+and are omitted from the returned workspace.
+
 With the same file I/O opt-in, `*DELETE`, `*DEL`, `*ERASE` and `*ERA`
 remove closed files from the workspace. A missing or open file raises BASIC
 error 254. A known command such as `OSCLI "DELETE " + filename$` enables
-the same support. Deletion appears in the next successful workspace
-snapshot.
+the same support. With an SDL provider, deleting a missing managed scratch
+file can remove renderer-owned output from commands such as `*GSAVE`.
+
+Seed `createSDLStream` and the compiled run with the same workspace to
+chain from a compiled editor. Forward the graphics callback's context
+to `stream.request(operation, args, context)`. Before resolving browser
+`CHAIN`, the stream applies the supplied `workspaceChanges`, consisting
+of updated `files` and `deleted` relative names. A host that implements its
+own renderer must apply these changes before looking up the child, even
+when the lookup ultimately fails. The change record contains file bytes
+only for paths changed since the preceding handoff request.
 
 Each run starts with a copy. A zero exit status returns a fresh
 `result.workspace` snapshot, and buffered writes follow the BASIC rules for

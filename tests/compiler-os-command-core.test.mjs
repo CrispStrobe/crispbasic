@@ -98,15 +98,15 @@ test('other commands, hosts and ambiguous forms are refused with exact locations
     refuses(indirect, 'unsupported-memory-profile', 1, 16, {target: 'pico'});
 });
 
-test('*DIR runs only as the native port (it formats with the program\'s COUNT and WIDTH), never in a host', () => {
+test('*DIR uses the program\'s COUNT and WIDTH on native and managed WASM', () => {
     // A WASM graphics host and a native program without file I/O are refused;
     // the static and the run-time spellings resolve the same name.
     refuses('*DIR\n', 'unsupported-os-command', 1, 1);
     refuses('PRINT\nOSCLI "dir x"\n', 'unsupported-os-command', 2, 1);
     refuses('*DIR\n', 'unsupported-os-command', 1, 1, {target: 'native'});
     refuses('*. x\n', 'unsupported-os-command', 1, 1, {target: 'native', allowNativeGraphics: true});
-    for (const options of [{}, {allowNativeGraphics: true}]) {
-        const {c} = compileSource('*DIR\nOSCLI "dir *.*"\n', {target: 'native', allowFileIO: true, filename: 'd.bas', ...options});
+    for (const options of [{target: 'native'}, {target: 'native', allowNativeGraphics: true}, {target: 'wasm32-wasi'}, {target: 'wasm32-brickwright'}]) {
+        const {c} = compileSource('*DIR\nOSCLI "dir *.*"\n', {allowFileIO: true, filename: 'd.bas', ...options});
         assert.match(c, /static void cb_os_dir\(/);
         // The listing is printed by the program itself: no host OSCLI request.
         assert.ok(!requests(c).includes(40), JSON.stringify(requests(c)));

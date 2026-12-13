@@ -305,6 +305,48 @@ END
         assert.equal(second.text, '4\r\n66\r\n0:0\r\n');
         assert.deepEqual(second.workspace, first.workspace);
     });
+
+    test(`managed ${target} directory listings spool their wrapped bytes`, wasmOptions, async t => {
+        const directory = await workspace(t), sourcePath = path.join(directory, 'directory.c'), output = path.join(directory, 'directory.wasm');
+        const source = `WIDTH 20
+*SPOOL "/tmp/list.txt"
+cmd$="dir ""/workspace/*.*"""
+OSCLI cmd$
+*SPOOL
+f%=OPENIN("/tmp/list.txt")
+g%=OPENOUT("directory.txt")
+WHILE NOT EOF#f%
+BPUT#g%,BGET#f%
+ENDWHILE
+CLOSE #0
+*SPOOLON "directory.txt"
+*DIR "/workspace/docs/*.BBC"
+*SPOOL
+PRINT ;COUNT
+ON ERROR PRINT ;ERR : END
+*SPOOL "/tmp/../escape.txt"
+END
+`;
+        const {c, metadata} = compileSource(source, {target, allowFileIO: true});
+        assert.equal(metadata.graphicsHostABI, undefined);
+        await writeFile(sourcePath, c);
+        await buildExtendedCompiledC({sourcePath, target, output, cc: wasmCompiler});
+        const input = {
+            'demo.bbc': Uint8Array.of(1),
+            'docs/hello.bbc': Uint8Array.of(2),
+            'docs/help.txt': Uint8Array.of(3)
+        };
+        const result = await runCompiledWasm(await readFile(output), {workspace: input});
+        const listing = [
+            'Directory of /worksp', 'ace/*.*',
+            '  .                 ', '  ..                ',
+            '  demo.bbc          ', '  docs              ', '', ''
+        ].join('\r\n');
+        const nested = ['Directory of /worksp', 'ace/docs/*.BBC', '  hello.bbc         ', '', ''].join('\r\n');
+        assert.equal(result.exitCode, 0, Buffer.from(result.stderr).toString());
+        assert.equal(result.text, listing + nested + '0\r\n189\r\n');
+        assert.deepEqual(result.workspace, {...input, 'directory.txt': Uint8Array.from(Buffer.from(listing + nested))});
+    });
 }
 
 test('workspace capacity is available to file data across files', () => {

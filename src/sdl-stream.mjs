@@ -2,7 +2,7 @@
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
 import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
-import {copyWorkspace} from './compiled-wasm-workspace.mjs';
+import {copyWorkspace, workspaceChanges as copyWorkspaceChanges} from './compiled-wasm-workspace.mjs';
 
 const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 
@@ -67,7 +67,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         throw failure;
     };
     let audioContext;
-    let queuedBytes = 0, queuedRequests = 0, bytesWritten = 0, chain = Promise.resolve(), output = new Uint8Array();
+    let queuedBytes = 0, queuedRequests = 0, queuedWorkspaceUpdate = false;
+    let bytesWritten = 0, chain = Promise.resolve(), output = new Uint8Array();
     let resolveClosed, rejectClosed, rejectStartup;
     const messages = [];
     const closed = new Promise((resolve, reject) => { resolveClosed = resolve; rejectClosed = reject; });
@@ -238,6 +239,33 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     ['_crisp_sdl_request_bytes_buffer', '_crisp_sdl_request_bytes_capacity']
                         .every(name => typeof runtime[name] === 'function'));
         };
+        const applyWorkspaceChanges = changes => {
+            const fs = runtime.FS;
+            const filePath = (name, create) => {
+                const parts = ['workspace', ...name.split('/')], leaf = parts.pop();
+                let directory = '';
+                for (const part of parts) {
+                    directory += '/' + part;
+                    const status = fs.analyzePath(directory, true);
+                    if (!status.exists) {
+                        if (!create) return null;
+                        fs.mkdir(directory);
+                    } else if (!fs.isDir(status.object.mode)) {
+                        throw error('workspace-path', 'SDL workspace parent is not a directory');
+                    }
+                }
+                const path = directory + '/' + leaf, status = fs.analyzePath(path, true);
+                if (status.exists && !fs.isFile(status.object.mode))
+                    throw error('workspace-path', 'SDL workspace destination is not a regular file');
+                return create || status.exists ? path : null;
+            };
+            for (const name of changes.deleted) {
+                const path = filePath(name, false);
+                if (path !== null) fs.unlink(path);
+            }
+            for (const [name, bytes] of Object.entries(changes.files))
+                fs.writeFile(filePath(name, true), bytes);
+        };
 
         const stream = {
             get state() { return state; },
@@ -290,8 +318,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 chain = pending.catch(() => {});
                 return pending;
             },
-            request(operation, values = [], {signal: requestSignal} = {}) {
-                let shape, args, requestBytes = 0;
+            request(operation, values = [], {signal: requestSignal, workspaceChanges} = {}) {
+                let shape, args, changes, requestBytes = 0;
                 try {
                     check();
                     checkProducer();
@@ -310,9 +338,17 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     if (requestSignal?.aborted) throw error('cancelled', 'SDL graphics request was cancelled');
                     if (queuedRequests >= maxQueuedRequests)
                         throw error('queue-limit', 'SDL graphics request queue is full; await outstanding requests');
+                    if (workspaceChanges !== undefined) {
+                        if (operation !== GRAPHICS_OPERATIONS.WEB_CHAIN || files === undefined)
+                            throw error('workspace-path', 'Workspace changes require browser CHAIN and an initialized SDL workspace');
+                        if (queuedWorkspaceUpdate)
+                            throw error('queue-limit', 'Await the outstanding SDL workspace update');
+                        changes = copyWorkspaceChanges(workspaceChanges, true);
+                    }
                 } catch (failure) { return Promise.reject(failure); }
                 queuedRequests++;
                 queuedBytes += requestBytes;
+                if (changes) queuedWorkspaceUpdate = true;
                 // A cancelled request can own an in-flight GET/SOUND on the
                 // SDL worker. Dispose the display to release its event and
                 // audio waits; do not leave that worker running invisibly.
@@ -340,6 +376,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                             throw error('invalid-runtime', 'SDL graphics text memory range is invalid');
                         runtime.HEAPU8.set(args, textPointer);
                     } else args.forEach((value, index) => outgoing.setInt32(pointer + index * 4, value, true));
+                    if (changes) applyWorkspaceChanges(changes);
                     if (runtime._crisp_sdl_request_submit(operation, args.length, shape.resultsCount) !== 1)
                         throw error('invalid-runtime', 'SDL renderer rejected an ordered graphics request');
                     for (;;) {
@@ -364,6 +401,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     return results;
                 }).catch(producerFailure).finally(() => {
                     queuedRequests--; queuedBytes -= requestBytes;
+                    if (changes) queuedWorkspaceUpdate = false;
                     requestSignal?.removeEventListener('abort', abortRequest);
                 });
                 chain = pending.catch(() => {});

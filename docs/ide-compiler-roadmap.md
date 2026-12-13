@@ -249,15 +249,16 @@ The WASM memory profile now handles descriptor moves for line and range edits
 in both editors. Tokenized WASM input preserves TouchIDE's binary save template
 at 919:13. The compiler handles its private clipboard and the byte views
 used to read and renumber tokenized editor lines. SDLIDE's direct window
-flag query uses the existing mailbox. Its desktop printer command raises BASIC error 255 on
-WASM. Both routes handle the byte-array records in SDLIDE’s Undo routine
+flag query uses the existing mailbox. Its desktop printer command raises
+BASIC error 255 on WASM. Both routes handle the byte-array records in SDLIDE’s Undo routine
 and its popup array initializer. With browser file I/O enabled, unchanged
 TouchIDE emits C on both targets. Its trailing Android-only function
-reports BASIC error 51 if called. Unoptimized modules from both targets
-reach TouchIDE’s initial directory scan at line 279 in headless Chromium.
-The pinned interpreter lists the same seeded workspace and reads its
-20-column `*DIR` output back from a temporary spool file. The compiled
-editor needs that listing and access to the spool file.
+reports BASIC error 51 if called. Both targets build unoptimized modules
+that display TouchIDE’s file list and run a seeded program in headless
+Chromium. The 20-column `*DIR` output goes to a temporary spool file the
+compiled editor can read back. The browser handoff test overwrites a
+tokenized file, deletes another file, and checks that SDL sees both
+changes at `CHAIN`.
 SDLIDE’s first remaining refusal is the native child-program launcher
 at 3450:1.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)

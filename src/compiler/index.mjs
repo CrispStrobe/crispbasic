@@ -1449,7 +1449,9 @@ class Parser {
             return decision;
         }
         this.hasOSCommands = true;
-        if (decision.family === 'host') this.graphics(t);
+        if (this.wasmTarget && this.allowFileIO && ['dir', 'spool', 'spoolon'].includes(name))
+            this.hasFileIO = true;
+        else if (decision.family === 'host') this.graphics(t);
         else if (decision.family === 'process') {
             // *RUN: the reference's system(), on a native POSIX host only.
             if (!this.nativeHost)
@@ -1461,7 +1463,7 @@ class Parser {
             // run the port here, never in a graphics host.
             if (!this.nativeHost || !this.allowFileIO)
                 this.error('OS command *DIR prints a directory listing laid out by the interpreter\'s own COUNT and WIDTH; ' +
-                    'only the native target with file I/O enabled runs it', t, 'unsupported-os-command');
+                    'enable file I/O on the native or a WASM target', t, 'unsupported-os-command');
         } else if (decision.family === 'files') {
             if (!this.nativeHost) {
                 if (this.allowFileIO && ['del', 'delete', 'era', 'erase'].includes(name)) this.hasFileIO = true;
@@ -1497,6 +1499,7 @@ class Parser {
         if (resolved?.kind === 'command' && !['esc', 'sys', 'key'].includes(resolved.name))
             this.osCommandDecision(resolved.name, undefined, t);
         else if (resolved?.kind === 'command') this.graphics(t);
+        else if (!resolved && this.wasmTarget && this.allowFileIO) this.hasFileIO = true;
         return {kind: 'oscli', value, t};
     }
     // SYS (graphics ABI revision 5, operation 22). The call executes in
@@ -7402,7 +7405,7 @@ typedef long double cb_real;
             (parser.hasEval ? evalPrelude : '') +
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
                 parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
-                generator.hasWasmStringWrites).replace(/\blong double\b/g, 'cb_real') +
+                generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +

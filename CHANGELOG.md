@@ -48,6 +48,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   records and popup array initializers. Unchanged TouchIDE emits C for both
   WASM targets with browser file I/O enabled. SDLIDE reaches its native
   child-program launcher.
+- List the managed WASM workspace with `*DIR` and spool output to managed
+  files. Compiled TouchIDE displays its file list and runs a program in
+  Chromium. Browser `CHAIN` publishes managed file changes before loading
+  the target program.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 
