@@ -2,7 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 15;
+export const GRAPHICS_ABI_REVISION = 16;
+export const SDL_WEB_MAILBOX_REVISION = 15;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -48,6 +49,10 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     MOUSE_CAPTURE: 73,
     // Revision 15: compare a BASIC integer word with the SDL window identity.
     WINDOW_MATCH: 74,
+    // Revision 16: the JavaScript host accepts a workspace BASIC program
+    // for a separate session. The renderer mailbox does not execute this.
+    WEB_RUN: 75,
+    WEB_OPEN_URL: 76,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -59,7 +64,7 @@ export const GRAPHICS_EVENT_KINDS = Object.freeze({TIME: 1, CLOSE: 2, MOVE: 3, S
 export const MAX_GRAPHICS_MEMORY_READ = 64;
 export const MAX_GRAPHICS_MEMORY_WRITE = 4096;
 export const MAX_GRAPHICS_DIRECTORY_BYTES = 4096;
-const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1], 54: [2, 16], 66: [null, 1]};
+const hostOSCounts = {40: [null, 1], 41: [2, 3], 42: [null, 1], 54: [2, 16], 66: [null, 1], 75: [null, 1], 76: [null, 1]};
 const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [null, 1]};
 const displayOriginCounts = {55: [1, 1], 56: [2, 0]};
 const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
@@ -77,6 +82,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (operation === GRAPHICS_OPERATIONS.WEB_RUN || operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL) return 16;
     if (webWindowMatchCounts[operation]) return 15;
     if (webCaptureCounts[operation]) return 14;
     if (webRevision13Counts[operation]) return 13;
@@ -118,6 +124,8 @@ export function graphicsOperation(operation) {
     return {argumentsCount, resultsCount, ...(argumentsCount === null
         ? {argumentType: 'bytes', maxArguments: operation === GRAPHICS_OPERATIONS.KEY ? MAX_GRAPHICS_KEY_BYTES
             : operation === GRAPHICS_OPERATIONS.HOST_DIRECTORY ? MAX_GRAPHICS_DIRECTORY_BYTES
+            : operation === GRAPHICS_OPERATIONS.WEB_RUN ? 255
+            : operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL ? 4096
             : operation === GRAPHICS_OPERATIONS.MEMORY_WRITE ? 8 + MAX_GRAPHICS_MEMORY_WRITE : MAX_GRAPHICS_TEXT_BYTES} : {})};
 }
 /** Validate the count before touching a guest pointer or allocating a copy. */

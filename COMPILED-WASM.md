@@ -185,6 +185,14 @@ the program continues. This supports `POINT`/`TINT`, keyboard and mouse
 queries, `WAIT`, `SOUND` and `ENVELOPE`. Ordinary `INPUT` keeps its finite-input
 contract. Browser scheduling still determines frame and audio latency.
 
+For applications using SDLIDE’s browser Run or Help link forms, set
+`onRun` or `onOpenURL` when creating the SDL stream and pass the graphics
+callback context to `stream.request`. The Run provider receives a copy of
+the selected tokenized program and workspace. It can start a child on a
+separate canvas or iframe without ending the editor session. The embedding
+application owns the child runtime and its disposal.
+[Browser host operations](docs/compiled-graphics-abi.md#browser-run-and-help-links-revision-16-operations-7576)
+
 ## Direct execution and result contract
 
 `runCompiledWasm(wasm, options)` runs directly on the caller's thread and has

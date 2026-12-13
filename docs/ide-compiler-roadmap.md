@@ -261,8 +261,16 @@ tokenized file, deletes another file, and checks that SDL sees both
 changes at `CHAIN`. The unchanged TouchIDE UI also passed an edit, save and
 run smoke test in headless Chromium on both targets. The child program
 printed the updated text from the saved file.
-SDLIDE’s first remaining refusal is the native child-program launcher
-at 3450:1.
+The compiler lowers SDLIDE’s two quoted BBC runtime launch forms to a
+typed Run request. In headless Chromium, both compiled launcher fixtures
+write a temporary tokenized program, run it in a separate SDL iframe,
+and still accept keyboard input in the original session. Help links use
+an optional URL provider. The unchanged SDLIDE source now stops at 3722:7
+where its toolbar highlight routine saves VDU state. The remaining work
+includes extending the renderer mailbox for the colour word and graphics
+cursor coordinates. The recovery inventory also reaches indirect dialog
+callbacks in `dlglib` and VDU structure access. Desktop launcher flags
+and debugger sessions remain separate.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)

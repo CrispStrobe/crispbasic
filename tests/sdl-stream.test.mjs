@@ -5,6 +5,7 @@ import {mkdtemp, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createSDLStream, SDLStreamError} from '../src/sdl-stream.mjs';
+import {GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
 
 const canvas = {getContext() {}};
 globalThis.crossOriginIsolated = true;
@@ -292,6 +293,31 @@ test('SDL graphics requests preserve byte/query order, snapshots and three-value
     assert.equal(stream.queuedRequests, 0);
     assert.deepEqual([...(await stream.close()).output], [22, 8, 18, 0, 1, 65]);
     await stream.dispose();
+});
+
+test('disposing the editor aborts a pending browser launch and releases the ordered queue', async () => {
+    const f = requestFixture(), controller = new AbortController();
+    let started;
+    const entered = new Promise(resolve => { started = resolve; });
+    const stream = await createSDLStream({...f.options, onRun(program, {signal}) {
+        started({program, signal});
+        return new Promise(() => {});
+    }});
+    const path = '/tmp/child.tmp';
+    const tokenized = Uint8Array.of(5, 10, 0, 0xe0, 13, 0);
+    const running = stream.request(GRAPHICS_OPERATIONS.WEB_RUN, Buffer.from(path), {
+        signal: controller.signal, workspaceProgram: {path, program: tokenized, workspace: {}}
+    });
+    tokenized.fill(0);
+    const {program, signal} = await entered;
+    assert.deepEqual([...program.program], [5, 10, 0, 0xe0, 13, 0]);
+    assert.equal(signal.aborted, false);
+    controller.abort();
+    await assert.rejects(running, {code: 'cancelled'});
+    await stream.dispose();
+    assert.equal(signal.aborted, true);
+    assert.equal(stream.queuedRequests, 0);
+    assert.deepEqual(f.calls, []);
 });
 
 test('SDL request admission and queue limits leave already accepted work intact', async () => {

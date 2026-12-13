@@ -119,6 +119,20 @@ test('native graphics opt-in admits *ESC', () => {
     assert.equal(result.metadata.graphicsTransport, 'native-pipe');
 });
 
+test('browser Run admits the two structured SDLIDE launch forms', () => {
+    const launch = runtime => `OSCLI "RUN """ + @lib$ + "${runtime}"" """ + file$ + """ " + flags$ + ";"\n`;
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target, allowFileIO: true};
+        for (const runtime of ['../bbcsdl', '..\\bbcwrun6.exe']) {
+            const result = compileSource(launch(runtime), options);
+            assert.equal(result.metadata.graphicsRevision, 16);
+            assert.match(result.c.slice(result.c.indexOf('static void cb_program(')), /cb_web_run\(/);
+        }
+        refuses(launch('../other'), 'unsupported-os-command', 1, 1, options);
+        refuses(launch('../bbcsdl'), 'unsupported-os-command', 1, 1, {target});
+    }
+});
+
 test('C %i reading for *SYS: bases, signs, stops and the char-sized flag byte', () => {
     for (const [argument, value] of [['4', 4], ['', 0], ['x', 0], ['0x10', 16], ['0X1f', 31], ['010', 8], ['08', 0],
         ['09', 0], ['0x', 0], ['-1', -1], ['+7', 7], ['-', 0], ['  12 34', 12], ['\t3', 3], ['2147483647', 2147483647],

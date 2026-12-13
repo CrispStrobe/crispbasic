@@ -136,7 +136,7 @@ const wasmMissingSymbols = new Set([
     'LoadLibraryA', 'MultiByteToWideChar', 'OpenClipboard', 'QueryPerformanceCounter',
     'SelectObject', 'SendMessage', 'SetClipboardData', 'SetPaletteEntries',
     'SetStretchBltMode', 'SetWindowText', 'ShellExecute', 'ShellExecuteA',
-    'ShowWindow', 'WideCharToMultiByte', 'WinExec'
+    'ShowWindow', 'WideCharToMultiByte', 'WinExec', 'system'
 ]);
 
 export function wasmMissingSysSymbol(name) {

@@ -56,6 +56,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading
   the target program.
+- Lower SDLIDE’s quoted BASIC launcher and Help links to browser host
+  requests. Both compiled WASM launcher fixtures run a tokenized program
+  in a separate SDL session and keep the original session interactive.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

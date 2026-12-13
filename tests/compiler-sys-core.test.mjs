@@ -77,7 +77,7 @@ test('only known missing SYS names are admitted without a WASM provider', () => 
         const compiled = compileSource(push, options);
         assert.match(compiled.c, /cb_integer_value\(INT64_C\(51\)\)/);
         assert.doesNotMatch(compiled.c, /^#define CB_(GRAPHICS_HOST|HAS_SYS) 1$/m);
-        for (const name of ['SDL_MaximizeWindow', 'TTF_SizeUTF8', 'ShowWindow'])
+        for (const name of ['SDL_MaximizeWindow', 'TTF_SizeUTF8', 'ShowWindow', 'system'])
             assert.equal(compileSource(`PRINT SYS("${name}")\n`, options).metadata.sysProvider, undefined);
         for (const name of ['SDL_CloseAudioDevice', 'SDL_GetWindowFlags', 'emscripten_run_script_string'])
             refusal(`PRINT SYS("${name}")\n`, options, 'unsupported-sys-call', 1, 7);
@@ -86,6 +86,16 @@ test('only known missing SYS names are admitted without a WASM provider', () => 
     refusal(guarded, {target: 'native'}, 'unsupported-sys-call', 1, 4);
     assert.equal(compileSource(guarded, native).metadata.sysProvider, 'native-sdl');
     assert.equal(compileSource('PRINT SYS("SDL_PushEvent")\n', native).metadata.sysProvider, 'native-sdl');
+});
+
+test('browser Help admits SDLIDE’s link form and refuses arbitrary script text', () => {
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const opened = compileSource('SYS "emscripten_run_script_string", "window.open(""" + url$ + """, ""_blank"")", @memhdc%\n', options);
+        assert.equal(opened.metadata.graphicsRevision, 16);
+        assert.match(opened.c.slice(opened.c.indexOf('static void cb_program(')), /cb_web_open_url\(/);
+        refusal('SYS "emscripten_run_script_string", script$, @memhdc%\n', options, 'unsupported-sys-call', 1, 5);
+    }
 });
 
 test('arguments that point into the compiled program, wrong kinds and other destinations are refused by name', () => {

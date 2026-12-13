@@ -561,6 +561,64 @@ static void cb_os_command(cb_value value) {
 }
 `;
 
+export const webRunRuntime = String.raw`
+static void cb_web_run(cb_value file, cb_value flags) {
+    unsigned char path[255];
+    int32_t result[1] = {0};
+    int error = 0;
+    size_t length = 0;
+    if (!file.string || !flags.string) error = 6;
+    else if (flags.text->length) error = 255;
+    else if (!file.text->length || file.text->length > sizeof path) error = 204;
+    else {
+        length = file.text->length;
+        memcpy(path, file.text->data, length);
+    }
+    cb_release(file);
+    cb_release(flags);
+    if (!error) {
+        cb_platform_graphics_request(75, (const int32_t *)(const void *)path, (int32_t)length, result, 1);
+        error = result[0];
+    }
+    switch (error) {
+    case 0: return;
+    case 6: cb_os_error(6, "Type mismatch"); break;
+    case 189: cb_os_error(189, "Bad program"); break;
+    case 204: cb_os_error(204, "Bad name"); break;
+    case 214: cb_os_error(214, "File or path not found"); break;
+    case 255: cb_os_error(255, "Requested launch is unavailable in this browser host"); break;
+    default: cb_fail("graphics host reported an invalid BASIC launch error");
+    }
+}
+`;
+
+export const webURLRuntime = String.raw`
+static void cb_web_open_url(cb_value value) {
+    unsigned char url[4096];
+    int32_t result[1] = {0};
+    int error = 0;
+    size_t length = 0;
+    if (!value.string) error = 6;
+    else if (!value.text->length || value.text->length > sizeof url) error = 204;
+    else {
+        length = value.text->length;
+        memcpy(url, value.text->data, length);
+    }
+    cb_release(value);
+    if (!error) {
+        cb_platform_graphics_request(76, (const int32_t *)(const void *)url, (int32_t)length, result, 1);
+        error = result[0];
+    }
+    switch (error) {
+    case 0: return;
+    case 6: cb_os_error(6, "Type mismatch"); break;
+    case 204: cb_os_error(204, "Bad URL"); break;
+    case 255: cb_os_error(255, "Opening links is unavailable in this browser host"); break;
+    default: cb_fail("graphics host reported an invalid URL error");
+    }
+}
+`;
+
 /* Host strings and @platform%. Selector numbers are operation 41's. */
 export function hostValueRuntime(wasmDirectory = false) {
     return String.raw`
