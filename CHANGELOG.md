@@ -59,6 +59,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Lower SDLIDE’s quoted BASIC launcher and Help links to browser host
   requests. Both compiled WASM launcher fixtures run a tokenized program
   in a separate SDL session and keep the original session interactive.
+- Support SDLIDE’s toolbar VDU colour and cursor state in the browser.
+  Save and clear each localized field in one renderer request, and wake
+  the browser on shared-memory request completion where supported.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

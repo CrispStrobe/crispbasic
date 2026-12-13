@@ -73,6 +73,10 @@ static int32_t crisp_request_buffer[21];
 static unsigned char crisp_request_bytes[CRISP_SDL_REQUEST_TEXT_CAPACITY + 4];
 static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
+static void crisp_request_complete(void) {
+    __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&crisp_request_state, 1);
+}
 /* Revision 4 Escape reporting. While the compiled program has an error
  * handler it turns report mode on (operation 21). Upstream trap() still
  * detects and acknowledges Escape exactly as the reference does (clear the
@@ -140,10 +144,18 @@ extern int vduvar[];
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
-        case 8: case 12: case 48: case 52: case 252: return 4;
+        case 8: case 12: case 16: case 20: case 48: case 52: case 64: case 252: return 4;
         case 208: case 212: case 216: case 220: return writing ? 0 : 4;
         default: return 0;
     }
+}
+static int32_t crisp_vdu_field_read(int offset) {
+    return crisp_vdu_field_width(offset, 0) == 1
+        ? ((unsigned char *)vduvar)[offset] : vduvar[offset / 4];
+}
+static void crisp_vdu_field_write(int offset, int32_t value) {
+    if (crisp_vdu_field_width(offset, 1) == 1) ((unsigned char *)vduvar)[offset] = (unsigned char)value;
+    else vduvar[offset / 4] = value;
 }
 #define CRISP_SDL_FLAGS ((unsigned char *)((char *)sysvar + 183))
 #define CRISP_SDL_ESCDIS 0x40
@@ -235,7 +247,7 @@ static void crisp_request_run(void) {
             const uint32_t at = (uint32_t)a[1] + i;
             if (a[1] >= 0 && at < length) r[1 + i / 4] |= (int32_t)((uint32_t)text[at] << (8 * (i % 4)));
         }
-        __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+        crisp_request_complete();
         return;
     }
     /* Operation 23 only changes trap state and never reports Escape; a
@@ -245,7 +257,7 @@ static void crisp_request_run(void) {
          * that issues the next request, before it takes effect. */
         crisp_escape_pending = 0;
         r[4] = 17;
-        __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+        crisp_request_complete();
         return;
     }
     crisp_request_running = 1;
@@ -367,13 +379,11 @@ static void crisp_request_run(void) {
                 (void *)crisp_web_set_fullscreen, a[0]);
             r[0] = 0;
             break;
-        case 64:
-            if (crisp_vdu_field_width(a[0], 0) == 1) r[0] = ((unsigned char *)vduvar)[a[0]];
-            else r[0] = vduvar[a[0] / 4];
-            break;
-        case 65:
-            if (crisp_vdu_field_width(a[0], 1) == 1) ((unsigned char *)vduvar)[a[0]] = (unsigned char)a[1];
-            else vduvar[a[0] / 4] = a[1];
+        case 64: r[0] = crisp_vdu_field_read(a[0]); break;
+        case 65: crisp_vdu_field_write(a[0], a[1]); break;
+        case 77:
+            r[0] = crisp_vdu_field_read(a[0]);
+            crisp_vdu_field_write(a[0], 0);
             break;
         case 67:
             emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_window_title_on_gui);
@@ -423,7 +433,7 @@ static void crisp_request_run(void) {
         }
     }
     crisp_request_running = 0;
-    __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+    crisp_request_complete();
 }
 
 void crisp_sdl_capture(unsigned char byte) {
@@ -493,7 +503,7 @@ int crisp_sdl_stream_run(void) {
             crisp_request_buffer[16] = crisp_request_buffer[17] = crisp_request_buffer[18] = 0;
             crisp_request_buffer[19] = 0;
             crisp_request_buffer[20] = 17;
-            __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
+            crisp_request_complete();
         } else crisp_escape_pending = 1;
     } else if (trapped) {
         return crisp_sdl_stream_finish(crisp_request_cancelled() ? 130 :
@@ -529,7 +539,8 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 15; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 17; }
+EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -580,9 +591,10 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         if (arguments != 1 || results != 1) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
-    } else if (operation == 64 || operation == 65) {
-        const int writing = operation == 65;
-        if (arguments != 1 + writing || results != 1 - writing ||
+    } else if (operation == 64 || operation == 65 || operation == 77) {
+        const int setting = operation == 65;
+        const int writing = operation != 64;
+        if (arguments != 1 + setting || results != 1 - setting ||
             !crisp_vdu_field_width(crisp_request_buffer[0], writing)) return -1;
     } else if (operation >= 57 && operation <= 59) {
         if (arguments != 0 || results != (operation == 57)) return -1;

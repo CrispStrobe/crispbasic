@@ -265,12 +265,21 @@ The compiler lowers SDLIDE’s two quoted BBC runtime launch forms to a
 typed Run request. In headless Chromium, both compiled launcher fixtures
 write a temporary tokenized program, run it in a separate SDL iframe,
 and still accept keyboard input in the original session. Help links use
-an optional URL provider. The unchanged SDLIDE source now stops at 3722:7
-where its toolbar highlight routine saves VDU state. The remaining work
-includes extending the renderer mailbox for the colour word and graphics
-cursor coordinates. The recovery inventory also reaches indirect dialog
-callbacks in `dlglib` and VDU structure access. Desktop launcher flags
-and debugger sessions remain separate.
+an optional URL provider. Revision 17 saves, clears and restores SDLIDE's
+toolbar colour word and graphics cursor state. Both targets match the
+pinned interpreter in headless Chromium on normal return and when an
+error discards the saved fields. The unchanged SDLIDE source now stops
+at 4620:1 in Compare, which calls `SYS FNmalloc` and binds allocated
+structures to a linked list. The recovery inventory also reaches
+indirect dialog callbacks in `dlglib` and whole VDU structures.
+Desktop launcher flags and debugger sessions remain separate.
+
+On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
+same revision-17 renderer compared 360 sequential requests per route.
+The median idle event poll dropped from 4.57 ms with timed polling to
+1.27 ms with wakeups. Median `POS` dropped from 17.89 ms to 16.50 ms.
+`POS` still waits for the SDL display thread. These are mailbox request
+measurements, with full SDLIDE menu timing pending.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)

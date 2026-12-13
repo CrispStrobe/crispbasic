@@ -71,21 +71,22 @@ export function resolveVduMember(structure, path) {
 }
 
 /** Save a browser renderer field in the ordinary BASIC scope chain. */
-export const webVduLocalRuntime = String.raw`
+export function webVduLocalRuntime(saveAndClear) {
+    return String.raw`
 static void cb_local_web_vdu(cb_scope_record **scope, int32_t field) {
-    int32_t previous, reset[2] = {field, 0};
+    int32_t previous${saveAndClear ? '' : ', reset[2] = {field, 0}'};
     cb_scope_record *record;
-    cb_platform_graphics_request(64, &field, 1, &previous, 1);
+    cb_platform_graphics_request(${saveAndClear ? 77 : 64}, &field, 1, &previous, 1);
     record = cb_allocate(sizeof *record);
     record->array = 8;
     record->address = NULL;
     record->saved.web_vdu[0] = field;
     record->saved.web_vdu[1] = previous;
     record->next = *scope;
-    *scope = record;
-    cb_platform_graphics_request(65, reset, 2, NULL, 0);
+    *scope = record;${saveAndClear ? '' : '\n    cb_platform_graphics_request(65, reset, 2, NULL, 0);'}
 }
 `;
+}
 
 /** C: the templates `DIM s{} = @vdu{}` clones (with @vdu{}'s explicit
  * member offsets), and loads/stores of a whole system structure. Requires

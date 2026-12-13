@@ -86,6 +86,11 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
     (void)target;
     abort();
 }
+static int emscripten_futex_wake(void *address, int count) {
+    assert(count == 1);
+    assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
+    return 0;
+}
 
 static int crisp_web_set_fullscreen(int fullscreen) {
     (void)fullscreen;

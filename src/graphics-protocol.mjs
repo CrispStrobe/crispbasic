@@ -2,8 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 16;
-export const SDL_WEB_MAILBOX_REVISION = 15;
+export const GRAPHICS_ABI_REVISION = 17;
+export const SDL_WEB_MAILBOX_REVISION = 17;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -53,6 +53,8 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // for a separate session. The renderer mailbox does not execute this.
     WEB_RUN: 75,
     WEB_OPEN_URL: 76,
+    // Revision 17: atomically save and clear a writable VDU scalar for LOCAL.
+    VDU_FIELD_LOCAL: 77,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -69,7 +71,7 @@ const memoryCounts = {50: [6, 4], 51: [3, 16], 52: [null, 0], 53: [3, 1], 80: [n
 const displayOriginCounts = {55: [1, 1], 56: [2, 0]};
 const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
 const displayTransformCounts = {60: [1, 1], 61: [2, 0]};
-const webDisplayCounts = {62: [0, 1], 63: [1, 1], 64: [1, 1], 65: [2, 0]};
+const webDisplayCounts = {62: [0, 1], 63: [1, 1], 64: [1, 1], 65: [2, 0], 77: [1, 1]};
 const webStartupCounts = {67: [null, 1], 68: [0, 2], 69: [null, 1]};
 const webRevision13Counts = {70: [1, 1], 71: [2, 0], 72: [1, 1]};
 const webCaptureCounts = {73: [1, 1]};
@@ -82,6 +84,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (operation === GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL) return 17;
     if (operation === GRAPHICS_OPERATIONS.WEB_RUN || operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL) return 16;
     if (webWindowMatchCounts[operation]) return 15;
     if (webCaptureCounts[operation]) return 14;
@@ -146,8 +149,9 @@ export function graphicsArguments(operation, values) {
             throw new RangeError('SDL display origin axis must be 0 (x) or 1 (y)');
         if (displayTransformCounts[operation] && (args[0] < 0 || args[0] > 2))
             throw new RangeError('SDL display transform field must be 0 (pan x), 1 (pan y) or 2 (zoom)');
-        if ((operation === 64 || operation === 65) &&
-            !webVduFieldWidth(args[0], operation === 65))
+        if ([GRAPHICS_OPERATIONS.VDU_FIELD_GET, GRAPHICS_OPERATIONS.VDU_FIELD_SET,
+            GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL].includes(operation) &&
+            !webVduFieldWidth(args[0], operation !== GRAPHICS_OPERATIONS.VDU_FIELD_GET))
             throw new RangeError('SDL VDU field is outside the browser mailbox');
         if ((operation === 70 || operation === 71) && (args[0] < 0 || args[0] > 1020 || args[0] % 4))
             throw new RangeError('SDL palette byte offset must be an aligned word from 0 to 1020');
@@ -167,9 +171,12 @@ export function graphicsArguments(operation, values) {
  * Frame and font dimensions are read-only. No renderer pointers are exposed. */
 export function webVduFieldWidth(offset, writing = false) {
     if ([68, 69, 72, 73, 74, 78].includes(offset)) return 1;
-    if ([8, 12, 48, 52, 252].includes(offset)) return 4;
+    if ([8, 12, 16, 20, 48, 52, 64, 252].includes(offset)) return 4;
     if (!writing && [208, 212, 216, 220].includes(offset)) return 4;
     return 0;
+}
+export function webVduFieldRevision(offset) {
+    return [16, 20, 64].includes(offset) ? 17 : 10;
 }
 export function webVduStatusOffset(offset) {
     return [65, 70, 71, 207].includes(offset);

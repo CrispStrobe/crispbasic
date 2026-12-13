@@ -3,7 +3,8 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth, webVduStatusOffset} from '../graphics-protocol.mjs';
+import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldRevision, webVduFieldWidth, webVduStatusOffset}
+    from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime,
     webRunRuntime, webURLRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
@@ -1593,13 +1594,13 @@ class Parser {
         if (!status && webVduFieldWidth(offset) !== type)
             this.error('this VDU field is outside the SDL web mailbox', t, 'unsupported-system-variable');
         const operation = status ? GRAPHICS_OPERATIONS.VDU_STATUS_GET : GRAPHICS_OPERATIONS.VDU_FIELD_GET;
-        this.webGraphics(t, operation);
+        this.webGraphics(t, operation, status ? undefined : webVduFieldRevision(offset));
         return {kind: 'web-vdu-field', type, offset, operation, t, endLine: this.tokens[this.i - 1].line};
     }
     webVduWrite(target, t) {
         if (!webVduFieldWidth(target.offset, true))
             this.error('this SDL web VDU field is read-only', t, 'unsupported-system-variable');
-        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_SET);
+        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_SET, webVduFieldRevision(target.offset));
     }
     webPaletteWord(t, offset) {
         this.hasWebPalette = true;
@@ -1627,8 +1628,8 @@ class Parser {
         this.hasSys = true;
         this.graphics(t);
     }
-    webGraphics(t, operation) {
-        this.webGraphicsRevision = Math.max(this.webGraphicsRevision, graphicsOperationRevision(operation));
+    webGraphics(t, operation, revision = graphicsOperationRevision(operation)) {
+        this.webGraphicsRevision = Math.max(this.webGraphicsRevision, revision);
         this.graphics(t);
     }
     sysNameEnd(token) {
@@ -3725,6 +3726,7 @@ class Parser {
                     if (target.kind === 'web-vdu-field') {
                         this.webVduWrite(target, lt);
                         this.hasWebVduLocals = true;
+                        if (webVduFieldRevision(target.offset) >= 17) this.hasWebVduLocalRequest = true;
                     }
                     variables.push({kind: 'raw-local', target, t: lt});
                     continue;
@@ -7493,7 +7495,7 @@ typedef long double cb_real;
                 ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
-            (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime : '') +
+            (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime(parser.hasWebVduLocalRequest) : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasWebRun ? '\n' + webRunRuntime : '') +
             (parser.hasWebOpenURL ? '\n' + webURLRuntime : '') +

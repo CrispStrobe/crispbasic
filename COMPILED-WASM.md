@@ -183,7 +183,10 @@ flushes it. Interactive graphics requests flush all preceding C stdout,
 wait for prior SDL commands, and return their results to the worker before
 the program continues. This supports `POINT`/`TINT`, keyboard and mouse
 queries, `WAIT`, `SOUND` and `ENVELOPE`. Ordinary `INPUT` keeps its finite-input
-contract. Browser scheduling still determines frame and audio latency.
+contract. With a revision-17 renderer and `Atomics.waitAsync`, the stream
+wakes on a published reply. Timed polling remains available with other
+renderer or browser versions. Browser scheduling still determines frame
+and audio latency.
 
 For applications using SDLIDE’s browser Run or Help link forms, set
 `onRun` or `onOpenURL` when creating the SDL stream and pass the graphics

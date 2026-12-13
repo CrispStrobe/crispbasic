@@ -335,6 +335,46 @@ test('SDL request admission and queue limits leave already accepted work intact'
     await stream.dispose();
 });
 
+test('SDL revision 17 bounds toolbar fields and preserves pre-revision admission', async () => {
+    const old = requestFixture({revision: 15}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(64, [16]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(65, [64, -1]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(77, [8]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 17}), stream = await createSDLStream(f.options);
+    await assert.rejects(stream.request(77, [208]), /outside the browser mailbox/);
+    assert.deepEqual(await stream.request(64, [20]), [7]);
+    assert.deepEqual(await stream.request(65, [64, -1]), []);
+    assert.deepEqual(await stream.request(77, [16]), [7]);
+    await stream.dispose();
+});
+
+test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
+    const f = requestFixture({complete: false, revision: 17});
+    f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));
+    const address = 2048, state = new Int32Array(f.runtime.HEAPU8.buffer, address, 1);
+    f.runtime._crisp_sdl_request_state_address = () => address;
+    const submit = f.runtime._crisp_sdl_request_submit;
+    let started;
+    const submitted = new Promise(resolve => { started = resolve; });
+    f.runtime._crisp_sdl_request_submit = (...args) => {
+        Atomics.store(state, 0, 1);
+        const result = submit(...args);
+        started();
+        return result;
+    };
+    const stream = await createSDLStream(f.options);
+    const reading = stream.request(77, [64]);
+    await submitted;
+    f.finishRequest();
+    Atomics.store(state, 0, 2);
+    assert.equal(Atomics.notify(state, 0, 1), 1);
+    assert.deepEqual(await reading, [7]);
+    await stream.dispose();
+});
+
 test('cancelling an active SDL request releases its wait, queued output and full display lifetime', async () => {
     const f = requestFixture({complete: false}), stream = await createSDLStream(f.options);
     const controller = new AbortController();

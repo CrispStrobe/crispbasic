@@ -283,6 +283,31 @@ PRINT ;@vdu.l.x%;":";@vdu%!252
 @vdu.l.x%=44 : @vdu%!252=23
 ENDPROC
 `);
+const toolbarFixture = 'sdlide-toolbar-vdu';
+sources.set(toolbarFixture, `MODE 8
+IF POS
+@vdu%!64=&04020203
+@vdu.l.x%=31 : @vdu.l.y%=42
+@vdu.p.x%=71 : @vdu.p.y%=82
+PROCstate
+PROCtoolbar(FALSE)
+PROCstate
+PROCtoolbar(TRUE)
+PROCstate
+END
+DEF PROCtoolbar(fail%)
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+LOCAL @vdu%!64, @vdu.l.x%, @vdu.l.y%, @vdu.p.x%, @vdu.p.y%
+PROCstate
+@vdu%!64=&01020304
+@vdu.l.x%=4 : @vdu.l.y%=5 : @vdu.p.x%=6 : @vdu.p.y%=7
+PROCstate
+IF fail% ERROR 123, "test"
+ENDPROC
+DEF PROCstate
+PRINT ;@vdu%!64;":";@vdu.l.x%;":";@vdu.l.y%;":";@vdu.p.x%;":";@vdu.p.y%
+ENDPROC
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -583,6 +608,8 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayTransformOperations, [60, 61]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.windowOperations, [62, 63]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduFieldOperations, [64, 65]);
+    assert.equal(runtime.capabilities.compiledGraphics.vduLocalOperation, GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL);
+    assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
         GRAPHICS_OPERATIONS.WINDOW_TITLE, GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER, GRAPHICS_OPERATIONS.RENDER_SCALE_QUALITY
@@ -1277,6 +1304,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.windowVdu = {output, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'window display disposal');
         released(record.cleanup, fixture);
+
+        const toolbarReference = await open(t, toolbarFixture, {reference: true});
+        const toolbarExpected = await finished(toolbarReference);
+        const toolbarOutput = Buffer.from(toolbarExpected.stdout).toString('latin1');
+        assert.deepEqual(toolbarOutput, '\x16\x08' + [
+            '67240451:31:42:71:82', '0:0:0:0:0', '16909060:4:5:6:7',
+            '67240451:31:42:71:82', '0:0:0:0:0', '16909060:4:5:6:7',
+            '123', '16909060:4:5:6:7', ''
+        ].join('\r\n'));
+        await bounded(toolbarReference.evaluate(() => disposeDisplay()), 'toolbar reference disposal');
+
+        const toolbar = await open(t, toolbarFixture);
+        await toolbar.evaluate(target => run(target), target);
+        const toolbarActual = await finished(toolbar);
+        assert.deepEqual(toolbarActual.stdout, toolbarExpected.stdout);
+        const saved = toolbarActual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL)
+            .map(({args, results}) => [args[0], results[0]]);
+        const fields = [[64, 67240451], [8, 31], [12, 42], [16, 71], [20, 82]];
+        assert.deepEqual(saved, [...fields, ...fields]);
+        record.toolbarVdu = {output: toolbarOutput, saved};
+        released(await bounded(toolbar.evaluate(() => disposeDisplay()), 'toolbar display disposal'), toolbarFixture);
     });
 
     verify(`${target} display pan and zoom match the SDL interpreter`, async (record, t) => {

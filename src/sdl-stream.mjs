@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Live VDU transport into the existing BBCSDL renderer. Browser-only execution;
 // the module itself is safe to import without a DOM, Node API or side effects.
-import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments} from './graphics-protocol.mjs';
+import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphicsOperationRevision, graphicsArguments,
+    webVduFieldRevision} from './graphics-protocol.mjs';
 import {copyWorkspace, workspaceChanges as copyWorkspaceChanges, workspaceProgram as copyWorkspaceProgram}
     from './compiled-wasm-workspace.mjs';
 
-const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
@@ -255,6 +256,19 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     ['_crisp_sdl_request_bytes_buffer', '_crisp_sdl_request_bytes_capacity']
                         .every(name => typeof runtime[name] === 'function'));
         };
+        const waitForRequest = () => {
+            if (typeof Atomics.waitAsync !== 'function' ||
+                typeof runtime._crisp_sdl_request_state_address !== 'function') return delay();
+            const bytes = runtime.HEAPU8;
+            if (!(bytes.buffer instanceof SharedArrayBuffer)) return delay();
+            const offset = runtime._crisp_sdl_request_state_address();
+            if (!Number.isInteger(offset) || offset < 0 || offset % 4 || offset + 4 > bytes.length)
+                throw error('invalid-runtime', 'SDL graphics request state is outside shared memory');
+            const state = new Int32Array(bytes.buffer, bytes.byteOffset + offset, 1);
+            // A timeout still lets inspect() observe an exit or an overflow
+            // when the renderer stops before it can notify this request.
+            return Atomics.waitAsync(state, 0, 1, 16).value;
+        };
         const applyWorkspaceChanges = changes => {
             const fs = runtime.FS;
             const filePath = (name, create) => {
@@ -350,6 +364,9 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                             throw error('unsupported-runtime', 'The SDL runtime does not support this compiled graphics operation revision');
                     }
                     args = graphicsArguments(operation, values);
+                    if ((operation === GRAPHICS_OPERATIONS.VDU_FIELD_GET || operation === GRAPHICS_OPERATIONS.VDU_FIELD_SET) &&
+                        requestRevision() < webVduFieldRevision(args[0]))
+                        throw error('unsupported-runtime', 'This VDU field requires a newer SDL renderer mailbox');
                     requestBytes = shape.argumentType === 'bytes' ? args.length : 0;
                     if (requestBytes > maxQueuedBytes - queuedBytes)
                         throw error('queue-limit', 'SDL stream queue is full; await outstanding output and text requests');
@@ -419,7 +436,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         const status = runtime._crisp_sdl_request_state();
                         if (status === 2) break;
                         if (status !== 1) throw error('invalid-runtime', 'SDL graphics request returned an invalid state');
-                        await delay();
+                        await waitForRequest();
                     }
                     const incoming = view();
                     // Revision 4: word 19 is the request status (17: Escape

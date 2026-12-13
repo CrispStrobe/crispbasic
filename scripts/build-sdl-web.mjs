@@ -120,7 +120,7 @@ const settings = [
     '-sENVIRONMENT=web,worker', '-sPTHREAD_POOL_SIZE=2', '-sALLOW_MEMORY_GROWTH=1',
     '-sINITIAL_MEMORY=134217728', '-sMAXIMUM_MEMORY=1073741824', '-sSTACK_SIZE=5242880',
     '-sASSERTIONS=1', '-sEXPORTED_RUNTIME_METHODS=["FS","ENV","HEAPU8","PThread"]',
-    '-sEXPORTED_FUNCTIONS=["_main","_crisp_sdl_output","_crisp_sdl_output_length","_crisp_sdl_output_overflow","_crisp_sdl_finished","_crisp_sdl_exit_code","_crisp_sdl_startup_failed","_crisp_sdl_write_key","_crisp_sdl_stop","_crisp_sdl_dispose","_crisp_sdl_stream_buffer","_crisp_sdl_stream_capacity","_crisp_sdl_stream_is_ready","_crisp_sdl_stream_write","_crisp_sdl_stream_close","_crisp_sdl_request_buffer","_crisp_sdl_request_state","_crisp_sdl_request_submit","_crisp_sdl_request_revision","_crisp_sdl_request_bytes_buffer","_crisp_sdl_request_bytes_capacity","_crisp_sdl_test_push_event"]',
+    '-sEXPORTED_FUNCTIONS=["_main","_crisp_sdl_output","_crisp_sdl_output_length","_crisp_sdl_output_overflow","_crisp_sdl_finished","_crisp_sdl_exit_code","_crisp_sdl_startup_failed","_crisp_sdl_write_key","_crisp_sdl_stop","_crisp_sdl_dispose","_crisp_sdl_stream_buffer","_crisp_sdl_stream_capacity","_crisp_sdl_stream_is_ready","_crisp_sdl_stream_write","_crisp_sdl_stream_close","_crisp_sdl_request_buffer","_crisp_sdl_request_state","_crisp_sdl_request_state_address","_crisp_sdl_request_submit","_crisp_sdl_request_revision","_crisp_sdl_request_bytes_buffer","_crisp_sdl_request_bytes_capacity","_crisp_sdl_test_push_event"]',
     '-lidbfs.js', '--js-library', join(root, 'sdl', 'web-audio-lifecycle.js'),
     '--js-library', join(root, 'sdl', 'web-fullscreen.js')
 ];
@@ -171,11 +171,11 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
-        compiledGraphics: {version: 1, revision: 15, operations: 24, hostOSOperations: [40, 41, 42],
+        compiledGraphics: {version: 1, revision: 17, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],
             displayTransformOperations: [60, 61], windowOperations: [62, 63],
             vduFieldOperations: [64, 65], programTransferOperation: 66, startupOperations: [67, 68, 69],
-            paletteOperations: [70, 71], vduStatusOperation: 72, mouseCaptureOperation: 73, windowMatchOperation: 74, maxArguments: 14,
+            paletteOperations: [70, 71], vduStatusOperation: 72, mouseCaptureOperation: 73, windowMatchOperation: 74, vduLocalOperation: 77, requestWakeup: true, maxArguments: 14,
             maxTextBytes: 65536, maxResults: 4, ordered: true}
     },
     limitations: [

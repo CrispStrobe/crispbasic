@@ -108,6 +108,7 @@ program transfer at 66. Revision 12 adds the SDLIDE startup calls at 67–69.
 Revision 13 adds palette words and VDU status bytes at 70–72. Revision 14
 adds mouse capture at 73. Revision 15 adds window identity comparison at 74.
 Revision 16 adds the browser host callbacks for Run and Help at 75 and 76.
+Revision 17 extends the SDL mailbox for toolbar VDU state and request wakeups.
 The current SDL web pack lists these operation groups in its build receipt,
 and `_crisp_sdl_request_revision()` returns 15.
 The browser stream rejects native-only operations 22, 50–54 and 80
@@ -849,8 +850,7 @@ arithmetic on `@hwnd%`.
 
 ## Browser Run and Help links (revision 16, operations 75–76)
 
-These are JavaScript browser host requests. The SDL renderer mailbox stays
-at revision 15.
+The JavaScript browser host handles these requests outside the SDL mailbox.
 
 - Operation 75 carries up to 255 bytes of managed file path and returns a
   BASIC status word. The compiled host resolves the path in the current
@@ -870,3 +870,22 @@ that returns `false` reports BASIC error 255. An invalid path or URL
 reports error 204, a missing program reports 214, and malformed tokenized
 records report 189. The quoted BBC runtime command forms accept an empty
 flag string for browser Run. Desktop process flags are unavailable.
+
+## Toolbar VDU state and request wakeups (revision 17, operation 77)
+
+Operations 64 and 65 can read and write three additional words from the
+pinned WASM VDU layout. Offsets 16 and 20 hold the previous graphics
+cursor coordinates. Offset 64 holds the two packed graphics
+colour/action values. The compiler requires revision 17 when a program
+uses these offsets.
+
+Operation 77 takes a writable field offset, returns its previous value
+and clears the field as one ordered request. SDLIDE's toolbar uses
+`LOCAL` around redraws. The compiled scope restores the saved value on
+normal return. An error that discards the BASIC saves leaves the most
+recent field values in place, matching the interpreter.
+
+The renderer exports the shared mailbox state address and notifies a
+waiter after publishing a reply. The browser uses `Atomics.waitAsync`
+when available and timed polling with older renderers or browsers.
+Display work still waits for the SDL frame or display event it requires.
