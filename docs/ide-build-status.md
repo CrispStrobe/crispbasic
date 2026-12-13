@@ -187,6 +187,21 @@ generated the child program without a breakpoint.
 
 ### Linux ARM64 in-process IDE preview
 
+The [native ARM64 runner replay](https://github.com/CrispStrobe/crispbasic/actions/runs/49082952565)
+built both compiled editors from `4d229ebf` on Ubuntu 24.04 ARM64. It
+verified the archive, extracted it under a path with spaces and ran the
+packaged editors with SDL's dummy driver. The downloaded archive matched
+SHA-256 `89bfc9949819160188170bf7aaec67b1be5c10f225dd0ed297150b28451daccc`.
+
+SDLIDE displayed the expected missing-interpreter alert, saved the
+233-byte edit and ran it after the interpreter was restored. The debugger
+hit a breakpoint, stepped into and over, stopped the child and ran it
+again. TouchIDE saved the same edit and returned status 7 after CHAIN.
+All three runs matched the reference child bitmap. The Run-menu screenshot
+showed readable active and disabled commands. One headless Run-menu
+measurement was 4.6 ms. Physical desktop input and display timing remain
+open.
+
 The VPS cross-built the SDL runtime and both editor shared libraries
 from `8367cc0e` for AArch64, then packaged them with ARM64 Node 22 under
 QEMU user-mode emulation. The archive passed checksum verification and
@@ -234,7 +249,6 @@ the fixture. The saved program and child bitmap matched the reference
 hashes. The raw VDU stream and captured dialog both showed the expected
 launch error. The repeat run checked the diagnostic as printable text,
 matched both hashes again, and recorded a clean SDLIDE launcher exit.
-Qualification on ARM64 hardware and desktop timing remain open.
 
 ### Reopening compiled SDLIDE menus
 
