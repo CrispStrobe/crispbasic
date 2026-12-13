@@ -281,6 +281,7 @@ WAIT 100:QUIT`, {filename: moduleProbe}).numberedSource, 'latin1');
     await writeFile(join(result, 'debugger-module.json'), JSON.stringify(diagnostic, null, 2) + '\n');
     console.log(JSON.stringify(diagnostic));
 }
+let run;
 try {
     if (!packaged) {
         await Promise.all([directory, home, temporary].map(path => mkdir(path)));
@@ -393,7 +394,6 @@ phase%=2
 PROCrespond`) + profiling;
     }
     await writeFile(program, prepareSource(instrumented, {filename: program}).numberedSource, 'latin1');
-    let run;
     if (packaged) {
         if (reopen || chooser) {
             await mkdir(directory, {recursive: true});
@@ -609,6 +609,24 @@ PROCrespond`) + profiling;
         await writeFile(join(result, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
         console.log(JSON.stringify(summary));
     }
+} catch (error) {
+    if (linux && packaged && run) {
+        try {
+            const failure = join(result, 'failure');
+            await mkdir(failure, {recursive: true});
+            await writeFile(join(failure, 'run.json'), JSON.stringify({...run, error: error.message}, null, 2) + '\n');
+            const artifacts = ['debug-probe.log', 'debug-input.log', 'file-probe.log', 'menu-timing.csv',
+                'first-run-alert.bmp', 'menu.bmp', 'tap-target.bmp', 'reopened-editor.bmp', 'hello.bbc', 'chained.bmp'];
+            for (const file of artifacts) {
+                await copyFile(join(directory, file), join(failure, file)).catch(error => {
+                    if (error.code !== 'ENOENT') throw error;
+                });
+            }
+        } catch (diagnosticError) {
+            console.error('Could not retain IDE failure diagnostics:', diagnosticError.message);
+        }
+    }
+    throw error;
 } finally {
     await rm(scratch, {force: true, recursive: true});
 }

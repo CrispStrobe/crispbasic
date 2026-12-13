@@ -205,11 +205,14 @@ jobs:
           tar -xzf ".build/$archive" -C '.build/Relocated Preview'
           app="$PWD/.build/Relocated Preview/CrispBASIC IDEs In Process"
           verifier=validation/ide-e2e-20261204/verify-in-process-ide.mjs
-          CRISPBASIC_IDE_RECOVERY=1 node "$verifier" --app "$app/CrispBASIC SDLIDE" .build/linux-in-process-recovery
-          CRISPBASIC_IDE_EDIT=1 node "$verifier" --app "$app/CrispBASIC TouchIDE" .build/linux-in-process-touchide
+          status=0
+          check() { "$@" || status=1; }
+          CRISPBASIC_IDE_RECOVERY=1 check node "$verifier" --app "$app/CrispBASIC SDLIDE" .build/linux-in-process-recovery
+          CRISPBASIC_IDE_EDIT=1 check node "$verifier" --app "$app/CrispBASIC TouchIDE" .build/linux-in-process-touchide
           if [[ "$CRISP_BASIC_TARGET" == linux-arm64 ]]; then
-            CRISPBASIC_IDE_DEBUG=1 node "$verifier" --app "$app/CrispBASIC SDLIDE" .build/linux-in-process-debug
+            CRISPBASIC_IDE_DEBUG=1 check node "$verifier" --app "$app/CrispBASIC SDLIDE" .build/linux-in-process-debug
           fi
+          exit "$status"
       - name: Retain qualified Linux package
         if: ${{ !inputs.linux_in_process }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

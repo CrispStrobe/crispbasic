@@ -435,6 +435,12 @@ To exercise the Wayland driver without opening a desktop window, point
 child bitmap comparison when the compositor maximizes application
 windows.
 
+When a packaged Linux editor exits and a probe fails, look in
+`NEW_RESULT_DIR/failure` for its exit status, output and any captured
+probe files. The verifier still removes its temporary workspace and
+returns a failing exit status. The Linux preview workflow attempts each
+selected replay even if an earlier replay fails.
+
 The **Compiled desktop IDE previews** workflow also accepts
 `linux_in_process=true` when dispatched for `linux-x64` or `linux-arm64`.
 The selected Linux job builds one archive, checks its checksum and runs
