@@ -135,6 +135,25 @@ SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", "linear" TO hint%
     }
 });
 
+test('both WASM targets use bounded palette words and read-only VDU status bytes', () => {
+    const source = `savpal%=!@hpal%
+@hpal%!4=savpal%
+!@hpal%=@hpal%!(4*index%)
+PRINT @vdu%?65, @vdu%?70, @vdu%?71, @vdu%?207
+`;
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsRevision, 13);
+        assert.doesNotMatch(c, /#define CB_HAS_SYS 1|#define CB_HAS_RAW_MEMORY 1/);
+        assert.match(c, /cb_platform_graphics_request\(70, &offset, 1, result, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(71, args, 2, NULL, 0\)/);
+        assert.match(c, /cb_platform_graphics_request\(72, .* 1\);/);
+        refusal('PRINT @hpal%\n', options, 'unsupported-system-variable', 1, 7);
+        refusal('@vdu%?207=1\n', options, 'unsupported-system-variable', 1, 1, /read-only/);
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Execution against an independent fake renderer.
 

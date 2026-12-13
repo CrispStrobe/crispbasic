@@ -239,9 +239,10 @@ by TouchIDE. A default browser audit reaches the file-open expression at
 115:6. With `npm run audit:ide -- --browser-file-io`, revision 11 gets past
 TouchIDE's `CHAIN` at 358:24 to the string-array address at 492:7.
 Revision 12 admits SDLIDE's window title, performance counter and render-scale
-hint. The WASM memory profile now handles its string-accumulator lookup at
-152:45 and the guarded `EVAL` tokeniser read. The unchanged SDLIDE audit
-reaches `!@hpal%` at 461:74 on both WASM routes.
+hint. The WASM memory profile handles its string-accumulator lookup at
+152:45 and the guarded `EVAL` tokeniser read. Revision 13 adds palette words
+and the selected read-only VDU bytes. The unchanged SDLIDE audit reaches
+`LOCAL $$Accs%%` at 1090:27 on both WASM routes.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)

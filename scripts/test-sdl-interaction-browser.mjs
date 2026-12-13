@@ -35,6 +35,35 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const paletteCase = 'SDLIDE palette save and restore match SDL interpreter colours';
+const paletteFixture = 'sdlide-palette';
+sources.set(paletteFixture, `MODE 8
+OFF
+COLOUR 0,17,34,51
+fence%=POS
+savpal%=!@hpal%
+last%=@hpal%!1020
+!@hpal%=&FF00FF00
+GCOL 0,0
+RECTANGLE FILL 40,40,120,100
+fence%=POS
+calls%=0
+@hpal%!(FNslot)+=1
+PRINT ;(savpal%=&FF332211);":";(!@hpal%=&FF00FF01);":";calls%
+fence%=POS
+!@hpal%=savpal%
+GCOL 0,0
+RECTANGLE FILL 200,40,120,100
+PRINT ;(!@hpal%=savpal%);":";(@hpal%!1020=last%)
+GCOL 0,5
+COLOUR 3 : COLOUR 132
+fence%=POS
+PRINT ;@vdu%?65;":";@vdu%?70;":";@vdu%?71
+END
+DEF FNslot
+calls%+=1
+=0
+`);
 const startupCase = 'SDLIDE window title, performance counter and render hint match the SDL interpreter';
 const startupFixture = 'sdlide-startup';
 const startupTitle = 'CrispBASIC SDLIDE web probe';
@@ -440,6 +469,10 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
         GRAPHICS_OPERATIONS.WINDOW_TITLE, GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER, GRAPHICS_OPERATIONS.RENDER_SCALE_QUALITY
     ]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.paletteOperations, [
+        GRAPHICS_OPERATIONS.PALETTE_WORD_GET, GRAPHICS_OPERATIONS.PALETTE_WORD_SET
+    ]);
+    assert.equal(runtime.capabilities.compiledGraphics.vduStatusOperation, GRAPHICS_OPERATIONS.VDU_STATUS_GET);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -873,6 +906,33 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         released(record.cleanup, fixture);
     });
 
+    verify(`${target} ${paletteCase}`, async (record, t) => {
+        const reference = await open(t, paletteFixture, {reference: true});
+        const expected = await finished(reference);
+        const rows = [...Buffer.from(expected.stdout).toString('latin1').matchAll(/(-?\d+:-?\d+(?::-?\d+)?)\r\n/g)];
+        assert.deepEqual(rows.map(row => row[1]), ['-1:-1:1', '-1:-1', '5:3:4']);
+        const first = await pixelSnapshot(reference, target + '-palette-reference');
+        const restored = await pixelSnapshot(reference, target + '-palette-restored-reference', 110, 481);
+        assert.deepEqual(first.pixel, [0, 255, 0, 255]);
+        assert.deepEqual(restored.pixel, [17, 34, 51, 255]);
+        await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE palette reference disposal');
+
+        const page = await open(t, paletteFixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        assert.deepEqual(await pixelSnapshot(page, target + '-palette-compiled'), first);
+        assert.deepEqual(await pixelSnapshot(page, target + '-palette-restored-compiled', 110, 481), restored);
+        const {PALETTE_WORD_GET: get, PALETTE_WORD_SET: set} = GRAPHICS_OPERATIONS;
+        const requests = actual.requests.filter(request => request.operation === get || request.operation === set)
+            .map(({operation, args}) => [operation, args[0]]);
+        assert.deepEqual(requests, [[get, 0], [get, 1020], [set, 0], [get, 0], [set, 0],
+            [get, 0], [set, 0], [get, 0], [get, 1020]]);
+        record.palette = {first, restored, requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'SDLIDE palette disposal');
+        released(record.cleanup, paletteFixture);
+    });
+
     verify(`${target} ${startupCase}`, async (record, t) => {
         const reference = await open(t, startupFixture, {reference: true});
         const expected = await finished(reference);
@@ -1288,10 +1348,11 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const actual = await finished(page);
         assert.deepEqual(actual.stdout, expected.stdout, 'complete binary output matches independent source');
         const text = Buffer.from(actual.stdout).toString('latin1');
-        assert.match(text, /^waiting97:98:13\r\nplain\d+\r\n$/);
-        assert.deepEqual(actual.requests.map(request => request.operation), [20, 4, 4, 4, 20, 4]);
+        assert.match(text, /^waiting97:98:13:0:0\r\nplain\d+\r\n$/);
+        assert.deepEqual(actual.requests.map(request => request.operation), [20, 4, 72, 4, 4, 72, 20, 4]);
         assert.deepEqual(actual.requests[0].args, [2, 97, 98, 13]);
-        assert.deepEqual(actual.requests[4].args, [2]);
+        assert.deepEqual(actual.requests[6].args, [2]);
+        assert.deepEqual(actual.requests.filter(request => request.operation === 72).map(request => request.args), [[207], [207]]);
         const cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'function-key compiled disposal');
         released(cleanup, fixture);
         await bounded(reference.evaluate(() => disposeDisplay()), 'function-key reference disposal');

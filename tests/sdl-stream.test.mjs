@@ -370,7 +370,7 @@ test('WIDTH consumes the bounded queue and releases capacity after completion or
 });
 
 test('revision-one and unknown-revision SDL hosts refuse new queries before reading mailbox memory', async () => {
-    for (const revision of [1, 0, 6, 13, 1.5]) {
+    for (const revision of [1, 0, 6, 14, 1.5]) {
         const f = requestFixture({revision}), stream = await createSDLStream(f.options);
         f.runtime._crisp_sdl_request_buffer = () => { throw Error('Must not inspect unsupported memory'); };
         assert.equal(stream.supportsOperation(16), false);
@@ -418,6 +418,23 @@ test('SDL web window and VDU field requests require revision 10', async () => {
     assert.deepEqual(await stream.request(63, [4097]), [7]);
     assert.deepEqual(await stream.request(64, [208]), [7]);
     assert.deepEqual(await stream.request(65, [74, 128]), []);
+    await stream.dispose();
+});
+
+test('palette mailbox rejects stale runtimes and unaligned or out-of-range byte offsets', async () => {
+    const old = requestFixture({revision: 12}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(70, [0]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(72, [207]), {code: 'unsupported-runtime'});
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 13}), stream = await createSDLStream(f.options);
+    for (const offset of [-4, 1, 1024])
+        await assert.rejects(stream.request(71, [offset, 1]), /aligned word/);
+    await assert.rejects(stream.request(72, [206]), /outside the browser mailbox/);
+    assert.deepEqual(f.calls, []);
+    assert.deepEqual(await stream.request(70, [1020]), [7]);
+    assert.deepEqual(await stream.request(71, [0, -16777216]), []);
+    assert.deepEqual(await stream.request(72, [207]), [7]);
     await stream.dispose();
 });
 

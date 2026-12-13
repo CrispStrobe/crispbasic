@@ -2,7 +2,7 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 12;
+export const GRAPHICS_ABI_REVISION = 13;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -41,6 +41,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     WEB_CHAIN: 66,
     // Revision 12: SDLIDE's browser startup calls.
     WINDOW_TITLE: 67, PERFORMANCE_COUNTER: 68, RENDER_SCALE_QUALITY: 69,
+    // Revision 13: aligned words in the SDL palette, addressed by byte offset.
+    PALETTE_WORD_GET: 70, PALETTE_WORD_SET: 71,
+    VDU_STATUS_GET: 72,
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
@@ -59,6 +62,7 @@ const audioDeviceCounts = {57: [0, 1], 58: [0, 0], 59: [0, 0]};
 const displayTransformCounts = {60: [1, 1], 61: [2, 0]};
 const webDisplayCounts = {62: [0, 1], 63: [1, 1], 64: [1, 1], 65: [2, 0]};
 const webStartupCounts = {67: [null, 1], 68: [0, 2], 69: [null, 1]};
+const webRevision13Counts = {70: [1, 1], 71: [2, 0], 72: [1, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -67,6 +71,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webRevision13Counts[operation]) return 13;
     if (webStartupCounts[operation]) return 12;
     if (operation === GRAPHICS_OPERATIONS.WEB_CHAIN) return 11;
     if (webDisplayCounts[operation]) return 10;
@@ -92,11 +97,12 @@ export function graphicsReply(reply, count, label = 'graphics results') {
 export function graphicsOperation(operation) {
     if (!Number.isInteger(operation) || operation < 1 || (operation > counts.length && !hostOSCounts[operation] &&
         !memoryCounts[operation] && !displayOriginCounts[operation] && !audioDeviceCounts[operation] &&
-        !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation]))
+        !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation] &&
+        !webRevision13Counts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
-        webDisplayCounts[operation] ?? webStartupCounts[operation] ?? counts[operation - 1];
+        webDisplayCounts[operation] ?? webStartupCounts[operation] ?? webRevision13Counts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
@@ -126,6 +132,10 @@ export function graphicsArguments(operation, values) {
         if ((operation === 64 || operation === 65) &&
             !webVduFieldWidth(args[0], operation === 65))
             throw new RangeError('SDL VDU field is outside the browser mailbox');
+        if ((operation === 70 || operation === 71) && (args[0] < 0 || args[0] > 1020 || args[0] % 4))
+            throw new RangeError('SDL palette byte offset must be an aligned word from 0 to 1020');
+        if (operation === 72 && !webVduStatusOffset(args[0]))
+            throw new RangeError('SDL VDU status byte is outside the browser mailbox');
         return args;
     }
     if ((!Array.isArray(values) && !(values instanceof Uint8Array)) || values.length > shape.maxArguments)
@@ -143,6 +153,9 @@ export function webVduFieldWidth(offset, writing = false) {
     if ([8, 12, 48, 52, 252].includes(offset)) return 4;
     if (!writing && [208, 212, 216, 220].includes(offset)) return 4;
     return 0;
+}
+export function webVduStatusOffset(offset) {
+    return [65, 70, 71, 207].includes(offset);
 }
 export function graphicsValues(values, count, label = 'graphics values') {
     if ((!Array.isArray(values) && !(values instanceof Int32Array)) || values.length !== count)

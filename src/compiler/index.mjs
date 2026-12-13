@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth} from '../graphics-protocol.mjs';
+import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth, webVduStatusOffset} from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -20,7 +20,7 @@ import {prepareAssembly, parseAssemblyItem, guestStatement, parseGuestMemory, pa
 import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
-import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime} from './wasm-memory.mjs';
+import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -705,7 +705,8 @@ function expressionTypes(node, functionTypes = null) {
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
-    if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' || node.kind === 'wasm-memory-value')
+    if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
+        node.kind === 'wasm-memory-value' || node.kind === 'web-palette-word')
         return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
     if (node.kind === 'routine-address' || node.kind === 'indirect-call') return NUMBER_RESULT;
@@ -929,6 +930,10 @@ class Parser {
     }
     memoryUnary(t) {
         const next = this.tokens[this.i + 1];
+        if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'sysvar' && next.value === '@hpal%') {
+            this.i += 2;
+            return this.webPaletteWord(t, {kind: 'number', value: '0', t});
+        }
         if (this.wasmTarget && (t.value === '!' || t.value === '$' && !(next?.kind === 'operator' && next.value === '$'))) {
             this.i++;
             const type = t.value === '!' ? 4 : 128;
@@ -1482,15 +1487,29 @@ class Parser {
             base: null, offset: null, t, vdu: `${t.value}.${path.join('.')}`, endLine: previous.line};
     }
     webVduField(offset, type, t) {
-        if (webVduFieldWidth(offset) !== type)
+        const status = type === 1 && webVduStatusOffset(offset);
+        if (!status && webVduFieldWidth(offset) !== type)
             this.error('this VDU field is outside the SDL web mailbox', t, 'unsupported-system-variable');
-        this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_GET);
-        return {kind: 'web-vdu-field', type, offset, t, endLine: this.tokens[this.i - 1].line};
+        const operation = status ? GRAPHICS_OPERATIONS.VDU_STATUS_GET : GRAPHICS_OPERATIONS.VDU_FIELD_GET;
+        this.webGraphics(t, operation);
+        return {kind: 'web-vdu-field', type, offset, operation, t, endLine: this.tokens[this.i - 1].line};
     }
     webVduWrite(target, t) {
         if (!webVduFieldWidth(target.offset, true))
             this.error('this SDL web VDU field is read-only', t, 'unsupported-system-variable');
         this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_FIELD_SET);
+    }
+    webPaletteWord(t, offset) {
+        this.hasWebPalette = true;
+        this.webGraphics(t, GRAPHICS_OPERATIONS.PALETTE_WORD_GET);
+        return {kind: 'web-palette-word', type: 4, offset, t, endLine: this.tokens[this.i - 1].line};
+    }
+    webPaletteInfix(t) {
+        const op = this.token;
+        if (!this.wasmTarget || this.guest || t.value !== '@hpal%' || !this.is('!') ||
+            op.line !== t.line || op.column !== t.column + t.value.length) return null;
+        this.i++;
+        return this.webPaletteWord(t, this.primary());
     }
     // A renderer handle followed directly by ! or ? (@hpal%!n): an
     // indirection at a renderer address.
@@ -1971,6 +1990,8 @@ class Parser {
                 return {kind: 'graphics-value', name: t.value, operation, args: [], endLine: t.line, t};
             }
             if (Object.hasOwn(SYS_VARIABLES, t.value)) {
+                const palette = this.webPaletteInfix(t);
+                if (palette) return palette;
                 // A renderer handle: meaningful only as a value passed back
                 // to the renderer's SYS, or compared.
                 this.sysRoute(t, 'unsupported-system-variable');
@@ -2908,6 +2929,8 @@ class Parser {
             if (isVduVariable(t.value)) target = this.vduVariable(t);
             else {
                 this.i++;
+                const palette = this.webPaletteInfix(t);
+                if (palette) return parseRawStore(this, palette, t);
                 this.sysRoute(t, 'unsupported-system-variable');
                 target = this.sysVariableInfix({kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line});
             }
@@ -4414,9 +4437,14 @@ class Generator {
             case 'raw-ptr':
                 return rawExpression(this, e);
             case 'web-vdu-field': {
-                const result = this.graphicsRequest(GRAPHICS_OPERATIONS.VDU_FIELD_GET,
+                const result = this.graphicsRequest(e.operation,
                     [{kind: 'number', value: String(e.offset), t: e.t}], 1, e.t, e.endLine);
                 return this.temp(`cb_integer_value(${result}[0])`);
+            }
+            case 'web-palette-word': {
+                const offset = this.expression(e.offset);
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_web_palette_get(cb_web_palette_offset(${offset}))`);
             }
             case 'routine-address':
                 return routineAddressExpression(this, e);
@@ -6100,6 +6128,17 @@ class Generator {
                     this.consumedExpressionValues(pending);
                     this.emit(`cb_release(${value});`);
                 }
+                else if (s.target.kind === 'web-palette-word') {
+                    const offset = this.fresh('palette_offset');
+                    this.emit(`int32_t ${offset} = cb_web_palette_offset(${this.expression(s.target.offset)});`);
+                    let value = this.expression(s.value);
+                    if (s.op !== '=') {
+                        const old = this.temp(`cb_web_palette_get(${offset})`);
+                        value = this.temp(`cb_binary(${cstring(s.op.slice(0, -1))}, ${old}, ${value})`);
+                    }
+                    this.sourceLine(s.t.line);
+                    this.emit(`cb_web_palette_set(${offset}, ${value});`);
+                }
                 else if (s.target.kind === 'web-vdu-field') {
                     let value = this.expression(s.value);
                     if (s.op !== '=') {
@@ -7047,6 +7086,7 @@ typedef long double cb_real;
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory) : '') +
+            (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +
             (debug ? '\n' + debugRuntime(target, assembler).replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +

@@ -1,6 +1,36 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // The compiled WASM memory profile uses logical BASIC addresses for
 // static words, @dir$ storage and the guarded EVAL snapshot.
+import {GRAPHICS_OPERATIONS} from '../graphics-protocol.mjs';
+
+export const wasmPaletteRuntime = String.raw`
+/* The mailbox takes a palette offset, never a renderer pointer. */
+static int32_t cb_web_palette_offset(cb_value offset) {
+    int64_t bytes;
+    if (offset.string) {
+        cb_release(offset);
+        cb_basic_error(6, cb_string_value((const unsigned char *)"Type mismatch", 13));
+    }
+    bytes = cb_as_int64(offset);
+    if (bytes < 0 || bytes > 1020 || bytes % 4)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    return (int32_t)bytes;
+}
+static cb_value cb_web_palette_get(int32_t offset) {
+    int32_t result[1] = {0};
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.PALETTE_WORD_GET}, &offset, 1, result, 1);
+    return cb_integer_value(result[0]);
+}
+static void cb_web_palette_set(int32_t offset, cb_value value) {
+    cb_var word = {1, 0, {0}};
+    int32_t args[2];
+    cb_set(&word, value);
+    args[0] = offset;
+    args[1] = (int32_t)word.value.whole;
+    cb_platform_graphics_request(${GRAPHICS_OPERATIONS.PALETTE_WORD_SET}, args, 2, NULL, 0);
+}
+`;
+
 export const wasmMemoryLayout = String.raw`
 #define CB_WASM_PAGE INT64_C(0x31C00)
 #define CB_WASM_STATIC_BASE INT64_C(0x10000)

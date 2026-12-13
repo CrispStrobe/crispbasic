@@ -27,8 +27,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   the unchanged TouchIDE audit reaches string-array address-of at 492:7.
   Support SDLIDE's browser window title, performance counter and render-scale
   quality hint. The WASM compiler also supports the IDE tokeniser's
-  guarded read of the string accumulator after `EVAL`. SDLIDE's
-  unchanged-source audit reaches its palette read at 461:74.
+  guarded read of the string accumulator after `EVAL`, aligned SDL
+  palette reads and writes, and selected VDU status bytes. SDLIDE's
+  unchanged-source audit reaches `LOCAL $$Accs%%` at 1090:27.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

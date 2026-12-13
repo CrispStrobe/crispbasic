@@ -1134,6 +1134,9 @@ The SDL renderer loads a tokenized BASIC file from its virtual filesystem.
 [Browser handoff contract](docs/compiled-graphics-abi.md#chain-through-the-sdl-web-renderer-revision-11-operation-66)
 Revision 12 adds SDLIDE's browser window title, 64-bit performance counter
 and render-scale quality hint. [SDLIDE startup calls](docs/compiled-graphics-abi.md#sdlide-web-startup-calls-revision-12-operations-6769)
+Revision 13 adds aligned palette words through `!@hpal%` and
+`@hpal%!offset`, plus selected read-only VDU bytes.
+[Palette and VDU status](docs/compiled-graphics-abi.md#sdl-web-palette-and-vdu-status-revision-13-operations-7072)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

@@ -398,3 +398,17 @@ BBCSDL. It checks the pointer relationship, two forms of the guarded
 read, and the exact result bytes. With browser file I/O enabled, the
 unchanged SDLIDE audit advances from 152:45 to the palette read at
 461:74. TouchIDE still reaches its string-array address at 492:7.
+
+### WASM palette and VDU status
+
+The headless SDL palette case compares both compiled targets with the
+pinned interpreter. It checks the raw words after a VDU colour change,
+the compound store's single evaluation of the offset, and the exact
+canvas pixels before and after restoring entry zero. The same fixture
+compares the graphics and text colour indices. The F2 case reads the
+legacy expansion byte while a key definition is still delivering characters
+and after it finishes.
+
+The unchanged SDLIDE audit passes the palette statements at 461 and 478
+and the VDU read at 927. Its next refusal is `LOCAL $$Accs%%` at 1090:27
+on both WASM targets. TouchIDE's string-array address at 492:7 is unchanged.

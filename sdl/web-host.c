@@ -102,6 +102,15 @@ static void crisp_window_title_on_gui(void) {
     SDL_Window *window = *(SDL_Window **)((char *)sysvar + 60);
     SDL_SetWindowTitle(window, (const char *)crisp_request_bytes);
 }
+/* @hpal% names BBCSDL's palette array. Drawing and both mailbox accesses
+ * run on the GUI thread so no palette address or unsynchronised read escapes. */
+extern unsigned int palette[256];
+static int crisp_palette_word_on_gui(int offset) {
+    return (int32_t)palette[offset / 4];
+}
+static void crisp_palette_word_set_on_gui(int offset, int word) {
+    palette[offset / 4] = (uint32_t)word;
+}
 /* @hwo% is the SDL_AudioDeviceID at byte 328 in pinned bin/wasm/bbcsdl.h. */
 #define CRISP_SDL_AUDIO_DEVICE sysvar[328 / 4]
 static void crisp_close_audio_on_gui(int device) {
@@ -370,6 +379,15 @@ static void crisp_request_run(void) {
         case 69:
             r[0] = SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, (const char *)crisp_request_bytes);
             break;
+        case 70:
+            r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_II,
+                (void *)crisp_palette_word_on_gui, a[0]);
+            break;
+        case 71:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VII,
+                (void *)crisp_palette_word_set_on_gui, a[0], a[1]);
+            break;
+        case 72: r[0] = ((unsigned char *)vduvar)[a[0]]; break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -495,7 +513,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 12; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 13; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -533,6 +551,15 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         if (arguments < 0 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY || results != 1) return -1;
     } else if (operation == 68) {
         if (arguments != 0 || results != 2) return -1;
+    } else if (operation == 70 || operation == 71) {
+        const int writing = operation == 71;
+        const int offset = crisp_request_buffer[0];
+        if (arguments != 1 + writing || results != 1 - writing ||
+            offset < 0 || offset > 1020 || offset % 4) return -1;
+    } else if (operation == 72) {
+        const int offset = crisp_request_buffer[0];
+        if (arguments != 1 || results != 1 ||
+            (offset != 65 && offset != 70 && offset != 71 && offset != 207)) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65) {

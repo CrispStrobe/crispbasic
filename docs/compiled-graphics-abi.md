@@ -83,6 +83,9 @@ its own documented device behavior.
 | 67 | `SYS "SDL_SetWindowTitle", @hwnd%, title$, @memhdc%` (SDL web) | title bytes | zero |
 | 68 | `SYS "SDL_GetPerformanceCounter"` (SDL web) | none | 64-bit counter as low and high words |
 | 69 | `SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", value$` (SDL web) | value bytes | SDL boolean result |
+| 70 | Read a palette word (SDL web) | aligned byte offset from 0 to 1020 | signed 32-bit view of the colour word |
+| 71 | Write a palette word (SDL web) | aligned byte offset and signed 32-bit word | none |
+| 72 | Read a selected VDU status byte (SDL web) | byte offset 65, 70, 71 or 207 | unsigned byte |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Requests have fixed arities or bounded byte payloads. A host
@@ -100,10 +103,12 @@ at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
 revision 9 adds SDL web pan and zoom at 60–61. Revision 10 adds SDL web
 window controls and selected VDU fields at 62–65. Revision 11 adds SDL web
 program transfer at 66. Revision 12 adds the SDLIDE startup calls at 67–69.
+Revision 13 adds palette words and VDU status bytes at 70–72.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 12.
+and `_crisp_sdl_request_revision()` returns 13.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. Revision 11 and older packs refuse 67–69.
+before accessing mailbox memory. Revision 12 and older packs refuse 70–72.
+Revision 11 and older packs refuse 67–69.
 Revision 10 and older packs refuse 66.
 Revision-9 and older packs refuse 62–65.
 Revision 8 stops at operation 59, revision 7 at 56, and revision 5 at 42
@@ -782,3 +787,22 @@ Both compiled WASM targets support these three literal statement calls.
 The title and hint-value requests accept at most 65,536 bytes. The renderer
 terminates the bytes for SDL's C string API. An embedded NUL ends the string
 SDL sees.
+
+## SDL web palette and VDU status (revision 13, operations 70–72)
+
+The compiler supports reading and assigning `!@hpal%` for palette entry
+zero and `@hpal%!offset` for any of the 256 entries. The offset is measured in
+bytes and must be aligned on a four-byte word. The mailbox carries the offset
+and exact colour bits. The compiler raises BASIC error 8 for an invalid
+offset and error 20 for a stored value outside signed 32-bit range.
+The renderer reads and writes its own palette on the SDL GUI thread after
+processing earlier VDU output. `@hpal%` on its own remains outside the
+browser compiler interface.
+
+Operation 72 reads the graphics foreground colour index at 65, text
+foreground and background indices at 70 and 71, and the `keyexp` slot at
+207. The pinned web interpreter expands function keys through its key
+reader and leaves the legacy `keyexp` byte zero during that expansion.
+All four bytes are read-only through this operation.
+
+[Browser palette and keyboard evidence](../validation/ide-memory-20261204/README.md#wasm-palette-and-vdu-status)

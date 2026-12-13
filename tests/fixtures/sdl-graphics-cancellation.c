@@ -45,9 +45,10 @@ static void *progRAM, *userTOP;
 static const unsigned char expected_bytes[] = {5, 6, 7, 8};
 jmp_buf env;
 int sysvar[128], stavar[128], vduvar[64];
+unsigned int palette[256];
 char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 
-enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V };
+enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V, EM_FUNC_SIG_II, EM_FUNC_SIG_VII };
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_RENDER_SCALE_QUALITY"
 
 static uint32_t SDL_GetWindowFlags(SDL_Window *window) {
