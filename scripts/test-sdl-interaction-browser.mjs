@@ -376,11 +376,19 @@ if (!focus || ['wasm32-wasi', 'wasm32-brickwright'].some(target => `${target} ${
 sources.set(vduSnapshotFixture, `MODE 8
 *FONT "/workspace/snapshot.ttf",17
 initial%=WIDTH("Wig")
+VDU 24,0;0;128;128;
+IF POS
 @vdu.l.x%=31 : @vdu.l.y%=42 : @vdu%!64=&04020203
 PROCsave
 PRINT ;size%;":";(initial%>0);":";(other%<>initial%);":";(restored%=initial%)
 PRINT ;@vdu.l.x%;":";@vdu.l.y%;":";@vdu%!64
 *FONT
+GCOL 0,1
+RECTANGLE FILL 16,16,24,24
+RECTANGLE FILL 240,240,24,24
+VDU 26
+IF POS
+PRINT ;(TINT(20,20)<>0);":";(TINT(248,248)=0)
 END
 DEF PROCsave
 LOCAL @char.x%,@char.y%,saved{},alternate{}
@@ -391,6 +399,8 @@ saved{}=@vdu{}
 REM Reference detaches the saved font here
 *FONT "/workspace/snapshot.ttf",26
 other%=WIDTH("Wig")
+VDU 26
+IF POS
 @vdu.l.x%=1 : @vdu.l.y%=2 : @vdu%!64=3
 alternate{}=@vdu{}
 REM Reference closes its temporary font here
@@ -1454,7 +1464,9 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const snapshotReference = await open(t, vduSnapshotFixture, {reference: true});
         const snapshotExpected = await finished(snapshotReference);
         const snapshotOutput = Buffer.from(snapshotExpected.stdout).toString('latin1');
-        assert.equal(snapshotOutput, '\x16\x08' + '80:-1:-1:-1\r\n31:42:67240451\r\n');
+        const snapshotLines = snapshotOutput.match(/[\x20-\x7e]+\r\n/g);
+        assert.deepEqual(snapshotLines.slice(0, 2), ['80:-1:-1:-1\r\n', '31:42:67240451\r\n']);
+        assert.ok(snapshotOutput.endsWith('-1:-1\r\n'), 'restored clipping affects subsequent draws');
         await bounded(snapshotReference.evaluate(() => disposeDisplay()), 'snapshot reference disposal');
 
         const snapshot = await open(t, vduSnapshotFixture);
