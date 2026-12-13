@@ -18,6 +18,7 @@ import {decodeInterpreterSource} from '../src/detokenize.mjs';
 import {readLibraryLock} from '../src/library-lock.mjs';
 import {textQueryCases, textQuerySource} from '../tests/fixtures/sdl-text-queries.mjs';
 import {runRecordedBrowserCase, finalizeBrowserReceipt} from './browser-qualification-receipt.mjs';
+import {waitForBrowserFrame} from './browser-frame.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pack = resolve(process.env.CRISP_BASIC_SDL_WEB_PACK || join(root, '.build/sdl-web'));
@@ -332,7 +333,7 @@ p%=POINT(0,0):p%=POINT(0,0)
 n%+=1:depth%-=1
 ENDPROC
 `);
-const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', ...fixtureNames.map(name =>
+const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', 'scripts/browser-frame.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
@@ -743,22 +744,23 @@ function released(snapshot, label) {
     assert.deepEqual(snapshot.canvas, [0, 0]);
 }
 
-async function pixelSnapshot(page, name, x = 30, y = 481) {
+async function pixelSnapshot(page, name, x = 30, y = 481, points = []) {
     await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
         width: `${canvas.width}px`, height: `${canvas.height}px`, maxWidth: 'none', border: 'none',
         outline: 'none', padding: '0', margin: '0', display: 'block', position: 'fixed', left: '0', top: '0'}));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const png = await page.locator('#canvas').screenshot({animations: 'disabled'});
     await writeFile(join(artifacts, `${engine}-${name}.png`), png);
-    return page.evaluate(async ({image, x, y}) => {
+    return page.evaluate(async ({image, x, y, points}) => {
         const decoded = new Image(); decoded.src = 'data:image/png;base64,' + image; await decoded.decode();
         const surface = document.createElement('canvas'); surface.width = decoded.naturalWidth; surface.height = decoded.naturalHeight;
         const context = surface.getContext('2d'); context.drawImage(decoded, 0, 0);
         const rgba = context.getImageData(0, 0, surface.width, surface.height).data;
+        const pixel = (x, y) => [...rgba.slice((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)];
         return {width: surface.width, height: surface.height,
             sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', rgba))].map(x => x.toString(16).padStart(2, '0')).join(''),
-            pixel: [...rgba.slice((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)]};
-    }, {image: png.toString('base64'), x, y});
+            pixel: pixel(x, y), ...(points.length ? {pixels: points.map(([x, y]) => pixel(x, y))} : {})};
+    }, {image: png.toString('base64'), x, y, points});
 }
 
 async function textQueries(record, t, target) {
@@ -964,24 +966,35 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const expected = await finished(reference);
         const rows = [...Buffer.from(expected.stdout).toString('latin1').matchAll(/(-?\d+:-?\d+(?::-?\d+)?)\r\n/g)];
         assert.deepEqual(rows.map(row => row[1]), ['-1:-1:1', '-1:-1', '5:3:4']);
-        const first = await pixelSnapshot(reference, target + '-palette-reference');
-        const restored = await pixelSnapshot(reference, target + '-palette-restored-reference', 110, 481);
-        assert.deepEqual(first.pixel, [0, 255, 0, 255]);
-        assert.deepEqual(restored.pixel, [17, 34, 51, 255]);
+        // BASIC completion and two animation frames can still precede SDL's
+        // last presented glyph in WebKit. Sample both rectangles and the
+        // background of the final "4" in "5:3:4" from one captured frame.
+        // Two unchanged captures are insufficient: both may be incomplete.
+        const points = [[30, 481], [110, 481], [39, 47]];
+        const pixels = [[0, 255, 0, 255], [17, 34, 51, 255], [0, 0, 206, 255]];
+        const referenceCapture = await waitForBrowserFrame(
+            () => pixelSnapshot(reference, target + '-palette-reference', 30, 481, points),
+            {pixels, label: target + ' palette reference'});
+        const expectedFrame = referenceCapture.frame;
+        const {pixels: [firstPixel, restoredPixel], ...frame} = expectedFrame;
+        const first = {...frame, pixel: firstPixel}, restored = {...frame, pixel: restoredPixel};
         await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE palette reference disposal');
 
         const page = await open(t, paletteFixture);
         await page.evaluate(target => run(target), target);
         const actual = await finished(page);
         assert.deepEqual(actual.stdout, expected.stdout);
-        assert.deepEqual(await pixelSnapshot(page, target + '-palette-compiled'), first);
-        assert.deepEqual(await pixelSnapshot(page, target + '-palette-restored-compiled', 110, 481), restored);
+        const compiledCapture = await waitForBrowserFrame(
+            () => pixelSnapshot(page, target + '-palette-compiled', 30, 481, points),
+            {pixels, expectedFrame, label: target + ' palette compiled'});
+        assert.deepEqual(compiledCapture.frame, expectedFrame, 'complete rendered palette canvas RGBA is exact');
         const {PALETTE_WORD_GET: get, PALETTE_WORD_SET: set} = GRAPHICS_OPERATIONS;
         const requests = actual.requests.filter(request => request.operation === get || request.operation === set)
             .map(({operation, args}) => [operation, args[0]]);
         assert.deepEqual(requests, [[get, 0], [get, 1020], [set, 0], [get, 0], [set, 0],
             [get, 0], [set, 0], [get, 0], [get, 1020]]);
-        record.palette = {first, restored, requests};
+        record.palette = {first, restored, requests, presentation: {points, pixels,
+            referenceCaptures: referenceCapture.attempts, compiledCaptures: compiledCapture.attempts}};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'SDLIDE palette disposal');
         released(record.cleanup, paletteFixture);
     });
