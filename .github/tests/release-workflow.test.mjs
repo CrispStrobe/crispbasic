@@ -450,6 +450,19 @@ test('Linux x64 install consumes the packaged bytes on a separate runner without
     assert.match(install, /node verify-linux-x64-install\.mjs --archive "\$filename" --sha256 "\$digest" --output/);
 });
 
+test('manual Linux SDK qualification uses one runner and verifies the sealed archive offline', () => {
+    const sdk = readFileSync(new URL('../workflows/linux-desktop-sdk.yml', import.meta.url), 'utf8');
+    const triggers = sdk.split(/^on:\s*\n/m)[1].split(/^\S/m)[0];
+    assert.deepEqual([...triggers.matchAll(/^  ([\w-]+):/gm)].map(([, name]) => name), ['workflow_dispatch']);
+    const jobs = sdk.split(/^jobs:\s*\n/m)[1];
+    assert.deepEqual([...jobs.matchAll(/^  ([\w-]+):/gm)].map(([, name]) => name), ['install']);
+    assert.match(jobs, /inputs\.target == 'linux-arm64' && 'ubuntu-24.04-arm'/);
+    assert.match(jobs, /cmp "\$sdk\/\$archive" "\$sdk\/repeat.tar.gz"/);
+    assert.match(jobs, /bwrap --unshare-net --clearenv/);
+    assert.match(jobs, /--ro-bind "\$sdk" \/sdk/);
+    assert.match(jobs, /--archive "\/sdk\/\$archive" --sha256 "\$digest"/);
+});
+
 test('Linux x64 qualifies both compiled editors against the staged runtime and retains their receipts', () => {
     const linux = jobBlock(qualificationWorkflows['sdl-bundles.yml'], 'native');
     const step = linux.split('      - name: Exercise both compiled Linux x64 editors with the SDL dummy display')[1]?.split('      - name:')[0];
