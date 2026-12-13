@@ -379,3 +379,22 @@ from `^A%` at 353:11 to `CHAIN` at 358:24. Its WASI recovery inventory
 fell from 128 to 111 diagnostics, and SDLIDE's fell from 314 to 269,
 including linked library code.
 [Browser CHAIN reference](../ide-chain-20261204/README.md#browser-handoff-reference)
+
+### WASM EVAL accumulator
+
+`!332` reads the logical accumulator pointer at `&20000`. Literal
+`]332` reads the accumulator and line-buffer pointers as the low and high
+words. The buffer address is 65,536 bytes above the accumulator and
+its contents remain outside the compiled memory profile.
+
+An inline `IF EVAL(...) v$ = $(address)` or the matching first statement
+of a block IF can read the accumulator snapshot produced by a successful
+numeric evaluation. The read requires a pure address expression, a position
+inside the snapshot, and a CR terminator inside those bytes. Ordinary
+directory-slot reads still use the local descriptor.
+
+The headless SDL memory fixture compares both compiled targets with
+BBCSDL. It checks the pointer relationship, two forms of the guarded
+read, and the exact result bytes. With browser file I/O enabled, the
+unchanged SDLIDE audit advances from 152:45 to the palette read at
+461:74. TouchIDE still reaches its string-array address at 492:7.

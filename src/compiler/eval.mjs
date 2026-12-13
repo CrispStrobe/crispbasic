@@ -711,6 +711,8 @@ export function accumulatorAddressIsPure(node) {
         case 'binary': return accumulatorAddressIsPure(node.left) && accumulatorAddressIsPure(node.right);
         case 'raw-peek': return node.type < 128 && accumulatorAddressIsPure(node.address) &&
             (node.base === null || accumulatorAddressIsPure(node.base)) && (node.offset === null || accumulatorAddressIsPure(node.offset));
+        case 'wasm-memory-value': return node.type === 4 && accumulatorAddressIsPure(node.address);
+        case 'wasm-accumulator-pair': return true;
         default: return false;
     }
 }
@@ -720,7 +722,8 @@ export function accumulatorAddressIsPure(node) {
 export function readsEvalAccumulator(condition, statement) {
     return condition?.kind === 'eval' && statement?.kind === 'assign' && statement.op === '=' &&
         statement.variable?.indices === null && statement.variable.name.endsWith('$') &&
-        statement.value?.kind === 'raw-peek' && statement.value.type === 128 && accumulatorAddressIsPure(statement.value.address);
+        ['raw-peek', 'wasm-memory-value'].includes(statement.value?.kind) && statement.value.type === 128 &&
+        accumulatorAddressIsPure(statement.value.address);
 }
 
 export {HOST_SELECTORS as evalHostSelectors};

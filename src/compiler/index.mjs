@@ -702,7 +702,7 @@ function expressionTypes(node, functionTypes = null) {
     if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-static-address', 'wasm-directory-address'].includes(node.kind)) return NUMBER_RESULT;
+        'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' || node.kind === 'wasm-memory-value')
@@ -1794,6 +1794,12 @@ class Parser {
         if (!this.dataExpression && t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
             return parsePtr(this);
         if (this.guest && this.take('USR')) return {kind: 'guest-call', target: this.primary(), t};
+        if (!this.dataExpression && this.wasmTarget && !this.guest && this.is(']') &&
+            this.tokens[this.i + 1]?.kind === 'number' && this.tokens[this.i + 1].value === '332') {
+            this.i += 2;
+            this.hasWasmStaticWords = true;
+            return {kind: 'wasm-accumulator-pair', t};
+        }
         if (!this.dataExpression && t.kind === 'operator' && rawUnaryOperators.has(t.value))
             return this.guest ? parseGuestMemory(this) : this.memoryUnary(t);
         if (!this.dataExpression && t.kind === 'operator' && t.value === '^' && this.tokens[this.i + 1]?.kind === 'sysvar' &&
@@ -4369,6 +4375,8 @@ class Generator {
                 return this.temp(`cb_integer_value(CB_WASM_STATIC_BASE + ${4 * e.index})`);
             case 'wasm-directory-address':
                 return this.temp(`cb_integer_value(cb_wasm_directory_address(${e.data ? 1 : 0}))`);
+            case 'wasm-accumulator-pair':
+                return this.temp('cb_integer_value(CB_WASM_LINE_BUFFER * INT64_C(4294967296) + CB_WASM_ACCUMULATOR)');
             case 'wasm-memory-value':
                 return this.temp(`cb_wasm_${e.type === 4 ? 'word' : 'string'}_peek(cb_wasm_address(${this.expression(e.address)}))`);
             case 'sys-address':

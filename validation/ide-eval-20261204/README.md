@@ -157,6 +157,12 @@ interpreter's string accumulator has no compiled contents". This includes a
 read in a later statement, a read after a string-producing EVAL, or a read
 after an error.
 
+On both WASM targets, `!332` reads the logical accumulator address and
+literal `]332` packs that address and the adjacent line-buffer address.
+The guarded `$` read uses the compiler's tokenised snapshot. The browser
+memory profile still excludes accumulator writes and `LOCAL $$`.
+[Browser evidence](../ide-memory-20261204/README.md#wasm-eval-accumulator)
+
 ### Display variables (op 22, sub-operations 3 and 4)
 
 TouchIDE writes `@ox%`, `@oy%`, `@zoom%`, `@panx%` and `@pany%` (line 37 and

@@ -1083,6 +1083,10 @@ Unary `!` reads or writes `@%` and `A%` through `Z%` by their aligned word
 addresses. With the SDL web graphics host, `PTR(@dir$)` addresses a
 256-byte slot for unary `$`, while `^@dir$ + 4` addresses its length word.
 Writing bytes and updating the descriptor length are separate operations.
+The read-only `!332` slot yields the logical string accumulator address.
+Literal `]332` combines it with the adjacent logical line-buffer address.
+A guarded `IF EVAL(...) v$ = $(address)` can read the tokenised text from
+the accumulator after an evaluation that left it intact.
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

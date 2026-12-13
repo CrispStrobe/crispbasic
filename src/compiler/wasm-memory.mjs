@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// The compiled WASM memory profile uses BASIC addresses. Only the modeled
-// static words and @dir$ storage are addressable through indirection.
+// The compiled WASM memory profile uses logical BASIC addresses for
+// static words, @dir$ storage and the guarded EVAL snapshot.
 export const wasmMemoryLayout = String.raw`
 #define CB_WASM_PAGE INT64_C(0x31C00)
 #define CB_WASM_STATIC_BASE INT64_C(0x10000)
 #define CB_WASM_DIRECTORY_DESCRIPTOR INT64_C(0x10100)
 #define CB_WASM_DIRECTORY_BYTES (CB_WASM_PAGE - INT64_C(0x500))
+#define CB_WASM_ACCUMULATOR INT64_C(0x20000)
+#define CB_WASM_LINE_BUFFER (CB_WASM_ACCUMULATOR + INT64_C(65536))
 static int64_t cb_wasm_address(cb_value value) {
     if (value.string) {
         cb_release(value);
@@ -70,6 +72,17 @@ static size_t cb_wasm_directory_index(int64_t address) {
     return (size_t)(address - CB_WASM_DIRECTORY_BYTES);
 }
 static cb_value cb_wasm_string_peek(int64_t address) {
+    if (address >= CB_WASM_ACCUMULATOR && address < CB_WASM_LINE_BUFFER) {
+#ifdef CB_HAS_EVAL
+        const size_t offset = (size_t)(address - CB_WASM_ACCUMULATOR);
+        if (cb_eval_window && offset < cb_eval_snapshot) {
+            const unsigned char *start = cb_eval_accs + offset;
+            const unsigned char *end = memchr(start, 13, cb_eval_snapshot - offset);
+            if (end) return cb_string_value(start, (size_t)(end - start));
+        }
+#endif
+        cb_fail("the interpreter's string accumulator has no compiled contents");
+    }
     const size_t index = cb_wasm_directory_index(address);
     const unsigned char *start = cb_wasm_directory_bytes + index;
     const unsigned char *end = memchr(start, 13, sizeof cb_wasm_directory_bytes - index);
@@ -94,6 +107,7 @@ static cb_var *cb_wasm_static_word(int64_t address) {
     return cb_raw_static_binding((int)((address - CB_WASM_STATIC_BASE) / 4));
 }
 static cb_value cb_wasm_word_peek(int64_t address) {
+    if (address == 332) return cb_integer_value(CB_WASM_ACCUMULATOR);
 ${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_wasm_directory_init();
         return cb_integer_value(address == CB_WASM_DIRECTORY_DESCRIPTOR ? CB_WASM_DIRECTORY_BYTES : cb_wasm_directory_length);
@@ -101,6 +115,7 @@ ${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || addr
 ` : ''}    return cb_get(cb_wasm_static_word(address));
 }
 static void cb_wasm_word_poke(int64_t address, cb_value value) {
+    if (address == 332) cb_fail("the WASM accumulator pointer is read-only");
     if (value.string) cb_fail("type mismatch in assignment");
 ${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_var checked = {1, 0, {0}};
