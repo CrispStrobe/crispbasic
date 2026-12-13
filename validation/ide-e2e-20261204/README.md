@@ -435,6 +435,16 @@ To exercise the Wayland driver without opening a desktop window, point
 child bitmap comparison when the compositor maximizes application
 windows.
 
+For window-system input, run Weston 13 with
+`--backend=x11 --renderer=pixman --shell=kiosk-shell.so` inside a private
+`xvfb-run -a` session. Use a fresh compositor for each editor. Start the
+packaged launcher with `SDL_VIDEODRIVER=wayland`, unset `DISPLAY` for the
+launcher, and set `CRISPBASIC_IDE_PREVIEW_HOME` to a disposable directory.
+Keep Xvfb's `DISPLAY` for `xdotool` and target the Weston output window.
+This sends input through Weston's seat and works without a desktop
+window. The fixture writes `chained.txt` and `chained.bmp` beside
+`hello.bbc` in the workspace.
+
 When a packaged Linux editor exits and a probe fails, look in
 `NEW_RESULT_DIR/failure` for its exit status, output and any captured
 probe files. The verifier still removes its temporary workspace and

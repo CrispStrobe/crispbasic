@@ -409,6 +409,22 @@ TouchIDE also passed rename, copy, delete, paste and new folder checks
 under Wayland. A fresh Weston instance reopened the saved TouchIDE
 program byte for byte and reproduced its CHAIN output and exit status.
 
+On Ubuntu 24.04 x64, a separate replay used Weston 13's X11 backend
+inside a private Xvfb display. XTEST sent mouse and keyboard events to
+Weston, which delivered them to the unmodified packaged apps as Wayland
+input. The apps ran with `SDL_VIDEODRIVER=wayland` and no `DISPLAY`.
+The archive SHA-256 was
+`98b6fbebb9ef4996022e28a470e1b039bf6470fb8b4fbd6d109e01bd470f73d6`.
+
+SDLIDE ran the fixture by clicking **Run Program**, then again with F9.
+Both child processes exited and were reaped before the editor exited
+through **File → Exit**. TouchIDE opened the fixture by clicking
+`hello.bbc` and returned status 7 after CHAIN. All three 640 × 500
+program captures matched the reference bitmap. The Run and File menus
+were readable in screenshots of the compositor output. In a separate
+960 × 600 SDLIDE trial the compositor sized the child to that output,
+so its capture had different dimensions.
+
 ### Compiled SDLIDE Run dispatch
 
 When the Run command is queued, the compiled editor defers its periodic
