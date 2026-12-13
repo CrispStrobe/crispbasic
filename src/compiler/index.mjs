@@ -5569,11 +5569,18 @@ class Generator {
         }
     }
     eventPoint() {
+        this.appCancelPoint();
         if (this.parser.hasEvents) this.emit('cb_event_point();');
+    }
+    appCancelPoint() {
+        if (this.nativeApp) this.emit('cb_app_poll_cancel();');
     }
     statement(s, eventPoint = true) {
         this.emitLineLabel(s.lineEntry);
         if (eventPoint) this.eventPoint();
+        // Inline IF bodies intentionally omit BBC event delivery, but host
+        // cancellation must still reach every executed statement boundary.
+        else this.appCancelPoint();
         this.emit(`cb_line = ${s.t.line};`);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
@@ -7464,7 +7471,9 @@ typedef long double cb_real;
             interpreterEmbedded: false,
             numericProfile,
             ...(parser.graphicsToken || nativeApp ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: nativeApp ? 'direct-c' : 'native-pipe'} : {})} : {}),
-            ...(nativeApp ? {nativeApp: true, entry: 'crispbasic_app_run', appHostABI: 1, lifecycle: 'process-once'} : {}),
+            ...(nativeApp ? {nativeApp: true, entry: 'crispbasic_app_run', appHostABI: 1, lifecycle: 'process-once',
+                appControl: {abi: 1, entry: 'crispbasic_app_run_controlled',
+                    cancellation: 'cooperative', cancelledStatus: -3}} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||

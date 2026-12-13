@@ -35,7 +35,11 @@ test('direct app preparation selects a callable host without claiming a renderer
     assert.deepEqual(direct.requirements.host,
         {transport: 'direct-c', abi: 1, entry: 'crispbasic_app_run', header: 'crispbasic-app-host.h'});
     assert.equal(direct.requirements.lifecycle, 'process-once');
+    assert.deepEqual(direct.requirements.cancellation, {abi: 1,
+        entry: 'crispbasic_app_run_controlled', mode: 'cooperative', cancelledStatus: -3});
     assert.equal(direct.compiler.entry, 'crispbasic_app_run');
+    assert.deepEqual(direct.compiler.appControl, {abi: 1,
+        entry: 'crispbasic_app_run_controlled', cancellation: 'cooperative', cancelledStatus: -3});
     assert.equal(direct.compiler.graphicsTransport, 'direct-c');
     assert.equal(direct.compiler.interpreterEmbedded, false);
     assert.deepEqual(direct.sourceMap, pipe.sourceMap);
@@ -44,6 +48,8 @@ test('direct app preparation selects a callable host without claiming a renderer
     assert.equal(direct.readiness.resourcesVerified, false);
     assert.throws(() => requireCompiledAppHost(direct), {code: 'app-host-unavailable'});
     assert.equal(pipe.hostHeader, undefined);
+    assert.equal(pipe.requirements.cancellation, undefined);
+    assert.equal(pipe.compiler.appControl, undefined);
     assert.match(pipe.c, /int main\(/);
     assert.doesNotMatch(direct.c, /int main\(/);
 });
@@ -59,6 +65,7 @@ test('direct emission binds both provider header and generated C in its determin
     assert.equal('c' in receipt, false);
     assert.equal('hostHeader' in receipt, false);
     assert.equal(receipt.readiness.nativePackage, false);
+    assert.deepEqual(receipt.requirements.cancellation, plan.requirements.cancellation);
     for (const artifact of emitted.artifacts) {
         const bytes = await readFile(join(output, artifact.path));
         assert.equal(artifact.bytes, bytes.length);
@@ -81,6 +88,7 @@ test('direct app CLI exposes host selection and keeps build unavailable', async 
     const check = run(['check', 'app.json', '--host', host]);
     assert.equal(check.status, 0, check.stdout);
     assert.equal(check.value.requirements.host.transport, 'direct-c');
+    assert.equal(check.value.requirements.cancellation.entry, 'crispbasic_app_run_controlled');
     assert.equal(check.value.artifacts.length, 2);
     const emitted = run(['emit-c', 'app.json', '--host', host, '-o', 'output']);
     assert.equal(emitted.status, 0, emitted.stdout);

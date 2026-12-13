@@ -86,6 +86,8 @@ function remapUnsupported(error, filename) {
  * native-pipe retains the existing process-lifetime main/exit contract.
  * direct-c-v1 exports a callable entry accepting one run per process and
  * returns BASIC termination to its C caller through the app host interface.
+ * Its optional control entry adds cooperative, non-catchable cancellation;
+ * it does not provide renderer shutdown, allocation cleanup or restart.
  * The returned compiler metadata describes that unit, not its eventual host
  * or linked dependency closure. No interpreter fallback is selected here.
  */
@@ -188,6 +190,8 @@ export function compileAppSource(source, descriptor, {host = 'native-pipe'} = {}
         input: input ? 'byte-stream' : 'none',
         lifecycle: host === 'direct-c-v1' ? 'process-once' : 'process',
         ...(host === 'direct-c-v1' ? {host: {transport: 'direct-c', abi: 1,
-            entry: 'crispbasic_app_run', header: 'crispbasic-app-host.h'}} : {})
+            entry: 'crispbasic_app_run', header: 'crispbasic-app-host.h'},
+            cancellation: {abi: 1, entry: 'crispbasic_app_run_controlled',
+                mode: 'cooperative', cancelledStatus: -3}} : {})
     }};
 }

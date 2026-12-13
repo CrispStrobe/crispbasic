@@ -23,6 +23,7 @@ emit-c do not produce a runnable app. build reports app-host-unavailable and
 never substitutes an interpreter bundle or development graphics runner.
 direct-c-v1 also emits crispbasic-app-host.h and exports crispbasic_app_run;
 the caller supplies the C provider. Each compiled unit accepts one run per process.
+The optional crispbasic_app_run_controlled entry adds cooperative cancellation.
 `;
 
 export async function runCompiledAppCli(args,

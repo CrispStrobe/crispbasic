@@ -40,6 +40,29 @@ struct crispbasic_app_host {
  * A repeat or callback reentry returns -2. A valid run returns the BASIC
  * termination status (0..255). It does not terminate the host process. */
 int crispbasic_app_run(const struct crispbasic_app_host *host);
+
+/* Optional cooperative control, kept separate so the original host table
+ * and crispbasic_app_run entry retain their ABI 1 layout and behavior. */
+#define CRISPBASIC_APP_CONTROL_ABI_VERSION 1u
+#define CRISPBASIC_APP_CANCELLED (-3)
+struct crispbasic_app_control {
+    uint32_t abi_version;
+    size_t struct_size;
+    void *context;
+    /* Return nonzero to stop this run. Called synchronously on the program
+     * thread; keep it short and synchronize any flag shared with another
+     * thread. It must return normally, not longjmp or throw. */
+    int32_t (*cancel_requested)(void *context);
+};
+/* NULL control is equivalent to crispbasic_app_run. A non-NULL table must
+ * have the control ABI, full size and callback, or returns -1 without using
+ * the first run. Both tables are copied; their contexts remain caller-owned.
+ * Cancellation returns CRISPBASIC_APP_CANCELLED directly, bypassing BASIC
+ * ON ERROR. The host must wake its own blocked callbacks and let them return.
+ * Polls occur at statements/loop boundaries and around host calls; they do
+ * not preempt a long runtime primitive or reclaim BASIC allocations. */
+int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
+    const struct crispbasic_app_control *control);
 #ifdef __cplusplus
 }
 #endif
@@ -51,31 +74,53 @@ export const nativeAppRuntime = String.raw`
  * own error-handler frames. Only this generated translation unit uses it. */
 static jmp_buf cb_app_return;
 static struct crispbasic_app_host cb_app_host;
+static struct crispbasic_app_control cb_app_control;
 static int cb_app_consumed;
 static int cb_app_exit_status;
+static void cb_app_poll_cancel(void) {
+    if (cb_app_control.cancel_requested &&
+            cb_app_control.cancel_requested(cb_app_control.context)) {
+        /* Cancellation belongs to the provider, not a catchable BASIC
+         * error. Do not mask this distinct negative result to one byte. */
+        cb_app_exit_status = CRISPBASIC_APP_CANCELLED;
+        longjmp(cb_app_return, 1);
+    }
+}
 static void cb_app_terminate(int status) {
+    cb_app_poll_cancel();
     cb_app_exit_status = (int)((unsigned int)status & 255u);
     longjmp(cb_app_return, 1);
 }
 `;
 
 export const nativeAppEntry = String.raw`
-int crispbasic_app_run(const struct crispbasic_app_host *host) {
+int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
+        const struct crispbasic_app_control *control) {
     if (cb_app_consumed) return -2;
     if (!host || host->abi_version != CRISPBASIC_APP_HOST_ABI_VERSION ||
         host->struct_size < sizeof(struct crispbasic_app_host) ||
         !host->write_byte || !host->read_byte || !host->time_cs || !host->request) return -1;
+    if (control && (control->abi_version != CRISPBASIC_APP_CONTROL_ABI_VERSION ||
+        control->struct_size < sizeof(struct crispbasic_app_control) ||
+        !control->cancel_requested)) return -1;
     cb_app_consumed = 1;
     /* Own the table so callbacks cannot change active dispatch by editing
      * the caller's copy. The context itself remains owned by the caller. */
     cb_app_host = *host;
+    if (control) cb_app_control = *control;
     if (setjmp(cb_app_return) == 0) {
+        cb_app_poll_cancel();
         cb_platform_init();
         cb_program();
+        cb_app_poll_cancel();
         cb_app_exit_status = 0;
     }
     memset(&cb_app_host, 0, sizeof cb_app_host);
+    memset(&cb_app_control, 0, sizeof cb_app_control);
     return cb_app_exit_status;
+}
+int crispbasic_app_run(const struct crispbasic_app_host *host) {
+    return crispbasic_app_run_controlled(host, NULL);
 }
 `;
 
@@ -84,22 +129,36 @@ export const nativeAppPlatform = String.raw`
  * display-thread scheduling and must complete each callback before returning. */
 static void cb_platform_init(void) { }
 static void cb_platform_putchar(unsigned char byte) {
-    if (cb_app_host.write_byte(cb_app_host.context, byte) != 0)
+    int32_t status;
+    cb_app_poll_cancel();
+    status = cb_app_host.write_byte(cb_app_host.context, byte);
+    cb_app_poll_cancel();
+    if (status != 0)
         cb_fail("application host rejected an output byte");
 }
 static int cb_platform_getchar(void) {
-    const int32_t byte = cb_app_host.read_byte(cb_app_host.context);
+    int32_t byte;
+    cb_app_poll_cancel();
+    byte = cb_app_host.read_byte(cb_app_host.context);
+    cb_app_poll_cancel();
     if (byte == -1) return EOF;
     if (byte < 0 || byte > 255) cb_fail("application host byte input failed");
     return (int)byte;
 }
 static uint32_t cb_platform_time_cs(void) {
-    return cb_app_host.time_cs(cb_app_host.context);
+    uint32_t time;
+    cb_app_poll_cancel();
+    time = cb_app_host.time_cs(cb_app_host.context);
+    cb_app_poll_cancel();
+    return time;
 }
 static int32_t cb_platform_graphics_call(int32_t operation, const int32_t *args,
         int32_t count, int32_t *results, int32_t result_count) {
-    const int32_t status = cb_app_host.request(cb_app_host.context,
+    int32_t status;
+    cb_app_poll_cancel();
+    status = cb_app_host.request(cb_app_host.context,
         operation, args, count, results, result_count);
+    cb_app_poll_cancel();
     if (status != 0 && status != 17) cb_fail("application host graphics request failed");
     return status;
 }
