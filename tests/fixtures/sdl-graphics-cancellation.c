@@ -47,10 +47,26 @@ jmp_buf env;
 int sysvar[128], stavar[128], vduvar[64];
 char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 
-enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI };
+enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V };
+#define SDL_HINT_RENDER_SCALE_QUALITY "SDL_RENDER_SCALE_QUALITY"
 
 static uint32_t SDL_GetWindowFlags(SDL_Window *window) {
     (void)window;
+    abort();
+}
+static void SDL_SetWindowTitle(SDL_Window *window, const char *title) {
+    (void)window;
+    (void)title;
+    abort();
+}
+
+static int SDL_SetHint(const char *name, const char *value) {
+    (void)name;
+    (void)value;
+    abort();
+}
+
+static uint64_t SDL_GetPerformanceCounter(void) {
     abort();
 }
 

@@ -111,6 +111,11 @@ const webDisplayVariables = new Map([
     ['@pany%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 1]],
     ['@zoom%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 2]]
 ]);
+const webStartupCalls = new Map([
+    ['SDL_SetWindowTitle', GRAPHICS_OPERATIONS.WINDOW_TITLE],
+    ['SDL_GetPerformanceCounter', GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER],
+    ['SDL_SetHint', GRAPHICS_OPERATIONS.RENDER_SCALE_QUALITY]
+]);
 function sysRefusalFor(target, numericProfile, nativeGraphics) {
     if (numericProfile === 'portable-integer')
         return 'SYS needs the native SDL provider; compact targets have no native calls';
@@ -1570,6 +1575,8 @@ class Parser {
             this.webGraphics(t, operation);
             return {kind: 'graphics-command', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
         }
+        const startup = this.wasmTarget && first.kind === 'string' && webStartupCalls.get(first.value);
+        if (startup && this.sysNameEnd(this.tokens[this.i + 1])) return this.webStartupSys(t, first, startup);
         this.sysRoute(t);
         if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             this.i++;
@@ -1602,6 +1609,35 @@ class Parser {
         if (this.token.kind !== 'sysvar' || this.token.value !== name)
             this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
         this.i++;
+    }
+    webStartupSys(t, first, operation) {
+        this.i++;
+        const name = first.value;
+        const title = operation === GRAPHICS_OPERATIONS.WINDOW_TITLE;
+        const wide = operation === GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER;
+        let text;
+        if (!wide) {
+            this.expect(',');
+            if (title) this.webSysMarker('@hwnd%', name);
+            else {
+                if (this.token.kind !== 'string' || this.token.value !== 'SDL_RENDER_SCALE_QUALITY' ||
+                    this.tokens[this.i + 1]?.value !== ',')
+                    this.error('The SDL web renderer only supports the literal SDL_RENDER_SCALE_QUALITY hint',
+                        this.token, 'unsupported-sys-call');
+                this.i++;
+            }
+            this.expect(',');
+            text = this.expression();
+            if (title) {
+                this.expect(',');
+                this.webSysMarker('@memhdc%', name);
+            }
+        }
+        const variables = this.sysDestination(name);
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        this.webGraphics(t, operation);
+        return {kind: 'graphics-command', operation, args: [], variables, text, wide, t, endLine: this.tokens[this.i - 1].line};
     }
     sysArguments(name, entry) {
         const args = [], label = name === null ? 'SYS by address' : `SYS "${name}"`;
@@ -5259,10 +5295,24 @@ class Generator {
                 break;
             }
             case 'graphics-command': {
-                const result = this.graphicsRequest(s.operation, s.args, s.variables ? 1 : 0, s.t, s.endLine);
+                const resultCount = s.wide ? 2 : s.variables ? 1 : 0;
+                let result;
+                if (s.text) {
+                    const value = this.expression(s.text);
+                    const text = this.fresh('graphics_text');
+                    result = this.fresh('graphics_results');
+                    this.emit(`cb_string *${text} = cb_text(${value});`);
+                    this.emit(`if (${text}->length > 65536u) cb_fail("SYS string exceeds 65536-byte graphics host limit");`);
+                    this.emit(`int32_t ${result}[1] = {0};`);
+                    this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                    this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${text}->data, (int32_t)${text}->length, ${result}, 1);`);
+                    this.emit(`cb_release(${value});`);
+                } else result = this.graphicsRequest(s.operation, s.args, resultCount, s.t, s.endLine);
                 if (s.variables?.length) {
                     const target = this.pointer(s.variables[0]);
-                    this.emit(`cb_set(${target}, cb_integer_value(${result}[0]));`);
+                    const value = s.wide && s.variables[0].name.endsWith('%%')
+                        ? `(int64_t)${result}[1] * INT64_C(4294967296) + (uint32_t)${result}[0]` : `${result}[0]`;
+                    this.emit(`cb_set(${target}, cb_integer_value(${value}));`);
                 }
                 break;
             }

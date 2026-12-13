@@ -218,3 +218,17 @@ runtime in addition to that region.
 - **Library SYS** (dlglib, script/SDL_ttf) is not in the table; those
   libraries are not linked yet (W2).
 - **`system`** stays refused; SDLIDE 3470/3472 need a launch contract (W5).
+
+## SDLIDE web startup
+
+The headless Chromium interaction case runs the pinned BBCSDL interpreter
+and independent C on both WASM targets. It compares the document title,
+the return from SDL's render-scale quality setter, and two increasing
+performance-counter readings across a BASIC `WAIT`. It also checks that
+the renderer receives the title bytes through an embedded NUL and that
+SDL applies only the prefix.
+
+With browser file I/O enabled, the unchanged SDLIDE audit advances from
+`SDL_SetWindowTitle` at 49:1 to the string-accumulator lookup at 152:45
+on both targets. Both native C outputs retain their previous SHA-256
+hashes.

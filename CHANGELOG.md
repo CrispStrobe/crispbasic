@@ -24,8 +24,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   through `EVAL`. Add the WASM `PAGE` and `HIMEM` profile, static-word
   indirection and the `@dir$` descriptor. Browser `CHAIN` can hand the same
   SDL display to a tokenized BASIC program. With browser file I/O enabled,
-  the unchanged TouchIDE audit now reaches string-array address-of at
-  492:7. SDLIDE reaches its window title call at 49:1.
+  the unchanged TouchIDE audit reaches string-array address-of at 492:7.
+  Support SDLIDE's browser window title, performance counter and render-scale
+  quality hint. Its unchanged-source audit reaches the string-accumulator
+  lookup at 152:45.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

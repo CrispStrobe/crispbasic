@@ -98,6 +98,10 @@ static int crisp_window_flags_on_gui(void) {
     SDL_Window *window = *(SDL_Window **)((char *)sysvar + 60);
     return (int)SDL_GetWindowFlags(window);
 }
+static void crisp_window_title_on_gui(void) {
+    SDL_Window *window = *(SDL_Window **)((char *)sysvar + 60);
+    SDL_SetWindowTitle(window, (const char *)crisp_request_bytes);
+}
 /* @hwo% is the SDL_AudioDeviceID at byte 328 in pinned bin/wasm/bbcsdl.h. */
 #define CRISP_SDL_AUDIO_DEVICE sysvar[328 / 4]
 static void crisp_close_audio_on_gui(int device) {
@@ -354,6 +358,18 @@ static void crisp_request_run(void) {
             if (crisp_vdu_field_width(a[0], 1) == 1) ((unsigned char *)vduvar)[a[0]] = (unsigned char)a[1];
             else vduvar[a[0] / 4] = a[1];
             break;
+        case 67:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_window_title_on_gui);
+            break;
+        case 68: {
+            const uint64_t counter = SDL_GetPerformanceCounter();
+            r[0] = (int32_t)(uint32_t)counter;
+            r[1] = (int32_t)(counter >> 32);
+            break;
+        }
+        case 69:
+            r[0] = SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, (const char *)crisp_request_bytes);
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -479,7 +495,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 11; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 12; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -513,8 +529,10 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
     return __atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE);
 }
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
-    if (operation == 66) {
+    if (operation == 66 || operation == 67 || operation == 69) {
         if (arguments < 0 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY || results != 1) return -1;
+    } else if (operation == 68) {
+        if (arguments != 0 || results != 2) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65) {
@@ -542,7 +560,8 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         __atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE) ||
         __atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE) || crisp_request_cancelled()) return 0;
     crisp_request_operation = (uint32_t)operation;
-    if (operation == 16 || operation == 20 || operation == 40 || operation == 42 || operation == 66) {
+    if (operation == 16 || operation == 20 || operation == 40 || operation == 42 ||
+            operation == 66 || operation == 67 || operation == 69) {
         crisp_request_length = (uint32_t)arguments;
         memset(crisp_request_bytes + crisp_request_length, 0, 4);
     }

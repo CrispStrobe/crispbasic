@@ -79,9 +79,13 @@ its own documented device behavior.
 | 63 | `SYS "SDL_SetWindowFullscreen", @hwnd%, flag%, @memhdc%` (SDL web) | fullscreen flag | zero, matching the WASM interpreter wrapper |
 | 64 | Read supported scalar VDU field (SDL web) | field byte offset | unsigned byte or signed 32-bit value |
 | 65 | Write supported scalar VDU field (SDL web) | field byte offset and value | none |
+| 66 | `CHAIN name$`, `RUN name$` (SDL web) | transfer state followed by the virtual filename | zero after staging, or a BASIC error code |
+| 67 | `SYS "SDL_SetWindowTitle", @hwnd%, title$, @memhdc%` (SDL web) | title bytes | zero |
+| 68 | `SYS "SDL_GetPerformanceCounter"` (SDL web) | none | 64-bit counter as low and high words |
+| 69 | `SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", value$` (SDL web) | value bytes | SDL boolean result |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
-Request arities are exact except for WIDTH's bounded byte payload. A host
+Requests have fixed arities or bounded byte payloads. A host
 validates the operation, both ranges and both counts before reading or writing
 application memory or calling a provider. Fixed arrays remain bounded by
 fourteen arguments and four result values (three before revision 5). The 65,536-byte text limit is an
@@ -95,10 +99,12 @@ adds native wide host text at 54. Revision 7 adds SDL web display origin
 at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
 revision 9 adds SDL web pan and zoom at 60–61. Revision 10 adds SDL web
 window controls and selected VDU fields at 62–65. Revision 11 adds SDL web
-program transfer at 66. The current SDL web pack lists these operation groups
-in its build receipt, and `_crisp_sdl_request_revision()` returns 11.
+program transfer at 66. Revision 12 adds the SDLIDE startup calls at 67–69.
+The current SDL web pack lists these operation groups in its build receipt,
+and `_crisp_sdl_request_revision()` returns 12.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. Revision 10 and older packs refuse 66.
+before accessing mailbox memory. Revision 11 and older packs refuse 67–69.
+Revision 10 and older packs refuse 66.
 Revision-9 and older packs refuse 62–65.
 Revision 8 stops at operation 59, revision 7 at 56, and revision 5 at 42
 on the web route.
@@ -757,3 +763,22 @@ the child in the existing renderer worker and canvas. Captured stream
 output includes both programs, and disposal can stop the child while it
 waits for input. Open compiled files, retained compiled libraries,
 `*LOWERCASE ON` and guest assembly state remain outside this handoff.
+
+## SDLIDE web startup calls (revision 12, operations 67–69)
+
+Both compiled WASM targets support these three literal statement calls.
+
+- `SYS "SDL_SetWindowTitle", @hwnd%, title$, @memhdc%` dispatches to the
+  SDL thread that owns the window. SDL's browser backend applies the title
+  to the document. The compiler recognizes the two markers in this call
+  without exposing their addresses to the compiled program.
+- `SYS "SDL_GetPerformanceCounter" TO counter%%` reads SDL's monotonic
+  performance counter. An optional `TO` destination takes all 64 bits for
+  `%%` or the signed low word for `%`.
+- `SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", value$ TO accepted%`
+  passes the value to SDL and returns its boolean result if requested.
+  This operation accepts the literal render-scale hint name.
+
+The title and hint-value requests accept at most 65,536 bytes. The renderer
+terminates the bytes for SDL's C string API. An embedded NUL ends the string
+SDL sees.

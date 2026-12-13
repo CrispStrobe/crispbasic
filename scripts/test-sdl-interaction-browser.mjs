@@ -35,6 +35,18 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const startupCase = 'SDLIDE window title, performance counter and render hint match the SDL interpreter';
+const startupFixture = 'sdlide-startup';
+const startupTitle = 'CrispBASIC SDLIDE web probe';
+sources.set(startupFixture, `Title$="${startupTitle}"+CHR$(0)+"ignored"
+SYS "SDL_SetWindowTitle", @hwnd%, Title$, @memhdc% TO result%
+SYS "SDL_GetPerformanceCounter" TO start%%
+WAIT 2
+SYS "SDL_GetPerformanceCounter" TO finish%%
+SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", "linear" TO hint%
+PRINT ;result%;":";(finish%%>start%%);":";hint%
+END
+`);
 const chainCase = 'CHAIN recovers from a missing file and hands the display to tokenized BASIC';
 const chainFixture = 'chain-handoff';
 sources.set(chainFixture, `A%=123 : Z%=-7 : @%=&90A
@@ -414,6 +426,9 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.windowOperations, [62, 63]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduFieldOperations, [64, 65]);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
+        GRAPHICS_OPERATIONS.WINDOW_TITLE, GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER, GRAPHICS_OPERATIONS.RENDER_SCALE_QUALITY
+    ]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -845,6 +860,32 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
         released(record.cleanup, fixture);
+    });
+
+    verify(`${target} ${startupCase}`, async (record, t) => {
+        const reference = await open(t, startupFixture, {reference: true});
+        const expected = await finished(reference);
+        assert.equal(Buffer.from(expected.stdout).toString('latin1'), '0:-1:1\r\n');
+        assert.equal(await reference.title(), startupTitle);
+        await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE startup reference disposal');
+
+        const page = await open(t, startupFixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        assert.deepEqual(actual.stdout, expected.stdout);
+        assert.equal(await page.title(), startupTitle);
+        const {WINDOW_TITLE, PERFORMANCE_COUNTER, RENDER_SCALE_QUALITY} = GRAPHICS_OPERATIONS;
+        const requests = actual.requests.filter(request =>
+            [WINDOW_TITLE, PERFORMANCE_COUNTER, RENDER_SCALE_QUALITY].includes(request.operation));
+        assert.deepEqual(requests.map(request => request.operation), [WINDOW_TITLE, PERFORMANCE_COUNTER,
+            PERFORMANCE_COUNTER, RENDER_SCALE_QUALITY]);
+        assert.equal(Buffer.from(requests[0].args).toString('latin1'), startupTitle + '\0ignored');
+        const counter = request => BigInt(request.results[1]) << 32n | BigInt(request.results[0] >>> 0);
+        assert.ok(counter(requests[2]) > counter(requests[1]));
+        assert.equal(Buffer.from(requests[3].args).toString('latin1'), 'linear');
+        record.startup = {title: await page.title(), output: Buffer.from(actual.stdout).toString('latin1'), requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'SDLIDE startup display disposal');
+        released(record.cleanup, startupFixture);
     });
 
     verify(`${target} ${chainCase}`, async (record, t) => {

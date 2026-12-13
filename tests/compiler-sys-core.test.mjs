@@ -100,7 +100,7 @@ test('arguments that point into the compiled program, wrong kinds and other dest
     refusal('f%%=1\nSYS f%%, ^x%\n', native, 'unsupported-sys-call', 2, 10, /SYS by address argument 1 passes an address/);
 });
 
-test('SYS compiles only on the native SDL route and declares revision 5', () => {
+test('native SYS declares graphics revision 5', () => {
     const compiled = compileSource('SYS "SDL_SetWindowTitle", @hwnd%, "T", @memhdc%\n', native);
     assert.equal(compiled.metadata.graphicsTransport, 'native-pipe');
     assert.equal(compiled.metadata.sysProvider, 'native-sdl');
@@ -110,6 +110,29 @@ test('SYS compiles only on the native SDL route and declares revision 5', () => 
     const absent = compileSource('IF x% SYS "GetPaletteEntries", @hpal%, 0, 1, ^savpal% ELSE x%=1\n', native).c;
     assert.doesNotMatch(absent, /= cb_sys_call\(/);
     assert.match(absent, /= cb_sys_resolve\("[^"]+", 17u\);/);
+});
+
+test('both WASM targets compile the SDLIDE startup calls without exposing renderer addresses', () => {
+    const source = `title$="Test"
+SYS "SDL_SetWindowTitle", @hwnd%, title$, @memhdc% TO result%
+SYS "SDL_GetPerformanceCounter" TO ticks%%
+SYS "SDL_GetPerformanceCounter" TO low%
+SYS "SDL_SetHint", "SDL_RENDER_SCALE_QUALITY", "linear" TO hint%
+`;
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsRevision, 12);
+        assert.doesNotMatch(c, /#define CB_HAS_SYS 1/);
+        assert.match(c, /cb_platform_graphics_request\(67, .* 1\);/);
+        assert.match(c, /cb_platform_graphics_request\(68, NULL, 0, .* 2\);/);
+        assert.match(c, /\[1\] \* INT64_C\(4294967296\) \+ \(uint32_t\).*\[0\]/);
+        assert.match(c, /cb_platform_graphics_request\(69, .* 1\);/);
+        refusal('SYS "SDL_SetWindowTitle", 0, "x", @memhdc%\n', options, 'unsupported-sys-call', 1, 27,
+            /requires @hwnd%/);
+        refusal('SYS "SDL_SetHint", "other", "x"\n', options, 'unsupported-sys-call', 1, 20,
+            /only supports the literal SDL_RENDER_SCALE_QUALITY/);
+    }
 });
 
 // ---------------------------------------------------------------------------

@@ -11,6 +11,7 @@ const cases = [
     'locked directory sort and EVAL match the SDL interpreter',
     'BASIC memory bounds and directory descriptor match the SDL interpreter',
     'CHAIN recovers from a missing file and hands the display to tokenized BASIC',
+    'SDLIDE window title, performance counter and render hint match the SDL interpreter',
     'audio device closes and reopens like the SDL interpreter',
     'OS commands and host values match actual full SDL source',
     'cancellation releases blocked input timing sound and readback requests',
