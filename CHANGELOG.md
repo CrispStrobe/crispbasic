@@ -9,6 +9,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Wait for complete palette presentation in browser qualification. Sample both
+  rectangles and the final text cell from one frame, then retain exact full-frame
+  equality with the SDL reference; partial or permanently wrong frames still fail.
+
 - Emit [callable compiled programs with a direct C host](docs/compiled-app-host.md).
   The versioned provider receives bytes, input, time and graphics requests;
   END, QUIT and unhandled errors return to its caller. One run per process
