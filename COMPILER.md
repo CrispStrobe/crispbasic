@@ -1104,6 +1104,8 @@ assign the signed display offsets `@ox%` and `@oy%`. [Display origin](docs/compi
 Revision 8 adds reads of the renderer's `@hwo%`, the literal
 `SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` close and
 `@hwo% = 0`. [Audio device](docs/compiled-graphics-abi.md#sdl-web-audio-device-revision-8-operations-5759)
+Revision 9 adds reads and assignments for `@panx%`, `@pany%` and
+`@zoom%`. [Pan and zoom](docs/compiled-graphics-abi.md#sdl-web-pan-and-zoom-revision-9-operations-6061)
 
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,

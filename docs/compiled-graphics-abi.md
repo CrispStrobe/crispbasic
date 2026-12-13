@@ -73,6 +73,8 @@ its own documented device behavior.
 | 57 | `@hwo%` (SDL web) | none | signed 32-bit view of the current audio device ID |
 | 58 | `SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` (SDL web) | none | none |
 | 59 | `@hwo% = 0` (SDL web) | none | none |
+| 60 | `@panx%`, `@pany%`, `@zoom%` (SDL web) | field, 0 for pan x, 1 for pan y, 2 for zoom | signed 32-bit view of the selected slot |
+| 61 | `@panx% =`, `@pany% =`, `@zoom% =` (SDL web) | field and signed 32-bit assignment | none |
 | 80 | `CHAIN name$`, `RUN name$` (native SDL renderer only) | raw bytes (≤ 65,536): the state that survives CHAIN, then the name | 0: the renderer is now running the chained program; else the BASIC error code |
 
 Request arities are exact except for WIDTH's bounded byte payload. A host
@@ -86,13 +88,15 @@ appends 17–20, revision 4 appends 21 and revision 5 appends 22 (SYS), 23–24
 (event handlers), 40–42 (OS commands and host values), 50–53 (renderer
 memory, native pipe only) and 80 (CHAIN, native pipe only). Revision 6
 adds native wide host text at 54. Revision 7 adds SDL web display origin
-at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59.
-The current SDL web pack advertises revision 8, `hostOSOperations: [40, 41, 42]`,
-`displayOriginOperations: [55, 56]` and `audioDeviceOperations: [57, 58, 59]`
-in its build receipt. `_crisp_sdl_request_revision()` returns 8.
+at 55–56. Revision 8 adds the SDL web audio device lifecycle at 57–59, and
+revision 9 adds SDL web pan and zoom at 60–61. The current SDL web pack
+advertises revision 9 and lists the display origin, audio device and
+display transform operations in its build receipt.
+`_crisp_sdl_request_revision()` returns 9.
 The browser stream rejects native-only operations 22, 50–54 and 80
-before accessing mailbox memory. A revision-7 pack refuses 57–59, and
-a revision-5 pack refuses 55–59. A revision-4 pack refuses 22–24 and 40–42,
+before accessing mailbox memory. A revision-8 pack refuses 60–61, a
+revision-7 pack refuses 57–61, and a revision-5 pack refuses 55–61.
+A revision-4 pack refuses 22–24 and 40–42,
 a revision-3 pack refuses
 21 and later, and a revision-2 pack refuses 17 and later,
 before the mailbox is touched. An older
@@ -580,6 +584,20 @@ clears the slot so `SOUND` can open a device again. The mailbox accepts
 zero guest arguments for each operation. The compiler admits the exact
 literal close statement and `@hwo% = 0`. It keeps these operations separate
 from `SOUND OFF` and from the native SYS transport.
+
+## SDL web pan and zoom (revision 9, operations 60–61)
+
+The mailbox reads and writes the pinned SDL interpreter's pan and zoom
+slots at system variable byte offsets 380, 396 and 212. Pan offsets are
+signed pixels before scaling. The renderer interprets zoom as an
+unsigned fixed-point value with `&8000` at 1×. BASIC reads and assignments
+use signed 32-bit values and the compiler checks the assignment before
+the renderer receives it.
+
+The mailbox validates the field and request shape before publication.
+The same renderer slots control where the frame appears and how mouse
+positions map to BASIC coordinates. The native compiler continues to
+use its operation-22 provider for these variables.
 
 ## Renderer memory (revision 5, operations 50–53)
 

@@ -32,6 +32,29 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('display-transform', `MODE 8
+MOUSE ON
+@ox%=0 : @oy%=0
+@panx%=0 : @pany%=0 : @zoom%=&8000
+GCOL 0,1
+RECTANGLE FILL 0,0,1278,1022
+GCOL 0,2
+RECTANGLE FILL 80,850,120,90
+PRINT ;@panx%;":";@pany%;":";@zoom%
+PRINT "BEFORE:"
+key%=GET
+MOUSE x0%,y0%,b%
+@panx%=20.75 : @pany%=10.75 : @zoom%=&10000
+PRINT ;@panx%;":";@pany%;":";@zoom%
+PRINT "AFTER:"
+key%=GET
+MOUSE x%,y%,b%
+PRINT ;x%-x0%;":";y%-y0%
+ON ERROR PRINT ;ERR;":";@panx%;":";@pany%;":";@zoom% : END
+@zoom%=2147483648
+PRINT "unexpected assignment"
+END
+`);
 sources.set('audio-device', `PRINT ;@hwo%
 SOUND 1,0,100,1
 before%=@hwo%
@@ -244,11 +267,12 @@ before(async () => {
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
-    assert.equal(runtime.capabilities.compiledGraphics.revision, 8);
+    assert.equal(runtime.capabilities.compiledGraphics.revision, 9);
     assert.equal(runtime.capabilities.compiledGraphics.operations, 24);
     assert.deepEqual(runtime.capabilities.compiledGraphics.hostOSOperations, [40, 41, 42]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.displayOriginOperations, [55, 56]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.audioDeviceOperations, [57, 58, 59]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.displayTransformOperations, [60, 61]);
     assert.equal(runtime.capabilities.compiledGraphics.maxTextBytes, 65536);
     assert.equal(runtime.capabilities.vduStream.readback, true);
     runtimeJS = await readFile(join(pack, runtime.module));
@@ -484,23 +508,22 @@ function released(snapshot, label) {
     assert.deepEqual(snapshot.canvas, [0, 0]);
 }
 
-async function pixelSnapshot(page, name) {
+async function pixelSnapshot(page, name, x = 30, y = 481) {
     await page.locator('#canvas').evaluate(canvas => Object.assign(canvas.style, {
         width: `${canvas.width}px`, height: `${canvas.height}px`, maxWidth: 'none', border: 'none',
         outline: 'none', padding: '0', margin: '0', display: 'block', position: 'fixed', left: '0', top: '0'}));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const png = await page.locator('#canvas').screenshot({animations: 'disabled'});
     await writeFile(join(artifacts, `${engine}-${name}.png`), png);
-    return page.evaluate(async image => {
+    return page.evaluate(async ({image, x, y}) => {
         const decoded = new Image(); decoded.src = 'data:image/png;base64,' + image; await decoded.decode();
         const surface = document.createElement('canvas'); surface.width = decoded.naturalWidth; surface.height = decoded.naturalHeight;
         const context = surface.getContext('2d'); context.drawImage(decoded, 0, 0);
         const rgba = context.getImageData(0, 0, surface.width, surface.height).data;
-        const x = 30, y = 481;
         return {width: surface.width, height: surface.height,
             sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', rgba))].map(x => x.toString(16).padStart(2, '0')).join(''),
-            greenPixel: [...rgba.slice((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)]};
-    }, png.toString('base64'));
+            pixel: [...rgba.slice((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)]};
+    }, {image: png.toString('base64'), x, y});
 }
 
 async function textQueries(record, t, target) {
@@ -612,9 +635,10 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
                 for (let attempt = 1; attempt < 5 && actualPixels.sha256 !== expectedPixels.sha256; attempt++) {
                     actualPixels = await pixelSnapshot(page, target + '-compiled');
                 }
-                assert.deepEqual(actualPixels.greenPixel, [0,255,0,255]);
+                assert.deepEqual(actualPixels.pixel, [0,255,0,255]);
                 assert.deepEqual(actualPixels, expectedPixels, 'complete rendered canvas RGBA is exact');
-                record.canvas = actualPixels;
+                const {pixel: greenPixel, ...canvas} = actualPixels;
+                record.canvas = {...canvas, greenPixel};
             } else if (fixture === 'keyboard') {
                 assert.ok(text.endsWith('K1:97\r\nK2:98\r\nK3:99\r\nK4:100\r\n-1:0\r\n'));
                 assert.deepEqual(actual.requests.map(request => request.results[0]), [97,98,99,100,-1,-1]);
@@ -677,6 +701,64 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.ok(requests.every(request => request.args.length === 0));
         record.audioDevice = {output, referenceDevices, compiledDevices, requests};
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'audio device disposal');
+        released(record.cleanup, fixture);
+    });
+
+    verify(`${target} display pan and zoom match the SDL interpreter`, async (record, t) => {
+        const fixture = 'display-transform';
+        const sample = async (page, route) => {
+            await marker(page, 'BEFORE:');
+            await page.waitForFunction(() => {
+                const canvas = document.getElementById('canvas');
+                return canvas.width === 640 && canvas.height === 512;
+            });
+            const before = await pixelSnapshot(page, `${target}-${fixture}-${route}-before`, 130, 120);
+            await page.mouse.click(120, 120);
+            await page.keyboard.press('Space');
+            await marker(page, 'AFTER:');
+            const after = await pixelSnapshot(page, `${target}-${fixture}-${route}-after`, 130, 120);
+            await page.keyboard.press('Space');
+            return {before: before.pixel, after: after.pixel, result: await finished(page)};
+        };
+        const reference = await open(t, fixture, {reference: true});
+        const expected = await sample(reference, 'reference');
+        const output = Buffer.from(expected.result.stdout).toString('latin1');
+        assert.ok(output.endsWith('0:0:32768\r\nBEFORE:\r\n20:10:65536\r\nAFTER:\r\n-80:100\r\n20:20:10:65536\r\n'));
+        assert.ok(expected.before[0] > 128 && expected.before[1] === 0, 'sample begins in the red background');
+        assert.ok(expected.after[0] === 0 && expected.after[1] > 128, 'zoom and pan move green artwork over the sample');
+        await bounded(reference.evaluate(() => disposeDisplay()), 'display transform reference disposal');
+
+        const page = await open(t, fixture);
+        const invalid = await page.evaluate(() => {
+            const args = new DataView(module.HEAPU8.buffer, module._crisp_sdl_request_buffer(), 8);
+            const before = module._crisp_sdl_request_state(), field = args.getInt32(0, true);
+            args.setInt32(0, 3, true);
+            const badWrite = module._crisp_sdl_request_submit(61, 2, 0);
+            args.setInt32(0, -1, true);
+            const badRead = module._crisp_sdl_request_submit(60, 1, 1);
+            args.setInt32(0, field, true);
+            return {before, after: module._crisp_sdl_request_state(), badRead, badWrite};
+        });
+        assert.equal(invalid.badRead, -1);
+        assert.equal(invalid.badWrite, -1);
+        assert.equal(invalid.after, invalid.before);
+        await page.evaluate(target => run(target), target);
+        const actual = await sample(page, 'compiled');
+        assert.deepEqual(actual.result.stdout, expected.result.stdout);
+        assert.deepEqual(actual.before, expected.before);
+        assert.deepEqual(actual.after, expected.after);
+        const {DISPLAY_TRANSFORM_GET, DISPLAY_TRANSFORM_SET} = GRAPHICS_OPERATIONS;
+        const requests = actual.result.requests.filter(request =>
+            request.operation === DISPLAY_TRANSFORM_GET || request.operation === DISPLAY_TRANSFORM_SET);
+        assert.deepEqual(requests.map(request => [request.operation, request.args, request.results]), [
+            [61, [0, 0], []], [61, [1, 0], []], [61, [2, 32768], []],
+            [60, [0], [0]], [60, [1], [0]], [60, [2], [32768]],
+            [61, [0, 20], []], [61, [1, 10], []], [61, [2, 65536], []],
+            [60, [0], [20]], [60, [1], [10]], [60, [2], [65536]],
+            [60, [0], [20]], [60, [1], [10]], [60, [2], [65536]]
+        ]);
+        record.transform = {output, before: actual.before, after: actual.after, requests};
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'display transform disposal');
         released(record.cleanup, fixture);
     });
 

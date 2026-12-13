@@ -102,7 +102,13 @@ function chainRefusalFor(target, nativeGraphics) {
 // operation 22): the native target, exact 64-bit integers for addresses,
 // and the opted-in native graphics pipe that reaches the renderer.
 const defaultSysRefusal = 'SYS needs the native SDL provider (native target, native-bbcsdl numbers, native graphics)';
-const webDisplayOriginAxes = Object.freeze({'@ox%': 0, '@oy%': 1});
+const webDisplayVariables = new Map([
+    ['@ox%', [GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET, GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET, 0]],
+    ['@oy%', [GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET, GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET, 1]],
+    ['@panx%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 0]],
+    ['@pany%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 1]],
+    ['@zoom%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 2]]
+]);
 function sysRefusalFor(target, numericProfile, nativeGraphics) {
     if (numericProfile === 'portable-integer')
         return 'SYS needs the native SDL provider; compact targets have no native calls';
@@ -1819,12 +1825,12 @@ class Parser {
                 this.hasEvents = true;
                 return {kind: 'event-value', index: eventValue, t};
             }
-            if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
-                const operation = GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_GET;
+            const displayVariable = this.wasmTarget && webDisplayVariables.get(t.value);
+            if (displayVariable) {
+                const [operation, , selector] = displayVariable;
                 this.webGraphics(t, operation);
-                const axis = webDisplayOriginAxes[t.value];
                 return {kind: 'graphics-value', name: t.value, operation,
-                    args: [{kind: 'number', value: String(axis), t}], endLine: t.line, t};
+                    args: [{kind: 'number', value: String(selector), t}], endLine: t.line, t};
             }
             if (this.wasmTarget && t.value === '@hwo%') {
                 const operation = GRAPHICS_OPERATIONS.AUDIO_DEVICE_GET;
@@ -2736,11 +2742,12 @@ class Parser {
         if (t.kind === 'sysvar' && SYS_SETTABLE_VARIABLES.has(t.value) && this.tokens[this.i + 1]?.value === '=') {
             // The renderer's audio device handle (W1c) and display origin,
             // zoom and pan: 32-bit variables in the renderer.
-            if (this.wasmTarget && Object.hasOwn(webDisplayOriginAxes, t.value)) {
-                this.webGraphics(t, GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET);
-                const axis = webDisplayOriginAxes[t.value];
+            const displayVariable = this.wasmTarget && webDisplayVariables.get(t.value);
+            if (displayVariable) {
+                const [, operation, selector] = displayVariable;
+                this.webGraphics(t, operation);
                 this.i += 2;
-                return {kind: 'sys-variable-set', originAxis: axis, value: this.expression(), t};
+                return {kind: 'sys-variable-set', operation, selector, value: this.expression(), t};
             }
             if (this.wasmTarget && t.value === '@hwo%') {
                 this.i += 2;
@@ -5183,10 +5190,10 @@ class Generator {
                 this.emit(`cb_var ${holder} = {1, 0, {0}};`);
                 this.emit(`cb_set(&${holder}, ${value});`);
                 this.sourceLine(s.t.line);
-                if (s.originAxis !== undefined) {
-                    const args = this.fresh('origin_args');
-                    this.emit(`const int32_t ${args}[2] = {${s.originAxis}, (int32_t)${holder}.value.whole};`);
-                    this.emit(`cb_platform_graphics_request(${GRAPHICS_OPERATIONS.DISPLAY_ORIGIN_SET}, ${args}, 2, NULL, 0);`);
+                if (s.operation !== undefined) {
+                    const args = this.fresh('display_args');
+                    this.emit(`const int32_t ${args}[2] = {${s.selector}, (int32_t)${holder}.value.whole};`);
+                    this.emit(`cb_platform_graphics_request(${s.operation}, ${args}, 2, NULL, 0);`);
                 } else this.emit(`cb_sys_set_variable(${s.variable}, (int32_t)${holder}.value.whole);`);
                 break;
             }

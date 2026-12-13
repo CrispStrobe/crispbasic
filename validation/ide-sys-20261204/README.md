@@ -133,24 +133,6 @@ outputs matched the previous audit byte for byte.
 
 ## SDL web audio device
 
-The pinned SDL web interpreter opens a device on `SOUND`. The
-TouchIDE close statement leaves `@hwo%` intact until the next BASIC
-assignment clears it. A later `SOUND` opens a device again. Revision 8
-preserves this sequence on both compiled WASM targets.
-
-Headless Chromium 149 on Linux x86-64 ran the interpreter and both
-compiled targets against a fresh Emscripten 3.1.64 runtime. Each run
-opened and disconnected two real WebAudio processors, matched the BASIC
-output byte for byte, and released the renderer's input listeners.
-Both sound-output cases and both display-origin cases also passed.
-
-TouchIDE's first refusal on both WASM targets moved to `@panx%` at
-70:1. The WASI recovery inventory went from 305 to 302 diagnostics.
-SDLIDE's first refusal remains PAGE/HIMEM at 17:1. The native C
-outputs matched the previous audit byte for byte.
-
-## SDL web audio device
-
 The revision-8 mailbox supports TouchIDE's literal
 `SYS "SDL_CloseAudioDevice", @hwo%, @memhdc%` call, reads of `@hwo%`
 and the explicit reset `@hwo% = 0`. The close runs on the browser GUI thread
@@ -158,16 +140,37 @@ and preserves the slot until the BASIC reset. The mailbox owns the device
 ID and validates the three zero-argument request shapes.
 
 Headless Chromium 149 on Linux x86-64 ran the pinned SDL interpreter and
-both compiled WASM targets. Each opened, closed, reopened and closed the
-SDL output device. Each emitted the same bytes and created and disconnected
-two Web Audio processors. Disposing either renderer removed all recorded
-input listeners. The web pack now cleans up its own audio-resume listeners
-when the context changes or the display is disposed.
+both compiled WASM targets against a fresh Emscripten 3.1.64 runtime.
+Each opened, closed, reopened and closed the SDL output device. Each
+emitted the same bytes and created and disconnected two Web Audio
+processors. Disposing either renderer removed all recorded input
+listeners. The web pack now cleans up its own audio-resume listeners
+when the context changes or the display is disposed. Both sound-output
+cases and both display-origin cases also passed.
 
 TouchIDE's first refusal on both WASM routes is now `@panx%` at 70:1.
 Its WASI recovery inventory went from 305 diagnostics to 302. SDLIDE's
 first refusal remains PAGE/HIMEM at 17:1. Both native C outputs were
 byte-identical to the previous audit.
+
+## SDL web pan and zoom
+
+Revision 9 reads and writes `@panx%`, `@pany%` and `@zoom%`. Headless
+Chromium 149 on Linux x86-64 ran both compiled WASM targets and the pinned
+SDL interpreter against a fresh Emscripten 3.1.64 runtime. Both targets
+matched the interpreter's output byte for byte. With pan set to `(20, 10)`
+and zoom set to 2×, the same pointer position moved by `(-80, 100)` in
+BASIC graphics coordinates. The canvas pixel sampled at `(130, 120)`
+changed from RGB `(206, 0, 0)` to `(0, 206, 0)` in all three runs. An
+overflowing zoom write raised error 20 and preserved the display settings.
+The focused display-origin, audio close and reopen, and pixel-readback
+checks also passed on both targets against the same runtime.
+
+The audit recorded 78 attempts, two C emissions and 76 explicit refusals.
+TouchIDE's first refusal on both WASM routes is now `SDL_GetWindowFlags`
+at 108:1. Its WASI recovery inventory went from 302 diagnostics to 299.
+SDLIDE still reaches PAGE/HIMEM at 17:1. Both native C outputs matched
+the previous audit byte for byte.
 
 ## Open
 

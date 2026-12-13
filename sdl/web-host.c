@@ -94,6 +94,12 @@ static void crisp_close_audio_on_gui(int device) {
 static int *crisp_display_origin(int axis) {
     return &sysvar[axis == 0 ? 88 / 4 : 100 / 4];
 }
+/* pan x, pan y and zoom in pinned bin/wasm/bbcsdl.h. The renderer
+ * interprets zoom's 32-bit pattern as an unsigned fixed-point scale. */
+static int *crisp_display_transform(int field) {
+    static const int offsets[] = {380 / 4, 396 / 4, 212 / 4};
+    return &sysvar[offsets[field]];
+}
 #define CRISP_SDL_FLAGS ((unsigned char *)((char *)sysvar + 183))
 #define CRISP_SDL_ESCDIS 0x40
 /* *KEY strings: (char ***)(stavar + 424) in bin/wasm/bbcsdl.h. */
@@ -292,6 +298,8 @@ static void crisp_request_run(void) {
                 (void *)crisp_close_audio_on_gui, CRISP_SDL_AUDIO_DEVICE);
             break;
         case 59: CRISP_SDL_AUDIO_DEVICE = 0; break;
+        case 60: r[0] = *crisp_display_transform(a[0]); break;
+        case 61: *crisp_display_transform(a[0]) = a[1]; break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -408,7 +416,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 8; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 9; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
@@ -444,10 +452,11 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_state(void) {
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, int results) {
     if (operation >= 57 && operation <= 59) {
         if (arguments != 0 || results != (operation == 57)) return -1;
-    } else if (operation == 55 || operation == 56) {
-        if (operation == 55 ? arguments != 1 || results != 1 : arguments != 2 || results != 0)
-            return -1;
-        if (crisp_request_buffer[0] < 0 || crisp_request_buffer[0] > 1) return -1;
+    } else if (operation == 55 || operation == 56 || operation == 60 || operation == 61) {
+        const int writing = operation == 56 || operation == 61;
+        const int fields = operation >= 60 ? 3 : 2;
+        if (arguments != 1 + writing || results != 1 - writing) return -1;
+        if (crisp_request_buffer[0] < 0 || crisp_request_buffer[0] >= fields) return -1;
     } else if (operation >= 40 && operation <= 42) {
         /* Revision 5: 40 and 42 carry bytes, 41 two integers. */
         if (operation == 41 ? arguments != 2 || results != 3

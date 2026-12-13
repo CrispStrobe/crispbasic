@@ -283,9 +283,25 @@ test('WASM display origin uses signed integer stores and revision 7 without enab
         assert.match(c, /cb_platform_graphics_request\(55,[^;]+, 1,[^;]+, 1\)/);
         assert.match(c, /cb_platform_graphics_request\(56,[^;]+, 2, NULL, 0\)/);
         refusal('@ox% += 1\n', options, 'unsupported-system-variable', 1, 1);
-        refusal('@zoom% = 32768\n', options, 'unsupported-system-variable', 1, 1);
+        refusal('@zoom% += 1\n', options, 'unsupported-system-variable', 1, 1);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7);
     }
+});
+
+test('WASM pan and zoom use checked integer stores and revision 9 alongside older requests', () => {
+    const source = '@ox%=0 : @panx%=-20 : @pany%=10.75 : @zoom%=&10000\n' +
+        'PRINT ;@panx%;":";@pany%;":";@zoom%\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {metadata, c} = compileSource(source, {target});
+        assert.equal(metadata.graphicsHostABI, 1);
+        assert.equal(metadata.graphicsRevision, 9);
+        assert.equal(metadata.sysProvider, undefined);
+        assert.match(c, /cb_platform_graphics_request\(56,[^;]+, 2, NULL, 0\)/);
+        assert.match(c, /cb_platform_graphics_request\(60,[^;]+, 1,[^;]+, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(61,[^;]+, 2, NULL, 0\)/);
+        assert.match(c, /cb_set\(&cb_sys_holder/);
+    }
+    assert.equal(compileSource(source, native).metadata.graphicsRevision, 5);
 });
 
 test('WASM admits only the SDL renderer audio device lifecycle at revision 8', () => {
