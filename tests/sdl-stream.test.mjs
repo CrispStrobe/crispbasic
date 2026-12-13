@@ -28,7 +28,7 @@ for (const failure of ['none', 'context', 'browser', 'abort']) {
                     scope.after(() => { report.remainingCaseCleanupRan = true; });
                     if (failure === 'abort') controller.abort(Error('injected timeout'));
                 }, {signal: controller.signal});
-            } catch { report.caseFailed = true; }
+            } catch (error) { report.caseError = error.message; }
             await finalizeBrowserReceipt(report, {
                 cleanups: [['browser', () => { if (failure === 'browser') throw Error('injected browser close failure'); }],
                     ['server', () => { report.serverCleanupRan = true; }]],
@@ -46,7 +46,11 @@ for (const failure of ['none', 'context', 'browser', 'abort']) {
         assert.equal(receipt.serverCleanupRan, true, 'server cleanup ran even after browser failure');
         assert.equal(receipt.tests[0].status, ['context', 'abort'].includes(failure) ? 'failed' : 'passed');
         assert.equal(receipt.cleanupErrors.length, failure === 'browser' ? 1 : 0);
-        if (failure === 'context') assert.match(receipt.tests[0].cleanupErrors[0].error, /injected context close failure/);
+        if (failure === 'context') {
+            assert.match(receipt.tests[0].cleanupErrors[0].error, /injected context close failure/);
+            assert.match(receipt.caseError, /injected context close failure/);
+        }
+        if (failure === 'browser') assert.match(child.stderr, /injected browser close failure/);
         if (failure === 'abort') assert.match(receipt.tests[0].error, /aborted/);
     });
 }

@@ -36,6 +36,17 @@ test('the corpus gate does not turn a new unsupported construct into a passing r
         source: 'END\n'}, compilerProfiles[0]), /refusal unexpectedly became accepted/);
 });
 
+test('function-key fixture remains assigned to the SDL runtime suite', async () => {
+    const fixture = (await discoverCorpus()).find(entry =>
+        entry.sourcePath === 'examples/compiler/interactive-function-key.bas');
+    assert.ok(fixture);
+    for (const backend of ['native', 'binary64']) {
+        const result = await referenceRun(fixture, backend, {});
+        assert.equal(result.status, 'unavailable-host-feature');
+        assert.match(result.reason, /test-sdl-interaction-browser/);
+    }
+});
+
 test('six Electron lessons require the guest and compile on both explicit 6502 WebAssembly targets', async () => {
     const lessons = (await discoverCorpus()).filter(f => f.sourcePath.startsWith('examples/assembler/electron/'));
     assert.equal(lessons.length, 6);

@@ -94,7 +94,10 @@ bundles and AOT applications keep distinct capability and package receipts.
 - [x] **Support SDLIDE’s window identity check in the browser.** Both WASM targets can compare a numeric expression with `@hwnd%` and receive a BASIC Boolean. [Window identity contract](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)
 - [x] **Support the string-array moves in both unchanged editors.** Both WASM targets support insertion and deletion using the editors’ two-word descriptor copies and clears. [String-array descriptor evidence](validation/ide-memory-20261204/README.md#wasm-string-array-descriptors)
 - [x] **Preserve TouchIDE's binary save template.** Both WASM targets read the original records after `DEF PROCinit` and write the exact bytes for a new `.bbc` file. [Binary save evidence](validation/ide-rest-20261204/README.md#wasm-binary-save-template)
-- [ ] **Resolve the next browser compiler refusals.** SDLIDE reaches its native print command at 1567:1. TouchIDE reaches its Win32 clipboard branch at 1178:30. Its SDL web clipboard fallback also needs to keep the copied text available to Paste.
+- [x] **Support TouchIDE’s private browser clipboard.** Compiled WASM can allocate, copy, read and release its NUL-terminated clipboard buffers and reproduce the pinned SDL clipboard wrappers.
+- [x] **Read tokenized lines through WASM string views.** Both targets support read-only byte and word indirection through `PTR(string$)`, including strings stored in arrays.
+- [x] **Recognize SDLIDE’s direct window flag query and desktop print request.** Window flags use the existing SDL mailbox. The desktop printer command reports BASIC error 255 in the browser.
+- [ ] **Resolve the next browser compiler refusals.** SDLIDE reaches the byte-array input in Undo at 1671:22. TouchIDE reaches the Android JNI routine at 2382:28.
 - [ ] **Connect browser save and run.** Pass edits from the compiled file workspace to the SDL filesystem so the unchanged editors can save and run the same program.
 - [ ] **Qualify an offline browser editor.** Edit and save to its virtual filesystem, reopen, run, cancel and start a fresh session. Record the browser and device. Qualify mobile input and native mobile packaging separately. [Web host](SDL-WEB.md)
 

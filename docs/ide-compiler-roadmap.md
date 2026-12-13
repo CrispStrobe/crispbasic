@@ -247,10 +247,12 @@ dispatches `SDL_CaptureMouse` to the browser backend with its reference result
 conventions. Revision 15 passes SDLIDE's window-handle comparison at 1288:53.
 The WASM memory profile now handles descriptor moves for line and range edits
 in both editors. Tokenized WASM input preserves TouchIDE's binary save template
-at 919:13. With browser file I/O, TouchIDE now reaches the clipboard copy
-routine at 1178:30. SDLIDE reaches `OSCLI "RUN lp ..."` at 1567:1. The
-pinned SDL web host interprets `*RUN` as JavaScript, and this printer
-command is written for a native shell.
+at 919:13. The compiler now handles its private clipboard and the byte views
+used to read tokenized editor lines. SDLIDE's direct window flag query uses
+the existing mailbox. Its desktop printer command raises BASIC error 255 on
+WASM. With browser file I/O enabled, the next unchanged-source refusals are
+byte-array input in SDLIDE’s Undo routine at 1671:22 and Android JNI
+indirection in TouchIDE at 2382:28.
 [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-ide-symbols-on-wasm)
 [Pan and zoom evidence](../validation/ide-sys-20261204/README.md#sdl-web-pan-and-zoom)
 [WASM memory evidence](../validation/ide-memory-20261204/README.md#wasm-memory-profile)

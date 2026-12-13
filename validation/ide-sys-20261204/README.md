@@ -260,3 +260,21 @@ Both WASM routes pass SDLIDE's `@hwnd%` comparison at 1288:53. With
 browser file I/O, SDLIDE first refuses at `^Buffer$(CaretY%)` at 1401:7.
 TouchIDE still first refuses at `^file$(carety%)` at 492:7. Both native
 C outputs retain their previous SHA-256 hashes.
+
+## WASM clipboard buffers
+
+The pinned SDL web clipboard getter returns an allocated empty C string.
+TouchIDE holds its own clipboard in a separate buffer. Both WASM compiler
+targets now model these allocations locally and preserve their NUL-byte
+semantics. The headless reference comparison checks empty clipboard reads,
+string-to-buffer copies, a low-word pointer read, an interior NUL and a
+bounded overwrite. Direct WASM tests also reject a freed address.
+
+`SYS "SDL_GetWindowFlags", @hwnd%` accepts the same optional
+`@memhdc%` marker as the existing GUI form. The mailbox tests check an
+unsigned 32-bit result in a `%%` destination and the signed view in a
+`%` destination.
+
+SDLIDE's `OSCLI "RUN lp -c ..."` now reports BASIC error 255 on WASM.
+The filename expression still evaluates. The host receives neither a
+process request nor JavaScript.

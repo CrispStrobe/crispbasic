@@ -2,7 +2,8 @@
 // Independent C99 support routines for generated programs, never a BASIC VM.
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
-export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false) {
+export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
+    wasmStringViews = false) {
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
 const restoreAccumulator = wasmAccumulatorLocals ? `
@@ -22,6 +23,10 @@ const descriptorReset = wasmArrayDescriptors ? `
 const descriptorForget = wasmArrayDescriptors ? '\n        cb_wasm_descriptor_forget(array->items);' : '';
 const descriptorLength = wasmArrayDescriptors ? 'visible' : 'text->length';
 const descriptorMeasure = wasmArrayDescriptors ? 'const size_t visible=cb_wasm_descriptor_visible_length(&array->items[i]);' : '';
+const resetStringView = pointer => wasmStringViews ? ` ${pointer}->logical_address=0;` : '';
+const stringViewField = wasmStringViews ? ' int64_t logical_address;' : '';
+const stringViewPrototype = wasmStringViews ? '\nstatic void cb_wasm_string_view_forget(cb_string *text);' : '';
+const releaseString = wasmStringViews ? '{ cb_wasm_string_view_forget(value.text); free(value.text); }' : 'free(value.text);';
 return String.raw`
 /* Original CrispBASIC compiled runtime, BSD-3-Clause. */
 #ifdef CB_REAL_BINARY64
@@ -42,7 +47,7 @@ return String.raw`
 #define log10l log10
 #define strtold strtod
 #endif
-typedef struct cb_string { size_t references, length; unsigned char data[]; } cb_string;
+typedef struct cb_string { size_t references, length;${stringViewField} unsigned char data[]; } cb_string;${stringViewPrototype}
 typedef struct { int string; long double number; cb_string *text; int integer; int64_t whole; } cb_value;
 typedef struct { int kind, defined; cb_value value; } cb_var;
 typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;${descriptorDeclarations}
@@ -394,7 +399,7 @@ static cb_value cb_string_value(const unsigned char *bytes, size_t length) {
     cb_value v;
     if (length > SIZE_MAX - sizeof(cb_string) - 1) cb_fail_literal("string too long");
     v.string=1; v.number=0; v.integer=0;v.whole=0;v.text=cb_allocate(sizeof(cb_string)+length+1);
-    v.text->references=1; v.text->length=length;
+    v.text->references=1; v.text->length=length;${resetStringView('v.text')}
     if (length) memcpy(v.text->data,bytes,length);
     v.text->data[length]=0;
     return v;
@@ -404,7 +409,7 @@ static cb_value cb_copy(cb_value value) {
     return value;
 }
 static void cb_release(cb_value value) {
-    if(value.string && value.text && --value.text->references==0) free(value.text);
+    if(value.string && value.text && --value.text->references==0) ${releaseString}
 }
 static long double cb_number(cb_value value) {
     if(value.string) cb_fail_literal("type mismatch: number required");
@@ -1000,7 +1005,7 @@ static cb_value cb_binary(const char *operation,cb_value a,cb_value b) {
         if(length<a.text->length||length>SIZE_MAX-sizeof(cb_string)-1)cb_fail_literal("string too long");
         result=cb_string_value((const unsigned char *)"",0);
         free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);
-        result.text->references=1;result.text->length=length;
+        result.text->references=1;result.text->length=length;${resetStringView('result.text')}
         memcpy(result.text->data,a.text->data,a.text->length);memcpy(result.text->data+a.text->length,b.text->data,b.text->length);result.text->data[length]=0;
         cb_release(a);cb_release(b);return result;
     }
@@ -1114,7 +1119,7 @@ static cb_value cb_array_sum(const cb_array *array,int lengths) {
         if(length>SIZE_MAX-sizeof(cb_string)-1)cb_fail_literal("string too long");
         result.string=1;result.number=0;result.integer=0;result.whole=0;
         result.text=cb_allocate(sizeof(cb_string)+(size_t)length+1);
-        result.text->references=1;result.text->length=(size_t)length;
+        result.text->references=1;result.text->length=(size_t)length;${resetStringView('result.text')}
         for(i=0;i<array->count;i++) {
             text=cb_text(array->items[i].value);${descriptorMeasure ? '\n            ' + descriptorMeasure : ''}
             if(${descriptorLength})memcpy(result.text->data+offset,text->data,${descriptorLength});
@@ -1690,7 +1695,7 @@ static cb_value cb_formatted_number(cb_value value,int hex,uint32_t control) {
     if(length<sizeof local)return cb_string_value((const unsigned char *)local,length);
     result=cb_integer_value(0);result.string=1;
     result.text=cb_allocate(sizeof(cb_string)+length+1);
-    result.text->references=1;
+    result.text->references=1;${resetStringView('result.text')}
     result.text->length=cb_format_value((char *)result.text->data,length+1,value,hex,control);
     if(result.text->length>length)cb_fail("number format size changed");
     return result;
@@ -1755,7 +1760,7 @@ static cb_value cb_builtin(const char *name,int count,cb_value a,cb_value b,cb_v
             if((uint64_t)repeat>INT32_MAX/s->length||
                 (uint64_t)repeat>(SIZE_MAX-sizeof(cb_string)-1)/s->length)cb_fail_literal("string too long");
             length=(size_t)repeat*s->length;
-            result=cb_string_value((const unsigned char *)"",0);free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);result.text->references=1;result.text->length=length;
+            result=cb_string_value((const unsigned char *)"",0);free(result.text);result.text=cb_allocate(sizeof(cb_string)+length+1);result.text->references=1;result.text->length=length;${resetStringView('result.text')}
             for(i=0;i<(size_t)repeat;i++)memcpy(result.text->data+i*s->length,s->data,s->length);result.text->data[length]=0;
         }
     }
@@ -2099,7 +2104,7 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
         }
         cb_err_report = malloc(sizeof(cb_string) + len + 1);
         if (!cb_err_report) { fprintf(stderr, "BASIC line %lu: out of memory\n", cb_line); exit(1); }
-        cb_err_report->references = 1;
+        cb_err_report->references = 1;${resetStringView('cb_err_report')}
         cb_err_report->length = len;
         if (len) memcpy(cb_err_report->data, msg, len);
         cb_err_report->data[len] = 0;
@@ -2270,7 +2275,7 @@ static uint64_t cb_library_base;
 #endif
 static cb_string *cb_library_copy(const cb_string *text) {
     cb_string *copy = cb_allocate(sizeof(cb_string) + text->length + 1);
-    copy->references = 1;
+    copy->references = 1;${resetStringView('copy')}
     copy->length = text->length;
     if (text->length) memcpy(copy->data, text->data, text->length);
     copy->data[text->length] = 0;
@@ -2461,7 +2466,7 @@ static void cb_basic_error(int32_t code,cb_value message){
     if(code>0&&cb_err_top&&!cb_err_top->disabled){
         cb_string *rep=malloc(sizeof(cb_string)+s->length+1);
         if(!rep){fprintf(stderr,"BASIC line %lu: out of memory\n",cb_line);exit(1);}
-        rep->references=1;rep->length=s->length;
+        rep->references=1;rep->length=s->length;${resetStringView('rep')}
         if(s->length)memcpy(rep->data,s->data,s->length);
         rep->data[s->length]=0;
         cb_release(message);

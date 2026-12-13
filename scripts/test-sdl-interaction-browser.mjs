@@ -46,6 +46,9 @@ SYS "SDL_SetClipboardText", FNclipboard TO set%%
 SYS "SDL_HasClipboardText" TO has%
 PRINT ;(gui%%=4294967295);":";(direct%%=-1);":";released%;":";narrow%;":";set%%;":";has%;":";calls%
 PRINT ;(FNflag=@hwnd%);":";(@hwnd%<>0);":";(0.5=@hwnd%);":";(@hwnd%<>4294967296);":";(@hwnd%=@hwnd%);":";calls%
+SYS "SDL_GetClipboardText" TO text%%
+PRINT ;(text%%<>0);":";LEN($$text%%)
+SYS "SDL_free", text%%
 ON ERROR PRINT ;ERR;":";REPORT$ : END
 PRINT "x"=@hwnd%
 END
@@ -209,7 +212,7 @@ SWAP sortA%(),sortB%()
 `));
 }
 sources.set('window-vdu', `MODE 8
-SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO before%
+SYS "SDL_GetWindowFlags", @hwnd% TO before%
 PRINT ;(before%<>0);":";(before% AND &1001)
 PRINT "ENTER:"
 key%=GET
@@ -940,7 +943,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const reference = await open(t, captureFixture, {reference: true});
         const expected = await finished(reference);
         const output = Buffer.from(expected.stdout).toString('latin1');
-        assert.equal(output, '-1:-1:-1:-1:-1:0:2\r\n0:-1:0:-1:-1:3\r\n6:Type mismatch\r\n');
+        assert.equal(output, '-1:-1:-1:-1:-1:0:2\r\n0:-1:0:-1:-1:3\r\n-1:0\r\n6:Type mismatch\r\n');
         await bounded(reference.evaluate(() => disposeDisplay()), 'SDLIDE capture reference disposal');
 
         const page = await open(t, captureFixture);

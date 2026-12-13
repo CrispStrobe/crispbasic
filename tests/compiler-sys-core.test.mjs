@@ -40,7 +40,7 @@ test('SYS, SYS() and the renderer handles refuse on every route without the nati
         const reason = options.numericProfile === 'binary64' ? /binary64 numbers cannot hold 64-bit native addresses/
             : options.target === 'native' ? /needs the native graphics pipe/
             : /SYS needs the native SDL provider; (compact targets have no native calls|\S+ has no SYS provider)/;
-        refusal('x%=1\nSYS "SDL_free", 0\n', options, 'unsupported-sys-call', 2, 1, reason);
+        refusal('x%=1\nSYS "SDL_memmove", 0\n', options, 'unsupported-sys-call', 2, 1, reason);
         refusal('PRINT SYS("SDL_malloc")\n', options, 'unsupported-sys-call', 1, 7, reason);
         refusal('PRINT @hwnd%\n', options, 'unsupported-system-variable', 1, 7, reason);
         if (!['wasm32-wasi', 'wasm32-brickwright'].includes(options.target))

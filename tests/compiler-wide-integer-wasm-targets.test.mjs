@@ -88,6 +88,75 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.equal(Buffer.from(result.stdout).toString('latin1'), '8\r\n');
     });
 
+    test(`${target}: clipboard buffers copy, terminate and reject freed addresses`, options, async t => {
+        const source = `a$="a"+CHR$0+"B"
+SYS "SDL_GetClipboardText" TO t%%
+PRINT ;(t%%<>0);":";LEN($$t%%)
+SYS "SDL_free",t%%
+SYS "SDL_malloc",LEN(a$)+1 TO p%%
+p%%=!^p%%
+SYS "SDL_memcpy",p%%,a$,LEN(a$)+1 TO r%%
+PRINT ;(r%%=p%%);":";$$p%%;":";$$(p%%+2)
+$$(p%%+1)="XY"
+PRINT $$p%%
+SYS "SDL_free",p%% TO r%
+PRINT ;r%
+ON ERROR PRINT ;ERR : END
+PRINT $$p%%
+END
+`;
+        const result = await run(t, target, {id: 'clipboard-buffers', source});
+        assert.equal(result.toString('latin1'), '-1:0\r\n-1:a:B\r\naXY\r\n0\r\n8\r\n');
+    });
+
+    test(`${target}: string byte views preserve record fields and expire with their string`, options, async t => {
+        const source = `DIM f$(1)
+f$(0)=CHR$5+CHR$&34+CHR$&12+CHR$&FF
+p%%=PTR(f$(0))
+PRINT ;((!(p%%+1)) AND &FFFF);":";p%%?3;":";(!p%% < 0);":";(p%%=PTR(f$(0)))
+a$="X"
+q%%=PTR(a$)
+PRINT ;!q%%;":";?(q%%+1)
+a$="changed"
+ON ERROR PRINT ;ERR : END
+PRINT ?q%%
+END
+`;
+        const result = await run(t, target, {id: 'string-byte-views', source});
+        assert.equal(result.toString('latin1'), '4660:255:-1:-1\r\n88:0\r\n8\r\n');
+    });
+
+    test(`${target}: desktop printer command reports failure without a host request`, options, async t => {
+        const source = `ON ERROR PRINT ;ERR;":";calls%;":";REPORT$ : END
+OSCLI "RUN lp -c """ + FNfile$ + """"
+END
+DEF FNfile$
+calls%+=1
+="listing.txt"
+`;
+        const result = await run(t, target, {id: 'desktop-printer-command', source});
+        assert.equal(result.toString('latin1'), '255:1:Printing is unavailable in this browser host\r\n');
+    });
+
+    test(`${target}: direct and GUI window flags preserve unsigned wide results`, options, async t => {
+        const source = `SYS "SDL_GetWindowFlags", @hwnd% TO direct%%
+SYS "SDL_GetWindowFlags", @hwnd%, @memhdc% TO gui%%
+SYS "SDL_GetWindowFlags", @hwnd% TO narrow%
+PRINT ;(direct%%=4294967295);":";(gui%%=4294967295);":";narrow%
+`;
+        const compiled = compileSource(source, {target, filename: 'window-flags.bas'});
+        const requests = [];
+        const result = await runCompiledWasm(await build(t, target, compiled.c), {
+            onGraphics(operation, args) {
+                requests.push([operation, args]);
+                return [-1];
+            }
+        });
+        assert.equal(result.exitCode, 0, Buffer.from(result.stderr).toString());
+        assert.equal(Buffer.from(result.stdout).toString('latin1'), '-1:-1:-1\r\n');
+        assert.deepEqual(requests, [[62, []], [62, []], [62, []]]);
+    });
+
     describe(`${target}: logical string array descriptors`, options, () => {
         for (const fixture of descriptorMoves) {
             test(`${target}: ${fixture.id}`, async t => {

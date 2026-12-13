@@ -200,6 +200,7 @@ static cb_value cb_wasm_program_text_read(int64_t address) {
         cb_basic_error(19, cb_string_value((const unsigned char *)"String too long", 15));
     return cb_string_value(start, (size_t)(end - start));
 }
+
 ${directory ? String.raw`static cb_value cb_wasm_program_or_directory_read(int64_t address) {
     if (address >= CB_WASM_PROGRAM_TEXT_BASE) return cb_wasm_program_text_read(address);
     return cb_wasm_string_peek(address);
@@ -208,12 +209,174 @@ ${directory ? String.raw`static cb_value cb_wasm_program_or_directory_read(int64
 `;
 }
 
+export const wasmTextHeapRuntime = String.raw`
+/* These SDL calls operate on program-owned byte buffers. BASIC addresses
+ * index this list and are never cast to C or renderer pointers. */
+#define CB_WASM_TEXT_HEAP_BASE INT64_C(0x08000000)
+#define CB_WASM_TEXT_HEAP_LIMIT INT64_C(0x10000000)
+typedef struct cb_wasm_text_block {
+    struct cb_wasm_text_block *next;
+    int64_t address;
+    size_t size;
+    unsigned char bytes[];
+} cb_wasm_text_block;
+static cb_wasm_text_block *cb_wasm_text_blocks;
+
+static void cb_wasm_text_heap_fault(void) {
+    cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+}
+static unsigned char *cb_wasm_text_heap_at(int64_t address, size_t *available) {
+    for (cb_wasm_text_block *block = cb_wasm_text_blocks; block; block = block->next) {
+        if (address < block->address || address >= block->address + (int64_t)block->size) continue;
+        const size_t offset = (size_t)(address - block->address);
+        *available = block->size - offset;
+        return block->bytes + offset;
+    }
+    cb_wasm_text_heap_fault();
+    return NULL;
+}
+static int64_t cb_wasm_text_heap_allocate(cb_value size) {
+    const int64_t requested = cb_as_int64(size);
+    if (requested < 0 || requested > CB_WASM_TEXT_HEAP_LIMIT - CB_WASM_TEXT_HEAP_BASE - 8) return 0;
+    const int64_t span = (requested + 8) & ~INT64_C(7);
+    int64_t address = CB_WASM_TEXT_HEAP_BASE;
+    cb_wasm_text_block **link = &cb_wasm_text_blocks;
+    while (*link && address + span > (*link)->address) {
+        address = (*link)->address + (((int64_t)(*link)->size + 8) & ~INT64_C(7));
+        link = &(*link)->next;
+    }
+    if (span > CB_WASM_TEXT_HEAP_LIMIT - address) return 0;
+    cb_wasm_text_block *block = calloc(1, sizeof *block + (size_t)requested);
+    if (!block) return 0;
+    block->address = address;
+    block->size = (size_t)requested;
+    block->next = *link;
+    *link = block;
+    return address;
+}
+static int64_t cb_wasm_text_heap_clipboard(void) {
+    return cb_wasm_text_heap_allocate(cb_integer_value(1));
+}
+static int64_t cb_wasm_text_heap_free(cb_value pointer) {
+    const int64_t address = cb_as_int64(pointer);
+    if (address) {
+        cb_wasm_text_block **link = &cb_wasm_text_blocks;
+        while (*link && (*link)->address != address) link = &(*link)->next;
+        if (!*link) cb_wasm_text_heap_fault();
+        cb_wasm_text_block *block = *link;
+        *link = block->next;
+        free(block);
+    }
+    return 0;
+}
+static int64_t cb_wasm_text_heap_copy(cb_value destination, cb_value source, cb_value count) {
+    const int64_t address = cb_as_int64(destination), length = cb_as_int64(count);
+    const cb_string *text = cb_text(source);
+    if (length < 0 || (uint64_t)length > text->length + 1u) cb_wasm_text_heap_fault();
+    if (length) {
+        size_t available = 0;
+        unsigned char *bytes = cb_wasm_text_heap_at(address, &available);
+        if ((uint64_t)length > available) cb_wasm_text_heap_fault();
+        memcpy(bytes, text->data, (size_t)length);
+    }
+    return address;
+}
+static cb_value cb_wasm_text_heap_peek(int64_t address) {
+    size_t available = 0;
+    const unsigned char *start = cb_wasm_text_heap_at(address, &available);
+    const unsigned char *end = memchr(start, 0, available);
+    if (!end) cb_wasm_text_heap_fault();
+    return cb_string_value(start, (size_t)(end - start));
+}
+static void cb_wasm_text_heap_poke(int64_t address, cb_value value) {
+    size_t available = 0;
+    unsigned char *start = cb_wasm_text_heap_at(address, &available);
+    const cb_string *text = cb_text(value);
+    if (text->length >= available) cb_wasm_text_heap_fault();
+    memcpy(start, text->data, text->length + 1u);
+}
+`;
+
+export const wasmStringViewRuntime = String.raw`
+/* A view lives as long as its shared string value. Entries are in address
+ * order for binary search, with released entries compacted when growing. */
+#define CB_WASM_STRING_VIEW_BASE INT64_C(0x40000000)
+#define CB_WASM_STRING_VIEW_LIMIT INT64_C(0x80000000)
+typedef struct {
+    int64_t address;
+    cb_string *text;
+} cb_wasm_string_view;
+static cb_wasm_string_view *cb_wasm_string_views;
+static size_t cb_wasm_string_view_count, cb_wasm_string_view_capacity, cb_wasm_string_view_live;
+static int64_t cb_wasm_string_view_next = CB_WASM_STRING_VIEW_BASE;
+
+static cb_wasm_string_view *cb_wasm_string_view_lookup(int64_t address) {
+    size_t lo = 0, hi = cb_wasm_string_view_count;
+    while (lo < hi) {
+        const size_t middle = lo + (hi - lo) / 2;
+        if (address < cb_wasm_string_views[middle].address) hi = middle;
+        else lo = middle + 1;
+    }
+    return lo ? cb_wasm_string_views + lo - 1 : NULL;
+}
+static void cb_wasm_string_view_forget(cb_string *text) {
+    if (!text->logical_address) return;
+    cb_wasm_string_view_lookup(text->logical_address)->text = NULL;
+    if (--cb_wasm_string_view_live == 0) cb_wasm_string_view_count = 0;
+}
+static void cb_wasm_string_view_reserve(void) {
+    if (cb_wasm_string_view_count < cb_wasm_string_view_capacity) return;
+    if (cb_wasm_string_view_count && cb_wasm_string_view_live <= cb_wasm_string_view_count / 2) {
+        size_t used = 0;
+        for (size_t i = 0; i < cb_wasm_string_view_count; ++i)
+            if (cb_wasm_string_views[i].text) cb_wasm_string_views[used++] = cb_wasm_string_views[i];
+        cb_wasm_string_view_count = used;
+        return;
+    }
+    if (cb_wasm_string_view_capacity > SIZE_MAX / sizeof(cb_wasm_string_view) / 2)
+        cb_fail("out of memory");
+    const size_t capacity = cb_wasm_string_view_capacity ? 2 * cb_wasm_string_view_capacity : 16;
+    cb_wasm_string_view *views = realloc(cb_wasm_string_views, capacity * sizeof *views);
+    if (!views) cb_fail("out of memory");
+    cb_wasm_string_views = views;
+    cb_wasm_string_view_capacity = capacity;
+}
+static int64_t cb_wasm_string_address(cb_var *variable) {
+    if (!variable->defined) cb_fail_literal("no such variable");
+    cb_string *text = cb_text(variable->value);
+    if (!text->logical_address) {
+        if (text->length + 4u > (uint64_t)(CB_WASM_STRING_VIEW_LIMIT - cb_wasm_string_view_next))
+            cb_fail("WASM string address space exhausted");
+        cb_wasm_string_view_reserve();
+        text->logical_address = cb_wasm_string_view_next;
+        cb_wasm_string_view_next += (int64_t)text->length + 4;
+        cb_wasm_string_views[cb_wasm_string_view_count++] = (cb_wasm_string_view){text->logical_address, text};
+        ++cb_wasm_string_view_live;
+    }
+    return text->logical_address;
+}
+static cb_value cb_wasm_string_view_read(int64_t address, size_t width) {
+    const cb_wasm_string_view *view = cb_wasm_string_view_lookup(address);
+    if (!view || !view->text || address - view->address > (int64_t)view->text->length)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+    const size_t offset = (size_t)(address - view->address);
+    const size_t available = view->text->length - offset;
+    uint32_t word = 0;
+    for (size_t i = 0; i < width && i < available; ++i)
+        word |= (uint32_t)view->text->data[offset + i] << (8 * i);
+    return cb_integer_value(word <= INT32_MAX ? word : (int64_t)word - INT64_C(4294967296));
+}
+static cb_value cb_wasm_string_view_byte(int64_t address) {
+    return cb_wasm_string_view_read(address, 1);
+}
+`;
+
 export const wasmArrayDescriptorRuntime = String.raw`
 /* Each exposed array has an eight-byte descriptor slot per element. The
  * first word can transfer the payload between slots without exposing a C
  * pointer. The second word is the visible string length. */
 #define CB_WASM_DESCRIPTOR_BASE INT64_C(0x10000000)
-#define CB_WASM_DESCRIPTOR_LIMIT INT64_C(0x80000000)
+#define CB_WASM_DESCRIPTOR_LIMIT INT64_C(0x40000000)
 typedef struct cb_wasm_descriptor_image {
     struct cb_wasm_descriptor_image *next;
     cb_var *items;
@@ -334,7 +497,7 @@ static void cb_wasm_descriptor_poke(int64_t address, int32_t word) {
 }
 `;
 
-export function wasmWordRuntime(directory, descriptors, infix) {
+export function wasmWordRuntime(directory, descriptors, infix, stringViews) {
     return String.raw`
 ${infix ? String.raw`static int64_t cb_wasm_displace(int64_t base, int64_t offset) {
     if ((offset > 0 && base > INT64_MAX - offset) ||
@@ -350,7 +513,8 @@ static cb_var *cb_wasm_static_word(int64_t address) {
 }
 static cb_value cb_wasm_word_peek(int64_t address) {
     if (address == 332) return cb_integer_value(CB_WASM_ACCUMULATOR);
-${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) return cb_wasm_descriptor_peek(address);
+${stringViews ? `    if (address >= CB_WASM_STRING_VIEW_BASE) return cb_wasm_string_view_read(address, 4);
+` : ''}${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) return cb_wasm_descriptor_peek(address);
 ` : ''}${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_wasm_directory_init();
         return cb_integer_value(address == CB_WASM_DIRECTORY_DESCRIPTOR ? CB_WASM_DIRECTORY_BYTES : cb_wasm_directory_length);
@@ -378,7 +542,8 @@ ${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) {
 ` : ''}    cb_set(cb_wasm_static_word(address), value);
 }${descriptors ? String.raw`
 static void cb_wasm_word_copy(int64_t destination, int64_t source) {
-    if (destination >= CB_WASM_DESCRIPTOR_BASE && source >= CB_WASM_DESCRIPTOR_BASE &&
+    if (destination >= CB_WASM_DESCRIPTOR_BASE && destination < CB_WASM_DESCRIPTOR_LIMIT &&
+        source >= CB_WASM_DESCRIPTOR_BASE && source < CB_WASM_DESCRIPTOR_LIMIT &&
         !(destination & 4) && !(source & 4)) {
         const cb_wasm_descriptor_slot from = cb_wasm_descriptor_at(source);
         const cb_wasm_descriptor_slot to = cb_wasm_descriptor_at(destination);

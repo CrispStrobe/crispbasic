@@ -31,11 +31,14 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   routine can save and restore the guarded accumulator with `LOCAL $$Accs%%`.
   Match the pinned browser backend’s mouse-capture and clipboard status
   calls. Support equality and inequality with `@hwnd%` through SDL web.
-  Support both editors’ string-array descriptor moves and clears. SDLIDE's
-  unchanged-source audit now reaches its native print command at 1567:1.
+  Support both editors’ string-array descriptor moves and clears.
   WASM targets can compile tokenized `.bbc` files and preserve definition
-  records as read-only data for TouchIDE's binary save routine. Its
-  unchanged-source audit reaches the clipboard code at 1178:30.
+  records as read-only data for TouchIDE's binary save routine. Support its
+  private clipboard and read-only views of BASIC string bytes. SDLIDE's
+  direct window flag query uses the SDL web mailbox. Its desktop print
+  request reports BASIC error 255 in the browser. The unchanged editors
+  now reach byte-array input in SDLIDE's Undo routine and Android JNI
+  indirection in TouchIDE.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

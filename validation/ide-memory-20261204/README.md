@@ -398,6 +398,19 @@ The unchanged-source audit with browser file I/O first refuses SDLIDE's
 native print command at 1567:1 and TouchIDE's `PTR(PROCinit)` at 919:13.
 Both native emitted C outputs retain their previous SHA-256 hashes.
 
+## WASM string byte views
+
+`PTR(f$(index))` and `PTR(a$)` give logical addresses tied to the stored
+string values. Byte and word reads use those views without exposing WASM or
+renderer pointers. The compiled runtime can share a view between bindings
+that share the same string storage. It invalidates the address when that
+storage is released.
+
+The headless pinned interpreter and both compiled targets agree on the
+record’s line-number word, a high-bit byte, a signed word and repeated
+address-of on the same element. Additional WASM tests cover a zero-padded
+word and rejection of a released view.
+
 Both locked-source audits emitted two native C files identical to the
 previous audit. SDLIDE's first WASM refusal moved from `HIMEM` at 17:1 to
 `SDL_SetWindowTitle` at 49:1. TouchIDE's file-enabled WASM audit moved

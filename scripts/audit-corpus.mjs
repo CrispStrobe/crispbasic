@@ -125,8 +125,9 @@ const compilerRefusals = new Map([
         native: {code: 'unsupported-os-command', line: 24, token: 'needs hosted file I/O'},
         other: {code: 'unsupported-graphics-target', line: 2, token: 'graphics host'}}]
 ]);
-// The one SDL fixture whose refusal differs between the native and board profiles.
+// The fixtures with explicit compiler diagnostics still require SDL for reference execution.
 graphicsFiles.set('examples/compiler/interactive-os-commands.bas', 2);
+graphicsFiles.set('examples/compiler/interactive-function-key.bas', 3);
 const pinFiles = new Set([
     ...['8051', 'esp8266', 'microbit-breakout', 'microbit', 'nano', 'pico', 'stc15', 'stm32']
         .map(name => `examples/board-targets/${name}.bas`),

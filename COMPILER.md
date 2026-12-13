@@ -1104,6 +1104,14 @@ next carriage return. TouchIDE uses this to write the records that seed a
 new binary file.
 [Binary save evidence](validation/ide-rest-20261204/README.md#wasm-binary-save-template)
 
+`PTR(string$)` addresses the currently stored string bytes on both WASM
+targets. Read one byte with `?` or a signed little-endian word with `!`.
+A view expires when the last compiled reference to that string is released.
+Word reads fill their high bytes with zeros when the read reaches the end
+of a string. TouchIDE and SDLIDE use this form to read line numbers from
+tokenized records.
+[WASM string byte view evidence](validation/ide-memory-20261204/README.md#wasm-string-byte-views)
+
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

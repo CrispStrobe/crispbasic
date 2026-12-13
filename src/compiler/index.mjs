@@ -21,7 +21,8 @@ import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
 import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
-    wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime} from './wasm-memory.mjs';
+    wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime, wasmTextHeapRuntime,
+    wasmStringViewRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -112,6 +113,12 @@ const webDisplayVariables = new Map([
     ['@pany%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 1]],
     ['@zoom%', [GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_GET, GRAPHICS_OPERATIONS.DISPLAY_TRANSFORM_SET, 2]]
 ]);
+const wasmTextHeapCalls = {
+    SDL_GetClipboardText: ['clipboard', 0],
+    SDL_malloc: ['allocate', 1],
+    SDL_free: ['free', 1],
+    SDL_memcpy: ['copy', 3]
+};
 const webStartupCalls = new Map([
     ['SDL_SetWindowTitle', GRAPHICS_OPERATIONS.WINDOW_TITLE],
     ['SDL_GetPerformanceCounter', GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER],
@@ -704,7 +711,8 @@ function expressionTypes(node, functionTypes = null) {
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address'].includes(node.kind)) return NUMBER_RESULT;
+        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address',
+        'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
@@ -937,6 +945,26 @@ class Parser {
             this.i += 2;
             return this.webPaletteWord(t, {kind: 'number', value: '0', t});
         }
+        if (this.wasmTarget && !this.guest && next?.kind === 'operator') {
+            if (t.value === '$' && next.value === '$' && next.line === t.line && next.column === t.column + 1) {
+                this.i += 2;
+                this.hasWasmTextHeap = true;
+                return {kind: 'wasm-memory-value', type: 130, address: this.primary(), t, endLine: this.tokens[this.i - 1].line};
+            }
+            const name = this.tokens[this.i + 2], after = this.tokens[this.i + 3];
+            if (t.value === '!' && next.value === '^' && name?.kind === 'name' && name.value.endsWith('%%') &&
+                !/^(?:PROC|FN)/.test(name.value) &&
+                !(after?.kind === 'operator' && ['(', '{', '.', '!', '?'].includes(after.value))) {
+                this.i += 2;
+                this.hasWasmStaticWords = true;
+                return {kind: 'wasm-low-word', variable: this.variable(), t};
+            }
+        }
+        if (this.wasmTarget && !this.guest && t.value === '?') {
+            this.i++;
+            this.hasWasmStringViews = true;
+            return {kind: 'wasm-memory-value', type: 1, address: this.primary(), t, endLine: this.tokens[this.i - 1].line};
+        }
         if (this.wasmTarget && (t.value === '!' || t.value === '$' && !(next?.kind === 'operator' && next.value === '$'))) {
             this.i++;
             const type = t.value === '!' ? 4 : 128;
@@ -955,14 +983,16 @@ class Parser {
     }
     memoryInfix(variable) {
         const t = this.token, base = this.tokens[this.i - 1];
-        if (this.wasmTarget && !this.guest && this.is('!') && variable.kind === 'variable' &&
+        if (this.wasmTarget && !this.guest && (this.is('!') || this.is('?')) && variable.kind === 'variable' &&
             variable.indices === null && variable.name.endsWith('%%') &&
             base.line === t.line && base.column + base.value.length === t.column) {
             this.i++;
+            const type = t.value === '!' ? 4 : 1;
             this.hasWasmStaticWords = true;
+            if (type === 1) this.hasWasmStringViews = true;
             this.hasWasmInfixWords = true;
             const offset = this.primary();
-            return {kind: 'wasm-memory-value', type: 4, base: variable, offset, t, endLine: this.tokens[this.i - 1].line};
+            return {kind: 'wasm-memory-value', type, base: variable, offset, t, endLine: this.tokens[this.i - 1].line};
         }
         return parseRawInfix(this, variable);
     }
@@ -1433,6 +1463,12 @@ class Parser {
     osCli(t) {
         const value = this.expression();
         const prefix = stringPrefix(value);
+        // SDLIDE builds this desktop print command on several platforms.
+        // The WASM interpreter's RUN path takes JavaScript, and never
+        // supplies a local printer process. Report that missing capability
+        // here without handing the generated text to either host service.
+        if (this.wasmTarget && prefix && /^ *RUN +lp +-c +"/i.test(prefix.text))
+            return {kind: 'wasm-print-unavailable', value, t};
         if (prefix?.complete && !prefix.text.includes('\0')) {
             const cr = prefix.text.indexOf('\r');
             return this.osCommand(t, cr < 0 ? prefix.text : prefix.text.slice(0, cr));
@@ -1607,19 +1643,25 @@ class Parser {
             if (setting) {
                 this.expect(',');
                 args.push(this.expression());
+                this.expect(',');
+                this.webSysMarker('@memhdc%', first.value);
+            } else if (this.take(',')) {
+                this.webSysMarker('@memhdc%', first.value);
             }
-            this.expect(',');
-            this.webSysMarker('@memhdc%', first.value);
             const variables = this.sysDestination(first.value);
             if (!this.endStatement())
                 this.error(`unexpected argument to SYS "${first.value}"`, this.token, 'unsupported-sys-call');
             const operation = setting ? GRAPHICS_OPERATIONS.WINDOW_FULLSCREEN : GRAPHICS_OPERATIONS.WINDOW_FLAGS;
             this.webGraphics(t, operation);
-            return {kind: 'graphics-command', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
+            return {kind: 'graphics-command', operation, args, variables, unsignedWide: !setting,
+                t, endLine: this.tokens[this.i - 1].line};
         }
         if (this.wasmTarget && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1]) &&
             ['SDL_CaptureMouse', 'SDL_SetClipboardText', 'SDL_HasClipboardText'].includes(first.value))
             return this.webMouseClipboardSys(t, first.value);
+        if (this.wasmTarget && !this.guest && first.kind === 'string' &&
+            this.sysNameEnd(this.tokens[this.i + 1]) && Object.hasOwn(wasmTextHeapCalls, first.value))
+            return this.webTextHeapSys(t, first.value);
         const startup = this.wasmTarget && first.kind === 'string' && webStartupCalls.get(first.value);
         if (startup && this.sysNameEnd(this.tokens[this.i + 1])) return this.webStartupSys(t, first, startup);
         this.sysRoute(t);
@@ -1654,6 +1696,24 @@ class Parser {
         if (this.token.kind !== 'sysvar' || this.token.value !== name)
             this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
         this.i++;
+    }
+    webTextHeapSys(t, name) {
+        this.i++;
+        const [operation, count] = wasmTextHeapCalls[name], args = [];
+        for (let i = 0; i < count; i++) {
+            this.expect(',');
+            const argument = this.expression(), type = expressionTypes(argument, this.functionTypes);
+            const string = operation === 'copy' && i === 1;
+            if (type === (string ? NUMBER_RESULT : STRING_RESULT))
+                this.error(`SYS "${name}" argument ${i + 1} needs ${string ? 'a BASIC string' : 'a number'} on WASM`,
+                    argument.t, 'unsupported-sys-call');
+            args.push(argument);
+        }
+        const variables = this.sysDestination(name);
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        this.hasWasmTextHeap = true;
+        return {kind: 'wasm-text-heap-call', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
     }
     webMouseClipboardSys(t, name) {
         this.i++;
@@ -1868,6 +1928,17 @@ class Parser {
                 this.i += 4;
                 this.hasWasmProgramText = true;
                 return {kind: 'wasm-routine-text-address', offset, t, endLine: close.line};
+            }
+        }
+        if (!this.dataExpression && this.wasmTarget && !this.guest && this.is('PTR') &&
+            this.tokens[this.i + 1]?.value === '(') {
+            const name = this.tokens[this.i + 2];
+            if (name?.kind === 'name' && name.value.endsWith('$') && !/^(?:PROC|FN)/.test(name.value)) {
+                this.i += 2;
+                const variable = this.variable();
+                const close = this.expect(')');
+                this.hasWasmStringViews = true;
+                return {kind: 'wasm-string-address', variable, t, endLine: close.line};
             }
         }
         if (!this.dataExpression && t.kind === 'keyword' && t.value === 'PTR' && this.tokens[this.i + 1]?.value === '(')
@@ -4495,6 +4566,13 @@ class Generator {
                 return this.temp(`cb_integer_value(cb_wasm_directory_address(${e.data ? 1 : 0}))`);
             case 'wasm-routine-text-address':
                 return this.temp(`cb_integer_value(CB_WASM_PROGRAM_TEXT_BASE + ${e.offset})`);
+            case 'wasm-low-word':
+                return this.temp(`cb_integer_value(cb_as_int32(${this.expression(e.variable)}))`);
+            case 'wasm-string-address': {
+                const pointer = this.pointer(e.variable, {readArray: true});
+                if (this.parser.hasContinuations) this.sourceLine(e.endLine);
+                return this.temp(`cb_integer_value(cb_wasm_string_address(${pointer}))`);
+            }
             case 'wasm-array-element-address': {
                 const owner = {};
                 const element = this.pointer(e.variable, {readArray: true, arrayOut: owner});
@@ -4504,7 +4582,9 @@ class Generator {
             case 'wasm-accumulator-pair':
                 return this.temp('cb_integer_value(CB_WASM_LINE_BUFFER * INT64_C(4294967296) + CB_WASM_ACCUMULATOR)');
             case 'wasm-memory-value': {
-                const read = e.type === 4 ? 'cb_wasm_word_peek' : e.programText ? 'cb_wasm_program_text_read'
+                const read = e.type === 1 ? 'cb_wasm_string_view_byte' : e.type === 4 ? 'cb_wasm_word_peek'
+                    : e.type === 130 ? 'cb_wasm_text_heap_peek'
+                    : e.programText ? 'cb_wasm_program_text_read'
                     : this.parser.hasWasmProgramText ? 'cb_wasm_program_or_directory_read' : 'cb_wasm_string_peek';
                 return this.temp(`${read}(${this.wasmMemoryAddress(e)})`);
             }
@@ -5453,6 +5533,29 @@ class Generator {
                 this.emit('cb_fail("Not in a function");');
                 break;
             }
+            case 'wasm-text-heap-call': {
+                const owner = s.args.length ? this.pendingExpressionValues(s.args.length) : null;
+                const args = s.args.map((argument, index) => {
+                    const value = this.expression(argument);
+                    this.stageExpressionValue(owner, index, value);
+                    return value;
+                });
+                this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                const result = this.fresh('heap_result');
+                this.emit(`const int64_t ${result} = cb_wasm_text_heap_${s.operation}(${args.join(', ')});`);
+                for (const arg of args) this.emit(`cb_release(${arg});`);
+                this.consumedExpressionValues(owner);
+                if (s.variables.length) this.emit(`cb_set(${this.pointer(s.variables[0])}, cb_integer_value(${result}));`);
+                else this.emit(`(void)${result};`);
+                break;
+            }
+            case 'wasm-print-unavailable': {
+                const message = 'Printing is unavailable in this browser host';
+                this.emit(`cb_release(${this.expression(s.value)});`);
+                this.sourceLine(s.t.line);
+                this.emit(`cb_basic_error(255, cb_string_value((const unsigned char *)${cstring(message)}, ${message.length}));`);
+                break;
+            }
             case 'graphics-command': {
                 if (s.constantResult !== undefined) {
                     if (s.discardedValue) this.emit(`cb_release(${this.expression(s.discardedValue)});`);
@@ -5479,7 +5582,7 @@ class Generator {
                     let value = `${result}[0]`;
                     if (s.variables[0].name.endsWith('%%')) {
                         if (s.wide) value = `(int64_t)${result}[1] * INT64_C(4294967296) + (uint32_t)${result}[0]`;
-                        // BBCSDL's WASM guicall() returns unsigned size_t.
+                        // BBCSDL's WASM GUI calls and SDL window flags return unsigned words.
                         else if (s.unsignedWide) value = `(uint32_t)${result}[0]`;
                     }
                     this.emit(`cb_set(${target}, cb_integer_value(${value}));`);
@@ -6249,10 +6352,15 @@ class Generator {
             }
             case 'raw-store':
                 if (s.target.kind === 'guest-peek') guestStore(this, s);
+                else if (s.target.kind === 'wasm-low-word')
+                    this.error('use ordinary assignment to write the 64-bit variable', s.target.t, 'unsupported-memory-profile');
                 else if (s.target.kind === 'wasm-memory-value') {
+                    if (s.target.type === 1)
+                        this.error('WASM BASIC string byte views are read-only', s.target.t, 'unsupported-memory-profile');
                     if (s.target.programText)
                         this.error('tokenized program text is read-only', s.target.t, 'unsupported-memory-profile');
-                    const address = this.fresh('wasm_address'), kind = s.target.type === 4 ? 'word' : 'string';
+                    const address = this.fresh('wasm_address'), kind = s.target.type === 4 ? 'word'
+                        : s.target.type === 130 ? 'text_heap' : 'string';
                     this.emit(`int64_t ${address} = ${this.wasmMemoryAddress(s.target)};`);
                     if (this.parser.hasWasmArrayDescriptors && s.op === '=' && kind === 'word' &&
                         s.value.kind === 'wasm-memory-value' && s.value.type === 4) {
@@ -7205,7 +7313,7 @@ typedef long double cb_real;
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
-                parser.hasWasmArrayDescriptors).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmArrayDescriptors, parser.hasWasmStringViews).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7226,7 +7334,8 @@ typedef long double cb_real;
             (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
             (wasmTarget && (parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
-                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText) ? '\n' + wasmMemoryLayout : '') +
+                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText || parser.hasWasmTextHeap ||
+                parser.hasWasmStringViews) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
@@ -7240,9 +7349,11 @@ typedef long double cb_real;
             (parser.hasSystemStrings ? '\n' + systemStringRuntime : '') +
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmProgramText ? '\n' + wasmProgramTextRuntime(tokenizedProgram.bytes, parser.hasWasmDirectoryMemory) : '') +
+            (parser.hasWasmTextHeap ? '\n' + wasmTextHeapRuntime : '') +
+            (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
-                parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords) : '') +
+                parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords, parser.hasWasmStringViews) : '') +
             (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
             (parser.hasWasmAccumulatorLocals ? '\n' + wasmAccumulatorLocalsRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +
@@ -7262,7 +7373,8 @@ typedef long double cb_real;
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
-                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
+                parser.hasWasmAccumulatorLocals || parser.hasWasmProgramText || parser.hasWasmTextHeap ||
+                parser.hasWasmStringViews ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             ...(parser.webGraphicsRevision ? {graphicsRevision: parser.webGraphicsRevision} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),

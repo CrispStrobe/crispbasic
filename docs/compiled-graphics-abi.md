@@ -75,7 +75,7 @@ its own documented device behavior.
 | 59 | `@hwo% = 0` (SDL web) | none | none |
 | 60 | `@panx%`, `@pany%`, `@zoom%` (SDL web) | field, 0 for pan x, 1 for pan y, 2 for zoom | signed 32-bit view of the selected slot |
 | 61 | `@panx% =`, `@pany% =`, `@zoom% =` (SDL web) | field and signed 32-bit assignment | none |
-| 62 | `SYS "SDL_GetWindowFlags", @hwnd%, @memhdc%` (SDL web) | none | SDL window flags |
+| 62 | `SYS "SDL_GetWindowFlags", @hwnd% [, @memhdc%]` (SDL web) | none | SDL window flags |
 | 63 | `SYS "SDL_SetWindowFullscreen", @hwnd%, flag%, @memhdc%` (SDL web) | fullscreen flag | zero, matching the WASM interpreter wrapper |
 | 64 | Read supported scalar VDU field (SDL web) | field byte offset | unsigned byte or signed 32-bit value |
 | 65 | Write supported scalar VDU field (SDL web) | field byte offset and value | none |
@@ -623,10 +623,11 @@ use its operation-22 provider for these variables.
 
 ## SDL web window controls and VDU fields (revision 10, operations 62–65)
 
-Both window statements take the literal `@hwnd%` and `@memhdc%` markers.
-The renderer supplies its window and runs the call on the SDL main thread.
-Either statement accepts an optional scalar integer `TO` destination.
-`SDL_GetWindowFlags` returns the renderer's SDL flags.
+Both window statements take the literal `@hwnd%` marker. The fullscreen
+setter also requires `@memhdc%`. The renderer supplies its window and runs
+the call on the SDL main thread. Either statement accepts an optional
+scalar integer `TO` destination. `SDL_GetWindowFlags` returns an unsigned
+word in a `%%` destination and a signed word in a `%` destination.
 `SDL_SetWindowFullscreen` requests browser fullscreen for a nonzero flag
 and exits it for zero. Its zero result reports that the call was issued.
 Entering fullscreen requires browser user activation, and the browser
@@ -826,6 +827,12 @@ A `%` destination receives the signed word either way.
 Both reproduce the pinned BBCSDL web wrappers directly in the compiled
 program. They make no renderer or browser clipboard requests.
 [Headless comparison](../validation/ide-sys-20261204/README.md#sdlide-web-mouse-capture-and-clipboard-status)
+
+`SDL_GetClipboardText` creates a one-byte, NUL-terminated allocation in the
+compiled program. TouchIDE’s private clipboard uses the same program-owned
+memory through `SDL_malloc`, `SDL_memcpy` from BASIC strings, `$$` and
+`SDL_free`. These operations use logical addresses and check allocation
+bounds. [Clipboard buffer evidence](../validation/ide-sys-20261204/README.md#wasm-clipboard-buffers)
 
 ## SDL web window identity comparison
 
