@@ -8,6 +8,13 @@ replace shared SC/EM/W64 tasks or add commitments to another repository.
 The [IDE build guide](ide-build-status.md) covers interpreter-backed packaging;
 this document scopes independent BASIC-to-C compilation of the original IDE.
 
+The [compiled application roadmap](../COMPILED-APP-ROADMAP.md) generalizes the
+IDE's in-process host work into an app SDK and packages for desktop, Android,
+iOS and the web. It replaces the fixed interpreted dispatcher for its AOT
+profile and gives ordinary applications their own acceptance fixtures.
+P20 retains unchanged-IDE compatibility; it is not a requirement that every
+mobile app or generic app exporter support the IDEs' native host calls.
+
 ## Starting point and acceptance rules
 
 The [source lock](../ide/upstream.lock.json) pins unchanged SDLIDE and TouchIDE
