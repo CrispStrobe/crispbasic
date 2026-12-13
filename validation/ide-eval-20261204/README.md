@@ -159,8 +159,10 @@ after an error.
 
 On both WASM targets, `!332` reads the logical accumulator address and
 literal `]332` packs that address and the adjacent line-buffer address.
-The guarded `$` read uses the compiler's tokenised snapshot. The browser
-memory profile still excludes accumulator writes and `LOCAL $$`.
+The guarded `$` read uses the compiler's tokenised snapshot.
+`LOCAL $$address` at the accumulator base scopes that snapshot to the
+routine and restores it on normal return. Ordinary accumulator writes
+remain outside the compiled memory profile.
 [Browser evidence](../ide-memory-20261204/README.md#wasm-eval-accumulator)
 
 ### Display variables (op 22, sub-operations 3 and 4)

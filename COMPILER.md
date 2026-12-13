@@ -1087,6 +1087,9 @@ The read-only `!332` slot yields the logical string accumulator address.
 Literal `]332` combines it with the adjacent logical line-buffer address.
 A guarded `IF EVAL(...) v$ = $(address)` can read the tokenised text from
 the accumulator after an evaluation that left it intact.
+`LOCAL $$address` inside a procedure or function can save that snapshot
+when the address is the logical accumulator base. A normal return restores
+the caller's snapshot, including after a timer interrupts a guarded read.
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries

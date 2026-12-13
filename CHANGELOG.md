@@ -28,8 +28,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   Support SDLIDE's browser window title, performance counter and render-scale
   quality hint. The WASM compiler also supports the IDE tokeniser's
   guarded read of the string accumulator after `EVAL`, aligned SDL
-  palette reads and writes, and selected VDU status bytes. SDLIDE's
-  unchanged-source audit reaches `LOCAL $$Accs%%` at 1090:27.
+  palette reads and writes, and selected VDU status bytes. The timer
+  routine can save and restore the guarded accumulator with `LOCAL $$Accs%%`.
+  SDLIDE's unchanged-source audit reaches `SDL_CaptureMouse` at 1270:14.
 - Exercise mixed byte and record writes across the native interpreter and
   compiled C, with exact comparisons after exchanging and updating files.
 

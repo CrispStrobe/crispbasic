@@ -112,7 +112,7 @@ test('WASM emits a guarded string-accumulator read and limits its doubleword loo
         assert.match(c, /CB_WASM_LINE_BUFFER \* INT64_C\(4294967296\) \+ CB_WASM_ACCUMULATOR/);
         assert.match(c, /cb_eval_window = cb_eval_serial == cb_eval_guard;/);
         assert.doesNotMatch(c, /#define CB_HAS_RAW_MEMORY/);
-        for (const outside of ['PRINT ]336\n', ']332 = 0\n', 'PROCtimer\nEND\nDEF PROCtimer : LOCAL $$!332 : ENDPROC\n'])
+        for (const outside of ['PRINT ]336\n', ']332 = 0\n', 'PROCtimer\nEND\nDEF PROCtimer : LOCAL $!332 : ENDPROC\n'])
             assert.throws(() => compileSource(outside, {target}),
                 error => error instanceof CompileError && error.code === 'unsupported-memory-profile');
     }

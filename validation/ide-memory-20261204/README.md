@@ -412,3 +412,22 @@ and after it finishes.
 The unchanged SDLIDE audit passes the palette statements at 461 and 478
 and the VDU read at 927. Its next refusal is `LOCAL $$Accs%%` at 1090:27
 on both WASM targets. TouchIDE's string-array address at 492:7 is unchanged.
+
+### WASM LOCAL accumulator
+
+`LOCAL $$address` in a procedure or function accepts the accumulator base
+read via `!332`. It saves the readable `EVAL` snapshot, clears it for the
+callee and restores it on a normal return. BBCSDL's `$$` terminates at the
+first NUL. The compiled profile restores only snapshots whose bytes are
+intact through the CR used by the guarded read. Error unwinding discards
+abandoned saves. A different address raises BASIC error 8.
+
+The scripted WASM test delivers a timer between the outer `EVAL` condition
+and its guarded assignment. The timer and a nested procedure each evaluate
+different text under their own `LOCAL $$`. Both execution routes read back
+the three expected tokenised strings and resume the outer statement.
+The headless SDL memory case also compares a routine using `LOCAL $$`
+against the pinned interpreter.
+
+The unchanged SDLIDE audit passes `LOCAL $$Accs%%` at 1090:27 and first
+refuses `SDL_CaptureMouse` at 1270:14 on both WASM targets.

@@ -47,6 +47,57 @@ static int64_t cb_wasm_address(cb_value value) {
 }
 `;
 
+export const wasmAccumulatorLocalsRuntime = String.raw`
+#ifdef CB_HAS_EVAL
+typedef struct {
+    size_t length;
+    unsigned long serial, guard;
+    int window;
+    unsigned char bytes[];
+} cb_wasm_saved_accumulator;
+
+static void cb_wasm_restore_accumulator(void *saved) {
+    cb_wasm_saved_accumulator *state = saved;
+    if (state->length) memcpy(cb_eval_accs, state->bytes, state->length);
+    cb_eval_snapshot = state->length;
+    cb_eval_serial = state->serial;
+    cb_eval_guard = state->guard;
+    cb_eval_window = state->window;
+    free(state);
+}
+#endif
+
+static void cb_wasm_local_accumulator(cb_scope_record **scope, cb_value operand) {
+    if (operand.string) {
+        cb_release(operand);
+        cb_basic_error(6, cb_string_value((const unsigned char *)"Type mismatch", 13));
+    }
+    if (cb_as_int64(operand) != CB_WASM_ACCUMULATOR)
+        cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+#ifdef CB_HAS_EVAL
+    /* BBCSDL's LOCAL $$ saves through the first NUL. Only an intact,
+     * readable EVAL snapshot is visible in the compiled memory profile. */
+    const size_t length = memchr(cb_eval_accs, 0, cb_eval_snapshot) ? 0 : cb_eval_snapshot;
+    cb_wasm_saved_accumulator *saved = cb_allocate(sizeof *saved + length);
+    cb_scope_record *record = cb_allocate(sizeof *record);
+    saved->length = length;
+    saved->serial = cb_eval_serial;
+    saved->guard = cb_eval_guard;
+    saved->window = cb_eval_window;
+    if (length) memcpy(saved->bytes, cb_eval_accs, length);
+    record->array = 9;
+    record->address = saved;
+    record->next = *scope;
+    *scope = record;
+    cb_eval_accs[0] = 0;
+    cb_eval_snapshot = 0;
+    cb_eval_window = 0;
+#else
+    (void)scope;
+#endif
+}
+`;
+
 export const wasmMemoryProfileRuntime = String.raw`
 /* Pinned BBCSDL WASM layout, bin/wasm/bbcsdl.h and include/version.h.
  * PAGE starts above the accumulator and working buffers. HIMEM tracks

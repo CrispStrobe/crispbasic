@@ -147,6 +147,47 @@ test('events queued during WAIT run before the next statement', options, async t
     assert.equal(run.stdout, '         1\n         1\n');
 });
 
+test('LOCAL $$ restores the guarded WASM EVAL snapshot after a timer runs', options, async t => {
+    const source = lines('ON TIME PROCtimer : RETURN',
+        'IF EVAL("@platform%:PRINT 7") THEN', 'outer$=$(!332)', 'ENDIF',
+        'PRINT RIGHT$(outer$,1);RIGHT$(middle$,1);RIGHT$(inner$,1);":";ticks%', 'END',
+        'DEF PROCtimer', 'LOCAL $$!332',
+        'IF EVAL("1:PRINT 8") middle$=$(!332)', 'PROCinner(!332)', 'ticks%+=1', 'ENDPROC',
+        'DEF PROCinner(ptr%%)', 'LOCAL $$ptr%%',
+        'IF EVAL("1:PRINT 9") inner$=$(!332)', 'ENDPROC');
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {bytes} = await compile(t, source, target);
+        const clockGate = new Int32Array(new SharedArrayBuffer(4));
+        const run = await both(bytes, (operation, args, host) => {
+            if (operation === GRAPHICS_OPERATIONS.HOST_TEXT && args[0] === 6) {
+                host.fire(GRAPHICS_EVENT_KINDS.TIME, WM_TIMER);
+                // Advance the clock by a full polling interval after EVAL
+                // has begun. The timer then arrives at the guarded statement.
+                Atomics.wait(clockGate, 0, 0, 20);
+                return [4, 1, 0];
+            }
+        });
+        assert.equal(run.exitCode, 0, run.stderr);
+        assert.equal(run.stdout, '789:1\n');
+    }
+});
+
+test('a trapped error discards a WASM LOCAL accumulator frame', options, async t => {
+    const {bytes} = await compile(t, lines('ON ERROR PRINT ERR : END', 'PROCfail(!332)', 'END',
+        'DEF PROCfail(ptr%%)', 'LOCAL $$ptr%%', 'n%=EVAL("1")', 'ERROR 42,"discard"', 'ENDPROC'));
+    const run = await both(bytes);
+    assert.equal(run.exitCode, 0, run.stderr);
+    assert.equal(run.stdout.trim(), '42');
+});
+
+test('the WASM LOCAL accumulator rejects other addresses even without EVAL', options, async t => {
+    const {bytes} = await compile(t, lines('ON ERROR PRINT ;ERR : END', 'PROCtry(0)', 'PRINT "unexpected return"', 'END',
+        'DEF PROCtry(ptr%%)', 'LOCAL $$ptr%%', 'ENDPROC'));
+    const run = await both(bytes);
+    assert.equal(run.exitCode, 0, run.stderr);
+    assert.equal(run.stdout, '8\n');
+});
+
 test('a statement loop observes events without any other request', options, async t => {
     const {bytes} = await compile(t, lines('n%=0', 'ON TIME n%+=1 : RETURN', 'REPEAT UNTIL n%>=3', 'PRINT "done"'));
     const run = await both(bytes, (operation, args, host) => {

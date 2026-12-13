@@ -137,7 +137,14 @@ IF EVAL("1RECTANGLERECTANGLE:"+a$) THEN
 a$ = $(!332+4)
 ENDIF
 PRINT a$
+PROCaccumulator(!332)
 END
+DEF PROCaccumulator(ptr%%)
+LOCAL $$ptr%%
+a$="PRINT 2"
+IF EVAL("1RECTANGLERECTANGLE:"+a$) a$=$(ptr%%+4)
+PRINT ;ASC(a$);":";LEN(a$)
+ENDPROC
 `);
 const sortCase = 'locked directory sort and EVAL match the SDL interpreter';
 const sortFixture = 'directory-sort-eval';
@@ -1013,7 +1020,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const expected = await finished(reference);
         const output = Buffer.from(expected.stdout).toString('latin1');
         assert.equal(output, ['33554432:100', '16777216:-1', '-1024:7:255', '0:0:0:2314', '8', '-1:-1',
-            '[/tmp/touchide-probe/]:-1:-1', '33554432:-1', '-1:-1:65536', '241:3', 'x=1:y=2', ''].join('\r\n'));
+            '[/tmp/touchide-probe/]:-1:-1', '33554432:-1', '-1:-1:65536', '241:3', 'x=1:y=2', '241:3', ''].join('\r\n'));
         await bounded(reference.evaluate(() => disposeDisplay()), 'BASIC memory reference disposal');
 
         const page = await open(t, fixture);

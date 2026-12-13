@@ -20,7 +20,8 @@ import {prepareAssembly, parseAssemblyItem, guestStatement, parseGuestMemory, pa
 import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
-import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime} from './wasm-memory.mjs';
+import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
+    wasmAccumulatorLocalsRuntime} from './wasm-memory.mjs';
 import {LIBRARY_LINE_BASE, libraryUnitOf, linkLibraries, selectSegments, LinkRetry, installKey, libraryFileName} from './linkage.mjs';
 
 // The units of the program being compiled, so that a diagnostic at a linked
@@ -3460,6 +3461,16 @@ class Parser {
                 return {kind: 'local', variables: [{kind: 'local-data', t: dt}], t};
             }
             do {
+                if (!isPrivate && this.wasmTarget && !this.guest && this.is('$')) {
+                    const first = this.token, second = this.tokens[this.i + 1];
+                    if (second?.kind === 'operator' && second.value === '$' &&
+                        second.line === first.line && second.column === first.column + 1) {
+                        this.i += 2;
+                        this.hasWasmAccumulatorLocals = true;
+                        variables.push({kind: 'local-wasm-accumulator', address: this.primary(), t: first});
+                        continue;
+                    }
+                }
                 if (!isPrivate && this.token.kind === 'operator' && rawUnaryOperators.has(this.token.value)) {
                     variables.push({kind: 'raw-local', target: parseRawUnary(this), t: this.token});
                     continue;
@@ -5959,6 +5970,11 @@ class Generator {
                         this.emit('cb_local_size(&cb_scope, &cb_data_pos);');
                         continue;
                     }
+                    if (v.kind === 'local-wasm-accumulator') {
+                        if (this.loops.length) this.emit('cb_fail("Not in a FN or PROC");');
+                        else this.emit(`cb_wasm_local_accumulator(&cb_scope, ${this.expression(v.address)});`);
+                        continue;
+                    }
                     if (v.kind === 'raw-local') {
                         if (v.target.kind === 'web-vdu-field')
                             this.emit(`cb_local_web_vdu(&cb_scope, ${v.target.offset});`);
@@ -7053,7 +7069,7 @@ typedef long double cb_real;
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
-            runtime(parser.hasWebVduLocals).replace(/\blong double\b/g, 'cb_real') +
+            runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7073,7 +7089,8 @@ typedef long double cb_real;
             (parser.hasCrispLibPopcount16 ? '\n#include "bindings/basic/popcount16-rich.h"\n' : '') +
             (parser.hasCrispLibCRC16 ? '\n#include "bindings/basic/rich.h"\n' : '') +
             (parser.hasFileIO ? '\n' + fileIORuntime.replace(/\blong double\b/g, 'cb_real') + fileGetRuntime : '') +
-            (wasmTarget && (parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory) ? '\n' + wasmMemoryLayout : '') +
+            (wasmTarget && (parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
+                parser.hasWasmAccumulatorLocals) ? '\n' + wasmMemoryLayout : '') +
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
@@ -7087,6 +7104,7 @@ typedef long double cb_real;
             (parser.hasWasmDirectoryMemory ? '\n' + wasmDirectoryRuntime : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory) : '') +
             (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
+            (parser.hasWasmAccumulatorLocals ? '\n' + wasmAccumulatorLocalsRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +
             (debug ? '\n' + debugRuntime(target, assembler).replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
@@ -7103,7 +7121,8 @@ typedef long double cb_real;
             ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
-            ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
+            ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||
+                parser.hasWasmAccumulatorLocals ? {memoryProfile: wasmTarget ? 2 : 1} : {}),
             ...(parser.hasSys ? {sysProvider: 'native-sdl', graphicsRevision: 5} : {}),
             ...(parser.webGraphicsRevision ? {graphicsRevision: parser.webGraphicsRevision} : {}),
             ...(parser.rawMemoryToken ? {rawMemory: true} : {}),
