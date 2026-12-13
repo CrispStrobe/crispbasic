@@ -61,6 +61,22 @@ test('the provider table is closed and names each refused function', () => {
         assert.ok(['call', 'absent', 'refused'].includes(entry.kind), name);
 });
 
+test('only known missing Android SYS names are admitted without a WASM provider', () => {
+    const guarded = 'IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO c% ELSE c%=1\nPRINT c%\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {c, metadata} = compileSource(guarded, options);
+        assert.match(c, /cb_integer_value\(INT64_C\(51\)\)/);
+        assert.doesNotMatch(c, /^#define CB_(GRAPHICS_HOST|HAS_SYS) 1$/m);
+        assert.equal(metadata.sysProvider, undefined);
+        refusal('PRINT SYS("SDL_IsChromebook" + "")\n', options, 'unsupported-sys-call', 1, 7);
+        refusal('SYS "SDL_AndroidGetActivity"+""\n', options, 'unsupported-sys-call', 1, 1);
+        refusal('PRINT SYS("SDL_GetPlatform")\n', options, 'unsupported-sys-call', 1, 7);
+    }
+    refusal(guarded, {target: 'native'}, 'unsupported-sys-call', 1, 4);
+    assert.equal(compileSource(guarded, native).metadata.sysProvider, 'native-sdl');
+});
+
 test('arguments that point into the compiled program, wrong kinds and other destinations are refused by name', () => {
     refusal('SYS "SDL_memcpy", ^x%, 0, 4\n', native, 'unsupported-sys-call', 1, 19, /SYS "SDL_memcpy" argument 1 passes an address in the compiled program's memory/);
     refusal('a$="x"\nSYS "SDL_memcpy", 0, PTR(a$), 4\n', native, 'unsupported-sys-call', 2, 22, /argument 2 passes PTR\(\)/);

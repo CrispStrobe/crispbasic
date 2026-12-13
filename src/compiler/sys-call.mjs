@@ -122,6 +122,13 @@ export function sysProvider(name) {
     return typeof name === 'string' && Object.hasOwn(SYS_PROVIDERS, name) ? SYS_PROVIDERS[name] : null;
 }
 
+// The native Android SDL backend supplies these names. Both WASM hosts lack it.
+const wasmMissingSymbols = new Set(['SDL_IsChromebook', 'SDL_AndroidGetActivity', 'SDL_AndroidGetJNIEnv']);
+
+export function wasmMissingSysSymbol(name) {
+    return wasmMissingSymbols.has(name);
+}
+
 // Operation 22 payload: one sub-operation byte, then its fields. All
 // integers are little-endian. Replies carry two signed 32-bit words: the
 // low and high halves of a 64-bit value.

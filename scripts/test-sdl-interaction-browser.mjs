@@ -30,6 +30,17 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+sources.set('sys-android-probes', `chromebook%=0:side%=0
+IF SYS("SDL_IsChromebook") SYS "SDL_IsChromebook" TO chromebook%
+PRINT ;chromebook%;":";SYS("SDL_AndroidGetActivity");":";SYS("SDL_AndroidGetJNIEnv")
+ON ERROR PRINT ;ERR;":";REPORT$;":";side% : END
+SYS "SDL_IsChromebook", FNside TO chromebook%
+PRINT "unexpected call"
+END
+DEF FNside
+side%+=1
+=0
+`);
 sources.set('event-timer-progress', `n%=0:depth%=0:peak%=0
 ON TIME PROCtick : RETURN
 FOR i%=1 TO 3
@@ -608,6 +619,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'completed display disposal');
         released(record.cleanup, 'completed os-commands');
         await bounded(reference.evaluate(() => disposeDisplay()), 'reference display disposal');
+
+        const probeReference = await open(t, 'sys-android-probes', {reference: true});
+        let expectedProbe;
+        try {
+            expectedProbe = await finished(probeReference);
+        } catch (cause) {
+            record.sysAndroidProbes = await probeReference.evaluate(() => ({
+                output: String.fromCharCode(...byteOutput()), messages: runtimeMessages
+            }));
+            throw cause;
+        }
+        const probe = await open(t, 'sys-android-probes');
+        await probe.evaluate(target => run(target), target);
+        const actualProbe = await finished(probe);
+        const expectedOutput = Buffer.from(expectedProbe.stdout).toString('latin1');
+        assert.equal(expectedOutput, '0:0:0\r\n51:No such system call:0\r\n');
+        assert.deepEqual(actualProbe.stdout, expectedProbe.stdout);
+        assert.deepEqual(actualProbe.requests, []);
+        record.sysAndroidProbes = {output: expectedOutput, graphicsRequests: actualProbe.requests.length};
+        released(await bounded(probe.evaluate(() => disposeDisplay()), 'SYS probe disposal'), 'SYS Android probes');
+        await bounded(probeReference.evaluate(() => disposeDisplay()), 'SYS probe reference disposal');
     });
 
     verify(`${target} cancellation releases blocked input timing sound and readback requests`, async (record, t) => {

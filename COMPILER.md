@@ -1096,6 +1096,10 @@ The hosted compiler implements a subset of [run-time EVAL](validation/ide-eval-2
 [raw memory](validation/ide-memory-20261204/README.md), [SYS calls](validation/ide-sys-20261204/README.md),
 [OS commands](validation/ide-oscmd-20261204/README.md) and [CHAIN/RUN](validation/ide-chain-20261204/README.md).
 Each linked contract identifies the required target, options and supported operations.
+Both WASM targets also support literal probes for the three absent SDL
+Android symbols. They return zero, and a direct call raises error 51 before
+evaluating its arguments. [Supported names and behavior](validation/ide-sys-20261204/README.md#absent-android-symbols-on-wasm)
+
 The native memory profile accepts inline `OPT` and `NOP` in a single
 physical record. For multi-record assembly, select `--assembler nmos6502`,
 `--assembler w65c02` or `--assembler z80` on either compiled WASM target.

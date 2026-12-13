@@ -212,14 +212,20 @@ Acceptance:
 
 ## P20-C3 — Native ABI, SYS and host providers
 
-**Status: open; native SDL provider started.** Graphics ABI revision 5,
+**Status: native SDL provider working.** Graphics ABI revision 5,
 operation 22 executes `SYS` in the native SDL renderer process with a closed
 provider table covering every name in the two IDE bodies (see the
 [graphics ABI](compiled-graphics-abi.md) and
-[validation](../validation/ide-sys-20261204/README.md)). Integer, string
-and renderer-handle arguments are admitted; pointers into the compiled
-program, callbacks and renderer-memory reads are not. SDLIDE now stops at
-`@lib$` (52:17) and TouchIDE at `@platform%` (10:18), both W1a.
+[validation](../validation/ide-sys-20261204/README.md)). Both locked IDEs
+emit C on the native SDL route. The provider admits typed arguments and
+documented copies between the compiled program and renderer memory.
+
+The two WASM targets can now query three SDL names that are absent from
+the WASM reference. Literal lookups of `SDL_IsChromebook`,
+`SDL_AndroidGetActivity` and `SDL_AndroidGetJNIEnv` return 0. Direct
+calls raise BASIC error 51 before evaluating their arguments. The
+unchanged TouchIDE moves from line 9 to line 13, where `SDL_PushEvent`
+needs a browser host contract. [WASM lookup evidence](../validation/ide-sys-20261204/README.md#absent-android-symbols-on-wasm)
 
 Build native calls on the qualified memory contract. Define
 argument/result types, calling conventions, integer/pointer conversions,

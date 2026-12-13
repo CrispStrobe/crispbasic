@@ -2,7 +2,7 @@
 // Original BASIC-to-C compiler. This frontend does not use the BBCSDL parser,
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
-import {sysPointerParam, sysProvider, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
+import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
@@ -777,7 +777,7 @@ class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        chainRefusal = defaultChainRefusal, link = null, lowercase = false} = {}) {
+        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false} = {}) {
         // A linked program's tokens: the program's, then each library unit's,
         // each stream ending in its own eof token.
         this.tokens = link ? [tokenize(prepared, {dataExpression}),
@@ -846,6 +846,7 @@ class Parser {
         // null admits SYS through the native SDL provider; otherwise the
         // route's exact reason for refusing it.
         this.sysRefusal = sysRefusal;
+        this.wasmTarget = wasmTarget;
         // Why CHAIN/RUN name$ cannot run on this route, or null on the native
         // SDL route. A statement refusal, so recovery continues past it.
         this.chainRefusal = chainRefusal;
@@ -1467,8 +1468,15 @@ class Parser {
     // A function name may be a string literal only: the table is checked
     // here. A numeric expression is an address that the renderer returned.
     sysStatement(t) {
-        this.sysRoute(t);
         const first = this.token;
+        if (this.wasmTarget && first.kind === 'string' && wasmMissingSysSymbol(first.value) &&
+            this.sysNameEnd(this.tokens[this.i + 1])) {
+            this.i++;
+            this.skipSysTail();
+            return {kind: 'error', code: {kind: 'number', value: '51', t},
+                value: {kind: 'string', value: 'No such system call', t}, t, endLine: this.tokens[this.i - 1].line};
+        }
+        this.sysRoute(t);
         if (first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             this.i++;
             const name = first.value, entry = this.sysEntry(name, first);
@@ -1578,14 +1586,17 @@ class Parser {
     }
     // SYS(name$) or SYS name$ in an expression: the renderer's sysadr().
     sysFunction(t) {
-        this.sysRoute(t);
         const open = this.take('(');
         const literal = this.token;
-        if (literal.kind !== 'string' || (open ? this.tokens[this.i + 1]?.value !== ')' : false))
+        const literalName = literal.kind === 'string' && (!open || this.tokens[this.i + 1]?.value === ')');
+        const missing = this.wasmTarget && literalName && wasmMissingSysSymbol(literal.value);
+        if (!missing) this.sysRoute(t);
+        if (!literalName)
             this.error('SYS() with a computed function name is outside the native SDL provider table; name the function with a string literal',
                 literal, 'unsupported-sys-call');
         this.i++;
         if (open) this.expect(')');
+        if (missing) return {kind: 'number', value: '0', t, endLine: this.tokens[this.i - 1].line};
         this.sysEntry(literal.value, literal, true);
         return {kind: 'sys-address', name: literal.value, t, endLine: this.tokens[this.i - 1].line};
     }
@@ -6499,7 +6510,7 @@ function circuitApiSignatures(api, enabled) {
 export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
     allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
     memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, chainRefusal = defaultChainRefusal, nativeHost = false,
-    libraries = null, assembler = null} = {}) {
+    libraries = null, assembler = null, wasmTarget = false} = {}) {
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     if (typeof allowCrispLibCircuit !== 'boolean') throw new TypeError('allowCrispLibCircuit must be a boolean');
     if (typeof allowCrispLibCRC16 !== 'boolean') throw new TypeError('allowCrispLibCRC16 must be a boolean');
@@ -6530,7 +6541,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     linkContext = link;
     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibCircuit,
         circuitApi: circuitApiSignatures(circuitApi, allowCrispLibCircuit), allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16, allowCrispLibSort,
-        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link};
+        allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link, wasmTarget};
     const forced = new Set();
     for (;;) {
         try {
@@ -6656,7 +6667,7 @@ function compileLinkedSource(
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8,
         memoryRefusal: memoryRefusalFor(target, numericProfile), nativeHost: target === 'native',
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
-        chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries, assembler});
+        chainRefusal: chainRefusalFor(target, enableNativeGraphics), libraries, assembler, wasmTarget});
     const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents)});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],

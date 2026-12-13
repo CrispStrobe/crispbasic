@@ -76,6 +76,25 @@ strings read a phantom byte. Both loops are guarded and tested.
 `liston & BIT2`), so the dispatcher splits and joins 64-bit values by
 arithmetic.
 
+## Absent Android symbols on WASM
+
+The pinned SDL web interpreter returns zero for literal lookups of
+`SDL_IsChromebook`, `SDL_AndroidGetActivity` and `SDL_AndroidGetJNIEnv`.
+Both compiled WASM targets now give the same result. A direct call raises
+`51:No such system call` before any argument runs. The Chromium fixture
+compares the guarded TouchIDE form and the trapped error, including an
+argument function whose side-effect counter stays zero. The compiled
+fixture makes zero graphics requests. Computed names, other native
+symbols and numeric addresses still require a provider.
+
+The lock-verified audit read the unchanged IDEs and linked library inputs.
+Both native IDEs emitted byte-identical C before and after the change.
+There were 78 attempts, with 2 emitted and 76 explicit refusals. The first
+TouchIDE refusal on both WASM targets moved from `SYS("SDL_IsChromebook")`
+at 9:4 to `SYS "SDL_PushEvent", ev{}` at 13:1. The WASI recovery inventory
+went from 327 to 323 TouchIDE diagnostics. SDLIDE still reaches its
+PAGE/HIMEM boundary at 17:1 on both WASM targets.
+
 ## Open
 
 - **Linux.** The VPS has no SDL2 development packages (`libsdl2-dev`,
