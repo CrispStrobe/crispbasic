@@ -36,14 +36,29 @@ test('the corpus gate does not turn a new unsupported construct into a passing r
         source: 'END\n'}, compilerProfiles[0]), /refusal unexpectedly became accepted/);
 });
 
-test('function-key fixture remains assigned to the SDL runtime suite', async () => {
-    const fixture = (await discoverCorpus()).find(entry =>
-        entry.sourcePath === 'examples/compiler/interactive-function-key.bas');
+test('function-key VDU status retains its reviewed census refusal and both WASM routes', async () => {
+    const fixture = (await discoverCorpus()).find(entry => entry.filename === 'examples/compiler/interactive-function-key.bas');
     assert.ok(fixture);
+    for (const profile of compilerProfiles) {
+        const result = compileFixture(fixture, profile);
+        assert.equal(result.status, 'expected-refusal', profile.id);
+        const {code, line, column, basicLine} = result.diagnostics[0];
+        assert.deepEqual({code, line, column, basicLine},
+            {code: 'unsupported-system-variable', line: 3, column: 11, basicLine: 3}, profile.id);
+        assert.throws(() => compileFixture({...fixture, source: '\n' + fixture.source}, profile), /changed refusal line/);
+        assert.throws(() => compileFixture({...fixture, source: fixture.source.replace('k%=@vdu%', 'k%= @vdu%')}, profile),
+            /changed refusal column/);
+    }
     for (const backend of ['native', 'binary64']) {
-        const result = await referenceRun(fixture, backend, {});
-        assert.equal(result.status, 'unavailable-host-feature');
-        assert.match(result.reason, /test-sdl-interaction-browser/);
+        const reference = await referenceRun(fixture, backend, {});
+        assert.equal(reference.status, 'unavailable-host-feature', backend);
+        assert.match(reference.reason, /full SDL host/);
+    }
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {filename: fixture.filename, target};
+        const output = compileSource(fixture.source, options);
+        assert.deepEqual(output.sourceMap, prepareSource(fixture.source, options).sourceMap, target);
+        assert.equal(output.metadata.graphicsRevision, 13, target);
     }
 });
 

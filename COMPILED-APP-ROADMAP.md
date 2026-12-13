@@ -28,8 +28,9 @@ ACK remains useful for its separate compact/retro and future native targets;
 its current C89 subset is not a prerequisite for rich C99 graphical delivery.
 
 CBAPP-00 has an implemented supplier admission slice, described in
-[Preparing a compiled application](COMPILED-APPS.md). Its consumer adoption
-and every complete CBAPP acceptance task below remain open. Existing
+[Preparing a compiled application](COMPILED-APPS.md). CBAPP-01a/02a add a
+[direct C callback boundary and callable entry](docs/compiled-app-host.md).
+Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
 Task IDs describe work in this repository; they do not replace P19/P20, SC,
@@ -135,6 +136,16 @@ descriptor and negative cases are consumed by both repositories.
 
 **Depends on:** CBAPP-00. **Owner:** native graphics/runtime maintainers.
 
+- [x] **CBAPP-01a: direct C provider boundary.** `--host direct-c-v1`
+  exports ABI 1 callbacks for exact output/input bytes, time and typed BBC
+  requests. Generated code links with a separate native C provider without
+  pipes or an interpreted dispatcher. The executable probe qualifies that
+  interface; it does not supply or qualify the SDL renderer.
+- [ ] **CBAPP-01b: pinned SDL provider and bootstrap.** Implement the
+  callbacks with the pinned renderer, extract the required initialization
+  state and identify the complete linked dependency closure. Close the
+  window/pixel/input/sound acceptance below with actual SDL execution.
+
 - [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
   VDU/text/palette implementation, sound queues and typed request handlers.
   Reuse verified behavior while removing IDE filenames, menus and launch
@@ -160,9 +171,19 @@ bytes, request order and sound completion with the pinned reference.
 
 **Depends on:** CBAPP-01. **Owner:** compiler/runtime maintainers.
 
-- [ ] Add a documented generated-program entry/exit interface instead of
-  relying on IDE-specific `main`/`exit` macro replacements. Keep synchronous
-  BASIC semantics while the platform-owned display thread remains responsive.
+- [x] **CBAPP-02a: explicit one-run entry and return.** The generated
+  `crispbasic_app_run` owns its termination frame, copies the versioned host
+  table, rejects invalid/repeated/reentrant calls and returns BASIC status
+  after ordinary completion, END, QUIT and unhandled errors. It requires
+  serialized calls and admits one valid run per translation unit/process.
+- [ ] **CBAPP-02b: owned instances, cancellation and renderer lifetime.**
+  Global BASIC storage and allocations are not yet reusable app instances.
+  Qualify worker/display scheduling, blocked input, cancellation, reclamation
+  and restart before advertising repeated in-process start/stop.
+
+- [ ] Connect the documented generated-program entry/exit interface to the
+  actual display host. Keep synchronous BASIC semantics while the
+  platform-owned display thread remains responsive.
 - [ ] Define how input, timers, `WAIT`, sound, errors and cancellation cross
   the worker/event-loop boundary. Browser suspension must preserve the C
   stack; mobile suspend/resume must not restart a program silently.

@@ -7,9 +7,10 @@ receipt. This is the first supplier slice of **CBAPP-00** in the
 
 The current profile is `bbc-aot-v1`, with `linux-x64`, `binary64` numbers and
 Latin-1 BASIC strings. **Standalone graphical app linking and packaging are
-still unavailable.** The generated C currently uses the existing development
-graphics interface. The C-only host, app lifetime and distributable package
-remain CBAPP-01 through CBAPP-03.
+still unavailable.** C emission can use the existing development graphics
+interface or the [direct C callback interface](docs/compiled-app-host.md).
+The SDL provider, complete app lifetime and distributable package remain
+CBAPP-01 through CBAPP-03.
 
 ## Try the checked example
 
@@ -42,6 +43,28 @@ the IDE's interpreted graphics dispatcher. Continue using
 [`crispbasic compile`](COMPILER.md) for existing native console, development
 graphics, Wasm and board routes, or [`crispbasic bundle`](SDL-BUNDLING.md) for
 the separately named interpreter-backed application route.
+
+## Emit a callable C program
+
+Select `--host direct-c-v1` with `app check` or `app emit-c` to prepare a
+program for direct linkage to a C provider:
+
+```sh
+node bin/crispbasic.mjs app emit-c examples/compiler/compiled-app.json \
+  --host direct-c-v1 --output app-direct-c
+```
+
+This mode emits `crispbasic-app-host.h` beside `program.c` and hashes both in
+the receipt. `crispbasic_app_run` calls the provider for every display byte,
+input byte, clock read and typed graphics request, then returns the BASIC
+status to its caller. The compiled unit accepts one valid invocation per
+process. It supplies no SDL renderer or runnable package. The default
+`native-pipe` mode keeps its existing `main` and development transport.
+
+See the [C host guide](docs/compiled-app-host.md) for a runnable console
+example, callback ownership, error handling and remaining lifecycle limits.
+The JavaScript APIs accept the same `host: 'direct-c-v1'` option; browser
+preparation additionally returns `plan.hostHeader` for the provider.
 
 ## Descriptor version 1
 
@@ -198,6 +221,7 @@ source it is the editor column. The CLI's JSON identifies the failure stage:
 | --- | --- |
 | `invalid-app-descriptor` | Malformed schema, field, path, digest or collision |
 | `unsupported-app-profile`, `unsupported-app-target` | A recognized profile or target is not admitted |
+| `unsupported-app-host` | The requested C emission interface is not implemented |
 | `unsupported-app-feature` | Authored BASIC requires a feature outside this app profile |
 | `missing-app-capability` | A source requirement is absent from the descriptor |
 | Existing source/compile code | Invalid source encoding, syntax or compiler language boundary |
@@ -214,15 +238,16 @@ semantics, and run the shared positive and negative fixtures at that pin.
 No Blocks, sprite, broadcast, costume or concurrent-script behavior is
 inferred from BBC VDU support.
 
-CBAPP-00 remains open until both repositories consume the contract. The next
-supplier task is a reusable C-only host for a bounded graphical fixture,
-followed by explicit entry/termination ownership and resource packaging.
-The current runtime's process exits and global state require deliberate work
-before it can provide repeated in-process start/stop.
+CBAPP-00 remains open until both repositories consume the contract. The
+direct C boundary and callable entry close the first supplier substeps of
+CBAPP-01/02. Next, connect a reusable C-only SDL provider for the bounded
+graphical fixture and qualify its event loop, cleanup and resource package.
+Global BASIC state and allocations still require deliberate ownership before
+the runtime can provide repeated in-process start/stop.
 
 Run the portable contract tests with `npm run test:compiled-app`. The
-`tests/compiled-app-native.test.mjs` fixture additionally compiles C to a real
-host executable and checks ordered graphics requests and output through an
-independent deterministic protocol provider. This test is part of
-`npm run test:compiler`; it is source/emission/protocol evidence, not SDL
-pixels, app relocation or standalone package qualification.
+`npm run test:compiled-app:native` additionally links and executes the pipe
+and direct C probes, including a separate C provider translation unit and
+the one-run entry/error contract. Both are part of `npm run test:compiler`.
+This is source/emission/protocol evidence; SDL pixels, app relocation and
+standalone package qualification remain separate.

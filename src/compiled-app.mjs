@@ -4,6 +4,9 @@
 import {CompiledAppError, validateCompiledAppDescriptor} from './compiled-app-descriptor.mjs';
 import {compileAppSource} from './compiled-app-source.mjs';
 
+export {COMPILED_APP_HOSTS} from './compiled-app-source.mjs';
+export {COMPILED_APP_HOST_HEADER} from './compiler/app-host.mjs';
+
 export {CompiledAppError, validateCompiledAppDescriptor,
     COMPILED_APP_SCHEMA_VERSION, COMPILED_APP_PROFILES, COMPILED_APP_TARGETS,
     COMPILED_APP_CAPABILITIES, COMPILED_APP_LIMITS} from './compiled-app-descriptor.mjs';
@@ -11,9 +14,9 @@ export {CompiledAppError, validateCompiledAppDescriptor,
 /** Prepare a single authored BASIC module for the first application profile.
  * Resource bytes are verified separately by the Node project loader or the
  * consumer. No toolchain or renderer is invoked by this browser-safe API. */
-export function prepareCompiledApp({descriptor, source} = {}) {
+export function prepareCompiledApp({descriptor, source, host = 'native-pipe'} = {}) {
     const app = validateCompiledAppDescriptor(descriptor);
-    const compiled = compileAppSource(source, app);
+    const compiled = compileAppSource(source, app, {host});
     return {
         schemaVersion: 1,
         kind: 'crispbasic-app-plan',
@@ -21,6 +24,7 @@ export function prepareCompiledApp({descriptor, source} = {}) {
         descriptor: app,
         requirements: compiled.requirements,
         c: compiled.c,
+        ...(compiled.hostHeader === undefined ? {} : {hostHeader: compiled.hostHeader}),
         sourceMap: compiled.sourceMap,
         compiler: compiled.metadata,
         diagnostics: compiled.diagnostics,

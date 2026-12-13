@@ -3,7 +3,8 @@
 import {rawMemoryPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
-    wasmStringViews = false) {
+    wasmStringViews = false, nativeApp = false) {
+const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
 const restoreAccumulator = wasmAccumulatorLocals ? `
@@ -122,12 +123,12 @@ static void cb_fail(const char *message) {
     cb_try_trap_fail(message);
 #endif
     fprintf(stderr, "BASIC line %lu: %s\n", cb_line, message);
-    exit(1);
+    ${terminate}(1);
 }
 #if defined(__AVR__) && !defined(CB_HAS_ERROR_TRAPPING)
 static void cb_fail_flash(PGM_P message) {
     fprintf_P(stderr, PSTR("BASIC line %lu: %S\n"), cb_line, message);
-    exit(1);
+    ${terminate}(1);
 }
 #endif
 static void *cb_allocate(size_t bytes) {
@@ -1313,7 +1314,7 @@ static cb_struct **cb_struct_resolve(cb_struct_var *slot, int prototype) {
          * allowing ON ERROR to turn it into an ordinary completed execution. */
         if (prototype) cb_fail("Bad DIM statement");
         fprintf(stderr, "BASIC line %lu: unsupported-structure-binding: undimensioned LOCAL structure; DIM it before use\n", cb_line);
-        exit(1);
+        ${terminate}(1);
     }
     return &slot->ptr;
 }
@@ -2103,7 +2104,7 @@ static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len) {
             cb_err_report = NULL;
         }
         cb_err_report = malloc(sizeof(cb_string) + len + 1);
-        if (!cb_err_report) { fprintf(stderr, "BASIC line %lu: out of memory\n", cb_line); exit(1); }
+        if (!cb_err_report) { fprintf(stderr, "BASIC line %lu: out of memory\n", cb_line); ${terminate}(1); }
         cb_err_report->references = 1;${resetStringView('cb_err_report')}
         cb_err_report->length = len;
         if (len) memcpy(cb_err_report->data, msg, len);
@@ -2152,7 +2153,7 @@ static void cb_err_restore(void) {
         cb_raise_error(255, message, sizeof message - 1);
 #endif
         fprintf(stderr, "BASIC line %lu: error %d: ON ERROR not LOCAL\n", cb_line, CB_FATAL_ERROR_CODE);
-        exit(1);
+        ${terminate}(1);
     }
     cb_err_top = old->prev;
     old->prev = NULL;
@@ -2287,7 +2288,7 @@ static void cb_library_install(int unit, cb_value value) {
     /* The chain record stores v.s.l + 5 in its length byte. */
     if (path->length > 250) {
         fprintf(stderr, "BASIC line %lu: unsupported-install: an INSTALL path longer than 250 bytes overflows the reference's library record\n", cb_line);
-        exit(1);
+        ${terminate}(1);
     }
 #ifdef CB_HAS_MEMORY_PROFILE
     if (!cb_library_base) cb_library_base = (uint64_t)cb_library_current_himem();
@@ -2324,7 +2325,7 @@ static void cb_library_require(int unit) {
     }
 #endif
     fprintf(stderr, "BASIC line %lu: error 29: No such FN/PROC\n", cb_line);
-    exit(1);
+    ${terminate}(1);
 }
 #ifdef CB_HAS_MEMORY_PROFILE
 /* THIMEML: HIMEM raised above libase discards every library. */
@@ -2461,11 +2462,11 @@ static void cb_basic_error(int32_t code,cb_value message){
     cb_string *s=cb_text(message);
     /* BBCSDL uses negative codes and 256 for normal process termination.
      * The message expression is still evaluated and type-checked first. */
-    if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);exit((int)status);}
+    if(code<0||code==256){unsigned int status=code<0?(unsigned int)((-(int64_t)code-1)&255):0;cb_release(message);${terminate}((int)status);}
 #ifdef CB_HAS_ERROR_TRAPPING
     if(code>0&&cb_err_top&&!cb_err_top->disabled){
         cb_string *rep=malloc(sizeof(cb_string)+s->length+1);
-        if(!rep){fprintf(stderr,"BASIC line %lu: out of memory\n",cb_line);exit(1);}
+        if(!rep){fprintf(stderr,"BASIC line %lu: out of memory\n",cb_line);${terminate}(1);}
         rep->references=1;rep->length=s->length;${resetStringView('rep')}
         if(s->length)memcpy(rep->data,s->data,s->length);
         rep->data[s->length]=0;
@@ -2475,7 +2476,7 @@ static void cb_basic_error(int32_t code,cb_value message){
         cb_raise_error(code,NULL,0);
     }
 #endif
-    fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);exit(1);
+    fprintf(stderr,"BASIC line %lu: error %ld: ",cb_line,(long)(code?code:CB_FATAL_ERROR_CODE));fwrite(s->data,1,s->length,stderr);fputc('\n',stderr);${terminate}(1);
 }
 #ifdef CB_HAS_SYS
 /* SYS, graphics ABI revision 5, operation 22. The call executes in the
@@ -2500,7 +2501,7 @@ static int64_t cb_sys_request(size_t length) {
 static void cb_sys_refuse(const char *message) {
     fflush(stdout);
     fprintf(stderr, "BASIC line %lu: SYS refused: %s\n", cb_line, message);
-    exit(1);
+    ${terminate}(1);
 }
 static void cb_sys_error(int32_t code, const char *message) {
     cb_basic_error(code, cb_string_value((const unsigned char *)message, strlen(message)));
@@ -2589,13 +2590,13 @@ static void cb_quit(cb_value value){
     /* QUIT narrows to signed 32 bits before inverting the status into the
      * interpreter's error-control domain. Negative statuses are therefore
      * observable errors or control codes, not ordinary modulo-256 exits. */
-    if(status>=0)exit((int)((uint32_t)status&255u));
-    if(status==-257)exit(0);
+    if(status>=0)${terminate}((int)((uint32_t)status&255u));
+    if(status==-257)${terminate}(0);
     if(status < -257)cb_fail("QUIT statuses below -257 after signed-32 conversion are outside the compiled subset");
     code=(int32_t)(-(int64_t)status-1);
     fprintf(stderr,"BASIC line %lu: error %ld: %s\n",cb_line,
         (long)(code?code:CB_FATAL_ERROR_CODE),code?"QUIT requested an interpreter error":"No room");
-    exit(1);
+    ${terminate}(1);
 }
 `;
 }

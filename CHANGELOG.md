@@ -9,6 +9,13 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Emit [callable compiled programs with a direct C host](docs/compiled-app-host.md).
+  The versioned provider receives bytes, input, time and graphics requests;
+  END, QUIT and unhandled errors return to its caller. One run per process
+  is supported; standalone SDL packages and reusable app instances remain open.
+- Handle optional pointer-lock rejection from the pinned browser fullscreen
+  caller, preserving the original Promise result and restoring the canvas
+  method on disposal. Keep WebKit page-error and parity checks in place.
 - Stage the x64 and ARM64 Linux desktop SDKs, their install receipts and a
   standalone verifier alongside the WASM and compiled IDE release downloads.
 - Speed up compiled Linux IDE startup on X11. Keep SDLIDE menu labels and
