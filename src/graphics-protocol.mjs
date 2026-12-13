@@ -2,8 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 18;
-export const SDL_WEB_MAILBOX_REVISION = 18;
+export const GRAPHICS_ABI_REVISION = 19;
+export const SDL_WEB_MAILBOX_REVISION = 19;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -61,7 +61,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // Revision 5 program transfer (ops 80 and up, native SDL renderer only):
     // 80 CHAIN [encoded state and file name bytes] -> [BASIC error number, 0
     // when the renderer's interpreter has accepted the file and now runs it].
-    CHAIN: 80
+    CHAIN: 80,
+    // Revision 19: save and clear or retire a scoped character metric.
+    VDU_METRIC_SCOPE: 81
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -80,6 +82,7 @@ const webRevision13Counts = {70: [1, 1], 71: [2, 0], 72: [1, 1]};
 const webCaptureCounts = {73: [1, 1]};
 const webWindowMatchCounts = {74: [1, 1]};
 const webKeyQueueCounts = {78: [1, 1], 79: [1, 0]};
+const webMetricScopeCounts = {81: [2, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -88,6 +91,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webMetricScopeCounts[operation]) return 19;
     if (webKeyQueueCounts[operation]) return 18;
     if (operation === GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL) return 17;
     if (operation === GRAPHICS_OPERATIONS.WEB_RUN || operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL) return 16;
@@ -121,12 +125,13 @@ export function graphicsOperation(operation) {
         !memoryCounts[operation] && !displayOriginCounts[operation] && !audioDeviceCounts[operation] &&
         !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation] &&
         !webRevision13Counts[operation] && !webCaptureCounts[operation] && !webWindowMatchCounts[operation] &&
-        !webKeyQueueCounts[operation]))
+        !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
         webDisplayCounts[operation] ?? webStartupCounts[operation] ?? webRevision13Counts[operation] ??
-        webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ?? counts[operation - 1];
+        webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ??
+        webMetricScopeCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
@@ -167,6 +172,9 @@ export function graphicsArguments(operation, values) {
             throw new RangeError('SDL keyboard queue index must select the write or read cursor');
         if (operation === GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH && (args[0] < 0 || args[0] > 255))
             throw new RangeError('SDL keyboard queue byte must be between 0 and 255');
+        if (operation === GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE &&
+            (!webVduMetricOffset(args[0]) || args[1] === -2147483648))
+            throw new RangeError('Invalid SDL character metric scope request');
         return args;
     }
     if ((!Array.isArray(values) && !(values instanceof Uint8Array)) || values.length > shape.maxArguments)
@@ -187,6 +195,9 @@ export function webVduFieldWidth(offset, writing = false) {
 }
 export function webVduFieldRevision(offset) {
     return [16, 20, 64].includes(offset) ? 17 : 10;
+}
+export function webVduMetricOffset(offset) {
+    return offset === 216 || offset === 220;
 }
 export function webVduStatusOffset(offset) {
     return [65, 70, 71, 207].includes(offset);

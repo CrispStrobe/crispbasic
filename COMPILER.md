@@ -1189,6 +1189,11 @@ code. [Mouse capture and clipboard status](docs/compiled-graphics-abi.md#sdl-web
 SDLIDE's synthetic key routine can read the SDL keyboard queue cursors and
 stage a byte through the logical keyboard buffer. Advancing the write
 cursor appends the byte to the renderer queue. [Synthetic keyboard input](docs/compiled-graphics-abi.md#synthetic-keyboard-input-revision-18-operations-7879)
+
+Revision 19 supports `LOCAL @char.x%` and `LOCAL @char.y%` for
+message boxes and nested routines. The renderer keeps the saved
+character dimensions until BASIC restores or discards the scope.
+[Character metric scopes](docs/compiled-graphics-abi.md#character-metric-scopes-revision-19-operation-81)
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.
 [Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)

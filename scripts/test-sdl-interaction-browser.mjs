@@ -336,6 +336,32 @@ DEF PROCstate
 PRINT ;@vdu%!64;":";@vdu.l.x%;":";@vdu.l.y%;":";@vdu.p.x%;":";@vdu.p.y%
 ENDPROC
 `);
+const characterMetricsFixture = 'sdlide-character-metrics';
+sources.set(characterMetricsFixture, `MODE 8
+origx%=@char.x% : origy%=@char.y%
+zeroX%=99 : zeroY%=99 : nestedX%=99 : nestedY%=99
+PROCouter
+PRINT ;(origx%>0);":";(origy%>0);":";zeroX%;":";zeroY%;":";nestedX%;":";nestedY%
+PRINT ;(@char.x%=origx%);":";(@char.y%=origy%)
+failed%=0 : errorX%=99 : errorY%=99
+PROCfail
+IF (failed%<>123) OR (errorX%<>0) OR (errorY%<>0) OR (@char.x%<>0) OR (@char.y%<>0) ERROR 124,"unexpected discarded metrics"
+END
+DEF PROCouter
+LOCAL @char.x%,@char.y%
+zeroX%=@char.x% : zeroY%=@char.y%
+PROCinner
+ENDPROC
+DEF PROCinner
+LOCAL @char.y%,@char.x%
+nestedX%=@char.x% : nestedY%=@char.y%
+ENDPROC
+DEF PROCfail
+ON ERROR LOCAL failed%=ERR : errorX%=@char.x% : errorY%=@char.y% : ENDPROC
+LOCAL @char.x%,@char.y%
+ERROR 123,"discard metrics saves"
+ENDPROC
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -428,7 +454,8 @@ ENDPROC
 const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browser-qualification-receipt.mjs', 'scripts/browser-frame.mjs', ...fixtureNames.map(name =>
     `examples/compiler/interactive-${name}.bas`), 'src/sdl-stream.mjs', 'src/graphics-protocol.mjs',
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
-    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs', 'src/compiler/sys-call.mjs',
+    'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
+    'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
     'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
     'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
@@ -639,6 +666,7 @@ before(async () => {
     assert.equal(runtime.capabilities.compiledGraphics.vduLocalOperation, GRAPHICS_OPERATIONS.VDU_FIELD_LOCAL);
     assert.deepEqual(runtime.capabilities.compiledGraphics.keyQueueOperations,
         [GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH]);
+    assert.equal(runtime.capabilities.compiledGraphics.vduMetricScopeOperation, GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -1355,6 +1383,28 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.deepEqual(saved, [...fields, ...fields]);
         record.toolbarVdu = {output: toolbarOutput, saved};
         released(await bounded(toolbar.evaluate(() => disposeDisplay()), 'toolbar display disposal'), toolbarFixture);
+
+        const metricsReference = await open(t, characterMetricsFixture, {reference: true});
+        const metricsExpected = await finished(metricsReference);
+        const metricsOutput = Buffer.from(metricsExpected.stdout).toString('latin1');
+        assert.equal(metricsOutput, '\x16\x08-1:-1:0:0:0:0\r\n-1:-1\r\n');
+        await bounded(metricsReference.evaluate(() => disposeDisplay()), 'character metrics reference disposal');
+
+        const metrics = await open(t, characterMetricsFixture);
+        assert.deepEqual(await metrics.evaluate(() => stream.request(81, [216, 1])), [0],
+            'a session cannot restore a character metric without a matching save');
+        await metrics.evaluate(target => run(target), target);
+        const metricsActual = await finished(metrics);
+        assert.deepEqual(metricsActual.stdout, metricsExpected.stdout);
+        const scopes = metricsActual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE)
+            .map(({args, results}) => [args[0], args[1], results[0]]);
+        assert.deepEqual(scopes, [
+            [216, 0, 1], [220, 0, 2], [220, 0, 3], [216, 0, 4],
+            [216, 4, 1], [220, 3, 1], [220, 2, 1], [216, 1, 1],
+            [216, 0, 5], [220, 0, 6], [220, -6, 1], [216, -5, 1]
+        ]);
+        record.characterMetrics = {output: metricsOutput, scopes};
+        released(await bounded(metrics.evaluate(() => disposeDisplay()), 'character metrics display disposal'), characterMetricsFixture);
     });
 
     verify(`${target} ${keyQueueCase}`, async (record, t) => {

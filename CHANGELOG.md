@@ -58,6 +58,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   edit list.
 - Support SDLIDE's synthetic keyboard input on both WASM targets
   through the revision 18 SDL web mailbox.
+- Support SDLIDE's scoped character width and height through the
+  revision 19 SDL web mailbox.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

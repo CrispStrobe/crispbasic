@@ -449,6 +449,22 @@ test('WASM window calls and named or fixed VDU fields declare revision 10', () =
     }
 });
 
+test('WASM LOCAL saves font metrics without admitting ordinary metric writes', () => {
+    const source = 'PROCtest\nEND\nDEF PROCtest\nON ERROR LOCAL ENDPROC\n' +
+        'LOCAL @char.x%,@char.y%,@vdu.l.x%\nPRINT ;@char.x%;@char.y%\nENDPROC\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const {metadata, c} = compileSource(source, {target});
+        assert.equal(metadata.graphicsRevision, 19);
+        assert.match(c, /cb_local_web_metric\(&cb_scope, 216\)/);
+        assert.match(c, /cb_local_web_metric\(&cb_scope, 220\)/);
+        assert.match(c, /cb_local_web_vdu\(&cb_scope, 8\)/);
+        assert.match(c, /cb_finish_web_metric\(record,0\)/);
+        assert.throws(() => compileSource('@char.x%=10\n', {target}), {code: 'unsupported-system-variable'});
+        assert.throws(() => compileSource('PROCtest\nEND\nDEF PROCtest\nLOCAL @vdu%?203\nENDPROC\n', {target}),
+            {code: 'unsupported-system-variable'});
+    }
+});
+
 test('a string argument beyond the renderer limit is refused, not truncated', posix, async t => {
     const fake = renderer({SDL_SetHint: 0x40000n});
     const result = await run(t, 'a$=STRING$(65535,"x")\nON ERROR PRINT "trapped" : END\nSYS "SDL_SetHint", a$, "v"\n', fake);

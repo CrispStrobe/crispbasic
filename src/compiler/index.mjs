@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldRevision, webVduFieldWidth, webVduStatusOffset}
+import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldRevision, webVduFieldWidth, webVduStatusOffset, webVduMetricOffset}
     from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime,
     webRunRuntime, webURLRuntime} from './os-runtime.mjs';
@@ -15,7 +15,8 @@ import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureView
     rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
-import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime} from './vdu-variables.mjs';
+import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime,
+    webVduMetricScopeRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
@@ -3774,9 +3775,16 @@ class Parser {
                     if (target.kind !== 'raw-peek' && target.kind !== 'web-vdu-field')
                         this.error(`LOCAL ${lt.value} needs a member or an indirection`, lt, 'unsupported-system-variable');
                     if (target.kind === 'web-vdu-field') {
-                        this.webVduWrite(target, lt);
-                        this.hasWebVduLocals = true;
-                        if (webVduFieldRevision(target.offset) >= 17) this.hasWebVduLocalRequest = true;
+                        if (target.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX)
+                            this.error('LOCAL cannot save an SDL keyboard queue cursor', lt, 'unsupported-system-variable');
+                        if (webVduMetricOffset(target.offset)) {
+                            this.hasWebVduMetricScopes = true;
+                            this.webGraphics(lt, GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE);
+                        } else {
+                            this.webVduWrite(target, lt);
+                            this.hasWebVduLocals = true;
+                            if (webVduFieldRevision(target.offset) >= 17) this.hasWebVduLocalRequest = true;
+                        }
                     }
                     variables.push({kind: 'raw-local', target, t: lt});
                     continue;
@@ -6399,8 +6407,10 @@ class Generator {
                         continue;
                     }
                     if (v.kind === 'raw-local') {
-                        if (v.target.kind === 'web-vdu-field')
-                            this.emit(`cb_local_web_vdu(&cb_scope, ${v.target.offset});`);
+                        if (v.target.kind === 'web-vdu-field') {
+                            const save = webVduMetricOffset(v.target.offset) ? 'metric' : 'vdu';
+                            this.emit(`cb_local_web_${save}(&cb_scope, ${v.target.offset});`);
+                        }
                         else rawLocal(this, v);
                         continue;
                     }
@@ -7542,7 +7552,7 @@ typedef long double cb_real;
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
                 parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
                 generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO,
-                parser.hasWasmStructViews).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmStructViews, parser.hasWebVduMetricScopes).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7574,6 +7584,7 @@ typedef long double cb_real;
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +
             (parser.hasVduVariables && parser.hasStructs ? '\n' + vduStructureRuntime : '') +
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime(parser.hasWebVduLocalRequest) : '') +
+            (parser.hasWebVduMetricScopes ? '\n' + webVduMetricScopeRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasWebRun ? '\n' + webRunRuntime : '') +
             (parser.hasWebOpenURL ? '\n' + webURLRuntime : '') +
