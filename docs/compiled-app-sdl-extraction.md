@@ -4,9 +4,13 @@
 using the source boundary below, ordered VDU output and synchronous graphics
 readback. Its main-thread display and compiled worker use
 [cooperative cancellation](compiled-app-host.md#cooperative-cancellation)
-and join before renderer destruction. This document retains the extraction
-rationale and acceptance requirements. Input/audio, reusable instances and
-graphical package delivery remain separate work.
+and join before renderer destruction. **CBAPP-01b.2a** now adds provider-owned
+keyboard state and cancellable GET/INKEY/WAIT, with
+[headless input evidence](../validation/compiled-app-sdl-input-20261213/README.md).
+This document retains the original renderer extraction rationale and records
+the added input source boundary. Physical keyboard/layout/IME behavior, line
+INPUT, full mouse services, audio, reusable instances and graphical package
+delivery remain separate work.
 
 ## Checked source boundary
 
@@ -84,13 +88,73 @@ The CBAPP-01b.1 qualification requires:
    and pixels with the pinned reference, including software bitwise drawing.
 3. Close during a compute-only loop and pending readback; verify cancellation,
    worker join and no access after context destruction.
-4. Reject unsupported input/audio capabilities and missing dependencies before
-   producing a runnable package. Record dummy/software or Xvfb evidence
-   separately from an actual desktop window session.
+4. Reject capabilities outside the implemented provider and missing
+   dependencies before producing a runnable result. The original renderer
+   slice refused keyboard and WAIT; CBAPP-01b.2a admits those operations as
+   described below. Record dummy/software or Xvfb evidence separately from
+   an actual desktop window session.
 
-## Input and audio follow-up
+## Keyboard and wait source boundary
 
-CBAPP-01b.2 owns keyboard queues/scancodes, mouse coordinates and BBC sound.
+The provider [`input.c`](../sdl/app/input.c) adapts the pinned scancode table
+and SDL event-to-byte mappings into separately owned state. It retains the
+upstream copyright/Zlib notice and marks the adapted code; the new queue and
+ownership code is BSD-3-Clause. The builder hashes and snapshots this source
+and its header, compiles a separate input object, and records the input license
+and behavior under provider `sdl2-renderer-input-v1`.
+
+The source inventory for this adaptation and its independent comparison is:
+
+| Pinned source | Role | SHA-256 |
+| --- | --- | --- |
+| `src/bbcmos.c` | Keyboard ring, `rdkey`, negative INKEY table, GET/INKEY and WAIT reference semantics | `e5cf8f4009f0b62ffcf6370cc63947be9ebf10fa4ee5741ef7587d23ba68b406` |
+| `src/bbcsdl.c` | SDL text, special-key, Escape and mouse-wheel event mappings | `70a852f1a4816eab8b120e9def7cfe40f89355ca62faa554f05cd92cf480ed13` |
+| `src/bbexec.c` | Interpreter WAIT statement, including the omitted argument becoming `-1`; independent reference source | `b15e0841d5bb8211016455427340c4fbbecc962136668e251481efa669d722d2` |
+| `include/bbcsdl.h` | Shared renderer declarations used by the extracted provider | `e8074ea35917a89f3b3c7241209d46312cd977e108b8337e32e2f83f097faa6b` |
+
+The first two files are hash-checked reference inputs in each development
+build. Their full modules and the interpreter's `bbexec.c` are not linked into
+the application. `bbexec.c` is also pinned in the lock and was checked for the
+independent WAIT investigation. The separately generated BASIC translation
+unit calls the direct host and remains the only authored-program execution
+path.
+
+The input adapter uses a 256-cell/255-entry byte ring with drop-newest overflow.
+It preserves SDL UTF-8 text bytes and the reference's control/function/navigation
+key mappings. Provider-owned held-key state uses the complete negative INKEY
+table, including paired modifiers and the three mouse-button queries; focus
+loss clears that state. The mouse-button queries do not implement MOUSE
+coordinates or cursor control. Negative INKEY identity values `-129..-255`
+return 115. GET/INKEY queue reads remain separate from byte-stream INPUT,
+which is still refused by this provider.
+
+The main-thread mailbox services timed or blocked requests incrementally while
+continuing to pump SDL events. It retains borrowed request buffers until a
+reply or controlled cancellation. Bare/negative WAIT yields, zero WAIT lasts
+at least one millisecond, and nonnegative WAIT/INKEY durations use defined
+unsigned 32-bit millisecond multiplication. Actual pinned-interpreter probes
+confirm the reference's duration wraparound, including four milliseconds for
+`WAIT 429496730`; this provider does not inherit the upstream C expression's
+signed overflow. The
+[input record](../validation/compiled-app-sdl-input-20261213/README.md) contains
+the reference execution identities and observed durations.
+
+Escape clears queued bytes when acknowledged and is reported as BASIC error
+17 at a typed request. An active error handler can recover; without one, the
+existing compiled entry exits with status 1. Window close and signals use
+controlled cancellation instead: they wake pending GET/INKEY/WAIT callbacks
+and join the worker before renderer destruction. The original compute-only
+and readback cancellation paths remain in place.
+
+The [development guide](compiled-app-sdl.md#build-and-run) includes an arrow-key
+example and runnable build commands. Its qualification covers synthetic SDL
+event delivery, reference byte mappings, queue/timer boundaries and shutdown.
+Synthetic held-key checks do not establish physical keyboard or IME behavior;
+that acceptance remains open alongside input-device and desktop-window tests.
+
+## Mouse and audio follow-up
+
+CBAPP-01b.2b owns mouse coordinates/cursor control and BBC sound.
 Pinned `bbcmos.c` contains the noise/frequency/amplitude/harmonic tables and
 `envel`, `sound`, `quiet`, `note`, `tone` and `stick`. Its startup initializes
 waveforms, stereo mix and default tempo; `bbcsdl.c` owns the device callback

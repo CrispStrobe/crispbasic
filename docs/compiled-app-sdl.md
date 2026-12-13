@@ -1,4 +1,4 @@
-# Compiled SDL renderer development host
+# Compiled SDL application development host
 
 The Linux x64 development builder links an admitted BASIC program directly
 with the pinned BBCSDL renderer and SDL2. The resulting ELF executable runs
@@ -6,10 +6,15 @@ the program as generated native code. It does not need Node, Python, a BASIC
 interpreter, a graphics pipe or an interpreted request dispatcher to execute.
 It does need the SDL2/SDL2_ttf system libraries and their dependencies.
 
-This implements the renderer/readback bootstrap in **CBAPP-01b.1**. It is a
-bounded development host, with one run per process. Keyboard, mouse, sound,
-resource delivery, reusable BASIC instances and distributable packages remain
-open in the [compiled application roadmap](../COMPILED-APP-ROADMAP.md).
+The host implements the renderer/readback bootstrap in **CBAPP-01b.1** and
+the keyboard and cancellable-wait slice in **CBAPP-01b.2a**. It supports
+`GET`, `INKEY` and `WAIT` while the SDL event loop continues to run.
+Its [input qualification](../validation/compiled-app-sdl-input-20261213/README.md)
+uses a software display and synthetic SDL events. Physical keyboard layouts,
+IME composition and actual device behavior remain unqualified. Line `INPUT`,
+mouse coordinates and cursor controls, sound, resource delivery, reusable
+BASIC instances and distributable packages remain open in the
+[compiled application roadmap](../COMPILED-APP-ROADMAP.md).
 The public `app build` command continues to report `app-host-unavailable`:
 this builder does not satisfy its complete package contract.
 
@@ -59,6 +64,20 @@ The bootstrap selects SDL's software renderer. A dummy-driver or Xvfb run
 establishes automated drawing and event-loop behavior; it does not qualify
 an actual desktop window session, GPU driver, installer or store package.
 
+To try keyboard input in a desktop window, build the
+[interactive example](../examples/compiler/compiled-app-input.bas):
+
+```sh
+node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-input.json \
+  --output app-sdl-input
+./app-sdl-input/app
+```
+
+Focus the window, use the arrow keys to move the circle, and press Q to quit.
+The source combines held-key queries, a byte-queue poll and `WAIT 2` between
+updates. Its descriptor declares `bbc.vdu`, `bbc.keyboard` and `clock`.
+Closing the window cancels the compiled program and joins its worker.
+
 ## Implemented operations and refusals
 
 | Interface | Development host behavior |
@@ -68,32 +87,83 @@ an actual desktop window session, GPU driver, installer or store package.
 | POS, VPOS | Reference cursor normalization and text-window-relative coordinates |
 | GET(x,y), GET$(x,y) | Screen character readback, including the reference's packed UTF-8 bytes |
 | WIDTH | Counted strings up to 65,536 bytes, including NUL, high bytes and VDU command filtering |
+| GET, GET$ | Wait for the next queued keyboard byte while the display continues to pump SDL events |
+| INKEY, INKEY$ | Poll or wait for a queued byte; negative arguments select the pinned BBCSDL held-key/button or identity query |
+| WAIT | Cancellable centisecond delay; negative values yield and zero waits at least one millisecond |
 | TIME, RND initialization | Monotonic elapsed centiseconds supplied by the direct host |
-| Escape report operation 21 | Validated error-handler notification; keyboard Escape input is not implemented |
+| Escape report operation 21 | Error-handler notification; keyboard Escape is reported at the next typed request |
 | END, QUIT, BASIC errors | The generated entry returns its status; the worker joins before renderer destruction |
 | Window close, SIGINT, SIGTERM | Cooperative cancellation, callback wakeup and joined worker shutdown |
 
-The builder rejects declared or inferred keyboard, mouse and audio
-capabilities, byte `INPUT`, WAIT requests, resource entries and other targets
-before it creates a runnable result. Raw VDU bytes can encode services that
+The builder rejects declared or inferred `bbc.mouse` and `bbc.sound`
+capabilities, byte-stream `INPUT`, resource entries and other targets before
+it creates a runnable result. Raw VDU bytes can encode services that
 the compiler cannot infer statically. Bell, printer and paged-input controls
 therefore fail explicitly at execution. Custom mode dimensions are bounded
 by the renderer's owned screen texture; invalid dimensions also fail.
 These failures do not select an interpreter or another provider.
 
-The descriptor's `clock` capability permits TIME and RND initialization.
-WAIT is a separate typed graphics operation and is not supplied by this
-renderer slice. Dynamic BASIC, files, SYS, guest assembly and native module
-loading retain the existing [application-profile refusals](../COMPILED-APPS.md).
+The descriptor's `clock` capability permits TIME, RND initialization and WAIT;
+`bbc.keyboard` permits the admitted GET and INKEY forms. Dynamic BASIC, files,
+SYS, guest assembly and native module loading retain the existing
+[application-profile refusals](../COMPILED-APPS.md).
+
+## Keyboard bytes, held keys and waits
+
+The provider owns a 256-cell ring with **255 usable byte entries**, matching
+the pinned reference. It preserves arrival order and drops newly arriving
+bytes when full. GET and nonnegative INKEY consume that queue; held-key
+queries leave it untouched. INKEY checks for an available byte before testing
+its timeout. An empty `INKEY(0)` returns `-1`, and `INKEY$(0)` returns an empty
+string. GET continues waiting until a byte, Escape or cancellation arrives.
+
+SDL text events supply their original UTF-8 bytes. The host does not convert
+them to the source file's Latin-1 encoding or combine them into Unicode code
+points: typing a character encoded as two UTF-8 bytes requires two GET calls
+to read both bytes. Printable key-down events do not also enqueue a character.
+Navigation, function and control keys use the pinned BBCSDL mappings; for
+example, Return queues 13 and the four arrow keys queue 136–139. Modifier
+combinations and mouse-wheel bytes use the same mapping. Physical layout and
+IME behavior still need device qualification.
+
+Negative INKEY uses the pinned 128-entry BBC-to-SDL scancode table. Examples
+include `INKEY(-66)` for A and `INKEY(-26)` for the left arrow; `-1`, `-2` and
+`-3` combine the left and right Shift, Ctrl and Alt states. The three mouse
+button queries `-10`, `-11` and `-12` report left, middle and right respectively,
+even though the separate MOUSE coordinate/cursor operations remain unavailable.
+Held states return `-1` or `0`. Values from `-129` through `-255` return 115
+(`"s"`), matching the pinned SDL identity behavior. Focus loss clears owned
+held-key/button state. The source admission gate requires literal integer
+INKEY arguments in `-255..2147483647`; computed arguments remain outside the
+current application profile.
+
+WAIT receives signed 32-bit centiseconds. Bare WAIT and any negative value
+yield once; WAIT 0 waits at least one millisecond. Nonnegative durations use
+32-bit millisecond multiplication by 10, including wraparound, to match the
+observed Linux reference without reproducing its signed-overflow expression.
+For example, `WAIT 429496730` has a four-millisecond duration. Nonnegative
+INKEY timeouts use the same conversion, with zero retaining its immediate
+poll behavior. The event loop continues to handle input, presentation and
+window close while either operation waits. Scheduling can make a wait longer
+than its requested duration.
+
+Escape is acknowledged at the next typed graphics/input request and clears
+queued keyboard bytes. An active BASIC `ON ERROR` handler receives error 17
+and may continue. Without a handler, the existing compiled entry reports an
+unhandled graphics error and exits with status **1**. Escape does not interrupt
+a compute-only loop before its next typed request; window close, SIGINT and
+SIGTERM use the separate cooperative cancellation path described below.
 
 ## Threading and lifetime
 
-SDL initialization, window events, rendering, presentation and readback all
-run on the main thread. A joined SDL worker calls
+SDL initialization, input state, window events, rendering, presentation and
+readback all run on the main thread. A joined SDL worker calls
 `crispbasic_app_run_controlled`. Its byte and request callbacks use one
 bounded synchronous mailbox, preserving BASIC output/request order.
-The display consumes each byte before acknowledging it. Readback buffers
-remain borrowed only for the blocked callback's lifetime.
+The display consumes each byte before acknowledging it. A pending GET, INKEY
+or WAIT retains the synchronous request while the main thread services events;
+it does not sleep inside a blocking input callback. Request buffers remain
+borrowed only for the blocked worker callback's lifetime.
 
 The compiler's cancellation poll reads a synchronized flag. When the main
 thread receives close, it sets that flag and wakes any waiting callback.
@@ -117,12 +187,17 @@ node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-cancel.js
   --output app-sdl-cancel
 ./app-sdl-cancel/app --close-after-ms 100
 ./app-sdl/app --close-on-request 1 --capture-requests cancelled.jsonl
+./app-sdl-input/app --close-on-request 6 --capture-requests cancelled-wait.jsonl
 ```
 
 These options exercise the same event handler as window close. The timed
-example uses the existing deliberately endless BASIC fixture. Neither case
-makes the generated unit reusable: BASIC globals and allocations still
-belong to one process invocation. The upstream graphics module also retains
+example uses the existing deliberately endless BASIC fixture. Operation 6 is
+WAIT; operations 3 and 4 select INKEY and GET for programs using those requests.
+Pending input/wait cancellation records status `-3` with no result values,
+wakes the callback and joins the worker.
+
+BASIC globals and allocations still belong to one process invocation.
+The upstream graphics module also retains
 a process-global polygon scratch cache without an exported destructor.
 CBAPP-02b.2 owns their reclamation and a future restartable instance contract.
 
@@ -135,6 +210,13 @@ The build applies the existing Linux renderer patches, including software
 bitwise rectangle handling and cursor guards. The new C adapter owns the
 window, renderer, character map, palette, geometry, font/cache and drawing
 state these modules need.
+
+[`sdl/app/input.c`](../sdl/app/input.c) adapts the scancode table and event-to-byte
+mappings from the same pinned `bbcmos.c` and `bbcsdl.c`. It owns the keyboard
+queue, held-key/button state and pending Escape separately from interpreter
+storage, and preserves the upstream Zlib notice alongside the BSD-3-Clause
+ownership code. The complete upstream input modules remain reference-only;
+they are not linked. See the [source inventory](compiled-app-sdl-extraction.md#keyboard-and-wait-source-boundary).
 
 The generated font C contains only the two necessary bitmap tables from
 the pinned data source: 2,048 `bbcfont` bytes and 5,120 `ttxtfont` words.
@@ -149,6 +231,8 @@ The output includes:
   program and its source/descriptor identities.
 - `build-receipt.json` for compiler, SDL versions, raw and patched source
   hashes, provider inputs, font identities, commands and linked artifacts.
+  Provider `sdl2-renderer-input-v1` records the queue, Escape and timer contracts,
+  supported operations and the input module's license.
 - `app.map`, program/final symbol inventories, ELF dynamic entries and the
   resolved shared-library inventory with hashes.
 - Original upstream sources and selected SDL notices under `notices/`,
@@ -193,5 +277,12 @@ both providers and runs this suite under Xvfb/software rendering. The
 suite compares independent readback anchors, exact output bytes and complete
 RGB frames, checks text/UTF-8/control-byte behavior, inspects native symbols
 and dependencies, and closes compute-only and pending-readback programs.
+The input suite exercises SDL text and special-key events, owned held states,
+queue boundaries, handled Escape, timer conversion and cancellation during
+GET/INKEY/WAIT. Reference comparisons execute the pinned interpreter; synthetic
+held-key assertions establish the provider's event-state behavior and do not
+qualify a physical keyboard. The
+[input execution record](../validation/compiled-app-sdl-input-20261213/README.md)
+separates those observations from device and package acceptance.
 Missing reference prerequisites are reported as skipped unless the
 require-reference flag makes them mandatory.

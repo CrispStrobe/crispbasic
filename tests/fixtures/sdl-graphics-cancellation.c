@@ -56,6 +56,11 @@ char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V, EM_FUNC_SIG_II, EM_FUNC_SIG_VII, EM_FUNC_SIG_III };
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_RENDER_SCALE_QUALITY"
 
+static int putkey(char value) {
+    (void)value;
+    abort();
+}
+
 static uint32_t SDL_GetWindowFlags(SDL_Window *window) {
     (void)window;
     abort();
@@ -82,10 +87,6 @@ static uint64_t SDL_GetPerformanceCounter(void) {
 
 static void SDL_CloseAudioDevice(SDL_AudioDeviceID device) {
     (void)device;
-    abort();
-}
-static int putkey(char key) {
-    (void)key;
     abort();
 }
 static void TTF_CloseFont(TTF_Font *font) {

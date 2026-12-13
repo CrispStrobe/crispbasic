@@ -5,6 +5,7 @@
  */
 #include "host.h"
 #include "renderer.h"
+#include "input.h"
 #include "crispbasic-app-host.h"
 #include <SDL.h>
 #include <inttypes.h>
@@ -28,6 +29,9 @@ struct cb_sdl_app {
     int32_t *results;
     FILE *vdu_file, *request_file;
     uint64_t vdu_bytes, request_sequence;
+    struct cb_sdl_input input;
+    Uint32 wait_started, wait_duration;
+    int waiting;
     const struct cb_sdl_app_options *options;
 };
 
@@ -82,8 +86,8 @@ static int32_t write_byte(void *context, uint8_t byte) {
 
 static int32_t read_byte(void *context) {
     (void)context;
-    /* INPUT is refused by the development builder. Never substitute stdin
-     * for the future SDL keyboard/input provider. */
+    /* Line INPUT remains outside this provider. GET/INKEY use typed SDL
+     * requests; never substitute stdin for the missing byte-input stream. */
     return -2;
 }
 
@@ -113,6 +117,7 @@ static int32_t request(void *context, int32_t operation, const int32_t *args,
     app->count = count;
     app->results = results;
     app->result_count = result_count;
+    app->waiting = 0;
     app->pending = CB_REQUEST;
     return wait_for_display(app);
 }
@@ -176,6 +181,67 @@ static void handle_event(struct cb_sdl_app *app, const SDL_Event *event) {
              event->window.event == SDL_WINDOWEVENT_CLOSE &&
              event->window.windowID == SDL_GetWindowID(cb_sdl_renderer_window())))
         cancel_program(app);
+    else
+        cb_sdl_input_event(&app->input, event,
+            SDL_GetWindowID(cb_sdl_renderer_window()));
+}
+
+/* A pending input or timed request retains its borrowed buffers and the
+ * worker's stack while the display keeps pumping events. Only this thread
+ * reads keyboard state or starts/finishes a timeout. No SDL_Delay for a
+ * positive timeout may block window close, presentation or input delivery.
+ *
+ * Pinned Linux BBCSDL converts centiseconds to a 32-bit millisecond value.
+ * Use defined unsigned multiplication, including its wraparound, instead
+ * of inheriting the reference's signed-overflow expression. */
+static int service_request(struct cb_sdl_app *app, int *complete) {
+    int key;
+    *complete = 1;
+    switch (app->operation) {
+    case 3:
+        if (app->count != 1 || app->result_count != 1 || app->args[0] < -255) return 255;
+        break;
+    case 4:
+        if (app->count != 0 || app->result_count != 1) return 255;
+        break;
+    case 6:
+        if (app->count != 1 || app->result_count != 0) return 255;
+        break;
+    default:
+        break;
+    }
+    /* Escape remains a catchable BASIC error at a typed request boundary.
+     * Operation 21 negotiates error reporting and must not consume it.
+     * Window close is the separate, uncatchable controlled cancellation. */
+    if (app->operation != 21 && cb_sdl_input_take_escape(&app->input)) return 17;
+    if (app->operation == 3 && app->args[0] < 0) {
+        app->results[0] = cb_sdl_input_held(&app->input, app->args[0]);
+        return 0;
+    }
+    if (app->operation == 3 || app->operation == 4) {
+        key = cb_sdl_input_get(&app->input);
+        if (key >= 0) { app->results[0] = key; return 0; }
+        if (app->operation == 4) { *complete = 0; return 0; }
+    } else if (app->operation == 6) {
+        if (app->args[0] < 0) { SDL_Delay(0); return 0; }
+    } else {
+        return cb_sdl_renderer_request(app->operation, app->args, app->count,
+            app->results, app->result_count);
+    }
+    if (!app->waiting) {
+        app->wait_started = SDL_GetTicks();
+        app->wait_duration = (Uint32)app->args[0] * 10u;
+        /* WAIT 0 takes at least one timer tick; INKEY 0 is an immediate
+         * queue poll. The same applies when a large duration wraps to 0. */
+        if (app->operation == 6 && !app->wait_duration) app->wait_duration = 1;
+        app->waiting = 1;
+    }
+    if ((Uint32)(SDL_GetTicks() - app->wait_started) < app->wait_duration) {
+        *complete = 0;
+    } else if (app->operation == 3) {
+        app->results[0] = -1;
+    }
+    return 0;
 }
 
 static int inject_quit(struct cb_sdl_app *app) {
@@ -218,7 +284,7 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
     SDL_Thread *worker = NULL;
     Uint32 started, presented;
     void (*old_int)(int) = SIG_ERR, (*old_term)(int) = SIG_ERR;
-    int initialized = 0, close_sent = 0, exit_status = 70;
+    int initialized = 0, text_input_started = 0, close_sent = 0, exit_status = 70;
     memset(&app, 0, sizeof app);
     if (!options) return 70;
     app.options = options;
@@ -247,6 +313,9 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
     if (!app.mutex || !app.reply || app.wake_event == (Uint32)-1 || !app.clock_frequency) {
         fprintf(stderr, "CrispBASIC SDL bootstrap: %s\n", SDL_GetError()); goto cleanup;
     }
+    cb_sdl_input_init(&app.input);
+    SDL_StartTextInput();
+    text_input_started = 1;
     interrupted = 0;
     old_int = signal(SIGINT, interrupt_handler);
     old_term = signal(SIGTERM, interrupt_handler);
@@ -258,6 +327,18 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
     for (;;) {
         SDL_Event event;
         int done, events = 0, close_pending = 0;
+#ifdef CRISPBASIC_SDL_APP_TEST_HOOK
+        int32_t hook_operation = 0;
+        uint64_t hook_sequence = 0;
+        if (options->test_pump) {
+            SDL_LockMutex(app.mutex);
+            hook_operation = app.pending == CB_REQUEST ? app.operation : 0;
+            hook_sequence = app.request_sequence + (hook_operation != 0);
+            SDL_UnlockMutex(app.mutex);
+            options->test_pump(options->test_context,
+                SDL_GetWindowID(cb_sdl_renderer_window()), hook_operation, hook_sequence);
+        }
+#endif
         /* Bound the pump so a stream of window events cannot starve the
          * compiled program, its cancellation, or display presentation. */
         while (events++ < 128 && SDL_PollEvent(&event)) handle_event(&app, &event);
@@ -270,12 +351,21 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
         }
         SDL_LockMutex(app.mutex);
         done = app.done;
-        if (!done && !SDL_AtomicGet(&app.cancelled) && app.pending != CB_IDLE) {
+        if (!done && !SDL_AtomicGet(&app.cancelled) && app.pending != CB_IDLE
+#ifdef CRISPBASIC_SDL_APP_TEST_HOOK
+                /* A worker can post an immediate INKEY after the hook's
+                 * snapshot. Leave that request pending until the next
+                 * event pump so its qualification events cannot arrive one
+                 * request late. Normal builds have no hook or this guard. */
+                && (!options->test_pump || app.pending != CB_REQUEST ||
+                    (hook_operation == app.operation && hook_sequence == app.request_sequence + 1))
+#endif
+                ) {
             if (!close_sent && app.pending == CB_REQUEST && options->close_on_request &&
                     app.operation == options->close_on_request) {
                 close_pending = 1;
             } else {
-                int status, capture_failed = 0;
+                int status, complete = 1, capture_failed = 0;
                 if (app.pending == CB_WRITE_BYTE) {
                     status = cb_sdl_renderer_write_byte(app.byte);
                     if (!status) {
@@ -286,19 +376,21 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
                         }
                     }
                 } else {
-                    status = cb_sdl_renderer_request(app.operation, app.args, app.count,
-                        app.results, app.result_count);
-                    if (record_request(&app, status)) { capture_failed = 1; status = -1; }
+                    status = service_request(&app, &complete);
+                    if (complete && record_request(&app, status)) { capture_failed = 1; status = -1; }
                 }
-                app.callback_status = status ? 255 : 0;
-                app.pending = CB_IDLE;
-                if (status) {
+                if (complete) {
+                    app.callback_status = status == 17 ? 17 : status ? 255 : 0;
+                    app.pending = CB_IDLE;
+                    app.waiting = 0;
+                }
+                if (status && status != 17) {
                     if (capture_failed) perror("CrispBASIC SDL capture write");
                     else fprintf(stderr, "CrispBASIC SDL provider: %s\n", cb_sdl_renderer_error());
                     SDL_AtomicSet(&app.host_failed, 1);
                     SDL_AtomicSet(&app.cancelled, 1);
                 }
-                SDL_CondBroadcast(app.reply);
+                if (complete) SDL_CondBroadcast(app.reply);
             }
         }
         SDL_UnlockMutex(app.mutex);
@@ -336,6 +428,7 @@ cleanup:
     }
     if (old_int != SIG_ERR) signal(SIGINT, old_int);
     if (old_term != SIG_ERR) signal(SIGTERM, old_term);
+    if (text_input_started) SDL_StopTextInput();
     if (app.reply) SDL_DestroyCond(app.reply);
     if (app.mutex) SDL_DestroyMutex(app.mutex);
     if (initialized) cb_sdl_renderer_destroy();

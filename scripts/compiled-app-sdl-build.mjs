@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Development linker for the bounded Linux x64 renderer/readback provider.
+// Development linker for the bounded Linux x64 renderer/input provider.
 // It deliberately does not implement the distributable `app build` contract.
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -15,15 +15,16 @@ import {extractCompiledAppSDLFonts} from './compiled-app-sdl-fonts.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const failure = (code, message, stage = 'host') => new CompiledAppError(code, message, {stage});
-const supportedOperations = new Set([1, 2, 13, 14, 15, 16, 21]);
-const supportedCapabilities = new Set(['bbc.vdu', 'clock']);
+const supportedOperations = new Set([1, 2, 3, 4, 6, 13, 14, 15, 16, 21]);
+const supportedCapabilities = new Set(['bbc.vdu', 'bbc.keyboard', 'clock']);
 const rendererSources = ['bbcvdu', 'bbcvtx', 'flood', 'SDL2_gfxPrimitives', 'SDL2_rotozoom'];
 const upstreamPaths = ['licence.txt', 'src/bbdata_x86_64.nas', 'src/bbcmos.c', 'src/bbcsdl.c',
     ...rendererSources.map(name => `src/${name}.c`),
     ...['BBC.h', 'bbcsdl.h', 'version.h', 'SDL2_gfxPrimitives.h', 'SDL2_gfxPrimitives_font.h',
         'SDL2_rotozoom.h', 'SDL_stbimage.h', 'stb_image.h', 'dr_mp3.h'].map(name => `include/${name}`)];
 const localPaths = ['sdl/app/main.c', 'sdl/app/host.c', 'sdl/app/host.h',
-    'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/patch-upstream.mjs', 'sdl/upstream.lock.json',
+    'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/app/input.c', 'sdl/app/input.h',
+    'sdl/patch-upstream.mjs', 'sdl/upstream.lock.json',
     'scripts/compiled-app-sdl-build.mjs', 'scripts/compiled-app-sdl-fonts.mjs'];
 const forbiddenSymbols = new Set(['basic', 'expr', 'lexan', 'xeq', 'error', 'trap',
     'loadn', 'loads', 'storen', 'stores', 'getvar', 'putvar', 'token', 'bbexec', 'bbmain']);
@@ -37,11 +38,11 @@ export function requireCompiledAppSDLProfile(plan) {
         throw failure('unsupported-app-sdl-profile', 'The SDL development host requires direct-c-v1, bbc-aot-v1, Linux x64 and control ABI 1');
     const capabilities = new Set([...plan.descriptor.capabilities, ...plan.requirements.capabilities]);
     for (const capability of capabilities) if (!supportedCapabilities.has(capability))
-        throw failure('unsupported-app-sdl-capability', `The renderer/readback provider does not implement ${capability}; keyboard, mouse and audio remain CBAPP-01b.2`);
+        throw failure('unsupported-app-sdl-capability', `The SDL development provider does not implement ${capability}; mouse coordinates and audio remain CBAPP-01b.2`);
     if (plan.requirements.input !== 'none')
-        throw failure('unsupported-app-sdl-capability', 'The renderer/readback provider has no byte input stream');
+        throw failure('unsupported-app-sdl-capability', 'The SDL development provider supports typed GET/INKEY, but has no INPUT byte stream');
     for (const operation of plan.requirements.graphics.operations) if (!supportedOperations.has(operation))
-        throw failure('unsupported-app-sdl-operation', `The renderer/readback provider does not implement graphics operation ${operation}`);
+        throw failure('unsupported-app-sdl-operation', `The SDL development provider does not implement graphics operation ${operation}`);
     if (plan.descriptor.resources.length)
         throw failure('unsupported-app-sdl-resources', 'Resource delivery remains CBAPP-03; this development build accepts no resources');
     return plan;
@@ -215,7 +216,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
                 programNames.some(symbol => ['main', 'exit', '_Exit'].includes(symbol.name)))
             throw failure('app-sdl-link-contract', 'Generated program must export the controlled entry without main or process exit', 'link');
         const objects = [programObject,
-            ...['main', 'host', 'renderer'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
+            ...['main', 'host', 'renderer', 'input'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
             compile(join(work, 'fonts.c'), 'fonts'),
             ...rendererSources.map(name => compile(join(work, `upstream/src/${name}.c`), name,
                 ['-Wno-unused-result', '-Wno-array-bounds']))];
@@ -241,16 +242,23 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const retainedDecoders = [...new Set(names.map(symbol => symbol.name).filter(name => /^(stbi_|drmp3_)/.test(name)))];
         const receipt = {
             schemaVersion: 1, format: 'crispbasic-compiled-app-sdl-build', target: 'linux-x64',
-            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-readback-v1',
+            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v1',
             upstreamCommit: lock.commit, sourceInputs, localInputs, fonts: fonts.tables,
             compiledSources: ['program.c', 'build/fonts.c',
-                ...['main', 'host', 'renderer'].map(name => `build/local/sdl/app/${name}.c`),
+                ...['main', 'host', 'renderer', 'input'].map(name => `build/local/sdl/app/${name}.c`),
                 ...rendererSources.map(name => `build/upstream/src/${name}.c`)],
             referenceOnlySources: ['src/bbcmos.c', 'src/bbcsdl.c', 'src/bbdata_x86_64.nas'],
             inputs: plan.inputs, compiler, sdk: {flags: sdk, runtimeVersions: versions, runtimeProbe: 'SDL2 and SDL2_ttf linked and loaded'},
             compiledEntry: 'crispbasic_app_run_controlled', hostABI: 1, controlABI: 1,
-            providerLicenses: {host: 'BSD-3-Clause', renderer: 'BSD-3-Clause AND Zlib'},
+            providerLicenses: {host: 'BSD-3-Clause', renderer: 'BSD-3-Clause AND Zlib', input: 'BSD-3-Clause AND Zlib'},
             graphics: {abi: 1, operations: [...supportedOperations]},
+            input: {queueCapacity: 255, overflow: 'drop-newest', text: 'SDL UTF-8 bytes',
+                heldKeys: 'pinned BBCSDL negative INKEY map; mouse buttons included',
+                escape: 'BASIC error 17 at the next typed request; default entry fails without a handler',
+                lineInput: false},
+            waits: {unit: 'centiseconds', milliseconds: 'uint32 multiplication by 10',
+                negative: 'yield', zero: 'at least one millisecond',
+                cancellation: 'SDL close wakes the active callback before worker join'},
             lifecycle: 'process-once', interpreterSymbols: [],
             retainedDecoders, thirdPartyCode: {BBCSDL: 'Zlib; originals under notices/upstream',
                 SDL2_gfx: 'Original zlib notice preserved in source',
@@ -269,7 +277,8 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
             commands, readiness: {nativeExecutable: true, nativePackage: false,
                 desktopWindowQualified: false, resourceDelivery: false, reusableInstances: false},
             limitations: ['Development executable with system SDL dependencies; no distribution package',
-                'Keyboard, mouse, audio, WAIT and resource delivery are unavailable',
+                'INPUT line editing, MOUSE coordinates/cursor control, audio and resource delivery are unavailable',
+                'Physical keyboard layouts, IME composition and desktop input remain unqualified',
                 'Single invocation per process; BASIC allocations are reclaimed only by process exit',
                 'A successful build does not establish display, pixel, cancellation or desktop execution evidence']
         };
