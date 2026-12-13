@@ -14,6 +14,7 @@ All standalone shell commands below and in the linked manuals are relative to th
 | Run a program or embed a native/worker session | [Getting started](../README.md#try-it), [CLI](../CLI.md), [native host](../native/README.md), [restricted WASM host](../wasm/README.md) |
 | Render captured graphics or compare architecture support | [Shared SDL graphics](../GRAPHICS.md), [platform support matrix](../PLATFORM-SUPPORT.md) |
 | Write programs that compile independently of BBCSDL | [Compiler language and API](../COMPILER.md) |
+| Follow the Node-free compiler CLI, embedded library and native-core port | [Native compiler roadmap (NCOMP)](../NATIVE-COMPILER-ROADMAP.md) |
 | Step through a compiled native program and inspect scalars or array elements | [Native source debug protocol](debug-protocol.md), [debugger architecture](../ARCHITECTURE.md#2-source-debugger) |
 | Verify the source package before a release | [Package inventory and release gates](ci.md#verify-the-source-package-before-a-release) |
 | Package a graphical BASIC application | [Linux/macOS/Windows SDL bundles](../SDL-BUNDLING.md), [offline HTML bundles](../SDL-WEB.md) |
