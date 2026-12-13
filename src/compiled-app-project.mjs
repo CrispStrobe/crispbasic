@@ -71,7 +71,7 @@ function utf8(bytes, field) {
 
 /** Read the descriptor and its exact declared inputs relative to its folder.
  * Digests cover the original file bytes, before UTF-8/Latin-1 preparation. */
-export async function prepareCompiledAppProject(descriptorPath) {
+export async function prepareCompiledAppProject(descriptorPath, options = {}) {
     if (typeof descriptorPath !== 'string' || !descriptorPath || descriptorPath.includes('\0'))
         throw failure('invalid-app-input', 'Expected a descriptor filename', 'descriptor');
     const filename = resolve(descriptorPath);
@@ -91,7 +91,7 @@ export async function prepareCompiledAppProject(descriptorPath) {
     const sourceBytes = await projectFile(root, descriptor.entry,
         COMPILED_APP_PROJECT_LIMITS.sourceBytes, 'entry');
     const source = utf8(sourceBytes, 'entry');
-    const plan = prepareCompiledApp({descriptor, source});
+    const plan = prepareCompiledApp({descriptor, source, host: options.host});
     const resources = [];
     let total = 0;
     for (const resource of descriptor.resources) {
@@ -120,17 +120,21 @@ export async function prepareCompiledAppProject(descriptorPath) {
 /** Receipt without the large C string. It records emission and input identity;
  * it is not an executable, link receipt or dependency/license inventory. */
 export function compiledAppReceipt(plan) {
-    const {c, ...receipt} = plan;
-    return {...receipt, artifacts: [{path: 'program.c', bytes: Buffer.byteLength(c), sha256: digest(c)}]};
+    const {c, hostHeader, ...receipt} = plan;
+    return {...receipt, artifacts: [
+        {path: 'program.c', bytes: Buffer.byteLength(c), sha256: digest(c)},
+        ...(hostHeader === undefined ? [] : [{path: 'crispbasic-app-host.h',
+            bytes: Buffer.byteLength(hostHeader), sha256: digest(hostHeader)}])
+    ]};
 }
 
 /** Emit to a new directory only. A refusal never replaces existing output or
  * leaves an apparently runnable native package. Resource bytes are not copied. */
-export async function emitCompiledAppProject(descriptorPath, outputDirectory) {
+export async function emitCompiledAppProject(descriptorPath, outputDirectory, options = {}) {
     if (typeof outputDirectory !== 'string' || !outputDirectory || outputDirectory.includes('\0'))
         throw new CompiledAppError('invalid-app-output', 'Expected a new output directory', {stage: 'output'});
     // Validate every source and resource before creating output.
-    const plan = await prepareCompiledAppProject(descriptorPath);
+    const plan = await prepareCompiledAppProject(descriptorPath, options);
     const output = resolve(outputDirectory);
     try { await mkdir(output); }
     catch (error) {
@@ -140,6 +144,8 @@ export async function emitCompiledAppProject(descriptorPath, outputDirectory) {
     const receipt = compiledAppReceipt(plan);
     try {
         await writeFile(join(output, 'program.c'), plan.c, {flag: 'wx'});
+        if (plan.hostHeader !== undefined)
+            await writeFile(join(output, 'crispbasic-app-host.h'), plan.hostHeader, {flag: 'wx'});
         await writeFile(join(output, 'app-plan.json'), JSON.stringify(receipt, null, 2) + '\n', {flag: 'wx'});
     } catch (error) {
         await rm(output, {recursive: true, force: true});

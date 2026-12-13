@@ -3,6 +3,9 @@
 // it neither provides a graphical host nor claims a distributable binary.
 import {CompileError, compileSource, parseCompilerSource} from './compiler/index.mjs';
 import {GRAPHICS_ABI_VERSION, GRAPHICS_OPERATIONS, graphicsOperationRevision} from './graphics-protocol.mjs';
+import {CompiledAppError} from './compiled-app-descriptor.mjs';
+
+export const COMPILED_APP_HOSTS = Object.freeze(['native-pipe', 'direct-c-v1']);
 
 const profile = 'bbc-aot-v1';
 const unsupportedKeywords = new Set([
@@ -80,11 +83,16 @@ function remapUnsupported(error, filename) {
  * RND requires clock even with an explicit negative seed: its runtime reads
  * the initial clock before applying that seed.
  *
- * The emitted unit retains the existing process-lifetime main/exit contract.
+ * native-pipe retains the existing process-lifetime main/exit contract.
+ * direct-c-v1 exports a callable entry accepting one run per process and
+ * returns BASIC termination to its C caller through the app host interface.
  * The returned compiler metadata describes that unit, not its eventual host
  * or linked dependency closure. No interpreter fallback is selected here.
  */
-export function compileAppSource(source, descriptor) {
+export function compileAppSource(source, descriptor, {host = 'native-pipe'} = {}) {
+    if (!COMPILED_APP_HOSTS.includes(host))
+        throw new CompiledAppError('unsupported-app-host',
+            `Expected one of ${COMPILED_APP_HOSTS.join(', ')}`, {stage: 'options', field: 'host'});
     if (!descriptor || descriptor.profile !== profile || descriptor.target !== 'linux-x64' ||
         descriptor.numericProfile !== 'binary64' || descriptor.encoding !== 'latin1' ||
         typeof descriptor.entry !== 'string' || !Array.isArray(descriptor.capabilities))
@@ -163,7 +171,7 @@ export function compileAppSource(source, descriptor) {
     let compiled;
     try {
         compiled = compileSource(source, {filename, target: 'native', numericProfile: 'binary64',
-            allowNativeGraphics: true, allowFileIO: false});
+            allowNativeGraphics: true, allowFileIO: false, nativeApp: host === 'direct-c-v1'});
     } catch (error) {
         remapUnsupported(error, filename);
     }
@@ -178,6 +186,8 @@ export function compileAppSource(source, descriptor) {
         graphics: {abi: GRAPHICS_ABI_VERSION,
             revision: Math.max(1, ...sortedOperations.map(graphicsOperationRevision)), operations: sortedOperations},
         input: input ? 'byte-stream' : 'none',
-        lifecycle: 'process'
+        lifecycle: host === 'direct-c-v1' ? 'process-once' : 'process',
+        ...(host === 'direct-c-v1' ? {host: {transport: 'direct-c', abi: 1,
+            entry: 'crispbasic_app_run', header: 'crispbasic-app-host.h'}} : {})
     }};
 }

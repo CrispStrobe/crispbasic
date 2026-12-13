@@ -7,6 +7,7 @@ import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldWidth, webVdu
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
+import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
 import {rawFileInput, rawMemoryRuntime, systemStringRuntime, rawUnaryOperators, admitRawMemory, parseRawUnary, parseRawInfix, parseAddressOf, parsePtr,
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
@@ -4014,13 +4015,15 @@ function dataStates(parser) {
 }
 
 class Generator {
-    constructor(prepared, parser, target, numericProfile, {debug = false} = {}) {
+    constructor(prepared, parser, target, numericProfile, {debug = false, nativeApp = false} = {}) {
         this.prepared = prepared;
         this.parser = parser;
         this.basicLines = new Map(prepared.lines.map(({line, basicLine}) => [line, basicLine]));
         this.target = target;
         this.numericProfile = numericProfile;
         this.debug = debug;
+        this.nativeApp = nativeApp;
+        this.terminate = nativeApp ? 'cb_app_terminate' : 'exit';
         this.variables = new Map();
         this.arrays = new Map();
         this.structs = new Map();
@@ -5231,11 +5234,11 @@ class Generator {
             // operation terminal, rather than fabricating a catchable
             // No-such-line error for a record that exists in the source.
             for (const num of this.parser.continuedBlockIfLines)
-                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); exit(1);`);
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued block-IF condition\\n", cb_line); ${this.terminate}(1);`);
             for (const num of this.parser.continuedInlineIfLines)
-                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); exit(1);`);
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter a continued inline-IF condition\\n", cb_line); ${this.terminate}(1);`);
             for (const [num, what] of this.parser.continuedEntryGuards)
-                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter ${what}\\n", cb_line); exit(1);`);
+                this.emit(`case ${num}: fprintf(stderr, "BASIC line %lu: unsupported-jump: cannot enter ${what}\\n", cb_line); ${this.terminate}(1);`);
             this.emit('default: cb_fail("No such line");');
             this.indent--;
             this.emit('}');
@@ -6387,7 +6390,7 @@ class Generator {
                         if (this.definition)
                             this.error('targeted RETURN in a PROC or FN requires the binary64 profile',
                                 s.t, 'unsupported-jump');
-                        this.emit('if (cb_gosubs.depth > 1) { fprintf(stderr, "BASIC line %lu: unsupported-jump: targeted RETURN from nested GOSUB requires the binary64 profile\\n", cb_line); exit(1); }');
+                        this.emit(`if (cb_gosubs.depth > 1) { fprintf(stderr, "BASIC line %lu: unsupported-jump: targeted RETURN from nested GOSUB requires the binary64 profile\\n", cb_line); ${this.terminate}(1); }`);
                     }
                     this.emit(`(void)cb_gosub_pop(&cb_gosubs, ${this.definition ? '&cb_scope' : 'NULL'});`);
                     this.emitJumpTo(s.target);
@@ -6691,7 +6694,7 @@ class Generator {
             }
             case 'end':
                 if (this.parser.hasFileIO) this.emit('cb_file_finish();');
-                this.emit('exit(0);');
+                this.emit(`${this.terminate}(0);`);
                 break;
             case 'quit': {
                 const constant = literalInteger(s.value);
@@ -6952,7 +6955,7 @@ class Generator {
             ...declarations,
             ...prototypes,
             ...this.lines,
-            this.parser.hasHostValues
+            this.nativeApp ? nativeAppEntry : this.parser.hasHostValues
                 ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; ${ioSetup}cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${debugSetup}cb_program(); return 0; }`
                 : `int main(void) { ${ioSetup}cb_platform_init(); ${debugSetup}cb_program(); return 0; }`,
             ''
@@ -7090,6 +7093,7 @@ function compileLinkedSource(
         numericProfile = isCompactTarget(target) ? 'portable-integer' : target === 'native' ? 'native-bbcsdl' : 'binary64',
         allowFileIO = false,
         allowNativeGraphics = false,
+        nativeApp = false,
         allowCrispLibCRC16 = false,
         allowCrispLibCircuit = false,
         circuitApi = null,
@@ -7111,6 +7115,16 @@ function compileLinkedSource(
     if (assembler !== null && (!['nmos6502', 'w65c02', 'z80'].includes(assembler) || !wasmTarget || numericProfile !== 'binary64'))
         throw new TypeError('Guest assembly requires nmos6502, w65c02 or z80 and a compiled WASM binary64 target');
     const hostedTarget = target === 'native' || wasmTarget;
+    if (typeof nativeApp !== 'boolean') throw new TypeError('nativeApp must be a boolean');
+    if (nativeApp && (target !== 'native' || numericProfile !== 'binary64' || allowNativeGraphics !== true))
+        throw new TypeError('nativeApp requires target native, numericProfile binary64 and allowNativeGraphics true');
+    if (nativeApp && (debug !== false || allowFileIO !== false || libraries !== null || assembler !== null))
+        throw new TypeError('nativeApp does not support debugging, files, linked libraries or guest assembly');
+    if (nativeApp && [allowCrispLibCRC16, allowCrispLibCircuit, circuitApi, allowCrispLibSearch, allowCrispLibCalendar,
+        allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16,
+        allowCrispLibSort, allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64,
+        allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8].some(Boolean))
+        throw new TypeError('nativeApp does not support external CrispLib bindings');
     if (typeof allowFileIO !== 'boolean') throw new TypeError('allowFileIO must be a boolean');
     const enableFileIO = allowFileIO && hostedTarget && numericProfile !== 'portable-integer';
     if (typeof allowNativeGraphics !== 'boolean') throw new TypeError('allowNativeGraphics must be a boolean');
@@ -7146,7 +7160,8 @@ function compileLinkedSource(
         sysRefusal: sysRefusalFor(target, numericProfile, enableNativeGraphics),
         chainRefusal: chainRefusalFor(target, enableNativeGraphics, assembler), libraries, assembler, wasmTarget,
         tokenizedProgram: wasmTarget && !assembler ? tokenizedProgram : null});
-    const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents)});
+    if (nativeApp) validateNativeAppSource(parser, main);
+    const platform = compilerPlatform(target, {graphicsEvents: Boolean(enableNativeGraphics && parser.graphicsToken && parser.hasEvents), nativeApp});
     if (debug && parser.hasLibraries)
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');
@@ -7159,7 +7174,7 @@ function compileLinkedSource(
         parser.error(graphicsRefusal(parser.graphicsToken, target), parser.graphicsToken, 'unsupported-graphics-target');
     if (debug && wasmTarget && parser.graphicsToken && assembler !== 'nmos6502')
         parser.error('debugging interactive graphics requires the nmos6502 assembler and a live Electron host', parser.graphicsToken, 'unsupported-graphics-target');
-    const generator = new Generator(prepared, parser, target, numericProfile, {debug}),
+    const generator = new Generator(prepared, parser, target, numericProfile, {debug, nativeApp}),
         body = generator.build(main);
     // MinGW can default to UCRT stdio even with -std=c99. The profiles that
     // pass real long doubles must select its matching formatter before headers.
@@ -7176,15 +7191,16 @@ function compileLinkedSource(
     // BASIC error trapping already unwinds its owned scopes explicitly. On
     // MinGW x64, use the supported plain-C jump mode rather than asking the
     // Windows CRT to unwind SEH frames supplied by compiler-specific headers.
-    // This must precede every header and must not affect nontrapping programs.
-    const mingwErrorTrapping = target === 'native' && parser.hasErrorTrapping ? [
+    // The direct app entry owns a separate jump frame for program termination.
+    // This must precede every header and leaves ordinary nontrapping output alone.
+    const mingwErrorTrapping = target === 'native' && (parser.hasErrorTrapping || nativeApp) ? [
         '#if defined(__MINGW32__) && defined(__x86_64__) && !defined(__arm64ec__)',
         '#ifndef __USE_MINGW_SETJMP_NON_SEH',
         '#define __USE_MINGW_SETJMP_NON_SEH 1',
         '#endif', '#endif', ''
     ].join('\n') : '';
-    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken && !wasmTarget ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken && !wasmTarget ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping || nativeApp ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
+    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -7199,13 +7215,14 @@ typedef long double cb_real;
     return {
         c:
             prelude +
+            (nativeApp ? COMPILED_APP_HOST_HEADER + nativeAppRuntime : '') +
             numeric +
             (generator.usesPower ? '#define CB_PROGRAM_USES_POWER 1\n' : '') +
             platform +
             '\n' +
             (parser.hasEval ? evalPrelude : '') +
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
-                parser.hasWasmArrayDescriptors).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmArrayDescriptors, nativeApp).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7249,6 +7266,7 @@ typedef long double cb_real;
             (debug ? '\n' + debugRuntime(target, assembler).replace(/\blong double\b/g, 'cb_real') : '') +
             '\n' +
             body.replace(/\blong double\b/g, 'cb_real'),
+        ...(nativeApp ? {hostHeader: COMPILED_APP_HOST_HEADER} : {}),
         sourceMap: prepared.sourceMap,
         diagnostics: [],
         metadata: {
@@ -7258,7 +7276,8 @@ typedef long double cb_real;
             independentImplementation: true,
             interpreterEmbedded: false,
             numericProfile,
-            ...(parser.graphicsToken ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: 'native-pipe'} : {})} : {}),
+            ...(parser.graphicsToken || nativeApp ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: nativeApp ? 'direct-c' : 'native-pipe'} : {})} : {}),
+            ...(nativeApp ? {nativeApp: true, entry: 'crispbasic_app_run', appHostABI: 1, lifecycle: 'process-once'} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||

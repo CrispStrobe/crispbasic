@@ -112,6 +112,9 @@ const compilerRefusals = new Map([
     ['interpreter:fixed line input and byte input', {code: 'unsupported-graphics-target', line: 3, token: 'graphics host'}],
     ...[...graphicsFiles].map(([filename, line]) => [`file:${filename}`,
         {code: 'unsupported-graphics-target', line, token: 'graphics host'}]),
+    // The function-key fixture now inspects the renderer's pending expansion
+    // byte. The VDU read is rejected before the ordinary graphics-host gate
+    // on all census profiles; both explicit WASM graphics targets admit it.
     ['file:examples/compiler/interactive-function-key.bas',
         {code: 'unsupported-system-variable', line: 3, column: 11, token: 'native SDL'}],
     ...[...starterGraphicsFiles].map(([filename, location]) => [`file:${filename}`,
@@ -125,7 +128,9 @@ const compilerRefusals = new Map([
         native: {code: 'unsupported-os-command', line: 24, token: 'needs hosted file I/O'},
         other: {code: 'unsupported-graphics-target', line: 2, token: 'graphics host'}}]
 ]);
-// The one SDL fixture whose refusal differs between the native and board profiles.
+// These SDL fixtures have explicit refusals above rather than the common
+// graphics-host refusal, but still need the full SDL reference host.
+graphicsFiles.set('examples/compiler/interactive-function-key.bas', 3);
 graphicsFiles.set('examples/compiler/interactive-os-commands.bas', 2);
 const pinFiles = new Set([
     ...['8051', 'esp8266', 'microbit-breakout', 'microbit', 'nano', 'pico', 'stc15', 'stm32']

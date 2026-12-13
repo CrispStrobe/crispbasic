@@ -30,9 +30,10 @@ extern jmp_buf env;
  * modularized Emscripten instance so the caller's canvas is authoritative,
  * including custom IDs and multiple independent displays on the same page.
  * The SDK documents specialHTMLTargets for exactly these local mappings. */
-EM_JS_DEPS(crisp_canvas_target, "$specialHTMLTargets");
+EM_JS_DEPS(crisp_canvas_target, "$specialHTMLTargets,$crispInstallPointerLock");
 EM_JS(void, crisp_sdl_bind_canvas, (void), {
     specialHTMLTargets['#canvas'] = Module['canvas'];
+    crispInstallPointerLock();
 });
 EM_JS_DEPS(crisp_audio_unlock, "$crispRemoveAudioUnlockListeners");
 EM_JS(void, crisp_sdl_remove_audio_unlock_listeners, (void), {
@@ -40,12 +41,13 @@ EM_JS(void, crisp_sdl_remove_audio_unlock_listeners, (void), {
 });
 /* The GUI thread owns fullscreen, and disposal releases this canvas's
  * fullscreen state before tearing down the SDL window. */
-EM_JS_DEPS(crisp_fullscreen, "$crispSetFullscreen,$crispReleaseFullscreen");
+EM_JS_DEPS(crisp_fullscreen, "$crispSetFullscreen,$crispReleaseFullscreen,$crispReleasePointerLock");
 EM_JS(void, crisp_web_set_fullscreen, (int flag), {
     crispSetFullscreen(flag);
 });
 EM_JS(void, crisp_web_release_fullscreen, (void), {
     crispReleaseFullscreen();
+    crispReleasePointerLock();
 });
 
 #define CRISP_SDL_CAPTURE_LIMIT (16u * 1024u * 1024u)
