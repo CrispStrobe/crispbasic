@@ -383,6 +383,8 @@ static void run(unsigned selected) {
     crisp_stream_head = crisp_stream_tail = UINT32_MAX - 2;
     crisp_stream_closed = crisp_stream_cancelled = crisp_stream_ready = 0;
     crisp_request_state = crisp_dispatch_active = 0;
+    // The GUI has dequeued the last VDU event but is still applying it.
+    crisp_sdl_gui_event_active(selected == BLOCK_FENCE || selected == CONSUMED_WAKE);
     semaphore.value = 0;
     assert(pthread_mutex_init(&semaphore.mutex, NULL) == 0);
     assert(pthread_cond_init(&semaphore.changed, NULL) == 0);
@@ -405,6 +407,13 @@ static void run(unsigned selected) {
     if (selected == NORMAL || final_event) {
         await_value(&crisp_request_state, 2);
         assert(crisp_request_buffer[16] == 42 && queries == 1 && fences == 0);
+        if (selected == NORMAL) {
+            // The fake GUI acknowledged POINT without maintaining its queue count.
+            __atomic_store_n(&nUserEv, 0, __ATOMIC_RELEASE);
+            assert(crisp_sdl_request_submit(7, 4, 0) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(sound_calls == 1 && queries == 2 && fences == 0);
+        }
         __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
     }
     if (selected != NORMAL) {

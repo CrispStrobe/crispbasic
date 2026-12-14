@@ -362,6 +362,16 @@ to zero. After opening a file, the next File menu open measured one changed
 row. All six captured menu regions matched their baseline pixels. These are
 single-run timings on the same host. First opens still measure every row.
 
+The browser replay also records request counts and time by graphics operation.
+In a comparison with the same compiled SDLIDE, the renderer skipped the
+caret query when the display queue and the GUI event handler were idle.
+Width requests synchronize through the measurement itself. The 22 File
+menu width requests took 346 ms before the renderer change and 68 ms after.
+The 12 Run menu width requests took 182 ms and 16 ms. All six captured
+regions again matched their baseline pixels. Mouse and OS commands were
+among the largest costs on cached opens. Total menu timings varied between
+opens.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

@@ -113,6 +113,7 @@ const editor = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data
 import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 import {GRAPHICS_OPERATIONS} from '/src/graphics-protocol.mjs';
+const graphicsNames = new Map(Object.entries(GRAPHICS_OPERATIONS).map(([name, value]) => [value, name]));
 import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram} from '/src/sdlide-web-debug.mjs';
 const binary = async path => new Uint8Array(await (await fetch(path)).arrayBuffer());
 const variableTable = document.querySelector('#variable-table');
@@ -235,7 +236,15 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
             return stream.write(bytes);
         },
         async onGraphics(operation, args, options) {
+            const sample = window.menuStarted;
+            const start = sample && performance.now();
             const reply = await stream.request(operation, args, options);
+            if (sample) {
+                const name = graphicsNames.get(operation);
+                const item = sample.graphics[name] ??= {count: 0, ms: 0};
+                item.count++;
+                item.ms += performance.now() - start;
+            }
             if (operation === GRAPHICS_OPERATIONS.WAIT) {
                 window.waits++;
                 if (pendingDebug && args[0] === 1) {
@@ -253,7 +262,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
                     window.menuPolls++;
                     if (window.menuStarted) {
                         window.menuSample = {ms: performance.now() - window.menuStarted.time,
-                            batches: window.menuWidthBatches - window.menuStarted.batches};
+                            batches: window.menuWidthBatches - window.menuStarted.batches, graphics: window.menuStarted.graphics};
                         window.menuStarted = undefined;
                     }
                 }
@@ -551,7 +560,7 @@ async function replayMenus(baseline) {
             await page.mouse.move(x + offset, y + 14);
             await page.evaluate(() => {
                 window.menuSample = undefined;
-                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches};
+                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}};
             });
             await page.mouse.click(x + offset, y + 14, {delay: 140});
             await page.waitForFunction(() => window.failure || window.menuSample, undefined, {timeout: 30000});

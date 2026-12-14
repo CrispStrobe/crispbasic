@@ -77,6 +77,11 @@ static int32_t crisp_request_buffer[21];
 static unsigned char crisp_request_bytes[CRISP_SDL_REQUEST_TEXT_CAPACITY + 4];
 static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
+/* nUserEv drops when the GUI takes an event, before applying its effects. */
+static uint32_t crisp_gui_event_active;
+void crisp_sdl_gui_event_active(uint32_t active) {
+    __atomic_store_n(&crisp_gui_event_active, active, __ATOMIC_RELEASE);
+}
 static void crisp_request_complete(void) {
     __atomic_store_n(&crisp_request_state, 2, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_request_state, 1);
@@ -288,15 +293,16 @@ static int crisp_vdu_resource_on_gui(int resource, int detach) {
     }
     return 1;
 }
-static int crisp_can_measure_idle_width(void) {
-    // Match the upstream queue's background and paged-mode rules. Earlier
-    // VDU events must finish first because they can change the active font.
-    return !crisp_disposed && !bBackground && ((signed char *)vduvar)[75] <= 0 &&
-        SDL_AtomicGet((SDL_atomic_t *)&nUserEv) == 0;
+static int crisp_display_queue_idle(void) {
+    // Read the in-flight flag after the queue count. Taking the last event
+    // publishes the active flag before decrementing the count.
+    return SDL_AtomicGet((SDL_atomic_t *)&nUserEv) == 0 &&
+        !__atomic_load_n(&crisp_gui_event_active, __ATOMIC_ACQUIRE) &&
+        !bBackground && ((signed char *)vduvar)[75] <= 0;
 }
 
 static int crisp_measure_idle_width_on_gui(void) {
-    if (!crisp_can_measure_idle_width()) return 0;
+    if (crisp_disposed || !crisp_display_queue_idle()) return 0;
     crisp_request_buffer[16] = getwid_((int)crisp_request_length, (char *)crisp_request_bytes);
     return 1;
 }
@@ -320,7 +326,7 @@ void crisp_sdl_width_batch_on_gui(void) {
 }
 
 static int crisp_measure_idle_width_batch_on_gui(void) {
-    if (!crisp_can_measure_idle_width()) return 0;
+    if (crisp_disposed || !crisp_display_queue_idle()) return 0;
     crisp_sdl_width_batch_on_gui();
     return 1;
 }
@@ -481,13 +487,16 @@ static void crisp_request_run(void) {
         return;
     }
     crisp_request_running = 1;
-    /* A display event is also a fence for earlier queued oswrch commands.
-     * Input/timing/audio must observe preceding drawing just like readback. */
+    /* Operations that queue their own SDL event already observe earlier
+     * drawing. Width checks the queue on the GUI and queues a measurement
+     * when it is busy. Other operations need a fence only while graphics
+     * are pending or SDL is deferring display events. */
     if (crisp_request_operation != 1 && crisp_request_operation != 2 &&
         crisp_request_operation != 5 && crisp_request_operation != 12 &&
         crisp_request_operation != 13 && crisp_request_operation != 14 &&
-        crisp_request_operation != 15 && crisp_request_operation != 23 &&
-        crisp_request_operation != 24) getcsr(NULL, NULL);
+        crisp_request_operation != 15 && crisp_request_operation != 16 &&
+        crisp_request_operation != 23 && crisp_request_operation != 24 &&
+        crisp_request_operation != 91 && !crisp_display_queue_idle()) getcsr(NULL, NULL);
     crisp_sdl_stream_check_cancelled();
     switch (crisp_request_operation) {
         case 1: r[0] = vpoint(a[0], a[1]); break;
