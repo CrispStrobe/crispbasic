@@ -149,7 +149,7 @@ test('@flags% reads the host word through operation 19; other system variables a
     assert.deepEqual(requests(c), [19, 17, 19]);
     refuses('PRINT @flags%\n', 'unsupported-graphics-target', 1, 7, {target: 'native'});
     refuses('x%=@vdu%\n', 'unsupported-system-variable', 1, 4);
-    refuses('@vdu.hf% = 0\n', 'unsupported-system-variable', 1, 1);
+    refuses('@vdu.hf% = 1\n', 'unsupported-system-variable', 1, 12);
     refuses('@flags% = 0\n', 'unsupported-system-variable', 1, 1);
     refuses('PRINT @hwnd%\n', 'unsupported-system-variable', 1, 7);
     // @% is still the ordinary format variable, and quoted @ is text.
