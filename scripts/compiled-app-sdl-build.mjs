@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Development linker for the bounded Linux x64 renderer/input provider.
+// Development linker for the bounded Linux x64 renderer/input/audio provider.
 // It deliberately does not implement the distributable `app build` contract.
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
@@ -15,8 +15,8 @@ import {extractCompiledAppSDLFonts} from './compiled-app-sdl-fonts.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const failure = (code, message, stage = 'host') => new CompiledAppError(code, message, {stage});
-const supportedOperations = new Set([1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 21]);
-const supportedCapabilities = new Set(['bbc.vdu', 'bbc.keyboard', 'bbc.mouse', 'clock']);
+const supportedOperations = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21]);
+const supportedCapabilities = new Set(['bbc.vdu', 'bbc.keyboard', 'bbc.mouse', 'bbc.sound', 'clock']);
 const rendererSources = ['bbcvdu', 'bbcvtx', 'flood', 'SDL2_gfxPrimitives', 'SDL2_rotozoom'];
 const upstreamPaths = ['licence.txt', 'src/bbdata_x86_64.nas', 'src/bbcmos.c', 'src/bbcsdl.c',
     ...rendererSources.map(name => `src/${name}.c`),
@@ -25,6 +25,7 @@ const upstreamPaths = ['licence.txt', 'src/bbdata_x86_64.nas', 'src/bbcmos.c', '
 const localPaths = ['sdl/app/main.c', 'sdl/app/host.c', 'sdl/app/host.h',
     'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/app/input.c', 'sdl/app/input.h', 'sdl/app/mouse.h',
     'sdl/app/line-input.c', 'sdl/app/line-input.h',
+    'sdl/app/audio.c', 'sdl/app/audio.h',
     'sdl/patch-upstream.mjs', 'sdl/upstream.lock.json',
     'scripts/compiled-app-sdl-build.mjs', 'scripts/compiled-app-sdl-fonts.mjs'];
 const forbiddenSymbols = new Set(['basic', 'expr', 'lexan', 'xeq', 'error', 'trap',
@@ -215,7 +216,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
                 programNames.some(symbol => ['main', 'exit', '_Exit'].includes(symbol.name)))
             throw failure('app-sdl-link-contract', 'Generated program must export the status-input entry without main or process exit', 'link');
         const objects = [programObject,
-            ...['main', 'host', 'renderer', 'input', 'line-input'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
+            ...['main', 'host', 'renderer', 'input', 'line-input', 'audio'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
             compile(join(work, 'fonts.c'), 'fonts'),
             ...rendererSources.map(name => compile(join(work, `upstream/src/${name}.c`), name,
                 ['-Wno-unused-result', '-Wno-array-bounds']))];
@@ -241,16 +242,16 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const retainedDecoders = [...new Set(names.map(symbol => symbol.name).filter(name => /^(stbi_|drmp3_)/.test(name)))];
         const receipt = {
             schemaVersion: 1, format: 'crispbasic-compiled-app-sdl-build', target: 'linux-x64',
-            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v3',
+            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-audio-v1',
             upstreamCommit: lock.commit, sourceInputs, localInputs, fonts: fonts.tables,
             compiledSources: ['program.c', 'build/fonts.c',
-                ...['main', 'host', 'renderer', 'input', 'line-input'].map(name => `build/local/sdl/app/${name}.c`),
+                ...['main', 'host', 'renderer', 'input', 'line-input', 'audio'].map(name => `build/local/sdl/app/${name}.c`),
                 ...rendererSources.map(name => `build/upstream/src/${name}.c`)],
             referenceOnlySources: ['src/bbcmos.c', 'src/bbcsdl.c', 'src/bbdata_x86_64.nas'],
             inputs: plan.inputs, compiler, sdk: {flags: sdk, runtimeVersions: versions, runtimeProbe: 'SDL2 and SDL2_ttf linked and loaded'},
             compiledEntry: 'crispbasic_app_run_with_input', hostABI: 1, controlABI: 1, inputABI: 1,
             providerLicenses: {host: 'BSD-3-Clause', renderer: 'BSD-3-Clause AND Zlib',
-                input: 'BSD-3-Clause AND Zlib', lineInput: 'BSD-3-Clause AND Zlib'},
+                input: 'BSD-3-Clause AND Zlib', lineInput: 'BSD-3-Clause AND Zlib', audio: 'BSD-3-Clause AND Zlib'},
             graphics: {abi: 1, operations: [...supportedOperations]},
             input: {queueCapacity: 255, overflow: 'drop-newest', text: 'SDL UTF-8 bytes',
                 heldKeys: 'pinned BBCSDL negative INKEY map; mouse buttons included',
@@ -266,6 +267,16 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
             waits: {unit: 'centiseconds', milliseconds: 'uint32 multiplication by 10',
                 negative: 'yield', zero: 'at least one millisecond',
                 cancellation: 'SDL close wakes the active callback before worker join'},
+            audio: {operations: ['SOUND', 'ENVELOPE', 'SOUND OFF'],
+                sampleRate: 44100, channels: 2, sampleFormat: 's16le', requestedDeviceBufferFrames: 1024,
+                bbcChannels: 4, queueCapacityPerChannel: 4, tempo: 69,
+                device: 'opened lazily on the first nonignored SOUND; exact format required',
+                failure: 'explicit provider error; no silent fallback',
+                cancellation: 'full queues remain pending on the display thread; close wakes the producer',
+                shutdown: 'join BASIC worker, close SDL audio device and callback, free owned state',
+                completion: 'program return closes audio without draining queued notes',
+                unsupported: ['custom voices, tempo and stereo OS commands',
+                    'narrowed fixed amplitudes below -15 and envelope target bytes above 127']},
             lifecycle: 'process-once', interpreterSymbols: [],
             retainedDecoders, thirdPartyCode: {BBCSDL: 'Zlib; originals under notices/upstream',
                 SDL2_gfx: 'Original zlib notice preserved in source',
@@ -282,9 +293,10 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
                 recordFile(join(output, 'build-output.json'))],
             ...(artifact === undefined ? {} : {binary: artifact}),
             commands, readiness: {nativeExecutable: true, nativePackage: false,
-                desktopWindowQualified: false, resourceDelivery: false, reusableInstances: false},
+                desktopWindowQualified: false, physicalAudioQualified: false, resourceDelivery: false, reusableInstances: false},
             limitations: ['Development executable with system SDL dependencies; no distribution package',
-                'INPUT history, screen copy, clipboard commands, audio and resource delivery are unavailable',
+                'INPUT history, screen copy, clipboard commands and resource delivery are unavailable',
+                'Physical audio devices, latency and desktop sound remain unqualified',
                 'Physical keyboard layouts, IME composition and desktop input remain unqualified',
                 'Single invocation per process; BASIC allocations are reclaimed only by process exit',
                 'A successful build does not establish display, pixel, cancellation or desktop execution evidence']

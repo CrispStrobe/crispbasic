@@ -41,7 +41,9 @@ with independent pinned input/timing comparisons and synthetic SDL events.
 CBAPP-01b.2b.1 adds MOUSE, cursor control and resize-aware graphics
 coordinates. CBAPP-01b.2b.2 adds bounded line editing and a separate optional
 input status table for Escape without changing host/control ABI 1.
-Physical input, sound and the extended editor controls remain open.
+CBAPP-01b.2b.3a adds owned sound queues and SDL output with a separate
+headless PCM qualification scope. Physical input/audio devices and the
+extended editor controls remain open.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -231,6 +233,23 @@ descriptor and negative cases are consumed by both repositories.
       - [ ] **CBAPP-01b.2b.3: audio and device acceptance.** Own SOUND and
         ENVELOPE queues, wake blocked producers on close and compare PCM.
         Exercise the complete window, input and sound fixture on a real desktop.
+        - [x] **CBAPP-01b.2b.3a: owned audio and headless PCM qualification.**
+          The [Linux SDL host](docs/compiled-app-sdl.md#sound-and-envelope)
+          owns SOUND/ENVELOPE queues and lazily opens SDL audio through
+          provider `sdl2-renderer-audio-v1`. Full queues leave requests
+          cancellable while events continue; final audio-state destruction
+          follows worker join and callback termination. Escape quiets sound
+          before error-handler recovery. Pinned tables, scalar widths,
+          envelope aliases and sample arithmetic define the sound profile.
+          Invalid level-table arguments and missing audio devices fail
+          explicitly. The [sound example](examples/compiler/compiled-app-sound.bas)
+          uses generated native code; END closes without draining queued
+          audio. [Execution evidence](validation/compiled-app-sdl-audio-20261214/README.md)
+          records the headless comparison and lifecycle scope.
+        - [ ] **CBAPP-01b.2b.3b: physical window, input and sound acceptance.**
+          Exercise the complete graphical fixture on a real desktop with
+          keyboard, pointer, audible output, device errors and clean shutdown.
+          Headless PCM and synthetic-event checks do not close this gate.
 
 - [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
   VDU/text/palette implementation, sound queues and typed request handlers.
@@ -245,8 +264,8 @@ descriptor and negative cases are consumed by both repositories.
 - [x] Link a renderer/readback program directly to the host and publish the
   exact linked-component inventory. `build-receipt.json`, `app.map`, program
   and executable symbols, ELF dependencies and resolved library hashes
-  accompany each development build. Audio and resources fail
-  admission. The provider handles line input, keyboard, mouse and WAIT requests.
+  accompany each development build. Resources still fail admission. The
+  provider handles line input, keyboard, mouse, WAIT and SOUND/ENVELOPE requests.
   Raw VDU services outside the renderer fail explicitly.
   This bounded profile does not qualify the wider input/sound fixture below.
 
@@ -283,8 +302,10 @@ bytes, request order and sound completion with the pinned reference.
   checks. BASIC allocations and the upstream graphics scratch cache still
   have process lifetime. Own and reclaim them and reset global state before
   admitting reusable instances or restart. The fixed keyboard state has no
-  separate heap allocation and text input stops after worker join; audio
-  cleanup follows its provider implementation.
+  separate heap allocation and text input stops after worker join. The audio
+  provider frees owned synthesis state after worker join and callback
+  termination; OFF, Escape or removal can close the device earlier. This
+  does not reclaim the BASIC or graphics scratch allocations.
 
 - [x] Connect the documented generated-program entry/exit interface to the
   actual Linux SDL display host. A synchronous bounded mailbox keeps byte and

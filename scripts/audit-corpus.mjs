@@ -60,6 +60,7 @@ const controlledAppFiles = new Set(['examples/compiler/compiled-app-cancel.bas']
 const keyboardApp = 'examples/compiler/compiled-app-input.bas';
 const mouseApp = 'examples/compiler/compiled-app-mouse.bas';
 const lineInputApp = 'examples/compiler/compiled-app-line-input.bas';
+const soundApp = 'examples/compiler/compiled-app-sound.bas';
 const controlledAppRequirement = () => ({status: 'unavailable-host-feature',
     reason: 'Requires the controlled direct C application entry. ' +
         'tests/compiled-app-cancellation-native.test.mjs executes this deliberate endless loop ' +
@@ -128,6 +129,7 @@ const compilerRefusals = new Map([
     [`file:${mouseApp}`, {code: 'unsupported-graphics-target', line: 4, column: 1, token: 'MOUSE'}],
     [`file:${keyboardApp}`, {code: 'unsupported-graphics-target', line: 8, column: 6, token: 'INKEY'}],
     [`file:${lineInputApp}`, {code: 'unsupported-graphics-target', line: 17, column: 6, token: 'GET'}],
+    [`file:${soundApp}`, {code: 'unsupported-graphics-target', line: 3, column: 1, token: 'ENVELOPE'}],
     // The function-key fixture now inspects the renderer's pending expansion
     // byte. The VDU read is rejected before the ordinary graphics-host gate
     // on all census profiles; both explicit WASM graphics targets admit it.
@@ -245,6 +247,9 @@ export async function referenceRun(fixture, backend, options) {
     if (fixture.sourcePath === lineInputApp) return {status: 'unavailable-host-feature',
         reason: 'Requires the direct SDL line editor. tests/compiled-app-sdl-line-input.test.mjs ' +
             'builds the form descriptor and verifies edited input and controlled window close.'};
+    if (fixture.sourcePath === soundApp) return {status: 'unavailable-host-feature',
+        reason: 'Requires the direct SDL audio and input provider. tests/compiled-app-sdl-audio.test.mjs ' +
+            'builds the soundboard descriptor and verifies PCM output and controlled window close.'};
     if (isAssemblyFixture(fixture.sourcePath) && fixture.sourcePath.startsWith('examples/assembler/electron/')) {
         return {status: 'unavailable-host-feature',
             reason: 'Requires the NMOS 6502 guest and Electron memory map. See examples/assembler/ELECTRON.md ' +
@@ -393,6 +398,7 @@ export async function auditCorpus(options = {}) {
             ...(fixture.sourcePath === mouseApp ? {host: 'direct-sdl-mouse'} : {}),
             ...(fixture.sourcePath === keyboardApp ? {host: 'direct-sdl-keyboard'} : {}),
             ...(fixture.sourcePath === lineInputApp ? {host: 'direct-sdl-line-input'} : {}),
+            ...(fixture.sourcePath === soundApp ? {host: 'direct-sdl-audio'} : {}),
             preparation: {}, references: {}, compiler: {}};
         report.fixtures.push(entry);
         try {

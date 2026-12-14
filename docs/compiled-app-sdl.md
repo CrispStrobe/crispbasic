@@ -7,13 +7,15 @@ interpreter, a graphics pipe or an interpreted request dispatcher to execute.
 It does need the SDL2/SDL2_ttf system libraries and their dependencies.
 
 The host supports drawing and readback (**CBAPP-01b.1**), keyboard input
-and cancellable waits (**CBAPP-01b.2a**) and mouse polling and cursor
-controls (**CBAPP-01b.2b.1**) and bounded line editing (**CBAPP-01b.2b.2**).
-The SDL event loop keeps running during `INPUT`, `GET`, `INKEY` and `WAIT`.
+and cancellable waits (**CBAPP-01b.2a**), mouse polling and cursor
+controls (**CBAPP-01b.2b.1**), bounded line editing (**CBAPP-01b.2b.2**)
+and owned SOUND/ENVELOPE queues (**CBAPP-01b.2b.3a**).
+The SDL event loop keeps running during `INPUT`, `GET`, `INKEY`, `WAIT`
+and a SOUND request waiting for queue space.
 Its [input qualification](../validation/compiled-app-sdl-input-20261213/README.md)
 uses a software display and synthetic SDL events. Physical keyboard layouts,
-IME composition and actual device behavior remain unqualified. Sound,
-resource delivery, reusable
+IME composition and actual input/audio device behavior remain unqualified.
+Resource delivery, reusable
 BASIC instances and distributable packages remain open in the
 [compiled application roadmap](../COMPILED-APP-ROADMAP.md).
 The public `app build` command continues to report `app-host-unavailable`:
@@ -110,23 +112,108 @@ the drawing area at startup.
 | MOUSE x,y,b | One sample of BBC graphics coordinates and button bits |
 | MOUSE TO x,y | Request a pointer warp in BBC graphics units |
 | MOUSE ON, MOUSE ON n, MOUSE OFF | Show and select a system cursor or hide the pointer |
+| SOUND channel,amplitude,pitch,duration | Queue a note using the pinned BBCSDL synthesis rules; wait for space while SDL continues pumping events |
+| ENVELOPE | Define one of the 16 owned, byte-valued envelope slots |
+| SOUND OFF | Clear queued/active notes, close the audio device and discard callback surplus |
 | WAIT | Cancellable centisecond delay; negative values yield and zero waits at least one millisecond |
 | TIME, RND initialization | Monotonic elapsed centiseconds supplied by the direct host |
 | Escape report operation 21 | Error-handler notification; keyboard Escape is reported at the next typed request or byte read |
 | END, QUIT, BASIC errors | The generated entry returns its status; the worker joins before renderer destruction |
 | Window close, SIGINT, SIGTERM | Cooperative cancellation, callback wakeup and joined worker shutdown |
 
-The builder rejects a declared or inferred `bbc.sound` capability, resource entries and other targets before
-it creates a runnable result. Raw VDU bytes can encode services that
+The builder rejects resource entries and other targets before it creates a
+runnable result. Raw VDU bytes can encode services that
 the compiler cannot infer statically. Bell, printer and paged-input controls
 therefore fail explicitly at execution. Custom mode dimensions are bounded
 by the renderer's owned screen texture; invalid dimensions also fail.
 These failures do not select an interpreter or another provider.
 
 The descriptor's `clock` capability permits TIME, RND initialization and WAIT;
-`bbc.keyboard` permits INPUT, INPUT LINE and the admitted GET and INKEY forms. Dynamic BASIC, files,
+`bbc.keyboard` permits INPUT, INPUT LINE and the admitted GET and INKEY forms.
+`bbc.sound` permits SOUND, ENVELOPE and SOUND OFF. Dynamic BASIC, files,
 SYS, guest assembly and native module loading retain the existing
 [application-profile refusals](../COMPILED-APPS.md).
+
+## SOUND and ENVELOPE
+
+Build the [sound example](../examples/compiler/compiled-app-sound.bas) with
+its descriptor, which declares `bbc.sound` alongside its drawing and clock
+requirements:
+
+```sh
+node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-sound.json \
+  --output app-sdl-sound
+./app-sdl-sound/app
+```
+
+For automated execution without display or audio hardware, select SDL's
+dummy drivers explicitly:
+
+```sh
+SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy \
+  ./app-sdl-sound/app --close-after-ms 1000 --capture-requests sound-requests.jsonl
+```
+
+The provider implements direct requests **7** (four SOUND arguments), **8**
+(14 ENVELOPE arguments) and **9** (SOUND OFF, no arguments). Host, control
+and optional input tables remain ABI 1. Each of four channels holds at most
+four notes, including the active note. A fifth SOUND stays pending until
+the callback advances the queue. The display thread keeps processing events,
+so window close can cancel even a queue blocked behind duration 255, the
+reference's indefinite-note value.
+
+Arguments retain the pinned C widths: the channel word is narrowed to signed
+16 bits, amplitude and envelope values to signed bytes, and pitch/duration to
+unsigned bytes. The envelope number selects its low four bits. The channel
+word retains the reference's flush, synchronization and hold behavior;
+channels with any `&E000` bit set are ignored before opening a device.
+The synthesizer uses the pinned integer frequency, noise, amplitude and
+harmonic tables, with default tempo `&45`. Its note clock is 20 Hz and its
+envelope clock is 100 Hz. In this pinned SDL table, tone pitch 100 is about
+261.6 Hz and pitch 0 is silence; channel 0 retains its noise mapping. The
+separate browser sound scheduler does not define this provider's pitch or
+PCM behavior.
+
+The bounded provider refuses a narrowed fixed amplitude below `-15` and
+negative signed ENVELOPE amplitude targets (`ALA` or `ALD`) before changing
+sound state or opening a device. The host reports the provider diagnostic,
+cancels the worker and exits with status **70**; BASIC `ON ERROR` does not
+recover these provider faults. These cases would
+address the pinned synthesizer's level tables outside their valid range.
+Tempo, voice and stereo controls outside these three requests remain outside
+the compiled application profile. Raw VDU BEL also retains its explicit
+unsupported-service error.
+
+The first nonignored SOUND lazily opens SDL audio at **44,100 Hz**, **stereo**,
+**signed 16-bit little-endian PCM**, requesting a 1,024-frame device buffer.
+ENVELOPE and SOUND OFF alone do not open a device. Audio initialization,
+opening or incompatible-format failures also terminate with a provider
+diagnostic and status 70. Removal of the owned output device cancels the
+application with the same failure status; unrelated device events are ignored.
+Selecting `SDL_AUDIODRIVER=dummy`
+is an explicit development choice and does not qualify speakers or a physical
+audio device.
+
+SOUND OFF closes the device and clears queued notes and callback surplus.
+Clearing surplus is deliberate: a later SOUND must not replay samples buffered
+before OFF. Envelope definitions and the pinned noise/level state survive
+OFF within the same process. Acknowledged Escape also quiets audio before
+reporting BASIC error 17, following the pinned trap behavior. An error handler
+can therefore queue new notes without inheriting a full indefinite queue.
+
+SOUND OFF, Escape or device removal may close a device while BASIC is still
+running; closing waits for its SDL callback. During final shutdown the host
+joins the BASIC worker, closes any still-open device and releases owned audio
+state before destroying the renderer. **Program completion does not drain
+queued sound.** A program that needs to hear a note finish must keep running
+for its required duration, for example with WAIT, before ending.
+
+The [source boundary](compiled-app-sdl-extraction.md#audio-source-boundary)
+describes the adapted synthesis routines and independent PCM comparison.
+The [audio execution record](../validation/compiled-app-sdl-audio-20261214/README.md)
+records qualification separately from physical device acceptance. PCM
+inspection uses qualification harnesses; the production launcher has no
+PCM-capture option.
 
 ## Line input
 
@@ -159,7 +246,7 @@ provider diagnostic and process status 70. This does not qualify OS paste,
 physical keyboard layouts or IME composition. It does support ordinary SDL
 text events, including UTF-8 bytes, under the established queue limit.
 
-Escape discards the partial line and queued input, then reports BASIC error
+Escape discards the partial line and queued input, quiets audio, then reports BASIC error
 17 through the separate [status-bearing input table](compiled-app-host.md#optional-status-bearing-byte-input).
 An active handler may recover and request a new line. The original host and
 control ABI 1 tables retain their layouts and behavior. Window close and
@@ -241,8 +328,9 @@ poll behavior. The event loop continues to handle input, presentation and
 window close while either operation waits. Scheduling can make a wait longer
 than its requested duration.
 
-Escape is acknowledged at the next typed graphics/input request or byte read and clears
-queued keyboard bytes. An active BASIC `ON ERROR` handler receives error 17
+Escape is acknowledged at the next typed graphics/input request or byte read.
+It clears queued keyboard bytes, quiets sound and discards buffered PCM before
+an active BASIC `ON ERROR` handler receives error 17
 and may continue. Without a handler, the existing compiled entry reports an
 unhandled error and exits with status **1**. Escape does not interrupt
 a compute-only loop before its next input or typed request; window close, SIGINT and
@@ -254,8 +342,8 @@ SDL initialization, input state, window events, rendering, presentation and
 readback all run on the main thread. A joined SDL worker calls
 `crispbasic_app_run_with_input`. Its byte and request callbacks use one
 bounded synchronous mailbox, preserving BASIC output/request order.
-The display consumes each byte before acknowledging it. A pending INPUT, GET, INKEY
-or WAIT retains the synchronous request while the main thread services events;
+The display consumes each byte before acknowledging it. A pending INPUT, GET, INKEY,
+WAIT or full-queue SOUND retains the synchronous request while the main thread services events;
 it does not sleep inside a blocking input callback. Request buffers remain
 borrowed only for the blocked worker callback's lifetime.
 
@@ -263,15 +351,23 @@ The compiler's cancellation poll reads a synchronized flag. When the main
 thread receives close, it sets that flag and wakes any waiting callback.
 The mailbox mutex prevents cancellation from releasing a buffer while the
 renderer still accesses it. The generated entry returns `-3`, outside BASIC
-`ON ERROR`; the bootstrap joins the worker, then destroys the renderer,
-condition variable and mutex. Cooperative polling cannot interrupt an
+`ON ERROR`; the bootstrap joins the worker, closes any still-open audio device,
+frees owned audio state, then destroys the renderer, condition variable and
+mutex. Cooperative polling cannot interrupt an
 arbitrarily long native runtime operation or blocked diagnostic-file write.
+SDL's audio device lock protects the synthesizer; its callback never takes
+the worker mailbox mutex. OFF, Escape and removal can close the device earlier,
+but audio storage remains allocated until the BASIC worker has joined and
+the callback has ended.
 
 The process returns the BASIC status for ordinary completion, **130** for
 controlled cancellation, **70** for bootstrap, provider or capture failure,
 and **64** for invalid launcher options. Diagnostic stderr records the
 returned BASIC status and worker join. A provider failure may cause the
 entry itself to return `-3` during cleanup while the process reports **70**.
+Provider faults such as invalid sound level-table arguments, device-open
+failure and removal of the owned output device use this fatal cleanup path.
+Keyboard Escape remains the separate catchable BASIC error 17.
 
 For reproducible shutdown checks, the development launcher can enqueue a
 real SDL_QUIT event after a deadline, or while a selected request is pending:
@@ -284,13 +380,15 @@ node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-cancel.js
 ./app-sdl-input/app --close-on-request 6 --capture-requests cancelled-wait.jsonl
 ./app-sdl-mouse/app --close-on-request 5 --capture-requests cancelled-mouse.jsonl
 ./app-sdl-form/app --close-on-request -1 --capture-requests cancelled-input.jsonl
+./app-sdl-sound/app --close-on-request 7 --capture-requests cancelled-sound.jsonl
 ```
 
 These options exercise the same event handler as window close. The timed
 example uses the existing deliberately endless BASIC fixture. Operations 3–6
 select INKEY, GET, MOUSE and WAIT. Operations 10–12 select MOUSE ON, OFF and TO.
 Capture identity `-1` selects a pending INPUT byte callback.
-Pending input/wait cancellation records status `-3` with no result values,
+Operations 7–9 select SOUND, ENVELOPE and SOUND OFF.
+Pending input/wait/sound cancellation records status `-3` with no result values,
 wakes the callback and joins the worker.
 
 BASIC globals and allocations still belong to one process invocation.
@@ -315,6 +413,13 @@ storage, and preserves the upstream Zlib notice alongside the BSD-3-Clause
 ownership code. The complete upstream input modules remain reference-only;
 they are not linked. See the [source inventory](compiled-app-sdl-extraction.md#keyboard-and-wait-source-boundary).
 
+The [audio adapter](../sdl/app/audio.c) owns note queues, envelope and waveform storage, synthesis
+state and callback surplus. It adapts the same pinned `bbcmos.c` tables and
+sound routines plus the `bbcsdl.c` callback framing. The complete upstream
+audio/interpreter modules are not linked. Adapted routines retain the Zlib
+notice; the new ownership and device glue use BSD-3-Clause. See the
+[audio inventory](compiled-app-sdl-extraction.md#audio-source-boundary).
+
 The generated font C contains only the two necessary bitmap tables from
 the pinned data source: 2,048 `bbcfont` bytes and 5,120 `ttxtfont` words.
 Extraction verifies unique source markers, permitted NASM data directives,
@@ -328,8 +433,9 @@ The output includes:
   program and its source/descriptor identities.
 - `build-receipt.json` for compiler, SDL versions, raw and patched source
   hashes, provider inputs, font identities, commands and linked artifacts.
-  Provider `sdl2-renderer-input-v3` records the queue, line editor, Escape, mouse
-  and timer contracts, supported operations and the input modules' licenses.
+  Provider `sdl2-renderer-audio-v1` records the input queue, line editor,
+  Escape, mouse, timer and sound contracts, supported operations and the
+  adapted modules' licenses.
 - `app.map`, program/final symbol inventories, ELF dynamic entries and the
   resolved shared-library inventory with hashes.
 - Original upstream sources and selected SDL notices under `notices/`,
