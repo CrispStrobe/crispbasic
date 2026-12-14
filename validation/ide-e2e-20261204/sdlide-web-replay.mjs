@@ -9,8 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -158,7 +158,7 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, mouseProbe}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -204,6 +204,19 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
             return launch(program, profiled, Boolean(profiled));
         }
     });
+    if (mouseProbe) {
+        window.stop = () => stream.dispose();
+        window.probeMouse = async () => {
+            const results = [];
+            for (let index = 0; index < 36; index++) {
+                const start = performance.now();
+                const position = await stream.request(GRAPHICS_OPERATIONS.MOUSE, []);
+                if (index >= 4) results.push({position, ms: performance.now() - start});
+            }
+            return results;
+        };
+        return;
+    }
     const session = createCompiledWasmSession({timeoutMs: 120000});
     window.waits = 0;
     window.keys = [];
@@ -246,7 +259,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
                 const name = graphicsNames.get(operation);
                 const item = sample.graphics[name] ??= {count: 0, ms: 0};
                 item.count++;
-                item.ms += performance.now() - start;
+                const elapsed = performance.now() - start;
+                item.ms += elapsed;
+                if (operation === GRAPHICS_OPERATIONS.OS_COMMAND) {
+                    const prefix = new TextDecoder().decode(args.subarray(0, 8)).trimStart().toUpperCase();
+                    const command = ['FONT', 'REFRESH', 'GSAVE', 'DISPLAY'].find(name =>
+                        prefix.startsWith(name)) ?? 'other';
+                    const entry = sample.commands[command] ??= {count: 0, ms: 0};
+                    entry.count++;
+                    entry.ms += elapsed;
+                }
             }
             if (operation === GRAPHICS_OPERATIONS.WAIT) {
                 window.waits++;
@@ -267,7 +289,8 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
                     window.menuPolls++;
                     if (window.menuStarted) {
                         window.menuSample = {ms: performance.now() - window.menuStarted.time,
-                            batches: window.menuWidthBatches - window.menuStarted.batches, graphics: window.menuStarted.graphics};
+                            batches: window.menuWidthBatches - window.menuStarted.batches, graphics: window.menuStarted.graphics,
+                            commands: window.menuStarted.commands};
                         window.menuStarted = undefined;
                     }
                 }
@@ -549,6 +572,38 @@ async function replayProfiler() {
     }
 }
 
+async function replayMouse() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, mouseProbe: true}), program('SDLIDE RUN OK'));
+        const {x, y} = await page.locator('#canvas').boundingBox();
+        await page.mouse.move(x + 80, y + 100);
+        const first = await page.evaluate(() => window.probeMouse());
+        await page.mouse.move(x + 118, y + 140);
+        const second = await page.evaluate(() => window.probeMouse());
+        const assertStationary = rows => {
+            assert.equal(rows[0].position[2], 0);
+            for (const row of rows) assert.deepEqual(row.position, rows[0].position);
+        };
+        assertStationary(first);
+        assertStationary(second);
+        assert.ok(second[0].position[0] > first[0].position[0]);
+        assert.ok(second[0].position[1] < first[0].position[1]);
+        const times = [...first, ...second].map(({ms}) => ms).sort((a, b) => a - b);
+        assert.deepEqual(errors, [], 'no browser page errors');
+        const middle = times.length / 2;
+        return {samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
+            p90Ms: times[Math.ceil(times.length * 0.9) - 1], points: [first[0].position, second[0].position]};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayMenus(baseline, backdrop) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -562,17 +617,23 @@ async function replayMenus(baseline, backdrop) {
         await canvas.focus();
         const {x, y} = await canvas.boundingBox();
         await page.evaluate(() => { window.trackBackdrops = true; });
-        async function open(offset, clip) {
+        async function show(offset) {
             await page.mouse.move(x + offset, y + 14);
+            const idle = await page.evaluate(() => window.waits);
+            await page.waitForFunction(previous => window.failure || window.waits >= previous + 4, idle,
+                {timeout: 30000});
             await page.evaluate(() => {
                 window.menuSample = undefined;
                 window.backdrops = [];
-                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}};
+                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}, commands: {}};
             });
             await page.mouse.click(x + offset, y + 14, {delay: 140});
             await page.waitForFunction(() => window.failure || window.menuSample, undefined, {timeout: 30000});
             assert.equal(await page.evaluate(() => window.failure), undefined);
-            const sample = await page.evaluate(() => window.menuSample);
+            return page.evaluate(() => window.menuSample);
+        }
+        async function open(offset, clip) {
+            const sample = await show(offset);
             const pixels = sha256(await page.screenshot({clip}));
             await sendEditorKey(page, 'Escape', 27);
             const restored = {...clip, y: clip.y + 72, height: clip.height - 72};
@@ -595,7 +656,13 @@ async function replayMenus(baseline, backdrop) {
         const secondRun = await open(253, run);
         assert.equal(secondRun.pixels, firstRun.pixels, 'Run menu screenshot on reopening');
 
-        await sendEditorKey(page, 'Control+l', 12, false);
+        await show(15);
+        const polls = await page.evaluate(() => window.menuPolls);
+        await page.mouse.move(x + 75, y + 60);
+        // Wait until SDLIDE has read the motion and redrawn the selected item.
+        await page.waitForFunction(previous => window.failure || window.menuPolls >= previous + 2,
+            polls, {timeout: 30000});
+        await page.mouse.click(x + 75, y + 60, {delay: 140});
         await page.waitForFunction(() => window.failure || window.chooserReady, undefined, {timeout: 30000});
         for (const char of 'demo.bbc')
             await sendEditorKey(page, char === '.' ? 'Period' : char, char.charCodeAt(0), false);
@@ -622,8 +689,11 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus;
-    if (mode?.startsWith('--menus')) {
+    let verified, positions, profile, menus, mouse;
+    if (mode === '--mouse') {
+        mouse = await replayMouse();
+        verified = ['Idle MOUSE queries follow pointer movement in BASIC coordinates'];
+    } else if (mode?.startsWith('--menus')) {
         menus = await replayMenus(mode === '--menus-baseline', mode === '--menus-backdrop');
         verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];
     } else if (mode === '--profile') {
@@ -641,7 +711,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus}, null, 2));
+        verified, positions, profile, menus, mouse}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

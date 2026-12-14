@@ -372,6 +372,18 @@ regions again matched their baseline pixels. Mouse and OS commands were
 among the largest costs on cached opens. Total menu timings varied between
 opens.
 
+The `--mouse` replay records 64 idle mouse queries across two pointer
+positions. In one headless Chromium comparison on macOS ARM64, median
+latency dropped from 16.56 ms to 1.33 ms and the 90th percentile dropped
+from 17.73 ms to 1.44 ms. Both renderers reported the same BASIC
+coordinates. SDLIDE samples the initial pointer before submitting the
+menu border, so the query can use the idle path when the queues are clear.
+With the same renderer pack, the six File and Run menu samples spent
+106–275 ms in mouse queries before moving the sample and 1–3 ms after.
+The open and dismissed menu regions matched pixel for pixel. Total menu
+times varied, with font, refresh and other display work still visible in
+the trace.
+
 The browser menu variant now requires revision 27. It uses
 [SDL backdrop textures](compiled-graphics-abi.md#sdl-backdrop-textures-revision-27-operation-92)
 to save and restore the editor behind an open menu. The renderer copies

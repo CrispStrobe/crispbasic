@@ -220,7 +220,10 @@ to signed 8 bits. The host receives those canonical values as signed `i32`.
 otherwise it returns the low byte. The statement `MOUSE x,y,b` samples once
 before resolving its first destination, then assigns numeric variables or
 array elements in order. An earlier assignment can therefore affect the
-index of a later destination.
+index of a later destination. The browser SDL renderer can sample on the
+GUI thread when no earlier display or SDL events are pending. It uses
+the same window-to-BASIC coordinate conversion for direct and queued
+samples, including pan, zoom and graphics origin.
 
 Screen `GET` differs from keyboard `GET`: its result preserves the pinned
 renderer’s packed character bytes, including multi-byte UTF-8 when that mode

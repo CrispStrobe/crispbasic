@@ -116,11 +116,26 @@ WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
 function useBrowserMenuBackdrop(menu) {
     const save = /^OSCLI "GSAVE "[^\n]*\\\n\\[^\n]*$/m;
     const restore = /^OSCLI "DISPLAY "[^\n]*$/m;
-    if (!save.test(menu) || !restore.test(menu))
-        throw new Error('Locked SDLIDE menu backdrop commands no longer match');
+    const firstPointer = `GCOL COL_BORDERS
+RECTANGLE X%, Y%, W%, -H%
+
+S% = -1
+O% = -2
+Z% = TIME + 50
+MOUSE P%, Q%, B%`;
+    if (!save.test(menu) || !restore.test(menu) || menu.split(firstPointer).length !== 2)
+        throw new Error('Locked SDLIDE menu backdrop or pointer setup no longer matches');
     // Keep the bitmap path for targets that cannot capture this rectangle,
     // such as a menu extending outside the drawable area.
-    return menu.replace(save, command => `LOCAL crispBackdrop%, crispBackdropResult%
+    // Drawing the border does not change the mouse coordinate transform.
+    // Sample before submitting the border so it need not wait for that draw.
+    return menu.replace(firstPointer, `S% = -1
+O% = -2
+Z% = TIME + 50
+MOUSE P%, Q%, B%
+GCOL COL_BORDERS
+RECTANGLE X%, Y%, W%, -H%`)
+        .replace(save, command => `LOCAL crispBackdrop%, crispBackdropResult%
 SYS "crisp_sdl_capture_backdrop", X%, Y%-H%, W%+2, H%+2 TO crispBackdrop%
 IF crispBackdrop%=0 THEN
 ${command}

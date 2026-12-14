@@ -150,6 +150,7 @@ void crisp_web_clear_vdu_font_cache(void) {
 }
 
 static int emscripten_sync_run_in_main_runtime_thread(int signature, void *target, ...) {
+    if (signature == EM_FUNC_SIG_I) return ((int (*)(void))target)();
     assert(signature == EM_FUNC_SIG_III);
     va_list args;
     va_start(args, target);
@@ -313,6 +314,15 @@ static int basic(void *ram, void *top, int mode) {
     return 0;
 }
 
+static int mouse_available, mouse_probes;
+int crisp_web_mouse_if_idle(int *x, int *y, int *buttons) {
+    ++mouse_probes;
+    if (!mouse_available) return 0;
+    *x = -25;
+    *y = 197;
+    *buttons = 4;
+    return 1;
+}
 static void crisp_backdrop_request_on_gui(void) { abort(); }
 
 /* PRODUCTION_DISPATCH */
@@ -380,6 +390,7 @@ static void run(unsigned selected) {
     scenario = selected; stage = released = operation = hook_used = drains = 0;
     worker_done = 0; worker_result = -999; nUserEv = 0;
     decoded = fences = queries = sound_calls = 0;
+    mouse_available = mouse_probes = 0;
     flags = 0; bBackground = selected == BACKGROUND;
     quiet_calls = exit_events = 0; published_exit = -999;
     crisp_stream_head = crisp_stream_tail = UINT32_MAX - 2;
@@ -415,6 +426,21 @@ static void run(unsigned selected) {
             assert(crisp_sdl_request_submit(7, 4, 0) == 1);
             await_value(&crisp_request_state, 2);
             assert(sound_calls == 1 && queries == 2 && fences == 0);
+            __atomic_store_n(&nUserEv, 0, __ATOMIC_RELEASE);
+            mouse_available = 1;
+            assert(crisp_sdl_request_submit(5, 0, 3) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(mouse_probes == 1 && queries == 2);
+            assert(crisp_request_buffer[16] == -25 && crisp_request_buffer[17] == 197 &&
+                crisp_request_buffer[18] == 4);
+            mouse_available = 0;
+            assert(crisp_sdl_request_submit(5, 0, 3) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(mouse_probes == 2 && queries == 3 && crisp_request_buffer[16] == 42);
+            mouse_available = 1;
+            assert(crisp_sdl_request_submit(5, 0, 3) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(mouse_probes == 2 && queries == 4 && crisp_request_buffer[16] == 42);
         }
         __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
     }

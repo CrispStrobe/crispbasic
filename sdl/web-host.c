@@ -301,6 +301,13 @@ static int crisp_display_queue_idle(void) {
         !bBackground && ((signed char *)vduvar)[75] <= 0;
 }
 
+extern int crisp_web_mouse_if_idle(int *, int *, int *);
+static int crisp_mouse_if_idle_on_gui(void) {
+    if (crisp_disposed || !crisp_display_queue_idle()) return 0;
+    int32_t *r = crisp_request_buffer + 16;
+    return crisp_web_mouse_if_idle(&r[0], &r[1], &r[2]);
+}
+
 static int crisp_measure_idle_width_on_gui(void) {
     if (crisp_disposed || !crisp_display_queue_idle()) return 0;
     crisp_request_buffer[16] = getwid_((int)crisp_request_length, (char *)crisp_request_bytes);
@@ -505,7 +512,11 @@ static void crisp_request_run(void) {
         case 2: r[0] = vtint(a[0], a[1]); break;
         case 3: r[0] = crisp_request_key(a[0], 0); break;
         case 4: r[0] = crisp_request_key(0, 1); break;
-        case 5: mouse(&r[0], &r[1], &r[2]); break;
+        case 5:
+            if (!crisp_display_queue_idle() || !emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
+                    (void *)crisp_mouse_if_idle_on_gui))
+                mouse(&r[0], &r[1], &r[2]);
+            break;
         case 6: {
             if (a[0] < 0) SDL_Delay(0);
             else {

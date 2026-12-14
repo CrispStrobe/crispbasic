@@ -125,6 +125,74 @@ void crisp_sdl_shutdown(void)
 }
 
 static int BBC_PeepEvents(`);
+        replace('static int maintick (void)\n{', `static void crisp_web_display_destination(SDL_Rect *rect, float scale)
+{
+    *rect = (SDL_Rect){-panx * scale, -pany * scale, sizex * scale, sizey * scale};
+}
+
+static int crisp_web_mouse_state(const SDL_Rect *dest, int ptsx, int ptsy, int winx, int winy,
+        int *px, int *py)
+{
+    if (ptsx <= 0 || ptsy <= 0 || dest->w <= 0 || dest->h <= 0) {
+        *px = *py = 0;
+        return 0;
+    }
+    int x, y;
+    const int buttons = SDL_GetMouseState(&x, &y);
+    const int64_t mapped_x = (int64_t)x * winx / ptsx - dest->x;
+    const int64_t mapped_y = (int64_t)y * winy / ptsy - dest->y;
+    *px = (int)((mapped_x * sizex / dest->w + offsetx) * 2 - origx);
+    *py = (int)((sizey - 1 - (mapped_y * sizey / dest->h + offsety)) * 2 - origy);
+    return (buttons & 0x1A) | (((buttons & BIT0) != 0) << 2) | ((buttons & BIT2) != 0);
+}
+
+/* The GUI only takes this route if there is no event that must run first. */
+int crisp_web_mouse_if_idle(int *px, int *py, int *pb)
+{
+    SDL_PumpEvents();
+    if (SDL_HasEvents(SDL_FIRSTEVENT, SDL_LASTEVENT)) return 0;
+    int ptsx, ptsy, winx, winy;
+    SDL_Rect destination;
+    SDL_GetWindowSize(window, &ptsx, &ptsy);
+    SDL_GL_GetDrawableSize(window, &winx, &winy);
+    crisp_web_display_destination(&destination, (float)zoom / 32768.0f);
+    *pb = crisp_web_mouse_state(&destination, ptsx, ptsy, winx, winy, px, py);
+    return 1;
+}
+
+static int maintick (void)
+{`);
+        replace(`\tDestRect.x = -panx * scale ;
+\tDestRect.w = sizex * scale ;
+#if defined __ANDROID__ || defined __IPHONEOS__
+\tDestRect.x += (winx - DestRect.w) >> 1 ;
+#endif
+#ifdef __IPHONEOS__
+\tif (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)
+\t\tbackbutton.y = 0 ;
+\telse
+\t\tbackbutton.y = 50 ; // Move down to avoid status bar
+\tDestRect.y = -pany * scale + backbutton.y ;
+\tDestRect.h = sizey * scale - backbutton.y ;
+\tyscale = (float)DestRect.h / (float)sizey ;
+#else
+\tDestRect.y = -pany * scale ;
+\tDestRect.h = sizey * scale ;
+#endif`, '\tcrisp_web_display_destination(&DestRect, scale);');
+        replace(`\t\t\t\tcase EVT_MOUSE :
+\t\t\t\t{
+\t\t\t\tint x, y, b ;
+\t\t\t\tb = SDL_GetMouseState (&x, &y) ;
+\t\t\t\tx = (x * winx) / ptsx ;
+\t\t\t\ty = (y * winy) / ptsy ;
+\t\t\t\t*(int *)ev.user.data1 = ((((x - DestRect.x) * sizex / DestRect.w)
+\t\t\t\t\t\t\t+ offsetx) << 1) - origx ;
+\t\t\t\t*(int *)ev.user.data2 = ((sizey + ~(((y - DestRect.y) * sizey / DestRect.h)
+\t\t\t\t\t\t\t+ offsety)) << 1) - origy ;
+\t\t\t\tiResult = (b & 0x1A) | (((b & BIT0) != 0) << 2) | ((b & BIT2) != 0) ;
+\t\t\t\t}`, `\t\t\t\tcase EVT_MOUSE :
+                    iResult = crisp_web_mouse_state(&DestRect, ptsx, ptsy, winx, winy,
+                        ev.user.data1, ev.user.data2);`);
         replace('static int exitcode = 0, running = 1 ;',
             'extern void crisp_sdl_complete(int);\nextern void crisp_sdl_width_batch_on_gui(void);\n' +
             'extern void crisp_sdl_gui_event_active(uint32_t);\nextern void crisp_sdl_discard_backdrops(void);\n' +
