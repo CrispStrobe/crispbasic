@@ -1,37 +1,33 @@
 // Original transport instrumentation layered over the pinned full SDL host.
 // No language implementation or graphics/audio behavior is replaced.
-export function patchSDLWebSource(path, original) {
+function sourceEdits(path, original) {
     let source = original;
     const replace = (before, after) => {
         const count = source.split(before).length - 1;
         if (count !== 1) throw new Error(`${path}: SDL web patch expected one match, found ${count}`);
         source = source.replace(before, after);
     };
-    if (path === 'src/bbcmos.c') {
-        replace('int widths (unsigned char *s, int l)',
-`void crisp_sdl_queue_width_batch(void)
-{
-    pushev(EVT_WIDTH, NULL, NULL);
-    waitev();
+    return {replace, result: () => source};
 }
 
-int widths (unsigned char *s, int l)`);
-        replace('void pushev (int code, void *data1, void *data2)\n{',
+export function patchSDLWebEventQueue(original) {
+    const {replace, result} = sourceEdits('src/bbcmos.c', original);
+    replace('void pushev (int code, void *data1, void *data2)\n{',
 `extern void crisp_sdl_stream_check_cancelled(void);
 void pushev (int code, void *data1, void *data2)
 {
     crisp_sdl_stream_check_cancelled();`);
-        replace('while (BBC_PushEvent (&event) <= 0)\n\t\tSDL_Delay (1) ;',
+    replace('while (BBC_PushEvent (&event) <= 0)\n\t\tSDL_Delay (1) ;',
 `while (BBC_PushEvent (&event) <= 0) {
         crisp_sdl_stream_check_cancelled();
         SDL_Delay(1);
     }`);
-        replace('while (nUserEv >= MAX_EVENTS)\n\t\tSDL_Delay (1) ;',
+    replace('while (nUserEv >= MAX_EVENTS)\n\t\tSDL_Delay (1) ;',
 `while (nUserEv >= MAX_EVENTS) {
         crisp_sdl_stream_check_cancelled();
         SDL_Delay(1);
     }`);
-        replace('size_t waitev (void)\n{\n\tSDL_SemWait (Sema4) ;',
+    replace('size_t waitev (void)\n{\n\tSDL_SemWait (Sema4) ;',
 `size_t waitev (void)
 {
     /* A preceding pushev can consume shutdown's final wake. A bounded wait
@@ -40,12 +36,12 @@ void pushev (int code, void *data1, void *data2)
     while (SDL_SemWaitTimeout(Sema4, 5) == SDL_MUTEX_TIMEDOUT)
         crisp_sdl_stream_check_cancelled();
     crisp_sdl_stream_check_cancelled();`);
-        replace('while (bBackground)\n\t\t\tSDL_Delay (5) ;',
+    replace('while (bBackground)\n\t\t\tSDL_Delay (5) ;',
 `while (bBackground) {
             crisp_sdl_stream_check_cancelled();
             SDL_Delay(5);
         }`);
-        replace('void oswrch (unsigned char vdu)\n{',
+    replace('void oswrch (unsigned char vdu)\n{',
 `extern void crisp_sdl_capture(unsigned char);
 extern void crisp_sdl_input_ready(void);
 extern int crisp_sdl_stream_enabled(void);
@@ -59,15 +55,52 @@ void crisp_sdl_stream_notify_exit(int code)
 void oswrch (unsigned char vdu)
 {
     crisp_sdl_capture(vdu);`);
-        replace('int crisp_result = basic(progRAM, userTOP,',
-            'crisp_sdl_input_ready();\n    const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    int crisp_result = crisp_stream_mode ? crisp_sdl_stream_run() : basic(progRAM, userTOP,');
-        replace('pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',
-            'if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));');
+    replace('int crisp_result = basic(progRAM, userTOP,',
+        'crisp_sdl_input_ready();\n    const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    int crisp_result = crisp_stream_mode ? crisp_sdl_stream_run() : basic(progRAM, userTOP,');
+    replace('pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',
+        'if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));');
+    return result();
+}
+
+export function patchSDLWebSource(path, original) {
+    const {replace, result} = sourceEdits(path,
+        path === 'src/bbcmos.c' ? patchSDLWebEventQueue(original) : original);
+    if (path === 'src/bbcmos.c') {
+        replace('#include "bbcsdl.h"',
+            '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n#include "bbcsdl.h"');
+        replace('// Check for Escape (if enabled) and kill:\nvoid trap (void)\n{',
+`extern void trap(void);
+#include "web-debug.h"
+
+// Check for Escape (if enabled) and kill:
+void trap (void)
+{
+    if (crisp_web_debug_active) crisp_web_debug_check_stop();`);
+        replace('if ((flags & PAUSE) && (curlin < breakhi) && (curlin >= breakpt))',
+            'if (!crisp_web_debug_active && (flags & PAUSE) && (curlin < breakhi) && (curlin >= breakpt))');
+        replace('int widths (unsigned char *s, int l)',
+`void crisp_sdl_queue_width_batch(void)
+{
+    pushev(EVT_WIDTH, NULL, NULL);
+    waitev();
+}
+
+int widths (unsigned char *s, int l)`);
+        replace('const int crisp_stream_mode = crisp_sdl_stream_enabled();',
+            'const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    if (!crisp_stream_mode) crisp_web_debug_begin();');
+        replace('if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',
+            'if (!crisp_stream_mode) {\n        crisp_web_debug_finish();\n        pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));\n    }');
+    } else if (path === 'src/bbexec.c') {
+        replace('VAR xeq (void)\n{',
+            'extern int crisp_web_debug_active;\nextern void crisp_web_debug_statement(void);\nVAR xeq (void)\n{');
+        replace('\t\tal = nxt () ;\n\t\ttmpesi = esi ;\n\t\tcurlin = esi - (signed char *) zero ;',
+            '\t\tal = nxt () ;\n\t\ttmpesi = esi ;\n\t\tcurlin = esi - (signed char *) zero ;\n' +
+            "        if (crisp_web_debug_active && al != ':' && al != '\\r' && al != 0) crisp_web_debug_statement();");
     } else if (path === 'src/bbmain.c') {
         replace('int basic (void *ecx, void *edx, void *prompt)',
-            'extern void crisp_web_chain_restore(void);\nint basic (void *ecx, void *edx, void *prompt)');
+            'extern void crisp_web_chain_restore(void);\nextern void crisp_web_debug_recover(void);\nint basic (void *ecx, void *edx, void *prompt)');
         replace('if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP',
-            'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();');
+            'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();\n\telse crisp_web_debug_recover();');
     } else if (path === 'src/bbcsdl.c') {
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',
@@ -142,6 +175,7 @@ TTF_Font *openfont_ (char *filename, int sizestyle)
         replace('\t"B2D_GetProcAddress",\n', '');
         replace('\tB2D_GetProcAddress,\n', '');
     }
+    const source = result();
     return source === original ? original :
         '/* Modified by CrispBASIC: sdl/patch-web.mjs; original notice follows. */\n' + source;
 }

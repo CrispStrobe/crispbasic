@@ -293,6 +293,9 @@ static int BBC_PushEvent(SDL_Event *event) {
 void crisp_sdl_stream_check_cancelled(void);
 static void getcsr(int *, int *);
 static int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
+static int getwid_(int length, char *bytes) { (void)bytes; return length; }
+static void crisp_sdl_queue_width_batch(void) { abort(); }
+static int SDL_AtomicGet(SDL_atomic_t *value) { return __atomic_load_n(value, __ATOMIC_ACQUIRE); }
 static void mouse(int *, int *, int *), mouseon(int), mouseoff(void), mouseto(int, int);
 static void sound(short, signed char, unsigned char, unsigned char), quiet(void), envel(signed char *);
 static void oswrch(unsigned char);

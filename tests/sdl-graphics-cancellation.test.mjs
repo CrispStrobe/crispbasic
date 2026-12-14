@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {patchSDLWebSource} from '../sdl/patch-web.mjs';
+import {patchSDLWebEventQueue} from '../sdl/patch-web.mjs';
 
 const exec = promisify(execFile);
 const between = (source, begin, end) => {
@@ -65,7 +65,7 @@ test('production graphics cancellation releases pending queries and consumed shu
         readFile(new URL('../sdl/web-host.c', import.meta.url), 'utf8'),
         readFile(new URL('./fixtures/sdl-graphics-cancellation.c', import.meta.url), 'utf8')
     ]);
-    const patched = patchSDLWebSource('src/bbcmos.c', queue);
+    const patched = patchSDLWebEventQueue(queue);
     const source = fixture
         .replace('/* PRODUCTION_DISPATCH */',
             between(host, 'static int32_t crisp_request_buffer', '\nvoid crisp_sdl_capture') +

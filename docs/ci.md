@@ -70,6 +70,13 @@ selected cases. It writes their build identities and test results to
 `sdl-interaction-<engine>-focused.json` in `.build`. The hosted qualification
 requires the full case list.
 
+The opt-in interpreter debugger check exercises `TRACE STEP`, single-step,
+continue, Stop, and disposal while paused in the full SDL browser runtime.
+
+```sh
+CRISP_BASIC_SDL_INTERACTION_CASE='SDL interpreter portable debugger' npm run test:sdl-interaction:browser
+```
+
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
 The portable `npm test` suite includes release-asset integrity checks. The

@@ -379,9 +379,23 @@ Desktop launcher flags remain separate. In headless Chromium, SDLIDE's
 and `memusage.bbc` libraries. The child exited with BASIC error 51. The
 debugger calls `SYS "malloc"` and the browser runtime exports `SDL_malloc`.
 A diagnostic copy using `SDL_malloc` reached the next boundary and stopped
-with `Assembler code is not supported in WebAssembly`. A browser debugger
-needs a replacement for the assembly callback and a way to exchange the
-debugger's command and status files between the editor and child.
+with `Assembler code is not supported in WebAssembly`.
+
+The SDL web renderer now exposes portable controls for an opted-in interpreter
+child. Set `module.ENV.CRISP_BASIC_DEBUG = '1'` during `preRun`. The child pauses
+at the next statement after `TRACE STEP`. The host reads
+`_crisp_sdl_debug_state()` and `_crisp_sdl_debug_position()`. The state is 0 for
+disabled, 1 for running, 2 for paused, and 3 for finished. The position is a
+statement byte offset relative to `PAGE` while paused.
+
+`_crisp_sdl_debug_command(code)` accepts 1 for pause at the next statement,
+2 for continue, 3 for single-step, or 4 for stop. It returns 1 when it accepts
+the command and 0 otherwise. Startup from SDLIDE still needs to connect its
+command and status files to these controls and bypass the desktop debugger
+library in the child. In a headless launch through SDLIDE's `Debug Program`,
+a diagnostic host replaced that library call in place. The child stopped at
+a seeded `TRACE STEP` and finished with the expected output after a host
+continue command.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
 same revision-17 renderer compared 360 sequential requests per route.

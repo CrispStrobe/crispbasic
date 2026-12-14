@@ -16,6 +16,7 @@
 extern int putkey(char);
 extern int crisp_sdl_main(int, char **);
 extern void crisp_sdl_shutdown(void);
+extern void crisp_web_debug_shutdown(void);
 extern void oswrch(unsigned char);
 extern int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
 extern void getcsr(int *, int *), mouse(int *, int *, int *);
@@ -947,6 +948,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stream_close(void) {
     __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
 }
 EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
+    crisp_web_debug_shutdown();
     __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
     emscripten_cancel_main_loop();
     SDL_PauseAudio(1);

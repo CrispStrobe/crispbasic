@@ -588,7 +588,8 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/web-debug.h', 'sdl/patch-web.mjs',
+    'sdl/web-audio-lifecycle.js',
     'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
     'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
@@ -730,7 +731,8 @@ document.getElementById('start').onclick=async()=>{
      if(workspace){m.FS.mkdirTree('/workspace/touchide');
       for(const [name,bytes] of Object.entries(workspace))m.FS.writeFile('/workspace/'+name,bytes);
       m.ENV.CRISP_BASIC_PROGRAM_PATH='/workspace/program.bas';m.ENV.CRISP_BASIC_CWD='/workspace';}
-     m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';}]});
+     m.ENV.CRISP_BASIC_SOURCE='/program.bas';m.ENV.CRISP_BASIC_BATCH='1';m.ENV.CRISP_BASIC_CAPTURE_VDU='1';
+     if(query.has('debug'))m.ENV.CRISP_BASIC_DEBUG='1';}]});
    if(module._crisp_sdl_startup_failed())throw Error('reference initialization failed (exit '+
     module._crisp_sdl_exit_code()+'): '+runtimeMessages.join(' | '));
    window.ready=true;
@@ -841,6 +843,10 @@ before(async () => {
     ]);
     if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
     if (vduSnapshotFont) routes.set('/snapshot.ttf', [vduSnapshotFont, 'application/octet-stream']);
+    if (focus && interpreterDebugCase.includes(focus)) {
+        routes.set('/source/interpreter-debug.bas',
+            [Buffer.from(prepareSource(interpreterDebugSource).numberedSource, 'latin1'), 'application/octet-stream']);
+    }
     for (const [name, source] of sources) {
         let referenceSource = source;
         if (name === vduSnapshotFixture)
@@ -1019,14 +1025,14 @@ async function observeAudio(context) {
     });
 }
 
-async function open(t, fixture, {reference = false} = {}) {
+async function open(t, fixture, {reference = false, debug = false} = {}) {
     const context = await browser.newContext({viewport: {width: 1280, height: 1000}, deviceScaleFactor: 1});
     t.after(() => context.close());
     await context.addInitScript(trackSDLResources);
     await observeAudio(context);
     const page = await context.newPage(), errors = [];
     page.on('pageerror', failure => errors.push(failure.message));
-    await page.goto(origin + '?fixture=' + fixture + (reference ? '&reference=1' : ''));
+    await page.goto(origin + '?fixture=' + fixture + (reference ? '&reference=1' : '') + (debug ? '&debug=1' : ''));
     await page.waitForFunction(() => window.pageReady);
     assert.equal(await page.evaluate(() => crossOriginIsolated), true);
     await page.locator('#start').click();
@@ -1207,6 +1213,56 @@ async function textQueries(record, t, target) {
     released(record.hostTextQueries.cleanup, 'text queries');
     await bounded(reference.evaluate(() => disposeDisplay()), 'text query reference disposal');
 }
+
+const interpreterDebugCase = 'SDL interpreter portable debugger pauses, steps, resumes and stops';
+const interpreterDebugSource = `PRINT "waiting"
+a%=GET
+PRINT "before"
+TRACE STEP
+PRINT "one"
+PRINT "two"
+TRACE STEP
+PRINT "after"
+END
+`;
+if (focus) verify(interpreterDebugCase, async (record, t) => {
+    const page = await open(t, 'interpreter-debug', {reference: true, debug: true});
+    const position = () => page.evaluate(() => module._crisp_sdl_debug_position());
+    const command = code => page.evaluate(code => module._crisp_sdl_debug_command(code), code);
+    const stdout = () => page.evaluate(() => String.fromCharCode(...byteOutput()));
+    async function paused(after) {
+        await page.waitForFunction(previous => module._crisp_sdl_debug_state() === 2 &&
+            module._crisp_sdl_debug_position() > previous, after, {timeout: 10000});
+        return position();
+    }
+    await marker(page, 'waiting\r\n');
+    await page.keyboard.press('a');
+    const first = await paused(-1);
+    assert.equal(await stdout(), 'waiting\r\nbefore\r\n');
+    assert.equal(await command(99), 0);
+    assert.equal(await command(3), 1);
+    const second = await paused(first);
+    assert.equal(await stdout(), 'waiting\r\nbefore\r\none\r\n');
+    assert.equal(await command(2), 1);
+    const third = await paused(second);
+    assert.equal(await stdout(), 'waiting\r\nbefore\r\none\r\ntwo\r\n');
+    assert.equal(await command(4), 1);
+    assert.equal(Buffer.from((await finished(page)).stdout).toString('latin1'), 'waiting\r\nbefore\r\none\r\ntwo\r\n');
+    assert.equal(await page.evaluate(() => module._crisp_sdl_debug_state()), 3);
+    assert.equal(await command(2), 0);
+    record.positions = [first, second, third];
+    record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'interpreter debug disposal');
+    released(record.cleanup, 'interpreter debug');
+
+    const stopped = await open(t, 'interpreter-debug', {reference: true, debug: true});
+    await marker(stopped, 'waiting\r\n');
+    assert.equal(await stopped.evaluate(() => module._crisp_sdl_debug_command(1)), 1);
+    await stopped.keyboard.press('a');
+    await stopped.waitForFunction(() => module._crisp_sdl_debug_state() === 2, undefined, {timeout: 10000});
+    assert.equal(await stopped.evaluate(() => String.fromCharCode(...byteOutput())), 'waiting\r\n');
+    record.pausedCleanup = await bounded(stopped.evaluate(() => disposeDisplay()), 'paused interpreter disposal');
+    released(record.pausedCleanup, 'paused interpreter');
+});
 
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
     for (const fixture of ['readback', 'keyboard', 'mouse', 'timing', 'sound', 'system-flags']) {
