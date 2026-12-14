@@ -744,7 +744,7 @@ function expressionTypes(node, functionTypes = null) {
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
         'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
-        'web-vdu-resource',
+        'web-vdu-resource', 'web-key-expansion-active',
         'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
@@ -982,6 +982,11 @@ class Parser {
             this.hasWasmKeyQueue = true;
             this.webGraphics(t, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH);
             return {kind: 'wasm-key-queue-pointer', t, endLine: next.line};
+        }
+        if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'number' && next.value === '436') {
+            this.i += 2;
+            this.webGraphics(t, GRAPHICS_OPERATIONS.KEY_EXPANSION_ACTIVE);
+            return {kind: 'web-key-expansion-active', t, endLine: next.line};
         }
         if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'number' && next.value === '340') {
             this.i += 2;
@@ -5046,6 +5051,10 @@ class Generator {
                 const result = this.graphicsRequest(e.operation,
                     [{kind: 'number', value: String(selector), t: e.t}], 1, e.t, e.endLine);
                 return this.temp(`cb_integer_value(${result}[0])`);
+            }
+            case 'web-key-expansion-active': {
+                const state = this.graphicsRequest(GRAPHICS_OPERATIONS.KEY_EXPANSION_ACTIVE, [], 1, e.t, e.endLine);
+                return this.temp(`cb_integer_value(${state}[0])`);
             }
             case 'web-vdu-resource': {
                 const state = this.graphicsRequest(GRAPHICS_OPERATIONS.VDU_RESOURCE,

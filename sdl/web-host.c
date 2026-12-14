@@ -333,6 +333,7 @@ static void crisp_vdu_field_write(int offset, int32_t value) {
 /* *KEY strings: (char ***)(stavar + 424) in bin/wasm/bbcsdl.h. */
 extern int stavar[];
 #define CRISP_SDL_KEYSTR (*(char ***)((char *)stavar + 424))
+#define CRISP_SDL_KEYPTR (*(unsigned char **)((char *)stavar + 436))
 /* *SYS stores its value in the char at sysvar+181 (bin/wasm/bbcsdl.h). */
 #define CRISP_SDL_SYSFLG ((volatile char *)((char *)sysvar + 181))
 /* Revision 5 host OS services. errtxt (stavar+364, bin/wasm/BBC.h) is the
@@ -629,6 +630,7 @@ static void crisp_request_run(void) {
         case 89:
             emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_text_request_on_gui);
             break;
+        case 90: r[0] = CRISP_SDL_KEYPTR != NULL; break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -754,7 +756,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 24; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 25; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -837,6 +839,8 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
     } else if (operation == 89) {
         if (arguments != 10 || results != 3 || crisp_request_buffer[0] < CRISP_TEXT_CREATE ||
             crisp_request_buffer[0] > CRISP_TEXT_DESTROY || crisp_request_buffer[1] < 0) return -1;
+    } else if (operation == 90) {
+        if (arguments != 0 || results != 1) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65 || operation == 77) {

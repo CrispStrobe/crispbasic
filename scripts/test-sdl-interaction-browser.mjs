@@ -78,6 +78,10 @@ REPEAT
   IF k%>=0 count%+=1 : sum%+=k%
 UNTIL k%<0
 PRINT ;count%;":";sum%;":";@vdu%?203;":";@vdu%?204
+*KEY 1 AB
+PRINT ;(!436=0);
+PROCputkey(145)
+PRINT ;":";INKEY(0);":";(!436<>0);":";INKEY(0);":";(!436=0)
 END
 DEF PROCputkey(K%)
 LOCAL A%, B%
@@ -805,6 +809,7 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.textPreparationOperations, [
         GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE, GRAPHICS_OPERATIONS.FONT_SIZE_UTF8
     ]);
+    assert.equal(runtime.capabilities.compiledGraphics.keyExpansionOperation, GRAPHICS_OPERATIONS.KEY_EXPANSION_ACTIVE);
     assert.deepEqual(runtime.capabilities.compiledGraphics.textTextureOperations, [
         GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8, GRAPHICS_OPERATIONS.TEXT_TEXTURE
     ]);
@@ -1647,7 +1652,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const reference = await open(t, fixture, {reference: true});
         const expected = await finished(reference);
         const output = Buffer.from(expected.stdout).toString('latin1');
-        assert.equal(output, '0:0\r\n2:0\r\n65:200:-1\r\n2:2\r\n1:2\r\n255:16830:1:1\r\n');
+        assert.equal(output, '0:0\r\n2:0\r\n65:200:-1\r\n2:2\r\n1:2\r\n255:16830:1:1\r\n-1:65:-1:66:-1\r\n');
         await bounded(reference.evaluate(() => disposeDisplay()), 'keyboard queue reference disposal');
 
         const page = await open(t, fixture);
@@ -1667,7 +1672,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.deepEqual(actual.stdout, expected.stdout);
         const bytes = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH)
             .map(request => request.args[0]);
-        assert.deepEqual(bytes, [65, 200, ...Array(255).fill(66)]);
+        assert.deepEqual(bytes, [65, 200, ...Array(255).fill(66), 145]);
         record.keyQueue = {output, bytesEnqueued: bytes.length};
         released(await bounded(page.evaluate(() => disposeDisplay()), 'keyboard queue display disposal'), fixture);
     });

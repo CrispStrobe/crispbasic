@@ -331,9 +331,12 @@ fixed memory. The unchanged probe used `-Os` and a diagnostic copy with
 its declared memory increased from 16 MiB to 64 MiB. The menu still takes
 seconds to appear. [Rendered File menu](../validation/ide-sys-20261204/sdlide-web-file-menu.png)
 
-The SDLIDE keyboard edit replay still exits in both browser builds. It first
-shows internal error 255, then exits with error 8 while handling that error.
-The edit and save checks remain open.
+SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
+check. The new query fixes the cursor-key crash. The editor accepted the
+arrow and printable keys in headless Chromium and F9 still ran the seeded
+program. Saving after the typed edit retained the original file bytes.
+The Backspace replay did not reach Run before the probe deadline.
+SDLIDE edit and save qualification remains open.
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound

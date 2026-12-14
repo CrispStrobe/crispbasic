@@ -3,7 +3,7 @@
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
 export const GRAPHICS_ABI_REVISION = 24;
-export const SDL_WEB_MAILBOX_REVISION = 24;
+export const SDL_WEB_MAILBOX_REVISION = 25;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -71,7 +71,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // Revision 23: SDL blend mode composition and sizing with the active font.
     COMPOSE_BLEND_MODE: 86, FONT_SIZE_UTF8: 87,
     // Revision 24: render a font surface and manipulate the owned texture chain.
-    FONT_SURFACE_UTF8: 88, TEXT_TEXTURE: 89
+    FONT_SURFACE_UTF8: 88, TEXT_TEXTURE: 89,
+    // Revision 25: report whether a *KEY expansion still has bytes.
+    KEY_EXPANSION_ACTIVE: 90
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -96,6 +98,7 @@ const webVduSnapshotCounts = {82: [2, 1]};
 const webVduRegionCounts = {83: [2, 4], 84: [null, 1], 85: [2, 1]};
 const webTextPreparationCounts = {86: [6, 1], 87: [null, 3]};
 const webTextTextureCounts = {88: [null, 1], 89: [10, 3]};
+const webKeyExpansionCounts = {90: [0, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -104,6 +107,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webKeyExpansionCounts[operation]) return 25;
     if (webTextTextureCounts[operation]) return 24;
     if (webTextPreparationCounts[operation]) return 23;
     if (webVduRegionCounts[operation]) return 21;
@@ -143,14 +147,14 @@ export function graphicsOperation(operation) {
         !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation] &&
         !webRevision13Counts[operation] && !webCaptureCounts[operation] && !webWindowMatchCounts[operation] &&
         !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation] && !webVduSnapshotCounts[operation] &&
-        !webVduRegionCounts[operation] && !webTextPreparationCounts[operation] && !webTextTextureCounts[operation]))
+        !webVduRegionCounts[operation] && !webTextPreparationCounts[operation] && !webTextTextureCounts[operation] && !webKeyExpansionCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
         webDisplayCounts[operation] ?? webStartupCounts[operation] ?? webRevision13Counts[operation] ??
         webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ??
         webMetricScopeCounts[operation] ?? webVduSnapshotCounts[operation] ?? webVduRegionCounts[operation] ??
-        webTextPreparationCounts[operation] ?? webTextTextureCounts[operation] ?? counts[operation - 1];
+        webTextPreparationCounts[operation] ?? webTextTextureCounts[operation] ?? webKeyExpansionCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.

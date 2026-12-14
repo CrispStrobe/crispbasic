@@ -115,7 +115,8 @@ Revision 20 adds whole VDU snapshots at 82.
 Revision 21 adds palette and clipping rectangle copies and VDU resource controls at 83–85.
 Revision 22 extends operation 64 to read the graphics origin.
 Revision 23 adds blend mode composition and font sizing at 86 and 87.
-Revision 24 adds font surfaces and textures at 88 and 89.
+Revision 24 adds font surfaces and textures at 88 and 89. Revision 25 adds
+the active keyboard expansion query at 90.
 The current SDL web pack lists these operation groups in its build receipt,
 and `_crisp_sdl_request_revision()` returns 24.
 The browser stream rejects native-only operations 22, 50–54 and 80
@@ -1029,3 +1030,11 @@ The copy form accepts a four-word BASIC rectangle for the destination
 and either a source rectangle or `FALSE`. Releasing a ticket invalidates
 it. Each session holds at most 32 objects or 16,777,216 combined pixels.
 Disposal releases remaining surfaces and textures on SDL's owning thread.
+
+## SDL keyboard expansion state (revision 25, operation 90)
+
+The SDLIDE keyboard loop reads `!436` to decide whether it can flush the
+keyboard queue. On a WASM target, this read sends operation 90 without
+arguments. The renderer returns 0 when there are no unread expansion bytes
+and 1 while a `*KEY` expansion is active. The result carries no renderer
+address and does not dequeue a byte.
