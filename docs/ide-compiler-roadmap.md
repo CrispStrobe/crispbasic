@@ -278,8 +278,12 @@ Revision 20 saves and restores its 80-byte VDU state. Renderer-owned
 font and clipping references stay inside SDL. Revision 21 copies the
 palette and clipping rectangle contents and supports detaching both
 VDU resources. Both WASM targets compile the linked dialog library's
-packed allocations and indirect callback calls. The current refusal is `lib/dlglib.bbc:253`, where the
-handler reads the graphics origin through `@vdu%!0` and `@vdu%!4`.
+packed allocations and indirect callback calls. Revision 22 reads
+`@vdu%!0` and `@vdu%!4` for the dialog mouse handler, and browser array
+handles support list-box data, column widths and selection state. The
+unchanged SDLIDE now reaches `lib/script.bbc:14` at
+`SDL_ComposeCustomBlendMode`. The library also needs TrueType sizing
+and drawing, texture blending and renderer-owned resource lifetimes.
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound

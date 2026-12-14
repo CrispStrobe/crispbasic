@@ -80,6 +80,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Allocate SDLIDE's packed dialog records on both WASM targets, share
   numeric and string fields across record views, and dispatch stored
   dialog callbacks through checked routine handles.
+- Read the graphics origin through the revision 22 SDL web mailbox and
+  share live list-box arrays through checked WASM bindings.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

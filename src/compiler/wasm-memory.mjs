@@ -31,6 +31,79 @@ static void cb_web_palette_set(int32_t offset, cb_value value) {
 }
 `;
 
+/* Whole-array handles sit above routine handles and below tokenized text.
+ * The registration borrows storage from live BASIC bindings. */
+export const wasmArrayBindingRuntime = String.raw`
+#define CB_WASM_ARRAY_BASE INT64_C(0x03800000)
+#define CB_WASM_ARRAY_LIMIT INT64_C(0x04000000)
+typedef struct cb_wasm_array_binding {
+    struct cb_wasm_array_binding *next;
+    int64_t address;
+    cb_array array;
+} cb_wasm_array_binding;
+static cb_wasm_array_binding *cb_wasm_array_bindings;
+static int64_t cb_wasm_array_next = CB_WASM_ARRAY_BASE;
+
+static void cb_wasm_array_error(int code, const char *message) {
+    cb_basic_error(code, cb_string_value((const unsigned char *)message, strlen(message)));
+}
+static void cb_wasm_array_named(const cb_array *array) {
+    if (!array->dimensions && array->kind >= 0) cb_wasm_array_error(26, "No such variable");
+}
+static int64_t cb_wasm_array_pointer(const cb_array *array) {
+    if (!array->dimensions) return array->kind == -1 ? 1 : 0;
+    for (cb_wasm_array_binding *entry = cb_wasm_array_bindings; entry; entry = entry->next)
+        if (entry->array.items == array->items) return entry->address;
+    if (cb_wasm_array_next == CB_WASM_ARRAY_LIMIT) cb_wasm_array_error(0, "No room");
+    cb_wasm_array_binding *entry = cb_allocate(sizeof *entry);
+    entry->address = cb_wasm_array_next;
+    cb_wasm_array_next += 4;
+    entry->array = *array;
+    entry->next = cb_wasm_array_bindings;
+    cb_wasm_array_bindings = entry;
+    return entry->address;
+}
+static int64_t cb_wasm_ptr_array(const cb_array *array) {
+    cb_wasm_array_named(array);
+    return cb_wasm_array_pointer(array);
+}
+static int64_t cb_wasm_array_argument_pointer(cb_array *array) {
+    if (!array->dimensions && array->kind == -1) cb_wasm_array_error(14, "Bad use of array");
+    if (!array->dimensions && array->kind >= 0) array->kind = -2;
+    return cb_wasm_array_pointer(array);
+}
+static void cb_wasm_array_forget(cb_var *items) {
+    cb_wasm_array_binding **link = &cb_wasm_array_bindings;
+    while (*link && (*link)->array.items != items) link = &(*link)->next;
+    if (*link) {
+        cb_wasm_array_binding *entry = *link;
+        *link = entry->next;
+        free(entry);
+    }
+}
+static void cb_wasm_array_repoint(cb_array *array, int kind, cb_value value) {
+    if (value.string) {
+        cb_release(value);
+        cb_wasm_array_error(6, "Type mismatch");
+    }
+    if (!value.integer && !(value.number >= 0 && value.number < CB_WASM_ARRAY_LIMIT))
+        cb_wasm_array_error(8, "Address out of range");
+    const int64_t address = cb_as_int64(value);
+    if (address == 0 || address == 1) {
+        cb_array empty = {address ? -1 : -2, 0, 0, NULL, NULL};
+        cb_bind_array(array, empty);
+        return;
+    }
+    for (cb_wasm_array_binding *entry = cb_wasm_array_bindings; entry; entry = entry->next) {
+        if (entry->address != address) continue;
+        if (entry->array.kind != kind) cb_wasm_array_error(6, "Type mismatch");
+        cb_bind_array(array, cb_copy_array(&entry->array));
+        return;
+    }
+    cb_wasm_array_error(8, "Address out of range");
+}
+`;
+
 export const wasmMemoryLayout = String.raw`
 #define CB_WASM_PAGE INT64_C(0x31C00)
 #define CB_WASM_STATIC_BASE INT64_C(0x10000)

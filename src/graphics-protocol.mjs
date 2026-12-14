@@ -2,8 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 21;
-export const SDL_WEB_MAILBOX_REVISION = 21;
+export const GRAPHICS_ABI_REVISION = 22;
+export const SDL_WEB_MAILBOX_REVISION = 22;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -213,10 +213,11 @@ export function graphicsArguments(operation, values) {
 export function webVduFieldWidth(offset, writing = false) {
     if ([68, 69, 72, 73, 74, 78].includes(offset)) return 1;
     if ([8, 12, 16, 20, 48, 52, 64, 252].includes(offset)) return 4;
-    if (!writing && [208, 212, 216, 220].includes(offset)) return 4;
+    if (!writing && [0, 4, 208, 212, 216, 220].includes(offset)) return 4;
     return 0;
 }
 export function webVduFieldRevision(offset) {
+    if (offset === 0 || offset === 4) return 22;
     return [16, 20, 64].includes(offset) ? 17 : 10;
 }
 export function webVduMetricOffset(offset) {

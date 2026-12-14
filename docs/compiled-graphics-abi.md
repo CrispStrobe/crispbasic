@@ -113,8 +113,9 @@ Revision 18 adds keyboard queue reads and synthetic byte insertion at 78–79.
 Revision 19 adds scoped character dimensions at 81.
 Revision 20 adds whole VDU snapshots at 82.
 Revision 21 adds palette and clipping rectangle copies and VDU resource controls at 83–85.
+Revision 22 extends operation 64 to read the graphics origin.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 21.
+and `_crisp_sdl_request_revision()` returns 22.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -643,6 +644,7 @@ VDU access is limited to these offsets in the pinned WASM layout.
 
 | BASIC field | Byte offsets | Access |
 | --- | --- | --- |
+| `@vdu.o.x%`, `@vdu.o.y%` | 0, 4 | Read, revision 22 |
 | `@vdu.l.x%`, `.l.y%`, `.c.x%`, `.c.y%` | 8, 12, 48, 52 | Read, write, `LOCAL` |
 | `@vdu.t.a&`, `.t.b&`, `.m.a&`, `.m.b&`, `.m.c&`, `.w.c&` | 68, 69, 72, 73, 74, 78 | Read, write, `LOCAL` |
 | `@size.x%`, `@size.y%`, `@char.x%`, `@char.y%` | 208, 212, 216, 220 | Read |
@@ -653,7 +655,7 @@ matches. Each `LOCAL` saves the previous value, clears the field and
 restores it with the other procedure bindings. Stores use checked BASIC
 integer conversion, including low-byte narrowing for byte fields. The
 mailbox rejects whole structures, addresses, computed offsets and writes
-to display or font dimensions.
+to the graphics origin or display and font dimensions.
 
 ## Renderer memory (revision 5, operations 50–53)
 

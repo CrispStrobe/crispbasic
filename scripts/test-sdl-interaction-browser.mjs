@@ -410,6 +410,9 @@ ENDPROC
 `);
 const vduRegionFixture = 'sdlide-vdu-regions';
 sources.set(vduRegionFixture, `MODE 8
+ORIGIN 19,-27
+IF POS
+PRINT ;@vdu%!0;":";@vdu%!4
 ORIGIN 0,0
 VDU 24,0;0;128;128;
 COLOUR 2,10,20,30
@@ -747,6 +750,7 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduRegionOperations, [
         GRAPHICS_OPERATIONS.VDU_REGION_GET, GRAPHICS_OPERATIONS.VDU_REGION_SET, GRAPHICS_OPERATIONS.VDU_RESOURCE
     ]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.vduOriginOffsets, [0, 4]);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -1514,6 +1518,7 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         const regionReference = await open(t, vduRegionFixture, {reference: true});
         const expectedRegions = await finished(regionReference);
         const regionOutput = Buffer.from(expectedRegions.stdout).toString('latin1');
+        assert.ok(regionOutput.includes('19:-27\r\n'), 'graphics origin retains signed BASIC coordinates');
         assert.ok(regionOutput.endsWith('-1:-1\r\n'), 'restored clipping affects subsequent draws');
         assert.match(regionOutput, /-1:-1\r\n.*-1:-1\r\n$/s, 'restored palette matches the saved entries');
         await bounded(regionReference.evaluate(() => disposeDisplay()), 'VDU region reference disposal');
@@ -1522,6 +1527,8 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         await regions.evaluate(target => run(target), target);
         const actualRegions = await finished(regions);
         assert.deepEqual(actualRegions.stdout, expectedRegions.stdout);
+        const origins = actualRegions.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.VDU_FIELD_GET);
+        assert.deepEqual(origins.map(({args, results}) => [args[0], results[0]]), [[0, 19], [4, -27]]);
         const reads = actualRegions.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.VDU_REGION_GET);
         const writes = actualRegions.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.VDU_REGION_SET);
         assert.deepEqual(reads.map(({args}) => args), [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]]);

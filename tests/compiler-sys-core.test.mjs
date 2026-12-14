@@ -465,6 +465,17 @@ test('WASM LOCAL saves font metrics without admitting ordinary metric writes', (
     }
 });
 
+test('WASM dialog reads of the VDU graphics origin declare revision 22', () => {
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource('PRINT @vdu%!0;@vdu%!4;@vdu.o.x%;@vdu.o.y%\n', options);
+        assert.equal(metadata.graphicsRevision, 22);
+        assert.doesNotMatch(c, /^#define CB_HAS_RAW_MEMORY/m);
+        for (const source of ['@vdu%!0=10\n', '@vdu.o.y%=1\n'])
+            assert.throws(() => compileSource(source, options), {code: 'unsupported-system-variable'});
+    }
+});
+
 test('WASM message-box transfers admit complete palette and clip regions only', () => {
     const declarations = 'DIM pal{0%(15)},clip{0%(3)}\n';
     const source = declarations + 'SYS "SDL_memcpy",pal{},@hpal%,64\n' +

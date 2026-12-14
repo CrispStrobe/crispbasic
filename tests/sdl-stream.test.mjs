@@ -419,6 +419,21 @@ test('SDL VDU region transfers require revision 21 and complete payloads', async
     await stream.dispose();
 });
 
+test('SDL graphics origin VDU fields require revision 22 and are read-only', async () => {
+    const old = requestFixture({revision: 21}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(64, [0]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(64, [4]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 22}), stream = await createSDLStream(f.options);
+    assert.deepEqual(await stream.request(64, [0]), [7]);
+    assert.deepEqual(await stream.request(64, [4]), [7]);
+    await assert.rejects(stream.request(65, [0, 7]), /outside the browser mailbox/);
+    await assert.rejects(stream.request(77, [4]), /outside the browser mailbox/);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

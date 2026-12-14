@@ -289,7 +289,7 @@ static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
         case 8: case 12: case 16: case 20: case 48: case 52: case 64: case 252: return 4;
-        case 208: case 212: case 216: case 220: return writing ? 0 : 4;
+        case 0: case 4: case 208: case 212: case 216: case 220: return writing ? 0 : 4;
         default: return 0;
     }
 }
@@ -717,7 +717,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 21; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 22; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs

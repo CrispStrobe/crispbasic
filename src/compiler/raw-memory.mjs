@@ -2315,9 +2315,10 @@ const kindOf = name => name.endsWith('$') ? 2 : name.endsWith('%%') ? 4 : name.e
 
 export function rawArrayRepoint(gen, s) {
     const name = gen.name({...s.target, indices: [{}]});
-    gen.emit(`cb_raw_array_named(&${name});`);
+    const runtime = gen.parser.wasmTarget ? 'cb_wasm' : 'cb_raw';
+    gen.emit(`${runtime}_array_named(&${name});`);
     const value = gen.expression(s.value);
-    gen.emit(`cb_raw_array_repoint(&${name}, ${kindOf(s.target.name)}, ${value});`);
+    gen.emit(`${runtime}_array_repoint(&${name}, ${kindOf(s.target.name)}, ${value});`);
 }
 
 /** INPUT# into an indirection (bbexec.c TINPUT): a string target ($, $$)

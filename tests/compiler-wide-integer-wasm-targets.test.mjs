@@ -311,6 +311,62 @@ DEF FNprogram(value%)=value%+1
         assert.equal(result.toString('latin1'), '12\r\n4\r\n8\r\n-1:14\r\n');
     });
 
+    test(`${target}: dialog array handles share edits and copy back through a RETURN scalar`, options, async t => {
+        const source = `DIM labels$(1), replacement$(1), original$(1), choices%(2)
+labels$()="Alpha","Beta"
+replacement$()="New","List"
+choices%()=4,5,6
+PTR(original$())=PTR(labels$())
+p%%=PTR(labels$())
+PROC_update(labels$())
+PRINT labels$(0);":";labels$(1);":";original$(1);":";(p%%=PTR(original$()));":";(PTR(labels$())=PTR(replacement$()))
+PROC_numeric(PTR(choices%()))
+PRINT ;choices%(1)
+END
+DEF PROC_update(RETURN address%%)
+LOCAL view$()
+PTR(view$())=address%%
+view$(1)="Edited"
+address%%=PTR(replacement$())
+ENDPROC
+DEF PROC_numeric(address%%)
+LOCAL view%()
+PTR(view%())=address%%
+view%(1)+=10
+ENDPROC
+`;
+        const result = await run(t, target, {id: 'dialog-array-handles', source});
+        assert.equal(result.toString('latin1'), 'New:List:Edited:-1:-1\r\n15\r\n');
+    });
+
+    test(`${target}: array handles reject stale storage, mismatched types and unknown targets`, options, async t => {
+        const source = `DIM labels$(0)
+p%%=PTR(labels$())
+PROC_wrong_type
+PTR(labels$())=0
+PROC_stale
+PROC_missing
+END
+DEF PROC_wrong_type
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+LOCAL numbers%()
+PTR(numbers%())=p%%
+ENDPROC
+DEF PROC_stale
+ON ERROR LOCAL PRINT ;ERR;":";PTR(labels$()) : ENDPROC
+LOCAL view$()
+PTR(view$())=p%%
+ENDPROC
+DEF PROC_missing
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PTR(absent$())=FNsideeffect
+ENDPROC
+DEF FNsideeffect : PRINT "unexpected" : =0
+`;
+        const result = await run(t, target, {id: 'dialog-array-handle-errors', source});
+        assert.equal(result.toString('latin1'), '6\r\n8:0\r\n26\r\n');
+    });
+
     test(`${target}: string byte views preserve record fields and expire with their string`, options, async t => {
         const source = `DIM f$(1)
 f$(0)=CHR$5+CHR$&34+CHR$&12+CHR$&FF

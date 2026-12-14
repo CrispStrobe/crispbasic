@@ -1148,6 +1148,14 @@ definition value read from a `%%` variable or structure member uses
 compiled routine table. Clearing an installed library by raising
 `HIMEM` invalidates its handles.
 
+On both WASM targets, `PTR(a())` identifies a live named array and
+`PTR(b()) = address` shares its element storage with an array of the
+same type. Passing a whole array to a scalar `RETURN` parameter lets
+a routine read and replace that binding. Zero clears a binding and
+one denotes an undimensioned `LOCAL` marker. Handles expire when the last
+binding releases their storage. These handles identify compiler-owned
+arrays, while `^a$(i%)` identifies an individual string descriptor.
+
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 
 ## Refusals and current boundaries
@@ -1221,6 +1229,10 @@ transfers for the first 16 palette entries and the active clipping rectangle.
 Both WASM targets also support presence checks and zero assignments for
 `@vdu.hf%` and `@vdu.hr%`.
 [VDU regions](docs/compiled-graphics-abi.md#vdu-regions-revision-21-operations-8385)
+
+Revision 22 supports reading `@vdu%!0` and `@vdu%!4` for the
+graphics origin in the SDLIDE dialog mouse handler.
+[Window and VDU fields](docs/compiled-graphics-abi.md#sdl-web-window-controls-and-vdu-fields-revision-10-operations-6265)
 
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.

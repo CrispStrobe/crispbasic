@@ -4,7 +4,7 @@ import {rawMemoryPrototypes, structureViewPrototypes} from './raw-memory.mjs';
 
 export default function runtime(webVduLocals = false, wasmAccumulatorLocals = false, wasmArrayDescriptors = false,
     wasmStringViews = false, nativeApp = false, wasmStringWrites = false, wasmWorkspaceCommands = false,
-    wasmStructureViews = false, webVduMetricScopes = false, webVduSnapshots = false) {
+    wasmStructureViews = false, webVduMetricScopes = false, webVduSnapshots = false, wasmArrayBindings = false) {
 const terminate = nativeApp ? 'cb_app_terminate' : 'exit';
 const restoreWebVdu = webVduLocals ? `
         if(r->array==8){cb_platform_graphics_request(65,r->saved.web_vdu,2,NULL,0);free(r);continue;}` : '';
@@ -26,6 +26,7 @@ const descriptorRead = wasmArrayDescriptors ? `
     if(variable->kind==2 && cb_wasm_descriptor_overrides)return cb_wasm_descriptor_read(variable);` : '';
 const descriptorReset = wasmArrayDescriptors ? `
     if(variable->kind==2 && cb_wasm_descriptor_overrides)cb_wasm_descriptor_reset(variable);` : '';
+const bindingForget = wasmArrayBindings ? '\n        cb_wasm_array_forget(array->items);' : '';
 const descriptorForget = wasmArrayDescriptors ? '\n        cb_wasm_descriptor_forget(array->items);' : '';
 const descriptorLength = wasmArrayDescriptors ? 'visible' : 'text->length';
 const descriptorMeasure = wasmArrayDescriptors ? 'const size_t visible=cb_wasm_descriptor_visible_length(&array->items[i]);' : '';
@@ -56,7 +57,7 @@ return String.raw`
 typedef struct cb_string { size_t references, length;${stringViewField} unsigned char data[]; } cb_string;${stringViewPrototype}
 typedef struct { int string; long double number; cb_string *text; int integer; int64_t whole; } cb_value;
 typedef struct { int kind, defined; cb_value value; } cb_var;
-typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;${descriptorDeclarations}
+typedef struct { int kind; size_t dimensions, count; size_t *bounds; cb_var *items; } cb_array;${descriptorDeclarations}${wasmArrayBindings ? '\nstatic void cb_wasm_array_forget(cb_var *items);' : ''}
 #ifdef CB_HAS_STRUCTS
 typedef struct cb_struct cb_struct;
 typedef struct { cb_struct *ptr; int local_null; } cb_struct_var;
@@ -600,7 +601,7 @@ static void cb_free_array(cb_array *array) {
 #ifdef CB_HAS_RAW_MEMORY
         /* Before the values go: an array image writes them to its bytes. */
         cb_raw_forget(array->items);
-#endif${descriptorForget}
+#endif${descriptorForget}${bindingForget}
         for(i=0;i<array->count;i++)if(array->items[i].defined)cb_release(array->items[i].value);
         free(array->items);free(array->bounds-1);
     }

@@ -25,7 +25,7 @@ import {prepareAssembly, parseAssemblyItem, guestStatement, parseGuestMemory, pa
 import {guestRuntime} from './guest-runtime.mjs';
 import {guestVersions} from '../assembler/format.mjs';
 import {hostRoutineRuntime, wasmSortRuntime} from './host-routines.mjs';
-import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime,
+import {wasmMemoryLayout, wasmMemoryProfileRuntime, wasmDirectoryRuntime, wasmWordRuntime, wasmPaletteRuntime, wasmArrayBindingRuntime,
     wasmAccumulatorLocalsRuntime, wasmArrayDescriptorRuntime, wasmProgramTextRuntime, wasmTextHeapRuntime,
     wasmHeapFunctionHandles, wasmIndirectHeapRuntime, wasmKeyQueueRuntime,
     wasmStringViewRuntime, wasmByteArrayStringRuntime} from './wasm-memory.mjs';
@@ -734,7 +734,7 @@ function expressionTypes(node, functionTypes = null) {
     if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
+        'struct-member-address', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
         'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
         'web-vdu-resource',
         'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
@@ -2102,6 +2102,14 @@ class Parser {
                 this.expect(')');
                 return this.structValue(ref, t);
             }
+            if (name?.kind === 'name' && !/^(?:PROC|FN)/.test(name.value) &&
+                this.tokens[this.i + 3]?.value === '(' && this.tokens[this.i + 4]?.value === ')') {
+                this.i += 2;
+                const array = this.wholeArrayOperand();
+                const close = this.expect(')');
+                this.hasWasmArrayBindings = true;
+                return {kind: 'wasm-array-pointer', array, t, endLine: close.line};
+            }
             if (name?.kind === 'name' && name.value.endsWith('$') && !/^(?:PROC|FN)/.test(name.value)) {
                 this.i += 2;
                 const variable = this.variable();
@@ -3211,11 +3219,13 @@ class Parser {
                 this.expect('=');
                 return {kind: 'struct-repoint', ref, value: this.expression(), t};
             }
-            admitRawMemory(this, t, 'PTR() assignment');
             if (name?.kind === 'name' && !/^(PROC|FN)/.test(name.value) && after?.kind === 'operator' && after.value === '(') {
+                if (this.wasmTarget && !this.guest) this.hasWasmArrayBindings = true;
+                else admitRawMemory(this, t, 'PTR() assignment');
                 this.i += 2;
                 return parseArrayRepoint(this, t);
             }
+            admitRawMemory(this, t, 'PTR() assignment');
             this.error('PTR() = re-points an array or structure; scalars and strings are outside the compiled subset',
                 t, 'unsupported-raw-memory');
         }
@@ -4805,6 +4815,8 @@ class Generator {
                 return this.temp(`cb_get(${this.pointer(e, {readArray: true})})`);
             case 'memory-value':
                 return this.temp(`cb_integer_value(${e.name === 'PAGE' ? 'cb_memory_page()' : 'cb_memory_himem_value()'})`);
+            case 'wasm-array-pointer':
+                return this.temp(`cb_integer_value(cb_wasm_ptr_array(&${this.name(e.array)}))`);
             case 'wasm-static-address':
                 return this.temp(`cb_integer_value(CB_WASM_STATIC_BASE + ${4 * e.index})`);
             case 'wasm-directory-address':
@@ -5287,17 +5299,24 @@ class Generator {
                     this.emit('cb_fail("type mismatch in array argument");');
                 return value;
             }
-            if (argument.kind === 'array-ref' && parameter?.returnParameter && !parameter.array && this.parser.memoryRefusal === null) {
+            if (argument.kind === 'array-ref' && parameter?.returnParameter && !parameter.array &&
+                (this.parser.wasmTarget && !this.parser.guest || this.parser.memoryRefusal === null)) {
                 // procfn(): a whole array given to a RETURN scalar loads its
                 // pointer slot (ATYPE); copyback stores the pointer back,
                 // re-pointing the array (dlglib PROC_setlistboxarray).
-                this.parser.rawMemoryToken ??= argument.t;
-                this.parser.memoryToken ??= argument.t;
-                this.parser.hasArrayRepoint = true;
+                const wasmBinding = this.parser.wasmTarget;
+                if (wasmBinding) this.parser.hasWasmArrayBindings = true;
+                else {
+                    this.parser.rawMemoryToken ??= argument.t;
+                    this.parser.memoryToken ??= argument.t;
+                    this.parser.hasArrayRepoint = true;
+                }
                 const array = this.name(argument), target = this.fresh('return_target'), cell = this.fresh('pointer_cell');
-                if (parameter.name.endsWith('$')) this.emit('cb_raw_error(6, "Type mismatch");');
-                this.emit(`cb_var ${cell}; ${cell}.kind = CB_RAW_POINTER_BYTES == 8 ? 4 : 1; ${cell}.defined = 1;`);
-                this.emit(`${cell}.value = cb_integer_value(cb_raw_array_argument_pointer(&${array}));`);
+                const runtime = wasmBinding ? 'cb_wasm' : 'cb_raw';
+                if (parameter.name.endsWith('$'))
+                    this.emit(`${wasmBinding ? 'cb_wasm_array_error' : 'cb_raw_error'}(6, "Type mismatch");`);
+                this.emit(`cb_var ${cell}; ${cell}.kind = ${wasmBinding ? '1' : 'CB_RAW_POINTER_BYTES == 8 ? 4 : 1'}; ${cell}.defined = 1;`);
+                this.emit(`${cell}.value = cb_integer_value(${runtime}_array_argument_pointer(&${array}));`);
                 this.emit(`cb_var *${target} = &${cell};`);
                 returned.set(index, target);
                 arrayPointers.push({array, cell, kind: variableKind(argument.name)});
@@ -5374,7 +5393,7 @@ class Generator {
         const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
         const repoint = () => {
             for (const {array, cell, kind} of arrayPointers)
-                this.emit(`cb_raw_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
+                this.emit(`${this.parser.wasmTarget ? 'cb_wasm' : 'cb_raw'}_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);
             for (const {routine, cell, loaded} of routineCells)
                 this.emit(`cb_routine_written(${routine}, ${loaded}, cb_get(&${cell})); cb_release(${cell}.value);`);
             for (const member of memberReturns) this.emit(`cb_member_return_finish(&${member}, 1);`);
@@ -7633,7 +7652,7 @@ function compileLinkedSource(
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken && !wasmTarget ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping || nativeApp ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
     const hasCompiledRoutines = parser.hasRoutines && (parser.rawMemoryToken || wasmTarget);
-    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || parser.hasWasmByteArrayStrings || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${hasCompiledRoutines ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasWasmArrayBindings || parser.hasGuestArrayArguments || parser.hasWasmByteArrayStrings || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${hasCompiledRoutines ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -7657,7 +7676,7 @@ typedef long double cb_real;
             runtime(parser.hasWebVduLocals, parser.hasWasmAccumulatorLocals && parser.hasEval,
                 parser.hasWasmArrayDescriptors, parser.hasWasmStringViews, nativeApp,
                 generator.hasWasmStringWrites, wasmTarget && parser.hasOSCommands && parser.hasFileIO,
-                parser.hasWasmStructViews, parser.hasWebVduMetricScopes, parser.hasWasmVduSnapshots).replace(/\blong double\b/g, 'cb_real') +
+                parser.hasWasmStructViews, parser.hasWebVduMetricScopes, parser.hasWasmVduSnapshots, parser.hasWasmArrayBindings).replace(/\blong double\b/g, 'cb_real') +
             (parser.hasCrispLibCRC8 ? '\n#include "bindings/basic/crc8-rich.h"\n' : '') +
             (parser.hasCrispLibQ8 ? '\n#include "bindings/basic/q8-rich.h"\n' : '') +
             (parser.hasCrispLibIni ? '\n#include "bindings/basic/ini-rich.h"\n' : '') +
@@ -7705,6 +7724,7 @@ typedef long double cb_real;
             (parser.hasWasmKeyQueue ? '\n' + wasmKeyQueueRuntime : '') +
             (parser.hasWasmStringViews ? '\n' + wasmStringViewRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmByteArrayStrings ? '\n' + wasmByteArrayStringRuntime : '') +
+            (parser.hasWasmArrayBindings ? '\n' + wasmArrayBindingRuntime : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
                 parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords, parser.hasWasmStringViews) : '') +

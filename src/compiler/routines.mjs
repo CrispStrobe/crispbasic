@@ -336,7 +336,7 @@ export const wasmRoutineRuntime = String.raw`
  * program text region. Slots and RETURN definition values are distinct.
  * No indirect call reads C pointers or executes bytes from guest memory. */
 #define CB_WASM_ROUTINE_BASE INT64_C(0x03001000)
-#define CB_WASM_ROUTINE_LIMIT INT64_C(0x04000000)
+#define CB_WASM_ROUTINE_LIMIT INT64_C(0x03800000)
 static uint64_t cb_wasm_routine_generation;
 static int64_t cb_wasm_routine_issued[2][CB_ROUTINE_COUNT];
 static void cb_wasm_routine_error(int code, const char *message) {
