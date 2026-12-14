@@ -180,7 +180,7 @@ void cb_sdl_input_init(struct cb_sdl_input *input) {
         memcpy(input->held, held, (size_t)count);
     }
     input->held[SDL_SCANCODE_UNKNOWN] = 0;
-    input->mouse_buttons = SDL_GetMouseState(NULL, NULL);
+    input->mouse_buttons = SDL_GetMouseState(&input->mouse_x, &input->mouse_y);
 }
 
 /* Printable keydowns deliberately produce no byte: their SDL_TEXTINPUT
@@ -280,10 +280,18 @@ void cb_sdl_input_event(struct cb_sdl_input *input, const SDL_Event *event,
         if (byte) enqueue(input, (uint8_t)byte);
         break;
     }
+    case SDL_MOUSEMOTION:
+        if (event->motion.windowID != window_id) return;
+        input->mouse_x = event->motion.x;
+        input->mouse_y = event->motion.y;
+        input->mouse_buttons = event->motion.state;
+        break;
     case SDL_MOUSEBUTTONDOWN:
     case SDL_MOUSEBUTTONUP:
         if (event->button.windowID != window_id ||
                 event->button.button < 1 || event->button.button > 32) return;
+        input->mouse_x = event->button.x;
+        input->mouse_y = event->button.y;
         if (event->type == SDL_MOUSEBUTTONDOWN)
             input->mouse_buttons |= UINT32_C(1) << (event->button.button - 1);
         else

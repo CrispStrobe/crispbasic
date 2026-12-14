@@ -10,8 +10,8 @@ Latin-1 BASIC strings. **Distributable graphical app packages remain
 unavailable.** C emission can use the existing development graphics
 interface or the [direct C callback interface](docs/compiled-app-host.md).
 A [Linux SDL development builder](docs/compiled-app-sdl.md) now links a
-native executable for drawing/readback, keyboard input and cancellable waits
-with system SDL dependencies. Line INPUT, full mouse/audio services,
+native executable for drawing, readback, keyboard and mouse input, cursor
+control and cancellable waits. It uses system SDL libraries. Line INPUT, audio,
 physical desktop qualification, complete app lifetime and distributable packages remain
 CBAPP-01 through CBAPP-03.
 

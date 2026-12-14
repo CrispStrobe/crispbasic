@@ -6,13 +6,14 @@ the program as generated native code. It does not need Node, Python, a BASIC
 interpreter, a graphics pipe or an interpreted request dispatcher to execute.
 It does need the SDL2/SDL2_ttf system libraries and their dependencies.
 
-The host implements the renderer/readback bootstrap in **CBAPP-01b.1** and
-the keyboard and cancellable-wait slice in **CBAPP-01b.2a**. It supports
-`GET`, `INKEY` and `WAIT` while the SDL event loop continues to run.
+The host supports drawing and readback (**CBAPP-01b.1**), keyboard input
+and cancellable waits (**CBAPP-01b.2a**) and mouse polling and cursor
+controls (**CBAPP-01b.2b.1**). The SDL event loop keeps running during
+`GET`, `INKEY` and `WAIT`.
 Its [input qualification](../validation/compiled-app-sdl-input-20261213/README.md)
 uses a software display and synthetic SDL events. Physical keyboard layouts,
 IME composition and actual device behavior remain unqualified. Line `INPUT`,
-mouse coordinates and cursor controls, sound, resource delivery, reusable
+sound, resource delivery, reusable
 BASIC instances and distributable packages remain open in the
 [compiled application roadmap](../COMPILED-APP-ROADMAP.md).
 The public `app build` command continues to report `app-host-unavailable`:
@@ -78,6 +79,19 @@ The source combines held-key queries, a byte-queue poll and `WAIT 2` between
 updates. Its descriptor declares `bbc.vdu`, `bbc.keyboard` and `clock`.
 Closing the window cancels the compiled program and joins its worker.
 
+To draw with the [mouse example](../examples/compiler/compiled-app-mouse.bas),
+build and run the same way.
+
+```sh
+node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-mouse.json \
+  --output app-sdl-mouse
+./app-sdl-mouse/app
+```
+
+Hold the left button to paint or the right button to erase. Press Q to quit.
+The example asks SDL for a crosshair and moves the pointer to the middle of
+the drawing area at startup.
+
 ## Implemented operations and refusals
 
 | Interface | Development host behavior |
@@ -89,14 +103,16 @@ Closing the window cancels the compiled program and joins its worker.
 | WIDTH | Counted strings up to 65,536 bytes, including NUL, high bytes and VDU command filtering |
 | GET, GET$ | Wait for the next queued keyboard byte while the display continues to pump SDL events |
 | INKEY, INKEY$ | Poll or wait for a queued byte; negative arguments select the pinned BBCSDL held-key/button or identity query |
+| MOUSE x,y,b | One sample of BBC graphics coordinates and button bits |
+| MOUSE TO x,y | Request a pointer warp in BBC graphics units |
+| MOUSE ON, MOUSE ON n, MOUSE OFF | Show and select a system cursor or hide the pointer |
 | WAIT | Cancellable centisecond delay; negative values yield and zero waits at least one millisecond |
 | TIME, RND initialization | Monotonic elapsed centiseconds supplied by the direct host |
 | Escape report operation 21 | Error-handler notification; keyboard Escape is reported at the next typed request |
 | END, QUIT, BASIC errors | The generated entry returns its status; the worker joins before renderer destruction |
 | Window close, SIGINT, SIGTERM | Cooperative cancellation, callback wakeup and joined worker shutdown |
 
-The builder rejects declared or inferred `bbc.mouse` and `bbc.sound`
-capabilities, byte-stream `INPUT`, resource entries and other targets before
+The builder rejects a declared or inferred `bbc.sound` capability, byte-stream `INPUT`, resource entries and other targets before
 it creates a runnable result. Raw VDU bytes can encode services that
 the compiler cannot infer statically. Bell, printer and paged-input controls
 therefore fail explicitly at execution. Custom mode dimensions are bounded
@@ -107,6 +123,42 @@ The descriptor's `clock` capability permits TIME, RND initialization and WAIT;
 `bbc.keyboard` permits the admitted GET and INKEY forms. Dynamic BASIC, files,
 SYS, guest assembly and native module loading retain the existing
 [application-profile refusals](../COMPILED-APPS.md).
+
+## Mouse coordinates and cursor control
+
+Declare `bbc.mouse` for `MOUSE x%,y%,buttons%`, `MOUSE TO x%,y%`,
+`MOUSE ON [type]` and `MOUSE OFF`. The display thread samples one position
+and one button mask for each read. Motion and button events from other
+windows are ignored. A button press or release supplies its own coordinates
+even if the pointer has not moved. Focus loss clears held buttons.
+
+| Button | Mask in `buttons%` | Held query with `bbc.keyboard` |
+| --- | --- | --- |
+| Left | 4 | `INKEY(-10)` |
+| Middle | 2 | `INKEY(-11)` |
+| Right | 1 | `INKEY(-12)` |
+| X1, X2 | 8, 16 | None |
+
+The pointer position uses the same graphics origin as `POINT`. With an
+unscaled MODE 8 display and the default origin, the top left is `(0,1022)`
+and the bottom left is `(0,0)`. A pixel spans two graphics units on each
+axis. For example, `MOUSE TO 201,301` lands at `(200,300)` when the driver
+honours the request. A shifted origin can produce negative coordinates.
+The host converts window points to drawable pixels and then maps through
+the presented rectangle. Resizing keeps the aspect ratio, centres the image
+and crops at the minimum scale of 1. Mouse coordinates can extend outside
+the BASIC surface, including in the margins.
+
+`MOUSE ON` selects the arrow. Types 0 through 11 select SDL2 system cursors.
+BBC aliases 130 through 137 map to 5, 6, 7, 8, 9, 9, 10 and 11. An unsupported
+type produces a provider error. The host frees only cursors it created and
+restores the original cursor and visibility during shutdown. Drivers without
+system cursors, including SDL dummy, support visibility alone and log this
+limitation. A compositor can constrain or ignore a warp. The next read uses
+the position reported by SDL.
+
+The example uses polling. A fourth `MOUSE` destination and `ON MOUSE`
+event handlers remain outside the compiled application profile.
 
 ## Keyboard bytes, held keys and waits
 
@@ -129,8 +181,7 @@ IME behavior still need device qualification.
 Negative INKEY uses the pinned 128-entry BBC-to-SDL scancode table. Examples
 include `INKEY(-66)` for A and `INKEY(-26)` for the left arrow; `-1`, `-2` and
 `-3` combine the left and right Shift, Ctrl and Alt states. The three mouse
-button queries `-10`, `-11` and `-12` report left, middle and right respectively,
-even though the separate MOUSE coordinate/cursor operations remain unavailable.
+button queries `-10`, `-11` and `-12` report left, middle and right respectively.
 Held states return `-1` or `0`. Values from `-129` through `-255` return 115
 (`"s"`), matching the pinned SDL identity behavior. Focus loss clears owned
 held-key/button state. The source admission gate requires literal integer
@@ -188,11 +239,12 @@ node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-cancel.js
 ./app-sdl-cancel/app --close-after-ms 100
 ./app-sdl/app --close-on-request 1 --capture-requests cancelled.jsonl
 ./app-sdl-input/app --close-on-request 6 --capture-requests cancelled-wait.jsonl
+./app-sdl-mouse/app --close-on-request 5 --capture-requests cancelled-mouse.jsonl
 ```
 
 These options exercise the same event handler as window close. The timed
-example uses the existing deliberately endless BASIC fixture. Operation 6 is
-WAIT; operations 3 and 4 select INKEY and GET for programs using those requests.
+example uses the existing deliberately endless BASIC fixture. Operations 3–6
+select INKEY, GET, MOUSE and WAIT. Operations 10–12 select MOUSE ON, OFF and TO.
 Pending input/wait cancellation records status `-3` with no result values,
 wakes the callback and joins the worker.
 
@@ -231,7 +283,7 @@ The output includes:
   program and its source/descriptor identities.
 - `build-receipt.json` for compiler, SDL versions, raw and patched source
   hashes, provider inputs, font identities, commands and linked artifacts.
-  Provider `sdl2-renderer-input-v1` records the queue, Escape and timer contracts,
+  Provider `sdl2-renderer-input-v2` records the queue, Escape, mouse and timer contracts,
   supported operations and the input module's license.
 - `app.map`, program/final symbol inventories, ELF dynamic entries and the
   resolved shared-library inventory with hashes.
@@ -279,7 +331,11 @@ RGB frames, checks text/UTF-8/control-byte behavior, inspects native symbols
 and dependencies, and closes compute-only and pending-readback programs.
 The input suite exercises SDL text and special-key events, owned held states,
 queue boundaries, handled Escape, timer conversion and cancellation during
-GET/INKEY/WAIT. Reference comparisons execute the pinned interpreter; synthetic
+GET/INKEY/WAIT. It also executes the paint example, checks motion, cursor
+visibility, resize and focus changes and compares pointer warps and POINT
+against BBCSDL. A separate UBSan harness compares the mouse arithmetic with
+the locked C handlers across window sizes, origins and zoom levels.
+Reference comparisons execute the pinned interpreter; synthetic
 held-key assertions establish the provider's event-state behavior and do not
 qualify a physical keyboard. The
 [input execution record](../validation/compiled-app-sdl-input-20261213/README.md)

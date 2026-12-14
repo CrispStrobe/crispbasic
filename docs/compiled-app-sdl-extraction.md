@@ -9,7 +9,7 @@ keyboard state and cancellable GET/INKEY/WAIT, with
 [headless input evidence](../validation/compiled-app-sdl-input-20261213/README.md).
 This document retains the original renderer extraction rationale and records
 the added input source boundary. Physical keyboard/layout/IME behavior, line
-INPUT, full mouse services, audio, reusable instances and graphical package
+INPUT, physical mouse devices, audio, reusable instances and graphical package
 delivery remain separate work.
 
 ## Checked source boundary
@@ -101,7 +101,7 @@ and SDL event-to-byte mappings into separately owned state. It retains the
 upstream copyright/Zlib notice and marks the adapted code; the new queue and
 ownership code is BSD-3-Clause. The builder hashes and snapshots this source
 and its header, compiles a separate input object, and records the input license
-and behavior under provider `sdl2-renderer-input-v1`.
+and behavior under provider `sdl2-renderer-input-v2`.
 
 The source inventory for this adaptation and its independent comparison is:
 
@@ -123,8 +123,7 @@ The input adapter uses a 256-cell/255-entry byte ring with drop-newest overflow.
 It preserves SDL UTF-8 text bytes and the reference's control/function/navigation
 key mappings. Provider-owned held-key state uses the complete negative INKEY
 table, including paired modifiers and the three mouse-button queries; focus
-loss clears that state. The mouse-button queries do not implement MOUSE
-coordinates or cursor control. Negative INKEY identity values `-129..-255`
+loss clears that state. Negative INKEY identity values `-129..-255`
 return 115. GET/INKEY queue reads remain separate from byte-stream INPUT,
 which is still refused by this provider.
 
@@ -152,9 +151,26 @@ event delivery, reference byte mappings, queue/timer boundaries and shutdown.
 Synthetic held-key checks do not establish physical keyboard or IME behavior;
 that acceptance remains open alongside input-device and desktop-window tests.
 
-## Mouse and audio follow-up
+## Mouse source boundary
 
-CBAPP-01b.2b owns mouse coordinates/cursor control and BBC sound.
+[The mouse adapter](../sdl/app/mouse.h) preserves the Zlib notice for the
+adapted `EVT_MOUSE` and `EVT_MOUSETO` cases in `bbcsdl.c` and cursor aliases
+from `mouseon` in `bbcmos.c`. The same source identities in the table above
+cover those routines. The implementation widens intermediate products for
+reads, validates dimensions before division and preserves the Linux x64
+unsigned pointer arithmetic for warps. The renderer computes a shared
+destination rectangle for display and mouse conversion. It measures the
+window drawable independently of the current texture target.
+
+The display thread owns input events, cursor replacement and shutdown.
+It borrows the original cursor, frees its own replacements and restores the
+original visibility. The direct callback ABI already defines all four
+operations. Only request 5 accepts three results. The development launcher
+can inject a close during any of these pending requests.
+
+## Audio follow-up
+
+CBAPP-01b.2b still needs BBC sound and line input.
 Pinned `bbcmos.c` contains the noise/frequency/amplitude/harmonic tables and
 `envel`, `sound`, `quiet`, `note`, `tone` and `stick`. Its startup initializes
 waveforms, stereo mix and default tempo; `bbcsdl.c` owns the device callback

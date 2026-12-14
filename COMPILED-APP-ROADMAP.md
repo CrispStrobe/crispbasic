@@ -38,7 +38,8 @@ SDL event-loop cancellation. Its execution evidence is dummy/software;
 physical desktop and distribution qualification remain open.
 CBAPP-01b.2a adds provider-owned keyboard state and cancellable GET/INKEY/WAIT,
 with independent pinned input/timing comparisons and synthetic SDL events.
-Physical keyboard/layout/IME, full mouse services and audio remain open.
+CBAPP-01b.2b.1 adds MOUSE, cursor control and resize-aware graphics
+coordinates. Physical input, line editing and sound remain open.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -206,10 +207,22 @@ descriptor and negative cases are consumed by both repositories.
       The ordinary executable has no test event-injection hook. Physical
       keyboard layouts, IME composition and real held-key/device behavior
       remain separate acceptance; line INPUT is still refused.
-    - [ ] **CBAPP-01b.2b: mouse coordinates, cursor and audio.** Implement
-      MOUSE coordinates/cursor control, line-input editing, SOUND/ENVELOPE
-      queues and device ownership. Compare coordinate transforms and PCM,
-      then exercise the complete window/input/sound fixture on a real desktop.
+    - [ ] **CBAPP-01b.2b: mouse coordinates, cursor, line input and audio.**
+      - [x] **CBAPP-01b.2b.1: mouse polling and cursor control.** The
+        [Linux SDL provider](docs/compiled-app-sdl.md#mouse-coordinates-and-cursor-control)
+        implements MOUSE reads and ON/OFF/TO. A shared display rectangle
+        accounts for resize, zoom and pan. Motion, button and focus events
+        update the same state as held-button INKEY. The [paint example](examples/compiler/compiled-app-mouse.bas)
+        uses generated native code. The [qualification](validation/compiled-app-sdl-mouse-20261214/README.md)
+        checks both transforms and the cursor aliases against pinned C.
+        Physical devices, desktop cursor appearance and compositor restrictions
+        still need separate qualification.
+      - [ ] **CBAPP-01b.2b.2: line editing.** Service byte-stream INPUT
+        through the provider queue. Compare prompts, editing, cancellation,
+        Escape and line termination with the pinned interpreter.
+      - [ ] **CBAPP-01b.2b.3: audio and device acceptance.** Own SOUND and
+        ENVELOPE queues, wake blocked producers on close and compare PCM.
+        Exercise the complete window, input and sound fixture on a real desktop.
 
 - [ ] Inventory the IDE bridge, generated C hooks, BBCSDL graphics state,
   VDU/text/palette implementation, sound queues and typed request handlers.
@@ -224,8 +237,8 @@ descriptor and negative cases are consumed by both repositories.
 - [x] Link a renderer/readback program directly to the host and publish the
   exact linked-component inventory. `build-receipt.json`, `app.map`, program
   and executable symbols, ELF dependencies and resolved library hashes
-  accompany each development build. Line INPUT, full mouse/audio services
-  and resources fail admission; keyboard and WAIT use the bounded provider.
+  accompany each development build. Line INPUT, audio and resources fail
+  admission. The provider handles keyboard, mouse and WAIT requests.
   Raw VDU services outside the renderer fail explicitly.
   This bounded profile does not qualify the wider input/sound fixture below.
 

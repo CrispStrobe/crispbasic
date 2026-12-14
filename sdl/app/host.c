@@ -105,7 +105,7 @@ static int32_t request(void *context, int32_t operation, const int32_t *args,
     /* Validate before the diagnostic recorder or display can access memory.
      * The renderer independently validates each operation's exact shape. */
     if (count < 0 || count > (operation == 16 ? 65536 : 2) ||
-            result_count < 0 || result_count > 1 ||
+            result_count < 0 || result_count > (operation == 5 ? 3 : 1) ||
             (count && !args) || (result_count && !results)) return 255;
     SDL_LockMutex(app->mutex);
     if (SDL_AtomicGet(&app->cancelled)) {
@@ -181,9 +181,13 @@ static void handle_event(struct cb_sdl_app *app, const SDL_Event *event) {
              event->window.event == SDL_WINDOWEVENT_CLOSE &&
              event->window.windowID == SDL_GetWindowID(cb_sdl_renderer_window())))
         cancel_program(app);
-    else
-        cb_sdl_input_event(&app->input, event,
-            SDL_GetWindowID(cb_sdl_renderer_window()));
+    else {
+        Uint32 window = SDL_GetWindowID(cb_sdl_renderer_window());
+        if (event->type == SDL_WINDOWEVENT && event->window.windowID == window &&
+                event->window.event == SDL_WINDOWEVENT_RESIZED)
+            cb_sdl_renderer_resize(event->window.data1, event->window.data2);
+        cb_sdl_input_event(&app->input, event, window);
+    }
 }
 
 /* A pending input or timed request retains its borrowed buffers and the
@@ -225,7 +229,7 @@ static int service_request(struct cb_sdl_app *app, int *complete) {
     } else if (app->operation == 6) {
         if (app->args[0] < 0) { SDL_Delay(0); return 0; }
     } else {
-        return cb_sdl_renderer_request(app->operation, app->args, app->count,
+        return cb_sdl_renderer_request(&app->input, app->operation, app->args, app->count,
             app->results, app->result_count);
     }
     if (!app->waiting) {
