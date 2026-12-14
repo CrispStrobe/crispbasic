@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Managed file ABI for a single compiled WASM invocation. All paths refer
 // to byte arrays supplied by or returned to the caller.
+import {SDLIDE_DEBUG_STATUS, SDLIDE_DEBUG_COMMAND, readSDLIDEDebugStatus, writeSDLIDEDebugCommand}
+    from './sdlide-web-debug.mjs';
+
 const MAX_BYTES = 16 * 1024 * 1024;
 const MAX_FILES = 256;
 const MAX_CHANNELS = 8;
@@ -122,7 +125,7 @@ export function workspaceProgram(value, copyBytes = false) {
     };
 }
 
-export function workspaceTransport(snapshot, memoryBytes) {
+export function workspaceTransport(snapshot, memoryBytes, sdlideDebug) {
     const files = new Map(Object.entries(snapshot).map(([name, bytes]) => [name, {bytes, size: bytes.length}]));
     const channels = new Map();
     const synced = new Set(files.keys()), changed = new Set();
@@ -166,6 +169,12 @@ export function workspaceTransport(snapshot, memoryBytes) {
                 }
                 const name = workspaceName(path);
                 if (!name) return 0;
+                if (sdlideDebug && name === SDLIDE_DEBUG_STATUS && handle === 0) {
+                    const bytes = readSDLIDEDebugStatus(sdlideDebug);
+                    if (!bytes) return 0;
+                    channels.set(id, {name, file: {bytes, size: bytes.length}, position: 0, writable: false});
+                    return id;
+                }
                 let file = files.get(name);
                 const append = handle === OPEN_APPEND;
                 if (!file && (handle === 1 || append)) {
@@ -187,6 +196,8 @@ export function workspaceTransport(snapshot, memoryBytes) {
             const channel = channels.get(handle);
             if (!channel) return -1;
             if (operation === CLOSE) {
+                if (sdlideDebug && channel.name === SDLIDE_DEBUG_COMMAND && channel.writable && channel.file.size === 8)
+                    writeSDLIDEDebugCommand(sdlideDebug, channel.file.bytes);
                 channels.delete(handle);
                 return 0;
             }

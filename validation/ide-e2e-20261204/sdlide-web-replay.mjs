@@ -8,15 +8,16 @@ import {createServer} from 'node:http';
 import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
-const [application, runtimeDirectory, checkout] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout,
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT');
+const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
+assert.ok(application && runtimeDirectory && checkout && (!mode || mode === '--debug'),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
 const receipt = JSON.parse(await readFile(join(runtimeDirectory, 'build.json'), 'utf8'));
 assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
+if (mode) assert.equal(receipt.capabilities.interpreterDebug?.version, 2);
 const app = await readFile(application);
 const routes = new Map([['/ide.wasm', ['application/wasm', app]]]);
 for (const [file, route, type] of [
@@ -38,7 +39,7 @@ for (const [folder, files] of [
 const child = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas"></canvas>
 <script src="/runtime.js"></script><script>
 let runtime;
-window.runBasic = async ({path, program, workspace}) => {
+window.runBasic = async ({path, program, workspace}, environment) => {
     runtime = await createCrispBasicSDL({
         canvas, arguments: [path], mainScriptUrlOrBlob: location.origin + '/runtime.js',
         locateFile: () => '/runtime.wasm',
@@ -52,17 +53,22 @@ window.runBasic = async ({path, program, workspace}) => {
             Object.assign(module.ENV, {
                 CRISP_BASIC_SOURCE: '/program.bas', CRISP_BASIC_PROGRAM_PATH: path,
                 CRISP_BASIC_CWD: '/workspace', CRISP_BASIC_BATCH: '1', CRISP_BASIC_CAPTURE_VDU: '1'
-            });
+            }, environment);
         }]
     });
+    return runtime;
 };
-window.result = () => {
-    if (!runtime?._crisp_sdl_finished()) return null;
+function output() {
     const start = runtime._crisp_sdl_output();
     const length = runtime._crisp_sdl_output_length();
-    return {exitCode: runtime._crisp_sdl_exit_code(),
-        output: new TextDecoder().decode(runtime.HEAPU8.slice(start, start + length))};
+    return new TextDecoder().decode(runtime.HEAPU8.slice(start, start + length));
+}
+window.result = () => {
+    if (!runtime?._crisp_sdl_finished()) return null;
+    return {exitCode: runtime._crisp_sdl_exit_code(), output: output()};
 };
+window.debugState = () => runtime && ({state: runtime._crisp_sdl_debug_state(),
+    position: runtime._crisp_sdl_debug_position(), output: output()});
 window.dispose = () => {
     if (!runtime) return;
     runtime._crisp_sdl_stop();
@@ -75,13 +81,15 @@ const editor = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas
 import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 import {GRAPHICS_OPERATIONS} from '/src/graphics-protocol.mjs';
+import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram} from '/src/sdlide-web-debug.mjs';
 const binary = async path => new Uint8Array(await (await fetch(path)).arrayBuffer());
-window.start = async ({saved, useChooser}) => {
+window.start = async ({saved, useChooser, debug}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
     const fonts = await Promise.all(['DejaVuSans.ttf', 'DejaVuSansMono.ttf'].map(async name =>
         [name, await binary('/' + name)]));
-    let frame;
+    const bridge = debug ? createSDLIDEWebDebugger() : null;
+    let frame, disconnect;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc',
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -91,30 +99,41 @@ window.start = async ({saved, useChooser}) => {
             for (const [name, bytes] of fonts) module.FS.writeFile('/lib/' + name, bytes);
         }]}),
         async onRun(program) {
+            disconnect?.();
+            frame?.contentWindow.dispose();
+            frame?.remove();
             window.saved = [...program.workspace['demo.bbc']];
+            const prepared = bridge && prepareSDLIDEDebugProgram(program);
             frame = document.createElement('iframe');
             const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once: true}));
             frame.src = '/child';
             document.body.append(frame);
             await loaded;
-            await frame.contentWindow.runBasic(program);
+            const runtime = await frame.contentWindow.runBasic(
+                prepared ? {...program, program: prepared.program} : program, prepared?.environment);
+            if (prepared) disconnect = bridge.connect(runtime);
         }
     });
     const session = createCompiledWasmSession({timeoutMs: 120000});
     window.waits = 0;
     window.keys = [];
+    window.menuPolls = 0;
     window.chooserReady = false;
     let tail = '', listed = false;
     window.childResult = () => frame?.contentWindow.result?.();
+    window.childDebug = () => frame?.contentWindow.debugState?.();
     window.stop = async () => {
         try { await session.dispose(); }
         finally {
-            try { frame?.contentWindow.dispose?.(); }
+            try {
+                disconnect?.();
+                frame?.contentWindow.dispose?.();
+            }
             finally { await stream.dispose(); }
         }
     };
     session.run(await binary('/ide.wasm'), {
-        workspace,
+        workspace, ...bridge?.editorOptions,
         onStdout(bytes) {
             if (useChooser && !listed) {
                 tail += new TextDecoder('latin1').decode(bytes);
@@ -129,6 +148,7 @@ window.start = async ({saved, useChooser}) => {
             const reply = await stream.request(operation, args, options);
             if (operation === GRAPHICS_OPERATIONS.WAIT) window.waits++;
             if (operation === GRAPHICS_OPERATIONS.INKEY && args[0] >= 0) {
+                if (args[0] === 4) window.menuPolls++;
                 if (args[0] === 5 && listed) window.chooserReady = true;
                 if (reply[0] >= 0) window.keys.push([reply[0], window.waits]);
             }
@@ -221,17 +241,115 @@ async function replay(seed, key, keyCode, expected, useChooser = false) {
         finally { await page.close(); }
     }
 }
+function debugProgram(runToCursor) {
+    const print = text => [0xf1, ...Buffer.from(' "' + text + '"')];
+    const lines = [
+        [10, print('before')], [20, [0xf2, ...Buffer.from('sub')]],
+        [30, print('after')], [40, [0xfc, 0x88]], [50, print('unreached')], [60, [0xe0]],
+        [100, [0xdd, 0xf2, ...Buffer.from('sub')]], [110, print('nested')], [120, [0xe1]]
+    ];
+    return [...lines.filter(([, body]) => !runToCursor || body[0] !== 0xfc)
+        .flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]), 0, 255, 255];
+}
+
+async function replayDebugger(runToCursor = false) {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, debug: true}), debugProgram(runToCursor));
+        const canvas = page.locator('#canvas');
+        const ready = async predicate => {
+            await page.waitForFunction(predicate, undefined, {timeout: 30000});
+            assert.equal(await page.evaluate(() => window.failure), undefined);
+        };
+        async function runMenu(row) {
+            const {x, y} = await canvas.boundingBox();
+            const polls = await page.evaluate(() => window.menuPolls);
+            await page.mouse.click(x + 253, y + 14, {delay: 260});
+            await page.waitForFunction(previous => window.failure || window.menuPolls > previous, polls,
+                {timeout: 30000});
+            await page.mouse.move(x + 284, y + row);
+            await page.waitForTimeout(380);
+            await page.mouse.click(x + 284, y + row, {delay: 260});
+        }
+        async function paused(output, previous = -1) {
+            await page.waitForFunction(({output, previous}) => {
+                const child = window.childDebug();
+                return window.failure || child?.state === 2 && child.position > previous && child.output === output;
+            }, {output, previous}, {timeout: 30000});
+            assert.equal(await page.evaluate(() => window.failure), undefined);
+            // Wait for SDLIDE's timer to read the child's new status.
+            const waits = await page.evaluate(() => window.waits);
+            await page.waitForFunction(previous => window.failure || window.waits > previous + 4, waits,
+                {timeout: 30000});
+            return page.evaluate(() => window.childDebug().position);
+        }
+        await ready(() => window.failure || window.waits >= 4);
+        await canvas.focus();
+        if (runToCursor) {
+            for (let i = 0; i < 2; i++) {
+                const start = await page.evaluate(() => window.keys.length);
+                await page.keyboard.press('ArrowDown', {delay: 120});
+                await page.waitForFunction(start => {
+                    const seen = window.keys.slice(start).find(([key]) => key === 138);
+                    return window.failure || seen && window.waits > seen[1] + 4;
+                }, start, {timeout: 30000});
+            }
+            await page.keyboard.press('F6', {delay: 120});
+            const position = await paused('before\r\nnested\r\n');
+            await page.keyboard.press('F8', {delay: 120});
+            await ready(() => window.failure || window.childResult());
+            assert.deepEqual(await page.evaluate(() => window.childResult()),
+                {exitCode: 0, output: 'before\r\nnested\r\nafter\r\nunreached\r\n'});
+            assert.deepEqual(errors, [], 'no browser page errors');
+            return position;
+        }
+        const start = await page.evaluate(() => window.keys.length);
+        await page.keyboard.press('Control+b', {delay: 140});
+        await page.waitForFunction(start => {
+            const seen = window.keys.slice(start).find(([key]) => key === 2);
+            return window.failure || seen && window.waits > seen[1] + 4;
+        }, start, {timeout: 30000});
+        await runMenu(60);
+        const entry = await paused('before\r\n');
+        await page.keyboard.press('F5', {delay: 120});
+        const over = await paused('before\r\nnested\r\n', entry);
+        await page.keyboard.press('F7', {delay: 120});
+        const into = await paused('before\r\nnested\r\nafter\r\n', over);
+        await page.keyboard.press('F8', {delay: 120});
+        const resumed = await paused('before\r\nnested\r\nafter\r\n', into);
+        await runMenu(98);
+        await ready(() => window.failure || window.childResult());
+        assert.deepEqual(await page.evaluate(() => window.childResult()),
+            {exitCode: 0, output: 'before\r\nnested\r\nafter\r\n'});
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return [entry, over, into, resumed];
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
 try {
     await new Promise((ok, fail) => {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    const initial = 'SDLIDE RUN OK';
-    const inserted = await replay(program(initial), 'x', 120, initial + 'x');
-    await replay(inserted, 'Backspace', 8, initial, true);
+    let verified, positions;
+    if (mode) {
+        positions = {breakpoint: await replayDebugger(), runToCursor: await replayDebugger(true)};
+        verified = ['Toggle Breakpoint, Debug Program, Step Over, Step Into, Continue and Stop', 'Run to Cursor and Continue'];
+    } else {
+        const initial = 'SDLIDE RUN OK';
+        const inserted = await replay(program(initial), 'x', 120, initial + 'x');
+        await replay(inserted, 'Backspace', 8, initial, true);
+        verified = ['insert, save and Run', 'list and reopen saved file in Load dialog, Backspace, save and Run'];
+    }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified: ['insert, save and Run', 'list and reopen saved file in Load dialog, Backspace, save and Run']}, null, 2));
+        verified, positions}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

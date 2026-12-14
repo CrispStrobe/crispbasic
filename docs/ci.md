@@ -77,6 +77,10 @@ continue, Stop, and disposal while paused in the full SDL browser runtime.
 CRISP_BASIC_SDL_INTERACTION_CASE='SDL interpreter portable debugger' npm run test:sdl-interaction:browser
 ```
 
+For a compiled browser SDLIDE and a revision-2 interpreter debugger pack,
+add `--debug` to the [SDLIDE replay](ide-compiler-roadmap.md#full-browser-builds)
+to drive its debugger through the editor controls.
+
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
 The portable `npm test` suite includes release-asset integrity checks. The

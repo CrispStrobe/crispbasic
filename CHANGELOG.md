@@ -21,7 +21,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Reduce browser `WIDTH` latency by measuring on the SDL GUI thread when
   the event queue is empty and the input has no VDU controls.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
-  interpreter. `TRACE STEP` uses these controls without an assembly callback.
+  interpreter. The SDLIDE browser host connects these controls to the
+  editor, including Step Over and Run to Cursor.
 
 - Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
   The bounded editor handles navigation, insertion/deletion and a 255-byte

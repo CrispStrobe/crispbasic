@@ -30,6 +30,7 @@
     "./compiled-wasm": "./src/compiled-wasm.mjs",
     "./compiled-wasm/session": "./src/compiled-wasm-session.mjs",
     "./graphics/stream": "./src/sdl-stream.mjs",
+    "./sdlide/web-debug": "./src/sdlide-web-debug.mjs",
     "./graphics/protocol": "./src/graphics-protocol.mjs",
     "./compiled-native/graphics": "./src/compiled-native-graphics-host.mjs",
     "./compiled-native/sdl": "./src/run-compiled-native-sdl.mjs",

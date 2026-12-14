@@ -170,7 +170,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     capabilities: {
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
-        interpreterDebug: {version: 1, enableEnvironment: 'CRISP_BASIC_DEBUG'},
+        interpreterDebug: {version: 2, enableEnvironment: 'CRISP_BASIC_DEBUG'},
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
         compiledGraphics: {version: 1, revision: 26, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],

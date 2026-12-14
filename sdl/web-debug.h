@@ -2,18 +2,24 @@
 /* Included by the browser BBCSDL interpreter. Only its BASIC thread touches
  * the interpreter's flags and statement position. */
 enum { DEBUG_DISABLED, DEBUG_RUNNING, DEBUG_PAUSED, DEBUG_FINISHED };
-enum { DEBUG_PAUSE = 1, DEBUG_CONTINUE, DEBUG_STEP, DEBUG_STOP };
+enum { DEBUG_PAUSE = 1, DEBUG_CONTINUE, DEBUG_STEP, DEBUG_STOP, DEBUG_RUN_TO_RANGE };
 static uint32_t debug_state, debug_command, debug_shutdown;
 static int32_t debug_position;
-static int debug_step;
+static int32_t debug_range_start, debug_range_end, pending_range_start, pending_range_end;
+static int32_t debug_bootstrap_offset, debug_initial_page = -1;
+static int debug_step, debug_entered;
 int crisp_web_debug_active;
 
 static void crisp_web_debug_begin(void)
 {
     const char *enabled = getenv("CRISP_BASIC_DEBUG");
     crisp_web_debug_active = enabled && strcmp(enabled, "1") == 0;
-    if (crisp_web_debug_active)
+    if (crisp_web_debug_active) {
+        const char *offset = getenv("CRISP_BASIC_DEBUG_ENTRY_OFFSET");
+        // The locked SDLIDE child performs PAGE = PAGE + &200 in its prelude.
+        debug_bootstrap_offset = offset && strcmp(offset, "512") == 0 ? 512 : 0;
         __atomic_store_n(&debug_state, DEBUG_RUNNING, __ATOMIC_RELEASE);
+    }
 }
 
 static void crisp_web_debug_finish(void)
@@ -39,20 +45,37 @@ void crisp_web_debug_recover(void)
 void crisp_web_debug_statement(void)
 {
     crisp_web_debug_check_stop();
-    const int pause = __atomic_load_n(&debug_command, __ATOMIC_ACQUIRE) == DEBUG_PAUSE;
-    const int breakpoint = flags & PAUSE;
-    if (!pause && !breakpoint && !debug_step) return;
-    debug_step = 0;
-    flags &= ~PAUSE;
     /* BBC.h names the interpreter-relative PAGE word at offset 340 vpage. */
     const heapptr page = *(const heapptr *)((const char *)stavar + 340);
-    __atomic_store_n(&debug_position, (int32_t)curlin - (int32_t)page, __ATOMIC_RELAXED);
+    if (!debug_entered) {
+        if (debug_initial_page < 0) debug_initial_page = (int32_t)page;
+        if ((int32_t)page != debug_initial_page + debug_bootstrap_offset) return;
+        debug_entered = 1;
+    }
+    const int32_t position = (int32_t)curlin - (int32_t)page;
+    __atomic_store_n(&debug_position, position, __ATOMIC_RELAXED);
+    const uint32_t request = __atomic_load_n(&debug_command, __ATOMIC_ACQUIRE);
+    if (request == DEBUG_RUN_TO_RANGE) {
+        debug_range_start = pending_range_start;
+        debug_range_end = pending_range_end;
+        __atomic_store_n(&debug_command, 0, __ATOMIC_RELEASE);
+    }
+    const int breakpoint = flags & PAUSE;
+    if (request != DEBUG_PAUSE && !breakpoint && !debug_step &&
+        !(position >= debug_range_start && position < debug_range_end)) return;
+    debug_step = 0;
+    debug_range_end = 0;
+    flags &= ~PAUSE;
     __atomic_store_n(&debug_state, DEBUG_PAUSED, __ATOMIC_RELEASE);
     for (;;) {
         crisp_web_debug_check_stop();
         const uint32_t command = __atomic_load_n(&debug_command, __ATOMIC_ACQUIRE);
-        if (command == DEBUG_CONTINUE || command == DEBUG_STEP) {
+        if (command == DEBUG_CONTINUE || command == DEBUG_STEP || command == DEBUG_RUN_TO_RANGE) {
             debug_step = command == DEBUG_STEP;
+            if (command == DEBUG_RUN_TO_RANGE) {
+                debug_range_start = pending_range_start;
+                debug_range_end = pending_range_end;
+            }
             __atomic_store_n(&debug_state, DEBUG_RUNNING, __ATOMIC_RELEASE);
             __atomic_store_n(&debug_command, 0, __ATOMIC_RELEASE);
             break;
@@ -70,20 +93,24 @@ void crisp_web_debug_shutdown(void)
     emscripten_futex_wake(&debug_command, 1);
 }
 
-EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command)
+EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start, int32_t end)
 {
     const uint32_t state = __atomic_load_n(&debug_state, __ATOMIC_ACQUIRE);
     if (state != DEBUG_RUNNING && state != DEBUG_PAUSED) return 0;
     if (command == DEBUG_STOP) {
         crisp_web_debug_shutdown();
         return 1;
-    } else {
-        if (state == DEBUG_RUNNING ? command != DEBUG_PAUSE
-                                  : command != DEBUG_CONTINUE && command != DEBUG_STEP) return 0;
-        uint32_t idle = 0;
-        if (!__atomic_compare_exchange_n(&debug_command, &idle, command, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE))
-            return 0;
     }
+    if (command == DEBUG_RUN_TO_RANGE) {
+        if (start < 0 || start >= end) return 0;
+    } else if (state == DEBUG_RUNNING ? command != DEBUG_PAUSE
+                                     : command != DEBUG_CONTINUE && command != DEBUG_STEP) return 0;
+    // The browser GUI is the only producer. Once the worker clears the
+    // command, it has copied any pending range into its own state.
+    if (__atomic_load_n(&debug_command, __ATOMIC_ACQUIRE) != 0) return 0;
+    pending_range_start = start;
+    pending_range_end = end;
+    __atomic_store_n(&debug_command, command, __ATOMIC_RELEASE);
     emscripten_futex_wake(&debug_command, 1);
     return 1;
 }

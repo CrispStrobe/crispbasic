@@ -6,6 +6,7 @@ import {SimulationHost} from './simulation-host.mjs';
 import {DEFAULT_SIMULATION_REQUESTS, MAX_SIMULATION_REQUESTS, SIMULATION_MODES} from './simulation-protocol.mjs';
 import {DEFAULT_GRAPHICS_REQUESTS, MAX_GRAPHICS_REQUESTS, GRAPHICS_OPERATIONS, graphicsOperation, graphicsArgumentByteLength, graphicsReply} from './graphics-protocol.mjs';
 import {copyWorkspace, workspaceTransport} from './compiled-wasm-workspace.mjs';
+import {sdlideDebugMailbox} from './sdlide-web-debug.mjs';
 import {encodeDebugCommand, parseDebugEvent, validateBreakpoints} from './debug-protocol.mjs';
 
 import {guestModules} from './assembler/format.mjs';
@@ -409,7 +410,7 @@ export async function runCompiledWasm(wasm, options = {}) {
         if (!plainObject(options)) fail('invalid-options', 'Compiled WASM options must be an object');
         const allowed = ['input', 'args', 'env', 'maxOutputBytes', 'maxMemoryBytes',
             'simulation', 'simulationHost', 'maxSimulationRequests', 'onStdout', 'onStderr',
-            'onGraphics', 'maxGraphicsRequests', 'onDebug', 'workspace',
+            'onGraphics', 'maxGraphicsRequests', 'onDebug', 'workspace', 'sdlideDebugMailbox',
             'assembler', 'machine', 'keys', 'starterData', 'mixedDebug', 'onElectronStop', 'onAssembly', 'onGuestStep', 'onGuestCall', 'maxGuestInstructions'];
         if (Object.keys(options).some(key => !allowed.includes(key))) fail('invalid-options', 'Unknown compiled WASM option');
         const {assembler, onAssembly, onGuestStep, onGuestCall, maxGuestInstructions, onElectronStop} = options;
@@ -549,11 +550,17 @@ export async function runCompiledWasm(wasm, options = {}) {
         };
         const range = (pointer, length, view) => Number.isSafeInteger(length) && length >= 0 &&
             pointer <= view.byteLength && length <= view.byteLength - pointer;
+        let sdlideDebug;
+        if (options.sdlideDebugMailbox !== undefined) {
+            if (!workspace) fail('invalid-options', 'SDLIDE debugging requires a compiled workspace');
+            try { sdlideDebug = sdlideDebugMailbox(options.sdlideDebugMailbox); }
+            catch (error) { fail('invalid-options', errorText(error)); }
+        }
         const file = workspace && workspaceTransport(workspace, (pointer, length) => {
             const view = checkMemory(), address = asU32(pointer);
             if (!range(address, length, view)) fail('invalid-workspace', 'File buffer outside compiled WASM memory');
             return new Uint8Array(view.buffer, address, length);
-        });
+        }, sdlideDebug);
         const debug = usesDebug ? wasmDebugTransport(onDebug, (pointer, size) => {
             const view = checkMemory(), address = asU32(pointer), length = asU32(size);
             if (!range(address, length, view)) fail('invalid-debug', 'Debugger buffer outside compiled WASM memory');

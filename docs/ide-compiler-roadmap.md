@@ -388,14 +388,27 @@ at the next statement after `TRACE STEP`. The host reads
 disabled, 1 for running, 2 for paused, and 3 for finished. The position is a
 statement byte offset relative to `PAGE` while paused.
 
-`_crisp_sdl_debug_command(code)` accepts 1 for pause at the next statement,
-2 for continue, 3 for single-step, or 4 for stop. It returns 1 when it accepts
-the command and 0 otherwise. Startup from SDLIDE still needs to connect its
-command and status files to these controls and bypass the desktop debugger
-library in the child. In a headless launch through SDLIDE's `Debug Program`,
-a diagnostic host replaced that library call in place. The child stopped at
-a seeded `TRACE STEP` and finished with the expected output after a host
-continue command.
+`_crisp_sdl_debug_command(code, start, end)` accepts 1 for pause at the next
+statement, 2 for continue, 3 for single-step, 4 for stop, or 5 to run until
+the statement offset falls within the half-open `[start, end)` range. It
+returns 1 when it accepts the command and 0 otherwise.
+
+An SDLIDE browser host can import `createSDLIDEWebDebugger` and
+`prepareSDLIDEDebugProgram` from `@crispstrobe/crispbasic/sdlide/web-debug`. Pass
+`bridge.editorOptions` from the created bridge into the compiled WASM editor
+session alongside its workspace. For each Run payload,
+`prepareSDLIDEDebugProgram` identifies the locked Debug Program prelude
+and returns replacement bytes and child environment settings.
+Use them to launch a fresh interpreter child, then
+pass its runtime to `bridge.connect(runtime)`. The returned disconnect
+function releases the connection early if needed. The host needs a web
+runtime pack with `interpreterDebug.version` 2.
+
+The bridge exchanges SDLIDE's `sdldebug.cmd` and `sdldebug.dat` records in
+shared memory. Those records stay outside the saved workspace. The child
+preserves the original program offsets and the prelude's Run to Cursor
+handoff. Browser profiling and the desktop variable inspector still depend
+on the upstream desktop debugger.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
 same revision-17 renderer compared 360 sequential requests per route.
