@@ -589,7 +589,8 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/sdlide-web-debug.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/web-debug.h', 'sdl/patch-web.mjs',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/web-debug.h',
+    'sdl/web-debug-variables.h', 'sdl/patch-web.mjs',
     'sdl/web-audio-lifecycle.js',
     'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
@@ -1218,6 +1219,13 @@ async function textQueries(record, t, target) {
 const interpreterDebugCase = 'SDL interpreter portable debugger pauses, steps, resumes and stops';
 const interpreterDebugSource = `PRINT "waiting"
 a%=GET
+A%=7
+count%=42
+wide%%=9007199254740992:wide%%+=1
+speed#=3.25
+label$="alpha"+CHR$1+"<tag>"
+DIM samples%(2)
+DIM record{value%}
 PRINT "before"
 TRACE STEP
 PRINT "one"
@@ -1240,6 +1248,19 @@ if (focus) verify(interpreterDebugCase, async (record, t) => {
     await page.keyboard.press('a');
     const first = await paused(-1);
     assert.equal(await stdout(), 'waiting\r\nbefore\r\n');
+    if (runtime.capabilities.interpreterDebug?.version >= 3) {
+        const snapshot = await page.evaluate(async () => {
+            const {readSDLIDEWebVariables} = await import('/src/sdlide-web-debug.mjs');
+            return readSDLIDEWebVariables(module);
+        });
+        assert.ok(snapshot && !snapshot.limited);
+        record.variables = snapshot;
+        const values = new Map(snapshot.variables.map(({name, value}) => [name, value]));
+        for (const [name, value] of Object.entries({
+            'A%': '7', 'count%': '42', 'wide%%': '9007199254740993', 'speed#': '3.25',
+            'label$': '"alpha\\x01<tag>"', 'samples%()': '<array>', 'record{}': '<structure>'
+        })) assert.equal(values.get(name), value, name);
+    }
     assert.equal(await command(99), 0);
     assert.equal(await command(3), 1);
     const second = await paused(first);

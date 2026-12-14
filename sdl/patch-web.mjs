@@ -97,6 +97,9 @@ int widths (unsigned char *s, int l)`);
             '\t\tal = nxt () ;\n\t\ttmpesi = esi ;\n\t\tcurlin = esi - (signed char *) zero ;\n' +
             "        if (crisp_web_debug_active && al != ':' && al != '\\r' && al != 0) crisp_web_debug_statement();");
     } else if (path === 'src/bbmain.c') {
+        replace('#include "BBC.h"', '#include <emscripten/emscripten.h>\n#include "BBC.h"');
+        replace('// Try to locate variable (etc.) in static or dynamic variables.',
+            '#include "web-debug-variables.h"\n\n// Try to locate variable (etc.) in static or dynamic variables.');
         replace('int basic (void *ecx, void *edx, void *prompt)',
             'extern void crisp_web_chain_restore(void);\nextern void crisp_web_debug_recover(void);\nint basic (void *ecx, void *edx, void *prompt)');
         replace('if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP',

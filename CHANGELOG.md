@@ -23,6 +23,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.
+- Inspect paused browser SDLIDE variables through a read-only snapshot of
+  the interpreter's scalar values and the names of its arrays and structures.
 
 - Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
   The bounded editor handles navigation, insertion/deletion and a 255-byte

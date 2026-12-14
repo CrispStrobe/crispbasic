@@ -17,7 +17,7 @@ const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'ut
 const receipt = JSON.parse(await readFile(join(runtimeDirectory, 'build.json'), 'utf8'));
 assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
-if (mode) assert.equal(receipt.capabilities.interpreterDebug?.version, 2);
+if (mode) assert.equal(receipt.capabilities.interpreterDebug?.version, 3);
 const app = await readFile(application);
 const routes = new Map([['/ide.wasm', ['application/wasm', app]]]);
 for (const [file, route, type] of [
@@ -76,19 +76,60 @@ window.dispose = () => {
     runtime.PThread.terminateAllThreads();
 };
 </script>`;
-const editor = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas" tabindex="0"></canvas>
+const editor = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<style>
+#editor { display:flex; align-items:flex-start; gap:20px }
+#canvas { flex:none }
+#variables { box-sizing:border-box; width:320px; font:14px system-ui,sans-serif; color:#20242a }
+#variables h2 { font-size:17px; margin:0 0 12px }
+#variable-scroll { max-height:560px; overflow:auto }
+#variables table { border-collapse:collapse; width:100%; table-layout:fixed }
+#variables th { background:#f3f5f7; position:sticky; top:0 }
+#variables th:first-child { width:35% }
+#variables td, #variables th { border-bottom:1px solid #dfe3e8; padding:6px; text-align:left }
+#variables td { font-family:monospace; overflow-wrap:anywhere }
+</style>
+<main id="editor">
+<canvas id="canvas" tabindex="0"></canvas>
+<aside id="variables" aria-labelledby="variables-title" hidden>
+  <h2 id="variables-title">Variables</h2>
+  <p id="variable-status" role="status">Pause the program to inspect variables.</p>
+  <div id="variable-scroll"><table id="variable-table" hidden>
+    <thead><tr><th scope="col">Variable</th><th scope="col">Value</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</aside>
+</main>
 <script src="/runtime.js"></script><script type="module">
 import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 import {GRAPHICS_OPERATIONS} from '/src/graphics-protocol.mjs';
 import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram} from '/src/sdlide-web-debug.mjs';
 const binary = async path => new Uint8Array(await (await fetch(path)).arrayBuffer());
+const variableTable = document.querySelector('#variable-table');
+const variableRows = variableTable.querySelector('tbody');
+const variableStatus = document.querySelector('#variable-status');
+function displayVariables(snapshot) {
+    variableTable.hidden = !snapshot;
+    variableStatus.hidden = Boolean(snapshot && !snapshot.limited);
+    variableStatus.textContent = snapshot ? 'Showing a partial snapshot.' : 'Pause the program to inspect variables.';
+    const isStatic = name => /^[@A-Z]%$/.test(name);
+    const variables = [...(snapshot?.variables ?? [])].sort((a, b) =>
+        Number(isStatic(a.name)) - Number(isStatic(b.name)) || a.name.localeCompare(b.name));
+    variableRows.replaceChildren(...variables.map(({name, value}) => {
+        const row = document.createElement('tr');
+        row.insertCell().textContent = name;
+        row.insertCell().textContent = value;
+        return row;
+    }));
+}
 window.start = async ({saved, useChooser, debug}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
     const fonts = await Promise.all(['DejaVuSans.ttf', 'DejaVuSansMono.ttf'].map(async name =>
         [name, await binary('/' + name)]));
-    const bridge = debug ? createSDLIDEWebDebugger() : null;
+    const bridge = debug ? createSDLIDEWebDebugger({onVariables: displayVariables}) : null;
+    if (bridge) document.querySelector('#variables').hidden = false;
     let frame, disconnect;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc',
@@ -243,17 +284,25 @@ async function replay(seed, key, keyCode, expected, useChooser = false) {
 }
 function debugProgram(runToCursor) {
     const print = text => [0xf1, ...Buffer.from(' "' + text + '"')];
+    const initial = [
+        ...Buffer.from('A%=7:count%=42:wide%%=9007199254740992:wide%%+=1:speed#=3.25:label$="alpha"+'),
+        0xbd, ...Buffer.from('1+"<tag>":'),
+        0xde, ...Buffer.from(' samples%(2):'),
+        0xde, ...Buffer.from(' record{value%}:'),
+        ...print('before')
+    ];
     const lines = [
-        [10, print('before')], [20, [0xf2, ...Buffer.from('sub')]],
+        [10, initial], [20, [0xf2, ...Buffer.from('sub')]],
         [30, print('after')], [40, [0xfc, 0x88]], [50, print('unreached')], [60, [0xe0]],
-        [100, [0xdd, 0xf2, ...Buffer.from('sub')]], [110, print('nested')], [120, [0xe1]]
+        [100, [0xdd, 0xf2, ...Buffer.from('sub')]],
+        [110, [...Buffer.from('count%=43:'), ...print('nested')]], [120, [0xe1]]
     ];
     return [...lines.filter(([, body]) => !runToCursor || body[0] !== 0xfc)
         .flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]), 0, 255, 255];
 }
 
 async function replayDebugger(runToCursor = false) {
-    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const page = await browser.newPage({viewport: {width: 1340, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     try {
@@ -276,16 +325,38 @@ async function replayDebugger(runToCursor = false) {
             await page.mouse.click(x + 284, y + row, {delay: 260});
         }
         async function paused(output, previous = -1) {
-            await page.waitForFunction(({output, previous}) => {
-                const child = window.childDebug();
-                return window.failure || child?.state === 2 && child.position > previous && child.output === output;
-            }, {output, previous}, {timeout: 30000});
-            assert.equal(await page.evaluate(() => window.failure), undefined);
+            try {
+                await page.waitForFunction(previous => {
+                    const child = window.childDebug();
+                    return window.failure || window.childResult() || child?.state === 2 && child.position > previous;
+                }, previous, {timeout: 30000});
+            } catch (cause) {
+                const state = await page.evaluate(() => ({failure: window.failure, child: window.childDebug(),
+                    result: window.childResult(), menuPolls: window.menuPolls}));
+                throw new Error('Debugger did not pause. ' + JSON.stringify(state), {cause});
+            }
+            const state = await page.evaluate(() => ({failure: window.failure, child: window.childDebug(),
+                result: window.childResult()}));
+            assert.equal(state.failure, undefined);
+            assert.equal(state.result, null, 'debug child should still be paused');
+            assert.equal(state.child.output, output);
             // Wait for SDLIDE's timer to read the child's new status.
             const waits = await page.evaluate(() => window.waits);
             await page.waitForFunction(previous => window.failure || window.waits > previous + 4, waits,
                 {timeout: 30000});
             return page.evaluate(() => window.childDebug().position);
+        }
+        async function variables(expected) {
+            try {
+                await page.waitForFunction(expected => {
+                    const rows = new Map(Array.from(document.querySelectorAll('#variable-table tbody tr'),
+                        row => [row.cells[0].textContent, row.cells[1].textContent]));
+                    return Object.entries(expected).every(([name, value]) => rows.get(name) === value);
+                }, expected, {timeout: 10000});
+            } catch (cause) {
+                const seen = await page.locator('#variable-table tbody').innerText();
+                throw new Error('Inspector values did not match. Rows shown:\n' + seen, {cause});
+            }
         }
         await ready(() => window.failure || window.waits >= 4);
         await canvas.focus();
@@ -300,6 +371,7 @@ async function replayDebugger(runToCursor = false) {
             }
             await page.keyboard.press('F6', {delay: 120});
             const position = await paused('before\r\nnested\r\n');
+            await variables({'count%': '43'});
             await page.keyboard.press('F8', {delay: 120});
             await ready(() => window.failure || window.childResult());
             assert.deepEqual(await page.evaluate(() => window.childResult()),
@@ -315,8 +387,11 @@ async function replayDebugger(runToCursor = false) {
         }, start, {timeout: 30000});
         await runMenu(60);
         const entry = await paused('before\r\n');
+        await variables({'A%': '7', 'count%': '42', 'wide%%': '9007199254740993', 'speed#': '3.25',
+            'label$': '"alpha\\x01<tag>"', 'samples%()': '<array>', 'record{}': '<structure>'});
         await page.keyboard.press('F5', {delay: 120});
         const over = await paused('before\r\nnested\r\n', entry);
+        await variables({'count%': '43'});
         await page.keyboard.press('F7', {delay: 120});
         const into = await paused('before\r\nnested\r\nafter\r\n', over);
         await page.keyboard.press('F8', {delay: 120});
@@ -325,6 +400,7 @@ async function replayDebugger(runToCursor = false) {
         await ready(() => window.failure || window.childResult());
         assert.deepEqual(await page.evaluate(() => window.childResult()),
             {exitCode: 0, output: 'before\r\nnested\r\nafter\r\n'});
+        await page.locator('#variable-table').waitFor({state: 'hidden'});
         assert.deepEqual(errors, [], 'no browser page errors');
         return [entry, over, into, resumed];
     } finally {
@@ -340,7 +416,8 @@ try {
     let verified, positions;
     if (mode) {
         positions = {breakpoint: await replayDebugger(), runToCursor: await replayDebugger(true)};
-        verified = ['Toggle Breakpoint, Debug Program, Step Over, Step Into, Continue and Stop', 'Run to Cursor and Continue'];
+        verified = ['Toggle Breakpoint, variable inspector, Step Over, Step Into, Continue and Stop',
+            'Run to Cursor, variable inspector and Continue'];
     } else {
         const initial = 'SDLIDE RUN OK';
         const inserted = await replay(program(initial), 'x', 120, initial + 'x');

@@ -59,9 +59,39 @@ function sendCommand(runtime, word, state) {
     return true; // An unsupported command has no effect on the child.
 }
 
+/** Values are the interpreter's display strings. Reading them does not
+ * evaluate BASIC expressions or read live variable storage. */
+export function readSDLIDEWebVariables(runtime) {
+    if (typeof runtime._crisp_sdl_debug_variables_epoch !== 'function' ||
+        runtime._crisp_sdl_debug_state() !== PAUSED) return null;
+    const epoch = runtime._crisp_sdl_debug_variables_epoch();
+    if (!epoch || epoch % 2) return null;
+    const length = runtime._crisp_sdl_debug_variables_length(), start = runtime._crisp_sdl_debug_variables();
+    const heap = runtime.HEAPU8;
+    if (!ArrayBuffer.isView(heap) || heap.BYTES_PER_ELEMENT !== 1 ||
+        !Number.isInteger(start) || start < 0 || !Number.isInteger(length) ||
+        length < 1 || length > 16384 || start + length > heap.length) return null;
+    const bytes = new Uint8Array(heap.buffer, heap.byteOffset + start, length).slice();
+    if (runtime._crisp_sdl_debug_state() !== PAUSED ||
+        runtime._crisp_sdl_debug_variables_epoch() !== epoch) return null;
+    const decoder = new TextDecoder();
+    const variables = [];
+    for (let offset = 1; offset < bytes.length;) {
+        const name = bytes[offset++], value = bytes[offset++];
+        const endOfName = offset + name, endOfValue = endOfName + value;
+        if (!name || !value || endOfValue > bytes.length) return null;
+        variables.push({name: decoder.decode(bytes.subarray(offset, endOfName)),
+            value: decoder.decode(bytes.subarray(endOfName, endOfValue))});
+        offset = endOfValue;
+    }
+    return {variables, limited: Boolean(bytes[0])};
+}
+
 /** A host owns one mailbox per editor and binds it to its current debug
  * child. The returned disconnect function is safe to call again. */
-export function createSDLIDEWebDebugger() {
+export function createSDLIDEWebDebugger({onVariables} = {}) {
+    if (onVariables !== undefined && typeof onVariables !== 'function')
+        throw new TypeError('onVariables must be a function');
     const buffer = new SharedArrayBuffer(16);
     const mailbox = sdlideDebugMailbox(buffer);
     let disconnect;
@@ -74,7 +104,7 @@ export function createSDLIDEWebDebugger() {
                 typeof runtime._crisp_sdl_debug_command !== 'function')
                 throw new Error('SDLIDE debugging requires an SDL web runtime with interpreter debugger controls');
             Atomics.store(mailbox, COMMAND_WORD, 0n);
-            let heartbeat = 0;
+            let heartbeat = 0, variableEpoch = 0;
             const timer = setInterval(() => {
                 const state = runtime._crisp_sdl_debug_state();
                 if (state === FINISHED) return close();
@@ -86,6 +116,16 @@ export function createSDLIDEWebDebugger() {
                 const command = Atomics.load(mailbox, COMMAND_WORD);
                 if (command && sendCommand(runtime, command, state))
                     Atomics.compareExchange(mailbox, COMMAND_WORD, command, 0n);
+                if (onVariables) {
+                    const epoch = state === PAUSED ? runtime._crisp_sdl_debug_variables_epoch?.() ?? 0 : 0;
+                    if (epoch !== variableEpoch) {
+                        const snapshot = epoch ? readSDLIDEWebVariables(runtime) : null;
+                        if (!epoch || snapshot) {
+                            variableEpoch = epoch;
+                            onVariables(snapshot);
+                        }
+                    }
+                }
             }, 25);
             function close() {
                 clearInterval(timer);
@@ -93,6 +133,7 @@ export function createSDLIDEWebDebugger() {
                 Atomics.store(mailbox, STATUS_WORD, 0n);
                 Atomics.store(mailbox, COMMAND_WORD, 0n);
                 disconnect = undefined;
+                if (variableEpoch) onVariables?.(null);
             }
             disconnect = close;
             return close;

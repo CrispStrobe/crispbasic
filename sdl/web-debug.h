@@ -9,6 +9,7 @@ static int32_t debug_range_start, debug_range_end, pending_range_start, pending_
 static int32_t debug_bootstrap_offset, debug_initial_page = -1;
 static int debug_step, debug_entered;
 int crisp_web_debug_active;
+extern void crisp_web_debug_snapshot_variables(void);
 
 static void crisp_web_debug_begin(void)
 {
@@ -66,6 +67,7 @@ void crisp_web_debug_statement(void)
     debug_step = 0;
     debug_range_end = 0;
     flags &= ~PAUSE;
+    crisp_web_debug_snapshot_variables();
     __atomic_store_n(&debug_state, DEBUG_PAUSED, __ATOMIC_RELEASE);
     for (;;) {
         crisp_web_debug_check_stop();

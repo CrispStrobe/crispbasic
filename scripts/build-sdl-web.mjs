@@ -20,7 +20,7 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const localSourceInputs = [
     'scripts/build-sdl-web.mjs', 'sdl/upstream.lock.json', 'sdl/patch-upstream.mjs',
     'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
-    'sdl/web-fullscreen.js', 'sdl/web-debug.h',
+    'sdl/web-fullscreen.js', 'sdl/web-debug.h', 'sdl/web-debug-variables.h',
     'src/toolchain-command.mjs', 'wasm/toolchain.lock.json', 'LICENSE',
     ...toolchain.notices.map(notice => notice.path)
 ].map(path => ({path, sha256: digest(readFileSync(join(root, path)))}));
@@ -170,7 +170,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
     capabilities: {
         graphics: true, sound: true, filesystem: 'browser-virtual', sys: 'upstream-wasm-wrapper-table',
         assembler: false, box2d: false, sharedMemory: true, requiresCrossOriginIsolation: true,
-        interpreterDebug: {version: 2, enableEnvironment: 'CRISP_BASIC_DEBUG'},
+        interpreterDebug: {version: 3, enableEnvironment: 'CRISP_BASIC_DEBUG'},
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
         compiledGraphics: {version: 1, revision: 26, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],

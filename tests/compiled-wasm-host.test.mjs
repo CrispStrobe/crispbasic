@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {runCompiledWasm, CompiledWasmError} from '../src/compiled-wasm.mjs';
 import {workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
-import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, SDLIDE_DEBUG_COMMAND, SDLIDE_DEBUG_STATUS}
+import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, readSDLIDEWebVariables, SDLIDE_DEBUG_COMMAND, SDLIDE_DEBUG_STATUS}
     from '../src/sdlide-web-debug.mjs';
 import {createSimulationHost} from '../src/simulation-host.mjs';
 import {compiledSessionFixture, SESSION_BYTES} from './fixtures/compiled-wasm-session-fixtures.mjs';
@@ -78,6 +78,31 @@ test('the portable debugger preserves the locked SDLIDE child program offsets', 
     assert.equal(program[3], 80);
     assert.deepEqual(prepared.program.subarray(program[0] - 1), program.subarray(program[0] - 1));
     assert.deepEqual(prepared.environment, {CRISP_BASIC_DEBUG: '1', CRISP_BASIC_DEBUG_ENTRY_OFFSET: '512'});
+});
+
+test('the SDLIDE inspector reads complete paused snapshots and preserves wide integer text', () => {
+    const integer = '9007199254740993';
+    const bytes = Uint8Array.of(1, 4, integer.length, ...Buffer.from('n_%%' + integer));
+    const heap = new Uint8Array(64);
+    heap.set(bytes, 8);
+    let state = 2, epoch = 4;
+    const runtime = {
+        HEAPU8: heap,
+        _crisp_sdl_debug_state: () => state,
+        _crisp_sdl_debug_variables_epoch: () => epoch,
+        _crisp_sdl_debug_variables_length: () => bytes.length,
+        _crisp_sdl_debug_variables: () => 8
+    };
+    assert.deepEqual(readSDLIDEWebVariables(runtime),
+        {variables: [{name: 'n_%%', value: integer}], limited: true});
+    state = 1;
+    assert.equal(readSDLIDEWebVariables(runtime), null);
+    state = 2;
+    epoch = 5;
+    assert.equal(readSDLIDEWebVariables(runtime), null);
+    epoch = 6;
+    heap[10] = 63;
+    assert.equal(readSDLIDEWebVariables(runtime), null);
 });
 
 const imported = (name, parameters, returns = [I32], module = 'wasi_snapshot_preview1') => ({name, parameters, returns, module});

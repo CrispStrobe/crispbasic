@@ -407,8 +407,18 @@ runtime pack with `interpreterDebug.version` 2.
 The bridge exchanges SDLIDE's `sdldebug.cmd` and `sdldebug.dat` records in
 shared memory. Those records stay outside the saved workspace. The child
 preserves the original program offsets and the prelude's Run to Cursor
-handoff. Browser profiling and the desktop variable inspector still depend
-on the upstream desktop debugger.
+handoff. Browser profiling still depends on the upstream desktop debugger.
+
+Runtime packs with `interpreterDebug.version` 3 publish a read-only variable
+snapshot at each pause. Pass `onVariables(snapshot)` to
+`createSDLIDEWebDebugger` to receive the snapshot, and `null` when execution
+resumes or the connection closes. A host can also call
+`readSDLIDEWebVariables(runtime)` directly while paused. The snapshot reports
+names and display strings for static and dynamic scalar variables. Array and
+structure entries show their names and kinds. The interpreter escapes control
+bytes in strings and preserves exact 64-bit integers as decimal text.
+Snapshots contain up to 256 rows in 16 KiB, with string previews of up to
+48 bytes.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
 same revision-17 renderer compared 360 sequential requests per route.
