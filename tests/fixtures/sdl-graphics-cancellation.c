@@ -151,10 +151,15 @@ void crisp_web_clear_vdu_font_cache(void) {
 
 static int emscripten_sync_run_in_main_runtime_thread(int signature, void *target, ...) {
     if (signature == EM_FUNC_SIG_I) return ((int (*)(void))target)();
-    assert(signature == EM_FUNC_SIG_III);
     va_list args;
     va_start(args, target);
-    const int first = va_arg(args, int), second = va_arg(args, int);
+    const int first = va_arg(args, int);
+    if (signature == EM_FUNC_SIG_II) {
+        va_end(args);
+        return ((int (*)(int))target)(first);
+    }
+    assert(signature == EM_FUNC_SIG_III);
+    const int second = va_arg(args, int);
     va_end(args);
     return ((int (*)(int, int))target)(first, second);
 }
@@ -302,8 +307,8 @@ static void sound(short, signed char, unsigned char, unsigned char), quiet(void)
 static void oswrch(unsigned char);
 void trap(void), crisp_sdl_stream_notify_exit(int);
 static void error(int code, const char *message) { (void)message; longjmp(env, code); }
-static void oscli(char *command) {
-    (void)command;
+void crisp_web_oscli(char *command, int ordered) {
+    (void)command; (void)ordered;
     assert(!"cancellation fixture does not execute OS commands");
 }
 static void crisp_sdl_input_ready(void) {}
@@ -315,6 +320,17 @@ static int basic(void *ram, void *top, int mode) {
 }
 
 static int mouse_available, mouse_probes;
+static unsigned font_opens, refresh_changes, refresh_mode;
+TTF_Font *openfont_(char *path, int settings) {
+    static TTF_Font font;
+    assert(!path);
+    ++font_opens;
+    return settings ? &font : NULL;
+}
+void crisp_web_apply_refresh(unsigned mode) {
+    ++refresh_changes;
+    refresh_mode = mode;
+}
 int crisp_web_mouse_if_idle(int *x, int *y, int *buttons) {
     ++mouse_probes;
     if (!mouse_available) return 0;
@@ -575,6 +591,19 @@ static void verify_text_resource_lifetime(void) {
     assert(freed_surfaces == CRISP_TEXT_SLOTS + 1 && crisp_text_pixels == 0);
 }
 
+static void verify_idle_font_and_refresh(void) {
+    assert(crisp_web_try_font(NULL, 12) == 1 && font_opens == 1);
+    assert(crisp_web_try_font(NULL, 0) == 0 && font_opens == 2);
+    assert(crisp_web_try_refresh(0x201) == 1 && refresh_changes == 1 && refresh_mode == 0x201);
+
+    // SDL can dequeue an event before applying its display changes.
+    crisp_sdl_gui_event_active(1);
+    assert(crisp_web_try_font(NULL, 12) == -1 && font_opens == 2);
+    assert(crisp_web_try_refresh(2) == 0 && refresh_changes == 1);
+    crisp_sdl_gui_event_active(0);
+    assert(crisp_web_try_refresh(2) == 1 && refresh_changes == 2 && refresh_mode == 2);
+}
+
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
@@ -582,6 +611,7 @@ int main(void) {
     verify_vdu_snapshot_cleanup();
     verify_vdu_regions();
     verify_text_resource_lifetime();
+    verify_idle_font_and_refresh();
     for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

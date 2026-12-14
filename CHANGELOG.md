@@ -29,6 +29,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   finished. Width requests use their own ordered measurement.
 - Sample `MOUSE` directly on the browser SDL GUI thread when the display
   and SDL event queues are idle.
+- Apply browser SDL font changes and refresh settings directly on the GUI
+  thread when earlier display work has finished.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

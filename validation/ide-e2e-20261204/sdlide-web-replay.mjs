@@ -9,8 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse|--display-cli]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -158,7 +158,7 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram, mouseProbe}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -204,8 +204,17 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, mouseProb
             return launch(program, profiled, Boolean(profiled));
         }
     });
-    if (mouseProbe) {
+    if (probe) {
         window.stop = () => stream.dispose();
+        window.displayCLI = async command => {
+            const start = performance.now();
+            const [status] = await stream.request(GRAPHICS_OPERATIONS.OS_COMMAND, new TextEncoder().encode(command));
+            return {status, ms: performance.now() - start};
+        };
+        window.displayWrite = bytes => stream.write(Uint8Array.from(bytes));
+        window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
+        window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
+        window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
         window.probeMouse = async () => {
             const results = [];
             for (let index = 0; index < 36; index++) {
@@ -572,6 +581,82 @@ async function replayProfiler() {
     }
 }
 
+async function replayDisplayCLI() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        async function command(text, expected = 0) {
+            const result = await page.evaluate(text => window.displayCLI(text), text);
+            assert.equal(result.status, expected, text);
+            return result.ms;
+        }
+        const write = bytes => page.evaluate(bytes => window.displayWrite(bytes), bytes);
+        const tint = () => page.evaluate(() => window.displayTint(40, 40));
+        const pixels = async () => sha256(await page.locator('#canvas').screenshot());
+        // Hide the caret and set the background to black before sampling.
+        await write([22, 8, 23, 1, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 128, 16]);
+        await command('REFRESH');
+        const black = await pixels();
+        await command('REFRESH OFF');
+        await write([18, 0, 129, 16]);
+        assert.notEqual((await tint())[0], 0);
+        assert.equal(await pixels(), black, 'REFRESH OFF leaves presented pixels unchanged');
+        await command('REFRESH');
+        const changed = await pixels();
+        assert.notEqual(changed, black, 'bare REFRESH presents before it returns');
+        await write([18, 0, 128, 16]);
+        assert.equal((await tint())[0], 0);
+        assert.equal(await pixels(), changed, 'bare REFRESH preserves automatic refresh being off');
+        await command('REFRESH ON');
+        await page.waitForFunction(previous => window.displayTint(40, 40).then(([value]) => value === previous),
+            0, {timeout: 10000});
+        // Allow the compositor to present the automatic refresh.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await pixels(), black, 'REFRESH ON presents pending drawing');
+
+        const font = name => 'FONT "/lib/' + name + '",12';
+        await command(font('DejaVuSans'));
+        const sans = (await page.evaluate(() => window.displayWidth('iiii')))[0];
+        await command(font('DejaVuSansMono'));
+        const mono = (await page.evaluate(() => window.displayWidth('iiii')))[0];
+        assert.ok(sans > 0 && mono > sans, JSON.stringify({sans, mono}));
+        const inherited = await page.evaluate(async () => {
+            const values = [];
+            for (const cellHeight of [16, 24]) {
+                const drawing = window.displayWrite([23, 22, 128, 2, 0, 2, 8, cellHeight, 16, 0, 5]);
+                const {status} = await window.displayCLI('FONT "/lib/DejaVuSans"');
+                await drawing;
+                const [height] = await window.displayHeight();
+                values.push({status, height});
+            }
+            return values;
+        });
+        assert.ok(inherited.every(({status, height}) => status === 0 && height > 0), JSON.stringify(inherited));
+        assert.ok(inherited[1].height > inherited[0].height, JSON.stringify(inherited));
+        await command(font('not-a-staged-font'), 246);
+        const samples = {font: [], refreshOff: [], refreshOn: []};
+        for (let index = 0; index < 24; index++) {
+            samples.font.push(await command(font(index % 2 ? 'DejaVuSans' : 'DejaVuSansMono')));
+            samples.refreshOff.push(await command('REFRESH OFF'));
+            samples.refreshOn.push(await command('REFRESH ON'));
+        }
+        const timings = Object.fromEntries(Object.entries(samples).map(([name, values]) => {
+            const sorted = values.slice(4).sort((a, b) => a - b);
+            const middle = sorted.length / 2;
+            return [name, {samples: sorted.length, medianMs: (sorted[middle - 1] + sorted[middle]) / 2}];
+        }));
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return {widths: {sans, mono}, inherited, timings, pixels: {black, changed}};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayMouse() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -579,7 +664,7 @@ async function replayMouse() {
     try {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
-        await page.evaluate(saved => window.start({saved, mouseProbe: true}), program('SDLIDE RUN OK'));
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
         const {x, y} = await page.locator('#canvas').boundingBox();
         await page.mouse.move(x + 80, y + 100);
         const first = await page.evaluate(() => window.probeMouse());
@@ -689,8 +774,11 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse;
-    if (mode === '--mouse') {
+    let verified, positions, profile, menus, mouse, displayCLI;
+    if (mode === '--display-cli') {
+        displayCLI = await replayDisplayCLI();
+        verified = ['Ordered FONT, REFRESH OFF, explicit REFRESH and automatic refresh'];
+    } else if (mode === '--mouse') {
         mouse = await replayMouse();
         verified = ['Idle MOUSE queries follow pointer movement in BASIC coordinates'];
     } else if (mode?.startsWith('--menus')) {
@@ -711,7 +799,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

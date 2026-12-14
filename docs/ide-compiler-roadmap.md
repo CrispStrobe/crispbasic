@@ -394,6 +394,16 @@ with the bitmap commands and 253 ms with the texture. Run took 333 ms and
 255 ms respectively. The same renderer pack drew both builds. All six
 menu captures matched after opening and after dismissal.
 
+The `--display-cli` replay measures font changes and refresh commands
+against the same compiled SDLIDE input and compares the presented pixels.
+In one headless Chromium comparison on macOS ARM64, median idle font
+switch time fell from 54.41 ms to 1.93 ms. `REFRESH OFF` went from 8.89 ms
+to 0.84 ms and `REFRESH ON` from 14.70 ms to 0.92 ms. Each median covers
+20 calls. A bare `REFRESH` waits for the frame. Both runs produced
+identical font widths and inherited font heights after mode changes.
+The File and Run menu images matched after opening and dismissal.
+Total menu timings varied with the queued display work.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

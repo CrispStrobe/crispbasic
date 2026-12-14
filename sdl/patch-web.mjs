@@ -90,6 +90,63 @@ int widths (unsigned char *s, int l)`);
             'const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    if (!crisp_stream_mode) crisp_web_debug_begin();');
         replace('if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',
             'if (!crisp_stream_mode) {\n        crisp_web_debug_finish();\n        pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));\n    }');
+    } else if (path === 'src/bbccli.c') {
+        replace('void oscli (char *cmd)\n{', `extern void crisp_sdl_os_command_fence(void);
+extern void crisp_sdl_stream_check_cancelled(void);
+extern int crisp_web_try_font(char *, int);
+extern int crisp_web_try_refresh(int);
+void crisp_web_oscli(char *, int);
+
+static void crisp_web_refresh(int mode)
+{
+    if (!crisp_web_try_refresh(mode)) {
+        pushev(EVT_REFLAG, (void *)(intptr_t)mode, NULL);
+        waitev();
+    }
+    if (mode == 0x201) {
+        while (reflag & 1) {
+            crisp_sdl_stream_check_cancelled();
+            SDL_Delay(1);
+        }
+    }
+}
+
+void oscli(char *cmd)
+{
+    crisp_web_oscli(cmd, 0);
+}
+
+void crisp_web_oscli(char *cmd, int ordered)
+{`);
+        replace('\twhile (*p == \' \') p++ ;\t\t// Skip leading spaces\n\n\tswitch (b)',
+            '\twhile (*p == \' \') p++ ;\t\t// Skip leading spaces\n' +
+            '    if (ordered && b != FONT && b != REFRESH) crisp_sdl_os_command_fence();\n\n\tswitch (b)');
+        replace('if ((size == 0) && flag) size = abs (chary) ;',
+            `if ((size == 0) && flag) {
+                    if (ordered) crisp_sdl_os_command_fence();
+                    size = abs(chary);
+                }`);
+        replace(`pushev (EVT_FONT, path1, (void *)(intptr_t)((style << 16) | size)) ;
+\t\t\t\tif ((waitev() == 0) && (size != 0))`, `int settings = (style << 16) | size;
+                int opened = crisp_web_try_font(path1, settings);
+                if (opened < 0) {
+                    pushev(EVT_FONT, path1, (void *)(intptr_t)settings);
+                    opened = waitev() != 0;
+                }
+                if (!opened && size != 0)`);
+        replace(`if (onoff (p))
+\t\t\t\t\tpushev (EVT_REFLAG, NULL, NULL) ;
+\t\t\t\telse
+\t\t\t\t\tpushev (EVT_REFLAG, (void *)2, NULL) ;
+\t\t\t\twaitev () ;`, 'crisp_web_refresh(onoff(p) ? 0 : 2);');
+        replace(`pushev (EVT_REFLAG, (void *)0x201, NULL) ;
+\t\t\twaitev () ;
+\t\t\twhile (reflag & 1)
+\t\t\t\tSDL_Delay (1) ;`, 'crisp_web_refresh(0x201);');
+        replace(`pushev (EVT_REFLAG, (void *) 0x201, 0) ;
+\t\t\t\twaitev () ;
+\t\t\t\twhile (reflag & 1)
+\t\t\t\t\tSDL_Delay (1) ;`, 'crisp_web_refresh(0x201);');
     } else if (path === 'src/bbexec.c') {
         replace('VAR xeq (void)\n{',
             'extern int crisp_web_debug_active;\nextern void crisp_web_debug_statement(void);\nextern void crisp_web_debug_profile_chain(void);\nVAR xeq (void)\n{');
@@ -125,7 +182,12 @@ void crisp_sdl_shutdown(void)
 }
 
 static int BBC_PeepEvents(`);
-        replace('static int maintick (void)\n{', `static void crisp_web_display_destination(SDL_Rect *rect, float scale)
+        replace('static int maintick (void)\n{', `void crisp_web_apply_refresh(unsigned mode)
+{
+    reflag = (reflag & ((mode >> 8) & 255)) ^ (mode & 255);
+}
+
+static void crisp_web_display_destination(SDL_Rect *rect, float scale)
 {
     *rect = (SDL_Rect){-panx * scale, -pany * scale, sizex * scale, sizey * scale};
 }
@@ -207,6 +269,9 @@ static int maintick (void)
             'bYield = 0 ;\n\t\t\t\t\tcrisp_sdl_gui_event_active(0);\n\t\t\t\t\treturn 0 ; // Force yield when SDL_GL_SwapWindow');
         replace('\n\t\t\t}\n\t\t\tbreak ;\n\n\t\tcase SDL_KEYDOWN:',
             '\n\t\t\t}\n\t\t\tcrisp_sdl_gui_event_active(0);\n\t\t\tbreak ;\n\n\t\tcase SDL_KEYDOWN:');
+        replace(`reflag = ((reflag & ((size_t)ev.user.data1 & 0xFF00) >> 8)
+\t\t\t\t\t^  ((size_t)ev.user.data1 & 0x00FF)) ;`,
+            'crisp_web_apply_refresh((unsigned)(uintptr_t)ev.user.data1);');
         replace('iResult = getwid_ (ev.user.data1, ev.user.data2) ;',
             'if (ev.user.data2) iResult = getwid_ (ev.user.data1, ev.user.data2) ;\n\t\t\t\telse crisp_sdl_width_batch_on_gui();');
         replace('exitcode = (size_t) ev.user.data2 ;',

@@ -588,6 +588,16 @@ the channel. `GET$#ch TO t` stops at `t AND 255`, and also at CR if
 `t AND &8100` and at LF if `t AND &100`; a negative `t` never stops. Both
 operands are items, as in the reference's `itemi()`.
 
+### Browser SDL font changes and refresh
+
+Operation 40 routes `FONT` and `REFRESH` through the pinned interpreter's
+command parser. The GUI thread can apply the change directly once earlier
+display work has completed. If the renderer is busy, the command uses the
+ordered SDL event queue. A `FONT` command with an omitted size waits for
+any earlier mode change before reading the current character height.
+Bare `REFRESH` waits for presentation and preserves the automatic refresh
+setting.
+
 ## Wide host text (revision 6, operation 54)
 
 The native renderer can return up to 60 bytes of host text per request.

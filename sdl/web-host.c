@@ -26,7 +26,7 @@ extern void mouseon(int), mouseoff(void), mouseto(int, int);
 extern void sound(short, signed char, unsigned char, unsigned char), quiet(void);
 extern void envel(signed char *);
 extern void trap(void), crisp_sdl_stream_notify_exit(int), error(int, const char *);
-extern void oscli(char *);
+extern void crisp_web_oscli(char *, int);
 extern char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 extern jmp_buf env;
 
@@ -301,6 +301,35 @@ static int crisp_display_queue_idle(void) {
         !bBackground && ((signed char *)vduvar)[75] <= 0;
 }
 
+void crisp_sdl_os_command_fence(void) {
+    if (!crisp_display_queue_idle()) getcsr(NULL, NULL);
+}
+
+extern TTF_Font *openfont_(char *, int);
+extern void crisp_web_apply_refresh(unsigned);
+
+static int crisp_font_on_gui(int path, int settings) {
+    if (crisp_disposed || !crisp_display_queue_idle()) return -1;
+    return openfont_((char *)(uintptr_t)(uint32_t)path, settings) != NULL;
+}
+
+int crisp_web_try_font(char *path, int settings) {
+    if (!crisp_display_queue_idle()) return -1;
+    return emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
+        (void *)crisp_font_on_gui, (int32_t)(uintptr_t)path, settings);
+}
+
+static int crisp_refresh_on_gui(int mode) {
+    if (crisp_disposed || !crisp_display_queue_idle()) return 0;
+    crisp_web_apply_refresh((unsigned)mode);
+    return 1;
+}
+
+int crisp_web_try_refresh(int mode) {
+    return crisp_display_queue_idle() && emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_II,
+        (void *)crisp_refresh_on_gui, mode);
+}
+
 extern int crisp_web_mouse_if_idle(int *, int *, int *);
 static int crisp_mouse_if_idle_on_gui(void) {
     if (crisp_disposed || !crisp_display_queue_idle()) return 0;
@@ -499,13 +528,14 @@ static void crisp_request_run(void) {
     /* Operations that queue their own SDL event already observe earlier
      * drawing. Width checks the queue on the GUI and queues a measurement
      * when it is busy. Other operations need a fence only while graphics
-     * are pending or SDL is deferring display events. */
+     * are pending or SDL is deferring display events. OS commands apply
+     * the fence after parsing, since FONT and REFRESH synchronize directly. */
     if (crisp_request_operation != 1 && crisp_request_operation != 2 &&
         crisp_request_operation != 5 && crisp_request_operation != 12 &&
         crisp_request_operation != 13 && crisp_request_operation != 14 &&
         crisp_request_operation != 15 && crisp_request_operation != 16 &&
         crisp_request_operation != 23 && crisp_request_operation != 24 &&
-        crisp_request_operation != 91 && !crisp_display_queue_idle()) getcsr(NULL, NULL);
+        crisp_request_operation != 40 && crisp_request_operation != 91 && !crisp_display_queue_idle()) getcsr(NULL, NULL);
     crisp_sdl_stream_check_cancelled();
     switch (crisp_request_operation) {
         case 1: r[0] = vpoint(a[0], a[1]); break;
@@ -577,7 +607,7 @@ static void crisp_request_run(void) {
             code = setjmp(env);
             if (code == 0 && crisp_request_operation == 40) {
                 crisp_request_bytes[crisp_request_length] = 13;
-                oscli((char *)crisp_request_bytes);
+                crisp_web_oscli((char *)crisp_request_bytes, 1);
             } else if (code == 0) {
                 const char *text;
                 r[0] = crisp_web_chain_stage(crisp_request_bytes, crisp_request_length, &text);
