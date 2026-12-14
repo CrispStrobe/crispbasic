@@ -530,7 +530,10 @@ static void crisp_request_run(void) {
      * when it is busy. Other operations need a fence only while graphics
      * are pending or SDL is deferring display events. OS commands apply
      * the fence after parsing, since FONT and REFRESH synchronize directly. */
-    if (crisp_request_operation != 1 && crisp_request_operation != 2 &&
+    // A nonblocking key poll never reads display state. Earlier VDU bytes
+    // are already submitted in order and may finish while the poll runs.
+    const int key_poll = crisp_request_operation == 3 && a[0] <= 0;
+    if (!key_poll && crisp_request_operation != 1 && crisp_request_operation != 2 &&
         crisp_request_operation != 5 && crisp_request_operation != 12 &&
         crisp_request_operation != 13 && crisp_request_operation != 14 &&
         crisp_request_operation != 15 && crisp_request_operation != 16 &&

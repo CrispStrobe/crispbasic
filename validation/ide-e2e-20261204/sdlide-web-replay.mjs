@@ -9,8 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse|--display-cli]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli', '--inkey'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse|--display-cli|--inkey]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -215,6 +215,25 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
         window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
         window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
+        window.probeInkey = async () => {
+            const font = await window.displayCLI('FONT "/lib/DejaVuSans",12');
+            if (font.status) throw Error('Cannot stage the probe font');
+            const plot = (x, y) => [25, 4, x & 255, x >> 8, y & 255, y >> 8];
+            const label = [...new TextEncoder().encode('File  Edit  Utilities  Options  Run  Help')];
+            const samples = [];
+            for (let index = 0; index < 16; index++) {
+                const output = [5, 18, 0, index % 2 + 1];
+                for (let row = 0; row < 20; row++) output.push(...plot(32, 800 - 32 * row), ...label);
+                const drawing = stream.write(Uint8Array.from(output));
+                const start = performance.now();
+                const [key] = await stream.request(GRAPHICS_OPERATIONS.INKEY, [0]);
+                const ms = performance.now() - start;
+                await drawing;
+                await stream.request(GRAPHICS_OPERATIONS.TINT, [2, 2]);
+                if (index >= 4) samples.push({key, ms});
+            }
+            return samples;
+        };
         window.probeMouse = async () => {
             const results = [];
             for (let index = 0; index < 36; index++) {
@@ -234,6 +253,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
     window.trackBackdrops = false;
     window.backdrops = [];
     window.chooserReady = false;
+    window.chooserPolls = 0;
     let tail = '', listed = false;
     window.childResult = () => frame?.contentWindow.result?.();
     window.childDebug = () => frame?.contentWindow.debugState?.();
@@ -270,6 +290,12 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
                 item.count++;
                 const elapsed = performance.now() - start;
                 item.ms += elapsed;
+                if (operation === GRAPHICS_OPERATIONS.INKEY) {
+                    const entry = sample.inkey[args[0]] ??= {count: 0, ms: 0};
+                    entry.count++;
+                    entry.ms += elapsed;
+                }
+                if (operation === GRAPHICS_OPERATIONS.VDU_BACKDROP && args[0] === 0) sample.backdrop = true;
                 if (operation === GRAPHICS_OPERATIONS.OS_COMMAND) {
                     const prefix = new TextDecoder().decode(args.subarray(0, 8)).trimStart().toUpperCase();
                     const command = ['FONT', 'REFRESH', 'GSAVE', 'DISPLAY'].find(name =>
@@ -277,6 +303,8 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
                     const entry = sample.commands[command] ??= {count: 0, ms: 0};
                     entry.count++;
                     entry.ms += elapsed;
+                    if (sample.backdrop && sample.presentedMs === undefined && args.length === 7 &&
+                        prefix === 'REFRESH') sample.presentedMs = performance.now() - sample.time;
                 }
             }
             if (operation === GRAPHICS_OPERATIONS.WAIT) {
@@ -298,12 +326,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
                     window.menuPolls++;
                     if (window.menuStarted) {
                         window.menuSample = {ms: performance.now() - window.menuStarted.time,
+                            presentedMs: window.menuStarted.presentedMs,
                             batches: window.menuWidthBatches - window.menuStarted.batches, graphics: window.menuStarted.graphics,
-                            commands: window.menuStarted.commands};
+                            commands: window.menuStarted.commands, inkey: window.menuStarted.inkey};
                         window.menuStarted = undefined;
                     }
                 }
-                if (args[0] === 5 && listed) window.chooserReady = true;
+                if (args[0] === 5 && listed) {
+                    window.chooserReady = true;
+                    window.chooserPolls++;
+                }
                 if (reply[0] >= 0) window.keys.push([reply[0], window.waits]);
             }
             return reply;
@@ -657,6 +689,27 @@ async function replayDisplayCLI() {
     }
 }
 
+async function replayInkey() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        const rows = await page.evaluate(() => window.probeInkey());
+        assert.ok(rows.every(({key}) => key === -1), 'no key was queued during the probe');
+        assert.deepEqual(errors, [], 'no browser page errors');
+        const times = rows.map(({ms}) => ms).sort((a, b) => a - b);
+        const middle = times.length / 2;
+        return {samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
+            p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayMouse() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -710,7 +763,7 @@ async function replayMenus(baseline, backdrop) {
             await page.evaluate(() => {
                 window.menuSample = undefined;
                 window.backdrops = [];
-                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}, commands: {}};
+                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}, commands: {}, inkey: {}};
             });
             await page.mouse.click(x + offset, y + 14, {delay: 140});
             await page.waitForFunction(() => window.failure || window.menuSample, undefined, {timeout: 30000});
@@ -725,6 +778,8 @@ async function replayMenus(baseline, backdrop) {
             const restoredPixels = sha256(await page.screenshot({clip: restored}));
             const backdrops = await page.evaluate(() => window.backdrops);
             if (backdrop) {
+                assert.ok(Number.isFinite(sample.presentedMs) && sample.presentedMs <= sample.ms,
+                    'the renderer completed a frame refresh before the menu key poll');
                 assert.equal(backdrops.length, 2, JSON.stringify(backdrops));
                 const ticket = backdrops[0][2];
                 assert.ok(ticket > 0, 'capture succeeds on the normal menu rectangle');
@@ -751,6 +806,10 @@ async function replayMenus(baseline, backdrop) {
         await page.waitForFunction(() => window.failure || window.chooserReady, undefined, {timeout: 30000});
         for (const char of 'demo.bbc')
             await sendEditorKey(page, char === '.' ? 'Period' : char, char.charCodeAt(0), false);
+        const chooserPolls = await page.evaluate(() => window.chooserPolls);
+        // Wait for the chooser to finish updating the filename and buttons.
+        await page.waitForFunction(previous => window.failure || window.chooserPolls >= previous + 2,
+            chooserPolls, {timeout: 30000});
         await sendEditorKey(page, 'Enter', 13);
         const recentFile = await open(15, file);
         const repeatRecentFile = await open(15, file);
@@ -774,8 +833,11 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI;
-    if (mode === '--display-cli') {
+    let verified, positions, profile, menus, mouse, displayCLI, inkey;
+    if (mode === '--inkey') {
+        inkey = await replayInkey();
+        verified = ['Nonblocking INKEY after submitting a batch of VDU text'];
+    } else if (mode === '--display-cli') {
         displayCLI = await replayDisplayCLI();
         verified = ['Ordered FONT, REFRESH OFF, explicit REFRESH and automatic refresh'];
     } else if (mode === '--mouse') {
@@ -799,7 +861,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

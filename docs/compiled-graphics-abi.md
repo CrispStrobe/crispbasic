@@ -225,6 +225,10 @@ GUI thread when no earlier display or SDL events are pending. It uses
 the same window-to-BASIC coordinate conversion for direct and queued
 samples, including pan, zoom and graphics origin.
 
+Browser SDL submits earlier VDU bytes in order before a keyboard request.
+`INKEY(0)` and negative key-state queries can return while the GUI applies
+those bytes. Timed `INKEY` and `GET` retain the display fence before waiting.
+
 Screen `GET` differs from keyboard `GET`: its result preserves the pinned
 renderer’s packed character bytes, including multi-byte UTF-8 when that mode
 is enabled. Screen `GET$` converts a negative result to an empty string and
@@ -237,8 +241,7 @@ WIDTH calls the original SDL string-width service. It filters VDU control
 sequences as that service does, uses the current bitmap or selected font,
 and returns **graphics units**, not pixels or JavaScript string length. Empty
 strings, NUL, high bytes and partial VDU sequences are passed with their exact
-byte length. Every new operation observes all earlier display commands;
-WIDTH also performs an explicit display fence before the font-width request.
+byte length. The width measurement observes earlier display commands.
 
 The browser renderer can run the same upstream width calculation directly on
 the SDL GUI thread when the input contains no VDU controls and the SDL user

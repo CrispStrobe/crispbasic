@@ -404,6 +404,14 @@ identical font widths and inherited font heights after mode changes.
 The File and Run menu images matched after opening and dismissal.
 Total menu timings varied with the queued display work.
 
+The `--inkey` replay submits 20 rows of VDU text before each `INKEY(0)`.
+With the same compiled SDLIDE input and 12 samples per runtime pack,
+median key-poll latency fell from 93 ms to 28 ms and the 90th percentile
+from 130 ms to 38 ms. Nonblocking keyboard reads can complete while the
+renderer draws. The menu replay measures the explicit `REFRESH`
+acknowledgement after backdrop capture and records the first timed menu
+key poll separately.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

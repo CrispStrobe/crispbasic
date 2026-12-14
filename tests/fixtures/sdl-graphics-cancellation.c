@@ -437,6 +437,21 @@ static void run(unsigned selected) {
         await_value(&crisp_request_state, 2);
         assert(crisp_request_buffer[16] == 42 && queries == 1 && fences == 0);
         if (selected == NORMAL) {
+            // The fake GUI leaves POINT outstanding in the display count.
+            // Nonblocking key reads can run now. A timed read still fences.
+            crisp_request_buffer[0] = 0;
+            assert(crisp_sdl_request_submit(3, 1, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 0 && crisp_request_buffer[16] == -1);
+            crisp_request_buffer[0] = -1;
+            assert(crisp_sdl_request_submit(3, 1, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 0 && crisp_request_buffer[16] == -1);
+            crisp_request_buffer[0] = 1;
+            assert(crisp_sdl_request_submit(3, 1, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 1 && crisp_request_buffer[16] == -1);
+            fences = 0;
             // The fake GUI acknowledged POINT without maintaining its queue count.
             __atomic_store_n(&nUserEv, 0, __ATOMIC_RELEASE);
             assert(crisp_sdl_request_submit(7, 4, 0) == 1);
