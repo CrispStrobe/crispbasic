@@ -283,11 +283,13 @@ packed allocations and indirect callback calls. Revision 22 reads
 handles support list-box data, column widths and selection state.
 Revision 23 composes blend modes and measures text using the active
 TrueType font. Compiled word accesses through saved cursor references
-use the existing VDU field requests. The unchanged SDLIDE now reaches
-`SDL_CreateTextureFromSurface` at `lib/script.bbc:52`. Its script path
-still needs renderer-owned glyph surfaces and textures, clipped copies,
-and font script and direction support. The pinned browser interpreter's
-`SYS` lookup returns zero for the TrueType rendering and shaping calls.
+use the existing VDU field requests. Revision 24 renders UTF-8 glyph
+surfaces and supports texture creation, blending, clipped copies, and
+cleanup. The renderer keeps those objects behind session tickets. Both
+browser targets now emit C from the unchanged, pinned SDLIDE source.
+The remaining text work is font script and direction control for
+bidirectional shaping. The pinned browser interpreter's `SYS` lookup
+returns zero for the TrueType rendering and shaping calls.
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound

@@ -463,6 +463,33 @@ SYS "TTF_SizeUTF8",@vdu.hf%,text$,^w%,^h%,@memhdc% TO status%
 PRINT ;status%;":";w%;":";h%
 END
 `);
+const scriptTextureFixture = 'sdlide-script-texture';
+sources.set(scriptTextureFixture, `MODE 8
+*FONT "/workspace/snapshot.ttf",17
+DIM dest{x%,y%,w%,h%},crop{x%,y%,w%,h%},measured{x%,y%,w%,h%}
+SYS "TTF_RenderUTF8_Shaded",@vdu.hf%," ",&FFFFFFFF,&FF0000FF TO surface%%
+SYS "SDL_CreateTextureFromSurface",@memhdc%,surface%% TO texture%%
+SYS "SDL_FreeSurface",surface%%
+SYS "SDL_QueryTexture",texture%%,FALSE,FALSE,^measured.w%,^measured.h%,@memhdc% TO queried%
+PRINT ;queried%;":";(measured.w%*2=WIDTH(" "));":";(measured.h%=@char.y%)
+SYS "SDL_SetTextureBlendMode",texture%%,0,@memhdc% TO blended%
+dest.x%=40 : dest.y%=50 : dest.w%=32 : dest.h%=32
+SYS "SDL_RenderCopy",@memhdc%,texture%%,FALSE,dest{} TO copied%
+crop.x%=0 : crop.y%=0 : crop.w%=1 : crop.h%=2 : dest.x%=84
+SYS "SDL_RenderCopy",@memhdc%,texture%%,crop{},dest{} TO cropped%
+SYS "SDL_DestroyTexture",texture%%,@memhdc%
+measured.w%=81 : measured.h%=82
+SYS "SDL_QueryTexture",texture%%,0,0,^measured.w%,^measured.h% TO stale%
+PRINT ;blended%;":";copied%;":";cropped%;":";stale%;":";measured.w%;":";measured.h%
+screeny%=@vdu%!212
+COLOUR 2,255,0,0 : GCOL 0,2
+RECTANGLE FILL 256,900,20,20
+red%=TINT(260,906)
+PRINT ;(red%<>0);":";(TINT(84,(screeny%-55)*2)=red%);":";(TINT(172,(screeny%-55)*2)=red%)
+SYS "TTF_RenderUTF8_Blended",@vdu.hf%,"Wig",&FFFFFFFF TO remaining%%
+PRINT ;(remaining%%<>0);":";(remaining%%<>surface%%)
+END
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -557,7 +584,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/compiled-wasm.mjs', 'src/compiled-wasm-worker.mjs', 'src/compiled-wasm-session.mjs', 'src/compiled-wasm-workspace.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/patch-web.mjs', 'sdl/web-audio-lifecycle.js',
     'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',
     'src/compiler/wasm-memory.mjs', 'src/compiler/os-runtime.mjs', 'src/detokenize.mjs', 'ide/libraries.lock.json', sortFixturePath];
@@ -694,7 +721,7 @@ document.getElementById('start').onclick=async()=>{
   const workspace=child ? {'touchide/template.bbc':child,'touchide/child.bbc':Uint8Array.of(0),
     'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} :
     fixture==='${runFixture}' ? {'run-child.bbc':new Uint8Array(await(await fetch('/run-child.bbc')).arrayBuffer())} :
-    (fixture==='${vduSnapshotFixture}' || fixture==='${scriptPreparationFixture}') ? {'snapshot.ttf':new Uint8Array(await(await fetch('/snapshot.ttf')).arrayBuffer())} : undefined;
+    ['${vduSnapshotFixture}', '${scriptPreparationFixture}', '${scriptTextureFixture}'].includes(fixture) ? {'snapshot.ttf':new Uint8Array(await(await fetch('/snapshot.ttf')).arrayBuffer())} : undefined;
   window.workspace=workspace;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
@@ -777,6 +804,9 @@ before(async () => {
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduOriginOffsets, [0, 4]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.textPreparationOperations, [
         GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE, GRAPHICS_OPERATIONS.FONT_SIZE_UTF8
+    ]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.textTextureOperations, [
+        GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8, GRAPHICS_OPERATIONS.TEXT_TEXTURE
     ]);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
@@ -1595,6 +1625,21 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.equal(sizes[2].results[0], 0);
         record.scriptPreparation = {output: scriptOutput};
         released(await bounded(script.evaluate(() => disposeDisplay()), 'script preparation display disposal'), scriptPreparationFixture);
+
+        const texture = await open(t, scriptTextureFixture);
+        await texture.evaluate(target => run(target), target);
+        const actualTexture = await finished(texture);
+        const textureOutput = Buffer.from(actualTexture.stdout).toString('latin1');
+        assert.equal(actualTexture.exitCode, 0, textureOutput);
+        const lines = textureOutput.match(/[ -~]+\r\n/g).map(line => line.trim());
+        assert.deepEqual(lines, ['0:-1:-1', '0:0:0:-1:81:82', '-1:-1:-1', '-1:-1']);
+        const textures = actualTexture.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.TEXT_TEXTURE);
+        assert.deepEqual(textures.map(({args}) => args[0]), [0, 1, 2, 3, 4, 5, 6, 2]);
+        const surfaces = actualTexture.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8);
+        assert.deepEqual(surfaces.map(({args}) => args[0]), [1, 0]);
+        assert.ok(surfaces[1].results[0] > textures[0].results[0] && textures[0].results[0] > surfaces[0].results[0]);
+        record.scriptTexture = {output: textureOutput};
+        released(await bounded(texture.evaluate(() => disposeDisplay()), 'script texture display disposal'), scriptTextureFixture);
     });
 
     verify(`${target} ${keyQueueCase}`, async (record, t) => {

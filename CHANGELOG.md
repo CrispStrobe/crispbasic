@@ -84,6 +84,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   share live list-box arrays through checked WASM bindings.
 - Prepare SDLIDE's script rendering on both WASM targets with SDL blend
   composition, UTF-8 font sizing and checked VDU cursor references.
+- Draw SDLIDE's TrueType text through renderer-owned surfaces and
+  textures in the revision 24 mailbox. Unchanged SDLIDE emits C for both
+  browser targets.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

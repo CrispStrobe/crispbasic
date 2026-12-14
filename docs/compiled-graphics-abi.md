@@ -115,8 +115,9 @@ Revision 20 adds whole VDU snapshots at 82.
 Revision 21 adds palette and clipping rectangle copies and VDU resource controls at 83–85.
 Revision 22 extends operation 64 to read the graphics origin.
 Revision 23 adds blend mode composition and font sizing at 86 and 87.
+Revision 24 adds font surfaces and textures at 88 and 89.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 23.
+and `_crisp_sdl_request_revision()` returns 24.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -995,3 +996,36 @@ zero carries both dimensions, and failure carries two zero words.
 The compiled BASIC statement takes `@vdu.hf%` and two `^scalar%` outputs,
 and updates the outputs on success. A missing active font returns
 status −1. The renderer keeps the font address in its own memory.
+
+## SDL text surfaces and textures (revision 24, operations 88–89)
+
+Operation 88 renders nonempty UTF-8 text with the active TrueType font.
+The byte payload starts with one mode byte (0 blended or 1 shaded)
+and two four-byte RGBA colours (foreground then background). The rest
+is NUL-free UTF-8. A positive reply is a surface ticket, and zero means
+the renderer could not create the surface. The bound is 65,525 text
+bytes plus the nine-byte header.
+
+Operation 89 takes ten signed 32-bit words. Its first two words are
+the action and ticket. The remaining words carry the blend mode or
+destination and optional source rectangles in x, y, width, height order.
+It returns three words. The first is a new ticket for texture creation
+or an SDL status for the other actions. The second and third carry
+the dimensions for a successful query.
+
+| Action | Use |
+| --- | --- |
+| 0 | Create a texture from a surface ticket |
+| 1 | Release a surface |
+| 2 | Query texture width and height |
+| 3 | Set a texture blend mode |
+| 4 | Draw the whole texture into a rectangle |
+| 5 | Draw a source rectangle into a destination rectangle |
+| 6 | Destroy a texture |
+
+The BASIC query form uses `FALSE` or zero for pixel format and access,
+then two `^` references to scalar percentage variables or members.
+The copy form accepts a four-word BASIC rectangle for the destination
+and either a source rectangle or `FALSE`. Releasing a ticket invalidates
+it. Each session holds at most 32 objects or 16,777,216 combined pixels.
+Disposal releases remaining surfaces and textures on SDL's owning thread.

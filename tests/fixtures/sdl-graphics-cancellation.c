@@ -24,6 +24,11 @@
 typedef uintptr_t SDL_threadID;
 typedef int SDL_atomic_t;
 typedef struct SDL_Window SDL_Window;
+typedef struct { int unused; } SDL_Renderer;
+typedef struct { int w, h; } SDL_Surface;
+typedef struct { int unused; } SDL_Texture;
+typedef struct { unsigned char r, g, b, a; } SDL_Color;
+typedef int SDL_BlendMode;
 typedef struct { int x, y, w, h; } SDL_Rect;
 typedef struct { int closes; } TTF_Font;
 typedef int SDL_bool;
@@ -45,6 +50,8 @@ static size_t iResult = 42;
 static unsigned decoded, fences, queries, sound_calls;
 static unsigned quiet_calls, exit_events;
 static int flags, bBackground, published_exit;
+int bChanged;
+static unsigned freed_surfaces, destroyed_textures, copied_textures;
 static int crisp_disposed;
 static unsigned font_cache_clears;
 static void *progRAM, *userTOP;
@@ -97,8 +104,42 @@ static int SDL_ComposeCustomBlendMode(int source, int destination, int operation
     abort();
 }
 static int TTF_SizeUTF8(TTF_Font *font, const char *text, int *width, int *height) {
-    (void)font; (void)text; (void)width; (void)height;
-    abort();
+    assert(font && text[0] == 'A');
+    *width = 13;
+    *height = 17;
+    return 0;
+}
+static SDL_Surface *TTF_RenderUTF8_Blended(TTF_Font *font, const char *text, SDL_Color fg) {
+    assert(font && text[0] == 'A' && fg.r == 99);
+    SDL_Surface *surface = malloc(sizeof *surface);
+    assert(surface);
+    *surface = (SDL_Surface){13, 17};
+    return surface;
+}
+static SDL_Surface *TTF_RenderUTF8_Shaded(TTF_Font *font, const char *text, SDL_Color fg, SDL_Color bg) {
+    assert(bg.a == 255);
+    return TTF_RenderUTF8_Blended(font, text, fg);
+}
+static void SDL_FreeSurface(SDL_Surface *surface) {
+    ++freed_surfaces;
+    free(surface);
+}
+static SDL_Texture *SDL_CreateTextureFromSurface(SDL_Renderer *renderer, SDL_Surface *surface) {
+    assert(renderer && surface->w == 13 && surface->h == 17);
+    return malloc(sizeof(SDL_Texture));
+}
+static void SDL_DestroyTexture(SDL_Texture *texture) {
+    ++destroyed_textures;
+    free(texture);
+}
+static int SDL_SetTextureBlendMode(SDL_Texture *texture, SDL_BlendMode mode) {
+    assert(texture && mode == 1);
+    return 0;
+}
+static int SDL_RenderCopy(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_Rect *source, const SDL_Rect *dest) {
+    assert(renderer && texture && source && source->w == 5 && dest->y == 7);
+    ++copied_textures;
+    return 0;
 }
 static void TTF_CloseFont(TTF_Font *font) {
     assert(font->closes == 0);
@@ -454,12 +495,53 @@ static void verify_vdu_regions(void) {
     assert(crisp_vdu_resource_on_gui(1, 0) == 0);
     assert(crisp_vdu_region_write_on_gui() == 0);
 }
+static void verify_text_resource_lifetime(void) {
+    TTF_Font font = {0};
+    SDL_Renderer renderer = {0};
+    const unsigned char glyph[] = {1, 99, 0, 0, 255, 0, 0, 0, 255, 'A', 0};
+    assert(crisp_text_render(NULL, glyph) == 0);
+    int32_t surface = crisp_text_render(&font, glyph), a[10] = {CRISP_TEXT_CREATE, surface}, r[3] = {0};
+    assert(surface > 0);
+    crisp_text_operation(&renderer, a, r);
+    int32_t texture = r[0];
+    assert(texture > surface);
+    a[0] = CRISP_TEXT_FREE;
+    r[0] = 0;
+    crisp_text_operation(&renderer, a, r);
+    assert(freed_surfaces == 1 && r[0] == 0);
+    crisp_text_operation(&renderer, a, r);
+    assert(freed_surfaces == 1 && r[0] == -1);
+    a[0] = CRISP_TEXT_QUERY;
+    a[1] = texture;
+    r[0] = 0;
+    crisp_text_operation(&renderer, a, r);
+    assert(r[0] == 0 && r[1] == 13 && r[2] == 17);
+    a[0] = CRISP_TEXT_COPY_CROP;
+    a[3] = 7; a[4] = 5; a[5] = 6; a[8] = 5; a[9] = 6;
+    crisp_text_operation(&renderer, a, r);
+    assert(r[0] == 0 && copied_textures == 1);
+    a[2] = INT32_MAX;
+    crisp_text_operation(&renderer, a, r);
+    assert(r[0] == -1 && copied_textures == 1);
+    crisp_text_dispose();
+    assert(destroyed_textures == 1 && crisp_text_pixels == 0);
+    a[0] = CRISP_TEXT_QUERY;
+    crisp_text_operation(&renderer, a, r);
+    assert(r[0] == -1);
+
+    for (unsigned i = 0; i < CRISP_TEXT_SLOTS; ++i) assert(crisp_text_render(&font, glyph) > texture);
+    assert(crisp_text_render(&font, glyph) == 0);
+    crisp_text_dispose();
+    assert(freed_surfaces == CRISP_TEXT_SLOTS + 1 && crisp_text_pixels == 0);
+}
+
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
     assert(crisp_window_matches_on_gui(0) == 0);
     verify_vdu_snapshot_cleanup();
     verify_vdu_regions();
+    verify_text_resource_lifetime();
     for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

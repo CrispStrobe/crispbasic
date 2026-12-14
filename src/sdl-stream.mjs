@@ -6,7 +6,7 @@ import {GRAPHICS_OPERATIONS, GRAPHICS_STATUS_ESCAPE, graphicsOperation, graphics
 import {copyWorkspace, workspaceChanges as copyWorkspaceChanges, workspaceProgram as copyWorkspaceProgram}
     from './compiled-wasm-workspace.mjs';
 
-const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23]);
+const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));

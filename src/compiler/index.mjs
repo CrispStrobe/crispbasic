@@ -3,7 +3,7 @@
 // evaluator or tokenizer, or any third-party BASIC compiler implementation.
 import {classifyOSCommand, lowercaseLiteralRefusal, parseCInteger, parseKeyCommand, parseOnOff, resolveOSCommand, resolveOSCommandPrefix} from './os-command.mjs';
 import {sysPointerParam, sysProvider, wasmMissingSysSymbol, SYS_SETTABLE_VARIABLES, SYS_VARIABLES} from './sys-call.mjs';
-import {GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldRevision, webVduFieldWidth, webVduStatusOffset, webVduMetricOffset}
+import {TEXT_TEXTURE_ACTIONS, GRAPHICS_OPERATIONS, graphicsOperationRevision, webVduFieldRevision, webVduFieldWidth, webVduStatusOffset, webVduMetricOffset}
     from '../graphics-protocol.mjs';
 import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPrelude, osRuntime,
     webRunRuntime, webURLRuntime} from './os-runtime.mjs';
@@ -129,6 +129,14 @@ const webStartupCalls = new Map([
     ['SDL_SetWindowTitle', GRAPHICS_OPERATIONS.WINDOW_TITLE],
     ['SDL_GetPerformanceCounter', GRAPHICS_OPERATIONS.PERFORMANCE_COUNTER],
     ['SDL_SetHint', GRAPHICS_OPERATIONS.RENDER_SCALE_QUALITY]
+]);
+const webTextureCalls = new Map([
+    ['SDL_CreateTextureFromSurface', TEXT_TEXTURE_ACTIONS.CREATE],
+    ['SDL_FreeSurface', TEXT_TEXTURE_ACTIONS.FREE],
+    ['SDL_QueryTexture', TEXT_TEXTURE_ACTIONS.QUERY],
+    ['SDL_SetTextureBlendMode', TEXT_TEXTURE_ACTIONS.BLEND],
+    ['SDL_RenderCopy', TEXT_TEXTURE_ACTIONS.COPY],
+    ['SDL_DestroyTexture', TEXT_TEXTURE_ACTIONS.DESTROY]
 ]);
 function sysRefusalFor(target, numericProfile, nativeGraphics) {
     if (numericProfile === 'portable-integer')
@@ -1726,6 +1734,9 @@ class Parser {
         if (this.wasmTarget && !this.guest && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             if (first.value === 'SDL_ComposeCustomBlendMode') return this.webBlendModeSys(t, first.value);
             if (first.value === 'TTF_SizeUTF8') return this.webFontSizeSys(t, first.value);
+            if (['TTF_RenderUTF8_Blended', 'TTF_RenderUTF8_Shaded'].includes(first.value))
+                return this.webFontSurfaceSys(t, first.value);
+            if (webTextureCalls.has(first.value)) return this.webTextureSys(t, first.value, webTextureCalls.get(first.value));
         }
         if (this.wasmTarget && first.kind === 'string' && wasmMissingSysSymbol(first.value) &&
             this.sysNameEnd(this.tokens[this.i + 1])) {
@@ -1921,14 +1932,17 @@ class Parser {
         return {kind: 'graphics-command', operation, args, variables, unsignedWide: true,
             t, endLine: this.tokens[this.i - 1].line};
     }
-    webFontSizeSys(t, name) {
-        this.i++;
+    webActiveFont(name) {
         this.expect(',');
         if (this.token.kind !== 'sysvar' || this.token.value !== '@vdu')
             this.error(`SYS "${name}" requires the active @vdu.hf% font`, this.token, 'unsupported-sys-call');
         const font = this.vduVariable(this.token);
         if (font.kind !== 'web-vdu-resource' || font.resource !== 0)
             this.error(`SYS "${name}" requires the active @vdu.hf% font`, font.t, 'unsupported-sys-call');
+    }
+    webFontSizeSys(t, name) {
+        this.i++;
+        this.webActiveFont(name);
         this.expect(',');
         const text = this.expression();
         const outputs = Array.from({length: 2}, () => {
@@ -1947,6 +1961,78 @@ class Parser {
         this.webGraphics(t, operation);
         return {kind: 'web-font-size', operation, text, outputs, status, t,
             endLine: this.tokens[this.i - 1].line};
+    }
+    webFontSurfaceSys(t, name) {
+        this.i++;
+        this.webActiveFont(name);
+        this.expect(',');
+        const text = this.expression();
+        this.expect(',');
+        const foreground = this.expression();
+        let background = null;
+        if (name === 'TTF_RenderUTF8_Shaded') {
+            this.expect(',');
+            background = this.expression();
+        }
+        if (this.take(',')) this.webSysMarker('@memhdc%', name);
+        const [destination] = this.sysDestination(name);
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        this.webGraphics(t, GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8);
+        return {kind: 'web-font-surface', text, foreground, background, destination, t, endLine: this.tokens[this.i - 1].line};
+    }
+    webTextureNull(message) {
+        if (this.take('FALSE')) return;
+        const omitted = this.expression();
+        if (omitted.kind !== 'number' || Number(omitted.value) !== 0)
+            this.error(message, omitted.t, 'unsupported-sys-call');
+    }
+    webTextureSys(t, name, action) {
+        this.i++;
+        this.expect(',');
+        if (action === TEXT_TEXTURE_ACTIONS.CREATE || action === TEXT_TEXTURE_ACTIONS.COPY) {
+            this.webSysMarker('@memhdc%', name);
+            this.expect(',');
+        }
+        const ticket = this.expression();
+        let blend, source, rectangle, outputs;
+        if (action === TEXT_TEXTURE_ACTIONS.BLEND) {
+            this.expect(',');
+            blend = this.expression();
+        } else if (action === TEXT_TEXTURE_ACTIONS.COPY) {
+            this.expect(',');
+            if (this.token.kind === 'name' && this.tokens[this.i + 1]?.value === '{') {
+                source = this.parseStructRef();
+                action = TEXT_TEXTURE_ACTIONS.COPY_CROP;
+            } else this.webTextureNull('SDL_RenderCopy needs a source rectangle or zero');
+            this.expect(',');
+            rectangle = this.parseStructRef();
+            if ((source && source.kind !== 'struct-ref') || rectangle.kind !== 'struct-ref')
+                this.error('SDL_RenderCopy needs BASIC rectangle structures', t, 'unsupported-sys-call');
+            this.hasWebTextureRects = true;
+        } else if (action === TEXT_TEXTURE_ACTIONS.QUERY) {
+            for (let i = 0; i < 2; i++) {
+                this.expect(',');
+                this.webTextureNull('SDL_QueryTexture accepts zero for pixel format and access outputs');
+            }
+            outputs = Array.from({length: 2}, () => {
+                this.expect(',');
+                this.expect('^');
+                const output = this.variable();
+                if (!['variable', 'struct-member'].includes(output.kind) || output.indices !== null ||
+                    !output.name.endsWith('%') || output.name.endsWith('%%'))
+                    this.error('SDL_QueryTexture needs two ^ scalar % outputs', output.t, 'unsupported-sys-call');
+                return output;
+            });
+        }
+        if (this.take(',')) this.webSysMarker('@memhdc%', name);
+        const [destination] = this.sysDestination(name);
+        if (!this.endStatement() || (destination &&
+            (action === TEXT_TEXTURE_ACTIONS.FREE || action === TEXT_TEXTURE_ACTIONS.DESTROY)))
+            this.error(`unexpected argument or result for SYS "${name}"`, this.token, 'unsupported-sys-call');
+        this.webGraphics(t, GRAPHICS_OPERATIONS.TEXT_TEXTURE);
+        return {kind: 'web-texture', action, ticket, blend, source, rectangle, outputs, destination,
+            t, endLine: this.tokens[this.i - 1].line};
     }
     webStartupSys(t, first, operation) {
         this.i++;
@@ -5914,6 +6000,57 @@ class Generator {
                 this.emit(`cb_basic_error(255, cb_string_value((const unsigned char *)${cstring(message)}, ${message.length}));`);
                 break;
             }
+            case 'web-font-surface': {
+                const value = this.expression(s.text);
+                const owner = this.pendingExpressionValues(1);
+                this.stageExpressionValue(owner, 0, value);
+                const text = this.fresh('surface_text'), payload = this.fresh('surface_payload');
+                const bytes = this.fresh('surface_bytes'), result = this.fresh('surface_ticket');
+                const fg = this.fresh('surface_foreground'), bg = this.fresh('surface_background');
+                this.emit(`cb_string *${text} = cb_text(${value});`);
+                this.emit(`uint32_t ${fg} = (uint32_t)cb_as_int32(${this.expression(s.foreground)});`);
+                this.emit(`uint32_t ${bg} = ${s.background ? `(uint32_t)cb_as_int32(${this.expression(s.background)})` : '0'};`);
+                this.emit(`if (${text}->length > 65525u || memchr(${text}->data, 0, ${text}->length)) cb_fail("font surface text exceeds the byte limit or contains NUL");`);
+                this.emit(`int32_t ${result} = 0;`);
+                this.emit(`if (${text}->length) {`);
+                this.indent++;
+                this.emit(`int32_t ${payload}[(${text}->length + 12u) / 4u];`);
+                this.emit(`unsigned char *${bytes} = (unsigned char *)${payload};`);
+                this.emit(`${bytes}[0] = ${s.background ? 1 : 0};`);
+                this.emit(`memcpy(${bytes} + 1, &${fg}, 4); memcpy(${bytes} + 5, &${bg}, 4);`);
+                this.emit(`memcpy(${bytes} + 9, ${text}->data, ${text}->length);`);
+                this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                this.emit(`cb_platform_graphics_request(${GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8}, ${payload}, (int32_t)(${text}->length + 9u), &${result}, 1);`);
+                this.indent--;
+                this.emit('}');
+                this.consumedExpressionValues(owner);
+                this.emit(`cb_release(${value});`);
+                if (s.destination) this.emit(`cb_set(${this.pointer(s.destination)}, cb_integer_value(${result}));`);
+                break;
+            }
+            case 'web-texture': {
+                const arguments_ = this.fresh('texture_arguments'), result = this.fresh('texture_results');
+                const ticket = this.expression(s.ticket);
+                this.emit(`int32_t ${arguments_}[10] = {${s.action}, cb_as_int32(${ticket})};`);
+                if (s.blend) this.emit(`${arguments_}[2] = cb_as_int32(${this.expression(s.blend)});`);
+                if (s.source) this.emit(`cb_web_texture_rect(*${this.structSlotPtr(s.source)}, ${arguments_} + 6);`);
+                if (s.rectangle) this.emit(`cb_web_texture_rect(*${this.structSlotPtr(s.rectangle)}, ${arguments_} + 2);`);
+                const outputs = s.outputs?.map(variable => this.pointer(variable));
+                for (const target of outputs ?? []) this.emit(`cb_ensure(${target});`);
+                this.emit(`int32_t ${result}[3] = {0};`);
+                this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                this.emit(`cb_platform_graphics_request(${GRAPHICS_OPERATIONS.TEXT_TEXTURE}, ${arguments_}, 10, ${result}, 3);`);
+                if (outputs) {
+                    this.emit(`if (${result}[0] == 0) {`);
+                    this.indent++;
+                    for (const [index, target] of outputs.entries())
+                        this.emit(`cb_set(${target}, cb_integer_value(${result}[${index + 1}]));`);
+                    this.indent--;
+                    this.emit('}');
+                }
+                if (s.destination) this.emit(`cb_set(${this.pointer(s.destination)}, cb_integer_value(${result}[0]));`);
+                break;
+            }
             case 'web-font-size': {
                 const value = this.expression(s.text);
                 const text = this.fresh('font_text'), result = this.fresh('font_size');
@@ -7789,6 +7926,16 @@ typedef long double cb_real;
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime(parser.hasWebVduLocalRequest) : '') +
             (parser.hasWebVduMetricScopes ? '\n' + webVduMetricScopeRuntime : '') +
             (parser.hasWasmVduSnapshots ? '\n' + webVduSnapshotRuntime : '') +
+            (parser.hasWebTextureRects ? '\n' + String.raw`
+static void cb_web_texture_rect(cb_struct *s, int32_t *words) {
+    if (!s || s->count != 4) cb_fail("SDL_RenderCopy requires a four-word rectangle");
+    for (size_t i = 0; i < 4; ++i) {
+        if (s->fields[i].kind != 0 || s->fields[i].scalar.kind != 1)
+            cb_fail("SDL_RenderCopy requires a four-word rectangle");
+        words[i] = cb_as_int32(cb_get(cb_struct_field_var(s, s->fields[i].name)));
+    }
+}
+` : '') +
             (parser.hasWasmVduRegions ? '\n' + webVduRegionRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasWebRun ? '\n' + webRunRuntime : '') +

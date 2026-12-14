@@ -450,6 +450,23 @@ test('SDL text preparation checks revision, blend arity and NUL-free font text',
     await stream.dispose();
 });
 
+test('SDL glyph surfaces and texture tickets require revision 24 and bounded requests', async () => {
+    const payload = Uint8Array.of(1, 255, 255, 255, 255, 0, 0, 0, 255, 65);
+    const old = requestFixture({revision: 23}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(88, payload), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 24}), stream = await createSDLStream(f.options);
+    await assert.rejects(stream.request(88, payload.subarray(0, 9)), /Invalid SDL font surface payload/);
+    await assert.rejects(stream.request(88, Uint8Array.from([...payload, 0])), /Invalid SDL font surface payload/);
+    await assert.rejects(stream.request(89, [7, 1, 0, 0, 0, 0, 0, 0, 0, 0]), /Invalid SDL text texture action or ticket/);
+    await assert.rejects(stream.request(89, [0, -1, 0, 0, 0, 0, 0, 0, 0, 0]), /Invalid SDL text texture action or ticket/);
+    assert.deepEqual(await stream.request(88, payload), [7]);
+    assert.deepEqual(await stream.request(89, [0, 7, 0, 0, 0, 0, 0, 0, 0, 0]), [7, -8, 3]);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

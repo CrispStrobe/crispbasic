@@ -1242,6 +1242,15 @@ The pinned browser interpreter's `SYS("TTF_SizeUTF8")` probe still
 returns zero. The compiled statement uses a dedicated renderer request.
 [SDL text preparation](docs/compiled-graphics-abi.md#sdl-text-preparation-revision-23-operations-8687)
 
+Revision 24 supports the named `TTF_RenderUTF8_Blended` and
+`TTF_RenderUTF8_Shaded` forms with the active font. The renderer returns
+a surface ticket. `SDL_CreateTextureFromSurface`, `SDL_QueryTexture`,
+`SDL_SetTextureBlendMode`, `SDL_RenderCopy`, `SDL_FreeSurface` and
+`SDL_DestroyTexture` use the corresponding renderer tickets and copy
+BASIC rectangle fields by value. These forms let unchanged SDLIDE
+emit C for both browser targets.
+[SDL text surfaces and textures](docs/compiled-graphics-abi.md#sdl-text-surfaces-and-textures-revision-24-operations-8889)
+
 Compiled code may save the four cursor references
 `^@vdu.l.x%`, `^@vdu.l.y%`, `^@vdu.c.x%` and `^@vdu.c.y%`
 in integer variables and access them through word indirection.
