@@ -439,6 +439,30 @@ IF POS
 PRINT ;(TINT(20,20)<>0);":";(TINT(248,248)=0)
 END
 `);
+const scriptPreparationFixture = 'sdlide-script-preparation';
+sources.set(scriptPreparationFixture, `MODE 8
+SYS "SDL_ComposeCustomBlendMode",8,4,1,1,2,1,@memhdc% TO mode%
+SYS "SDL_ComposeCustomBlendMode",2,1,1,2,1,1 TO standard%%
+PRINT ;~mode%;":";standard%%
+IF POS
+@vdu.l.x%=31 : @vdu.c.y%=42
+x%%=^@vdu.l.x% : y%%=^@vdu.c.y%
+first%=!x%% : !x%%+=7 : !y%%=19
+saved%=@vdu%!64 : @vdu%!64=&010203FE
+PRINT ;first%;":";@vdu.l.x%;":";!y%%;":";@vdu%?64
+@vdu%!64=saved%
+w%=11 : h%=22
+SYS "TTF_SizeUTF8",@vdu.hf%,"missing",^w%,^h% TO status%
+PRINT ;status%;":";w%;":";h%
+SYS "TTF_SizeUTF8",@vdu.hf%,"missing",^unsetWidth%,^unsetHeight% TO status%
+PRINT ;status%;":";unsetWidth%;":";unsetHeight%
+*FONT "/workspace/snapshot.ttf",17
+@vdu.m.c& OR= &80
+text$="Wig"+CHR$195+CHR$169
+SYS "TTF_SizeUTF8",@vdu.hf%,text$,^w%,^h%,@memhdc% TO status%
+PRINT ;status%;":";w%;":";h%
+END
+`);
 sources.set('display-transform', `MODE 8
 MOUSE ON
 @ox%=0 : @oy%=0
@@ -670,7 +694,7 @@ document.getElementById('start').onclick=async()=>{
   const workspace=child ? {'touchide/template.bbc':child,'touchide/child.bbc':Uint8Array.of(0),
     'touchide/missing.bbc':child,'touchide/bad.bbc':Uint8Array.of(5,10,0)} :
     fixture==='${runFixture}' ? {'run-child.bbc':new Uint8Array(await(await fetch('/run-child.bbc')).arrayBuffer())} :
-    fixture==='${vduSnapshotFixture}' ? {'snapshot.ttf':new Uint8Array(await(await fetch('/snapshot.ttf')).arrayBuffer())} : undefined;
+    (fixture==='${vduSnapshotFixture}' || fixture==='${scriptPreparationFixture}') ? {'snapshot.ttf':new Uint8Array(await(await fetch('/snapshot.ttf')).arrayBuffer())} : undefined;
   window.workspace=workspace;
   if(reference){
    const program=new Uint8Array(await(await fetch('/source/'+fixture+'.bas')).arrayBuffer());
@@ -751,6 +775,9 @@ before(async () => {
         GRAPHICS_OPERATIONS.VDU_REGION_GET, GRAPHICS_OPERATIONS.VDU_REGION_SET, GRAPHICS_OPERATIONS.VDU_RESOURCE
     ]);
     assert.deepEqual(runtime.capabilities.compiledGraphics.vduOriginOffsets, [0, 4]);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.textPreparationOperations, [
+        GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE, GRAPHICS_OPERATIONS.FONT_SIZE_UTF8
+    ]);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -784,8 +811,19 @@ before(async () => {
     if (sortlibBytes) routes.set('/sortlib.bbc', [sortlibBytes, 'application/octet-stream']);
     if (vduSnapshotFont) routes.set('/snapshot.ttf', [vduSnapshotFont, 'application/octet-stream']);
     for (const [name, source] of sources) {
-        const referenceSource = name === vduSnapshotFixture ? source
-            .replace('REM Reference closes its temporary font here', '*FONT') : source;
+        let referenceSource = source;
+        if (name === vduSnapshotFixture)
+            referenceSource = source.replace('REM Reference closes its temporary font here', '*FONT');
+        if (name === scriptPreparationFixture) {
+            // The pinned browser exports no TTF_SizeUTF8 SYS entry. WIDTH in
+            // UTF-8 mode and the character cell height use the same font.
+            referenceSource = source
+                .replace('SYS "TTF_SizeUTF8",@vdu.hf%,"missing",^w%,^h% TO status%', 'status%=-1')
+                .replace('SYS "TTF_SizeUTF8",@vdu.hf%,"missing",^unsetWidth%,^unsetHeight% TO status%',
+                    'status%=-1 : unsetWidth%=0 : unsetHeight%=0')
+                .replace('SYS "TTF_SizeUTF8",@vdu.hf%,text$,^w%,^h%,@memhdc% TO status%',
+                    'status%=0 : w%=WIDTH(text$) DIV 2 : h%=@char.y%');
+        }
         routes.set('/source/' + name + '.bas',
             [Buffer.from(prepareSource(referenceSource).numberedSource, 'latin1'), 'application/octet-stream']);
     }
@@ -1536,6 +1574,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             [[1, 17, 1], [0, 65, 1]]);
         record.vduRegions = {output: regionOutput};
         released(await bounded(regions.evaluate(() => disposeDisplay()), 'VDU region display disposal'), vduRegionFixture);
+
+        const scriptReference = await open(t, scriptPreparationFixture, {reference: true});
+        const expectedScript = await finished(scriptReference);
+        const scriptOutput = Buffer.from(expectedScript.stdout).toString('latin1');
+        assert.equal(expectedScript.exitCode, 0, scriptOutput);
+        assert.match(scriptOutput, /2110481:0\r\n31:38:19:254\r\n-1:11:22\r\n-1:0:0\r\n0:[1-9][0-9]*:[1-9][0-9]*\r\n$/);
+        await bounded(scriptReference.evaluate(() => disposeDisplay()), 'script preparation reference disposal');
+
+        const script = await open(t, scriptPreparationFixture);
+        await script.evaluate(target => run(target), target);
+        const actualScript = await finished(script);
+        assert.equal(actualScript.exitCode, 0);
+        assert.deepEqual(actualScript.stdout, expectedScript.stdout);
+        const blendModes = actualScript.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE);
+        assert.deepEqual(blendModes.map(({results}) => results[0]), [0x2110481, 0]);
+        const sizes = actualScript.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.FONT_SIZE_UTF8);
+        assert.deepEqual(sizes.slice(0, 2).map(({results}) => results), [[-1, 0, 0], [-1, 0, 0]]);
+        assert.deepEqual(Array.from(sizes[2].args), Array.from(Buffer.from('Wigé', 'utf8')));
+        assert.equal(sizes[2].results[0], 0);
+        record.scriptPreparation = {output: scriptOutput};
+        released(await bounded(script.evaluate(() => disposeDisplay()), 'script preparation display disposal'), scriptPreparationFixture);
     });
 
     verify(`${target} ${keyQueueCase}`, async (record, t) => {

@@ -280,10 +280,14 @@ palette and clipping rectangle contents and supports detaching both
 VDU resources. Both WASM targets compile the linked dialog library's
 packed allocations and indirect callback calls. Revision 22 reads
 `@vdu%!0` and `@vdu%!4` for the dialog mouse handler, and browser array
-handles support list-box data, column widths and selection state. The
-unchanged SDLIDE now reaches `lib/script.bbc:14` at
-`SDL_ComposeCustomBlendMode`. The library also needs TrueType sizing
-and drawing, texture blending and renderer-owned resource lifetimes.
+handles support list-box data, column widths and selection state.
+Revision 23 composes blend modes and measures text using the active
+TrueType font. Compiled word accesses through saved cursor references
+use the existing VDU field requests. The unchanged SDLIDE now reaches
+`SDL_CreateTextureFromSurface` at `lib/script.bbc:52`. Its script path
+still needs renderer-owned glyph surfaces and textures, clipped copies,
+and font script and direction support. The pinned browser interpreter's
+`SYS` lookup returns zero for the TrueType rendering and shaping calls.
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound

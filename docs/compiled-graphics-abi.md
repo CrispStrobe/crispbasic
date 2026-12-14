@@ -114,8 +114,9 @@ Revision 19 adds scoped character dimensions at 81.
 Revision 20 adds whole VDU snapshots at 82.
 Revision 21 adds palette and clipping rectangle copies and VDU resource controls at 83–85.
 Revision 22 extends operation 64 to read the graphics origin.
+Revision 23 adds blend mode composition and font sizing at 86 and 87.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 22.
+and `_crisp_sdl_request_revision()` returns 23.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -978,3 +979,19 @@ SYS "SDL_memcpy", @hpal%, pal{}, 64
 
 A transfer requires a BASIC structure containing one one-dimensional
 `%` array of the exact size shown. Renderer addresses stay inside SDL.
+
+## SDL text preparation (revision 23, operations 86–87)
+
+Operation 86 accepts the six SDL blend factors and operations in
+`SDL_ComposeCustomBlendMode` order and returns the composed word.
+The compiled BASIC statement accepts an optional `@memhdc%` marker and
+`TO` destination. A `%%` destination preserves the unsigned word.
+
+Operation 87 measures a UTF-8 byte payload using the renderer's active
+TrueType font. It accepts at most 65,534 bytes without embedded NULs.
+The renderer appends the terminator and calls `TTF_SizeUTF8` on its GUI
+thread. The reply contains status, width and height in pixels. Status
+zero carries both dimensions, and failure carries two zero words.
+The compiled BASIC statement takes `@vdu.hf%` and two `^scalar%` outputs,
+and updates the outputs on success. A missing active font returns
+status −1. The renderer keeps the font address in its own memory.

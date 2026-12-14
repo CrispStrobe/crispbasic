@@ -1234,6 +1234,20 @@ Revision 22 supports reading `@vdu%!0` and `@vdu%!4` for the
 graphics origin in the SDLIDE dialog mouse handler.
 [Window and VDU fields](docs/compiled-graphics-abi.md#sdl-web-window-controls-and-vdu-fields-revision-10-operations-6265)
 
+Revision 23 admits the six SDL blend arguments to
+`SYS "SDL_ComposeCustomBlendMode"` and the active-font form of
+`SYS "TTF_SizeUTF8", @vdu.hf%, text$, ^width%, ^height%`.
+The sizing form accepts `TO status%` and copies dimensions on success.
+The pinned browser interpreter's `SYS("TTF_SizeUTF8")` probe still
+returns zero. The compiled statement uses a dedicated renderer request.
+[SDL text preparation](docs/compiled-graphics-abi.md#sdl-text-preparation-revision-23-operations-8687)
+
+Compiled code may save the four cursor references
+`^@vdu.l.x%`, `^@vdu.l.y%`, `^@vdu.c.x%` and `^@vdu.c.y%`
+in integer variables and access them through word indirection.
+Those references route through the VDU field mailbox. A
+read of `@vdu%?64` returns the graphics colour word's low byte.
+
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.
 [Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)

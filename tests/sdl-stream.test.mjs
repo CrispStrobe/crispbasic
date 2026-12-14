@@ -434,6 +434,22 @@ test('SDL graphics origin VDU fields require revision 22 and are read-only', asy
     await stream.dispose();
 });
 
+test('SDL text preparation checks revision, blend arity and NUL-free font text', async () => {
+    const old = requestFixture({revision: 22}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(86, [8, 4, 1, 1, 2, 1]), {code: 'unsupported-runtime'});
+    await assert.rejects(oldStream.request(87, Uint8Array.of(65)), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 23}), stream = await createSDLStream(f.options);
+    await assert.rejects(stream.request(86, [8, 4, 1, 1, 2]), TypeError);
+    await assert.rejects(stream.request(87, Uint8Array.of(65, 0)), /without embedded NULs/);
+    await assert.rejects(stream.request(87, new Uint8Array(65535)), /65534 bytes/);
+    assert.deepEqual(await stream.request(86, [8, 4, 1, 1, 2, 1]), [7]);
+    assert.deepEqual(await stream.request(87, Uint8Array.of(0xc3, 0xa9)), [7, -8, 3]);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

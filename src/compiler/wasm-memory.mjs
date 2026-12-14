@@ -661,13 +661,24 @@ static void cb_wasm_descriptor_poke(int64_t address, int32_t word) {
 `;
 }
 
-export function wasmWordRuntime(directory, descriptors, infix, stringViews) {
+export function wasmWordRuntime(directory, descriptors, infix, stringViews, vduCursor) {
     return String.raw`
 ${infix ? String.raw`static int64_t cb_wasm_displace(int64_t base, int64_t offset) {
     if ((offset > 0 && base > INT64_MAX - offset) ||
         (offset < 0 && base < INT64_MIN - offset))
         cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
     return base + offset;
+}
+` : ''}${vduCursor ? String.raw`
+#define CB_WASM_VDU_CURSOR_BASE INT64_C(0x10200)
+static int32_t cb_wasm_vdu_cursor_offset(int64_t address) {
+    switch (address) {
+        case CB_WASM_VDU_CURSOR_BASE + 8: return 8;
+        case CB_WASM_VDU_CURSOR_BASE + 12: return 12;
+        case CB_WASM_VDU_CURSOR_BASE + 48: return 48;
+        case CB_WASM_VDU_CURSOR_BASE + 52: return 52;
+        default: return -1;
+    }
 }
 ` : ''}static cb_var *cb_raw_static_binding(int index);
 static cb_var *cb_wasm_static_word(int64_t address) {
@@ -677,7 +688,13 @@ static cb_var *cb_wasm_static_word(int64_t address) {
 }
 static cb_value cb_wasm_word_peek(int64_t address) {
     if (address == 332) return cb_integer_value(CB_WASM_ACCUMULATOR);
-${stringViews ? `    if (address >= CB_WASM_STRING_VIEW_BASE) return cb_wasm_string_view_read(address, 4);
+${vduCursor ? `    const int32_t offset = cb_wasm_vdu_cursor_offset(address);
+    if (offset >= 0) {
+        int32_t result = 0;
+        cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_FIELD_GET}, &offset, 1, &result, 1);
+        return cb_integer_value(result);
+    }
+` : ''}${stringViews ? `    if (address >= CB_WASM_STRING_VIEW_BASE) return cb_wasm_string_view_read(address, 4);
 ` : ''}${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) return cb_wasm_descriptor_peek(address);
 ` : ''}${directory ? String.raw`    if (address == CB_WASM_DIRECTORY_DESCRIPTOR || address == CB_WASM_DIRECTORY_DESCRIPTOR + 4) {
         cb_wasm_directory_init();
@@ -688,7 +705,13 @@ ${stringViews ? `    if (address >= CB_WASM_STRING_VIEW_BASE) return cb_wasm_str
 static void cb_wasm_word_poke(int64_t address, cb_value value) {
     if (address == 332) cb_fail("the WASM accumulator pointer is read-only");
     if (value.string) cb_fail("type mismatch in assignment");
-${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) {
+${vduCursor ? `    const int32_t offset = cb_wasm_vdu_cursor_offset(address);
+    if (offset >= 0) {
+        const int32_t arguments[2] = {offset, cb_as_int32(value)};
+        cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_FIELD_SET}, arguments, 2, NULL, 0);
+        return;
+    }
+` : ''}${descriptors ? `    if (address >= CB_WASM_DESCRIPTOR_BASE) {
         cb_var checked = {1, 0, {0}};
         cb_set(&checked, value);
         cb_wasm_descriptor_poke(address, (int32_t)checked.value.whole);

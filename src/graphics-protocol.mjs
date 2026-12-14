@@ -2,8 +2,8 @@
 // Append-only operation revisions of the compiled graphics ABI. No DOM, Node
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
-export const GRAPHICS_ABI_REVISION = 22;
-export const SDL_WEB_MAILBOX_REVISION = 22;
+export const GRAPHICS_ABI_REVISION = 23;
+export const SDL_WEB_MAILBOX_REVISION = 23;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -67,7 +67,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // Revision 20: capture, restore or release the renderer's VDU state.
     VDU_SNAPSHOT: 82,
     // Revision 21: copy the message-box palette and clipping rectangle.
-    VDU_REGION_GET: 83, VDU_REGION_SET: 84, VDU_RESOURCE: 85
+    VDU_REGION_GET: 83, VDU_REGION_SET: 84, VDU_RESOURCE: 85,
+    // Revision 23: SDL blend mode composition and sizing with the active font.
+    COMPOSE_BLEND_MODE: 86, FONT_SIZE_UTF8: 87
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -89,6 +91,7 @@ const webKeyQueueCounts = {78: [1, 1], 79: [1, 0]};
 const webMetricScopeCounts = {81: [2, 1]};
 const webVduSnapshotCounts = {82: [2, 1]};
 const webVduRegionCounts = {83: [2, 4], 84: [null, 1], 85: [2, 1]};
+const webTextPreparationCounts = {86: [6, 1], 87: [null, 3]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -97,6 +100,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webTextPreparationCounts[operation]) return 23;
     if (webVduRegionCounts[operation]) return 21;
     if (webVduSnapshotCounts[operation]) return 20;
     if (webMetricScopeCounts[operation]) return 19;
@@ -134,14 +138,14 @@ export function graphicsOperation(operation) {
         !displayTransformCounts[operation] && !webDisplayCounts[operation] && !webStartupCounts[operation] &&
         !webRevision13Counts[operation] && !webCaptureCounts[operation] && !webWindowMatchCounts[operation] &&
         !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation] && !webVduSnapshotCounts[operation] &&
-        !webVduRegionCounts[operation]))
+        !webVduRegionCounts[operation] && !webTextPreparationCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
         webDisplayCounts[operation] ?? webStartupCounts[operation] ?? webRevision13Counts[operation] ??
         webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ??
         webMetricScopeCounts[operation] ?? webVduSnapshotCounts[operation] ?? webVduRegionCounts[operation] ??
-        counts[operation - 1];
+        webTextPreparationCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.
@@ -151,6 +155,7 @@ export function graphicsOperation(operation) {
             : operation === GRAPHICS_OPERATIONS.WEB_RUN ? 255
             : operation === GRAPHICS_OPERATIONS.WEB_OPEN_URL ? 4096
             : operation === GRAPHICS_OPERATIONS.VDU_REGION_SET ? 65
+            : operation === GRAPHICS_OPERATIONS.FONT_SIZE_UTF8 ? 65534
             : operation === GRAPHICS_OPERATIONS.MEMORY_WRITE ? 8 + MAX_GRAPHICS_MEMORY_WRITE : MAX_GRAPHICS_TEXT_BYTES} : {})};
 }
 /** Validate the count before touching a guest pointer or allocating a copy. */
@@ -205,6 +210,8 @@ export function graphicsArguments(operation, values) {
     if (operation === GRAPHICS_OPERATIONS.VDU_REGION_SET &&
         !((snapshot[0] === 0 && snapshot.length === 65) || (snapshot[0] === 1 && snapshot.length === 17)))
         throw new RangeError('Invalid SDL VDU region payload');
+    if (operation === GRAPHICS_OPERATIONS.FONT_SIZE_UTF8 && snapshot.includes(0))
+        throw new RangeError('SDL font measurement requires UTF-8 bytes without embedded NULs');
     return Uint8Array.from(snapshot);
 }
 

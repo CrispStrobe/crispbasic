@@ -734,7 +734,7 @@ function expressionTypes(node, functionTypes = null) {
     if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
         'graphics-width', 'file-open', 'file-query', 'memory-value',
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
+        'struct-member-address', 'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
         'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
         'web-vdu-resource',
         'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
@@ -1631,6 +1631,11 @@ class Parser {
             this.webGraphics(t, operation);
             return {kind: 'web-vdu-field', type, offset, operation, t, endLine: this.tokens[this.i - 1].line};
         }
+        if (type === 1 && offset === 64) {
+            const field = this.webVduField(offset, 4, t);
+            return {kind: 'binary', op: 'AND', left: field, right: {kind: 'number', value: '255', t}, t,
+                endLine: field.endLine};
+        }
         const status = type === 1 && webVduStatusOffset(offset);
         if (!status && webVduFieldWidth(offset) !== type)
             this.error('this VDU field is outside the SDL web mailbox', t, 'unsupported-system-variable');
@@ -1717,6 +1722,10 @@ class Parser {
             this.hasWebOpenURL = true;
             this.webGraphics(t, GRAPHICS_OPERATIONS.WEB_OPEN_URL);
             return {kind: 'web-open-url', value: call.left.right, t};
+        }
+        if (this.wasmTarget && !this.guest && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
+            if (first.value === 'SDL_ComposeCustomBlendMode') return this.webBlendModeSys(t, first.value);
+            if (first.value === 'TTF_SizeUTF8') return this.webFontSizeSys(t, first.value);
         }
         if (this.wasmTarget && first.kind === 'string' && wasmMissingSysSymbol(first.value) &&
             this.sysNameEnd(this.tokens[this.i + 1])) {
@@ -1896,6 +1905,48 @@ class Parser {
         const operation = GRAPHICS_OPERATIONS.MOUSE_CAPTURE;
         this.webGraphics(t, operation);
         return {kind: 'graphics-command', operation, args: [value], variables, unsignedWide: gui, t, endLine};
+    }
+    webBlendModeSys(t, name) {
+        this.i++;
+        const args = Array.from({length: 6}, () => {
+            this.expect(',');
+            return this.expression();
+        });
+        if (this.take(',')) this.webSysMarker('@memhdc%', name);
+        const variables = this.sysDestination(name);
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        const operation = GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE;
+        this.webGraphics(t, operation);
+        return {kind: 'graphics-command', operation, args, variables, unsignedWide: true,
+            t, endLine: this.tokens[this.i - 1].line};
+    }
+    webFontSizeSys(t, name) {
+        this.i++;
+        this.expect(',');
+        if (this.token.kind !== 'sysvar' || this.token.value !== '@vdu')
+            this.error(`SYS "${name}" requires the active @vdu.hf% font`, this.token, 'unsupported-sys-call');
+        const font = this.vduVariable(this.token);
+        if (font.kind !== 'web-vdu-resource' || font.resource !== 0)
+            this.error(`SYS "${name}" requires the active @vdu.hf% font`, font.t, 'unsupported-sys-call');
+        this.expect(',');
+        const text = this.expression();
+        const outputs = Array.from({length: 2}, () => {
+            this.expect(',');
+            this.expect('^');
+            const variable = this.variable();
+            if (variable.kind !== 'variable' || variable.indices !== null || !/(?<!%)%$/.test(variable.name))
+                this.error(`SYS "${name}" needs two scalar % outputs passed with ^`, variable.t, 'unsupported-sys-call');
+            return variable;
+        });
+        if (this.take(',')) this.webSysMarker('@memhdc%', name);
+        const [status] = this.sysDestination(name);
+        if (!this.endStatement())
+            this.error(`unexpected argument to SYS "${name}"`, this.token, 'unsupported-sys-call');
+        const operation = GRAPHICS_OPERATIONS.FONT_SIZE_UTF8;
+        this.webGraphics(t, operation);
+        return {kind: 'web-font-size', operation, text, outputs, status, t,
+            endLine: this.tokens[this.i - 1].line};
     }
     webStartupSys(t, first, operation) {
         this.i++;
@@ -2134,6 +2185,12 @@ class Parser {
             // ^@vdu.l.x%: the member's renderer address.
             this.i++;
             const node = this.vduVariable(this.token);
+            if (this.wasmTarget && !this.guest && node.kind === 'web-vdu-field' &&
+                [8, 12, 48, 52].includes(node.offset)) {
+                this.hasWasmStaticWords = true;
+                this.hasWasmVduCursor = true;
+                return {kind: 'wasm-vdu-cursor', offset: node.offset, t, endLine: node.endLine};
+            }
             if (node.kind !== 'raw-peek')
                 this.error(`^ of a whole system structure is the address of its descriptor in the interpreter's variable list`, t, 'unsupported-system-variable');
             return {...node.address, t};
@@ -4815,6 +4872,8 @@ class Generator {
                 return this.temp(`cb_get(${this.pointer(e, {readArray: true})})`);
             case 'memory-value':
                 return this.temp(`cb_integer_value(${e.name === 'PAGE' ? 'cb_memory_page()' : 'cb_memory_himem_value()'})`);
+            case 'wasm-vdu-cursor':
+                return this.temp(`cb_integer_value(CB_WASM_VDU_CURSOR_BASE + ${e.offset})`);
             case 'wasm-array-pointer':
                 return this.temp(`cb_integer_value(cb_wasm_ptr_array(&${this.name(e.array)}))`);
             case 'wasm-static-address':
@@ -5853,6 +5912,26 @@ class Generator {
                 this.emit(`cb_release(${this.expression(s.value)});`);
                 this.sourceLine(s.t.line);
                 this.emit(`cb_basic_error(255, cb_string_value((const unsigned char *)${cstring(message)}, ${message.length}));`);
+                break;
+            }
+            case 'web-font-size': {
+                const value = this.expression(s.text);
+                const text = this.fresh('font_text'), result = this.fresh('font_size');
+                this.emit(`cb_string *${text} = cb_text(${value});`);
+                this.emit(`if (${text}->length > 65534u || memchr(${text}->data, 0, ${text}->length)) cb_fail("TTF_SizeUTF8 requires at most 65534 bytes without embedded NULs");`);
+                const outputs = s.outputs.map(variable => this.pointer(variable));
+                for (const target of outputs) this.emit(`cb_ensure(${target});`);
+                this.emit(`int32_t ${result}[3] = {0};`);
+                this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
+                this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${text}->data, (int32_t)${text}->length, ${result}, 3);`);
+                this.emit(`cb_release(${value});`);
+                this.emit(`if (${result}[0] == 0) {`);
+                this.indent++;
+                for (const [index, target] of outputs.entries())
+                    this.emit(`cb_set(${target}, cb_integer_value(${result}[${index + 1}]));`);
+                this.indent--;
+                this.emit('}');
+                if (s.status) this.emit(`cb_set(${this.pointer(s.status)}, cb_integer_value(${result}[0]));`);
                 break;
             }
             case 'graphics-command': {
@@ -7727,7 +7806,7 @@ typedef long double cb_real;
             (parser.hasWasmArrayBindings ? '\n' + wasmArrayBindingRuntime : '') +
             (parser.hasWasmArrayDescriptors ? '\n' + wasmArrayDescriptorRuntime(generator.hasWasmStringWrites) : '') +
             (parser.hasWasmStaticWords ? '\n' + wasmWordRuntime(parser.hasWasmDirectoryMemory,
-                parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords, parser.hasWasmStringViews) : '') +
+                parser.hasWasmArrayDescriptors, parser.hasWasmInfixWords, parser.hasWasmStringViews, parser.hasWasmVduCursor) : '') +
             (parser.hasWebPalette ? '\n' + wasmPaletteRuntime : '') +
             (parser.hasWasmAccumulatorLocals ? '\n' + wasmAccumulatorLocalsRuntime : '') +
             (parser.hasChain ? '\n' + chainRuntime(wasmTarget, parser.hasWasmDirectoryMemory) : '') +

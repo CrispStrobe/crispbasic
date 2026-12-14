@@ -90,6 +90,16 @@ static void SDL_CloseAudioDevice(SDL_AudioDeviceID device) {
     (void)device;
     abort();
 }
+static int SDL_ComposeCustomBlendMode(int source, int destination, int operation,
+        int source_alpha, int destination_alpha, int alpha_operation) {
+    (void)source; (void)destination; (void)operation;
+    (void)source_alpha; (void)destination_alpha; (void)alpha_operation;
+    abort();
+}
+static int TTF_SizeUTF8(TTF_Font *font, const char *text, int *width, int *height) {
+    (void)font; (void)text; (void)width; (void)height;
+    abort();
+}
 static void TTF_CloseFont(TTF_Font *font) {
     assert(font->closes == 0);
     ++font->closes;

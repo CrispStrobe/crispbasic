@@ -285,6 +285,16 @@ static int crisp_vdu_resource_on_gui(int resource, int detach) {
     }
     return 1;
 }
+static void crisp_font_size_on_gui(void) {
+    int32_t *r = crisp_request_buffer + 16;
+    TTF_Font *font = crisp_vdu_font();
+    int width = 0, height = 0;
+    r[0] = font ? TTF_SizeUTF8(font, (const char *)crisp_request_bytes, &width, &height) : -1;
+    if (r[0] == 0) {
+        r[1] = width;
+        r[2] = height;
+    }
+}
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
@@ -592,6 +602,12 @@ static void crisp_request_run(void) {
             r[0] = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_III,
                 (void *)crisp_vdu_resource_on_gui, a[0], a[1]);
             break;
+        case 86:
+            r[0] = (int32_t)SDL_ComposeCustomBlendMode(a[0], a[1], a[2], a[3], a[4], a[5]);
+            break;
+        case 87:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_font_size_on_gui);
+            break;
         case 23:
             if (a[0] >= 1 && a[0] <= 5) __atomic_store_n(&CRISP_SDL_TRAP(a[0]), a[1], __ATOMIC_SEQ_CST);
             break;
@@ -717,7 +733,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 22; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 23; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -789,6 +805,11 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
     } else if (operation == 85) {
         if (arguments != 2 || results != 1 || crisp_request_buffer[0] < 0 || crisp_request_buffer[0] > 1 ||
             crisp_request_buffer[1] < 0 || crisp_request_buffer[1] > 1) return -1;
+    } else if (operation == 86) {
+        if (arguments != 6 || results != 1) return -1;
+    } else if (operation == 87) {
+        if (arguments < 0 || arguments > 65534 || results != 3 ||
+            memchr(crisp_request_bytes, 0, (size_t)arguments)) return -1;
     } else if (operation == 62 || operation == 63) {
         if (arguments != (operation == 63) || results != 1) return -1;
     } else if (operation == 64 || operation == 65 || operation == 77) {
@@ -818,7 +839,7 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
         __atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE) || crisp_request_cancelled()) return 0;
     crisp_request_operation = (uint32_t)operation;
     if (operation == 16 || operation == 20 || operation == 40 || operation == 42 ||
-            operation == 66 || operation == 67 || operation == 69 || operation == 84) {
+            operation == 66 || operation == 67 || operation == 69 || operation == 84 || operation == 87) {
         crisp_request_length = (uint32_t)arguments;
         memset(crisp_request_bytes + crisp_request_length, 0, 4);
     }
