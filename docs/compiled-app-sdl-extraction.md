@@ -8,8 +8,8 @@ and join before renderer destruction. **CBAPP-01b.2a** now adds provider-owned
 keyboard state and cancellable GET/INKEY/WAIT, with
 [headless input evidence](../validation/compiled-app-sdl-input-20261213/README.md).
 This document retains the original renderer extraction rationale and records
-the added input source boundary. Physical keyboard/layout/IME behavior, line
-INPUT, physical mouse devices, audio, reusable instances and graphical package
+the added input source boundary. Physical keyboard/layout/IME behavior,
+physical mouse devices, audio, reusable instances and graphical package
 delivery remain separate work.
 
 ## Checked source boundary
@@ -101,7 +101,7 @@ and SDL event-to-byte mappings into separately owned state. It retains the
 upstream copyright/Zlib notice and marks the adapted code; the new queue and
 ownership code is BSD-3-Clause. The builder hashes and snapshots this source
 and its header, compiles a separate input object, and records the input license
-and behavior under provider `sdl2-renderer-input-v2`.
+and behavior under provider `sdl2-renderer-input-v3`.
 
 The source inventory for this adaptation and its independent comparison is:
 
@@ -124,8 +124,8 @@ It preserves SDL UTF-8 text bytes and the reference's control/function/navigatio
 key mappings. Provider-owned held-key state uses the complete negative INKEY
 table, including paired modifiers and the three mouse-button queries; focus
 loss clears that state. Negative INKEY identity values `-129..-255`
-return 115. GET/INKEY queue reads remain separate from byte-stream INPUT,
-which is still refused by this provider.
+return 115. GET/INKEY queue reads remain separate from the committed byte
+stream supplied by the line editor below.
 
 The main-thread mailbox services timed or blocked requests incrementally while
 continuing to pump SDL events. It retains borrowed request buffers until a
@@ -168,9 +168,36 @@ original visibility. The direct callback ABI already defines all four
 operations. Only request 5 accepts three results. The development launcher
 can inject a close during any of these pending requests.
 
+## Line editor source boundary
+
+[`line-input.c`](../sdl/app/line-input.c) adapts the pinned `bbcmos.c` `osline`
+algorithm into a bounded, allocation-free state machine. It retains the
+upstream Zlib notice, and independently owned state/callbacks use BSD-3-Clause.
+The provider owns editing and echo; generated BASIC owns field parsing,
+prompts and final CR/LF output. `copkey_` from the linked renderer toggles
+Insert/overtype state and its cursor. Screen-copy/history and clipboard
+commands explicitly fail outside the admitted subset.
+
+The [differential harness](../tests/compiled-app-sdl-line-map.test.mjs)
+extracts `osline`, cursor handling and VDU framing from independently
+hash-verified pinned source. It compares all echoed and committed bytes
+and mode flags, including insertion, deletion, UTF-8 byte stepping and the
+255-byte limit, under AddressSanitizer and UndefinedBehaviorSanitizer.
+The [SDL integration suite](../tests/compiled-app-sdl-line-input.test.mjs)
+compares real compiled applications with the pinned interpreter and verifies
+pending-read shutdown through the real SDL event queue.
+
+The original host/control tables remain ABI 1. The separate optional input
+table and `crispbasic_app_run_with_input` entry distinguish byte success,
+EOF, Escape and provider failure. Main-thread editor state survives a blocked
+worker callback until it returns or is cancelled; the worker joins before
+that state is destroyed. Capture identity `-1` records byte reads separately
+from graphics operations. These changes do not link the full interpreter's
+input module, allocate a second BASIC runtime, or qualify reusable instances.
+
 ## Audio follow-up
 
-CBAPP-01b.2b still needs BBC sound and line input.
+CBAPP-01b.2b.3 still needs BBC sound and device acceptance.
 Pinned `bbcmos.c` contains the noise/frequency/amplitude/harmonic tables and
 `envel`, `sound`, `quiet`, `note`, `tone` and `stick`. Its startup initializes
 waveforms, stereo mix and default tempo; `bbcsdl.c` owns the device callback

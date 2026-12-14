@@ -2,6 +2,27 @@
 
 This history covers the compiler, runtime and delivery work recorded through 14 December 2026. The [last full pre-rewrite plan](https://github.com/CrispStrobe/crispbasic/blob/ccaeacb33b3610d4c0a4e92fe5e4c0e9eb34365e/PLAN.md) preserves the original task descriptions, interim failures, individual source revisions, qualification runs and links to evidence branches. [PLAN.md](PLAN.md) tracks outstanding work.
 
+## Compiled SDL line input on 14 December 2026
+
+The [Linux development host](docs/compiled-app-sdl.md#line-input) now services
+INPUT and INPUT LINE through an owned, bounded editor on the display thread.
+It commits at most 255 bytes and preserves pinned editing/redraw behavior.
+The generated program retains prompts, field parsing and final CR/LF output.
+The [form example](examples/compiler/compiled-app-line-input.bas) combines
+edited text, numeric input and generated graphical output.
+
+The optional `crispbasic_app_input` table and
+`crispbasic_app_run_with_input` entry distinguish byte success, EOF, Escape
+and failure while retaining the original host and control ABI 1 layouts and
+behavior. Cancellation takes precedence over input status; pending reads
+release their borrowed buffers before worker join and renderer destruction.
+The provider receipt identifies `sdl2-renderer-input-v3` and the input ABI.
+
+The [qualification record](validation/compiled-app-sdl-line-input-20261214/README.md)
+links independent pinned editor comparisons and real compiled/interpreted
+SDL executions. History, screen copy, clipboard commands, physical IME and
+device behavior, audio and distributable packages remain open.
+
 ## Compiled SDL mouse input on 14 December 2026
 
 [The Linux x64 host](docs/compiled-app-sdl.md#mouse-coordinates-and-cursor-control)

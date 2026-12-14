@@ -175,7 +175,7 @@ verify('the shipped paint example relocates, samples the mouse and closes with i
     const actual = await run(app, 'close-paint', 130, ['--close-on-request', '6']);
     assert.equal(record.productionExecutableSha256, record.executedExecutableSha256);
     assert.equal(record.testHook, false);
-    assert.equal(record.build.provider, 'sdl2-renderer-input-v2');
+    assert.equal(record.build.provider, 'sdl2-renderer-input-v3');
     assert.ok(record.build.localInputs.some(file => file.path === 'sdl/app/mouse.h'));
     assert.match(actual.text, /Left draws\. Right erases/);
     assert.deepEqual(actual.requests.map(({operation, args}) => [operation, ...args]),

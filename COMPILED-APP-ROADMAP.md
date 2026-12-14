@@ -39,7 +39,9 @@ physical desktop and distribution qualification remain open.
 CBAPP-01b.2a adds provider-owned keyboard state and cancellable GET/INKEY/WAIT,
 with independent pinned input/timing comparisons and synthetic SDL events.
 CBAPP-01b.2b.1 adds MOUSE, cursor control and resize-aware graphics
-coordinates. Physical input, line editing and sound remain open.
+coordinates. CBAPP-01b.2b.2 adds bounded line editing and a separate optional
+input status table for Escape without changing host/control ABI 1.
+Physical input, sound and the extended editor controls remain open.
 Consumer adoption and every complete CBAPP acceptance task below remain open. Existing
 implementations and observations in the next section are starting evidence,
 not completion of general app export.
@@ -206,7 +208,7 @@ descriptor and negative cases are consumed by both repositories.
       cancellation checks are recorded in the [execution evidence](validation/compiled-app-sdl-input-20261213/README.md).
       The ordinary executable has no test event-injection hook. Physical
       keyboard layouts, IME composition and real held-key/device behavior
-      remain separate acceptance; line INPUT is still refused.
+      remain separate acceptance; line INPUT is supplied by the next slice.
     - [ ] **CBAPP-01b.2b: mouse coordinates, cursor, line input and audio.**
       - [x] **CBAPP-01b.2b.1: mouse polling and cursor control.** The
         [Linux SDL provider](docs/compiled-app-sdl.md#mouse-coordinates-and-cursor-control)
@@ -217,9 +219,15 @@ descriptor and negative cases are consumed by both repositories.
         checks both transforms and the cursor aliases against pinned C.
         Physical devices, desktop cursor appearance and compositor restrictions
         still need separate qualification.
-      - [ ] **CBAPP-01b.2b.2: line editing.** Service byte-stream INPUT
-        through the provider queue. Compare prompts, editing, cancellation,
-        Escape and line termination with the pinned interpreter.
+      - [x] **CBAPP-01b.2b.2: bounded line editing.** Service INPUT and
+        INPUT LINE through the owned queue and a 255-byte display-thread
+        editor. Prompts, field parsing, edits, termination and Escape have
+        independent pinned reference comparisons; close wakes the borrowed
+        byte result before worker join. The separate optional input table
+        retains host/control ABI 1. [Form example](examples/compiler/compiled-app-line-input.bas)
+        and [execution evidence](validation/compiled-app-sdl-line-input-20261214/README.md).
+        History/screen-copy/clipboard commands fail explicitly; physical
+        input, IME composition and extended editor controls remain open.
       - [ ] **CBAPP-01b.2b.3: audio and device acceptance.** Own SOUND and
         ENVELOPE queues, wake blocked producers on close and compare PCM.
         Exercise the complete window, input and sound fixture on a real desktop.
@@ -237,8 +245,8 @@ descriptor and negative cases are consumed by both repositories.
 - [x] Link a renderer/readback program directly to the host and publish the
   exact linked-component inventory. `build-receipt.json`, `app.map`, program
   and executable symbols, ELF dependencies and resolved library hashes
-  accompany each development build. Line INPUT, audio and resources fail
-  admission. The provider handles keyboard, mouse and WAIT requests.
+  accompany each development build. Audio and resources fail
+  admission. The provider handles line input, keyboard, mouse and WAIT requests.
   Raw VDU services outside the renderer fail explicitly.
   This bounded profile does not qualify the wider input/sound fixture below.
 

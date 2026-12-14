@@ -7727,7 +7727,9 @@ typedef long double cb_real;
             ...(parser.graphicsToken || nativeApp ? {graphicsHostABI: 1, ...(enableNativeGraphics ? {graphicsTransport: nativeApp ? 'direct-c' : 'native-pipe'} : {})} : {}),
             ...(nativeApp ? {nativeApp: true, entry: 'crispbasic_app_run', appHostABI: 1, lifecycle: 'process-once',
                 appControl: {abi: 1, entry: 'crispbasic_app_run_controlled',
-                    cancellation: 'cooperative', cancelledStatus: -3}} : {}),
+                    cancellation: 'cooperative', cancelledStatus: -3},
+                appInput: {abi: 1, entry: 'crispbasic_app_run_with_input',
+                    byteStatus: 0, eofStatus: -1, escapeStatus: 17}} : {}),
             ...(debug ? {debugProtocol: 1} : {}),
             ...(parser.guest ? {assembler, assemblerABI: guestVersions[assembler]} : {}),
             ...(parser.memoryToken || parser.hasWasmStaticWords || parser.hasWasmDirectoryMemory ||

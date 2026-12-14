@@ -11,6 +11,10 @@
  * compiled worker before destroying this state. */
 int cb_sdl_renderer_init(const char *title, int software);
 int cb_sdl_renderer_write_byte(uint8_t byte);
+/* Line editor state stays on the display thread. The bitmask is declared in
+ * line-input.h; both functions fail if the renderer is not ready. */
+int cb_sdl_renderer_line_flags(void);
+int cb_sdl_renderer_line_insert(void);
 struct cb_sdl_input;
 void cb_sdl_renderer_resize(int width, int height);
 int cb_sdl_renderer_request(struct cb_sdl_input *input, int32_t operation,
