@@ -65,8 +65,10 @@ with matching sources, select part of its case name.
 CRISP_BASIC_SDL_INTERACTION_CASE='OS commands and host values' npm run test:sdl-interaction:browser
 ```
 
-The focused run writes a separate `sdl-interaction-<engine>-focused.json`
-receipt in `.build`. The hosted qualification requires the full case list.
+The focused run compiles or reuses only the WASM fixtures requested by the
+selected cases. It writes their build identities and test results to
+`sdl-interaction-<engine>-focused.json` in `.build`. The hosted qualification
+requires the full case list.
 
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).

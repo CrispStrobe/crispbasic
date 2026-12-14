@@ -374,7 +374,14 @@ routine slot and a definition value passed through a `RETURN` parameter.
 They also check that raising `HIMEM` discards handles to installed
 libraries and that a reinstalled library supplies fresh handles.
 
-Desktop launcher flags and debugger sessions remain separate.
+Desktop launcher flags remain separate. In headless Chromium, SDLIDE's
+`Debug Program` launched the browser child with the locked `sdldebug.bbc`
+and `memusage.bbc` libraries. The child exited with BASIC error 51. The
+debugger calls `SYS "malloc"` and the browser runtime exports `SDL_malloc`.
+A diagnostic copy using `SDL_malloc` reached the next boundary and stopped
+with `Assembler code is not supported in WebAssembly`. A browser debugger
+needs a replacement for the assembly callback and a way to exchange the
+debugger's command and status files between the editor and child.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
 same revision-17 renderer compared 360 sequential requests per route.

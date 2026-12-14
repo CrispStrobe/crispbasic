@@ -616,39 +616,32 @@ function verify(name, run) {
     });
 }
 
-async function buildApplications() {
-    await mkdir(artifacts, {recursive: true});
-    const fixtures = [];
-    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
-        for (const name of sources.keys()) {
-            const source = sources.get(name);
-            const id = target + '-' + name;
-            const generated = compileSource(source, {target, filename: `interactive-${name}.bas`,
-                ...([chainFixture, runFixture].includes(name) ? {allowFileIO: true} : {}),
-                ...(name === sortFixture ? {libraries: sortLibraries} : {})}).c;
-            const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
-                wasm: join(artifacts, id + '.wasm'), build: join(artifacts, id + '.build.json')};
-            let reusable = false, wasm;
-            try {
-                const old = JSON.parse(await readFile(join(artifacts, id + '.identity.json'), 'utf8'));
-                wasm = await readFile(paths.wasm);
-                reusable = old.sourceSha256 === digest(source) && old.cSha256 === digest(generated) &&
-                    old.wasmSha256 === digest(wasm) && await readFile(paths.c, 'utf8') === generated &&
-                    await readFile(paths.source, 'utf8') === source;
-            } catch (failure) { if (failure.code !== 'ENOENT') throw failure; }
-            if (!reusable) {
-                await writeFile(paths.source, source); await writeFile(paths.c, generated);
-                const receipt = await buildCompiledC({target, sourcePath: paths.c, output: paths.wasm});
-                await writeFile(paths.build, JSON.stringify(receipt, null, 2) + '\n');
-                wasm = await readFile(paths.wasm);
-            }
-            const identity = {id, target, sourceSha256: digest(source), cSha256: digest(generated),
-                wasmSha256: digest(wasm), wasmBytes: wasm.length};
-            await writeFile(join(artifacts, id + '.identity.json'), JSON.stringify(identity, null, 2) + '\n');
-            fixtures.push({...identity, paths});
-        }
+async function buildApplication(target, name) {
+    const source = sources.get(name);
+    const id = target + '-' + name;
+    const generated = compileSource(source, {target, filename: `interactive-${name}.bas`,
+        ...([chainFixture, runFixture].includes(name) ? {allowFileIO: true} : {}),
+        ...(name === sortFixture ? {libraries: sortLibraries} : {})}).c;
+    const paths = {source: join(artifacts, id + '.bas'), c: join(artifacts, id + '.c'),
+        wasm: join(artifacts, id + '.wasm'), build: join(artifacts, id + '.build.json')};
+    let reusable = false, wasm;
+    try {
+        const old = JSON.parse(await readFile(join(artifacts, id + '.identity.json'), 'utf8'));
+        wasm = await readFile(paths.wasm);
+        reusable = old.sourceSha256 === digest(source) && old.cSha256 === digest(generated) &&
+            old.wasmSha256 === digest(wasm) && await readFile(paths.c, 'utf8') === generated &&
+            await readFile(paths.source, 'utf8') === source;
+    } catch (failure) { if (failure.code !== 'ENOENT') throw failure; }
+    if (!reusable) {
+        await writeFile(paths.source, source); await writeFile(paths.c, generated);
+        const receipt = await buildCompiledC({target, sourcePath: paths.c, output: paths.wasm});
+        await writeFile(paths.build, JSON.stringify(receipt, null, 2) + '\n');
+        wasm = await readFile(paths.wasm);
     }
-    return fixtures;
+    const identity = {id, target, sourceSha256: digest(source), cSha256: digest(generated),
+        wasmSha256: digest(wasm), wasmBytes: wasm.length};
+    await writeFile(join(artifacts, id + '.identity.json'), JSON.stringify(identity, null, 2) + '\n');
+    return {identity, wasm};
 }
 
 const childHTML = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas" width="640" height="500"></canvas>
@@ -764,7 +757,9 @@ document.getElementById('start').onclick=async()=>{
 };
 window.run=async(target,cancelOperation=0,deferClose=false)=>{
  window.cancelOnSubmit=cancelOperation;window.session=createCompiledWasmSession({timeoutMs:20000});
- const wasm=new Uint8Array(await(await fetch('/'+target+'-'+fixture+'.wasm')).arrayBuffer());
+ const response=await fetch('/'+target+'-'+fixture+'.wasm');
+ if(!response.ok)throw Error('Loading '+target+' '+fixture+' failed: '+await response.text());
+ const wasm=new Uint8Array(await response.arrayBuffer());
  window.producer=session.run(wasm,{workspace:window.workspace,onStdout:bytes=>stream.write(bytes),onGraphics:async(operation,args,options)=>{
   const request={operation,args:[...args],startedAt:performance.now(),ticksBefore:timerTicks};requests.push(request);
   try{request.results=await stream.request(operation,args,options);}
@@ -784,8 +779,8 @@ window.pageReady=true;
 before(async () => {
     await mkdir(dirname(receiptPath), {recursive: true});
     await writeFile(receiptPath, JSON.stringify({...report, passed: false}, null, 2) + '\n');
-    const fixtures = await buildApplications();
-    report.applications = fixtures.map(({paths, ...identity}) => identity);
+    await mkdir(artifacts, {recursive: true});
+    report.applications = [];
     const receiptBytes = await readFile(join(pack, 'build.json'));
     runtime = JSON.parse(receiptBytes);
     assert.equal(runtime.capabilities.compiledGraphics.version, 1);
@@ -872,12 +867,34 @@ before(async () => {
         }
     }
     await addModules(join(root, 'src'));
-    for (const fixture of fixtures) routes.set('/' + fixture.id + '.wasm',
-        [await readFile(fixture.paths.wasm), 'application/wasm']);
-    server = createServer((request, response) => {
-        const route = routes.get(new URL(request.url, 'http://localhost').pathname);
-        response.writeHead(route ? 200 : 404, {...headers, 'Content-Type': route?.[1] || 'text/plain'});
-        response.end(route?.[0] || 'Not found');
+    const applications = new Map();
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        for (const name of sources.keys()) applications.set('/' + target + '-' + name + '.wasm', {target, name});
+    }
+    function applicationRoute(path) {
+        const application = applications.get(path);
+        if (!application) return undefined;
+        application.route ??= buildApplication(application.target, application.name).then(({identity, wasm}) => {
+            report.applications.push(identity);
+            const route = [wasm, 'application/wasm'];
+            routes.set(path, route);
+            return route;
+        });
+        return application.route;
+    }
+    // A full qualification builds its complete inventory before measuring.
+    // Focused cases ask for their fixtures as they run.
+    if (!focus) for (const path of applications.keys()) await applicationRoute(path);
+    server = createServer(async (request, response) => {
+        const path = new URL(request.url, 'http://localhost').pathname;
+        try {
+            const route = routes.get(path) ?? await applicationRoute(path);
+            response.writeHead(route ? 200 : 404, {...headers, 'Content-Type': route?.[1] || 'text/plain'});
+            response.end(route?.[0] || 'Not found');
+        } catch (error) {
+            response.writeHead(500, {...headers, 'Content-Type': 'text/plain'});
+            response.end(error.message);
+        }
     });
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     origin = `http://127.0.0.1:${server.address().port}`;
