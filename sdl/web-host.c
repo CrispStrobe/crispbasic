@@ -19,6 +19,7 @@ extern void crisp_sdl_shutdown(void);
 extern void oswrch(unsigned char);
 extern int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
 extern void getcsr(int *, int *), mouse(int *, int *, int *);
+extern int getwid_(int, char *), nUserEv, bBackground;
 extern void mouseon(int), mouseoff(void), mouseto(int, int);
 extern void sound(short, signed char, unsigned char, unsigned char), quiet(void);
 extern void envel(signed char *);
@@ -285,6 +286,25 @@ static int crisp_vdu_resource_on_gui(int resource, int detach) {
     }
     return 1;
 }
+static int crisp_measure_idle_width_on_gui(void) {
+    // Match the upstream queue's background and paged-mode rules. Earlier
+    // VDU events must finish first because they can change the active font.
+    if (crisp_disposed || bBackground || ((signed char *)vduvar)[75] > 0 ||
+        SDL_AtomicGet((SDL_atomic_t *)&nUserEv) != 0)
+        return 0;
+    crisp_request_buffer[16] = getwid_((int)crisp_request_length, (char *)crisp_request_bytes);
+    return 1;
+}
+
+static int crisp_measure_idle_width(void) {
+    // The mailbox already terminates the packet. Let upstream widths()
+    // handle control bytes and their parameters.
+    for (uint32_t i = 0; i < crisp_request_length; ++i)
+        if (crisp_request_bytes[i] < ' ') return 0;
+    return emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
+        (void *)crisp_measure_idle_width_on_gui);
+}
+
 static void crisp_font_size_on_gui(void) {
     int32_t *r = crisp_request_buffer + 16;
     TTF_Font *font = crisp_vdu_font();
@@ -477,7 +497,9 @@ static void crisp_request_run(void) {
         case 13: getcsr(&r[0], NULL); break;
         case 14: getcsr(NULL, &r[0]); break;
         case 15: r[0] = vgetc(a[0], a[1]); break;
-        case 16: r[0] = widths(crisp_request_bytes, (int)crisp_request_length); break;
+        case 16:
+            if (!crisp_measure_idle_width()) r[0] = widths(crisp_request_bytes, (int)crisp_request_length);
+            break;
         case 17:
             if (a[0]) __atomic_or_fetch(CRISP_SDL_FLAGS, CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);
             else __atomic_and_fetch(CRISP_SDL_FLAGS, (unsigned char)~CRISP_SDL_ESCDIS, __ATOMIC_SEQ_CST);

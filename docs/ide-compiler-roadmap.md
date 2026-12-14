@@ -331,6 +331,14 @@ fixed memory. The unchanged probe used `-Os` and a diagnostic copy with
 its declared memory increased from 16 MiB to 64 MiB. The menu still takes
 seconds to appear. [Rendered File menu](../validation/ide-sys-20261204/sdlide-web-file-menu.png)
 
+A later headless comparison held the compiled editor fixed and changed only
+the renderer. The same 63 `WIDTH` calls took 3.8 seconds before the change
+and 1.9 seconds after it. The first File menu refresh took 4.3 seconds
+and 2.3 seconds respectively. The rendered menu region matched pixel for
+pixel. The renderer uses the same width calculation directly on the GUI
+thread when its event queue is empty. These figures are single-run
+measurements in headless Chromium on macOS arm64.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor reopened those

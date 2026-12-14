@@ -17,6 +17,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   for applications with larger arrays.
 - Build the locked SDLIDE for WASM with `--readable-menus` to improve
   contrast and reduce renderer requests when drawing menus.
+- Reduce browser `WIDTH` latency by measuring on the SDL GUI thread when
+  the event queue is empty and the input has no VDU controls.
 
 - Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
   The bounded editor handles navigation, insertion/deletion and a 255-byte

@@ -236,6 +236,12 @@ strings, NUL, high bytes and partial VDU sequences are passed with their exact
 byte length. Every new operation observes all earlier display commands;
 WIDTH also performs an explicit display fence before the font-width request.
 
+The browser renderer can run the same upstream width calculation directly on
+the SDL GUI thread when the input contains no VDU controls and the SDL user
+event queue is empty. It uses the original queued request if there are prior
+events, if the renderer is in the background or paused in paged mode, or if
+the string contains VDU controls. Operation 16 and its results are unchanged.
+
 `TIME` and `TIME=` retain the existing compiled host monotonic-clock behavior.
 `WAIT` uses the graphics host so the browser main thread can continue processing
 events and presenting frames. User source should not infer precise scheduling
