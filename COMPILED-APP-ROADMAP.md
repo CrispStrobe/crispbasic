@@ -1,5 +1,9 @@
 # Compiled graphical application roadmap
 
+## Coordination with native NES and Amiga guests — 14 December 2026
+
+[Shared roadmap](https://github.com/CrispStrobe/brickwright/blob/main/docs/NES-AMIGA-ROADMAP.md); [CrispBASIC tasks](PLAN.md#nes-and-amiga-native-compilation--14-december-2026). RETRO-01 reuses direct-c-v1, CBAPP graphics semantics and existing callbacks but maps only proven guest operations through bounded platform-specific providers (NES tiles/sprites, Amiga OCS bitplanes/audio). Do not put SDL or the full BBCSDL renderer inside a retro guest, silently weaken BASIC semantics, or require completing CBAPP desktop/mobile packaging before compact cartridges or bare 68000 images. CBAPP's existing lifecycle, physical host, app packaging and native distribution gates stay unchanged. NES-04/AMIGA-07 get separate compiler, boot, source-map and resource receipts.
+
 ## Goal and scope
 
 Deliver graphical applications whose authored program is compiled ahead of
