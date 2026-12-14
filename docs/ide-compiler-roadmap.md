@@ -347,6 +347,21 @@ The first File menu refresh went from 2.18–2.58 seconds with 63 individual
 width requests to 0.72–0.79 seconds with 22 batch requests. The menu region
 matched pixel for pixel in all four captures.
 
+The six top-level menus also retain each row's exact widths across opens
+with the bundled DejaVu Sans GUI face. SDLIDE matches the label, shortcut
+and underline text along with the active encoding and font height.
+A changed recent-file entry is measured again. Menus with a custom font,
+a fallback font or a popup still measure their rows when opened.
+The browser replay accepts `--menus` for the cached build and
+`--menus-baseline` for the earlier width-batched build. Both runs record
+click-to-menu-poll timings, width request counts and menu screenshot hashes.
+With the same revision-26 runtime in headless Chromium on macOS ARM64,
+reopening File took 872 ms before the cache and 522 ms with it. Run went from
+924 ms to 642 ms. Those reopens went from 22 and 12 width requests respectively
+to zero. After opening a file, the next File menu open measured one changed
+row. All six captured menu regions matched their baseline pixels. These are
+single-run timings on the same host. First opens still measure every row.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

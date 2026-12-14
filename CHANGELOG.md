@@ -18,6 +18,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Build the locked SDLIDE for WASM with `--readable-menus` to improve
   contrast and reduce renderer requests when drawing menus. The browser
   variant batches width measurements and requires a revision-26 SDL web pack.
+- Reuse browser SDLIDE menu widths when reopening the six top-level menus
+  with the bundled GUI font. When a recent-file label changes, measure it
+  again on the next open.
 - Reduce browser `WIDTH` latency by measuring on the SDL GUI thread when
   the event queue is empty and the input has no VDU controls.
 - Add opt-in pause, step, continue and stop controls to the browser SDL

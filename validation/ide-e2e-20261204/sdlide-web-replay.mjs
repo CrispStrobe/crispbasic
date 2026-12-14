@@ -9,8 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -206,6 +206,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
     window.waits = 0;
     window.keys = [];
     window.menuPolls = 0;
+    window.menuWidthBatches = 0;
     window.chooserReady = false;
     let tail = '', listed = false;
     window.childResult = () => frame?.contentWindow.result?.();
@@ -246,8 +247,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
                     launch(program, prepared).catch(error => { window.failure = error.message; });
                 }
             }
+            if (operation === GRAPHICS_OPERATIONS.WIDTH_BATCH) window.menuWidthBatches++;
             if (operation === GRAPHICS_OPERATIONS.INKEY && args[0] >= 0) {
-                if (args[0] === 4) window.menuPolls++;
+                if (args[0] === 4) {
+                    window.menuPolls++;
+                    if (window.menuStarted) {
+                        window.menuSample = {ms: performance.now() - window.menuStarted.time,
+                            batches: window.menuWidthBatches - window.menuStarted.batches};
+                        window.menuStarted = undefined;
+                    }
+                }
                 if (args[0] === 5 && listed) window.chooserReady = true;
                 if (reply[0] >= 0) window.keys.push([reply[0], window.waits]);
             }
@@ -285,6 +294,16 @@ function program(text) {
     return [...Buffer.concat([Buffer.of(line.length + 5, 10, 0, 0xf1), line,
         Buffer.of(13, 5, 20, 0, 0xe0, 13, 0, 255, 255)])];
 }
+async function sendEditorKey(page, key, code, idle = true) {
+    const start = await page.evaluate(() => window.keys.length);
+    await page.keyboard.press(key, {delay: 100});
+    await page.waitForFunction(({start, code, idle}) => {
+        const seen = window.keys.slice(start).find(([value]) => value === code);
+        return window.failure || seen && (!idle || window.waits >= seen[1] + 4);
+    }, {start, code, idle}, {timeout: 30000});
+    assert.equal(await page.evaluate(() => window.failure), undefined);
+}
+
 async function replay(seed, key, keyCode, expected, useChooser = false) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -302,15 +321,7 @@ async function replay(seed, key, keyCode, expected, useChooser = false) {
         };
         await ready(() => window.failure || window.waits >= 4);
         await page.locator('#canvas').focus();
-        async function input(key, code, idle = true) {
-            const start = await page.evaluate(() => window.keys.length);
-            await page.keyboard.press(key, {delay: 100});
-            await page.waitForFunction(({start, code, idle}) => {
-                const seen = window.keys.slice(start).find(([value]) => value === code);
-                return window.failure || seen && (!idle || window.waits >= seen[1] + 4);
-            }, {start, code, idle}, {timeout: 30000});
-            assert.equal(await page.evaluate(() => window.failure), undefined);
-        }
+        const input = (key, code, idle) => sendEditorKey(page, key, code, idle);
         if (useChooser) {
             await input('Control+l', 12, false);
             await ready(() => window.failure || window.chooserReady);
@@ -524,13 +535,73 @@ async function replayProfiler() {
     }
 }
 
+async function replayMenus(baseline) {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, useChooser: true}), program('SDLIDE RUN OK'));
+        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        const canvas = page.locator('#canvas');
+        await canvas.focus();
+        const {x, y} = await canvas.boundingBox();
+        async function open(offset, clip) {
+            await page.mouse.move(x + offset, y + 14);
+            await page.evaluate(() => {
+                window.menuSample = undefined;
+                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches};
+            });
+            await page.mouse.click(x + offset, y + 14, {delay: 140});
+            await page.waitForFunction(() => window.failure || window.menuSample, undefined, {timeout: 30000});
+            assert.equal(await page.evaluate(() => window.failure), undefined);
+            const sample = await page.evaluate(() => window.menuSample);
+            const pixels = sha256(await page.screenshot({clip}));
+            await sendEditorKey(page, 'Escape', 27);
+            return {...sample, pixels};
+        }
+        const file = {x: x + 2, y: y + 32, width: 207, height: 385};
+        const run = {x: x + 235, y: y + 32, width: 150, height: 198};
+        const firstFile = await open(15, file);
+        const secondFile = await open(15, file);
+        assert.equal(secondFile.pixels, firstFile.pixels, 'File menu screenshot on reopening');
+        const firstRun = await open(253, run);
+        const secondRun = await open(253, run);
+        assert.equal(secondRun.pixels, firstRun.pixels, 'Run menu screenshot on reopening');
+
+        await sendEditorKey(page, 'Control+l', 12, false);
+        await page.waitForFunction(() => window.failure || window.chooserReady, undefined, {timeout: 30000});
+        for (const char of 'demo.bbc')
+            await sendEditorKey(page, char === '.' ? 'Period' : char, char.charCodeAt(0), false);
+        await sendEditorKey(page, 'Enter', 13);
+        const recentFile = await open(15, file);
+        const repeatRecentFile = await open(15, file);
+        assert.notEqual(recentFile.pixels, firstFile.pixels, 'opening a file changes the File menu');
+        assert.equal(repeatRecentFile.pixels, recentFile.pixels, 'the updated File menu renders identically on reopening');
+        assert.ok(firstFile.batches > 1 && firstRun.batches > 1);
+        assert.equal(secondFile.batches, baseline ? firstFile.batches : 0);
+        assert.equal(secondRun.batches, baseline ? firstRun.batches : 0);
+        assert.equal(recentFile.batches, baseline ? firstFile.batches : 1);
+        assert.equal(repeatRecentFile.batches, baseline ? firstFile.batches : 0);
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return {firstFile, secondFile, firstRun, secondRun, recentFile, repeatRecentFile};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 try {
     await new Promise((ok, fail) => {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile;
-    if (mode === '--profile') {
+    let verified, positions, profile, menus;
+    if (mode === '--menus' || mode === '--menus-baseline') {
+        menus = await replayMenus(mode === '--menus-baseline');
+        verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];
+    } else if (mode === '--profile') {
         profile = await replayProfiler();
         verified = ['Profile Program via the Run menu, per-line counts and timing, CHAIN time reported separately'];
     } else if (mode === '--debug') {
@@ -545,7 +616,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile}, null, 2));
+        verified, positions, profile, menus}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

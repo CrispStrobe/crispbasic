@@ -127,16 +127,56 @@ ENDIF
 NEXT`;
     const underline = `T% = FN_stringwidth(LEFT$(a$,U%-1))
 U% = FN_stringwidth(MID$(a$,U%,1)) - 2`;
+    const metrics = 'crispMenuCharHeight%=@vdu%!220';
     const mnemonic = 'IF T% a$ = LEFT$(a$,T%-1) + MID$(a$,T%+1)';
-    if ([layout, underline, mnemonic].some(anchor => menu.split(anchor).length !== 2))
+    if ([layout, underline, mnemonic, metrics].some(anchor => menu.split(anchor).length !== 2))
         throw new Error('Locked SDLIDE menu width calls no longer match');
-    return menu.replace(mnemonic, mnemonic + '\nU% = T%')
+
+    // The browser host stages its default face in /lib for the session.
+    // Keep exact measurements keyed by the row packet, encoding and font height.
+    // Popups, custom fonts and a failed *FONT use the ordinary measurement path.
+    return menu.replace(metrics, `${metrics}
+LOCAL crispRow$, crispRowKey$, crispSlot%, crispCacheMode$, crispFontFlags%, crispCached%
+PRIVATE crispCacheReady%, crispRowKeys$(), crispRowWidths%()
+IF D%>=IDMENU1 AND D%<=IDMENU6 AND DIM(m$(),1)<32 AND GUIFont$="""" + @lib$ + "DejaVuSans"",12" THEN
+crispFontFlags%=@vdu.m.c& AND &C0
+IF crispFontFlags% AND &40 THEN
+IF NOT crispCacheReady% THEN
+DIM crispRowKeys$(191), crispRowWidths%(191,3)
+crispCacheReady%=TRUE
+ENDIF
+crispCacheMode$=STR$crispMenuCharHeight%+CHR$crispFontFlags%
+ENDIF
+ENDIF`)
+        .replace(mnemonic, mnemonic + '\nU% = T%')
         .replace(layout, `T% = INSTR(a$, CHR$9)
 crispLeft$ = a$ : crispRight$ = ""
 IF T% crispLeft$ = LEFT$(a$,T%-1) : crispRight$ = MID$(a$,T%+1)
 crispPrefix$ = "" : crispLetter$ = ""
 IF U% AND m%(I%) <> 0 crispPrefix$ = LEFT$(a$,U%-1) : crispLetter$ = MID$(a$,U%,1)
-SYS "crisp_sdl_width_batch", crispLeft$ + CHR$0 + crispRight$ + CHR$0 + crispPrefix$ + CHR$0 + crispLetter$, ^N%, ^crispRightWidth%, ^crispPrefixWidth%, ^crispLetterWidth%
+crispRow$ = crispLeft$ + CHR$0 + crispRight$ + CHR$0 + crispPrefix$ + CHR$0 + crispLetter$
+crispRowKey$ = ""
+IF crispCacheMode$ <> "" THEN
+crispSlot% = (D%-IDMENU1)*32 + I%
+crispRowKey$ = crispCacheMode$ + crispRow$
+ENDIF
+crispCached% = FALSE
+IF crispRowKey$ <> "" crispCached% = crispRowKey$ = crispRowKeys$(crispSlot%)
+IF crispCached% THEN
+N% = crispRowWidths%(crispSlot%,0)
+crispRightWidth% = crispRowWidths%(crispSlot%,1)
+crispPrefixWidth% = crispRowWidths%(crispSlot%,2)
+crispLetterWidth% = crispRowWidths%(crispSlot%,3)
+ELSE
+SYS "crisp_sdl_width_batch", crispRow$, ^N%, ^crispRightWidth%, ^crispPrefixWidth%, ^crispLetterWidth%
+IF crispRowKey$ <> "" THEN
+crispRowKeys$(crispSlot%) = crispRowKey$
+crispRowWidths%(crispSlot%,0) = N%
+crispRowWidths%(crispSlot%,1) = crispRightWidth%
+crispRowWidths%(crispSlot%,2) = crispPrefixWidth%
+crispRowWidths%(crispSlot%,3) = crispLetterWidth%
+ENDIF
+ENDIF
 IF N% > L% L% = N%
 IF T% IF crispRightWidth% + 20 > R% R% = crispRightWidth% + 20
 crispMenuPrefix%(I%) = crispPrefixWidth%
