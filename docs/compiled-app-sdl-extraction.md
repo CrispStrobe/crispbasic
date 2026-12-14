@@ -7,9 +7,10 @@ readback. Its main-thread display and compiled worker use
 and join before renderer destruction. **CBAPP-01b.2a** now adds provider-owned
 keyboard state and cancellable GET/INKEY/WAIT, with
 [headless input evidence](../validation/compiled-app-sdl-input-20261213/README.md).
+**CBAPP-01b.2b.3a** adds owned SOUND/ENVELOPE synthesis and SDL audio output.
 This document retains the original renderer extraction rationale and records
-the added input source boundary. Physical keyboard/layout/IME behavior,
-physical mouse devices, audio, reusable instances and graphical package
+the added input and audio source boundaries. Physical keyboard/layout/IME
+behavior, mouse and audio devices, reusable instances and graphical package
 delivery remain separate work.
 
 ## Checked source boundary
@@ -101,7 +102,8 @@ and SDL event-to-byte mappings into separately owned state. It retains the
 upstream copyright/Zlib notice and marks the adapted code; the new queue and
 ownership code is BSD-3-Clause. The builder hashes and snapshots this source
 and its header, compiles a separate input object, and records the input license
-and behavior under provider `sdl2-renderer-input-v3`.
+and behavior under provider `sdl2-renderer-audio-v1` alongside the audio
+adaptation below.
 
 The source inventory for this adaptation and its independent comparison is:
 
@@ -138,8 +140,8 @@ signed overflow. The
 [input record](../validation/compiled-app-sdl-input-20261213/README.md) contains
 the reference execution identities and observed durations.
 
-Escape clears queued bytes when acknowledged and is reported as BASIC error
-17 at a typed request. An active error handler can recover; without one, the
+Escape clears queued bytes and quiets audio when acknowledged, then is
+reported as BASIC error 17 at a typed request. An active error handler can recover; without one, the
 existing compiled entry exits with status 1. Window close and signals use
 controlled cancellation instead: they wake pending GET/INKEY/WAIT callbacks
 and join the worker before renderer destruction. The original compute-only
@@ -195,16 +197,59 @@ that state is destroyed. Capture identity `-1` records byte reads separately
 from graphics operations. These changes do not link the full interpreter's
 input module, allocate a second BASIC runtime, or qualify reusable instances.
 
-## Audio follow-up
+## Audio source boundary
 
-CBAPP-01b.2b.3 still needs BBC sound and device acceptance.
-Pinned `bbcmos.c` contains the noise/frequency/amplitude/harmonic tables and
-`envel`, `sound`, `quiet`, `note`, `tone` and `stick`. Its startup initializes
-waveforms, stereo mix and default tempo; `bbcsdl.c` owns the device callback
-and wave-open/close events. Queue-full SOUND currently calls `trap()`, which
-must be replaced with provider-controlled cancellation. Preserve alignment
-and sample semantics and compare PCM independently. Matching pitch alone
-does not qualify the audio path.
+The owned [audio adapter](../sdl/app/audio.c), with declarations in
+[`audio.h`](../sdl/app/audio.h), uses the same hash-checked `bbcmos.c` and `bbcsdl.c`
+identities recorded above. It adapts the noise, integer frequency, amplitude
+and harmonic tables; the `envel`, `sound`, `quiet`, `note`, `tone` and `stick`
+routines; startup waveform generation, stereo mix and default tempo; and
+the callback's block/surplus framing. The original routines retain their
+Zlib notice. New state ownership and SDL device glue use BSD-3-Clause.
+The complete `bbcmos.c` and `bbcsdl.c` modules remain reference inputs and
+are not linked into the application.
+
+The adapter owns four bounded note queues, 16 envelope definitions, waveform
+storage, synthesis accumulators and callback surplus. It preserves the
+pinned signed channel/byte and unsigned pitch/duration widths, the low-four-bit
+envelope alias, flush/synchronization/hold rules, integer sample arithmetic
+and default tempo `&45`. Pitch is governed by the pinned table rather than
+the separately implemented browser sound scheduler. A narrowed amplitude
+below `-15` or negative signed envelope `ALA`/`ALD` target fails with error
+255 at the provider boundary before state mutation, avoiding an out-of-range
+access in the pinned level-table algorithm. The host treats that result as
+a provider failure, cancels the worker and exits with process status 70;
+it is not a recoverable BASIC `ON ERROR` path. Ignored channel bits retain
+their earlier no-op.
+
+The reference's queue-full `sound` loop calls `trap()`. The adapter instead
+leaves request 7 pending in the main-thread mailbox while events continue
+to run. Its SDL callback consumes sound state independently and never locks
+that mailbox. Close cancels the borrowed request and wakes the BASIC worker;
+final audio-state destruction follows worker join and callback termination.
+Device initialization,
+opening and format failures follow the same fatal provider path. Removal of
+the owned SDL output device also marks failure and cancels pending work.
+No interpreter polling or silently successful missing-device path is used.
+
+SOUND OFF clears queued/active notes and closes the device. It additionally
+discards callback surplus to prevent stale samples after reopen, while
+retaining the pinned envelope/noise/level state within the process.
+Acknowledged Escape performs the same quiet operation before error 17,
+matching pinned `trap`/`xtrap` and allowing a handler to recover from a full
+indefinite sound queue. OFF, Escape and removal can close the device before
+the BASIC worker exits; device close joins the callback, and storage remains
+owned until final shutdown has joined the worker. END, QUIT and other program
+completion close without automatically draining notes. The full host still
+admits only one BASIC invocation per process.
+
+The headless qualification compares complete PCM bytes with a separately
+extracted, hash-checked pinned implementation and observes the production
+executable's SDL callback through a test-only interposer. The ordinary
+application has no PCM-capture launcher option. See the
+[audio execution record](../validation/compiled-app-sdl-audio-20261214/README.md)
+for exact inputs, results and limits; matching pitch alone is insufficient.
+Physical window, input and audio acceptance remains CBAPP-01b.2b.3b.
 
 Window/input/audio cleanup and owned BASIC allocations still need the wider
 [CBAPP-02 lifetime acceptance](../COMPILED-APP-ROADMAP.md#cbapp-02--compiled-entry-event-loop-and-lifetime).

@@ -61,10 +61,12 @@ profile, source capabilities and resource hashes. `app emit-c` produces C
 and an input receipt; [`--host direct-c-v1`](docs/compiled-app-host.md) adds
 a callable entry and a versioned C provider header. The
 [Linux SDL development host](docs/compiled-app-sdl.md) links native drawing
-and readback programs with editable line input, keyboard/mouse queries and cancellable waits.
+and readback programs with editable line input, keyboard/mouse queries,
+cancellable waits and SOUND/ENVELOPE audio.
 Try the [paint example](examples/compiler/compiled-app-mouse.bas) or
-[editable form](examples/compiler/compiled-app-line-input.bas) on Linux x64
-with SDL2 and SDL2_ttf. Audio, reusable instances and
+[editable form](examples/compiler/compiled-app-line-input.bas), or play the
+[soundboard](examples/compiler/compiled-app-sound.bas) on Linux x64
+with SDL2 and SDL2_ttf. Physical device qualification, reusable instances and
 distributable graphical packages remain in the
 [application roadmap](COMPILED-APP-ROADMAP.md).
 

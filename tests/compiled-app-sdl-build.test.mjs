@@ -9,14 +9,14 @@ const descriptor = {schemaVersion: 1, id: 'org.crispbasic.renderertest', name: '
     capabilities: ['bbc.vdu', 'clock'], resources: []};
 const plan = (source, extra = {}) => prepareCompiledApp({descriptor: {...descriptor, ...extra}, source, host: 'direct-c-v1'});
 
-test('SDL admission accepts graphics, keyboard, line input, mouse and waits but refuses unimplemented services', () => {
+test('SDL admission accepts graphics, input, sound and waits but refuses unimplemented services', () => {
     const valid = plan('10 MODE 8\n20 PRINT POINT(0,0),TINT(0,0),POS,VPOS,GET(0,0),WIDTH("ABC"),TIME\n30 END\n');
     assert.equal(requireCompiledAppSDLProfile(valid), valid);
-    for (const [source, capability] of [
-        ['10 SOUND 1,-15,100,10\n', 'bbc.sound']]) {
-        assert.throws(() => requireCompiledAppSDLProfile(plan(source, {capabilities: [...descriptor.capabilities, capability]})),
-            {code: 'unsupported-app-sdl-capability'});
-    }
+    const sound = plan('10 ENVELOPE 1,1,0,0,0,0,0,0,126,0,-1,-10,126,126\n' +
+        '20 SOUND 1,1,100,10\n30 SOUND OFF\n', {capabilities: [...descriptor.capabilities, 'bbc.sound']});
+    assert.equal(requireCompiledAppSDLProfile(sound), sound);
+    assert.deepEqual(sound.requirements.graphics.operations, [7, 8, 9]);
+    assert.throws(() => plan('10 SOUND 1,-15,100,10\n'), {code: 'missing-app-capability'});
     const mouse = plan('10 MOUSE ON 130\n20 MOUSE TO 1,2\n30 MOUSE X,Y,B\n40 MOUSE OFF\n',
         {capabilities: ['bbc.vdu', 'bbc.mouse']});
     assert.equal(requireCompiledAppSDLProfile(mouse), mouse);
@@ -33,8 +33,11 @@ test('SDL admission accepts graphics, keyboard, line input, mouse and waits but 
     assert.throws(() => plan('10 INPUT A$\n'), {code: 'missing-app-capability'});
     const wait = plan('10 WAIT 0\n20 WAIT -2147483648\n30 WAIT 429496730\n');
     assert.equal(requireCompiledAppSDLProfile(wait), wait);
-    assert.throws(() => requireCompiledAppSDLProfile(plan('10 END\n', {capabilities: [...descriptor.capabilities, 'bbc.sound']})),
-        {code: 'unsupported-app-sdl-capability'});
+    const declaredSound = plan('10 END\n', {capabilities: [...descriptor.capabilities, 'bbc.sound']});
+    assert.equal(requireCompiledAppSDLProfile(declaredSound), declaredSound);
+    assert.throws(() => requireCompiledAppSDLProfile({...valid,
+        requirements: {...valid.requirements, graphics: {...valid.requirements.graphics, operations: [17]}}}),
+        {code: 'unsupported-app-sdl-operation'});
     assert.throws(() => requireCompiledAppSDLProfile(prepareCompiledApp({descriptor, source: '10 END\n'})),
         {code: 'unsupported-app-sdl-profile'});
 });

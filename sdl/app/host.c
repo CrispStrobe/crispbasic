@@ -7,6 +7,7 @@
 #include "renderer.h"
 #include "input.h"
 #include "line-input.h"
+#include "audio.h"
 #include "crispbasic-app-host.h"
 #include <SDL.h>
 #include <inttypes.h>
@@ -32,6 +33,7 @@ struct cb_sdl_app {
     uint64_t vdu_bytes, request_sequence;
     struct cb_sdl_input input;
     struct cb_sdl_line_input line_input;
+    struct cb_sdl_audio *audio;
     Uint32 wait_started, wait_duration;
     int waiting;
     const struct cb_sdl_app_options *options;
@@ -123,7 +125,7 @@ static int32_t request(void *context, int32_t operation, const int32_t *args,
     struct cb_sdl_app *app = context;
     /* Validate before the diagnostic recorder or display can access memory.
      * The renderer independently validates each operation's exact shape. */
-    if (count < 0 || count > (operation == 16 ? 65536 : 2) ||
+    if (count < 0 || count > (operation == 16 ? 65536 : operation == 8 ? 14 : operation == 7 ? 4 : 2) ||
             result_count < 0 || result_count > (operation == 5 ? 3 : 1) ||
             (count && !args) || (result_count && !results)) return 255;
     SDL_LockMutex(app->mutex);
@@ -223,6 +225,7 @@ static int service_input(struct cb_sdl_app *app, int *complete) {
     int byte, key, status, count = 0;
     *complete = 1;
     if (cb_sdl_input_take_escape(&app->input)) {
+        cb_sdl_audio_quiet(app->audio);
         cb_sdl_line_input_init(&app->line_input);
         return 17;
     }
@@ -249,7 +252,12 @@ static int service_input(struct cb_sdl_app *app, int *complete) {
 }
 
 static void handle_event(struct cb_sdl_app *app, const SDL_Event *event) {
-    if (event->type == SDL_QUIT ||
+    if (event->type == SDL_AUDIODEVICEREMOVED && !event->adevice.iscapture &&
+            cb_sdl_audio_device_removed(app->audio, event->adevice.which)) {
+        fprintf(stderr, "CrispBASIC SDL audio: %s\n", cb_sdl_audio_error(app->audio));
+        SDL_AtomicSet(&app->host_failed, 1);
+        cancel_program(app);
+    } else if (event->type == SDL_QUIT ||
             (event->type == SDL_WINDOWEVENT &&
              event->window.event == SDL_WINDOWEVENT_CLOSE &&
              event->window.windowID == SDL_GetWindowID(cb_sdl_renderer_window())))
@@ -290,7 +298,21 @@ static int service_request(struct cb_sdl_app *app, int *complete) {
     /* Escape remains a catchable BASIC error at a typed request boundary.
      * Operation 21 negotiates error reporting and must not consume it.
      * Window close is the separate, uncatchable controlled cancellation. */
-    if (app->operation != 21 && cb_sdl_input_take_escape(&app->input)) return 17;
+    if (app->operation != 21 && cb_sdl_input_take_escape(&app->input)) {
+        /* The pinned trap path quiets audio before delivering Escape.
+         * Recovery must not inherit a full, indefinitely held sound queue. */
+        cb_sdl_audio_quiet(app->audio);
+        return 17;
+    }
+    if (app->operation >= 7 && app->operation <= 9) {
+        int status = cb_sdl_audio_request(app->audio, app->operation,
+            app->args, app->count, app->result_count);
+        /* A full sound queue retains the producer's request while SDL's
+         * callback consumes audio. Never wait here with the display or
+         * mailbox locked: input, Escape and close must keep progressing. */
+        if (status == -1) { *complete = 0; return 0; }
+        return status;
+    }
     if (app->operation == 3 && app->args[0] < 0) {
         app->results[0] = cb_sdl_input_held(&app->input, app->args[0]);
         return 0;
@@ -382,6 +404,10 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
         fprintf(stderr, "CrispBASIC SDL: %s\n", cb_sdl_renderer_error()); goto cleanup;
     }
     initialized = 1;
+    app.audio = cb_sdl_audio_create(0);
+    if (!app.audio) {
+        fprintf(stderr, "CrispBASIC SDL: cannot allocate audio state.\n"); goto cleanup;
+    }
     app.mutex = SDL_CreateMutex();
     app.reply = SDL_CreateCond();
     app.wake_event = SDL_RegisterEvents(1);
@@ -459,7 +485,9 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
                 }
                 if (status && status != 17) {
                     if (capture_failed) perror("CrispBASIC SDL capture write");
-                    else fprintf(stderr, "CrispBASIC SDL provider: %s\n", cb_sdl_renderer_error());
+                    else fprintf(stderr, "CrispBASIC SDL provider: %s\n",
+                        app.operation >= 7 && app.operation <= 9 ?
+                            cb_sdl_audio_error(app.audio) : cb_sdl_renderer_error());
                     SDL_AtomicSet(&app.host_failed, 1);
                     SDL_AtomicSet(&app.cancelled, 1);
                 }
@@ -501,6 +529,9 @@ cleanup:
     }
     if (old_int != SIG_ERR) signal(SIGINT, old_int);
     if (old_term != SIG_ERR) signal(SIGTERM, old_term);
+    /* Closing joins SDL's callback before freeing its owned queues/PCM;
+     * the BASIC worker is already joined, and SDL video is still alive. */
+    cb_sdl_audio_destroy(app.audio);
     if (text_input_started) SDL_StopTextInput();
     if (app.reply) SDL_DestroyCond(app.reply);
     if (app.mutex) SDL_DestroyMutex(app.mutex);

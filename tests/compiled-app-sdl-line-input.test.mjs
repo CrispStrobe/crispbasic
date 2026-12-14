@@ -62,7 +62,7 @@ async function build(source, name, record, {hook = true, sanitized = false, exam
     }
     const built = join(directory, 'build'), options = sanitized ? sanitizedOptions() : {};
     const receipt = await buildCompiledAppSDL(descriptorPath, built, options);
-    assert.equal(receipt.provider, 'sdl2-renderer-input-v3');
+    assert.equal(receipt.provider, 'sdl2-renderer-audio-v1');
     assert.equal(receipt.input.lineInput.maximumBytes, 255);
     assert.equal(receipt.readiness.nativePackage, false);
     assert.equal(receipt.readiness.reusableInstances, false);

@@ -7,8 +7,9 @@ dispatcher or command-line renaming of `main` and `exit`.
 
 This is the host boundary, entry and cooperative cancellation slice of
 **CBAPP-01/02**. The [SDL development host](compiled-app-sdl.md) implements
-ordered drawing/readback and joined-worker shutdown using this interface.
-Audio, instance cleanup and distributable graphical
+ordered drawing/readback, input and owned SOUND/ENVELOPE queues using this
+interface, with worker join and audio callback shutdown before final destruction.
+Physical device qualification, reusable instances and distributable graphical
 packages remain open in the [application roadmap](../COMPILED-APP-ROADMAP.md).
 The descriptor's first application profile remains Linux x64 and binary64.
 Other native hosts are development compiler checks, not qualified app targets.
@@ -234,7 +235,9 @@ long runtime operation, allocation, OS call or provider callback. Completed
 output and other effects are not rolled back. Cancellation uses the same
 one-run/process-lifetime allocation boundary as END and fatal errors: it does
 not reclaim abandoned BASIC scopes or make the generated unit reusable.
-Renderer/audio cleanup, allocation ownership and restart remain CBAPP-02 work.
+The SDL provider closes its audio callback and frees owned audio state during
+shutdown. Reusable renderer instances, BASIC allocation ownership and restart
+remain CBAPP-02 work.
 
 ### Build a cancellable console example
 

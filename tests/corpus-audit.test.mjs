@@ -74,6 +74,23 @@ test('function-key VDU status retains its reviewed census refusal and both WASM 
     }
 });
 
+test('the compiled soundboard keeps its precise console refusal and separate SDL execution gate', async () => {
+    const fixture = (await discoverCorpus()).find(entry => entry.filename === 'examples/compiler/compiled-app-sound.bas');
+    assert.ok(fixture);
+    for (const profile of compilerProfiles) {
+        const result = compileFixture(fixture, profile);
+        assert.equal(result.status, 'expected-refusal', profile.id);
+        const {code, line, column} = result.diagnostics[0];
+        assert.deepEqual({code, line, column}, {code: 'unsupported-graphics-target', line: 3, column: 1});
+        assert.throws(() => compileFixture({...fixture, source: '\n' + fixture.source}, profile), /changed refusal line/);
+    }
+    for (const backend of ['native', 'binary64']) {
+        const reference = await referenceRun(fixture, backend, {});
+        assert.equal(reference.status, 'unavailable-host-feature');
+        assert.match(reference.reason, /compiled-app-sdl-audio\.test\.mjs/);
+    }
+});
+
 test('six Electron lessons require the guest and compile on both explicit 6502 WebAssembly targets', async () => {
     const lessons = (await discoverCorpus()).filter(f => f.sourcePath.startsWith('examples/assembler/electron/'));
     assert.equal(lessons.length, 6);
