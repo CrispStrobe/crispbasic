@@ -19,7 +19,7 @@ import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, we
     webVduMetricScopeRuntime, webVduSnapshotRuntime, webVduRegionRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
-    routineTable, routineRuntime} from './routines.mjs';
+    admitRoutine, routineTable, routineRuntime, wasmRoutineRuntime} from './routines.mjs';
 import {evalPrelude, evalRuntime, readsEvalAccumulator} from './eval.mjs';
 import {prepareAssembly, parseAssemblyItem, guestStatement, parseGuestMemory, parseGuestCall, guestInvocation, guestCall, guestRead, guestStore} from './assembly.mjs';
 import {guestRuntime} from './guest-runtime.mjs';
@@ -974,6 +974,11 @@ class Parser {
             this.hasWasmKeyQueue = true;
             this.webGraphics(t, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH);
             return {kind: 'wasm-key-queue-pointer', t, endLine: next.line};
+        }
+        if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'number' && next.value === '340') {
+            this.i += 2;
+            this.memoryProfile(t);
+            return {kind: 'memory-value', name: 'PAGE', t, endLine: next.line};
         }
         if (this.wasmTarget && !this.guest && t.value === '!' && next?.kind === 'sysvar' && next.value === '@hpal%') {
             this.i += 2;
@@ -3780,6 +3785,16 @@ class Parser {
                         if (v.kind !== 'variable' || /[$&]$/.test(v.name) || this.is('LOCAL'))
                             this.error('Guest DIM needs a numeric scalar and a size', v.t, 'asm-dim');
                         variables.push({kind: 'guest-dim', variable: v, size: this.expression(), t: v.t});
+                    } else if (this.wasmTarget && v.kind === 'variable' && v.name.endsWith('%') && this.is('DIM')) {
+                        const size = this.expression();
+                        const padding = size.kind === 'binary' && size.op === '+' && size.right.kind === 'number'
+                            ? Number(size.right.value) : NaN;
+                        const layout = Number.isSafeInteger(padding) && padding >= 0 ? size.left : size;
+                        if (layout.kind !== 'struct-size')
+                            this.error('WASM DIM blocks require the size of a packed structure, optionally plus a constant padding',
+                                v.t, 'unsupported-memory-profile');
+                        this.structView(v.t, 'DIM of a packed structure block');
+                        variables.push({kind: 'wasm-struct-block', variable: v, size, t: v.t});
                     } else variables.push(parseRawDim(this, v));
                     continue;
                 }
@@ -5299,12 +5314,14 @@ class Generator {
                 if (!parameter?.returnParameter || parameter.array)
                     this.error(`${argument.name}() is a routine reference; only a RETURN scalar parameter can receive it`,
                         argument.t, 'unsupported-return-argument');
-                admitRawMemory(this.parser, argument.t, 'a routine reference');
-                const routine = this.routines.indexOf(this.parser.definitions.find(d => routineKey(d) === argument.name + '('));
+                admitRoutine(this.parser, argument.t, 'a routine reference');
+                const routine = this.routines.indexOf(this.parser.definitions.find(d =>
+                    this.routineKeyOf(d) === argument.name + '('));
                 if (routine < 0) this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
                 const cell = this.fresh('routine_cell'), target = this.fresh('return_target'), loaded = this.fresh('routine_loaded');
                 this.emit(`int64_t ${loaded} = cb_routine_value(${routine});`);
-                if (parameter.name.endsWith('$')) this.emit('cb_raw_error(6, "Type mismatch");');
+                if (parameter.name.endsWith('$'))
+                    this.emit(`${this.parser.wasmTarget ? 'cb_wasm_routine_error' : 'cb_raw_error'}(6, "Type mismatch");`);
                 this.emit(`cb_var ${cell}; ${cell}.kind = 4; ${cell}.defined = 1; ${cell}.value = cb_integer_value(${loaded});`);
                 this.emit(`cb_var *${target} = &${cell};`);
                 returned.set(index, target);
@@ -6459,6 +6476,12 @@ class Generator {
                             this.expression(v.size) + '))));');
                         continue;
                     }
+                    if (v.kind === 'wasm-struct-block') {
+                        const pointer = this.pointer(v.variable);
+                        const size = this.expression(v.size);
+                        this.emit(`cb_set(${pointer}, cb_integer_value(cb_wasm_struct_dim(${size})));`);
+                        continue;
+                    }
                     if (v.kind === 'raw-dim') {
                         rawDim(this, v);
                         continue;
@@ -7609,7 +7632,8 @@ function compileLinkedSource(
         '#endif', '#endif', ''
     ].join('\n') : '';
     const prelude = `/* Generated by CrispBASIC's independent C99 compiler.\n * Source: ${filename.replace(/[\r\n*\/]/g, '_')}\n * The generated program does not contain or invoke a BASIC interpreter.\n */\n${mingwStdio}${mingwErrorTrapping}${parser.memoryToken && !wasmTarget ? memoryProfilePrelude : parser.hasOSCommands && target === 'native' ? osPrelude : ''}#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <float.h>\n#include <limits.h>\n#include <stddef.h>\n${parser.hasErrorTrapping || nativeApp ? '#include <setjmp.h>\n' : ''}${parser.timeStringToken ? '#include <time.h>\n' : ''}static unsigned long cb_line;\nstatic void cb_fail(const char *message);\n`;
-    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || parser.hasWasmByteArrayStrings || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${parser.hasRoutines && parser.rawMemoryToken ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
+    const hasCompiledRoutines = parser.hasRoutines && (parser.rawMemoryToken || wasmTarget);
+    const numeric = `\n${parser.graphicsToken || nativeApp ? '#define CB_GRAPHICS_HOST 1\n' : ''}${parser.parameterArrays.size || parser.hasReturnParameters || parser.hasPrivateBindings || parser.hasArrayExpressions || parser.hasArrayRepoint || parser.hasGuestArrayArguments || parser.hasWasmByteArrayStrings || generator.hasWasmSortArrays ? '#define CB_ARRAY_REFERENCES 1\n' : ''}${parser.hasPrivateBindings ? '#define CB_PRIVATE_BINDINGS 1\n' : ''}${parser.hasReturnArrayParameters ? '#define CB_RETURN_ARRAY_PARAMETERS 1\n' : ''}${parser.hasReturnParameters ? '#define CB_RETURN_PARAMETERS 1\n' : ''}${parser.hasGosub ? '#define CB_HAS_GOSUB 1\n' : ''}${parser.hasErrorTrapping ? '#define CB_HAS_ERROR_TRAPPING 1\n' : ''}${parser.hasEvents ? '#define CB_HAS_EVENTS 1\n' : ''}${parser.hasStructs ? '#define CB_HAS_STRUCTS 1\n' : ''}${generator.hasStagedStructCalls ? '#define CB_STAGED_STRUCT_CALLS 1\n' : ''}${parser.hasFileIO ? '#define CB_HAS_FILE_IO 1\n' : ''}${parser.hasOSCommands && target === 'native' ? '#define CB_OS_NATIVE 1\n' : ''}${parser.hasFileIO && wasmTarget ? '#define CB_WASM_FILE_IO 1\n' : ''}${parser.hasOSCommands && enableFileIO && target === 'native' ? '#define CB_OS_FS_LOCAL 1\n' : ''}${parser.memoryToken ? '#define CB_HAS_MEMORY_PROFILE 1\n' : ''}${parser.rawMemoryToken ? '#define CB_HAS_RAW_MEMORY 1\n' : ''}${parser.rawMemoryToken && parser.hasSys ? '#define CB_HAS_REMOTE_MEMORY 1\n' : ''}${parser.hasSys ? '#define CB_HAS_SYS 1\n' : ''}${parser.hasLibraries ? `#define CB_HAS_LIBRARIES 1\n#define CB_LIBRARY_COUNT ${link.units.length}\n` : ''}${hasCompiledRoutines ? routineTable(generator) : ''}${parser.timeStringToken ? '#define CB_HAS_TIME_STRING 1\n' : ''}${parser.hasEval ? '#define CB_HAS_EVAL 1\n' : ''}${parser.hasLowercase ? '#define CB_HAS_LOWERCASE 1\n' : ''}${parser.hasSystemStrings ? '#define CB_HAS_SYSSTR 1\n' : ''}${parser.hasChain ? '#define CB_HAS_CHAIN 1\n' : ''}#define CB_FATAL_ERROR_CODE ${numericProfile === 'binary64' ? 255 : 512}
 ${numericProfile === 'binary64' ? '#define CB_REAL_BINARY64 1' : numericProfile === 'native-bbcsdl' ? '#if defined(__arm__) || defined(__aarch64__) || defined(__EMSCRIPTEN__)\n#define CB_REAL_BINARY64 1\n#endif\n#if defined(__aarch64__)\n#define CB_NATIVE_AARCH64 1\n#elif defined(__arm__)\n#define CB_NATIVE_ARMV7 1\n#endif' : ''}
 #ifdef CB_REAL_BINARY64
 #if FLT_RADIX != 2 || DBL_MANT_DIG != 53 || DBL_MIN_EXP != -1021 || DBL_MAX_EXP != 1024
@@ -7659,7 +7683,7 @@ typedef long double cb_real;
             (parser.memoryToken ? '\n' + (wasmTarget ? wasmMemoryProfileRuntime : memoryProfileRuntime) : '') +
             (parser.rawMemoryToken ? '\n' + rawMemoryRuntime.replace(/\blong double\b/g, 'cb_real') : '') +
             (parser.hasWasmStructSize && !parser.hasWasmStructViews ? '\n' + wasmStructSizeRuntime(parser.hasWasmVduSnapshots) : '') +
-            (parser.hasRoutines && parser.rawMemoryToken ? '\n' + routineRuntime : '') +
+            (hasCompiledRoutines ? '\n' + (wasmTarget ? wasmRoutineRuntime : routineRuntime) : '') +
             (parser.hasHostRoutines ? '\n' + (wasmTarget
                 ? wasmSortRuntime(parser.hasWasmArrayDescriptors) : hostRoutineRuntime) : '') +
             (parser.guest ? '\n' + guestRuntime(assembler) : '') +

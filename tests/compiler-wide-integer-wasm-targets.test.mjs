@@ -38,7 +38,7 @@ async function build(t, target, c) {
 }
 
 async function run(t, target, fixture) {
-    const compiled = compileSource(fixture.source, {target, filename: `${fixture.id}.bas`});
+    const compiled = compileSource(fixture.source, {target, filename: `${fixture.id}.bas`, libraries: fixture.libraries});
     const result = await runCompiledWasm(await build(t, target, compiled.c));
     assert.equal(result.exitCode, 0, Buffer.from(result.stderr ?? []).toString());
     return Buffer.from(result.stdout);
@@ -220,6 +220,95 @@ ENDPROC
 `;
         const result = await run(t, target, {id: 'structure-view-lifetime', source});
         assert.equal(result.toString('latin1'), '12:-1\r\n8\r\n19\r\n8\r\n56\r\n5\r\n');
+    });
+
+    test(`${target}: packed dialog records outlive their creator and dispatch stored callbacks`, options, async t => {
+        const source = `id%=FNmake("original")
+PROCalias(id%)
+PROCalias(id%)
+END
+DEF FNmake(label$)
+LOCAL address%%,dlg{}
+DIM dlg{x%,y%,w%,h%,link%%,focus%%,nctrl%,backcall%%,bmp$,title$,scale,userdata%%,mouse%%,butt%%}
+DIM address%% DIM(dlg{}) + 2 : address%% = (address%% + 3) AND -4
+PROC_setptr(dlg{},address%%)
+dlg.x%=17 : dlg.title$=label$ : dlg.scale=1.5
+dlg.backcall%%=^FNaction()
+PROCregister(dlg{},FNaction())
+PRINT ;DIM(dlg{});":";(address%% AND 3);":";(!340=PAGE)
+=address%%-PAGE+!340
+DEF PROCalias(id%)
+LOCAL dlg{},short{}
+DIM dlg{x%,y%,w%,h%,link%%,focus%%,nctrl%,backcall%%,bmp$,title$,scale,userdata%%,mouse%%}
+DIM short{x%}
+PROC_setptr(dlg{},id%+PAGE-!340)
+PROC_setptr(short{},id%+PAGE-!340)
+PRINT ;short.x%;":";dlg.title$;":";dlg.scale;":";FN(dlg.backcall%%)(7);":";FN(^dlg.userdata%%)(8)
+short.x%+=1 : dlg.title$+="!"
+ENDPROC
+DEF PROC_setptr(RETURN d{},p%%) : PTR(d{}) = p%% : ENDPROC
+DEF PROCregister(d{},RETURN callback%%) : d.userdata%%=callback%% : ENDPROC
+DEF FNaction(value%)=value%*2
+`;
+        const result = await run(t, target, {id: 'dialog-records', source});
+        assert.equal(result.toString('latin1'), '94:0:-1\r\n17:original:1.5:14:16\r\n18:original!:1.5:14:16\r\n');
+    });
+
+    test(`${target}: invalid routine handles and exhausted dialog storage fail at their boundaries`, options, async t => {
+        const source = `PROCtest
+PROCaltered
+PROCspace
+END
+DEF PROCtest
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+p%%=0
+PRINT FN(p%%)(FNarg)
+ENDPROC
+DEF PROCaltered
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PROCreplace(FNtwice())
+ENDPROC
+DEF PROCreplace(RETURN target%%) : target%%=0 : ENDPROC
+DEF PROCspace
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+HIMEM=PAGE+512
+DIM record{count%,title$}
+DIM address%% DIM(record{}) + 512
+ENDPROC
+DEF FNtwice(x%)=x%*2
+DEF FNarg : PRINT "unexpected argument" : =1
+`;
+        const result = await run(t, target, {id: 'dialog-callback-errors', source});
+        assert.equal(result.toString('latin1'), '8\r\n255\r\n11\r\n');
+    });
+
+    test(`${target}: HIMEM discards installed library callbacks`, options, async t => {
+        const source = `limit%%=HIMEM
+HIMEM=limit%%-65536
+INSTALL "callback"
+original%%=FNentry
+program%%=^FNprogram()
+PRINT ;FN(original%%)(6)
+HIMEM=limit%%
+PRINT ;FN(program%%)(3)
+PROCexpired
+HIMEM=limit%%-65536
+INSTALL "callback"
+fresh%%=FNentry
+PRINT ;(fresh%%<>original%%);":";FN(fresh%%)(7)
+END
+DEF PROCexpired
+ON ERROR LOCAL PRINT ;ERR : ENDPROC
+PRINT ;FN(original%%)(8)
+ENDPROC
+DEF FNprogram(value%)=value%+1
+`;
+        const libraries = {'callback.bbc': {
+            filename: 'lib/callback.bbc', sha256: 'a'.repeat(64),
+            source: 'DEF FNentry = ^FN_double@callback()\nDEF FN_double@callback(value%)=value%*2\n'
+        }};
+        const result = await run(t, target, {id: 'dialog-library-callback', source, libraries});
+        assert.equal(result.toString('latin1'), '12\r\n4\r\n8\r\n-1:14\r\n');
     });
 
     test(`${target}: string byte views preserve record fields and expire with their string`, options, async t => {

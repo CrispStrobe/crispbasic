@@ -33,7 +33,7 @@
 //   a native-call provider registered (cb_raw_foreign_register). Anything
 //   else is refused at run time: the reference would read arbitrary memory.
 
-import {parseRoutineAddress, routinePrototypes} from './routines.mjs';
+import {admitRoutine, parseRoutineAddress, routinePrototypes} from './routines.mjs';
 import {SYS_POINTER_PARAMS} from './sys-call.mjs';
 const maxSysPointerBytes = Math.max(...Object.values(SYS_POINTER_PARAMS).map(({bytes}) => bytes));
 const memoryKindWidth = String.raw`
@@ -323,34 +323,50 @@ static void cb_view_return_store(int64_t address, cb_var *cell);
 const wasmStructureStorage = (vduSnapshots = false) => String.raw`
 /* Structures materialized in BASIC's address range survive rebinding, just
  * as their original DIM blocks do. SDL_free only sees the separate SDL heap. */
-static cb_wasm_text_block *cb_wasm_struct_blocks;
+typedef struct cb_wasm_struct_string {
+    struct cb_wasm_struct_string *next;
+    size_t offset;
+    cb_value value;
+} cb_wasm_struct_string;
+typedef struct cb_wasm_struct_block {
+    struct cb_wasm_struct_block *next;
+    cb_wasm_struct_string *strings;
+    int64_t address;
+    size_t size;
+    unsigned char bytes[];
+} cb_wasm_struct_block;
+static cb_wasm_struct_block *cb_wasm_struct_blocks;
 static int64_t cb_wasm_struct_next = CB_WASM_PAGE + 8;
 
-static unsigned char *cb_wasm_struct_bytes(int64_t address, size_t width) {
-    size_t available = 0;
-    if (address >= CB_WASM_TEXT_HEAP_BASE) {
-        unsigned char *bytes = cb_wasm_text_heap_at(address, &available);
-        if (width > available) cb_wasm_text_heap_fault();
-        return bytes;
-    }
-    if (address >= CB_WASM_PAGE && address < cb_memory_himem_value() &&
-        width <= (uint64_t)(cb_memory_himem_value() - address)) {
-        for (cb_wasm_text_block *block = cb_wasm_struct_blocks; block; block = block->next) {
+static cb_wasm_struct_block *cb_wasm_struct_block_at(int64_t address, size_t width) {
+    const int64_t limit = cb_memory_himem_value();
+    if (address >= CB_WASM_PAGE && address < limit && width <= (uint64_t)(limit - address)) {
+        for (cb_wasm_struct_block *block = cb_wasm_struct_blocks; block; block = block->next) {
             if (address < block->address) continue;
             uint64_t offset = (uint64_t)(address - block->address);
             if (offset >= block->size || width > block->size - offset) continue;
-            return block->bytes + offset;
+            return block;
         }
     }
     cb_wasm_text_heap_fault();
     return NULL;
 }
-static int64_t cb_wasm_struct_allocate(size_t size) {
+static unsigned char *cb_wasm_struct_bytes(int64_t address, size_t width) {
+    if (address >= CB_WASM_TEXT_HEAP_BASE) {
+        size_t available = 0;
+        unsigned char *bytes = cb_wasm_text_heap_at(address, &available);
+        if (width > available) cb_wasm_text_heap_fault();
+        return bytes;
+    }
+    cb_wasm_struct_block *block = cb_wasm_struct_block_at(address, width);
+    return block->bytes + (address - block->address);
+}
+static int64_t cb_wasm_struct_allocate(size_t size, int dim) {
     int64_t limit = cb_memory_himem_value();
     if (cb_wasm_struct_next >= limit || size > (uint64_t)(limit - cb_wasm_struct_next))
-        cb_raw_error(0, "No room");
-    cb_wasm_text_block *block = calloc(1, sizeof *block + size);
-    if (!block) cb_raw_error(0, "No room");
+        cb_raw_error(dim ? 11 : 0, dim ? "DIM space" : "No room");
+    cb_wasm_struct_block *block = calloc(1, sizeof *block + size);
+    if (!block) cb_raw_error(dim ? 11 : 0, dim ? "DIM space" : "No room");
     block->address = cb_wasm_struct_next;
     block->size = size;
     block->next = cb_wasm_struct_blocks;
@@ -358,21 +374,66 @@ static int64_t cb_wasm_struct_allocate(size_t size) {
     cb_wasm_struct_next += (int64_t)size;
     return block->address;
 }
-static void cb_wasm_struct_check_numeric(const cb_struct *s) {${vduSnapshots ? '\n    if (s->web_vdu_format) cb_raw_refuse("VDU snapshots have no BASIC byte address", 0);' : ''}
+static int64_t cb_wasm_struct_dim(cb_value size) {
+    const int64_t upper = cb_as_int64(size);
+    if (upper < 0) cb_raw_error(10, "Bad DIM statement");
+    if (upper >= cb_memory_himem_value() - cb_wasm_struct_next) cb_raw_error(11, "DIM space");
+    return cb_wasm_struct_allocate((size_t)upper + 1, 1);
+}
+static void cb_wasm_struct_check_format(const cb_struct *s, int external) {${vduSnapshots ? '\n    if (s->web_vdu_format) cb_raw_refuse("VDU snapshots have no BASIC byte address", 0);' : ''}
+    if (!external) return;
     for (size_t i = 0; i < s->count; i++) {
         const cb_struct_field *field = &s->fields[i];
-        if (field->kind == 2) cb_wasm_struct_check_numeric(field->sub);
+        if (field->kind == 2) cb_wasm_struct_check_format(field->sub, external);
         else if ((field->kind == 0 ? field->scalar.kind : field->array.kind) == 2)
-            cb_raw_refuse("WASM structure views require numeric members", 0);
+            cb_raw_refuse("SDL heap structure views require numeric members", 0);
     }
 }
+/* String descriptors are private to each BASIC allocation. Overlapping
+ * numeric views cannot reinterpret their bytes as values or addresses. */
+static cb_wasm_struct_string *cb_wasm_struct_string_at(cb_wasm_struct_block *block, size_t offset,
+        size_t width, int string) {
+    const size_t descriptor = cb_raw_kind_width(2);
+    for (cb_wasm_struct_string *field = block->strings; field; field = field->next) {
+        if (string && field->offset == offset) return field;
+        if (offset < field->offset + descriptor && field->offset < offset + width)
+            cb_raw_error(6, "Type mismatch");
+    }
+    return NULL;
+}
 static cb_value cb_view_load(int64_t address, int kind) {
-    if (kind == 2) cb_raw_refuse("WASM structure views require numeric members", (uint64_t)address);
-    return cb_raw_decode_number(cb_wasm_struct_bytes(address, cb_raw_kind_width(kind)), kind);
+    const size_t width = cb_raw_kind_width(kind);
+    if (address >= CB_WASM_TEXT_HEAP_BASE && kind != 2)
+        return cb_raw_decode_number(cb_wasm_struct_bytes(address, width), kind);
+    cb_wasm_struct_block *block = cb_wasm_struct_block_at(address, width);
+    const size_t offset = (size_t)(address - block->address);
+    cb_wasm_struct_string *field = cb_wasm_struct_string_at(block, offset, width, kind == 2);
+    if (kind == 2) return field ? cb_copy(field->value) : cb_zero(2);
+    return cb_raw_decode_number(block->bytes + offset, kind);
 }
 static void cb_view_store(int64_t address, int kind, cb_value value) {
-    if (kind == 2) cb_raw_refuse("WASM structure views require numeric members", (uint64_t)address);
-    cb_raw_encode_number(cb_wasm_struct_bytes(address, cb_raw_kind_width(kind)), kind, value);
+    const size_t width = cb_raw_kind_width(kind);
+    if (address >= CB_WASM_TEXT_HEAP_BASE && kind != 2) {
+        cb_raw_encode_number(cb_wasm_struct_bytes(address, width), kind, value);
+        return;
+    }
+    cb_wasm_struct_block *block = cb_wasm_struct_block_at(address, width);
+    const size_t offset = (size_t)(address - block->address);
+    cb_wasm_struct_string *field = cb_wasm_struct_string_at(block, offset, width, kind == 2);
+    if (kind != 2) {
+        cb_raw_encode_number(block->bytes + offset, kind, value);
+        return;
+    }
+    if (!field) {
+        field = cb_allocate(sizeof *field);
+        field->offset = offset;
+        field->value = cb_zero(2);
+        field->next = block->strings;
+        block->strings = field;
+    }
+    cb_value stored = cb_copy(value);
+    cb_release(field->value);
+    field->value = stored;
 }
 `;
 
@@ -383,9 +444,9 @@ export const wasmStructureViewRuntime = (vduSnapshots = false) => [
 static int64_t cb_struct_data(cb_struct *s) {
     if (!s) cb_raw_error(56, "Bad use of structure");
     if (!s->bound) {
-        cb_wasm_struct_check_numeric(s);
+        cb_wasm_struct_check_format(s, 0);
         size_t size = cb_struct_layout_size(s);
-        cb_view_bind(s, cb_wasm_struct_allocate(size ? size : 1));
+        cb_view_bind(s, cb_wasm_struct_allocate(size ? size : 1, 0));
         cb_view_store_all(s);
     }
     return s->data;
@@ -395,7 +456,7 @@ static void cb_struct_repoint(cb_struct_var *slot, cb_value value) {
     cb_struct **at = cb_struct_resolve(slot, 0);
     if (!*at) cb_raw_error(56, "Bad use of structure");
     if (address) {
-        cb_wasm_struct_check_numeric(*at);
+        cb_wasm_struct_check_format(*at, address >= CB_WASM_TEXT_HEAP_BASE);
         size_t size = cb_struct_layout_size(*at);
         (void)cb_wasm_struct_bytes(address, size ? size : 1);
     }
@@ -2040,8 +2101,12 @@ export function parseRawInfix(parser, variable) {
 /** ^x: address-of (bbeval.c, getput()). */
 export function parseAddressOf(parser) {
     const t = parser.tokens[parser.i++];
-    admitRawMemory(parser, t, 'address-of ^');
     const target = parser.token;
+    if (parser.wasmTarget && !parser.guest && target.kind === 'name' && /^(?:PROC|FN)/.test(target.value)) {
+        admitRoutine(parser, t, 'address-of ^');
+        return parseRoutineAddress(parser, t);
+    }
+    admitRawMemory(parser, t, 'address-of ^');
     if (target.kind === 'operator' && rawUnaryOperators.has(target.value))
         return {kind: 'raw-address', target: parseRawUnary(parser), t};
     if (target.kind === 'name' && /^(?:PROC|FN)/.test(target.value)) return parseRoutineAddress(parser, t);

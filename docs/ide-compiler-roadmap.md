@@ -277,20 +277,18 @@ supports `LOCAL @char.x%, @char.y%` in the message-box routine.
 Revision 20 saves and restores its 80-byte VDU state. Renderer-owned
 font and clipping references stay inside SDL. Revision 21 copies the
 palette and clipping rectangle contents and supports detaching both
-VDU resources. Both WASM targets now reach `lib/dlglib.bbc:34` when
-compiling unchanged SDLIDE. The library allocates dialog records that
-mix strings with numeric pointers, so its packed record storage and
-pointer rebinding still need browser support. The recovery inventory also
-reaches indirect dialog callbacks in `dlglib`.
+VDU resources. Both WASM targets compile the linked dialog library's
+packed allocations and indirect callback calls. The current refusal is `lib/dlglib.bbc:253`, where the
+handler reads the graphics origin through `@vdu%!0` and `@vdu%!4`.
 
-A pinned-interpreter probe in headless Chromium confirmed that the dialog
-format is 94 bytes and its aligned allocation survives the function that
-creates it. A shorter view rebound through `PROC_setptr(RETURN d{}, p%%)`
-updates the same record as the full view. The probe recovered the address
-from the library's `PAGE` and `!340` expression, read and replaced the
-same title string through successive bindings, and called the stored
-function through the record. These are acceptance cases for extending the
-current numeric browser structure views to dialog records.
+The pinned SDL interpreter and both compiled WASM targets agree on the
+94-byte dialog format and its allocation lifetime. A shorter view rebound
+through `PROC_setptr(RETURN d{}, p%%)` updates the same record as the
+full view. The compiled tests recover the address through `PAGE` and
+`!340`, share the updated title across bindings, and call both a stored
+routine slot and a definition value passed through a `RETURN` parameter.
+They also check that raising `HIMEM` discards handles to installed
+libraries and that a reinstalled library supplies fresh handles.
 
 Desktop launcher flags and debugger sessions remain separate.
 

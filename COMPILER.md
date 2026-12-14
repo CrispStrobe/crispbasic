@@ -1127,10 +1127,26 @@ WASM targets. `SYS handle, argument` calls the same program-owned heap as
 the named forms. Use `DIM(s{})` to obtain the packed byte size of a
 structure format. [WASM SDL allocation](validation/ide-memory-20261204/README.md#wasm-sdl-allocation)
 
-For numeric structures, `s{}` and `PTR(s{})` yield the logical data
-address. `PTR(s{}) = address` rebinds a whole named structure to an
-in-bounds BASIC structure span, an SDL allocation, or zero. A null
-pointer retains the structure format. [WASM numeric structure views](validation/ide-memory-20261204/README.md#wasm-numeric-structure-views)
+`s{}` and `PTR(s{})` yield a logical data address. `PTR(s{}) = address`
+rebinds a whole named structure to an in-bounds BASIC structure span, an
+SDL allocation, or zero. A null pointer retains the structure format.
+SDL allocations support numeric members.
+[WASM numeric structure views](validation/ide-memory-20261204/README.md#wasm-numeric-structure-views)
+
+`DIM p%% DIM(s{}) + 2` allocates a zeroed BASIC block for a packed
+structure. The padding is optional and must be an integer literal.
+BASIC-owned views support managed string members and share field values
+when rebound to the same block offsets. The block survives the procedure
+or function that allocated it. The literal read `!340` yields logical
+`PAGE`, which dialog code uses to reconstruct its record addresses.
+
+Compiled WASM supports `^FNname()`, `^PROCname`, indirect `FN(p)` and
+`PROC(p)`, and routine references passed to scalar `RETURN` parameters.
+A routine slot and its definition value are distinct handles. A
+definition value read from a `%%` variable or structure member uses
+`FN(^field%%)` or `PROC(^field%%)`. Indirect calls dispatch through the
+compiled routine table. Clearing an installed library by raising
+`HIMEM` invalidates its handles.
 
 [WASM memory contract and evidence](validation/ide-memory-20261204/README.md#wasm-memory-profile)
 

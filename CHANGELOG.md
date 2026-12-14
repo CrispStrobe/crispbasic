@@ -69,6 +69,9 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   revision 20 SDL web mailbox.
 - Copy SDLIDE's 16 palette entries and clipping rectangle and detach VDU
   resources through the revision 21 SDL web mailbox.
+- Allocate SDLIDE's packed dialog records on both WASM targets, share
+  numeric and string fields across record views, and dispatch stored
+  dialog callbacks through checked routine handles.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading
