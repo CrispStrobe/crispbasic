@@ -332,11 +332,21 @@ its declared memory increased from 16 MiB to 64 MiB. The menu still takes
 seconds to appear. [Rendered File menu](../validation/ide-sys-20261204/sdlide-web-file-menu.png)
 
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
-check. The new query fixes the cursor-key crash. The editor accepted the
-arrow and printable keys in headless Chromium and F9 still ran the seeded
-program. Saving after the typed edit retained the original file bytes.
-The Backspace replay did not reach Run before the probe deadline.
-SDLIDE edit and save qualification remains open.
+check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
+saved the tokenized file, and ran it with F9. A fresh editor reopened those
+saved bytes, removed the character with Backspace, saved, and ran again.
+The replay checks the complete tokenized file and the child output after
+each save. It waits for the editor to return to its idle loop after each
+key, because SDLIDE flushes pending keys after cursor movement.
+
+Run the [headless replay](../validation/ide-e2e-20261204/sdlide-web-replay.mjs)
+with the compiled SDLIDE program, a matching SDL web runtime pack, and a
+checkout containing the locked BBCSDL revision.
+
+```sh
+node validation/ide-e2e-20261204/sdlide-web-replay.mjs \
+  sdlide.wasm "$CRISP_BASIC_SDL_WEB_PACK" "$BBCSDL_CHECKOUT"
+```
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound
