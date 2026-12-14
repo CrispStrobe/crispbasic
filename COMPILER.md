@@ -1199,6 +1199,13 @@ Revision 20 supports `DIM saved{} = @vdu{}`, `saved{} = @vdu{}`
 and `@vdu{} = saved{}` on both WASM targets. A saved VDU record stays
 in the renderer, where it can retain the original TrueType font.
 [VDU snapshots](docs/compiled-graphics-abi.md#vdu-snapshots-revision-20-operation-82)
+
+Revision 21 adds the SDLIDE message box's fixed-size `SYS "SDL_memcpy"`
+transfers for the first 16 palette entries and the active clipping rectangle.
+Both WASM targets also support presence checks and zero assignments for
+`@vdu.hf%` and `@vdu.hr%`.
+[VDU regions](docs/compiled-graphics-abi.md#vdu-regions-revision-21-operations-8385)
+
 Revision 15 compares a numeric expression with `@hwnd%` using `=` or `<>`.
 The renderer returns a BASIC Boolean and keeps the address in its own memory.
 [Window identity comparison](docs/compiled-graphics-abi.md#sdl-web-window-identity-comparison)

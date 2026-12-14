@@ -396,7 +396,7 @@ DIM saved{}=@vdu{},alternate{}=@vdu{}
 size%=DIM(saved{})
 saved{}=@vdu{}
 saved{}=@vdu{}
-REM Reference detaches the saved font here
+@vdu.hf%=0
 *FONT "/workspace/snapshot.ttf",26
 other%=WIDTH("Wig")
 VDU 26
@@ -407,6 +407,34 @@ REM Reference closes its temporary font here
 @vdu{}=saved{}
 restored%=WIDTH("Wig")
 ENDPROC
+`);
+const vduRegionFixture = 'sdlide-vdu-regions';
+sources.set(vduRegionFixture, `MODE 8
+ORIGIN 0,0
+VDU 24,0;0;128;128;
+COLOUR 2,10,20,30
+IF POS
+DIM pal{0%(15)},clip{0%(3)},saved{}=@vdu{}
+saved{}=@vdu{}
+SYS "SDL_memcpy",pal{},@hpal%,64
+IF @vdu.hr% SYS "SDL_memcpy",clip{},@vdu.hr%,16
+@vdu.hr%=0
+PRINT ;(@vdu.hr%=0)
+VDU 24,0;0;512;512;
+COLOUR 2,30,20,10
+IF POS
+@vdu{}=saved{}
+IF @vdu.hr% SYS "SDL_memcpy",@vdu.hr%,clip{},16
+SYS "SDL_memcpy",@hpal%,pal{},64
+IF POS
+PRINT ;(@hpal%!8=pal.0%(2));":";(@vdu.hr%<>0)
+GCOL 0,1
+RECTANGLE FILL 16,16,24,24
+RECTANGLE FILL 240,240,24,24
+VDU 26
+IF POS
+PRINT ;(TINT(20,20)<>0);":";(TINT(248,248)=0)
+END
 `);
 sources.set('display-transform', `MODE 8
 MOUSE ON
@@ -716,6 +744,9 @@ before(async () => {
         [GRAPHICS_OPERATIONS.KEY_QUEUE_INDEX, GRAPHICS_OPERATIONS.KEY_QUEUE_PUSH]);
     assert.equal(runtime.capabilities.compiledGraphics.vduMetricScopeOperation, GRAPHICS_OPERATIONS.VDU_METRIC_SCOPE);
     assert.equal(runtime.capabilities.compiledGraphics.vduSnapshotOperation, GRAPHICS_OPERATIONS.VDU_SNAPSHOT);
+    assert.deepEqual(runtime.capabilities.compiledGraphics.vduRegionOperations, [
+        GRAPHICS_OPERATIONS.VDU_REGION_GET, GRAPHICS_OPERATIONS.VDU_REGION_SET, GRAPHICS_OPERATIONS.VDU_RESOURCE
+    ]);
     assert.equal(runtime.capabilities.compiledGraphics.requestWakeup, true);
     assert.equal(runtime.capabilities.compiledGraphics.programTransferOperation, GRAPHICS_OPERATIONS.WEB_CHAIN);
     assert.deepEqual(runtime.capabilities.compiledGraphics.startupOperations, [
@@ -750,7 +781,6 @@ before(async () => {
     if (vduSnapshotFont) routes.set('/snapshot.ttf', [vduSnapshotFont, 'application/octet-stream']);
     for (const [name, source] of sources) {
         const referenceSource = name === vduSnapshotFixture ? source
-            .replace('REM Reference detaches the saved font here', '@vdu.hf%=0')
             .replace('REM Reference closes its temporary font here', '*FONT') : source;
         routes.set('/source/' + name + '.bas',
             [Buffer.from(prepareSource(referenceSource).numberedSource, 'latin1'), 'application/octet-stream']);
@@ -1480,6 +1510,25 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         assert.deepEqual(tickets, [[0, 0, 1], [0, 0, 2], [2, 1, 1], [0, 0, 3], [1, 2, 1], [2, 3, 1], [2, 2, 1]]);
         record.vduSnapshots = {output: snapshotOutput, tickets, fontSha256: digest(vduSnapshotFont)};
         released(await bounded(snapshot.evaluate(() => disposeDisplay()), 'snapshot display disposal'), vduSnapshotFixture);
+
+        const regionReference = await open(t, vduRegionFixture, {reference: true});
+        const expectedRegions = await finished(regionReference);
+        const regionOutput = Buffer.from(expectedRegions.stdout).toString('latin1');
+        assert.ok(regionOutput.endsWith('-1:-1\r\n'), 'restored clipping affects subsequent draws');
+        assert.match(regionOutput, /-1:-1\r\n.*-1:-1\r\n$/s, 'restored palette matches the saved entries');
+        await bounded(regionReference.evaluate(() => disposeDisplay()), 'VDU region reference disposal');
+
+        const regions = await open(t, vduRegionFixture);
+        await regions.evaluate(target => run(target), target);
+        const actualRegions = await finished(regions);
+        assert.deepEqual(actualRegions.stdout, expectedRegions.stdout);
+        const reads = actualRegions.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.VDU_REGION_GET);
+        const writes = actualRegions.requests.filter(({operation}) => operation === GRAPHICS_OPERATIONS.VDU_REGION_SET);
+        assert.deepEqual(reads.map(({args}) => args), [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0]]);
+        assert.deepEqual(writes.map(({args, results}) => [args[0], args.length, results[0]]),
+            [[1, 17, 1], [0, 65, 1]]);
+        record.vduRegions = {output: regionOutput};
+        released(await bounded(regions.evaluate(() => disposeDisplay()), 'VDU region display disposal'), vduRegionFixture);
     });
 
     verify(`${target} ${keyQueueCase}`, async (record, t) => {

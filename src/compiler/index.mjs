@@ -16,7 +16,7 @@ import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureView
     parseRawStore, parseRawDim, parseArrayRepoint, rawArrayRepoint, rawExpression, rawStore, rawDim, rawLocal, rawStaticBindings, chainStatics} from './raw-memory.mjs';
 import {generateCompactC} from './compact.mjs';
 import {isVduVariable, resolveVduMember, VDU_STRUCTURES, vduStructureRuntime, webVduLocalRuntime,
-    webVduMetricScopeRuntime, webVduSnapshotRuntime} from './vdu-variables.mjs';
+    webVduMetricScopeRuntime, webVduSnapshotRuntime, webVduRegionRuntime} from './vdu-variables.mjs';
 import {isCompactTarget} from './compact-platforms.mjs';
 import {parseIndirectCall, parseRoutineReference, isIndirectNode, collectRoutines, routineAddressExpression, indirectCall,
     routineTable, routineRuntime} from './routines.mjs';
@@ -736,6 +736,7 @@ function expressionTypes(node, functionTypes = null) {
         'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
         'struct-member-address', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
         'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
+        'web-vdu-resource',
         'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
     if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
     if (node.kind === 'guest-call') return NUMBER_RESULT;
@@ -1610,6 +1611,11 @@ class Parser {
             this.error(`${t.value}{} has no array members`, this.token, 'unsupported-system-variable');
         const member = resolveVduMember(t.value, path);
         if (member.error) this.error(member.error, t, 'unsupported-system-variable');
+        if (this.wasmTarget && !this.guest && t.value === '@vdu' && path.length === 1 &&
+            (path[0] === 'hf%' || path[0] === 'hr%')) {
+            this.webGraphics(t, GRAPHICS_OPERATIONS.VDU_RESOURCE);
+            return {kind: 'web-vdu-resource', resource: path[0] === 'hf%' ? 0 : 1, t, endLine: previous.line};
+        }
         if (this.wasmTarget) return this.webVduField(member.offset, member.type, t);
         return {kind: 'raw-peek', type: member.type, address: {kind: 'vdu-address', offset: member.offset, t},
             base: null, offset: null, t, vdu: `${t.value}.${path.join('.')}`, endLine: previous.line};
@@ -1759,6 +1765,10 @@ class Parser {
         if (this.wasmTarget && !this.guest && first.kind === 'string' &&
             this.sysNameEnd(this.tokens[this.i + 1]) && Object.hasOwn(wasmTextHeapCalls, first.value)) {
             this.i++;
+            if (first.value === 'SDL_memcpy') {
+                const copied = this.webVduRegionCopy(t);
+                if (copied) return copied;
+            }
             return this.webTextHeapSys(t, first.value);
         }
         const startup = this.wasmTarget && first.kind === 'string' && webStartupCalls.get(first.value);
@@ -1803,6 +1813,41 @@ class Parser {
         if (this.token.kind !== 'sysvar' || this.token.value !== name)
             this.error(`the SDL web renderer requires ${name} in SYS "${call}"`, this.token, 'unsupported-sys-call');
         this.i++;
+    }
+    webVduRegionAt(index) {
+        const [name, dot, member] = this.tokens.slice(index, index + 3);
+        if (name?.kind !== 'sysvar') return null;
+        if (name.value === '@hpal%' && dot?.value === ',') return {region: 0, length: 1};
+        if (name.value === '@vdu' && dot?.value === '.' && member?.value === 'hr%' &&
+            this.tokens[index + 3]?.value === ',') return {region: 1, length: 3};
+        return null;
+    }
+    webVduRegionCopy(t) {
+        const destination = this.webVduRegionAt(this.i + 1);
+        const [comma, name, open, close, separator] = this.tokens.slice(this.i, this.i + 5);
+        const source = comma?.value === ',' && name?.kind === 'name' && open?.value === '{' &&
+            close?.value === '}' && separator?.value === ',' ? this.webVduRegionAt(this.i + 5) : null;
+        if (!destination && !source) return null;
+        const region = destination ?? source;
+        this.expect(',');
+        if (destination) {
+            this.i += destination.length;
+            this.expect(',');
+        }
+        const buffer = this.parseStructRef();
+        if (buffer.kind !== 'struct-ref')
+            this.error('SDL VDU transfers need a BASIC word array inside a structure', buffer.t, 'unsupported-sys-call');
+        if (source) {
+            this.expect(',');
+            this.i += source.length;
+        }
+        this.expect(',');
+        const bytes = this.expression();
+        if (bytes.kind !== 'number' || Number(bytes.value) !== (region.region === 0 ? 64 : 16) || !this.endStatement())
+            this.error('SDL VDU transfers need a complete 64-byte palette or 16-byte clipping rectangle', bytes.t, 'unsupported-sys-call');
+        this.hasWasmVduRegions = true;
+        this.webGraphics(t, destination ? GRAPHICS_OPERATIONS.VDU_REGION_SET : GRAPHICS_OPERATIONS.VDU_REGION_GET);
+        return {kind: 'web-vdu-region-copy', buffer, region: region.region, writing: Boolean(destination), t};
     }
     webTextHeapSys(t, name, address = null) {
         const [operation, count] = address ? [null, 1] : wasmTextHeapCalls[name], args = [];
@@ -3237,6 +3282,13 @@ class Parser {
                 target = this.sysVariableInfix({kind: 'sys-variable', name: t.value, variable: SYS_VARIABLES[t.value], t, endLine: t.line});
             }
             if (target.kind === 'web-vdu-field') this.webVduWrite(target, t);
+            if (target.kind === 'web-vdu-resource') {
+                this.expect('=');
+                const value = this.expression();
+                if (value.kind !== 'number' || Number(value.value) !== 0)
+                    this.error('SDL VDU resources can only be detached by assigning zero', value.t, 'unsupported-system-variable');
+                return {kind: 'web-vdu-detach', resource: target.resource, t};
+            }
             if (target.kind === 'raw-peek' || target.kind === 'web-vdu-field') return parseRawStore(this, target, t);
             if (target.kind === 'sys-struct-ref') {
                 this.expect('=');
@@ -4810,6 +4862,12 @@ class Generator {
                     [{kind: 'number', value: String(selector), t: e.t}], 1, e.t, e.endLine);
                 return this.temp(`cb_integer_value(${result}[0])`);
             }
+            case 'web-vdu-resource': {
+                const state = this.graphicsRequest(GRAPHICS_OPERATIONS.VDU_RESOURCE,
+                    [{kind: 'number', value: String(e.resource), t: e.t}, {kind: 'number', value: '0', t: e.t}],
+                    1, e.t, e.endLine);
+                return this.temp(`cb_integer_value(${state}[0])`);
+            }
             case 'web-palette-word': {
                 const offset = this.expression(e.offset);
                 if (this.parser.hasContinuations) this.sourceLine(e.endLine);
@@ -5719,6 +5777,14 @@ class Generator {
                 this.emit('cb_fail("Not in a function");');
                 break;
             }
+            case 'web-vdu-detach':
+                this.graphicsRequest(GRAPHICS_OPERATIONS.VDU_RESOURCE,
+                    [{kind: 'number', value: String(s.resource), t: s.t}, {kind: 'number', value: '1', t: s.t}],
+                    1, s.t, s.t.line);
+                break;
+            case 'web-vdu-region-copy':
+                this.emit(`cb_web_copy_vdu_region(*${this.structSlotPtr(s.buffer)}, ${s.region}, ${s.writing ? 1 : 0});`);
+                break;
             case 'wasm-text-heap-call': {
                 let allocate;
                 if (s.address) {
@@ -7601,6 +7667,7 @@ typedef long double cb_real;
             (parser.hasWebVduLocals ? '\n' + webVduLocalRuntime(parser.hasWebVduLocalRequest) : '') +
             (parser.hasWebVduMetricScopes ? '\n' + webVduMetricScopeRuntime : '') +
             (parser.hasWasmVduSnapshots ? '\n' + webVduSnapshotRuntime : '') +
+            (parser.hasWasmVduRegions ? '\n' + webVduRegionRuntime : '') +
             (parser.hasOSCommands ? '\n' + osRuntime : '') +
             (parser.hasWebRun ? '\n' + webRunRuntime : '') +
             (parser.hasWebOpenURL ? '\n' + webURLRuntime : '') +

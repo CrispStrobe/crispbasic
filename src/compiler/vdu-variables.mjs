@@ -149,6 +149,38 @@ static void cb_restore_web_vdu_snapshot(const cb_struct *s) {
 }
 `;
 
+export const webVduRegionRuntime = String.raw`
+static void cb_web_copy_vdu_region(cb_struct *s, int32_t region, int writing) {
+    const size_t count = region == 0 ? 16 : 4;
+    if (!s || s->count != 1 || s->fields[0].kind != 1 || s->fields[0].array.kind != 1 ||
+        s->fields[0].array.dimensions != 1 || s->fields[0].array.count != count)
+        cb_basic_error(6, cb_string_value((const unsigned char *)"Type mismatch", 13));
+    cb_array *array = cb_struct_field_array(s, s->fields[0].name);
+    if (writing) {
+        int32_t payload[17], result = 0;
+        unsigned char *bytes = (unsigned char *)payload;
+        bytes[0] = (unsigned char)region;
+        for (size_t i = 0; i < count; ++i) {
+            const int32_t word = cb_as_int32(cb_get(&array->items[i]));
+            memcpy(bytes + 1 + 4 * i, &word, 4);
+        }
+        cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_REGION_SET}, payload, (int32_t)(1 + 4 * count), &result, 1);
+        if (result) return;
+    } else {
+        int32_t words[16];
+        for (size_t i = 0; i < count; i += 4) {
+            const int32_t args[2] = {region, (int32_t)(i / 4)};
+            cb_platform_graphics_request(${GRAPHICS_OPERATIONS.VDU_REGION_GET}, args, 2, words + i, 4);
+        }
+        if (region == 0 || (words[2] > 0 && words[3] > 0)) {
+            for (size_t i = 0; i < count; ++i) cb_set(&array->items[i], cb_integer_value(words[i]));
+            return;
+        }
+    }
+    cb_basic_error(8, cb_string_value((const unsigned char *)"Address out of range", 20));
+}
+`;
+
 /** C: the templates `DIM s{} = @vdu{}` clones (with @vdu{}'s explicit
  * member offsets), and loads/stores of a whole system structure. Requires
  * CB_HAS_STRUCTS and the raw-memory runtime with renderer memory. */

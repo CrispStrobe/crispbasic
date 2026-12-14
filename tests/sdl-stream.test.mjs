@@ -399,6 +399,26 @@ test('SDL VDU snapshot requests require revision 20 and a ticket for restore and
     await stream.dispose();
 });
 
+test('SDL VDU region transfers require revision 21 and complete payloads', async () => {
+    const old = requestFixture({revision: 20}), oldStream = await createSDLStream(old.options);
+    await assert.rejects(oldStream.request(83, [0, 0]), {code: 'unsupported-runtime'});
+    assert.deepEqual(old.calls, []);
+    await oldStream.dispose();
+
+    const f = requestFixture({revision: 21}), stream = await createSDLStream(f.options);
+    for (const args of [[0, 4], [1, 1], [1, -1], [2, 0]])
+        await assert.rejects(stream.request(83, args), /Invalid SDL VDU region or block/);
+    const palette = new Uint8Array(65), clip = new Uint8Array(17).fill(1);
+    for (const bytes of [palette.subarray(0, 64), clip.subarray(0, 16), new Uint8Array(17)])
+        await assert.rejects(stream.request(84, bytes), /Invalid SDL VDU region payload/);
+    for (const args of [[0, 2], [1, -1], [2, 0]])
+        await assert.rejects(stream.request(85, args), /Invalid SDL VDU resource request/);
+    assert.deepEqual(await stream.request(84, palette), [7]);
+    assert.deepEqual(await stream.request(84, clip), [7]);
+    assert.deepEqual(await stream.request(85, [1, 0]), [7]);
+    await stream.dispose();
+});
+
 test('SDL request completion can wake a shared-memory waiter', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = requestFixture({complete: false, revision: 17});
     f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));

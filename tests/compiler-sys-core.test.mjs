@@ -465,6 +465,27 @@ test('WASM LOCAL saves font metrics without admitting ordinary metric writes', (
     }
 });
 
+test('WASM message-box transfers admit complete palette and clip regions only', () => {
+    const declarations = 'DIM pal{0%(15)},clip{0%(3)}\n';
+    const source = declarations + 'SYS "SDL_memcpy",pal{},@hpal%,64\n' +
+        'SYS "SDL_memcpy",@vdu.hr%,clip{},16\nPRINT @vdu.hf%\n@vdu.hr%=0\n';
+    for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+        const options = {target};
+        const {metadata, c} = compileSource(source, options);
+        assert.equal(metadata.graphicsRevision, 21);
+        assert.equal(metadata.sysProvider, undefined);
+        assert.doesNotMatch(c, /^#define CB_HAS_RAW_MEMORY/m);
+        assert.match(c, /cb_platform_graphics_request\(83, args, 2, words \+ i, 4\)/);
+        assert.match(c, /cb_platform_graphics_request\(84, payload,[^;]+, &result, 1\)/);
+        assert.match(c, /cb_platform_graphics_request\(85,[^;]+, 2,[^;]+, 1\)/);
+        for (const call of ['pal{},@hpal%,60', '@vdu.hr%,clip{},16 TO status%', 'pal{},@hpal%,n%'])
+            assert.throws(() => compileSource(declarations + 'SYS "SDL_memcpy",' + call + '\n', options),
+                {code: 'unsupported-sys-call'});
+        for (const source of ['@vdu.hf%=1\n', '@vdu.hr%=0+0\n'])
+            assert.throws(() => compileSource(source, options), {code: 'unsupported-system-variable'});
+    }
+});
+
 test('WASM whole VDU assignment uses scoped renderer tickets through an explicit prototype', () => {
     const source = 'PROCsave\nEND\nDEF PROCsave\nLOCAL saved{}\nDIM saved{}=@vdu{}\n' +
         'saved{}=@vdu{}\n@vdu{}=saved{}\nPRINT ;DIM(saved{});DIM(@vdu{})\nENDPROC\n';

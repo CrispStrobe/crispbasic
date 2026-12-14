@@ -24,6 +24,7 @@
 typedef uintptr_t SDL_threadID;
 typedef int SDL_atomic_t;
 typedef struct SDL_Window SDL_Window;
+typedef struct { int x, y, w, h; } SDL_Rect;
 typedef struct { int closes; } TTF_Font;
 typedef int SDL_bool;
 typedef uint32_t SDL_AudioDeviceID;
@@ -406,11 +407,49 @@ static void verify_vdu_snapshot_cleanup(void) {
     font = NULL;
     memcpy((unsigned char *)vduvar + CRISP_VDU_FONT_OFFSET, &font, sizeof font);
 }
+static void verify_vdu_regions(void) {
+    for (unsigned i = 0; i < 16; ++i) palette[i] = i + 21;
+    unsigned int saved[16];
+    crisp_request_buffer[0] = 0;
+    for (int block = 0; block < 4; ++block) {
+        crisp_request_buffer[1] = block;
+        crisp_vdu_region_read_on_gui();
+        memcpy(saved + block * 4, crisp_request_buffer + 16, 16);
+    }
+    palette[6] = 123;
+    palette[16] = 124;
+    crisp_request_bytes[0] = 0;
+    memcpy(crisp_request_bytes + 1, saved, sizeof saved);
+    assert(crisp_vdu_region_write_on_gui() == 1);
+    assert(palette[6] == 27 && palette[16] == 124);
+
+    SDL_Rect original = {8, 12, 16, 20}, *active = &original;
+    memcpy((unsigned char *)vduvar + CRISP_VDU_CLIP_OFFSET, &active, sizeof active);
+    crisp_request_buffer[0] = 1;
+    crisp_request_buffer[1] = 0;
+    crisp_vdu_region_read_on_gui();
+    assert(memcmp(crisp_request_buffer + 16, &original, sizeof original) == 0);
+
+    SDL_Rect requested = {INT32_MAX, 32, 40, 48};
+    crisp_request_bytes[0] = 1;
+    memcpy(crisp_request_bytes + 1, &requested, sizeof requested);
+    assert(crisp_vdu_region_write_on_gui() == 0);
+    assert(original.x == 8 && original.y == 12 && original.w == 16 && original.h == 20);
+    requested.x = 24;
+    memcpy(crisp_request_bytes + 1, &requested, sizeof requested);
+    assert(crisp_vdu_region_write_on_gui() == 1);
+    assert(memcmp(&original, &requested, sizeof original) == 0);
+    assert(crisp_vdu_resource_on_gui(1, 0) == 1);
+    assert(crisp_vdu_resource_on_gui(1, 1) == 1);
+    assert(crisp_vdu_resource_on_gui(1, 0) == 0);
+    assert(crisp_vdu_region_write_on_gui() == 0);
+}
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
     assert(crisp_window_matches_on_gui(0) == 0);
     verify_vdu_snapshot_cleanup();
+    verify_vdu_regions();
     for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

@@ -275,11 +275,13 @@ walking the list of allocated edits. Revision 18 lets `PROCputkey`
 read the SDL keyboard queue and enqueue a synthetic byte. Revision 19
 supports `LOCAL @char.x%, @char.y%` in the message-box routine.
 Revision 20 saves and restores its 80-byte VDU state. Renderer-owned
-font and clipping references stay inside SDL. The unchanged SDLIDE
-source reaches the palette `SYS "SDL_memcpy"` at 4883:86. Saving the
-palette and clipping rectangle contents remains separate from restoring
-the VDU references. The recovery inventory also reaches indirect
-dialog callbacks in `dlglib`.
+font and clipping references stay inside SDL. Revision 21 copies the
+palette and clipping rectangle contents and supports detaching both
+VDU resources. Both WASM targets now reach `lib/dlglib.bbc:34` when
+compiling unchanged SDLIDE. The library allocates dialog records that
+mix strings with numeric pointers, so its packed record storage and
+pointer rebinding still need browser support. The recovery inventory also
+reaches indirect dialog callbacks in `dlglib`.
 Desktop launcher flags and debugger sessions remain separate.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the

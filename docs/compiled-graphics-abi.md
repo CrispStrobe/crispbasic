@@ -112,8 +112,9 @@ Revision 17 extends the SDL mailbox for toolbar VDU state and request wakeups.
 Revision 18 adds keyboard queue reads and synthetic byte insertion at 78–79.
 Revision 19 adds scoped character dimensions at 81.
 Revision 20 adds whole VDU snapshots at 82.
+Revision 21 adds palette and clipping rectangle copies and VDU resource controls at 83–85.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 20.
+and `_crisp_sdl_request_revision()` returns 21.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -945,3 +946,33 @@ pixels and the clipping rectangle bytes remain separate from this
 record. The snapshot structure reports its declared size through
 `DIM(saved{})`. Its fields and renderer addresses are unavailable
 as ordinary BASIC data in this profile.
+
+## VDU regions (revision 21, operations 83–85)
+
+Both compiled browser targets support the four `SYS "SDL_memcpy"` forms
+used by the SDLIDE message box:
+
+```basic
+DIM pal{0%(15)}, clip{0%(3)}
+SYS "SDL_memcpy", pal{}, @hpal%, 64
+IF @vdu.hr% SYS "SDL_memcpy", clip{}, @vdu.hr%, 16
+IF @vdu.hr% SYS "SDL_memcpy", @vdu.hr%, clip{}, 16
+SYS "SDL_memcpy", @hpal%, pal{}, 64
+```
+
+- Operation 83 reads four signed 32-bit words. Its arguments are the region
+  and block. The palette uses region 0 and blocks 0–3. The active clipping
+  rectangle uses region 1 and block 0. An absent rectangle reads as four
+  zero words.
+- Operation 84 writes a complete region on the GUI thread. The payload
+  begins with the region byte, followed by 16 little-endian palette words
+  or four little-endian rectangle words. The return value is 1 on success
+  and zero for a missing or invalid rectangle. Rejected rectangles leave
+  the active rectangle intact.
+- Operation 85 takes a resource selector (font 0, rectangle 1) and an
+  action (presence 0, detach 1). BASIC reads of `@vdu.hf%` and `@vdu.hr%`
+  return 0 or 1. Assigning literal zero detaches the resource. Detaching a
+  saved font keeps it live until its snapshot is released.
+
+A transfer requires a BASIC structure containing one one-dimensional
+`%` array of the exact size shown. Renderer addresses stay inside SDL.
