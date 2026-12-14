@@ -39,6 +39,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(option, "--snapshot")) options.snapshot = argv[i];
         else if (!strcmp(option, "--close-after-ms") && !number(argv[i], 86400000u, &value))
             options.close_after_ms = value;
+        else if (!strcmp(option, "--close-on-request") && !strcmp(argv[i], "-1"))
+            options.close_on_request = -1;
         else if (!strcmp(option, "--close-on-request") && !number(argv[i], 21u, &value) &&
                 ((value >= 1 && value <= 6) || (value >= 10 && value <= 16) || value == 21))
             options.close_on_request = (int32_t)value;

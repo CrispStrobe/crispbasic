@@ -24,6 +24,7 @@ const upstreamPaths = ['licence.txt', 'src/bbdata_x86_64.nas', 'src/bbcmos.c', '
         'SDL2_rotozoom.h', 'SDL_stbimage.h', 'stb_image.h', 'dr_mp3.h'].map(name => `include/${name}`)];
 const localPaths = ['sdl/app/main.c', 'sdl/app/host.c', 'sdl/app/host.h',
     'sdl/app/renderer.c', 'sdl/app/renderer.h', 'sdl/app/input.c', 'sdl/app/input.h', 'sdl/app/mouse.h',
+    'sdl/app/line-input.c', 'sdl/app/line-input.h',
     'sdl/patch-upstream.mjs', 'sdl/upstream.lock.json',
     'scripts/compiled-app-sdl-build.mjs', 'scripts/compiled-app-sdl-fonts.mjs'];
 const forbiddenSymbols = new Set(['basic', 'expr', 'lexan', 'xeq', 'error', 'trap',
@@ -39,8 +40,6 @@ export function requireCompiledAppSDLProfile(plan) {
     const capabilities = new Set([...plan.descriptor.capabilities, ...plan.requirements.capabilities]);
     for (const capability of capabilities) if (!supportedCapabilities.has(capability))
         throw failure('unsupported-app-sdl-capability', `The SDL development provider does not implement ${capability}`);
-    if (plan.requirements.input !== 'none')
-        throw failure('unsupported-app-sdl-capability', 'The SDL development provider supports typed GET/INKEY, but has no INPUT byte stream');
     for (const operation of plan.requirements.graphics.operations) if (!supportedOperations.has(operation))
         throw failure('unsupported-app-sdl-operation', `The SDL development provider does not implement graphics operation ${operation}`);
     if (plan.descriptor.resources.length)
@@ -212,11 +211,11 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const programObject = compile(join(output, 'program.c'), 'program');
         const programSymbols = run(options.nm ?? 'nm', ['-g', programObject]);
         const programNames = symbolsFrom(programSymbols);
-        if (!programNames.some(symbol => symbol.name === 'crispbasic_app_run_controlled' && symbol.type === 'T') ||
+        if (!programNames.some(symbol => symbol.name === 'crispbasic_app_run_with_input' && symbol.type === 'T') ||
                 programNames.some(symbol => ['main', 'exit', '_Exit'].includes(symbol.name)))
-            throw failure('app-sdl-link-contract', 'Generated program must export the controlled entry without main or process exit', 'link');
+            throw failure('app-sdl-link-contract', 'Generated program must export the status-input entry without main or process exit', 'link');
         const objects = [programObject,
-            ...['main', 'host', 'renderer', 'input'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
+            ...['main', 'host', 'renderer', 'input', 'line-input'].map(name => compile(join(work, `local/sdl/app/${name}.c`), `app-${name}`, ['-Wextra', '-Werror'])),
             compile(join(work, 'fonts.c'), 'fonts'),
             ...rendererSources.map(name => compile(join(work, `upstream/src/${name}.c`), name,
                 ['-Wno-unused-result', '-Wno-array-bounds']))];
@@ -228,7 +227,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const names = symbolsFrom(symbols);
         const forbidden = names.filter(symbol => forbiddenSymbols.has(symbol.name));
         if (forbidden.length) throw failure('app-sdl-link-contract', `Interpreter symbols retained: ${forbidden.map(symbol => symbol.name).join(', ')}`, 'link');
-        if (!names.some(symbol => symbol.name === 'crispbasic_app_run_controlled' && symbol.type === 'T'))
+        if (!names.some(symbol => symbol.name === 'crispbasic_app_run_with_input' && symbol.type === 'T'))
             throw failure('app-sdl-link-contract', 'Final executable is missing the compiled entry', 'link');
         const dynamic = run(options.readelf ?? 'readelf', ['-d', candidate]);
         const needed = [...dynamic.matchAll(/\(NEEDED\).*\[([^\]]+)\]/g)].map(match => match[1]);
@@ -242,24 +241,28 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
         const retainedDecoders = [...new Set(names.map(symbol => symbol.name).filter(name => /^(stbi_|drmp3_)/.test(name)))];
         const receipt = {
             schemaVersion: 1, format: 'crispbasic-compiled-app-sdl-build', target: 'linux-x64',
-            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v2',
+            profile: 'bbc-aot-v1', provider: 'sdl2-renderer-input-v3',
             upstreamCommit: lock.commit, sourceInputs, localInputs, fonts: fonts.tables,
             compiledSources: ['program.c', 'build/fonts.c',
-                ...['main', 'host', 'renderer', 'input'].map(name => `build/local/sdl/app/${name}.c`),
+                ...['main', 'host', 'renderer', 'input', 'line-input'].map(name => `build/local/sdl/app/${name}.c`),
                 ...rendererSources.map(name => `build/upstream/src/${name}.c`)],
             referenceOnlySources: ['src/bbcmos.c', 'src/bbcsdl.c', 'src/bbdata_x86_64.nas'],
             inputs: plan.inputs, compiler, sdk: {flags: sdk, runtimeVersions: versions, runtimeProbe: 'SDL2 and SDL2_ttf linked and loaded'},
-            compiledEntry: 'crispbasic_app_run_controlled', hostABI: 1, controlABI: 1,
-            providerLicenses: {host: 'BSD-3-Clause', renderer: 'BSD-3-Clause AND Zlib', input: 'BSD-3-Clause AND Zlib'},
+            compiledEntry: 'crispbasic_app_run_with_input', hostABI: 1, controlABI: 1, inputABI: 1,
+            providerLicenses: {host: 'BSD-3-Clause', renderer: 'BSD-3-Clause AND Zlib',
+                input: 'BSD-3-Clause AND Zlib', lineInput: 'BSD-3-Clause AND Zlib'},
             graphics: {abi: 1, operations: [...supportedOperations]},
             input: {queueCapacity: 255, overflow: 'drop-newest', text: 'SDL UTF-8 bytes',
                 heldKeys: 'pinned BBCSDL negative INKEY map; mouse buttons included',
-                escape: 'BASIC error 17 at the next typed request; default entry fails without a handler',
+                escape: 'BASIC error 17 at a typed request or byte read; default entry fails without a handler',
                 mouse: {position: 'window points to drawable pixels to BBC graphics units',
                     buttons: 'left=4, middle=2, right=1, X1=8, X2=16',
                     warp: 'SDL_WarpMouseInWindow, subject to display driver constraints',
                     cursor: 'SDL system cursors and BBC aliases, visibility only on cursorless drivers'},
-                lineInput: false},
+                lineInput: {maximumBytes: 255, encoding: 'SDL UTF-8 bytes',
+                    editing: ['Backspace', 'Delete', 'Left', 'Right', 'Home', 'End', 'Insert', 'Ctrl-U'],
+                    termination: 'Enter commits CR; compiled program emits CR/LF',
+                    unsupported: ['history', 'screen copy', 'clipboard commands']}},
             waits: {unit: 'centiseconds', milliseconds: 'uint32 multiplication by 10',
                 negative: 'yield', zero: 'at least one millisecond',
                 cancellation: 'SDL close wakes the active callback before worker join'},
@@ -281,7 +284,7 @@ export async function buildCompiledAppSDL(descriptorPath, outputDirectory, optio
             commands, readiness: {nativeExecutable: true, nativePackage: false,
                 desktopWindowQualified: false, resourceDelivery: false, reusableInstances: false},
             limitations: ['Development executable with system SDL dependencies; no distribution package',
-                'INPUT line editing, audio and resource delivery are unavailable',
+                'INPUT history, screen copy, clipboard commands, audio and resource delivery are unavailable',
                 'Physical keyboard layouts, IME composition and desktop input remain unqualified',
                 'Single invocation per process; BASIC allocations are reclaimed only by process exit',
                 'A successful build does not establish display, pixel, cancellation or desktop execution evidence']

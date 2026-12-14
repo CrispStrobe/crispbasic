@@ -31,6 +31,7 @@
 #include "renderer.h"
 #include "input.h"
 #include "mouse.h"
+#include "line-input.h"
 #include <SDL_ttf.h>
 #include <limits.h>
 #include <stddef.h>
@@ -84,6 +85,7 @@ extern int vtint_(int, int);
 extern int getcsr_(void);
 extern int getchar_(int, int);
 extern int getwid_(int, char *);
+extern int copkey_(int *, int);
 extern void flip7(void);
 
 static SDL_Texture *screen;
@@ -280,6 +282,25 @@ int cb_sdl_renderer_write_byte(uint8_t byte)
         if (vdu_queue[10]) return 0;
     }
     return execute_command();
+}
+
+int cb_sdl_renderer_line_flags(void)
+{
+    if (ready()) return -1;
+    return ((vflags & UTF8) ? CB_SDL_LINE_UTF8 : 0) |
+        ((vflags & IOFLAG) ? CB_SDL_LINE_OVERTYPE : 0) |
+        (vdu_queue[10] ? CB_SDL_LINE_VDU_PENDING : 0);
+}
+
+int cb_sdl_renderer_line_insert(void)
+{
+    int copy_cursor = -1;
+    if (ready()) return -1;
+    /* Reuse the pinned cursor-shape update together with IOFLAG. No screen
+     * copy cursor is created by the bounded line editor. */
+    (void)copkey_(&copy_cursor, 134);
+    bChanged = 1;
+    return 0;
 }
 
 static int32_t pixel_colour(int x, int y)

@@ -9,6 +9,14 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
+  The bounded editor handles navigation, insertion/deletion and a 255-byte
+  line while the SDL event loop remains responsive. A separate optional
+  byte-input table preserves host/control ABI 1 and catchable Escape. The
+  [form example](examples/compiler/compiled-app-line-input.bas) draws from
+  entered text and numeric values; history/clipboard and device qualification
+  remain separate work.
+
 - Draw with the mouse in [compiled Linux SDL apps](docs/compiled-app-sdl.md).
   The development host supports MOUSE reads, pointer movement and system
   cursors. The [paint example](examples/compiler/compiled-app-mouse.bas)

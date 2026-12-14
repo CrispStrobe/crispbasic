@@ -63,6 +63,29 @@ struct crispbasic_app_control {
  * not preempt a long runtime primitive or reclaim BASIC allocations. */
 int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
     const struct crispbasic_app_control *control);
+
+/* Optional status-bearing byte input. This separate table and entry keep
+ * both existing ABI 1 tables and their error behavior unchanged. Providers
+ * may edit/echo a complete line before returning its bytes; the compiled
+ * program owns prompts, field parsing and the terminating CR/LF output. */
+#define CRISPBASIC_APP_INPUT_ABI_VERSION 1u
+struct crispbasic_app_input {
+    uint32_t abi_version;
+    size_t struct_size;
+    void *context;
+    /* Return 0 and write one byte (0..255), -1 for EOF, 17 for BBC Escape,
+     * or any other status on failure. The byte is ignored unless status=0.
+     * The result pointer is borrowed only until this callback returns. */
+    int32_t (*read_byte)(void *context, int32_t *byte);
+};
+/* NULL input preserves host.read_byte exactly, including its generic error
+ * for values below -1. A supplied table must have the input ABI, full size
+ * and callback. It is copied, like host/control, before the first callback.
+ * Escape is catchable with ON ERROR; cancellation still takes precedence.
+ * An invalid table returns -1 without consuming the one allowed run. */
+int crispbasic_app_run_with_input(const struct crispbasic_app_host *host,
+    const struct crispbasic_app_control *control,
+    const struct crispbasic_app_input *input);
 #ifdef __cplusplus
 }
 #endif
@@ -75,6 +98,7 @@ export const nativeAppRuntime = String.raw`
 static jmp_buf cb_app_return;
 static struct crispbasic_app_host cb_app_host;
 static struct crispbasic_app_control cb_app_control;
+static struct crispbasic_app_input cb_app_input;
 static int cb_app_consumed;
 static int cb_app_exit_status;
 static void cb_app_poll_cancel(void) {
@@ -94,8 +118,9 @@ static void cb_app_terminate(int status) {
 `;
 
 export const nativeAppEntry = String.raw`
-int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
-        const struct crispbasic_app_control *control) {
+int crispbasic_app_run_with_input(const struct crispbasic_app_host *host,
+        const struct crispbasic_app_control *control,
+        const struct crispbasic_app_input *input) {
     if (cb_app_consumed) return -2;
     if (!host || host->abi_version != CRISPBASIC_APP_HOST_ABI_VERSION ||
         host->struct_size < sizeof(struct crispbasic_app_host) ||
@@ -103,11 +128,15 @@ int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
     if (control && (control->abi_version != CRISPBASIC_APP_CONTROL_ABI_VERSION ||
         control->struct_size < sizeof(struct crispbasic_app_control) ||
         !control->cancel_requested)) return -1;
+    if (input && (input->abi_version != CRISPBASIC_APP_INPUT_ABI_VERSION ||
+        input->struct_size < sizeof(struct crispbasic_app_input) ||
+        !input->read_byte)) return -1;
     cb_app_consumed = 1;
     /* Own the table so callbacks cannot change active dispatch by editing
      * the caller's copy. The context itself remains owned by the caller. */
     cb_app_host = *host;
     if (control) cb_app_control = *control;
+    if (input) cb_app_input = *input;
     if (setjmp(cb_app_return) == 0) {
         cb_app_poll_cancel();
         cb_platform_init();
@@ -117,7 +146,12 @@ int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
     }
     memset(&cb_app_host, 0, sizeof cb_app_host);
     memset(&cb_app_control, 0, sizeof cb_app_control);
+    memset(&cb_app_input, 0, sizeof cb_app_input);
     return cb_app_exit_status;
+}
+int crispbasic_app_run_controlled(const struct crispbasic_app_host *host,
+        const struct crispbasic_app_control *control) {
+    return crispbasic_app_run_with_input(host, control, NULL);
 }
 int crispbasic_app_run(const struct crispbasic_app_host *host) {
     return crispbasic_app_run_controlled(host, NULL);
@@ -136,9 +170,27 @@ static void cb_platform_putchar(unsigned char byte) {
     if (status != 0)
         cb_fail("application host rejected an output byte");
 }
+#ifdef CB_HAS_ERROR_TRAPPING
+static void cb_raise_error(int32_t code, const unsigned char *msg, size_t len);
+#endif
 static int cb_platform_getchar(void) {
-    int32_t byte;
+    int32_t byte = -2;
     cb_app_poll_cancel();
+    if (cb_app_input.read_byte) {
+        int32_t status = cb_app_input.read_byte(cb_app_input.context, &byte);
+        cb_app_poll_cancel();
+        if (status == -1) return EOF;
+        if (status == 17) {
+#ifdef CB_HAS_ERROR_TRAPPING
+            static const unsigned char escape[] = "Escape";
+            cb_raise_error(17, escape, sizeof escape - 1);
+#endif
+            cb_fail("Escape");
+        }
+        if (status != 0 || byte < 0 || byte > 255)
+            cb_fail("application host byte input failed");
+        return (int)byte;
+    }
     byte = cb_app_host.read_byte(cb_app_host.context);
     cb_app_poll_cancel();
     if (byte == -1) return EOF;

@@ -8,12 +8,12 @@ It does need the SDL2/SDL2_ttf system libraries and their dependencies.
 
 The host supports drawing and readback (**CBAPP-01b.1**), keyboard input
 and cancellable waits (**CBAPP-01b.2a**) and mouse polling and cursor
-controls (**CBAPP-01b.2b.1**). The SDL event loop keeps running during
-`GET`, `INKEY` and `WAIT`.
+controls (**CBAPP-01b.2b.1**) and bounded line editing (**CBAPP-01b.2b.2**).
+The SDL event loop keeps running during `INPUT`, `GET`, `INKEY` and `WAIT`.
 Its [input qualification](../validation/compiled-app-sdl-input-20261213/README.md)
 uses a software display and synthetic SDL events. Physical keyboard layouts,
-IME composition and actual device behavior remain unqualified. Line `INPUT`,
-sound, resource delivery, reusable
+IME composition and actual device behavior remain unqualified. Sound,
+resource delivery, reusable
 BASIC instances and distributable packages remain open in the
 [compiled application roadmap](../COMPILED-APP-ROADMAP.md).
 The public `app build` command continues to report `app-host-unavailable`:
@@ -53,6 +53,9 @@ NUL and high bytes. Each JSONL request records its sequence, preceding VDU
 byte count, operation, arguments, status and results. WIDTH arguments are
 bytes; other arguments are signed 32-bit words. A pending request cancelled
 by window close has status `-3` and no result values.
+Byte-input callbacks use capture identity `-1`, with one committed input byte
+in the successful result. This diagnostic identity is not a graphics opcode.
+Line-editor echo is included in the VDU capture and its byte counts.
 
 For automated execution without a desktop session:
 
@@ -102,17 +105,18 @@ the drawing area at startup.
 | GET(x,y), GET$(x,y) | Screen character readback, including the reference's packed UTF-8 bytes |
 | WIDTH | Counted strings up to 65,536 bytes, including NUL, high bytes and VDU command filtering |
 | GET, GET$ | Wait for the next queued keyboard byte while the display continues to pump SDL events |
+| INPUT, INPUT LINE | Edit a bounded 255-byte line, then return committed bytes for compiled BASIC's field parsing |
 | INKEY, INKEY$ | Poll or wait for a queued byte; negative arguments select the pinned BBCSDL held-key/button or identity query |
 | MOUSE x,y,b | One sample of BBC graphics coordinates and button bits |
 | MOUSE TO x,y | Request a pointer warp in BBC graphics units |
 | MOUSE ON, MOUSE ON n, MOUSE OFF | Show and select a system cursor or hide the pointer |
 | WAIT | Cancellable centisecond delay; negative values yield and zero waits at least one millisecond |
 | TIME, RND initialization | Monotonic elapsed centiseconds supplied by the direct host |
-| Escape report operation 21 | Error-handler notification; keyboard Escape is reported at the next typed request |
+| Escape report operation 21 | Error-handler notification; keyboard Escape is reported at the next typed request or byte read |
 | END, QUIT, BASIC errors | The generated entry returns its status; the worker joins before renderer destruction |
 | Window close, SIGINT, SIGTERM | Cooperative cancellation, callback wakeup and joined worker shutdown |
 
-The builder rejects a declared or inferred `bbc.sound` capability, byte-stream `INPUT`, resource entries and other targets before
+The builder rejects a declared or inferred `bbc.sound` capability, resource entries and other targets before
 it creates a runnable result. Raw VDU bytes can encode services that
 the compiler cannot infer statically. Bell, printer and paged-input controls
 therefore fail explicitly at execution. Custom mode dimensions are bounded
@@ -120,9 +124,48 @@ by the renderer's owned screen texture; invalid dimensions also fail.
 These failures do not select an interpreter or another provider.
 
 The descriptor's `clock` capability permits TIME, RND initialization and WAIT;
-`bbc.keyboard` permits the admitted GET and INKEY forms. Dynamic BASIC, files,
+`bbc.keyboard` permits INPUT, INPUT LINE and the admitted GET and INKEY forms. Dynamic BASIC, files,
 SYS, guest assembly and native module loading retain the existing
 [application-profile refusals](../COMPILED-APPS.md).
+
+## Line input
+
+Build the [editable form](../examples/compiler/compiled-app-line-input.bas)
+to enter a name, a numeric circle count and a caption:
+
+```sh
+node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-line-input.json \
+  --output app-sdl-form
+./app-sdl-form/app
+```
+
+The display thread owns a 256-byte editor buffer containing at most 255 input
+bytes and a terminating CR. It consumes the same bounded SDL keyboard queue
+as GET/INKEY. Return commits the line; the provider then supplies its bytes
+without exposing a partially edited answer. The compiler emits prompts,
+parses comma-separated and quoted fields, and writes the final CR/LF.
+Remaining queued keys remain available to subsequent INPUT or GET calls.
+
+Backspace, Delete, Left/Right, Home/End, Insert/overtype and Ctrl-U use the
+pinned BBCSDL editing and redraw rules. UTF-8 cursor steps follow the active
+renderer mode. The limit counts bytes, so a multi-byte character uses several
+positions. At capacity, additional characters are ignored; insertion within
+the line keeps the reference's bounded suffix behavior. LF is ignored by
+the interactive editor; Enter supplies CR, avoiding duplicate empty answers.
+
+Screen-copy/history controls and clipboard commands are outside this first
+editor slice. Tab, Shift-Tab, Up/Down and Ctrl-V fail explicitly with a
+provider diagnostic and process status 70. This does not qualify OS paste,
+physical keyboard layouts or IME composition. It does support ordinary SDL
+text events, including UTF-8 bytes, under the established queue limit.
+
+Escape discards the partial line and queued input, then reports BASIC error
+17 through the separate [status-bearing input table](compiled-app-host.md#optional-status-bearing-byte-input).
+An active handler may recover and request a new line. The original host and
+control ABI 1 tables retain their layouts and behavior. Window close and
+signals use cancellation, wake the pending read and join the worker before
+destroying editor or renderer state. No partially committed result appears
+in the cancellation trace.
 
 ## Mouse coordinates and cursor control
 
@@ -198,20 +241,20 @@ poll behavior. The event loop continues to handle input, presentation and
 window close while either operation waits. Scheduling can make a wait longer
 than its requested duration.
 
-Escape is acknowledged at the next typed graphics/input request and clears
+Escape is acknowledged at the next typed graphics/input request or byte read and clears
 queued keyboard bytes. An active BASIC `ON ERROR` handler receives error 17
 and may continue. Without a handler, the existing compiled entry reports an
-unhandled graphics error and exits with status **1**. Escape does not interrupt
-a compute-only loop before its next typed request; window close, SIGINT and
+unhandled error and exits with status **1**. Escape does not interrupt
+a compute-only loop before its next input or typed request; window close, SIGINT and
 SIGTERM use the separate cooperative cancellation path described below.
 
 ## Threading and lifetime
 
 SDL initialization, input state, window events, rendering, presentation and
 readback all run on the main thread. A joined SDL worker calls
-`crispbasic_app_run_controlled`. Its byte and request callbacks use one
+`crispbasic_app_run_with_input`. Its byte and request callbacks use one
 bounded synchronous mailbox, preserving BASIC output/request order.
-The display consumes each byte before acknowledging it. A pending GET, INKEY
+The display consumes each byte before acknowledging it. A pending INPUT, GET, INKEY
 or WAIT retains the synchronous request while the main thread services events;
 it does not sleep inside a blocking input callback. Request buffers remain
 borrowed only for the blocked worker callback's lifetime.
@@ -240,11 +283,13 @@ node scripts/build-compiled-app-sdl.mjs examples/compiler/compiled-app-cancel.js
 ./app-sdl/app --close-on-request 1 --capture-requests cancelled.jsonl
 ./app-sdl-input/app --close-on-request 6 --capture-requests cancelled-wait.jsonl
 ./app-sdl-mouse/app --close-on-request 5 --capture-requests cancelled-mouse.jsonl
+./app-sdl-form/app --close-on-request -1 --capture-requests cancelled-input.jsonl
 ```
 
 These options exercise the same event handler as window close. The timed
 example uses the existing deliberately endless BASIC fixture. Operations 3–6
 select INKEY, GET, MOUSE and WAIT. Operations 10–12 select MOUSE ON, OFF and TO.
+Capture identity `-1` selects a pending INPUT byte callback.
 Pending input/wait cancellation records status `-3` with no result values,
 wakes the callback and joins the worker.
 
@@ -283,14 +328,14 @@ The output includes:
   program and its source/descriptor identities.
 - `build-receipt.json` for compiler, SDL versions, raw and patched source
   hashes, provider inputs, font identities, commands and linked artifacts.
-  Provider `sdl2-renderer-input-v2` records the queue, Escape, mouse and timer contracts,
-  supported operations and the input module's license.
+  Provider `sdl2-renderer-input-v3` records the queue, line editor, Escape, mouse
+  and timer contracts, supported operations and the input modules' licenses.
 - `app.map`, program/final symbol inventories, ELF dynamic entries and the
   resolved shared-library inventory with hashes.
 - Original upstream sources and selected SDL notices under `notices/`,
   alongside the CrispBASIC and BBCSDL licenses.
 
-The builder requires the controlled compiled entry and refuses known
+The builder requires the status-input compiled entry and refuses known
 interpreter symbols in the final executable. Its receipt records whether
 the `stb_image` and `dr_mp3` implementations embedded in the upstream
 rotozoom source survived section garbage collection. Preserve their original

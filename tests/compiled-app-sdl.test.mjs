@@ -232,9 +232,9 @@ verify('compiled SDL app preserves ordered readback, exact pixels and its separa
     assert.deepEqual(repeated.frame.rgba, actual.frame.rgba, 'a new process starts with the same renderer state');
     const symbolsText = execFileSync('nm', ['-an', app.executable], {encoding: 'utf8', timeout: 10000});
     const symbols = new Set(symbolsText.split('\n').map(line => line.trim().split(/\s+/).at(-1)));
-    assert.ok(symbols.has('crispbasic_app_run_controlled'));
+    assert.ok(symbols.has('crispbasic_app_run_with_input'));
     const programSymbols = await readFile(join(app.built, 'program-symbols.txt'), 'utf8');
-    for (const name of ['crispbasic_app_run', 'crispbasic_app_run_controlled'])
+    for (const name of ['crispbasic_app_run', 'crispbasic_app_run_controlled', 'crispbasic_app_run_with_input'])
         assert.match(programSymbols, new RegExp('\\bT ' + name + '\\b'), 'separate program object exports ' + name);
     for (const name of ['basic', 'expr', 'lexan', 'xeq', 'error', 'trap', 'loadn', 'loads', 'token'])
         assert.ok(!symbols.has(name), 'no linked BASIC interpreter operation: ' + name);
@@ -244,9 +244,9 @@ verify('compiled SDL app preserves ordered readback, exact pixels and its separa
     assert.ok(needed.every(name => !/(?:bbcsdl|crispbasic|node|python|quickjs|libstb)/i.test(name)),
         'runtime dependencies contain no scripting or BASIC host');
     const linkMap = await readFile(join(app.built, 'app.map'), 'utf8');
-    assert.match(linkMap, /crispbasic_app_run_controlled/);
+    assert.match(linkMap, /crispbasic_app_run_with_input/);
     assert.doesNotMatch(linkMap, /(?:^|[/\s])(?:bbmain|bbexec|bbeval|bbdata)\.o\b/m);
-    record.linkage = {compiledEntry: 'crispbasic_app_run_controlled',
+    record.linkage = {compiledEntry: 'crispbasic_app_run_with_input',
         interpreterSymbolsAbsent: true, needed, linkMapSha256: digest(linkMap), symbolsSha256: digest(symbolsText)};
     await reference(t, app, actual, {snapshot: true});
 });

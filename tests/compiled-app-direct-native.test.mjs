@@ -15,7 +15,7 @@ const options = {target: 'native', numericProfile: 'binary64', allowNativeGraphi
 const compiler = process.env.CRISP_BASIC_C99_CC || process.env.CC || 'gcc';
 const byteEvents = value => [...Buffer.from(value, 'latin1')].map(byte => `W ${byte}`);
 
-function provider({input = [], main, mutateHost = false} = {}) {
+function provider({input = [], main, extension = '', mutateHost = false} = {}) {
     return String.raw`
 #include "crispbasic-app-host.h"
 #include <limits.h>
@@ -97,6 +97,7 @@ static void report(const struct probe *p, int status) {
     for (i = 0; i < p->output_size; ++i) printf("%02x", (unsigned int)p->output[i]);
     puts("\nAFTER");
 }
+${extension}
 int main(int argc, char **argv) {
     struct probe p;
     struct crispbasic_app_host host;
@@ -340,10 +341,110 @@ test('direct program object exports its entry without main, interpreter or rende
     skip: process.platform === 'win32' && 'Object-symbol inspection is qualified with the POSIX nm utility'
 }, async t => {
     const app = await build(t, 'PRINT "native";POINT(0,0)\nEND\n');
-    const symbols = execFileSync('nm', [app.object], {encoding: 'utf8', timeout: 10000});
+    // The linked image has already passed format and architecture checks.
+    // Select its ELF backend directly to avoid loading unrelated BFD plugins
+    // from the runner. Other hosts retain their native nm invocation.
+    const bfdTarget = process.platform === 'linux' && app.artifact.format === 'elf64' && app.artifact.byteOrder === 'LE'
+        ? {x64: 'elf64-x86-64', arm64: 'elf64-littleaarch64'}[app.artifact.architecture] : undefined;
+    const args = [...(bfdTarget ? ['--target=' + bfdTarget] : []), app.object];
+    let symbols;
+    try { symbols = execFileSync('nm', args, {encoding: 'utf8', timeout: 10000}); }
+    catch (error) {
+        t.diagnostic('nm symbol inspection: ' + JSON.stringify({args, compiler, artifact: app.artifact,
+            objectBytes: await readFile(app.object).then(bytes => bytes.length, () => null)}));
+        throw error;
+    }
     assert.match(symbols, /\bT _?crispbasic_app_run\s*$/m);
     assert.doesNotMatch(symbols, /\b[TU] _?(?:main|exit|system|popen|dlopen|fork|execve|read|write|pipe|mmap|getenv)\s*$/m);
     assert.doesNotMatch(symbols, /crispbasic_sdl_|bbmain|bbeval|bbexec|lexan|tokit/);
     assert.equal(app.compiled.metadata.interpreterEmbedded, false);
     assert.equal(app.run().output.toString('latin1'), 'native7\r\n');
+});
+
+const statusInputProvider = String.raw`
+static int input_cancelled;
+static struct crispbasic_app_input *caller_input;
+static int32_t status_input(void *context, int32_t *byte) {
+    struct probe *p = context;
+    int32_t value = read_byte(context);
+    if (caller_input) {
+        printf("REENTER_INPUT %d\n", crispbasic_app_run_with_input(p->caller_table, NULL, caller_input));
+        memset(caller_input, 0, sizeof *caller_input);
+        caller_input = NULL;
+    }
+    /* A provider may set a shared cancellation flag while a read is active. */
+    if (p->write_status == 77) { p->write_status = 0; input_cancelled = 1; }
+    if (p->request_status) return p->request_status;
+    if (value == -1) return -1;
+    *byte = value;
+    return 0;
+}
+static int32_t input_cancel(void *context) { (void)context; return input_cancelled; }
+`;
+const inputEntry = String.raw`
+    struct crispbasic_app_input input = {CRISPBASIC_APP_INPUT_ABI_VERSION, sizeof input, &p, status_input};
+    struct crispbasic_app_control control = {CRISPBASIC_APP_CONTROL_ABI_VERSION, sizeof control, &p, input_cancel};
+    status = crispbasic_app_run_with_input(&host, &control, &input);
+    report(&p, status);
+`;
+
+test('optional status input preserves binary bytes, EOF and callback failure while old input keeps its ABI', async t => {
+    const app = await build(t, 'INPUT LINE "" s$\nPRINT ;LEN s$;":";ASC MID$(s$,2,1);":";ASC RIGHT$(s$,1)\nEND\n',
+        {extension: statusInputProvider, main: inputEntry, input: [65, 0, 255, 13]});
+    const valid = app.run();
+    assert.equal(valid.status, 0, valid.stderr);
+    assert.equal(valid.output.toString('latin1'), '\r\n3:0:255\r\n');
+    const eof = app.run([0, -1]);
+    assert.equal(eof.status, 1);
+    assert.match(eof.stderr, /end of input/);
+    for (const [byte, status] of [[256, 0], [-2, 0], [65, 255], [65, -2]]) {
+        const failed = app.run([0, byte, status]);
+        assert.equal(failed.status, 1, failed.stderr);
+        assert.match(failed.stderr, /application host byte input failed/);
+    }
+    const legacy = await build(t, 'ON ERROR PRINT ;ERR;":";REPORT$:END\nINPUT LINE "" s$\nEND\n');
+    const failed = legacy.run([0, -17]);
+    assert.equal(failed.output.toString('latin1'), '255:application host byte input failed\r\n');
+});
+
+test('optional input reports catchable Escape and cancellation wins over Escape, EOF and failure', async t => {
+    const source = 'ON ERROR PRINT ;ERR;":";REPORT$:END\nINPUT LINE "" s$\nPRINT "unreached"\nEND\n';
+    const app = await build(t, source, {extension: statusInputProvider, main: inputEntry});
+    const escaped = app.run([0, 65, 17]);
+    assert.equal(escaped.status, 0, escaped.stderr);
+    assert.equal(escaped.output.toString('latin1'), '17:Escape\r\n');
+    for (const [byte, status] of [[65, 0], [-1, 0], [65, 17], [65, 255]]) {
+        const cancelled = app.run([77, byte, status]);
+        assert.equal(cancelled.status, -3, cancelled.stderr);
+        assert.equal(cancelled.output.length, 0);
+    }
+    const unhandled = await build(t, 'INPUT LINE "" s$\nEND\n', {extension: statusInputProvider, main: inputEntry});
+    const failed = unhandled.run([0, 65, 17]);
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /Escape/);
+});
+
+test('invalid optional input tables preserve the first run and active dispatch owns its copied table', async t => {
+    const main = String.raw`
+    struct crispbasic_app_input input = {CRISPBASIC_APP_INPUT_ABI_VERSION, sizeof input, &p, status_input};
+    struct crispbasic_app_input invalid = input;
+    invalid.abi_version = 0;
+    printf("INVALID_INPUT %d\n", crispbasic_app_run_with_input(&host, NULL, &invalid));
+    invalid = input; invalid.struct_size = sizeof input - 1;
+    printf("INVALID_INPUT %d\n", crispbasic_app_run_with_input(&host, NULL, &invalid));
+    invalid = input; invalid.read_byte = NULL;
+    printf("INVALID_INPUT %d\n", crispbasic_app_run_with_input(&host, NULL, &invalid));
+    caller_input = &input;
+    status = crispbasic_app_run_with_input(&host, NULL, &input);
+    printf("REPEAT_INPUT %d\n", crispbasic_app_run_with_input(&host, NULL, &input));
+    report(&p, status);
+`;
+    const app = await build(t, 'INPUT LINE "" s$\nPRINT s$\nEND\n',
+        {extension: statusInputProvider, main, input: [79, 75, 13]});
+    const result = app.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.output.toString('latin1'), '\r\nOK\r\n');
+    assert.equal(result.events.filter(event => event === 'INVALID_INPUT -1').length, 3);
+    assert.ok(result.events.includes('REENTER_INPUT -2'));
+    assert.ok(result.events.includes('REPEAT_INPUT -2'));
 });

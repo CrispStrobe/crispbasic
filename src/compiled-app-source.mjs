@@ -192,6 +192,8 @@ export function compileAppSource(source, descriptor, {host = 'native-pipe'} = {}
         ...(host === 'direct-c-v1' ? {host: {transport: 'direct-c', abi: 1,
             entry: 'crispbasic_app_run', header: 'crispbasic-app-host.h'},
             cancellation: {abi: 1, entry: 'crispbasic_app_run_controlled',
-                mode: 'cooperative', cancelledStatus: -3}} : {})
+                mode: 'cooperative', cancelledStatus: -3},
+            byteInput: {abi: 1, entry: 'crispbasic_app_run_with_input',
+                byteStatus: 0, eofStatus: -1, escapeStatus: 17}} : {})
     }};
 }

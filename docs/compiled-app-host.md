@@ -8,7 +8,7 @@ dispatcher or command-line renaming of `main` and `exit`.
 This is the host boundary, entry and cooperative cancellation slice of
 **CBAPP-01/02**. The [SDL development host](compiled-app-sdl.md) implements
 ordered drawing/readback and joined-worker shutdown using this interface.
-Keyboard, mouse, audio, instance cleanup and distributable graphical
+Audio, instance cleanup and distributable graphical
 packages remain open in the [application roadmap](../COMPILED-APP-ROADMAP.md).
 The descriptor's first application profile remains Linux x64 and binary64.
 Other native hosts are development compiler checks, not qualified app targets.
@@ -103,6 +103,50 @@ uses the same failing provider, disable that handler first, for example
 the handler, as in the existing BASIC runtime. Provider-controlled cancellation
 uses the separate control entry below, bypassing BASIC recovery. The original
 `crispbasic_app_run` entry does not impose a deadline or cancel a loop itself.
+
+## Optional status-bearing byte input
+
+Re-emitted applications also export `crispbasic_app_run_with_input`. This
+entry accepts an independent input table so a provider can report Escape
+without changing the original host table's layout or its byte-returning
+callback. Existing `crispbasic_app_run` and `crispbasic_app_run_controlled`
+providers keep their original behavior, including a generic input failure
+for a byte callback result below `-1`.
+
+```c
+#define CRISPBASIC_APP_INPUT_ABI_VERSION 1u
+struct crispbasic_app_input {
+    uint32_t abi_version;
+    size_t struct_size;
+    void *context;
+    int32_t (*read_byte)(void *context, int32_t *byte);
+};
+
+int crispbasic_app_run_with_input(const struct crispbasic_app_host *host,
+    const struct crispbasic_app_control *control,
+    const struct crispbasic_app_input *input);
+```
+
+Initialize the ABI version, structure size, context and callback. A null
+input table selects the original `host.read_byte`. A supplied table overrides
+that callback for this run, but every field in the original host table must
+still be valid. The entry validates and copies all supplied tables before
+execution; invalid input tables do not consume the first valid run.
+
+| Input callback status | Meaning |
+| --- | --- |
+| `0` | Write one byte in `0..255` through the borrowed result pointer. Missing or out-of-range bytes fail explicitly. |
+| `-1` | End of input; the result pointer is ignored. |
+| `17` | BBC Escape. An active `ON ERROR` handler observes `ERR=17` and `REPORT$="Escape"`. Without a handler, the entry returns status 1. |
+| Any other value | Provider failure, following the existing runtime error 255 contract. |
+
+The provider may own an interactive line editor and echo its changes before
+returning committed bytes. Generated BASIC continues to emit prompts, parse
+numeric/quoted fields and emit the line's final CR/LF. No buffer pointer may
+outlive its callback. The SDL provider uses this entry for its bounded
+[line editor](compiled-app-sdl.md#line-input). Cancellation is checked after
+the callback before its status or byte is interpreted, so a window close
+still returns `-3` even if that callback also reports Escape, EOF or failure.
 
 ## Entry and lifetime
 

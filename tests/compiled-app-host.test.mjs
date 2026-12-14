@@ -40,6 +40,9 @@ test('direct app preparation selects a callable host without claiming a renderer
     assert.equal(direct.compiler.entry, 'crispbasic_app_run');
     assert.deepEqual(direct.compiler.appControl, {abi: 1,
         entry: 'crispbasic_app_run_controlled', cancellation: 'cooperative', cancelledStatus: -3});
+    assert.deepEqual(direct.compiler.appInput, {abi: 1,
+        entry: 'crispbasic_app_run_with_input', byteStatus: 0, eofStatus: -1, escapeStatus: 17});
+    assert.deepEqual(direct.requirements.byteInput, direct.compiler.appInput);
     assert.equal(direct.compiler.graphicsTransport, 'direct-c');
     assert.equal(direct.compiler.interpreterEmbedded, false);
     assert.deepEqual(direct.sourceMap, pipe.sourceMap);
@@ -50,6 +53,8 @@ test('direct app preparation selects a callable host without claiming a renderer
     assert.equal(pipe.hostHeader, undefined);
     assert.equal(pipe.requirements.cancellation, undefined);
     assert.equal(pipe.compiler.appControl, undefined);
+    assert.equal(pipe.compiler.appInput, undefined);
+    assert.equal(pipe.requirements.byteInput, undefined);
     assert.match(pipe.c, /int main\(/);
     assert.doesNotMatch(direct.c, /int main\(/);
 });

@@ -6,6 +6,7 @@
 #include "host.h"
 #include "renderer.h"
 #include "input.h"
+#include "line-input.h"
 #include "crispbasic-app-host.h"
 #include <SDL.h>
 #include <inttypes.h>
@@ -14,7 +15,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-enum cb_command { CB_IDLE, CB_WRITE_BYTE, CB_REQUEST };
+enum cb_command { CB_IDLE, CB_WRITE_BYTE, CB_REQUEST, CB_READ_BYTE };
 struct cb_sdl_app {
     SDL_mutex *mutex;
     SDL_cond *reply;
@@ -30,6 +31,7 @@ struct cb_sdl_app {
     FILE *vdu_file, *request_file;
     uint64_t vdu_bytes, request_sequence;
     struct cb_sdl_input input;
+    struct cb_sdl_line_input line_input;
     Uint32 wait_started, wait_duration;
     int waiting;
     const struct cb_sdl_app_options *options;
@@ -84,11 +86,28 @@ static int32_t write_byte(void *context, uint8_t byte) {
     return wait_for_display(app);
 }
 
+static int32_t read_input_byte(void *context, int32_t *byte) {
+    struct cb_sdl_app *app = context;
+    if (!byte) return 255;
+    SDL_LockMutex(app->mutex);
+    if (SDL_AtomicGet(&app->cancelled)) {
+        SDL_UnlockMutex(app->mutex);
+        return 255;
+    }
+    app->operation = -1; /* Capture-only identity, not a graphics ABI opcode. */
+    app->args = NULL;
+    app->count = 0;
+    app->results = byte;
+    app->result_count = 1;
+    app->pending = CB_READ_BYTE;
+    return wait_for_display(app);
+}
+
 static int32_t read_byte(void *context) {
-    (void)context;
-    /* Line INPUT remains outside this provider. GET/INKEY use typed SDL
-     * requests; never substitute stdin for the missing byte-input stream. */
-    return -2;
+    int32_t byte = -2;
+    /* Retain the original table's contract. The normal launcher uses the
+     * optional status-bearing input table to preserve catchable Escape. */
+    return read_input_byte(context, &byte) == 0 ? byte : -2;
 }
 
 static uint32_t time_cs(void *context) {
@@ -131,7 +150,10 @@ static int run_program(void *context) {
     struct crispbasic_app_control control = {
         CRISPBASIC_APP_CONTROL_ABI_VERSION, sizeof control, app, cancel_requested
     };
-    int result = crispbasic_app_run_controlled(&host, &control);
+    struct crispbasic_app_input input = {
+        CRISPBASIC_APP_INPUT_ABI_VERSION, sizeof input, app, read_input_byte
+    };
+    int result = crispbasic_app_run_with_input(&host, &control, &input);
     SDL_LockMutex(app->mutex);
     app->program_status = result;
     app->done = 1;
@@ -165,7 +187,7 @@ static int record_request(struct cb_sdl_app *app, int status) {
 static void cancel_program(struct cb_sdl_app *app) {
     SDL_LockMutex(app->mutex);
     if (!SDL_AtomicGet(&app->cancelled)) {
-        if (app->pending == CB_REQUEST &&
+        if ((app->pending == CB_REQUEST || app->pending == CB_READ_BYTE) &&
                 record_request(app, CRISPBASIC_APP_CANCELLED)) SDL_AtomicSet(&app->host_failed, 1);
         SDL_AtomicSet(&app->cancelled, 1);
         app->callback_status = 255;
@@ -173,6 +195,57 @@ static void cancel_program(struct cb_sdl_app *app) {
         SDL_CondBroadcast(app->reply);
     }
     SDL_UnlockMutex(app->mutex);
+}
+
+/* Line editor echo and authored output share ordering, renderer errors and
+ * exact-byte capture. The editor is serviced only on the display thread. */
+static int render_byte(void *context, uint8_t byte) {
+    struct cb_sdl_app *app = context;
+    int status = cb_sdl_renderer_write_byte(byte);
+    if (status) return status;
+    ++app->vdu_bytes;
+    if (app->vdu_file && fputc(byte, app->vdu_file) == EOF) return -1;
+    return 0;
+}
+
+static int line_flags(void *context) {
+    (void)context;
+    return cb_sdl_renderer_line_flags();
+}
+
+static int line_insert(void *context) {
+    (void)context;
+    return cb_sdl_renderer_line_insert();
+}
+
+static int service_input(struct cb_sdl_app *app, int *complete) {
+    const struct cb_sdl_line_ops ops = {app, render_byte, line_flags, line_insert};
+    int byte, key, status, count = 0;
+    *complete = 1;
+    if (cb_sdl_input_take_escape(&app->input)) {
+        cb_sdl_line_input_init(&app->line_input);
+        return 17;
+    }
+    byte = cb_sdl_line_input_read(&app->line_input);
+    if (byte >= 0) { app->results[0] = byte; return 0; }
+    /* A bounded drain also keeps a pasted line from starving window close. */
+    while (count++ < 255 && (key = cb_sdl_input_get(&app->input)) >= 0) {
+        status = cb_sdl_line_input_feed(&app->line_input, (uint8_t)key, &ops);
+        if (status < 0) {
+            cb_sdl_line_input_init(&app->line_input);
+            if (status == -2)
+                fprintf(stderr, "CrispBASIC SDL: line input does not support history, screen copy or clipboard commands.\n");
+            return 255;
+        }
+        if (status == 1) {
+            byte = cb_sdl_line_input_read(&app->line_input);
+            if (byte < 0) return 255;
+            app->results[0] = byte;
+            return 0;
+        }
+    }
+    *complete = 0;
+    return 0;
 }
 
 static void handle_event(struct cb_sdl_app *app, const SDL_Event *event) {
@@ -318,6 +391,7 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
         fprintf(stderr, "CrispBASIC SDL bootstrap: %s\n", SDL_GetError()); goto cleanup;
     }
     cb_sdl_input_init(&app.input);
+    cb_sdl_line_input_init(&app.line_input);
     SDL_StartTextInput();
     text_input_started = 1;
     interrupted = 0;
@@ -336,7 +410,7 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
         uint64_t hook_sequence = 0;
         if (options->test_pump) {
             SDL_LockMutex(app.mutex);
-            hook_operation = app.pending == CB_REQUEST ? app.operation : 0;
+            hook_operation = (app.pending == CB_REQUEST || app.pending == CB_READ_BYTE) ? app.operation : 0;
             hook_sequence = app.request_sequence + (hook_operation != 0);
             SDL_UnlockMutex(app.mutex);
             options->test_pump(options->test_context,
@@ -361,28 +435,23 @@ int cb_sdl_app_main(const struct cb_sdl_app_options *options) {
                  * snapshot. Leave that request pending until the next
                  * event pump so its qualification events cannot arrive one
                  * request late. Normal builds have no hook or this guard. */
-                && (!options->test_pump || app.pending != CB_REQUEST ||
+                && (!options->test_pump ||
+                    (app.pending != CB_REQUEST && app.pending != CB_READ_BYTE) ||
                     (hook_operation == app.operation && hook_sequence == app.request_sequence + 1))
 #endif
                 ) {
-            if (!close_sent && app.pending == CB_REQUEST && options->close_on_request &&
+            if (!close_sent && (app.pending == CB_REQUEST || app.pending == CB_READ_BYTE) && options->close_on_request &&
                     app.operation == options->close_on_request) {
                 close_pending = 1;
             } else {
                 int status, complete = 1, capture_failed = 0;
                 if (app.pending == CB_WRITE_BYTE) {
-                    status = cb_sdl_renderer_write_byte(app.byte);
-                    if (!status) {
-                        ++app.vdu_bytes;
-                        if (app.vdu_file && fputc(app.byte, app.vdu_file) == EOF) {
-                            capture_failed = 1;
-                            status = -1;
-                        }
-                    }
+                    status = render_byte(&app, app.byte);
                 } else {
-                    status = service_request(&app, &complete);
+                    status = app.pending == CB_READ_BYTE ? service_input(&app, &complete) : service_request(&app, &complete);
                     if (complete && record_request(&app, status)) { capture_failed = 1; status = -1; }
                 }
+                if (app.vdu_file && ferror(app.vdu_file)) capture_failed = 1;
                 if (complete) {
                     app.callback_status = status == 17 ? 17 : status ? 255 : 0;
                     app.pending = CB_IDLE;
