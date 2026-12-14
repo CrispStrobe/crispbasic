@@ -20,6 +20,21 @@ test('browser width batches emit four scalar results and validate the string pac
     for (const data of [[0, 0], [0, 0, 0, 0], [9, 0, 0, 0]])
         assert.throws(() => graphicsArguments(WIDTH_BATCH, Uint8Array.from(data)), /four display strings/);
 });
+test('browser backdrop capture and restore emit revision-27 requests on both targets', () => {
+    const source = `SYS "crisp_sdl_capture_backdrop",10,20,30,40 TO ticket%
+SYS "crisp_sdl_restore_backdrop",ticket%,10,20 TO status%
+PRINT ticket%;status%
+END
+`;
+    for (const target of targets) {
+        const {c, metadata} = compileSource(source, {target});
+        assert.equal(metadata.graphicsRevision, 27);
+        assert.equal(c.match(/cb_platform_graphics_request\(92, .*?, 6, .*?, 1\);/g)?.length, 2);
+    }
+    const {VDU_BACKDROP} = GRAPHICS_OPERATIONS;
+    assert.deepEqual(graphicsArguments(VDU_BACKDROP, [0, 0, 10, 20, 30, 40]), [0, 0, 10, 20, 30, 40]);
+    assert.throws(() => graphicsArguments(VDU_BACKDROP, [0, 10, 20, 30, 40]), /exactly 6/);
+});
 const features = [
     'PRINT POINT(1,2);TINT(3,4)', 'PRINT GET;GET$;INKEY-1;INKEY$(0)',
     'PRINT POS;VPOS', 'PRINT GET(1,2);GET$(3,4)', 'PRINT WIDTH("hello")',

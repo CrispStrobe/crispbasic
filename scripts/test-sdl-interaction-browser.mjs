@@ -36,6 +36,34 @@ const fixtureNames = ['readback', 'keyboard', 'mouse', 'timing', 'sound',
 const sources = new Map(await Promise.all(fixtureNames.map(async name =>
     [name, await readFile(join(root, `examples/compiler/interactive-${name}.bas`), 'utf8')])));
 sources.set('text-queries', textQuerySource());
+const backdropFixture = 'vdu-backdrop';
+const backdropCase = 'VDU backdrop restores pixels and retires its texture ticket';
+sources.set(backdropFixture, `MODE 8
+OFF
+COLOUR 0,0,0,0
+COLOUR 1,255,0,0
+COLOUR 2,0,255,0
+GCOL 0,128
+CLG
+ORIGIN 50,50
+GCOL 0,1
+RECTANGLE FILL 40,40,64,64
+VDU 24,40;40;100;100;
+SYS "crisp_sdl_capture_backdrop",40,40,64,64 TO saved%
+before%=TINT(52,52)
+GCOL 0,2
+RECTANGLE FILL 20,20,110,110
+changed%=TINT(52,52)
+outside%=TINT(24,24)
+SYS "crisp_sdl_restore_backdrop",saved%,40,40 TO restored%
+after%=TINT(52,52)
+SYS "crisp_sdl_restore_backdrop",saved%,40,40 TO stale%
+SYS "crisp_sdl_capture_backdrop",-32768,-32768,64,64 TO outsideTicket%
+VDU 24,-50;-50;1024;450;
+visibleOutside%=TINT(24,24)
+PRINT ;saved%;":";before%;":";changed%;":";outside%;":";restored%;":";after%;":";stale%;":";outsideTicket%;":";visibleOutside%
+END
+`);
 const captureCase = 'SDLIDE mouse capture and clipboard calls match the SDL interpreter';
 const captureFixture = 'sdlide-capture';
 sources.set(captureFixture, `calls%=0
@@ -589,7 +617,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/sdlide-web-debug.mjs',
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
-    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/web-debug.h',
+    'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-backdrop.h', 'sdl/web-chain.c', 'sdl/web-debug.h',
     'sdl/web-debug-variables.h', 'sdl/web-profile.h', 'sdl/patch-web.mjs',
     'sdl/web-audio-lifecycle.js',
     'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
@@ -810,6 +838,7 @@ before(async () => {
     ]);
     assert.equal(runtime.capabilities.compiledGraphics.keyExpansionOperation, GRAPHICS_OPERATIONS.KEY_EXPANSION_ACTIVE);
     assert.equal(runtime.capabilities.compiledGraphics.widthBatchOperation, GRAPHICS_OPERATIONS.WIDTH_BATCH);
+    assert.equal(runtime.capabilities.compiledGraphics.vduBackdropOperation, GRAPHICS_OPERATIONS.VDU_BACKDROP);
     assert.deepEqual(runtime.capabilities.compiledGraphics.textTextureOperations, [
         GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8, GRAPHICS_OPERATIONS.TEXT_TEXTURE
     ]);
@@ -1214,6 +1243,22 @@ async function textQueries(record, t, target) {
         cleanup: await bounded(page.evaluate(() => disposeDisplay()), 'text query display disposal')};
     released(record.hostTextQueries.cleanup, 'text queries');
     await bounded(reference.evaluate(() => disposeDisplay()), 'text query reference disposal');
+}
+
+if (focus) for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
+    verify(`${target} ${backdropCase}`, async (record, t) => {
+        const page = await open(t, backdropFixture);
+        await page.evaluate(target => run(target), target);
+        const actual = await finished(page);
+        const bytes = Buffer.from(actual.stdout);
+        const result = bytes.toString('latin1').match(/(\d+):255:65280:-1:0:255:-1:0:0\r\n/);
+        assert.ok(result && Number(result[1]) > 0, JSON.stringify(bytes.toString('latin1')));
+        const calls = actual.requests.filter(request => request.operation === GRAPHICS_OPERATIONS.VDU_BACKDROP);
+        assert.deepEqual(calls.map(request => request.results[0]), [Number(result[1]), 0, -1, 0]);
+        record.outputSha256 = digest(bytes);
+        record.cleanup = await bounded(page.evaluate(() => disposeDisplay()), 'VDU backdrop display disposal');
+        released(record.cleanup, 'VDU backdrop');
+    });
 }
 
 const interpreterDebugCase = 'SDL interpreter portable debugger pauses, steps, resumes and stops';

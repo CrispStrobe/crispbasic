@@ -9,8 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -19,6 +19,7 @@ assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
 if (mode === '--debug') assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
 if (mode === '--profile') assert.equal(receipt.capabilities.interpreterProfile?.version, 1);
+if (mode === '--menus-backdrop') assert.equal(receipt.capabilities.compiledGraphics.vduBackdropOperation, 92);
 const app = await readFile(application);
 const routes = new Map([['/ide.wasm', ['application/wasm', app]]]);
 for (const [file, route, type] of [
@@ -208,6 +209,8 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
     window.keys = [];
     window.menuPolls = 0;
     window.menuWidthBatches = 0;
+    window.trackBackdrops = false;
+    window.backdrops = [];
     window.chooserReady = false;
     let tail = '', listed = false;
     window.childResult = () => frame?.contentWindow.result?.();
@@ -257,6 +260,8 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
                 }
             }
             if (operation === GRAPHICS_OPERATIONS.WIDTH_BATCH) window.menuWidthBatches++;
+            if (window.trackBackdrops && operation === GRAPHICS_OPERATIONS.VDU_BACKDROP)
+                window.backdrops.push([args[0], args[1], reply[0]]);
             if (operation === GRAPHICS_OPERATIONS.INKEY && args[0] >= 0) {
                 if (args[0] === 4) {
                     window.menuPolls++;
@@ -544,7 +549,7 @@ async function replayProfiler() {
     }
 }
 
-async function replayMenus(baseline) {
+async function replayMenus(baseline, backdrop) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -556,10 +561,12 @@ async function replayMenus(baseline) {
         const canvas = page.locator('#canvas');
         await canvas.focus();
         const {x, y} = await canvas.boundingBox();
+        await page.evaluate(() => { window.trackBackdrops = true; });
         async function open(offset, clip) {
             await page.mouse.move(x + offset, y + 14);
             await page.evaluate(() => {
                 window.menuSample = undefined;
+                window.backdrops = [];
                 window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}};
             });
             await page.mouse.click(x + offset, y + 14, {delay: 140});
@@ -568,7 +575,16 @@ async function replayMenus(baseline) {
             const sample = await page.evaluate(() => window.menuSample);
             const pixels = sha256(await page.screenshot({clip}));
             await sendEditorKey(page, 'Escape', 27);
-            return {...sample, pixels};
+            const restored = {...clip, y: clip.y + 72, height: clip.height - 72};
+            const restoredPixels = sha256(await page.screenshot({clip: restored}));
+            const backdrops = await page.evaluate(() => window.backdrops);
+            if (backdrop) {
+                assert.equal(backdrops.length, 2, JSON.stringify(backdrops));
+                const ticket = backdrops[0][2];
+                assert.ok(ticket > 0, 'capture succeeds on the normal menu rectangle');
+                assert.deepEqual(backdrops, [[0, 0, ticket], [1, ticket, 0]]);
+            }
+            return {...sample, pixels, restoredPixels};
         }
         const file = {x: x + 2, y: y + 32, width: 207, height: 385};
         const run = {x: x + 235, y: y + 32, width: 150, height: 198};
@@ -607,8 +623,8 @@ try {
         server.listen(0, '127.0.0.1', ok);
     });
     let verified, positions, profile, menus;
-    if (mode === '--menus' || mode === '--menus-baseline') {
-        menus = await replayMenus(mode === '--menus-baseline');
+    if (mode?.startsWith('--menus')) {
+        menus = await replayMenus(mode === '--menus-baseline', mode === '--menus-backdrop');
         verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];
     } else if (mode === '--profile') {
         profile = await replayProfiler();

@@ -19,7 +19,7 @@ const emcc = process.env.EMCC || 'emcc';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const localSourceInputs = [
     'scripts/build-sdl-web.mjs', 'sdl/upstream.lock.json', 'sdl/patch-upstream.mjs',
-    'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
+    'sdl/patch-web.mjs', 'sdl/source-loader.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-backdrop.h', 'sdl/web-chain.c', 'sdl/vdu-stream.h', 'sdl/web-audio-lifecycle.js',
     'sdl/web-fullscreen.js', 'sdl/web-debug.h', 'sdl/web-debug-variables.h', 'sdl/web-profile.h',
     'src/toolchain-command.mjs', 'wasm/toolchain.lock.json', 'LICENSE',
     ...toolchain.notices.map(notice => notice.path)
@@ -173,7 +173,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
         interpreterDebug: {version: 4, enableEnvironment: 'CRISP_BASIC_DEBUG'},
         interpreterProfile: {version: 1, enableEnvironment: 'CRISP_BASIC_PROFILE'},
         vduStream: {version: 1, queueBytes: 65536, bytePreserving: true, readback: true},
-        compiledGraphics: {version: 1, revision: 26, operations: 24, hostOSOperations: [40, 41, 42],
+        compiledGraphics: {version: 1, revision: 27, operations: 24, hostOSOperations: [40, 41, 42],
             displayOriginOperations: [55, 56], audioDeviceOperations: [57, 58, 59],
             displayTransformOperations: [60, 61], windowOperations: [62, 63],
             vduFieldOperations: [64, 65], programTransferOperation: 66, startupOperations: [67, 68, 69],
@@ -181,7 +181,7 @@ writeFileSync(join(work, 'build.json'), JSON.stringify({
             keyQueueOperations: [78, 79], vduMetricScopeOperation: 81, vduSnapshotOperation: 82,
             vduRegionOperations: [83, 84, 85], vduOriginOffsets: [0, 4],
             textPreparationOperations: [86, 87], textTextureOperations: [88, 89], keyExpansionOperation: 90,
-            widthBatchOperation: 91, maxTextBytes: 65536, maxResults: 4, ordered: true}
+            widthBatchOperation: 91, vduBackdropOperation: 92, maxTextBytes: 65536, maxResults: 4, ordered: true}
     },
     limitations: [
         'Upstream BBCSDL WebAssembly does not provide machine-code inline assembly, CALL or USR.',

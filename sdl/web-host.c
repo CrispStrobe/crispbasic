@@ -358,6 +358,8 @@ static void crisp_text_request_on_gui(void) {
         bChanged = 1;
 }
 
+static void crisp_backdrop_request_on_gui(void);
+
 static int crisp_vdu_field_width(int offset, int writing) {
     switch (offset) {
         case 68: case 69: case 72: case 73: case 74: case 78: return 1;
@@ -682,6 +684,9 @@ static void crisp_request_run(void) {
             emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_text_request_on_gui);
             break;
         case 90: r[0] = CRISP_SDL_KEYPTR != NULL; break;
+        case 92:
+            emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_V, (void *)crisp_backdrop_request_on_gui);
+            break;
         case 91:
             if (!emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
                 (void *)crisp_measure_idle_width_batch_on_gui))
@@ -708,6 +713,8 @@ static void crisp_request_run(void) {
     crisp_request_running = 0;
     crisp_request_complete();
 }
+
+#include "web-backdrop.h"
 
 void crisp_sdl_capture(unsigned char byte) {
     if (!crisp_capture_enabled) return;
@@ -812,7 +819,7 @@ int crisp_sdl_stream_run(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer(void) { return crisp_request_buffer; }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 26; }
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_request_revision(void) { return 27; }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &crisp_request_state; }
 /* Test hook: post an SDL event that the browser cannot produce itself into
  * the upstream event loop. The reference interpreter and compiled programs
@@ -897,6 +904,9 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_request_submit(int operation, int arguments, 
             crisp_request_buffer[0] > CRISP_TEXT_DESTROY || crisp_request_buffer[1] < 0) return -1;
     } else if (operation == 90) {
         if (arguments != 0 || results != 1) return -1;
+    } else if (operation == 92) {
+        if (arguments != 6 || results != 1 || crisp_request_buffer[0] < 0 || crisp_request_buffer[0] > 1)
+            return -1;
     } else if (operation == 91) {
         if (arguments < 3 || (uint32_t)arguments > CRISP_SDL_REQUEST_TEXT_CAPACITY || results != 4) return -1;
         int separators = 0;

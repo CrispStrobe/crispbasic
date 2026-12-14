@@ -127,7 +127,10 @@ void crisp_sdl_shutdown(void)
 static int BBC_PeepEvents(`);
         replace('static int exitcode = 0, running = 1 ;',
             'extern void crisp_sdl_complete(int);\nextern void crisp_sdl_width_batch_on_gui(void);\n' +
-            'extern void crisp_sdl_gui_event_active(uint32_t);\nstatic int exitcode = 0, running = 1 ;');
+            'extern void crisp_sdl_gui_event_active(uint32_t);\nextern void crisp_sdl_discard_backdrops(void);\n' +
+            'static int exitcode = 0, running = 1 ;');
+        replace('case SDL_RENDER_TARGETS_RESET:\n\t\t\t{',
+            'case SDL_RENDER_TARGETS_RESET:\n\t\t\t{\n                crisp_sdl_discard_backdrops();');
         replace('case SDL_USEREVENT:\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;',
             'case SDL_USEREVENT:\n\t\t\tcrisp_sdl_gui_event_active(1);\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;');
         replace('lastusrev = SDL_GetTicks() ;\n\t\t\t\tbreak ;\n\t\t\t}\n\t\t\telse switch (ev.user.code)',

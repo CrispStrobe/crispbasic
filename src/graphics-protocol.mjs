@@ -3,7 +3,7 @@
 // or renderer dependency; the five-i32 import signature remains version 1.
 export const GRAPHICS_ABI_VERSION = 1;
 export const GRAPHICS_ABI_REVISION = 24;
-export const SDL_WEB_MAILBOX_REVISION = 26;
+export const SDL_WEB_MAILBOX_REVISION = 27;
 export const NATIVE_GRAPHICS_ABI_REVISION = 6;
 export const DEFAULT_GRAPHICS_REQUESTS = 100000;
 export const MAX_GRAPHICS_REQUESTS = 1000000;
@@ -75,7 +75,9 @@ export const GRAPHICS_OPERATIONS = Object.freeze({
     // Revision 25: report whether a *KEY expansion still has bytes.
     KEY_EXPANSION_ACTIVE: 90,
     // Revision 26: four display strings separated by three NUL bytes.
-    WIDTH_BATCH: 91
+    WIDTH_BATCH: 91,
+    // Revision 27: retain or restore a rectangle in the SDL render target.
+    VDU_BACKDROP: 92
 });
 /** Revision 5 event trap kinds (operation 23's first argument), in the
  * reference's stavar order: timtrp, clotrp, siztrp, systrp, moutrp. */
@@ -102,6 +104,7 @@ const webTextPreparationCounts = {86: [6, 1], 87: [null, 3]};
 const webTextTextureCounts = {88: [null, 1], 89: [10, 3]};
 const webKeyExpansionCounts = {90: [0, 1]};
 const webWidthBatchCounts = {91: [null, 4]};
+const webVduBackdropCounts = {92: [6, 1]};
 const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
     [4, 0], [14, 0], [0, 0], [1, 0], [0, 0], [2, 0], [0, 1], [0, 1], [2, 1], [null, 1], [1, 0], [1, 0], [0, 1], [null, 0], [1, 0],
     // Revision 5: 22 SYS (encoded request bytes -> 64-bit value), 23
@@ -110,6 +113,7 @@ const counts = [[2, 1], [2, 1], [1, 1], [0, 1], [0, 3], [1, 0],
 /** First revision that defines an operation, across the native and web transports. */
 export function graphicsOperationRevision(operation) {
     graphicsOperation(operation);
+    if (webVduBackdropCounts[operation]) return 27;
     if (webWidthBatchCounts[operation]) return 26;
     if (webKeyExpansionCounts[operation]) return 25;
     if (webTextTextureCounts[operation]) return 24;
@@ -152,7 +156,7 @@ export function graphicsOperation(operation) {
         !webRevision13Counts[operation] && !webCaptureCounts[operation] && !webWindowMatchCounts[operation] &&
         !webKeyQueueCounts[operation] && !webMetricScopeCounts[operation] && !webVduSnapshotCounts[operation] &&
         !webVduRegionCounts[operation] && !webTextPreparationCounts[operation] && !webTextTextureCounts[operation] &&
-        !webKeyExpansionCounts[operation] && !webWidthBatchCounts[operation]))
+        !webKeyExpansionCounts[operation] && !webWidthBatchCounts[operation] && !webVduBackdropCounts[operation]))
         throw new RangeError('Unknown compiled graphics operation');
     const [argumentsCount, resultsCount] = hostOSCounts[operation] ?? memoryCounts[operation] ??
         displayOriginCounts[operation] ?? audioDeviceCounts[operation] ?? displayTransformCounts[operation] ??
@@ -160,7 +164,7 @@ export function graphicsOperation(operation) {
         webCaptureCounts[operation] ?? webWindowMatchCounts[operation] ?? webKeyQueueCounts[operation] ??
         webMetricScopeCounts[operation] ?? webVduSnapshotCounts[operation] ?? webVduRegionCounts[operation] ??
         webTextPreparationCounts[operation] ?? webTextTextureCounts[operation] ?? webKeyExpansionCounts[operation] ??
-        webWidthBatchCounts[operation] ?? counts[operation - 1];
+        webWidthBatchCounts[operation] ?? webVduBackdropCounts[operation] ?? counts[operation - 1];
     // WIDTH carries string bytes; KEY carries its key number then the
     // already parsed *KEY bytes (a physical line is far below the limit).
     // SYS (revision 5) carries an encoded call for the native renderer.

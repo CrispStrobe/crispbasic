@@ -1738,6 +1738,8 @@ class Parser {
         }
         if (this.wasmTarget && !this.guest && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
             if (first.value === 'crisp_sdl_width_batch') return this.webWidthBatchSys(t);
+            if (first.value === 'crisp_sdl_capture_backdrop' || first.value === 'crisp_sdl_restore_backdrop')
+                return this.webBackdropSys(t, first.value);
             if (first.value === 'SDL_ComposeCustomBlendMode') return this.webBlendModeSys(t, first.value);
             if (first.value === 'TTF_SizeUTF8') return this.webFontSizeSys(t, first.value);
             if (['TTF_RenderUTF8_Blended', 'TTF_RenderUTF8_Shaded'].includes(first.value))
@@ -1967,6 +1969,24 @@ class Parser {
         this.webGraphics(t, operation);
         return {kind: 'web-font-size', operation, text, outputs, status, t,
             endLine: this.tokens[this.i - 1].line};
+    }
+    webBackdropSys(t, name) {
+        this.i++;
+        const capture = name === 'crisp_sdl_capture_backdrop';
+        const number = value => ({kind: 'number', value: String(value), t});
+        const args = [number(capture ? 0 : 1)];
+        if (capture) args.push(number(0));
+        for (let index = 0; index < (capture ? 4 : 3); index++) {
+            this.expect(',');
+            args.push(this.expression());
+        }
+        if (!capture) args.push(number(0), number(0));
+        const variables = this.sysDestination(name);
+        if (variables.length !== 1 || !this.endStatement())
+            this.error(`SYS "${name}" needs one result variable`, t, 'unsupported-sys-call');
+        const operation = GRAPHICS_OPERATIONS.VDU_BACKDROP;
+        this.webGraphics(t, operation);
+        return {kind: 'graphics-command', operation, args, variables, t, endLine: this.tokens[this.i - 1].line};
     }
     webWidthBatchSys(t) {
         this.i++;

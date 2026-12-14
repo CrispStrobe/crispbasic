@@ -339,7 +339,7 @@ pixel. The renderer uses the same width calculation directly on the GUI
 thread when its event queue is empty. These figures are single-run
 measurements in headless Chromium on macOS arm64.
 
-The current browser menu variant requires revision 26. It measures each
+Revision 26 introduced batched widths to the browser menu variant. It measures each
 row's label, shortcut and two mnemonic underline widths together, then
 reuses the underline measurements when the selection changes. Two paired
 headless Chromium runs on macOS arm64 used the same revision-26 renderer.
@@ -371,6 +371,16 @@ The 12 Run menu width requests took 182 ms and 16 ms. All six captured
 regions again matched their baseline pixels. Mouse and OS commands were
 among the largest costs on cached opens. Total menu timings varied between
 opens.
+
+The browser menu variant now requires revision 27. It uses
+[SDL backdrop textures](compiled-graphics-abi.md#sdl-backdrop-textures-revision-27-operation-92)
+to save and restore the editor behind an open menu. The renderer copies
+the rectangle within the GPU and retires the texture ticket when the
+menu closes. SDLIDE uses its bitmap commands if the rectangle cannot
+be captured. In headless Chromium on macOS ARM64, reopening File took 328 ms
+with the bitmap commands and 253 ms with the texture. Run took 333 ms and
+255 ms respectively. The same renderer pack drew both builds. All six
+menu captures matched after opening and after dismissal.
 
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,

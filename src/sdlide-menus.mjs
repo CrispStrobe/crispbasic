@@ -80,7 +80,7 @@ crispMenuCharHeight%=@vdu%!220`)
         .replace(draw, draw.replace('REPEAT\n', 'REPEAT\nIF S%<>crispDrawn% OR Resized% THEN\ncrispDrawn%=S%\n'))
         .replace(foreground, foreground + '\nGCOL COL_GUITEXT')
         .replace(drawEnd, drawEnd.replace('*REFRESH\n', '*REFRESH\nENDIF\n'));
-    const adjusted = browser ? batchBrowserMenuWidths(sized) :
+    const adjusted = browser ? useBrowserMenuBackdrop(batchBrowserMenuWidths(sized)) :
         sized.replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ');
     const measure = `
 DEF FN_crisp_menuwidth(widths%%, fast%, text$)
@@ -111,6 +111,25 @@ CASE TRUE OF
 WHEN Y% < 2*crispViewportHeight% - BMPHEIGHT OR Y% >= 2*(crispViewportHeight% - 1) OR X% <= 0:
 B% = -1
 WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
+}
+
+function useBrowserMenuBackdrop(menu) {
+    const save = /^OSCLI "GSAVE "[^\n]*\\\n\\[^\n]*$/m;
+    const restore = /^OSCLI "DISPLAY "[^\n]*$/m;
+    if (!save.test(menu) || !restore.test(menu))
+        throw new Error('Locked SDLIDE menu backdrop commands no longer match');
+    // Keep the bitmap path for targets that cannot capture this rectangle,
+    // such as a menu extending outside the drawable area.
+    return menu.replace(save, command => `LOCAL crispBackdrop%, crispBackdropResult%
+SYS "crisp_sdl_capture_backdrop", X%, Y%-H%, W%+2, H%+2 TO crispBackdrop%
+IF crispBackdrop%=0 THEN
+${command}
+ENDIF`)
+        .replace(restore, command => `IF crispBackdrop% THEN
+SYS "crisp_sdl_restore_backdrop", crispBackdrop%, X%, Y%-H% TO crispBackdropResult%
+ELSE
+${command}
+ENDIF`);
 }
 
 function batchBrowserMenuWidths(menu) {

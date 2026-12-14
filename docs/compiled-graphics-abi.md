@@ -1060,3 +1060,23 @@ is a scalar percentage variable. The renderer uses the same calculation
 as `WIDTH` and sends one event through the SDL queue when earlier VDU
 work is pending. The optional SDLIDE browser menu variant measures the
 label, shortcut and two mnemonic underline widths together for each row.
+
+## SDL backdrop textures (revision 27, operation 92)
+
+The browser renderer captures a rectangle from the backing texture with
+`SYS "crisp_sdl_capture_backdrop", x%, y%, width%, height% TO ticket%`.
+The coordinates are the bottom-left position in BASIC graphics units.
+Width and height are also in graphics units and are rounded down to
+whole pixels. The mailbox sends `[0, 0, x, y, width, height]` and returns
+a positive texture ticket or zero when it cannot capture the rectangle.
+
+`SYS "crisp_sdl_restore_backdrop", ticket%, x%, y% TO status%` draws the
+saved rectangle at the given bottom-left position. The mailbox sends
+`[1, ticket, x, y, 0, 0]` and returns 0 on success or -1 on failure. A
+restore consumes its ticket. A renderer reset or disposal invalidates
+outstanding tickets. Both operations are ordered after preceding VDU
+output and run on the SDL GUI thread.
+
+SDLIDE's browser menu variant uses these operations to preserve the
+editor behind a menu. If capture returns zero, the editor uses its
+`*GSAVE` and `*DISPLAY` path for that menu.

@@ -68,7 +68,7 @@ test('production graphics cancellation releases pending queries and consumed shu
     const patched = patchSDLWebEventQueue(queue);
     const source = fixture
         .replace('/* PRODUCTION_DISPATCH */',
-            between(host, 'static int32_t crisp_request_buffer', '\nvoid crisp_sdl_capture') +
+            between(host, 'static int32_t crisp_request_buffer', '\n#include "web-backdrop.h"') +
             between(host, 'static int crisp_sdl_stream_finish(int code)', '\nEMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer') +
             between(host, 'EMSCRIPTEN_KEEPALIVE int32_t *crisp_sdl_request_buffer', '\n/* Test hook:') +
             between(host, 'EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_request_bytes_buffer',

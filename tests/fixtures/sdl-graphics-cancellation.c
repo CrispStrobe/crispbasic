@@ -313,6 +313,8 @@ static int basic(void *ram, void *top, int mode) {
     return 0;
 }
 
+static void crisp_backdrop_request_on_gui(void) { abort(); }
+
 /* PRODUCTION_DISPATCH */
 
 /* PATCHED_EVENT_QUEUE */
