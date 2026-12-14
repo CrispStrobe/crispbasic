@@ -9,6 +9,15 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Generate smaller C functions for large WASM error-handling frames. Statement
+  groups and branch conditions run in separate helpers. BASIC jump targets
+  and error checkpoints stay in their original frame, reducing the work LLVM
+  needs to generate WebAssembly exception handling.
+  The compiler CLI accepts `--wasm-memory` to set the fixed memory size
+  for applications with larger arrays.
+- Build the locked SDLIDE for WASM with `--readable-menus` to improve
+  contrast and reduce renderer requests when drawing menus.
+
 - Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
   The bounded editor handles navigation, insertion/deletion and a 255-byte
   line while the SDL event loop remains responsive. A separate optional

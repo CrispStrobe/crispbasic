@@ -222,6 +222,44 @@ ENDPROC
         assert.equal(result.toString('latin1'), '12:-1\r\n8\r\n19\r\n8\r\n56\r\n5\r\n');
     });
 
+    test(`${target}: large error-handling frames preserve GOTO targets and error locations`, options, async t => {
+        const source = [
+            '10 count%=0',
+            '20 ON ERROR PRINT ;ERR;":";ERL;":";count% : GOTO 3000',
+            '30 GOTO 60',
+            '40 count%=900',
+            '50 count%=901',
+            ...Array.from({length: 144}, (_, index) => `${60 + index * 10} count%+=1`),
+            '1990 IF count%<>144 THEN PRINT "wrong count"',
+            '2000 IF count%=144 THEN value%=2',
+            '2010 value%=1 DIV (value%-2)',
+            '2020 PRINT "unreachable"',
+            '3000 PRINT "recovered:";count%',
+            '3010 PROCexercise(1)',
+            '3020 PRINT "after local:";count%',
+            '3030 END',
+            '4000 DEF PROCexercise(seed%)',
+            '4010 LOCAL count%',
+            '4020 count%=seed%',
+            '4030 ON ERROR LOCAL PRINT ;ERR;":";ERL;":";count% : ENDPROC',
+            ...Array.from({length: 80}, (_, index) => `${4100 + index * 10} count%+=1`),
+            '5000 IF 4 DIV (seed%-1) THEN PRINT "unreachable"',
+            '5010 ENDPROC'
+        ].join('\n') + '\n';
+        const expected = '18:2010:144\r\nrecovered:144\r\n18:5000:81\r\nafter local:144\r\n';
+        const session = createWasmSession();
+        t.after(() => session.dispose());
+        const reference = await session.run(source);
+        assert.equal(reference.text, expected);
+        const {c} = compileSource(source, {target});
+        assert.match(c, /static __attribute__\(\(noinline\)\) void cb_statement_group_/);
+        assert.match(c, /cb_line_\d+_60:;\n\s+cb_statement_group_\d+\(\);/);
+        assert.match(c, /if \(!cb_condition_\d+\(\)\) goto/);
+        const result = await runCompiledWasm(await build(t, target, c));
+        assert.equal(result.exitCode, 0, Buffer.from(result.stderr ?? []).toString());
+        assert.equal(Buffer.from(result.stdout).toString('latin1'), expected);
+    });
+
     test(`${target}: packed dialog records outlive their creator and dispatch stored callbacks`, options, async t => {
         const source = `id%=FNmake("original")
 PROCalias(id%)

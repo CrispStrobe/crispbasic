@@ -4465,6 +4465,18 @@ function dataStates(parser) {
     return {records, states, starts};
 }
 
+// These statements use generated global bindings and their own temporaries.
+// Their C bodies can run outside the surrounding BASIC control frame.
+const wasmOutlinableStatements = new Set([
+    'assign', 'array-assign', 'array-expression-assign', 'procedure', 'indirect-procedure',
+    'print', 'graphics-command', 'graphics-bytes', 'graphics-mouse', 'os-command', 'sys-call',
+    'sys-variable-set', 'raw-store', 'slice-assign', 'struct-assign', 'struct-repoint',
+    'array-repoint', 'himem-set', 'error', 'file-close', 'file-bput', 'file-ptr-set',
+    'file-print', 'file-input',
+    'vdu-bytes', 'vdu-mode', 'vdu-width', 'vdu-colour', 'vdu-gcol', 'vdu-origin',
+    'vdu-plot', 'vdu-line', 'vdu-circle', 'vdu-ellipse', 'vdu-rectangle'
+]);
+
 class Generator {
     constructor(prepared, parser, target, numericProfile, {debug = false, nativeApp = false} = {}) {
         this.prepared = prepared;
@@ -4483,6 +4495,7 @@ class Generator {
         this.privateSites = [];
         this.serial = 0;
         this.lines = [];
+        this.outlinedStatements = [];
         this.indent = 0;
         this.loops = [];
         this.caseValues = [];
@@ -5564,6 +5577,7 @@ class Generator {
         const frameId = ++this.serial;
         const lines = new Map(), hoisted = [], errFrames = [], jumps = [];
         let hasLineJumps = false, hasGosub = false, hasDynamicJump = false;
+        let outlinable = 0;
         const registerLine = (lineEntry, forStack, caseStack) => {
             if (lineEntry !== undefined && !lines.has(lineEntry))
                 lines.set(lineEntry, {forStack: [...forStack], caseStack: [...caseStack]});
@@ -5571,6 +5585,7 @@ class Generator {
         const walk = (nodes, forStack, caseStack) => {
             for (const s of nodes) {
                 if (!s) continue;
+                if (this.canOutlineStatement(s, def)) outlinable++;
                 if (!s.multilineDef) registerLine(s.lineEntry, forStack, caseStack);
                 if (s.kind === 'goto' || s.kind === 'gosub' || (s.kind === 'gosub-return' && s.target)) {
                     hasLineJumps = true;
@@ -5652,7 +5667,12 @@ class Generator {
                 }
             }
         }
-        return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, errFrames, gosubReturns: []};
+        // Wasm SjLj needs an exception edge for calls in a function that
+        // contains setjmp. Large editor frames otherwise put thousands of
+        // such edges in the same function, even for simple assignments.
+        const outline = this.parser.wasmTarget && !this.debug && !this.parser.recover && errFrames.length > 0 && outlinable >= 64;
+        return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, errFrames,
+            outline, gosubReturns: []};
     }
     emitLineLabel(lineEntry) {
         if (lineEntry !== undefined && this.frameInfo?.targets.has(lineEntry))
@@ -5891,30 +5911,74 @@ class Generator {
                 this.error('RESTORE LOCAL is compiled only when simple statements ending in ERROR follow it in its statement list',
                     body[restore].t, 'unsupported-restore-local');
         }
+        const pending = [];
         for (const s of body) {
-            if (s.kind === 'noop' && !(s.lineEntry !== undefined && this.frameInfo?.targets.has(s.lineEntry)))
-                continue;
+            const target = s.lineEntry !== undefined && this.frameInfo?.targets.has(s.lineEntry);
+            if (s.kind === 'noop' && !target) continue;
             const eventPoint = previous !== null && previous?.kind !== 'inline-if-guard';
             previous = s;
-            // Reuse temporary storage between BASIC statements, especially on AVR.
-            this.emit('{');
-            this.indent++;
-            if (this.parser.recover) {
-                // Inventory recovery: record a generator refusal and drop the statement.
-                const mark = this.lines.length, indent = this.indent;
-                try {
-                    this.statement(s, eventPoint);
-                } catch (error) {
-                    if (!(error instanceof CompileError)) throw error;
-                    this.parser.recover.push({stage: 'generate', error});
-                    this.lines.length = mark;
-                    this.indent = indent;
-                }
-            } else this.statement(s, eventPoint);
-            if (s._evalWindow) this.emit('cb_eval_window = 0;');
-            this.indent--;
-            this.emit('}');
+            if (this.frameInfo?.outline && this.canOutlineStatement(s, this.definition)) {
+                if (target || pending.length === 16) this.flushOutlinedStatements(pending);
+                pending.push({s, eventPoint});
+            } else {
+                this.flushOutlinedStatements(pending);
+                this.emitStatementBlock(s, eventPoint);
+            }
         }
+        this.flushOutlinedStatements(pending);
+    }
+    canOutlineStatement(s, definition) {
+        return wasmOutlinableStatements.has(s.kind) || (!definition && s.kind === 'dim');
+    }
+    flushOutlinedStatements(pending) {
+        if (!pending.length) return;
+        this.emitLineLabel(pending[0].s.lineEntry);
+        const name = this.emitOutline('void', 'statement_group', 'void', () => {
+            for (const {s, eventPoint} of pending)
+                this.emitStatementBlock({...s, lineEntry: undefined}, eventPoint);
+        });
+        pending.length = 0;
+        this.emit(`${name}();`);
+    }
+    emitOutline(result, purpose, params, body) {
+        const name = this.fresh(purpose);
+        const start = this.lines.length, indent = this.indent;
+        this.indent = 0;
+        // Keep the C optimizer from moving these calls back into the setjmp frame.
+        this.emit(`static __attribute__((noinline)) ${result} ${name}(${params}) {`);
+        this.indent++;
+        body();
+        this.indent--;
+        this.emit('}');
+        this.outlinedStatements.push(this.lines.splice(start).join('\n'));
+        this.indent = indent;
+        return name;
+    }
+    condition(expression) {
+        if (!this.frameInfo?.outline) return `cb_truth(${this.expression(expression)})`;
+        const name = this.emitOutline('int', 'condition', 'void', () => {
+            this.emit(`return cb_truth(${this.expression(expression)});`);
+        });
+        return `${name}()`;
+    }
+    emitStatementBlock(s, eventPoint) {
+        // Reuse temporary storage between BASIC statements, especially on AVR.
+        this.emit('{');
+        this.indent++;
+        if (this.parser.recover) {
+            const mark = this.lines.length, indent = this.indent;
+            try {
+                this.statement(s, eventPoint);
+            } catch (error) {
+                if (!(error instanceof CompileError)) throw error;
+                this.parser.recover.push({stage: 'generate', error});
+                this.lines.length = mark;
+                this.indent = indent;
+            }
+        } else this.statement(s, eventPoint);
+        if (s._evalWindow) this.emit('cb_eval_window = 0;');
+        this.indent--;
+        this.emit('}');
     }
     eventPoint() {
         this.appCancelPoint();
@@ -7150,9 +7214,9 @@ class Generator {
                 break;
             }
             case 'if': {
-                const v = this.expression(s.condition);
-                if (s.physicalEmptyThen) this.emit(`(void)cb_truth(${v});`);
-                this.emit(`if (${s.physicalEmptyThen ? '1' : `cb_truth(${v})`}) {`);
+                const condition = this.condition(s.condition);
+                if (s.physicalEmptyThen) this.emit(`(void)${condition};`);
+                this.emit(`if (${s.physicalEmptyThen ? '1' : condition}) {`);
                 this.indent++;
                 if (!s.physicalEmptyThen && readsEvalAccumulator(s.condition, s.yes.find(x => x.kind !== 'noop'))) {
                     this.emit('cb_eval_guard = cb_eval_serial;');
@@ -7219,9 +7283,9 @@ class Generator {
                 break;
             }
             case 'inline-if-guard': {
-                const v = this.expression(s.condition);
+                const condition = this.condition(s.condition);
                 this.inlineUsedLabels.add(this.inlineFalseTarget);
-                this.emit(`if (!cb_truth(${v})) goto ${this.inlineFalseTarget};`);
+                this.emit(`if (!${condition}) goto ${this.inlineFalseTarget};`);
                 if (s._evalGuard) this.emit('cb_eval_guard = cb_eval_serial;');
                 break;
             }
@@ -7268,8 +7332,7 @@ class Generator {
                 this.indent++;
                 if (s.kind === 'while') {
                     this.emit(`cb_line = ${s.t.line};`);
-                    const c = this.expression(s.condition);
-                    this.emit(`if (!cb_truth(${c})) break;`);
+                    this.emit(`if (!${this.condition(s.condition)}) break;`);
                 }
                 this.loops.push({kind: s.kind, label, depth: this.loops.length + 1});
                 this.block(s.body);
@@ -7278,8 +7341,7 @@ class Generator {
                     this.emitLineLabel(s.untilLineEntry);
                     this.eventPoint();
                     this.emit(`cb_line = ${s.untilLine};`);
-                    const c = this.expression(s.condition);
-                    this.emit(`if (cb_truth(${c})) break;`);
+                    this.emit(`if (${this.condition(s.condition)}) break;`);
                 } else {
                     this.emitLineLabel(s.endwhileLineEntry);
                     this.eventPoint();
@@ -7621,6 +7683,7 @@ class Generator {
         return [
             ...declarations,
             ...prototypes,
+            ...this.outlinedStatements,
             ...this.lines,
             this.nativeApp ? nativeAppEntry : this.parser.hasHostValues
                 ? `int main(int argc, char **argv) { cb_os_argc = argc; cb_os_argv = argv; ${ioSetup}cb_platform_init(); ${this.parser.readsUserDirectory ? 'cb_host_startup(); ' : ''}${debugSetup}cb_program(); return 0; }`

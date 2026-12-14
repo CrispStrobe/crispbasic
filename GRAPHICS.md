@@ -243,6 +243,7 @@ call `await display.write(bytes)` directly.
 | `request(operation, args, {signal})` | Executes a typed operation after preceding writes and queries; resolves to an array of signed 32-bit results. The browser remains asynchronous while the compiled worker waits |
 | `graphicsRevision` / `supportsOperation(op)` | Identify the SDL pack's operation revision and supported requests; unavailable operations fail before mailbox access |
 | `workspace` | Optional snapshot of relative file names and `Uint8Array` contents. SDL mounts it under `/workspace` and starts there. It can supply tokenized BASIC files for `CHAIN` and `RUN name$` on a revision-11 pack |
+| `commandLine` | Sets the renderer's BASIC `@cmd$`. Pass an empty string for a blank editor or a workspace file name to open it. The stream still loads its VDU bootstrap. The default is `/program.bas`. |
 | Request queue | Defaults to 64 outstanding requests; configurable with `maxQueuedRequests` from 1 through 1,024. Fixed argument arrays have exact arity; WIDTH takes at most 65,536 raw bytes, copied on admission |
 | Backpressure | The SDL ring holds 64 KiB. Each worker output message is at most 64 KiB and waits for the asynchronous consumer; the browser main thread does not block |
 | JavaScript queue | Defaults to 1 MiB, configurable through `maxQueuedBytes` up to 16 MiB. Pending VDU output and WIDTH payloads share this bound. A full queue rejects new work; await accepted writes and queries before submitting more |
