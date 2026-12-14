@@ -590,7 +590,7 @@ const sourcePaths = ['scripts/test-sdl-interaction-browser.mjs', 'scripts/browse
     'src/compiler/index.mjs', 'src/compiler/runtime.mjs', 'src/compiler/extended-platforms.mjs',
     'src/compiler/sys-call.mjs', 'src/compiler/vdu-variables.mjs',
     'sdl/vdu-stream.h', 'sdl/web-host.c', 'sdl/web-text.h', 'sdl/web-chain.c', 'sdl/web-debug.h',
-    'sdl/web-debug-variables.h', 'sdl/patch-web.mjs',
+    'sdl/web-debug-variables.h', 'sdl/web-profile.h', 'sdl/patch-web.mjs',
     'sdl/web-audio-lifecycle.js',
     'sdl/reference-fonts.lock.json', 'tests/fixtures/sdl-text-queries.mjs',
     'src/compiler/host-routines.mjs', 'src/compiler/linkage.mjs', 'src/compiler/eval.mjs', 'src/library-lock.mjs',

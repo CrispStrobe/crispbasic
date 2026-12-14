@@ -25,6 +25,10 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   editor, including Step Over and Run to Cursor.
 - Inspect paused browser SDLIDE variables through a read-only snapshot of
   the interpreter's scalar values and the names of its arrays and structures.
+- Run SDLIDE's Profile Program in the browser and report elapsed time and
+  statement counts by BASIC line.
+- Pass SDLIDE's Run to Cursor target before the browser interpreter starts
+  the program, removing the fixed startup wait for that launch path.
 
 - Edit INPUT and INPUT LINE in [compiled Linux SDL apps](docs/compiled-app-sdl.md#line-input).
   The bounded editor handles navigation, insertion/deletion and a 255-byte

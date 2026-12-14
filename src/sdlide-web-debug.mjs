@@ -29,33 +29,54 @@ export function writeSDLIDEDebugCommand(mailbox, bytes) {
     Atomics.store(mailbox, COMMAND_WORD, view.getBigInt64(0, true));
 }
 
-/** Preserve every program offset recorded by the editor. Only the locked
- * debug prelude is replaced, and profiling and ordinary Run keep their bytes. */
-export function prepareSDLIDEDebugProgram({path, program}) {
+export function prepareSDLIDEDebugProgram(launch) {
+    return prepareSDLIDEProgram(launch, false);
+}
+
+export function prepareSDLIDEProfileProgram(launch) {
+    return prepareSDLIDEProgram(launch, true);
+}
+
+/** Preserve every program offset recorded by the editor. */
+function prepareSDLIDEProgram({path, program}, profiling, startupRange) {
     if (!path.startsWith('/tmp/') || !path.endsWith('.tmp') || program.length <= PRELUDE_BYTES) return null;
     const length = program[0];
     if (length < 4 || program[length - 1] !== 13 || program[1] !== 0 || program[2] !== 0) return null;
     const entryLength = program[PRELUDE_BYTES];
     if (entryLength < 4 || program[PRELUDE_BYTES + entryLength - 1] !== 13) return null;
     const first = Uint8Array.of(...program.subarray(0, length), 0, 255, 255);
-    if (detokenizeBbc(first).trim() !== 'P% = FALSE : CALL @lib$+"sdldebug"') return null;
+    const prelude = 'P% = ' + (profiling ? 'TRUE' : 'FALSE') + ' : CALL @lib$+"sdldebug"';
+    if (detokenizeBbc(first).trim() !== prelude) return null;
     const bytes = Uint8Array.from(program);
     bytes.fill(32, 3, length - 1);
-    // The pinned desktop debugger waits 20 centiseconds for the editor's
-    // initial Run to Cursor command. Keep that handoff before PAGE moves.
-    bytes.set([0x0b, 32, 50, 48], 3); // WAIT 20
-    return {program: bytes, environment: {CRISP_BASIC_DEBUG: '1', CRISP_BASIC_DEBUG_ENTRY_OFFSET: '512'}};
+    // Legacy hosts allow 20 centiseconds for the editor's initial command.
+    // A synchronized launch already has the command before PAGE moves.
+    const wait = !profiling && startupRange === undefined;
+    bytes.set(wait ? [0x0b, 32, 50, 48] : [0x0b, 32, 48], 3);
+    const mode = profiling ? 'CRISP_BASIC_PROFILE' : 'CRISP_BASIC_DEBUG';
+    const environment = {[mode]: '1', CRISP_BASIC_DEBUG_ENTRY_OFFSET: '512'};
+    if (startupRange) {
+        environment.CRISP_BASIC_DEBUG_RANGE_START = String(startupRange[0]);
+        environment.CRISP_BASIC_DEBUG_RANGE_END = String(startupRange[1]);
+    }
+    return {program: bytes, environment};
 }
 
-function sendCommand(runtime, word, state) {
+function readRunRange(word) {
+    const start = Number(BigInt.asIntN(32, word)), end = Number(word >> 32n);
+    return start >= PRELUDE_BYTES && end > start ? [start - PRELUDE_BYTES, end - PRELUDE_BYTES] : null;
+}
+
+function sendCommand(runtime, word, state, profiling) {
     const low = Number(BigInt.asIntN(32, word)), high = Number(word >> 32n);
     if (low === -1) return runtime._crisp_sdl_debug_command(STOP);
+    if (profiling) return true;
     if (high === 0x10000000) {
         if (low === 0) return state !== PAUSED || runtime._crisp_sdl_debug_command(CONTINUE);
         if (low === 1) return runtime._crisp_sdl_debug_command(state === PAUSED ? STEP : PAUSE);
     }
-    if (low >= PRELUDE_BYTES && high > low)
-        return runtime._crisp_sdl_debug_command(RUN_TO_RANGE, low - PRELUDE_BYTES, high - PRELUDE_BYTES);
+    const range = readRunRange(word);
+    if (range) return runtime._crisp_sdl_debug_command(RUN_TO_RANGE, ...range);
     return true; // An unsupported command has no effect on the child.
 }
 
@@ -87,34 +108,71 @@ export function readSDLIDEWebVariables(runtime) {
     return {variables, limited: Boolean(bytes[0])};
 }
 
+/** Copy the immutable report after the BASIC worker publishes completion. */
+export function readSDLIDEWebProfile(runtime) {
+    if (runtime._crisp_sdl_debug_state?.() !== FINISHED || !runtime._crisp_sdl_profile_enabled?.()) return null;
+    const start = runtime._crisp_sdl_profile_records(), count = runtime._crisp_sdl_profile_count();
+    const length = count * 16, heap = runtime.HEAPU8;
+    if (!ArrayBuffer.isView(heap) || heap.BYTES_PER_ELEMENT !== 1 ||
+        !Number.isInteger(start) || start < 0 || !Number.isInteger(count) ||
+        count < 0 || count > 4096 || start + length > heap.length) return null;
+    const view = new DataView(heap.buffer, heap.byteOffset + start, length);
+    const lines = [];
+    for (let index = 0; index < count; index++) {
+        const offset = index * 16;
+        const statements = view.getUint32(offset + 4, true);
+        if (statements) lines.push({row: index + 1, line: view.getUint32(offset, true),
+            statements, elapsedMs: view.getFloat64(offset + 8, true)});
+    }
+    return {lines, unattributedMs: runtime._crisp_sdl_profile_unattributed(),
+        limited: Boolean(runtime._crisp_sdl_profile_limited())};
+}
+
 /** A host owns one mailbox per editor and binds it to its current debug
  * child. The returned disconnect function is safe to call again. */
-export function createSDLIDEWebDebugger({onVariables} = {}) {
+export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
     if (onVariables !== undefined && typeof onVariables !== 'function')
         throw new TypeError('onVariables must be a function');
+    if (onProfile !== undefined && typeof onProfile !== 'function')
+        throw new TypeError('onProfile must be a function');
     const buffer = new SharedArrayBuffer(16);
     const mailbox = sdlideDebugMailbox(buffer);
     let disconnect;
     return {
         editorOptions: {sdlideDebugMailbox: buffer},
-        connect(runtime) {
+        reset() {
+            disconnect?.();
+            Atomics.store(mailbox, COMMAND_WORD, 0n);
+        },
+        // Call after the editor finishes processing its launch action.
+        prepareDebugProgram(launch) {
+            return prepareSDLIDEProgram(launch, false, readRunRange(Atomics.load(mailbox, COMMAND_WORD)));
+        },
+        connect(runtime, {profiling = false} = {}) {
             disconnect?.();
             if (typeof runtime._crisp_sdl_debug_state !== 'function' ||
                 typeof runtime._crisp_sdl_debug_position !== 'function' ||
                 typeof runtime._crisp_sdl_debug_command !== 'function')
                 throw new Error('SDLIDE debugging requires an SDL web runtime with interpreter debugger controls');
+            if (profiling && typeof runtime._crisp_sdl_profile_enabled !== 'function')
+                throw new Error('SDLIDE profiling requires an SDL web runtime with interpreter profiling');
             Atomics.store(mailbox, COMMAND_WORD, 0n);
             let heartbeat = 0, variableEpoch = 0;
             const timer = setInterval(() => {
                 const state = runtime._crisp_sdl_debug_state();
-                if (state === FINISHED) return close();
+                if (state === FINISHED) {
+                    const report = profiling && onProfile ? readSDLIDEWebProfile(runtime) : null;
+                    close();
+                    if (profiling) onProfile?.(report);
+                    return;
+                }
                 if (!state) return;
                 heartbeat = (heartbeat + 2) & 255;
-                const flags = heartbeat | (state === PAUSED ? 0x200 : 0);
+                const flags = heartbeat | (profiling ? 0x100 : 0) | (state === PAUSED ? 0x200 : 0);
                 const position = PRELUDE_BYTES + runtime._crisp_sdl_debug_position();
                 Atomics.store(mailbox, STATUS_WORD, (BigInt(flags) << 32n) | BigInt.asUintN(32, BigInt(position)));
                 const command = Atomics.load(mailbox, COMMAND_WORD);
-                if (command && sendCommand(runtime, command, state))
+                if (command && sendCommand(runtime, command, state, profiling))
                     Atomics.compareExchange(mailbox, COMMAND_WORD, command, 0n);
                 if (onVariables) {
                     const epoch = state === PAUSED ? runtime._crisp_sdl_debug_variables_epoch?.() ?? 0 : 0;

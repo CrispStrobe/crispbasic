@@ -9,15 +9,16 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || mode === '--debug'),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug]');
+assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile'].includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile]');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
 const receipt = JSON.parse(await readFile(join(runtimeDirectory, 'build.json'), 'utf8'));
 assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
-if (mode) assert.equal(receipt.capabilities.interpreterDebug?.version, 3);
+if (mode === '--debug') assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
+if (mode === '--profile') assert.equal(receipt.capabilities.interpreterProfile?.version, 1);
 const app = await readFile(application);
 const routes = new Map([['/ide.wasm', ['application/wasm', app]]]);
 for (const [file, route, type] of [
@@ -80,22 +81,30 @@ const editor = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data
 <style>
 #editor { display:flex; align-items:flex-start; gap:20px }
 #canvas { flex:none }
-#variables { box-sizing:border-box; width:320px; font:14px system-ui,sans-serif; color:#20242a }
-#variables h2 { font-size:17px; margin:0 0 12px }
-#variable-scroll { max-height:560px; overflow:auto }
-#variables table { border-collapse:collapse; width:100%; table-layout:fixed }
-#variables th { background:#f3f5f7; position:sticky; top:0 }
+#editor aside { box-sizing:border-box; width:320px; font:14px system-ui,sans-serif; color:#20242a }
+#editor aside h2 { font-size:17px; margin:0 0 12px }
+.report-scroll { max-height:560px; overflow:auto }
+#editor table { border-collapse:collapse; width:100%; table-layout:fixed }
+#editor th { background:#f3f5f7; position:sticky; top:0 }
 #variables th:first-child { width:35% }
-#variables td, #variables th { border-bottom:1px solid #dfe3e8; padding:6px; text-align:left }
-#variables td { font-family:monospace; overflow-wrap:anywhere }
+#editor td, #editor th { border-bottom:1px solid #dfe3e8; padding:6px; text-align:left }
+#editor td { font-family:monospace; overflow-wrap:anywhere }
 </style>
 <main id="editor">
 <canvas id="canvas" tabindex="0"></canvas>
 <aside id="variables" aria-labelledby="variables-title" hidden>
   <h2 id="variables-title">Variables</h2>
   <p id="variable-status" role="status">Pause the program to inspect variables.</p>
-  <div id="variable-scroll"><table id="variable-table" hidden>
+  <div class="report-scroll"><table id="variable-table" hidden>
     <thead><tr><th scope="col">Variable</th><th scope="col">Value</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</aside>
+<aside id="profiler" aria-labelledby="profile-title" hidden>
+  <h2 id="profile-title">Program profile</h2>
+  <p id="profile-status" role="status"></p>
+  <div class="report-scroll"><table id="profile-table" hidden>
+    <thead><tr><th scope="col">Line</th><th scope="col">Statements</th><th scope="col">Elapsed</th></tr></thead>
     <tbody></tbody>
   </table></div>
 </aside>
@@ -104,7 +113,7 @@ const editor = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data
 import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 import {GRAPHICS_OPERATIONS} from '/src/graphics-protocol.mjs';
-import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram} from '/src/sdlide-web-debug.mjs';
+import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram} from '/src/sdlide-web-debug.mjs';
 const binary = async path => new Uint8Array(await (await fetch(path)).arrayBuffer());
 const variableTable = document.querySelector('#variable-table');
 const variableRows = variableTable.querySelector('tbody');
@@ -123,14 +132,55 @@ function displayVariables(snapshot) {
         return row;
     }));
 }
-window.start = async ({saved, useChooser, debug}) => {
+const profilePanel = document.querySelector('#profiler');
+const profileTable = document.querySelector('#profile-table');
+const profileStatus = document.querySelector('#profile-status');
+function displayProfile(report) {
+    window.profile = report;
+    profilePanel.hidden = false;
+    profileTable.hidden = !report?.lines.length;
+    const status = [];
+    if (!report) status.push('Profiling program…');
+    if (report?.limited) status.push('Showing a partial report.');
+    if (report?.unattributedMs >= 0.05)
+        status.push(report.unattributedMs.toFixed(1) + ' ms outside the profiled program.');
+    if (report && !report.lines.length) status.push('No statements recorded.');
+    profileStatus.textContent = status.join(' ');
+    profileStatus.hidden = status.length === 0;
+    const lines = [...(report?.lines ?? [])].sort((a, b) => b.elapsedMs - a.elapsedMs);
+    profileTable.querySelector('tbody').replaceChildren(...lines.map(({row, line, statements, elapsedMs}) => {
+        const element = document.createElement('tr');
+        element.insertCell().textContent = line || 'Row ' + row;
+        element.insertCell().textContent = statements;
+        element.insertCell().textContent = elapsedMs.toFixed(1) + ' ms';
+        return element;
+    }));
+}
+window.start = async ({saved, useChooser, debug, profile, tailProgram}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
+    if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
     const fonts = await Promise.all(['DejaVuSans.ttf', 'DejaVuSansMono.ttf'].map(async name =>
         [name, await binary('/' + name)]));
-    const bridge = debug ? createSDLIDEWebDebugger({onVariables: displayVariables}) : null;
-    if (bridge) document.querySelector('#variables').hidden = false;
-    let frame, disconnect;
+    const bridge = debug || profile ? createSDLIDEWebDebugger({
+        onVariables: debug ? displayVariables : undefined,
+        onProfile: profile ? displayProfile : undefined
+    }) : null;
+    if (debug) document.querySelector('#variables').hidden = false;
+    let frame, disconnect, pendingDebug;
+    async function launch(program, prepared, profiling = false) {
+        disconnect?.();
+        frame?.contentWindow.dispose();
+        frame?.remove();
+        frame = document.createElement('iframe');
+        const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once: true}));
+        frame.src = '/child';
+        document.body.append(frame);
+        await loaded;
+        const runtime = await frame.contentWindow.runBasic(
+            prepared ? {...program, program: prepared.program} : program, prepared?.environment);
+        if (prepared) disconnect = bridge.connect(runtime, {profiling});
+    }
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc',
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -139,20 +189,17 @@ window.start = async ({saved, useChooser, debug}) => {
             module.FS.mkdirTree('/lib');
             for (const [name, bytes] of fonts) module.FS.writeFile('/lib/' + name, bytes);
         }]}),
-        async onRun(program) {
-            disconnect?.();
-            frame?.contentWindow.dispose();
-            frame?.remove();
+        onRun(program) {
             window.saved = [...program.workspace['demo.bbc']];
-            const prepared = bridge && prepareSDLIDEDebugProgram(program);
-            frame = document.createElement('iframe');
-            const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once: true}));
-            frame.src = '/child';
-            document.body.append(frame);
-            await loaded;
-            const runtime = await frame.contentWindow.runBasic(
-                prepared ? {...program, program: prepared.program} : program, prepared?.environment);
-            if (prepared) disconnect = bridge.connect(runtime);
+            if (debug && prepareSDLIDEDebugProgram(program)) {
+                bridge.reset();
+                pendingDebug = program;
+                // SDLIDE writes Run to Cursor's range after WEB_RUN returns.
+                return;
+            }
+            const profiled = profile && prepareSDLIDEProfileProgram(program);
+            if (profiled) displayProfile(null);
+            return launch(program, profiled, Boolean(profiled));
         }
     });
     const session = createCompiledWasmSession({timeoutMs: 120000});
@@ -164,6 +211,7 @@ window.start = async ({saved, useChooser, debug}) => {
     window.childResult = () => frame?.contentWindow.result?.();
     window.childDebug = () => frame?.contentWindow.debugState?.();
     window.stop = async () => {
+        pendingDebug = undefined;
         try { await session.dispose(); }
         finally {
             try {
@@ -187,7 +235,17 @@ window.start = async ({saved, useChooser, debug}) => {
         },
         async onGraphics(operation, args, options) {
             const reply = await stream.request(operation, args, options);
-            if (operation === GRAPHICS_OPERATIONS.WAIT) window.waits++;
+            if (operation === GRAPHICS_OPERATIONS.WAIT) {
+                window.waits++;
+                if (pendingDebug && args[0] === 1) {
+                    const program = pendingDebug;
+                    pendingDebug = undefined;
+                    const prepared = bridge.prepareDebugProgram(program);
+                    window.initialDebugRange = [prepared.environment.CRISP_BASIC_DEBUG_RANGE_START,
+                        prepared.environment.CRISP_BASIC_DEBUG_RANGE_END];
+                    launch(program, prepared).catch(error => { window.failure = error.message; });
+                }
+            }
             if (operation === GRAPHICS_OPERATIONS.INKEY && args[0] >= 0) {
                 if (args[0] === 4) window.menuPolls++;
                 if (args[0] === 5 && listed) window.chooserReady = true;
@@ -301,6 +359,16 @@ function debugProgram(runToCursor) {
         .flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]), 0, 255, 255];
 }
 
+async function selectRunMenu(page, mnemonic) {
+    const {x, y} = await page.locator('#canvas').boundingBox();
+    const polls = await page.evaluate(() => window.menuPolls);
+    await page.mouse.click(x + 253, y + 14, {delay: 260});
+    await page.waitForFunction(previous => window.failure || window.menuPolls > previous, polls,
+        {timeout: 30000});
+    // Select the menu item once SDLIDE has drawn it and begun polling.
+    await page.keyboard.press(mnemonic, {delay: 140});
+}
+
 async function replayDebugger(runToCursor = false) {
     const page = await browser.newPage({viewport: {width: 1340, height: 840}});
     const errors = [];
@@ -314,16 +382,6 @@ async function replayDebugger(runToCursor = false) {
             await page.waitForFunction(predicate, undefined, {timeout: 30000});
             assert.equal(await page.evaluate(() => window.failure), undefined);
         };
-        async function runMenu(row) {
-            const {x, y} = await canvas.boundingBox();
-            const polls = await page.evaluate(() => window.menuPolls);
-            await page.mouse.click(x + 253, y + 14, {delay: 260});
-            await page.waitForFunction(previous => window.failure || window.menuPolls > previous, polls,
-                {timeout: 30000});
-            await page.mouse.move(x + 284, y + row);
-            await page.waitForTimeout(380);
-            await page.mouse.click(x + 284, y + row, {delay: 260});
-        }
         async function paused(output, previous = -1) {
             try {
                 await page.waitForFunction(previous => {
@@ -371,6 +429,8 @@ async function replayDebugger(runToCursor = false) {
             }
             await page.keyboard.press('F6', {delay: 120});
             const position = await paused('before\r\nnested\r\n');
+            const [start, end] = await page.evaluate(() => window.initialDebugRange);
+            assert.ok(start !== undefined && +start <= position && position < +end);
             await variables({'count%': '43'});
             await page.keyboard.press('F8', {delay: 120});
             await ready(() => window.failure || window.childResult());
@@ -385,7 +445,7 @@ async function replayDebugger(runToCursor = false) {
             const seen = window.keys.slice(start).find(([key]) => key === 2);
             return window.failure || seen && window.waits > seen[1] + 4;
         }, start, {timeout: 30000});
-        await runMenu(60);
+        await selectRunMenu(page, 'd');
         const entry = await paused('before\r\n');
         await variables({'A%': '7', 'count%': '42', 'wide%%': '9007199254740993', 'speed#': '3.25',
             'label$': '"alpha\\x01<tag>"', 'samples%()': '<array>', 'record{}': '<structure>'});
@@ -396,7 +456,7 @@ async function replayDebugger(runToCursor = false) {
         const into = await paused('before\r\nnested\r\nafter\r\n', over);
         await page.keyboard.press('F8', {delay: 120});
         const resumed = await paused('before\r\nnested\r\nafter\r\n', into);
-        await runMenu(98);
+        await selectRunMenu(page, 's');
         await ready(() => window.failure || window.childResult());
         assert.deepEqual(await page.evaluate(() => window.childResult()),
             {exitCode: 0, output: 'before\r\nnested\r\nafter\r\n'});
@@ -408,13 +468,72 @@ async function replayDebugger(runToCursor = false) {
         finally { await page.close(); }
     }
 }
+async function replayProfiler() {
+    const page = await browser.newPage({viewport: {width: 1340, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const tokenized = lines => [
+        ...lines.flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]), 0, 255, 255
+    ];
+    const saved = tokenized([
+        [10, [0xe3, ...Buffer.from(' I%=1 '), 0xb8, ...Buffer.from(' 3')]],
+        [20, [0x0b, ...Buffer.from(' 4')]],
+        [30, [0xed, ...Buffer.from(' I%')]],
+        [40, [0xf1, ...Buffer.from(' "profile complete"')]],
+        [50, [0xd7, ...Buffer.from(' "/workspace/tail.bbc"')]]
+    ]);
+    const tailProgram = tokenized([
+        [10, [0x0b, ...Buffer.from(' 8')]],
+        [20, [0xf1, ...Buffer.from(' "chained"')]],
+        [30, [0xe0]]
+    ]);
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(({saved, tailProgram}) => window.start({saved, tailProgram, profile: true}),
+            {saved, tailProgram});
+        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        await selectRunMenu(page, 'f');
+        try {
+            await page.waitForFunction(() => window.failure || window.profile && window.childResult(),
+                undefined, {timeout: 30000});
+        } catch (cause) {
+            const status = await page.evaluate(() => ({failure: window.failure, profile: window.profile,
+                child: window.childDebug(), result: window.childResult()}));
+            throw new Error('Profiler did not complete. ' + JSON.stringify({status, errors}), {cause});
+        }
+        assert.equal(await page.evaluate(() => window.failure), undefined);
+        assert.deepEqual(await page.evaluate(() => window.childResult()),
+            {exitCode: 0, output: 'profile complete\r\nchained\r\n'});
+        const report = await page.evaluate(() => window.profile);
+        assert.equal(report.limited, false);
+        const wait = report.lines.find(line => line.line === 20);
+        assert.equal(wait?.statements, 3, JSON.stringify(report));
+        assert.ok(wait.elapsedMs >= 90, JSON.stringify(report));
+        assert.equal(report.lines.find(line => line.line === 10)?.statements, 1, JSON.stringify(report));
+        assert.ok(report.unattributedMs >= 65, JSON.stringify(report));
+        await page.locator('#profile-table').waitFor({state: 'visible'});
+        const expectedOrder = [...report.lines].sort((a, b) => b.elapsedMs - a.elapsedMs)
+            .map(({line}) => String(line));
+        assert.deepEqual(await page.locator('#profile-table tbody tr td:first-child').allTextContents(), expectedOrder);
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return report;
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 try {
     await new Promise((ok, fail) => {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions;
-    if (mode) {
+    let verified, positions, profile;
+    if (mode === '--profile') {
+        profile = await replayProfiler();
+        verified = ['Profile Program via the Run menu, per-line counts and timing, CHAIN time reported separately'];
+    } else if (mode === '--debug') {
         positions = {breakpoint: await replayDebugger(), runToCursor: await replayDebugger(true)};
         verified = ['Toggle Breakpoint, variable inspector, Step Over, Step Into, Continue and Stop',
             'Run to Cursor, variable inspector and Continue'];
@@ -426,7 +545,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions}, null, 2));
+        verified, positions, profile}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

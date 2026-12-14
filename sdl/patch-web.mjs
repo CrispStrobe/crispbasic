@@ -92,10 +92,13 @@ int widths (unsigned char *s, int l)`);
             'if (!crisp_stream_mode) {\n        crisp_web_debug_finish();\n        pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));\n    }');
     } else if (path === 'src/bbexec.c') {
         replace('VAR xeq (void)\n{',
-            'extern int crisp_web_debug_active;\nextern void crisp_web_debug_statement(void);\nVAR xeq (void)\n{');
+            'extern int crisp_web_debug_active;\nextern void crisp_web_debug_statement(void);\nextern void crisp_web_debug_profile_chain(void);\nVAR xeq (void)\n{');
         replace('\t\tal = nxt () ;\n\t\ttmpesi = esi ;\n\t\tcurlin = esi - (signed char *) zero ;',
             '\t\tal = nxt () ;\n\t\ttmpesi = esi ;\n\t\tcurlin = esi - (signed char *) zero ;\n' +
             "        if (crisp_web_debug_active && al != ':' && al != '\\r' && al != 0) crisp_web_debug_statement();");
+        replace('osload (accs, vpage + zero, \n\t\t\t\t\t\t(signed char *)esp - (signed char *)zero - vpage - STACK_NEEDED) ;',
+            'osload (accs, vpage + zero, \n\t\t\t\t\t\t(signed char *)esp - (signed char *)zero - vpage - STACK_NEEDED) ;\n' +
+            '                    if (crisp_web_debug_active) crisp_web_debug_profile_chain();');
     } else if (path === 'src/bbmain.c') {
         replace('#include "BBC.h"', '#include <emscripten/emscripten.h>\n#include "BBC.h"');
         replace('// Try to locate variable (etc.) in static or dynamic variables.',

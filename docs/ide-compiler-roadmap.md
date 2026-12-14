@@ -374,7 +374,9 @@ routine slot and a definition value passed through a `RETURN` parameter.
 They also check that raising `HIMEM` discards handles to installed
 libraries and that a reinstalled library supplies fresh handles.
 
-Desktop launcher flags remain separate. In headless Chromium, SDLIDE's
+#### Browser debugger and profiler
+
+In the original headless Chromium replay, SDLIDE's
 `Debug Program` launched the browser child with the locked `sdldebug.bbc`
 and `memusage.bbc` libraries. The child exited with BASIC error 51. The
 debugger calls `SYS "malloc"` and the browser runtime exports `SDL_malloc`.
@@ -407,7 +409,7 @@ runtime pack with `interpreterDebug.version` 2.
 The bridge exchanges SDLIDE's `sdldebug.cmd` and `sdldebug.dat` records in
 shared memory. Those records stay outside the saved workspace. The child
 preserves the original program offsets and the prelude's Run to Cursor
-handoff. Browser profiling still depends on the upstream desktop debugger.
+handoff.
 
 Runtime packs with `interpreterDebug.version` 3 publish a read-only variable
 snapshot at each pause. Pass `onVariables(snapshot)` to
@@ -419,6 +421,31 @@ structure entries show their names and kinds. The interpreter escapes control
 bytes in strings and preserves exact 64-bit integers as decimal text.
 Snapshots contain up to 256 rows in 16 KiB, with string previews of up to
 48 bytes.
+
+Runtime packs with `interpreterDebug.version` 4 support handing the initial
+Run to Cursor range to the child before it executes any user code. The host
+calls `bridge.reset()` when accepting the Run request, acknowledges the
+request, and waits for the editor to reach its next idle wait. It then
+calls `bridge.prepareDebugProgram(launch)` to read the queued target range
+and prepare the child. This covers the editor's command write after the
+Run request returns and removes the fixed prelude delay for this path.
+
+Runtime packs with `interpreterProfile.version` 1 support SDLIDE's
+**Run → Profile Program** in the browser. The host can call
+`prepareSDLIDEProfileProgram` on the Run payload, then launch the
+interpreter with the returned program and environment. Pass
+`{profiling: true}` as the second argument to `bridge.connect` and supply
+`onProfile(report)` when creating the bridge. Browser workspaces can leave
+out the desktop `profiler.bbc` helper. A host reading the completed report
+directly can call `readSDLIDEWebProfile(runtime)`.
+
+The report lists each executed line's BASIC line number, physical row,
+statement count and elapsed milliseconds. Timing starts at each statement
+and includes its waits and scheduling time up to the next statement. Time
+beyond the first 4,096 lines or in another program loaded with `CHAIN` is
+reported separately. The headless replay's `--profile` mode selects Profile
+Program from the editor menu, checks the time attributed to a repeated
+`WAIT`, and verifies that `CHAIN` leaves the new program's time unattributed.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
 same revision-17 renderer compared 360 sequential requests per route.

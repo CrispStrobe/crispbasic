@@ -10,21 +10,36 @@ static int32_t debug_bootstrap_offset, debug_initial_page = -1;
 static int debug_step, debug_entered;
 int crisp_web_debug_active;
 extern void crisp_web_debug_snapshot_variables(void);
+#include "web-profile.h"
 
 static void crisp_web_debug_begin(void)
 {
     const char *enabled = getenv("CRISP_BASIC_DEBUG");
-    crisp_web_debug_active = enabled && strcmp(enabled, "1") == 0;
+    const char *profile = getenv("CRISP_BASIC_PROFILE");
+    profile_enabled = profile && strcmp(profile, "1") == 0;
+    crisp_web_debug_active = profile_enabled || (enabled && strcmp(enabled, "1") == 0);
     if (crisp_web_debug_active) {
         const char *offset = getenv("CRISP_BASIC_DEBUG_ENTRY_OFFSET");
         // The locked SDLIDE child performs PAGE = PAGE + &200 in its prelude.
         debug_bootstrap_offset = offset && strcmp(offset, "512") == 0 ? 512 : 0;
+        const char *start = getenv("CRISP_BASIC_DEBUG_RANGE_START");
+        const char *end = getenv("CRISP_BASIC_DEBUG_RANGE_END");
+        if (!profile_enabled && start && *start && end && *end) {
+            char *after_start, *after_end;
+            const long first = strtol(start, &after_start, 10);
+            const long last = strtol(end, &after_end, 10);
+            if (!*after_start && !*after_end && first >= 0 && first < last && last <= INT32_MAX) {
+                debug_range_start = (int32_t)first;
+                debug_range_end = (int32_t)last;
+            }
+        }
         __atomic_store_n(&debug_state, DEBUG_RUNNING, __ATOMIC_RELEASE);
     }
 }
 
 static void crisp_web_debug_finish(void)
 {
+    if (profile_enabled && profile_started) crisp_profile_charge(emscripten_get_now());
     if (crisp_web_debug_active)
         __atomic_store_n(&debug_state, DEBUG_FINISHED, __ATOMIC_RELEASE);
     crisp_web_debug_active = 0;
@@ -43,18 +58,33 @@ void crisp_web_debug_recover(void)
     __atomic_store_n(&debug_command, 0, __ATOMIC_RELEASE);
 }
 
+void crisp_web_debug_profile_chain(void)
+{
+    if (profile_enabled && debug_entered) profile_mapped = 0;
+}
+
 void crisp_web_debug_statement(void)
 {
     crisp_web_debug_check_stop();
     /* BBC.h names the interpreter-relative PAGE word at offset 340 vpage. */
     const heapptr page = *(const heapptr *)((const char *)stavar + 340);
+    const int32_t position = (int32_t)curlin - (int32_t)page;
     if (!debug_entered) {
         if (debug_initial_page < 0) debug_initial_page = (int32_t)page;
         if ((int32_t)page != debug_initial_page + debug_bootstrap_offset) return;
+        if (profile_enabled) {
+            // PAGE may move while the prelude is still executing below it.
+            if (position < 3) return;
+            crisp_profile_map(page);
+        }
         debug_entered = 1;
     }
-    const int32_t position = (int32_t)curlin - (int32_t)page;
     __atomic_store_n(&debug_position, position, __ATOMIC_RELAXED);
+    if (profile_enabled) {
+        flags &= ~PAUSE;
+        crisp_profile_statement(page, (uint32_t)position);
+        return;
+    }
     const uint32_t request = __atomic_load_n(&debug_command, __ATOMIC_ACQUIRE);
     if (request == DEBUG_RUN_TO_RANGE) {
         debug_range_start = pending_range_start;
@@ -103,6 +133,7 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start
         crisp_web_debug_shutdown();
         return 1;
     }
+    if (profile_enabled) return 0;
     if (command == DEBUG_RUN_TO_RANGE) {
         if (start < 0 || start >= end) return 0;
     } else if (state == DEBUG_RUNNING ? command != DEBUG_PAUSE
