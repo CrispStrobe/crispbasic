@@ -89,6 +89,18 @@ function fixture({accept = true, ready = true} = {}) {
         overflow() { overflow = 1; }};
 }
 
+test('SDL stream exposes the selected application command line while loading its bootstrap', async () => {
+    for (const commandLine of ['', 'demo.bbc', undefined]) {
+        const f = fixture();
+        const stream = await createSDLStream({...f.options, commandLine, createModule(options) {
+            assert.deepEqual(options.arguments, [commandLine ?? '/program.bas']);
+            return f.options.createModule(options);
+        }});
+        assert.equal(f.runtime.ENV.CRISP_BASIC_SOURCE, '/program.bas');
+        await stream.dispose();
+    }
+});
+
 test('live SDL snapshots typed-array subviews and serializes concurrent binary writes', async () => {
     const f = fixture(), stream = await createSDLStream(f.options);
     assert.equal(f.runtime.ENV.CRISP_BASIC_VDU_STREAM, '1');

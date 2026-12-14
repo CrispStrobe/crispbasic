@@ -291,13 +291,49 @@ The remaining text work is font script and direction control for
 bidirectional shaping. The pinned browser interpreter's `SYS` lookup
 returns zero for the TrueType rendering and shaping calls.
 
+### Full browser builds
+
 The revision 24 headless suite verified surface conversion, full and
 cropped copies with pixel readback, and stale-ticket rejection on both
 WASM targets. The full SDLIDE emits about 11 MB of C per browser target.
-Both files passed Emscripten 3.1.64's syntax check on Linux x64. The
-optimized build timed out, and the unoptimized compiler process was
-killed at the VPS memory limit during code generation. A full browser
-launch still requires a standalone WASM binary.
+For large WASM frames with error checkpoints, the compiler groups
+ordinary statements and branch conditions into separate C functions.
+The original frame still owns all BASIC jump targets and error
+checkpoints. The native C audit is byte-identical for both IDEs.
+
+SDLIDE's full-size editor arrays exhaust the default 16 MiB WASM memory.
+Use 64 MiB of fixed memory and a longer toolchain timeout with Emscripten
+3.1.64 and the files from the [locked BBCSDL revision](../ide/upstream.lock.json).
+
+```sh
+node bin/crispbasic.mjs compile "$BBCSDL_CHECKOUT/examples/tools/SDLIDE.bbc" \
+  --target wasm32-wasi --allow-file-io --library-dir "$BBCSDL_CHECKOUT/lib" \
+  --wasm-memory 67108864 --timeout 520000 --output sdlide.wasm
+```
+
+On the Linux x64 build host the two optimized targets produced the same
+19,015,111-byte module. They took 303–309 seconds and peaked at about
+2.8 GiB of resident memory. A headless Chromium probe using 64 MiB
+reached the blank editor and ran a tokenized workspace program with F9.
+Pass `commandLine: ''` to `createSDLStream` to open a blank editor, or
+pass a tokenized filename from its workspace. Both TouchIDE targets passed the
+same headless edit, save, reopen, and Run replay. The child output contained
+the newly saved text.
+
+Add `--readable-menus` to the SDLIDE compile command to use the optional
+menu variant. Its active File menu labels draw in the foreground colour,
+and disabled items use a readable gray. It uses renderer `WIDTH` queries
+and redraws when the selection or viewport changes. The first File menu
+refresh took 4.3 seconds in the headless probe, with 221 graphics requests
+in the measured interval. The unchanged editor took 15.1 seconds and made
+1,186 requests. The variant probe used Emscripten `-O1` and 64 MiB of
+fixed memory. The unchanged probe used `-Os` and a diagnostic copy with
+its declared memory increased from 16 MiB to 64 MiB. The menu still takes
+seconds to appear. [Rendered File menu](../validation/ide-sys-20261204/sdlide-web-file-menu.png)
+
+The SDLIDE keyboard edit replay still exits in both browser builds. It first
+shows internal error 255, then exits with error 8 while handling that error.
+The edit and save checks remain open.
 
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound

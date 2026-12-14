@@ -42,7 +42,7 @@ export function readableSDLIDEMenus(source) {
     return source.slice(0, start) + adjusted + source.slice(end);
 }
 
-export function fastSDLIDEMenus(source) {
+export function fastSDLIDEMenus(source, {browser = false} = {}) {
     const start = source.indexOf('DEF FNmenu(D%, m$(), m%(), X%, Y%)');
     const end = source.indexOf('\nDEF ', start + 1);
     if (start < 0 || end < 0) throw new Error('Locked SDLIDE menu procedure not found');
@@ -63,14 +63,19 @@ export function fastSDLIDEMenus(source) {
     const fontStart = menu.indexOf(font), restoreAt = menu.indexOf(restoreFont);
     const cached = menu.slice(0, fontStart) +
         menu.slice(fontStart, restoreAt).replaceAll('@vdu%!220', 'crispMenuCharHeight%') + menu.slice(restoreAt);
-    const adjusted = cached.replace(font, `${font}
-LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%
+    const metrics = browser
+        ? `LOCAL crispDrawn%, crispMenuCharHeight%
+crispDrawn%=-2`
+        : `LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%
 DIM crispWidths%% LOCAL 379
 crispFast%=FALSE
 crispDrawn%=-2
-IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispWidths%%, @memhdc% TO crispFast%
+IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispWidths%%, @memhdc% TO crispFast%`;
+    const adjusted = cached.replace(font, `${font}
+${metrics}
 VDU 5
-crispMenuCharHeight%=@vdu%!220`).replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
+crispMenuCharHeight%=@vdu%!220`)
+        .replaceAll(width, browser ? 'WIDTH(' : 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
         .replace(draw, draw.replace('REPEAT\n', 'REPEAT\nIF S%<>crispDrawn% OR Resized% THEN\ncrispDrawn%=S%\n'))
         .replace(foreground, foreground + '\nGCOL COL_GUITEXT')
         .replace(drawEnd, drawEnd.replace('*REFRESH\n', '*REFRESH\nENDIF\n'));
@@ -86,7 +91,7 @@ total%+=widths%%!((ch%-32)*4)
 NEXT
 =total%
 `;
-    const withMenu = source.slice(0, start) + adjusted + measure + source.slice(end);
+    const withMenu = source.slice(0, start) + adjusted + (browser ? '\n' : measure) + source.slice(end);
     const hitTest = `CASE TRUE OF
 WHEN FN_ptinrect(X%, Y%, ComboBox{}):
 B% = IDCOMBO

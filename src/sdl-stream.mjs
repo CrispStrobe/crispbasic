@@ -48,7 +48,7 @@ function byteView(value) {
  */
 export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob,
     wasmBinary, locateFile, capture = false, maxQueuedBytes = 1024 * 1024,
-    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal, workspace, onRun, onOpenURL} = {}) {
+    startupTimeoutMs = 15000, maxQueuedRequests = 64, signal, workspace, commandLine = '/program.bas', onRun, onOpenURL} = {}) {
     if (typeof createModule !== 'function') throw new TypeError('createModule must be the pinned SDL module factory');
     if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('canvas must be an HTML canvas');
     if (typeof mainScriptUrlOrBlob !== 'string' || !mainScriptUrlOrBlob || mainScriptUrlOrBlob.includes('\0'))
@@ -56,6 +56,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     if (locateFile !== undefined && typeof locateFile !== 'function') throw new TypeError('locateFile must be a function');
     if (onRun !== undefined && typeof onRun !== 'function') throw new TypeError('onRun must be a function');
     if (onOpenURL !== undefined && typeof onOpenURL !== 'function') throw new TypeError('onOpenURL must be a function');
+    if (typeof commandLine !== 'string' || commandLine.includes('\0'))
+        throw new TypeError('commandLine must be a string without NUL bytes');
     if (typeof capture !== 'boolean') throw new TypeError('capture must be a boolean');
     if (!Number.isSafeInteger(maxQueuedBytes) || maxQueuedBytes < 1 || maxQueuedBytes > MAX_QUEUE)
         throw new RangeError('maxQueuedBytes must be an integer from 1 to 16777216');
@@ -185,7 +187,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     try {
         const starting = Promise.resolve().then(() => createModule({
             canvas, mainScriptUrlOrBlob, ...(wasm ? {wasmBinary: wasm} : {}),
-            ...(locateFile ? {locateFile} : {}), arguments: ['/program.bas'],
+            ...(locateFile ? {locateFile} : {}), arguments: [commandLine],
             ...(audioContext ? {SDL2: {audioContext}} : {}),
             print: diagnostics, printErr: diagnostics,
             onAbort: message => fail(error('runtime-abort', String(message))),
