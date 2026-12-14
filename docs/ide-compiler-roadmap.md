@@ -412,6 +412,16 @@ renderer draws. The menu replay measures the explicit `REFRESH`
 acknowledgement after backdrop capture and records the first timed menu
 key poll separately.
 
+The `--toolbar` replay measures the frame drawn on mouse hover over File
+and Run and after the pointer moves away. The toolbar redraw uses one
+viewport height for the bitmap and all its button overlays. Previously
+each overlay read the height again, waiting for queued graphics even
+though the viewport had stayed the same. In six paired headless Chromium
+samples on macOS ARM64 with the same renderer pack, each pointer move
+needed 12 fewer viewport reads and the median move-to-frame time fell
+from 1.13 seconds to 239 ms. All six toolbar regions matched pixel for
+pixel.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

@@ -95,22 +95,41 @@ NEXT
 =total%
 `;
     const withMenu = source.slice(0, start) + adjusted + (browser ? '\n' : measure) + source.slice(end);
+    const withToolbar = browser ? reuseBrowserToolbarPosition(withMenu) : withMenu;
     const hitTest = `CASE TRUE OF
 WHEN FN_ptinrect(X%, Y%, ComboBox{}):
 B% = IDCOMBO
 WHEN Y% < 2*@vdu%!212 - BMPHEIGHT OR Y% >= 2*(@vdu%!212 - 1) OR X% <= 0:
 B% = -1
 WHEN Y% > 2*@vdu%!212 - MENUBARHEIGHT:`;
-    if (withMenu.split(hitTest).length !== 2)
+    if (withToolbar.split(hitTest).length !== 2)
         throw new Error('Locked SDLIDE menu hit testing no longer matches');
     // Use one viewport height for the bounds and menu/toolbar decision.
-    return withMenu.replace(hitTest, `IF FN_ptinrect(X%, Y%, ComboBox{}) THEN =IDCOMBO
+    return withToolbar.replace(hitTest, `IF FN_ptinrect(X%, Y%, ComboBox{}) THEN =IDCOMBO
 LOCAL crispViewportHeight%
 crispViewportHeight%=@vdu%!212
 CASE TRUE OF
 WHEN Y% < 2*crispViewportHeight% - BMPHEIGHT OR Y% >= 2*(crispViewportHeight% - 1) OR X% <= 0:
 B% = -1
 WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
+}
+
+function reuseBrowserToolbarPosition(source) {
+    const open = 'DEF PROChilite(N%)\n';
+    const start = source.indexOf(open);
+    const end = source.indexOf('\nDEF ', start + open.length);
+    const toolbar = source.slice(start, end);
+    const suspend = '*REFRESH OFF\n';
+    const display = '2*@vdu%!212 - BMPHEIGHT';
+    const button = '2 * @vdu%!212 - BMPHEIGHT + 8';
+    if (start < 0 || end < 0 || toolbar.split(suspend).length !== 2 ||
+        toolbar.split(display).length !== 3 || toolbar.split(button).length !== 4)
+        throw new Error('Locked SDLIDE toolbar positions no longer match');
+    // Both toolbar bitmaps and all button overlays use the same height.
+    // Read it before drawing so later button rectangles need no VDU fence.
+    const adjusted = toolbar.replaceAll(display, 'crispToolbarY%').replaceAll(button, 'crispToolbarY% + 8')
+        .replace(suspend, suspend + 'LOCAL crispToolbarY%\ncrispToolbarY% = ' + display + '\n');
+    return source.slice(0, start) + adjusted + source.slice(end);
 }
 
 function useBrowserMenuBackdrop(menu) {

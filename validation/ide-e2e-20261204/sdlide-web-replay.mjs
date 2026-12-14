@@ -9,8 +9,9 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-assert.ok(application && runtimeDirectory && checkout && (!mode || ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli', '--inkey'].includes(mode)),
-    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [--debug|--profile|--menus|--menus-baseline|--menus-backdrop|--mouse|--display-cli|--inkey]');
+const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli', '--inkey', '--toolbar'];
+assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
+    'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'utf8'));
@@ -184,7 +185,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
     const stream = await createSDLStream({
-        canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc',
+        canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
         locateFile: () => '/runtime.wasm',
         createModule: options => createCrispBasicSDL({...options, preRun: [...options.preRun, module => {
@@ -252,6 +253,11 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
     window.menuWidthBatches = 0;
     window.trackBackdrops = false;
     window.backdrops = [];
+    window.startPaintSample = (toolbar = false) => {
+        window.menuSample = window.toolbarSample = undefined;
+        window.menuStarted = {time: performance.now(), toolbar, batches: window.menuWidthBatches,
+            graphics: {}, commands: {}, inkey: {}, fieldsBeforeCapture: {}, fieldsAfterCapture: {}};
+    };
     window.chooserReady = false;
     window.chooserPolls = 0;
     let tail = '', listed = false;
@@ -295,6 +301,12 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
                     entry.count++;
                     entry.ms += elapsed;
                 }
+                if (operation === GRAPHICS_OPERATIONS.VDU_FIELD_GET) {
+                    const fields = sample.backdrop ? sample.fieldsAfterCapture : sample.fieldsBeforeCapture;
+                    const entry = fields[args[0]] ??= {count: 0, ms: 0};
+                    entry.count++;
+                    entry.ms += elapsed;
+                }
                 if (operation === GRAPHICS_OPERATIONS.VDU_BACKDROP && args[0] === 0) sample.backdrop = true;
                 if (operation === GRAPHICS_OPERATIONS.OS_COMMAND) {
                     const prefix = new TextDecoder().decode(args.subarray(0, 8)).trimStart().toUpperCase();
@@ -303,8 +315,15 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
                     const entry = sample.commands[command] ??= {count: 0, ms: 0};
                     entry.count++;
                     entry.ms += elapsed;
-                    if (sample.backdrop && sample.presentedMs === undefined && args.length === 7 &&
-                        prefix === 'REFRESH') sample.presentedMs = performance.now() - sample.time;
+                    if (args.length === 7 && prefix === 'REFRESH') {
+                        if (sample.backdrop && sample.presentedMs === undefined)
+                            sample.presentedMs = performance.now() - sample.time;
+                        if (sample.toolbar && sample.commands.DISPLAY) {
+                            window.toolbarSample = {ms: performance.now() - sample.time,
+                                viewportReads: sample.fieldsBeforeCapture[212]};
+                            window.menuStarted = undefined;
+                        }
+                    }
                 }
             }
             if (operation === GRAPHICS_OPERATIONS.WAIT) {
@@ -324,11 +343,13 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
             if (operation === GRAPHICS_OPERATIONS.INKEY && args[0] >= 0) {
                 if (args[0] === 4) {
                     window.menuPolls++;
-                    if (window.menuStarted) {
+                    if (window.menuStarted && !window.menuStarted.toolbar) {
                         window.menuSample = {ms: performance.now() - window.menuStarted.time,
                             presentedMs: window.menuStarted.presentedMs,
                             batches: window.menuWidthBatches - window.menuStarted.batches, graphics: window.menuStarted.graphics,
-                            commands: window.menuStarted.commands, inkey: window.menuStarted.inkey};
+                            commands: window.menuStarted.commands, inkey: window.menuStarted.inkey,
+                            fieldsBeforeCapture: window.menuStarted.fieldsBeforeCapture,
+                            fieldsAfterCapture: window.menuStarted.fieldsAfterCapture};
                         window.menuStarted = undefined;
                     }
                 }
@@ -742,6 +763,41 @@ async function replayMouse() {
     }
 }
 
+async function replayToolbar() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, useChooser: true}), program('SDLIDE RUN OK'));
+        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        const canvas = page.locator('#canvas');
+        await canvas.focus();
+        const {x, y} = await canvas.boundingBox();
+        const clip = {x, y, width: 900, height: 64};
+        const samples = [];
+        for (const [dx, dy] of [[15, 14], [330, 170], [253, 14], [330, 170], [15, 14], [330, 170]]) {
+            await page.evaluate(() => window.startPaintSample(true));
+            await page.mouse.move(x + dx, y + dy);
+            await page.waitForFunction(() => window.failure || window.toolbarSample, undefined, {timeout: 30000});
+            assert.equal(await page.evaluate(() => window.failure), undefined);
+            const sample = await page.evaluate(() => window.toolbarSample);
+            assert.ok(sample.viewportReads.count > 0, 'toolbar reads the viewport height');
+            samples.push({...sample, pixels: sha256(await page.screenshot({clip}))});
+        }
+        assert.notEqual(samples[0].pixels, samples[1].pixels, 'hover highlights the File label');
+        assert.notEqual(samples[0].pixels, samples[2].pixels, 'File and Run highlight different labels');
+        assert.equal(samples[0].pixels, samples[4].pixels, 'hovering File again restores its highlight');
+        assert.equal(samples[1].pixels, samples[5].pixels, 'moving away restores the toolbar');
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return samples;
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayMenus(baseline, backdrop) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -761,9 +817,8 @@ async function replayMenus(baseline, backdrop) {
             await page.waitForFunction(previous => window.failure || window.waits >= previous + 4, idle,
                 {timeout: 30000});
             await page.evaluate(() => {
-                window.menuSample = undefined;
                 window.backdrops = [];
-                window.menuStarted = {time: performance.now(), batches: window.menuWidthBatches, graphics: {}, commands: {}, inkey: {}};
+                window.startPaintSample();
             });
             await page.mouse.click(x + offset, y + 14, {delay: 140});
             await page.waitForFunction(() => window.failure || window.menuSample, undefined, {timeout: 30000});
@@ -833,8 +888,11 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey;
-    if (mode === '--inkey') {
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar;
+    if (mode === '--toolbar') {
+        toolbar = await replayToolbar();
+        verified = ['File and Run toolbar hover highlights and restored background'];
+    } else if (mode === '--inkey') {
         inkey = await replayInkey();
         verified = ['Nonblocking INKEY after submitting a batch of VDU text'];
     } else if (mode === '--display-cli') {
@@ -861,7 +919,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();
