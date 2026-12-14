@@ -282,6 +282,16 @@ compiling unchanged SDLIDE. The library allocates dialog records that
 mix strings with numeric pointers, so its packed record storage and
 pointer rebinding still need browser support. The recovery inventory also
 reaches indirect dialog callbacks in `dlglib`.
+
+A pinned-interpreter probe in headless Chromium confirmed that the dialog
+format is 94 bytes and its aligned allocation survives the function that
+creates it. A shorter view rebound through `PROC_setptr(RETURN d{}, p%%)`
+updates the same record as the full view. The probe recovered the address
+from the library's `PAGE` and `!340` expression, read and replaced the
+same title string through successive bindings, and called the stored
+function through the record. These are acceptance cases for extending the
+current numeric browser structure views to dialog records.
+
 Desktop launcher flags and debugger sessions remain separate.
 
 On macOS arm64 in headless Chromium 151.0.7922.34, an A/B run with the
