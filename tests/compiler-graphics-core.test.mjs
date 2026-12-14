@@ -3,8 +3,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {compileSource, CompileError} from '../src/compiler/index.mjs';
 import {listCompilerTargets} from '../src/compiler-target-catalog.mjs';
+import {graphicsArguments, GRAPHICS_OPERATIONS} from '../src/graphics-protocol.mjs';
 
 const targets = ['wasm32-wasi', 'wasm32-brickwright'];
+test('browser width batches emit four scalar results and validate the string packet', () => {
+    const {WIDTH_BATCH} = GRAPHICS_OPERATIONS;
+    for (const target of targets) {
+        const {c, metadata} = compileSource(
+            'SYS "crisp_sdl_width_batch","AV"+CHR$0+CHR$0+"i"+CHR$0+"W",^a%,^b%,^c%,^d%\nPRINT ;a%;b%;c%;d%\nEND\n',
+            {target});
+        assert.equal(metadata.graphicsRevision, 26);
+        assert.match(c, /cb_platform_graphics_request\(91, .*?, 4\);/);
+    }
+    const packet = Uint8Array.of(65, 86, 0, 0, 105, 0, 87);
+    assert.deepEqual(graphicsArguments(WIDTH_BATCH, packet), packet);
+    for (const data of [[0, 0], [0, 0, 0, 0], [9, 0, 0, 0]])
+        assert.throws(() => graphicsArguments(WIDTH_BATCH, Uint8Array.from(data)), /four display strings/);
+});
 const features = [
     'PRINT POINT(1,2);TINT(3,4)', 'PRINT GET;GET$;INKEY-1;INKEY$(0)',
     'PRINT POS;VPOS', 'PRINT GET(1,2);GET$(3,4)', 'PRINT WIDTH("hello")',

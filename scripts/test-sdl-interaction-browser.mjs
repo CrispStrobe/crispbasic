@@ -810,6 +810,7 @@ before(async () => {
         GRAPHICS_OPERATIONS.COMPOSE_BLEND_MODE, GRAPHICS_OPERATIONS.FONT_SIZE_UTF8
     ]);
     assert.equal(runtime.capabilities.compiledGraphics.keyExpansionOperation, GRAPHICS_OPERATIONS.KEY_EXPANSION_ACTIVE);
+    assert.equal(runtime.capabilities.compiledGraphics.widthBatchOperation, GRAPHICS_OPERATIONS.WIDTH_BATCH);
     assert.deepEqual(runtime.capabilities.compiledGraphics.textTextureOperations, [
         GRAPHICS_OPERATIONS.FONT_SURFACE_UTF8, GRAPHICS_OPERATIONS.TEXT_TEXTURE
     ]);
@@ -1127,7 +1128,7 @@ async function textQueries(record, t, target) {
     };
     released(record.compiledTextQueries.cleanup, 'compiled text queries');
     const page = await open(t, 'text-queries');
-    const actual = await page.evaluate(async cases => {
+    const {actual, batches} = await page.evaluate(async ({cases, width, batch}) => {
         if (stream.graphicsRevision < 2 || ![13,14,15,16].every(operation => stream.supportsOperation(operation)))
             throw Error('SDL text query revision 2 is unavailable');
         const results = [];
@@ -1155,9 +1156,24 @@ async function textQueries(record, t, target) {
             await output;
             results.push({name: value.name, values, packed});
         }
+        const strings = [[65, 86], [], [233], [32, 87, 105]];
+        const packed = Uint8Array.from(strings.flatMap((bytes, index) => index ? [0, ...bytes] : bytes));
+        const batches = [];
+        for (const cellWidth of [8, 12]) {
+            // Submit the batch behind an unapplied VDU 23,22 mode change.
+            const output = stream.write(Uint8Array.of(23, 22, 128, 2, 0, 2, cellWidth, 16, 16, 0, 5));
+            const measured = await stream.request(batch, packed);
+            await output;
+            const scalar = [];
+            for (const bytes of strings) scalar.push((await stream.request(width, Uint8Array.from(bytes)))[0]);
+            batches.push({cellWidth, measured, scalar});
+        }
         await stream.close();
-        return results;
-    }, textQueryCases);
+        return {actual: results, batches};
+    }, {cases: textQueryCases, width: GRAPHICS_OPERATIONS.WIDTH, batch: GRAPHICS_OPERATIONS.WIDTH_BATCH});
+    for (const {cellWidth, measured, scalar} of batches)
+        assert.deepEqual(measured, scalar, `batched widths with ${cellWidth}-pixel character cells`);
+    assert.notDeepEqual(batches[0].measured, batches[1].measured, 'width batch sees the preceding mode change');
     actual.forEach((value, index) => {
         assert.equal(observations[index].index, index);
         assert.deepEqual(value.values, observations[index].values, value.name + ': every host query matches full SDL BASIC');
@@ -1167,7 +1183,7 @@ async function textQueries(record, t, target) {
         });
     });
     record.hostTextQueries = {scope: 'revision-2 host operations; compiler source emitter not used',
-        sourceSha256: digest(sources.get('text-queries')), groups: actual,
+        sourceSha256: digest(sources.get('text-queries')), groups: actual, batches,
         queryCount: textQueryCases.reduce((sum, value) => sum + value.queries.length, 0),
         referenceOutputSha256: digest(Buffer.from(expected.stdout)),
         cleanup: await bounded(page.evaluate(() => disposeDisplay()), 'text query display disposal')};

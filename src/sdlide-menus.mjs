@@ -64,21 +64,24 @@ export function fastSDLIDEMenus(source, {browser = false} = {}) {
     const cached = menu.slice(0, fontStart) +
         menu.slice(fontStart, restoreAt).replaceAll('@vdu%!220', 'crispMenuCharHeight%') + menu.slice(restoreAt);
     const metrics = browser
-        ? `LOCAL crispDrawn%, crispMenuCharHeight%
+        ? `LOCAL crispDrawn%, crispMenuCharHeight%, crispLeft$, crispRight$, crispPrefix$, crispLetter$
+LOCAL crispRightWidth%, crispPrefixWidth%, crispLetterWidth%, crispMenuPrefix%(), crispMenuUnderline%()
+DIM crispMenuPrefix%(DIM(m$(),1)), crispMenuUnderline%(DIM(m$(),1))
 crispDrawn%=-2`
         : `LOCAL crispWidths%%, crispFast%, crispDrawn%, crispMenuCharHeight%
 DIM crispWidths%% LOCAL 379
 crispFast%=FALSE
 crispDrawn%=-2
 IF SYS("crisp_sdl_graphics_text_advances") THEN SYS "crisp_sdl_graphics_text_advances", crispWidths%%, @memhdc% TO crispFast%`;
-    const adjusted = cached.replace(font, `${font}
+    const sized = cached.replace(font, `${font}
 ${metrics}
 VDU 5
 crispMenuCharHeight%=@vdu%!220`)
-        .replaceAll(width, browser ? 'WIDTH(' : 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ')
         .replace(draw, draw.replace('REPEAT\n', 'REPEAT\nIF S%<>crispDrawn% OR Resized% THEN\ncrispDrawn%=S%\n'))
         .replace(foreground, foreground + '\nGCOL COL_GUITEXT')
         .replace(drawEnd, drawEnd.replace('*REFRESH\n', '*REFRESH\nENDIF\n'));
+    const adjusted = browser ? batchBrowserMenuWidths(sized) :
+        sized.replaceAll(width, 'FN_crisp_menuwidth(crispWidths%%, crispFast%, ');
     const measure = `
 DEF FN_crisp_menuwidth(widths%%, fast%, text$)
 LOCAL j%, ch%, total%
@@ -108,6 +111,38 @@ CASE TRUE OF
 WHEN Y% < 2*crispViewportHeight% - BMPHEIGHT OR Y% >= 2*(crispViewportHeight% - 1) OR X% <= 0:
 B% = -1
 WHEN Y% > 2*crispViewportHeight% - MENUBARHEIGHT:`);
+}
+
+function batchBrowserMenuWidths(menu) {
+    const layout = `T% = INSTR(a$, CHR$9)
+IF T% THEN
+N% = FN_stringwidth(LEFT$(a$,T%-1))
+IF N% > L% L% = N%
+N% = FN_stringwidth(MID$(a$,T%+1)) + 20
+IF N% > R% R% = N%
+ELSE
+N% = FN_stringwidth(a$)
+IF N% > L% L% = N%
+ENDIF
+NEXT`;
+    const underline = `T% = FN_stringwidth(LEFT$(a$,U%-1))
+U% = FN_stringwidth(MID$(a$,U%,1)) - 2`;
+    const mnemonic = 'IF T% a$ = LEFT$(a$,T%-1) + MID$(a$,T%+1)';
+    if ([layout, underline, mnemonic].some(anchor => menu.split(anchor).length !== 2))
+        throw new Error('Locked SDLIDE menu width calls no longer match');
+    return menu.replace(mnemonic, mnemonic + '\nU% = T%')
+        .replace(layout, `T% = INSTR(a$, CHR$9)
+crispLeft$ = a$ : crispRight$ = ""
+IF T% crispLeft$ = LEFT$(a$,T%-1) : crispRight$ = MID$(a$,T%+1)
+crispPrefix$ = "" : crispLetter$ = ""
+IF U% AND m%(I%) <> 0 crispPrefix$ = LEFT$(a$,U%-1) : crispLetter$ = MID$(a$,U%,1)
+SYS "crisp_sdl_width_batch", crispLeft$ + CHR$0 + crispRight$ + CHR$0 + crispPrefix$ + CHR$0 + crispLetter$, ^N%, ^crispRightWidth%, ^crispPrefixWidth%, ^crispLetterWidth%
+IF N% > L% L% = N%
+IF T% IF crispRightWidth% + 20 > R% R% = crispRightWidth% + 20
+crispMenuPrefix%(I%) = crispPrefixWidth%
+crispMenuUnderline%(I%) = crispLetterWidth% - 2
+NEXT`)
+        .replace(underline, 'T% = crispMenuPrefix%(I%)\nU% = crispMenuUnderline%(I%)');
 }
 
 export function cacheSDLIDEDefaultMenuFont(source) {

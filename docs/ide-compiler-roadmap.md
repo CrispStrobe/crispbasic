@@ -339,6 +339,14 @@ pixel. The renderer uses the same width calculation directly on the GUI
 thread when its event queue is empty. These figures are single-run
 measurements in headless Chromium on macOS arm64.
 
+The current browser menu variant requires revision 26. It measures each
+row's label, shortcut and two mnemonic underline widths together, then
+reuses the underline measurements when the selection changes. Two paired
+headless Chromium runs on macOS arm64 used the same revision-26 renderer.
+The first File menu refresh went from 2.18–2.58 seconds with 63 individual
+width requests to 0.72–0.79 seconds with 22 batch requests. The menu region
+matched pixel for pixel in all four captures.
+
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
 saved the tokenized file, and ran it with F9. A fresh editor opened the Load

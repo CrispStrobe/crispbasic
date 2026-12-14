@@ -8,6 +8,14 @@ export function patchSDLWebSource(path, original) {
         source = source.replace(before, after);
     };
     if (path === 'src/bbcmos.c') {
+        replace('int widths (unsigned char *s, int l)',
+`void crisp_sdl_queue_width_batch(void)
+{
+    pushev(EVT_WIDTH, NULL, NULL);
+    waitev();
+}
+
+int widths (unsigned char *s, int l)`);
         replace('void pushev (int code, void *data1, void *data2)\n{',
 `extern void crisp_sdl_stream_check_cancelled(void);
 void pushev (int code, void *data1, void *data2)
@@ -79,7 +87,9 @@ void crisp_sdl_shutdown(void)
 
 static int BBC_PeepEvents(`);
         replace('static int exitcode = 0, running = 1 ;',
-            'extern void crisp_sdl_complete(int);\nstatic int exitcode = 0, running = 1 ;');
+            'extern void crisp_sdl_complete(int);\nextern void crisp_sdl_width_batch_on_gui(void);\nstatic int exitcode = 0, running = 1 ;');
+        replace('iResult = getwid_ (ev.user.data1, ev.user.data2) ;',
+            'if (ev.user.data2) iResult = getwid_ (ev.user.data1, ev.user.data2) ;\n\t\t\t\telse crisp_sdl_width_batch_on_gui();');
         replace('exitcode = (size_t) ev.user.data2 ;',
             'exitcode = (size_t) ev.user.data2 ;\n                if (reflag != 2) bChanged = 1; /* Include final caret-only movement. */');
         replace('void mainloop (void)\n{\n\twhile (maintick()) ;\n}',

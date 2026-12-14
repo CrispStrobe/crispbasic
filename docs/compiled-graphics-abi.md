@@ -116,9 +116,10 @@ Revision 21 adds palette and clipping rectangle copies and VDU resource controls
 Revision 22 extends operation 64 to read the graphics origin.
 Revision 23 adds blend mode composition and font sizing at 86 and 87.
 Revision 24 adds font surfaces and textures at 88 and 89. Revision 25 adds
-the active keyboard expansion query at 90.
+the active keyboard expansion query at 90. Revision 26 adds batched string
+widths at 91.
 The current SDL web pack lists these operation groups in its build receipt,
-and `_crisp_sdl_request_revision()` returns 24.
+and `_crisp_sdl_request_revision()` returns 26.
 The browser stream rejects native-only operations 22, 50–54 and 80
 before accessing mailbox memory. Revision 13 and older packs refuse 73.
 Revision 14 and older packs refuse 74.
@@ -1044,3 +1045,18 @@ keyboard queue. On a WASM target, this read sends operation 90 without
 arguments. The renderer returns 0 when there are no unread expansion bytes
 and 1 while a `*KEY` expansion is active. The result carries no renderer
 address and does not dequeue a byte.
+
+## Batched string widths (revision 26, operation 91)
+
+The browser renderer measures four strings together with the active SDL
+font and returns their widths in BASIC graphics units, in the same order.
+The payload is at most 65,536 bytes and holds four strings separated by
+three NUL bytes. Empty strings are allowed. Other bytes below 32 are
+rejected. Use ordinary `WIDTH` for strings containing VDU controls.
+
+Compiled WASM BASIC can pass that payload to
+`SYS "crisp_sdl_width_batch", packet$, ^a%, ^b%, ^c%, ^d%`. Each output
+is a scalar percentage variable. The renderer uses the same calculation
+as `WIDTH` and sends one event through the SDL queue when earlier VDU
+work is pending. The optional SDLIDE browser menu variant measures the
+label, shortcut and two mnemonic underline widths together for each row.

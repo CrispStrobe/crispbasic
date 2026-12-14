@@ -1737,6 +1737,7 @@ class Parser {
             return {kind: 'web-open-url', value: call.left.right, t};
         }
         if (this.wasmTarget && !this.guest && first.kind === 'string' && this.sysNameEnd(this.tokens[this.i + 1])) {
+            if (first.value === 'crisp_sdl_width_batch') return this.webWidthBatchSys(t);
             if (first.value === 'SDL_ComposeCustomBlendMode') return this.webBlendModeSys(t, first.value);
             if (first.value === 'TTF_SizeUTF8') return this.webFontSizeSys(t, first.value);
             if (['TTF_RenderUTF8_Blended', 'TTF_RenderUTF8_Shaded'].includes(first.value))
@@ -1965,6 +1966,26 @@ class Parser {
         const operation = GRAPHICS_OPERATIONS.FONT_SIZE_UTF8;
         this.webGraphics(t, operation);
         return {kind: 'web-font-size', operation, text, outputs, status, t,
+            endLine: this.tokens[this.i - 1].line};
+    }
+    webWidthBatchSys(t) {
+        this.i++;
+        this.expect(',');
+        const text = this.expression();
+        const variables = Array.from({length: 4}, () => {
+            this.expect(',');
+            this.expect('^');
+            const variable = this.variable();
+            if (variable.kind !== 'variable' || variable.indices !== null || !/(?<!%)%$/.test(variable.name))
+                this.error('SYS "crisp_sdl_width_batch" needs four scalar % outputs passed with ^',
+                    variable.t, 'unsupported-sys-call');
+            return variable;
+        });
+        if (!this.endStatement()) this.error('unexpected argument to SYS "crisp_sdl_width_batch"',
+            this.token, 'unsupported-sys-call');
+        const operation = GRAPHICS_OPERATIONS.WIDTH_BATCH;
+        this.webGraphics(t, operation);
+        return {kind: 'graphics-command', operation, args: [], text, variables, t,
             endLine: this.tokens[this.i - 1].line};
     }
     webFontSurfaceSys(t, name) {
@@ -6152,7 +6173,8 @@ class Generator {
                         this.emit(`cb_set(${this.pointer(s.variables[0])}, cb_integer_value(${s.constantResult}));`);
                     break;
                 }
-                const resultCount = s.wide ? 2 : s.variables ? 1 : 0;
+                const batch = s.operation === GRAPHICS_OPERATIONS.WIDTH_BATCH;
+                const resultCount = batch ? 4 : s.wide ? 2 : s.variables ? 1 : 0;
                 let result;
                 if (s.text) {
                     const value = this.expression(s.text);
@@ -6160,12 +6182,15 @@ class Generator {
                     result = this.fresh('graphics_results');
                     this.emit(`cb_string *${text} = cb_text(${value});`);
                     this.emit(`if (${text}->length > 65536u) cb_fail("SYS string exceeds 65536-byte graphics host limit");`);
-                    this.emit(`int32_t ${result}[1] = {0};`);
+                    this.emit(`int32_t ${result}[${resultCount}] = {0};`);
                     this.sourceLine(this.parser.hasContinuations ? s.endLine : s.t.line);
-                    this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${text}->data, (int32_t)${text}->length, ${result}, 1);`);
+                    this.emit(`cb_platform_graphics_request(${s.operation}, (const int32_t *)(const void *)${text}->data, (int32_t)${text}->length, ${result}, ${resultCount});`);
                     this.emit(`cb_release(${value});`);
                 } else result = this.graphicsRequest(s.operation, s.args, resultCount, s.t, s.endLine);
-                if (s.variables?.length) {
+                if (batch) {
+                    for (const [index, variable] of s.variables.entries())
+                        this.emit(`cb_set(${this.pointer(variable)}, cb_integer_value(${result}[${index}]));`);
+                } else if (s.variables?.length) {
                     const target = this.pointer(s.variables[0]);
                     let value = `${result}[0]`;
                     if (s.variables[0].name.endsWith('%%')) {
