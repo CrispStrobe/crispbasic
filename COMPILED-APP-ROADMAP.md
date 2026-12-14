@@ -126,15 +126,34 @@ source maps and artifact receipts. The app package lists the libraries needed
 at runtime. A tool needed only to produce the build belongs in its build
 receipt.
 
-## Delivery order
+## Desktop priority, product distinction and delivery order
 
-First close CBAPP-00 through CBAPP-03 with one graphical Linux fixture. Run
-the same fixture on macOS and Windows next. Start Android, iOS and web host
-experiments against that ABI early enough to expose event-loop and threading
-constraints, then qualify each platform package independently. Expand source
-compatibility through CBAPP-10, without making whole-IDE parity a prerequisite
-for a bounded first app. CBAPP-11 ties the supplier to actual Brickwright
-exports and published packages.
+A compiler that runs on a desktop, emitted C99, a host development executable,
+a relocated graphical application and a signed distributable have separate
+receipts. **CBAPP uses admitted BASIC → C99 → platform Clang/SDK → native
+app**, not an ACK native64 code generator. The independent
+[ACK W5–W9 desktop backend plan](https://github.com/CrispStrobe/ack/blob/main/doc/WIDE-MODEL-TASKS.md#native64-desktop-implementation-slices-open-unless-cited-as-qualified)
+does not block CBAPP. A runnable graphical package does not need the BASIC
+compiler, Brickwright, Node or a separately installed interpreter on the
+recipient system. Do not silently substitute the interpreter or IDE process.
+
+First close the shared descriptor, C host and lifecycle contract in
+**CBAPP-00–03** with one graphical Linux fixture. Once that host contract
+is stable, progress **CBAPP-05a Apple Silicon and CBAPP-06a Windows x64 in
+parallel** with Linux packaging, then qualify CBAPP-05b Intel macOS and
+CBAPP-06b Windows ARM64 as their own cells. Unavailable hosted runner capacity
+does not block independently reproducible implementation or review; it leaves
+the native execution gate explicitly pending. Pin the minimum OS/SDK,
+architecture, compiler/CRT, SDL provider, dynamic library and signing
+arrangement *in each first platform implementation PR*, not retroactively.
+
+Each independently passing OS/CPU/source-profile cell may be released as a
+correctly labeled portable/ad-hoc package. **CBAPP-05/06 parent completion**
+still requires all their stated architectures; universal Mac packaging,
+Windows installers and credentialed signatures are distinct later gates.
+Start Android, iOS and web lifecycle probes against the shared host ABI early.
+Expand source compatibility in CBAPP-10 without demanding whole-IDE parity.
+CBAPP-11 ties real Brickwright exports to downloaded packages.
 
 ## CBAPP-00 — Application descriptor and capability profiles
 
@@ -328,6 +347,13 @@ not inferred from process-exit cleanup.
 
 **Depends on:** CBAPP-00 and CBAPP-02. **Owner:** package/runtime maintainers.
 
+- [ ] **CBAPP-03a, first desktop build contract:** pin OS/SDK and CPU floor,
+  Clang/CRT and SDL provider/ABI, resource layout, runtime-library closure,
+  license/notices and package receipt schema. Verify from the selected
+  platform's actual native build, not a Linux cross-target assumption.
+  This decision gate can be drafted while CBAPP-02 lifecycle work continues;
+  it must pass before that OS/CPU package can be advertised.
+
 - [ ] Generalize the existing asset, hash, notice and architecture checks
   for compiled apps. Include images, audio, fonts, optional compiled modules,
   entry metadata and icons explicitly; validate paths and reject collisions.
@@ -365,39 +391,72 @@ cross-build or QEMU run alone does not close its native cell.
 
 ## CBAPP-05 — macOS graphical applications
 
-**Depends on:** CBAPP-03. **Owner:** macOS SDK/package maintainers.
+**Depends on:** CBAPP-00–03 (not on ACK W8 or NCOMP). **Owner:** macOS
+SDK/package maintainers. Each cell has its own minimum macOS/Xcode/SDK,
+SDL provider, Mach-O architecture, runtime, license and resource receipt.
 
-- [ ] Produce a Mach-O `.app` with Apple Clang and the matching SDK on ARM64
-  and x86-64. Keep code, frameworks, resources and writable user data in their
-  appropriate locations. A universal binary is optional after both slices pass.
-- [ ] Support the SDL main-thread/event contract, keyboard/IME input,
-  Retina scaling, audio, document paths and app termination. Replace any
-  prototype scripting launcher with a native entry point.
-- [ ] Separate local ad-hoc execution from Developer ID signing,
-  notarization/stapling and any store distribution. Preserve nested code
-  signatures and record the minimum supported macOS version.
+- [ ] **CBAPP-05a — Apple Silicon ARM64 app, first local delivery.**
+  Build generated C99, the C-only SDL host and a native entry with Apple Clang.
+  Package the actual Mach-O executable, frameworks/fonts/icons/resources and
+  declared library closure in an .app bundle, with writable user data outside
+  the bundle. Exercise SDL's main-thread event loop, keyboard/IME, Retina
+  scaling, resize, pointer, audible audio, device errors, cancellation/clean
+  exit and save/reopen on native ARM64. Inspect executable symbols/dependencies
+  and reject stale/incorrect resource hashes. Relocate to a path containing
+  spaces and non-ASCII characters, remove build tools/tree, disable network
+  and run normally; record source, SDK and package SHA-256.
+- [ ] **CBAPP-05b — Intel x86-64 app independently qualified.**
+  Reuse the admitted C99 source and provider interface with an x86-64
+  Apple Clang build, not an ARM64 binary through Rosetta. Check Intel-native
+  execution and the same input/audio/file/lifecycle and relocation fixture;
+  pin and test its own macOS deployment floor and linked dependencies.
+- [ ] **CBAPP-05c — distribution options (separate):** after both slices,
+  optionally combine universal binaries with architecture-specific receipts;
+  verify library architecture closure. Developer ID signing, entitlements,
+  nested signatures, notarization/stapling, quarantine and a downloaded
+  clean-host verification each require their own credentialed evidence.
+  Local ad-hoc execution does not imply notarization or App Store readiness.
 
-**Done when:** both native CPU packages run after relocation with no build
-tools installed. A credentialed downloaded-package replay is required before
-claiming a notarized distribution; local preview success remains useful on
-its own recorded terms.
+**Done per advertised cell:** the built .app actually runs with compiled
+program logic on the stated native CPU, renders, handles input/audio, saves,
+restarts/cleans up and passes relocated/offline package checks without
+Brickwright, Node, BASIC or build tools. Both CPU cells close the CBAPP-05
+parent; signed distribution is not required for a clearly labeled local
+portable/ad-hoc release.
 
 ## CBAPP-06 — Windows graphical applications
 
-**Depends on:** CBAPP-03. **Owner:** Windows SDK/package maintainers.
+**Depends on:** CBAPP-00–03 (not on ACK W7 or NCOMP). **Owner:** Windows
+SDK/package maintainers. Select and pin the **first** actual Clang/Windows
+SDK + CRT/link ABI (LLVM-MinGW or qualified clang-cl/MSVC SDK), GUI subsystem,
+SDL provider, DLL policy and minimum supported Windows build.
 
-- [ ] Produce GUI-subsystem PE applications for x64 and ARM64 using a pinned
-  LLVM-MinGW route or another explicitly qualified Clang/Windows SDK ABI.
-  Package required DLLs/runtime files and inspect imported dependencies.
-- [ ] Generalize the existing native wide-path and launcher handling for app
-  assets, writable directories and documents. Qualify UTF-16 paths, DPI,
-  keyboard/IME, mouse/touch, audio and window shutdown.
-- [ ] Ship a portable app ZIP first; add installer and Authenticode steps as
-  distinct distribution tasks with their own receipts.
+- [ ] **CBAPP-06a — Windows x64 GUI PE and portable ZIP first.** Build
+  admitted C99 program and C-only SDL host as a genuine x86-64 GUI-subsystem
+  PE executable, with manifest/icons/resources and all non-system DLLs.
+  Inspect machine type/subsystem, imports and dependency closure; reject wrong
+  architecture, missing DLLs, unsupported operations and stale assets.
+  Validate wide-path handling (including spaces/non-ASCII), DPI awareness,
+  keyboard/IME, mouse, audible audio/device failures, resize, cancellation,
+  save/reopen and clean process exit on **native Windows x64**. Extract the
+  portable ZIP in an unrelated user directory, remove compiler/Node/BASIC
+  and build tree, run offline and retain independent expected output/frame/
+  PCM/files/status checks plus package hashes.
+- [ ] **CBAPP-06b — Windows ARM64, separate cell.** Implement or qualify the
+  matching native ARM64 toolchain/CRT, SDL and DLL architecture, and repeat
+  the native relocation/execution fixture. Running x64 via emulation does not
+  close ARM64; this does not block a passing x64 portable release.
+- [ ] **CBAPP-06c — installer and Authenticode, separate distribution.**
+  Add upgrade/uninstall, install permissions, shortcuts, signing and
+  downloaded signed-package verification with tamper/missing-DLL controls.
+  Unsigned portable ZIP is an explicitly identified earlier deliverable,
+  not a silently signed installer.
 
-**Done when:** both native CPU artifacts run from a clean relocated package,
-with no installed Node/BASIC/compiler and no unresolved non-system DLLs.
-The ARM64 cell requires ARM64 execution, not an x64 app under emulation.
+**Done per advertised cell:** a clean relocated native CPU package executes
+compiled BASIC GUI logic with graphics, input, audio, assets, save/reopen and
+shutdown, and has no undeclared installed compiler/Node/BASIC/interpreter or
+non-system DLL dependency. Both CPUs close CBAPP-06 parent; signing/installer
+claims require their own evidence.
 
 ## CBAPP-07 — Android graphical applications
 
