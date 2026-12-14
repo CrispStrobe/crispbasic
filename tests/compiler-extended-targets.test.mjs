@@ -5,6 +5,7 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {setTimeout as delay} from 'node:timers/promises';
 import {compileSource} from '../src/compiler/index.mjs';
 import {compilerPlatform} from '../src/compiler/platform.mjs';
 import {isEmscriptenCommand, resolveToolCommand} from '../src/toolchain-command.mjs';
@@ -13,6 +14,36 @@ import {buildExtendedCompiledC, listExtendedCompilerTargets, resolveExtendedComp
 import {runCompiledWasm} from '../src/compiled-wasm.mjs';
 import {copyWorkspace, workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
 import {createCompiledWasmSession} from '../src/compiled-wasm-session.mjs';
+
+test('cancelling an extended build stops the compiler driver and its subprocesses',
+    {skip: process.platform === 'win32', timeout: 8000}, async t => {
+        const directory = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-build-cancel-'));
+        t.after(() => rm(directory, {recursive: true, force: true}));
+        const marker = path.join(directory, 'started'), output = path.join(directory, 'escaped');
+        const compiler = path.join(directory, 'fake-compiler'), sourcePath = path.join(directory, 'program.c');
+        const worker = `const fs = require('node:fs');
+            fs.writeFileSync(${JSON.stringify(marker)}, 'started');
+            setTimeout(() => fs.writeFileSync(${JSON.stringify(output)}, 'escaped'), 1100);`;
+        await writeFile(compiler, `#!${process.execPath}
+const {spawn} = require('node:child_process');
+spawn(process.execPath, ['-e', ${JSON.stringify(worker)}], {stdio: 'ignore'});
+setInterval(() => {}, 1000);
+`, {mode: 0o755});
+        await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+        const controller = new AbortController();
+        const build = buildExtendedCompiledC({target: 'wasm32-wasi', sourcePath, cc: compiler,
+            output: path.join(directory, 'program.wasm'), timeoutMs: 5000, signal: controller.signal});
+        const cancelled = assert.rejects(build, {code: 'build-cancelled'});
+        for (let i = 0; i < 80; ++i) {
+            if (await readFile(marker, 'utf8').catch(() => null)) break;
+            await delay(25);
+        }
+        try { assert.equal(await readFile(marker, 'utf8'), 'started'); }
+        finally { controller.abort(); }
+        await cancelled;
+        await delay(1200);
+        await assert.rejects(readFile(output), {code: 'ENOENT'});
+    });
 
 const wasmCompiler = process.env.WASI_CC || (process.env.WASI_SDK_PATH && path.join(process.env.WASI_SDK_PATH, 'bin', 'clang')) || process.env.EMCC || 'emcc';
 const avrCompiler = process.env.AVR_CC || 'avr-gcc';

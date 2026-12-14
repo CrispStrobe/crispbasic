@@ -87,6 +87,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Draw SDLIDE's TrueType text through renderer-owned surfaces and
   textures in the revision 24 mailbox. Unchanged SDLIDE emits C for both
   browser targets.
+- Stop subprocesses of cancelled or timed-out WASM and AVR builds on
+  POSIX hosts.
 - List the managed WASM workspace with `*DIR` and spool output to managed
   files. Compiled TouchIDE displays its file list and runs a program in
   Chromium. Browser `CHAIN` publishes managed file changes before loading

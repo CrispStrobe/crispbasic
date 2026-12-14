@@ -291,6 +291,14 @@ The remaining text work is font script and direction control for
 bidirectional shaping. The pinned browser interpreter's `SYS` lookup
 returns zero for the TrueType rendering and shaping calls.
 
+The revision 24 headless suite verified surface conversion, full and
+cropped copies with pixel readback, and stale-ticket rejection on both
+WASM targets. The full SDLIDE emits about 11 MB of C per browser target.
+Both files passed Emscripten 3.1.64's syntax check on Linux x64. The
+optimized build timed out, and the unoptimized compiler process was
+killed at the VPS memory limit during code generation. A full browser
+launch still requires a standalone WASM binary.
+
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound
 through `PROC_setptr(RETURN d{}, p%%)` updates the same record as the
