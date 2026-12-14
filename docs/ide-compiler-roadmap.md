@@ -341,8 +341,9 @@ measurements in headless Chromium on macOS arm64.
 
 SDLIDE needs a revision-25 renderer for its `!436` keyboard expansion
 check. In headless Chromium on macOS arm64, SDLIDE inserted a character,
-saved the tokenized file, and ran it with F9. A fresh editor reopened those
-saved bytes, removed the character with Backspace, saved, and ran again.
+saved the tokenized file, and ran it with F9. A fresh editor opened the Load
+dialog with Ctrl+L, found the file in the list box output, and opened it by
+name. It then removed the character with Backspace, saved, and ran again.
 The replay checks the complete tokenized file and the child output after
 each save. It waits for the editor to return to its idle loop after each
 key, because SDLIDE flushes pending keys after cursor movement.
