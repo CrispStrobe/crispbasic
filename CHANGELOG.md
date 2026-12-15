@@ -9,6 +9,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Skip loading the browser SDL renderer when Stop cancels startup before its
+  factory begins.
 - Dispose a cancelled browser SDL renderer once, including when a Run
   provider requests disposal during cancellation.
 - Bound browser SDL cancellation subscriptions during startup and across

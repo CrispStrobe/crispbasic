@@ -207,7 +207,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
 
     startupTimer = setTimeout(() => fail(error('startup-timeout', 'SDL stream startup exceeded its deadline')), startupTimeoutMs);
     try {
-        const starting = Promise.resolve().then(() => createModule({
+        const moduleOptions = {
             canvas, mainScriptUrlOrBlob, ...(wasm ? {wasmBinary: wasm} : {}),
             ...(locateFile ? {locateFile} : {}), arguments: [commandLine],
             ...(audioContext ? {SDL2: {audioContext}} : {}),
@@ -240,7 +240,11 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 module.ENV.CRISP_BASIC_CAPTURE_VDU = capture ? '1' : '0';
                 module.ENV.CRISP_BASIC_VDU_STREAM = '1';
             }]
-        })).then(module => {
+        };
+        const starting = Promise.resolve().then(() => {
+            check();
+            return createModule(moduleOptions);
+        }).then(module => {
             runtime = module;
             if (terminal()) shutdown();
             return module;

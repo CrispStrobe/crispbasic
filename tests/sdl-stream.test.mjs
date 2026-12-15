@@ -252,19 +252,35 @@ test('live SDL times out startup and releases a late runtime', async () => {
     assert.ok(f.terminated);
 });
 
-test('live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports', async () => {
+test('live SDL cancellation before the factory runs skips renderer allocation', async () => {
     const f = fixture(), controller = new AbortController();
-    f.runtime._crisp_sdl_stop = () => { throw Error('C exports are not initialized'); };
-    f.runtime._crisp_sdl_dispose = () => { throw Error('C exports are not initialized'); };
+    let calls = 0;
     const pending = createSDLStream({...f.options, signal: controller.signal,
-        createModule: async options => {
-            await new Promise(resolve => setTimeout(resolve, 10));
-            options.preRun[0](f.runtime);
-            return f.runtime;
-        }});
+        createModule(options) { calls++; return f.options.createModule(options); }});
     controller.abort();
     await assert.rejects(pending, {code: 'cancelled'});
-    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(calls, 0);
+});
+
+test('live SDL cancellation before preRun releases preloaded workers without calling uninitialized C exports', async () => {
+    const f = fixture(), controller = new AbortController();
+    const entered = Promise.withResolvers(), preload = Promise.withResolvers();
+    let loading;
+    f.runtime._crisp_sdl_stop = () => { f.lifetime.push('stop'); };
+    const pending = createSDLStream({...f.options, signal: controller.signal,
+        createModule(options) {
+            loading = preload.promise.then(() => {
+                options.preRun[0](f.runtime);
+                return f.runtime;
+            });
+            entered.resolve();
+            return loading;
+        }});
+    await entered.promise;
+    controller.abort();
+    await assert.rejects(pending, {code: 'cancelled'});
+    preload.resolve();
+    await assert.rejects(loading, {code: 'cancelled'});
     assert.equal(f.terminated, 1);
     assert.deepEqual(f.lifetime, ['terminate']);
 });

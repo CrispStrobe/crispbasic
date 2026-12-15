@@ -468,16 +468,29 @@ verify('empty EOF, blocked writes and startup cancellation release SDL resources
     assert.equal(blockedWrite.final, 'disposed'); assert.equal(blockedWrite.queuedBytes, 0);
     released(blockedWrite.afterDispose, 'Blocked-write disposal');
 
+    const immediateAbort = await bounded(page.evaluate(async () => {
+        const controller = new AbortController(), before = sdlResources.attemptCount;
+        const starting = startLive({signal: controller.signal});
+        controller.abort();
+        const code = await starting.catch(error => error.code);
+        return {code, attempts: sdlResources.attemptCount - before};
+    }), 'Immediate startup cancellation');
+    record.immediateAbort = immediateAbort;
+    assert.deepEqual(immediateAbort, {code: 'cancelled', attempts: 0});
+
     const startupAbort = await bounded(page.evaluate(async () => {
         const canvas = document.createElement('canvas'); canvas.id = 'custom-startup';
         canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);
         const controller = new AbortController(), attempt = sdlResources.attemptCount;
-        const starting = startLive({canvas, signal: controller.signal});
-        controller.abort();
+        const starting = startLive({canvas, signal: controller.signal, createModule(options) {
+            const loading = createCrispBasicSDL(options);
+            controller.abort();
+            return loading;
+        }});
         let code;
         try { await starting; } catch (error) { code = error.code; }
         return {code, attempt};
-    }), 'Immediate startup cancellation');
+    }), 'Cancellation during renderer loading');
     record.startupAbort = startupAbort;
     assert.equal(startupAbort.code, 'cancelled');
     // The factory may allocate its worker pool after the public startup promise
@@ -487,7 +500,8 @@ verify('empty EOF, blocked writes and startup cancellation release SDL resources
         return snapshot?.workerTerminated.length > 0 && snapshot.workerTerminated.every(Boolean);
     }, startupAbort.attempt, {timeout: 10000});
     startupAbort.afterCleanup = await page.evaluate(attempt => sdlResources.snapshot(attempt), startupAbort.attempt);
-    released(startupAbort.afterCleanup, 'Immediate startup abort', false);
+    released(startupAbort.afterCleanup, 'Abort during renderer loading', false);
+    assert.equal(startupAbort.afterCleanup.stopCalls + startupAbort.afterCleanup.disposeCalls, 0);
     record.unrelatedCanvas = await page.evaluate(() => {
         const canvas = document.getElementById('canvas');
         return {size: [canvas.width, canvas.height], pixel: [...canvas.getContext('2d').getImageData(0, 0, 1, 1).data]};
