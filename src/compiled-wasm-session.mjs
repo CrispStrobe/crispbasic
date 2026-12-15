@@ -118,12 +118,15 @@ function receiveOutput(active, message) {
     stream.pending = true;
     stream.sequence = message.sequence;
     stream.bytes += message.bytes.length;
-    // Neither callback edits nor a retained callback view can alter evidence.
-    const bytes = message.bytes.slice();
-    stream.chunks[message.fd].push(bytes);
+    const callback = stream.callbacks[message.fd];
+    const bytes = message.bytes;
+    const owned = bytes.buffer instanceof ArrayBuffer;
+    // Keep an independent record if a callback or a shared worker buffer can
+    // change the delivered bytes. Ordinary worker messages already own their bytes.
+    const record = callback || !owned ? bytes.slice() : bytes;
+    stream.chunks[message.fd].push(record);
     Promise.resolve().then(() => {
-        const callback = stream.callbacks[message.fd];
-        if (!active.settled) return callback?.(bytes.slice());
+        if (!active.settled && callback) return callback(owned ? bytes : record.slice());
     }).then(() => {
         if (active.settled) return;
         stream.pending = false;

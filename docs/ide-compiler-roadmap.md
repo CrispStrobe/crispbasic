@@ -473,6 +473,13 @@ headless Chromium runs, staging calls fell from 371 and 450 to 20 in
 each run, which is two calls per draw. Median draw time went from
 588 to 496 ms in one pair and from 581 to 696 ms in the other.
 
+The compiled WASM worker transfers each owned output chunk to the
+browser. The browser keeps an independent snapshot when a display
+callback receives the chunk. In a headless Chromium probe with two
+chunks totaling 131,008 bytes, both buffers transferred and the
+browser's byte copies fell from four to two. The final output matched
+byte for byte after the callback modified and detached both buffers.
+
 Browser streams can also wait for lifecycle notifications. The renderer
 signals when it is ready, finishes, or exceeds the optional byte-capture
 limit. Startup keeps its deadline. Older packs and browsers without

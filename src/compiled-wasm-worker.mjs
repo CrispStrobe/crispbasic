@@ -41,7 +41,9 @@ function streamingCallbacks(channel, envelope) {
         // Only this producer resets the slot. The next chunk cannot be sent
         // until the consumer has finished with the previous one.
         Atomics.store(acknowledgement, 0, 0);
-        send({...envelope, type: 'output', sequence: ++sequence, fd, bytes});
+        // The WASM host gives this callback its own buffer. Transfer it while
+        // the worker keeps the original bytes for the final output record.
+        send({...envelope, type: 'output', sequence: ++sequence, fd, bytes}, [bytes.buffer]);
         while (Atomics.load(acknowledgement, 0) === 0) Atomics.wait(acknowledgement, 0, 0);
         if (Atomics.load(acknowledgement, 0) !== 1) throw new Error('Output consumer rejected the chunk');
     };
