@@ -412,6 +412,16 @@ renderer draws. The menu replay measures the explicit `REFRESH`
 acknowledgement after backdrop capture and records the first timed menu
 key poll separately.
 
+The SDL web renderer yields to the browser as soon as the SDL event queue
+is empty. It continues draining queued events and still acknowledges an
+explicit `REFRESH` after rendering its frame. The `--inkey` replay also
+records gaps between animation callbacks while the renderer processes VDU
+text, which exposes time spent occupying the browser's main thread. In one
+paired headless Chromium run on a busy Linux host, the 90th-percentile gap
+fell from 450 ms to 167 ms. Median `INKEY(0)` time while drawing fell
+from 274 ms to 88 ms. The same compiled SDLIDE program produced identical
+File and Run menus and identical toolbar highlights.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

@@ -263,8 +263,8 @@ static int maintick (void)
             'case SDL_RENDER_TARGETS_RESET:\n\t\t\t{\n                crisp_sdl_discard_backdrops();');
         replace('case SDL_USEREVENT:\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;',
             'case SDL_USEREVENT:\n\t\t\tcrisp_sdl_gui_event_active(1);\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;');
-        replace('lastusrev = SDL_GetTicks() ;\n\t\t\t\tbreak ;\n\t\t\t}\n\t\t\telse switch (ev.user.code)',
-            'lastusrev = SDL_GetTicks() ;\n\t\t\t\tcrisp_sdl_gui_event_active(0);\n\t\t\t\tbreak ;\n\t\t\t}\n\t\t\telse switch (ev.user.code)');
+        replace('if ((ev.user.code >> 8) == 25)\n\t\t\t\t\tlastusrev = SDL_GetTicks() ;',
+            'crisp_sdl_gui_event_active(0);');
         replace('bYield = 0 ;\n\t\t\t\t\treturn 0 ; // Force yield when SDL_GL_SwapWindow',
             'bYield = 0 ;\n\t\t\t\t\tcrisp_sdl_gui_event_active(0);\n\t\t\t\t\treturn 0 ; // Force yield when SDL_GL_SwapWindow');
         replace('\n\t\t\t}\n\t\t\tbreak ;\n\n\t\tcase SDL_KEYDOWN:',
@@ -276,6 +276,11 @@ static int maintick (void)
             'if (ev.user.data2) iResult = getwid_ (ev.user.data1, ev.user.data2) ;\n\t\t\t\telse crisp_sdl_width_batch_on_gui();');
         replace('exitcode = (size_t) ev.user.data2 ;',
             'exitcode = (size_t) ev.user.data2 ;\n                if (reflag != 2) bChanged = 1; /* Include final caret-only movement. */');
+        // The native loop spins for 40 ms after output. In the browser that
+        // holds the main thread while it is needed to submit the next request.
+        // Keep draining queued SDL events and yield as soon as the queue is empty.
+        replace('static unsigned int lastpaint, lastusrev, lastpump ;', 'static unsigned int lastpaint, lastpump ;');
+        replace('return ((unsigned int)(now - lastusrev) < BUSYT) ; // Yield if idle', 'return 0 ; // Yield if idle');
         replace('void mainloop (void)\n{\n\twhile (maintick()) ;\n}',
 `void mainloop (void)
 {
@@ -328,6 +333,10 @@ TTF_Font *openfont_ (char *filename, int sizestyle)
     }
     let source = result();
     if (path === 'src/bbcsdl.c') {
+        const idleTimestamp = /^\t+lastusrev = SDL_GetTicks\(\) ;\n/gm;
+        if ([...source.matchAll(idleTimestamp)].length !== 8)
+            throw new Error(`${path}: SDL web idle loop no longer matches`);
+        source = source.replaceAll(idleTimestamp, '');
         // Report the reason before shutdown can emit unrelated diagnostics.
         // The browser application owns how the error appears on the page.
         const message = /SDL_ShowSimpleMessageBox\(SDL_MESSAGEBOX_ERROR,\s*szVersion, ([^\n]+), NULL\) ;/g;

@@ -720,13 +720,28 @@ async function replayInkey() {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
-        const rows = await page.evaluate(() => window.probeInkey());
+        const {rows, frameGaps} = await page.evaluate(async () => {
+            const frameGaps = [];
+            let previous, handle;
+            function frame(time) {
+                if (previous !== undefined) frameGaps.push(time - previous);
+                previous = time;
+                handle = requestAnimationFrame(frame);
+            }
+            await new Promise(resolve => requestAnimationFrame(time => { frame(time); resolve(); }));
+            try { return {rows: await window.probeInkey(), frameGaps}; }
+            finally { cancelAnimationFrame(handle); }
+        });
         assert.ok(rows.every(({key}) => key === -1), 'no key was queued during the probe');
         assert.deepEqual(errors, [], 'no browser page errors');
         const times = rows.map(({ms}) => ms).sort((a, b) => a - b);
         const middle = times.length / 2;
+        assert.ok(frameGaps.length > 0, 'browser ran animation callbacks during the VDU probe');
+        frameGaps.sort((a, b) => a - b);
         return {samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
-            p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
+            p90Ms: times[Math.ceil(times.length * 0.9) - 1],
+            animationFrames: {samples: frameGaps.length, p90GapMs: frameGaps[Math.ceil(frameGaps.length * 0.9) - 1],
+                maxGapMs: frameGaps.at(-1)}};
     } finally {
         try { await page.evaluate(() => window.stop?.()); }
         finally { await page.close(); }
