@@ -217,6 +217,15 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
         window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
         window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
+        window.probeIdleInkey = async () => {
+            const samples = [];
+            for (let index = 0; index < 72; index++) {
+                const start = performance.now();
+                const [key] = await stream.request(GRAPHICS_OPERATIONS.INKEY, [0]);
+                if (index >= 8) samples.push({key, ms: performance.now() - start});
+            }
+            return samples;
+        };
         window.probeInkey = async () => {
             const font = await window.displayCLI('FONT "/lib/DejaVuSans",12');
             if (font.status) throw Error('Cannot stage the probe font');
@@ -720,6 +729,7 @@ async function replayInkey() {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        const idle = await page.evaluate(() => window.probeIdleInkey());
         const {rows, frameGaps} = await page.evaluate(async () => {
             const frameGaps = [];
             let previous, handle;
@@ -732,14 +742,17 @@ async function replayInkey() {
             try { return {rows: await window.probeInkey(), frameGaps}; }
             finally { cancelAnimationFrame(handle); }
         });
-        assert.ok(rows.every(({key}) => key === -1), 'no key was queued during the probe');
+        assert.ok([...idle, ...rows].every(({key}) => key === -1), 'no key was queued during the probe');
         assert.deepEqual(errors, [], 'no browser page errors');
-        const times = rows.map(({ms}) => ms).sort((a, b) => a - b);
-        const middle = times.length / 2;
+        function summarize(samples) {
+            const times = samples.map(({ms}) => ms).sort((a, b) => a - b);
+            const middle = times.length / 2;
+            return {samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
+                p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
+        }
         assert.ok(frameGaps.length > 0, 'browser ran animation callbacks during the VDU probe');
         frameGaps.sort((a, b) => a - b);
-        return {samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
-            p90Ms: times[Math.ceil(times.length * 0.9) - 1],
+        return {...summarize(rows), idle: summarize(idle),
             animationFrames: {samples: frameGaps.length, p90GapMs: frameGaps[Math.ceil(frameGaps.length * 0.9) - 1],
                 maxGapMs: frameGaps.at(-1)}};
     } finally {

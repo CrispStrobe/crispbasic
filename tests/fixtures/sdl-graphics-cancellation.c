@@ -43,6 +43,9 @@ static MockSemaphore semaphore;
 static MockSemaphore *Sema4 = &semaphore;
 static pthread_mutex_t control = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
+static pthread_mutex_t futex_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
+static uint32_t crisp_stream_signal;
 static unsigned scenario, stage, released, operation, hook_used, drains;
 static uint32_t worker_done;
 static int worker_result, nUserEv;
@@ -165,7 +168,13 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
-    assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
+    if (address != &crisp_stream_signal) {
+        assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
+        return 0;
+    }
+    assert(pthread_mutex_lock(&futex_lock) == 0);
+    assert(pthread_cond_signal(&futex_changed) == 0);
+    assert(pthread_mutex_unlock(&futex_lock) == 0);
     return 0;
 }
 
@@ -187,7 +196,7 @@ int crisp_web_chain_run(void) {
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
-    FINAL_PUSH_FULL, FINAL_EVENT_FULL };
+    FINAL_PUSH_FULL, FINAL_EVENT_FULL, BEFORE_IDLE_WAIT };
 
 static void pause_delay(unsigned milliseconds);
 
@@ -228,6 +237,27 @@ static void release_stage(void) {
     released = 1;
     assert(pthread_cond_broadcast(&changed) == 0);
     assert(pthread_mutex_unlock(&control) == 0);
+}
+static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
+    assert(address == &crisp_stream_signal && timeout == 5);
+    if (scenario == NORMAL && !hook_used) {
+        hook_used = 1;
+        // Submit the bytes and request after the worker observed an empty
+        // queue but before the worker enters the futex wait.
+        reached(BEFORE_IDLE_WAIT, 1);
+        assert(__atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE) == expected + 2u);
+    } else if (scenario == ESCAPE_IDLE && !hook_used) {
+        hook_used = 1;
+        reached(ESCAPE_IDLE, 1);
+    }
+    const struct timespec until = deadline((unsigned)timeout);
+    assert(pthread_mutex_lock(&futex_lock) == 0);
+    int result = 0;
+    if (__atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE) == expected)
+        result = pthread_cond_timedwait(&futex_changed, &futex_lock, &until);
+    assert(pthread_mutex_unlock(&futex_lock) == 0);
+    assert(result == 0 || result == ETIMEDOUT);
+    return result;
 }
 static unsigned SDL_SemValue(MockSemaphore *value) {
     if (scenario == CONSUMED_WAKE && operation == 2 && !hook_used) {
@@ -349,8 +379,7 @@ static void pause_delay(unsigned milliseconds) {
     if (!__atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) ||
         SDL_ThreadID() != crisp_dispatch_thread || hook_used) return;
     if ((scenario == BACKGROUND && milliseconds == 5) ||
-        (scenario == ESCAPE_WAIT && crisp_request_operation == 6 && crisp_request_state == 1) ||
-        (scenario == ESCAPE_IDLE && crisp_request_state == 0)) {
+        (scenario == ESCAPE_WAIT && crisp_request_operation == 6 && crisp_request_state == 1)) {
         hook_used = 1;
         reached(scenario, 1);
     }
@@ -410,6 +439,7 @@ static void run(unsigned selected) {
     flags = 0; bBackground = selected == BACKGROUND;
     quiet_calls = exit_events = 0; published_exit = -999;
     crisp_stream_head = crisp_stream_tail = UINT32_MAX - 2;
+    crisp_stream_signal = UINT32_MAX - 1;
     crisp_stream_closed = crisp_stream_cancelled = crisp_stream_ready = 0;
     crisp_request_state = crisp_dispatch_active = 0;
     // The GUI has dequeued the last VDU event but is still applying it.
@@ -421,8 +451,9 @@ static void run(unsigned selected) {
     assert(pthread_create(&thread, NULL, worker, NULL) == 0);
     await_value(&crisp_stream_ready, 1);
     if (selected == NORMAL) {
+        await_stage(BEFORE_IDLE_WAIT);
         memcpy(crisp_stream_staging, expected_bytes, sizeof(expected_bytes));
-        assert(crisp_stream_write(sizeof(expected_bytes)) == sizeof(expected_bytes));
+        assert(crisp_sdl_stream_write(sizeof(expected_bytes)) == sizeof(expected_bytes));
     }
     const int code = selected == BLOCK_FENCE || selected == CONSUMED_WAKE ? 7 :
         selected == ESCAPE_GET ? 4 : selected == ESCAPE_INKEY ? 3 : selected == ESCAPE_WAIT ? 6 : 1;
@@ -433,6 +464,7 @@ static void run(unsigned selected) {
     crisp_request_buffer[0] = 10000;
     if (selected != BACKGROUND && selected != ESCAPE_IDLE)
         assert(crisp_sdl_request_submit(code, arguments, results) == 1);
+    if (selected == NORMAL) release_stage();
     if (selected == NORMAL || final_event) {
         await_value(&crisp_request_state, 2);
         assert(crisp_request_buffer[16] == 42 && queries == 1 && fences == 0);
@@ -473,7 +505,7 @@ static void run(unsigned selected) {
             await_value(&crisp_request_state, 2);
             assert(mouse_probes == 2 && queries == 4 && crisp_request_buffer[16] == 42);
         }
-        __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
+        crisp_sdl_stream_close();
     }
     if (selected != NORMAL) {
         await_stage(selected);

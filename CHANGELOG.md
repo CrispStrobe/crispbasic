@@ -38,6 +38,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   modal dialog, preserving the original error through renderer cleanup.
 - Yield to the browser as soon as the SDL event queue is empty after
   drawing.
+- Wake the compiled browser SDL worker when VDU bytes, a renderer request,
+  or shutdown arrives.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

@@ -422,6 +422,13 @@ fell from 450 ms to 167 ms. Median `INKEY(0)` time while drawing fell
 from 274 ms to 88 ms. The same compiled SDLIDE program produced identical
 File and Run menus and identical toolbar highlights.
 
+The compiled SDL worker wakes when the browser publishes VDU bytes, a
+graphics request, or the end of the stream. While idle it still checks for
+physical Escape on a bounded wait. The `--inkey` replay records 64 idle
+keyboard polls as well as the polls that follow VDU output. In two paired
+headless Chromium runs on Linux, median idle `INKEY(0)` latency fell
+from about 1.2 ms to 0.07–0.11 ms with the same compiled SDLIDE program.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously
