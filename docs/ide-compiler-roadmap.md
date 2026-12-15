@@ -554,6 +554,11 @@ deadline. Zero and negative waits retain their yield behavior. The
 `--wait` and `--source-wait` replays exercise all three forms, queued
 input and Escape in compiled and interpreted BASIC respectively.
 
+A browser `SOUND` that fills its channel queue waits for playback to
+consume a note. The audio callback wakes the producer after publishing the
+read position. The `--source-sound` replay checks normal playback, Escape,
+and debugger Stop while a sustained note holds the queue full.
+
 Browser graphics requests wait directly for the renderer reply when
 the runtime also supports lifecycle notifications. An exit, capture
 overflow or cancellation wakes any pending request during shutdown.

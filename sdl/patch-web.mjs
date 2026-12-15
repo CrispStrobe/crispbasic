@@ -124,6 +124,35 @@ void trap (void)
     if (crisp_web_debug_active) crisp_web_debug_check_stop();`);
         replace('if ((flags & PAUSE) && (curlin < breakhi) && (curlin >= breakpt))',
             'if (!crisp_web_debug_active && (flags & PAUSE) && (curlin < breakhi) && (curlin >= breakpt))');
+        replace('n = sndqr[n] - sndqw[n] ;',
+            'n = __atomic_load_n(sndqr + n, __ATOMIC_ACQUIRE) - __atomic_load_n(sndqw + n, __ATOMIC_ACQUIRE);');
+        replace('sndqw[ch] = sndqr[ch] ; // might be interrupted\n\t\twhile (sndqw[ch] != sndqr[ch]) ;',
+            '__atomic_store_n(sndqw + ch, __atomic_load_n(sndqr + ch, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE);\n' +
+            '        while (__atomic_load_n(sndqw + ch, __ATOMIC_RELAXED) != __atomic_load_n(sndqr + ch, __ATOMIC_ACQUIRE));');
+        replace('al = sndqw[ch] ;', 'al = __atomic_load_n(sndqw + ch, __ATOMIC_RELAXED);');
+        replace(`\twhile (al == sndqr[ch])
+\t    {
+\t\tSDL_Delay (1) ;
+\t\ttrap () ;
+\t    }
+\tsndqw[ch] = al ;`, `    if (al == __atomic_load_n(sndqr + ch, __ATOMIC_ACQUIRE)) {
+        uint32_t *const signal = crisp_sdl_stream_signal_address();
+        for (;;) {
+            const uint32_t generation = __atomic_load_n(signal, __ATOMIC_ACQUIRE);
+            crisp_sdl_stream_check_cancelled();
+            trap();
+            emscripten_current_thread_process_queued_calls();
+            if (al != __atomic_load_n(sndqr + ch, __ATOMIC_ACQUIRE)) break;
+            emscripten_futex_wait(signal, generation, INFINITY);
+        }
+    }
+    __atomic_store_n(sndqw + ch, al, __ATOMIC_RELEASE);`);
+        replace('sndqw[i] = 0 ;\n\t\tsndqr[i] = 0 ;',
+            '__atomic_store_n(sndqw + i, 0, __ATOMIC_RELEASE);\n\t\t__atomic_store_n(sndqr + i, 0, __ATOMIC_RELEASE);');
+        replace('((al = sndqr[ch]) != sndqw[ch])',
+            '((al = __atomic_load_n(sndqr + ch, __ATOMIC_RELAXED)) != __atomic_load_n(sndqw + ch, __ATOMIC_ACQUIRE))');
+        replace('sndqr[ch] = al ;',
+            '__atomic_store_n(sndqr + ch, al, __ATOMIC_RELEASE);\n\t\t\t\t\tcrisp_sdl_wake_stream();');
         replace('int widths (unsigned char *s, int l)',
 `void crisp_sdl_queue_width_batch(void)
 {

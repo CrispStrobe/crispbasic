@@ -16,6 +16,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Let Stop interrupt a browser debug child waiting for an explicit refresh.
 - Let interpreted browser BASIC sleep until its `WAIT` deadline or an interruption.
 - Wake interpreted browser `GET` and timed `INKEY` on keyboard input.
+- Wake browser `SOUND` when playback frees a slot in a full sound queue.
 - Transfer live compiled WASM output from the worker without cloning the
   message payload, preserving independent byte snapshots for callbacks and
   final results.

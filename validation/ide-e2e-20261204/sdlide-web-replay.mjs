@@ -12,7 +12,7 @@ const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
     '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape',
-    '--debug-background-stop', '--source-wait', '--source-key-wait'];
+    '--debug-background-stop', '--source-wait', '--source-key-wait', '--source-sound'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -77,6 +77,7 @@ window.debugState = () => runtime && ({state: runtime._crisp_sdl_debug_state(),
     position: runtime._crisp_sdl_debug_position(), output: output()});
 window.pushLifecycleEvent = kind => runtime._crisp_sdl_test_push_event(kind, 0, 0, 0);
 window.writeKey = value => runtime._crisp_sdl_write_key(value);
+window.stopDebugRun = () => runtime._crisp_sdl_debug_command(4);
 window.dispose = () => {
     if (!runtime) return;
     runtime._crisp_sdl_stop();
@@ -579,7 +580,8 @@ const {chromium} = await import(playwright && isAbsolute(playwright) ?
 const executablePath = process.env.CRISP_BASIC_CHROMIUM || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser = await chromium.launch({headless: true, executablePath,
     args: ['--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-        ...(mode === '--startup-failure' ? ['--disable-webgl'] : [])]});
+        ...(mode === '--startup-failure' ? ['--disable-webgl'] : []),
+        ...(mode === '--source-sound' ? ['--autoplay-policy=no-user-gesture-required'] : [])]});
 function program(text) {
     const line = Buffer.from(' "' + text + '"', 'ascii');
     return [...Buffer.concat([Buffer.of(line.length + 5, 10, 0, 0xf1), line,
@@ -1190,6 +1192,64 @@ async function replaySourceWait(keyReads = false) {
     }
 }
 
+async function replaySourceSound() {
+    const ascii = text => [...Buffer.from(text, 'ascii')];
+    async function exercise(duration, interruption) {
+        const page = await browser.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        const sound = [0xd4, ...ascii(' 1,0,100,' + duration)];
+        const lines = [
+            [10, [...ascii('T%='), 0x91]],
+            ...[20, 30, 40, 50].map(number => [number, sound]),
+            [60, [0xf1, ...ascii(' "waiting"')]],
+            ...[70, 80, 90, 100].map(number => [number, sound]),
+            [110, [0xf1, ...ascii(' ;'), 0x91, ...ascii('-T%')]],
+            [120, [0xe0]]
+        ];
+        const program = lines.flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]);
+        program.push(0, 255, 255);
+        try {
+            await page.goto('http://127.0.0.1:' + server.address().port + '/child');
+            await page.evaluate(async ({program, debugging}) => {
+                const environment = debugging ? {CRISP_BASIC_DEBUG: '1'} : {};
+                await window.runBasic({path: '/workspace/demo.bbc', program: Uint8Array.from(program), workspace: {}}, environment);
+            }, {program, debugging: interruption === 'stop'});
+            await page.waitForFunction(() => window.debugState()?.output.includes('waiting\r\n'), undefined,
+                {timeout: 10000});
+            if (interruption) {
+                await page.waitForTimeout(200);
+                assert.equal(await page.evaluate(() => window.result()), null);
+            }
+            if (interruption === 'escape') {
+                await page.locator('#canvas').focus();
+                await page.keyboard.press('Escape');
+            }
+            if (interruption === 'stop') assert.equal(await page.evaluate(() => window.stopDebugRun()), 1);
+            await page.waitForFunction(() => window.result(), undefined, {timeout: 10000});
+            const result = await page.evaluate(() => window.result());
+            assert.deepEqual(errors, [], 'no browser page errors');
+            if (interruption === 'escape') {
+                assert.equal(result.exitCode, 17);
+                assert.match(result.output, /^waiting\r\n.*Escape at line 70/s);
+                return result;
+            }
+            if (interruption === 'stop') {
+                assert.deepEqual(result, {exitCode: 0, output: 'waiting\r\n'});
+                return result;
+            }
+            assert.equal(result.exitCode, 0);
+            const [, elapsed] = result.output.split('\r\n');
+            assert.ok(/^\s*\d+$/.test(elapsed) && Number(elapsed) >= 10, 'playback had to free queue entries');
+            return {...result, elapsedCentiseconds: Number(elapsed)};
+        } finally {
+            try { await page.evaluate(() => window.dispose?.()); }
+            finally { await page.close(); }
+        }
+    }
+    return {drained: await exercise(6), escaped: await exercise(255, 'escape'), stopped: await exercise(255, 'stop')};
+}
+
 async function replayForeground() {
     return replayInputWait(async (_request, page) => {
         async function beginBackgroundRead() {
@@ -1478,7 +1538,7 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst, sound,
         lifecycle, idleEscape, keyWait, timedWait, foreground, writeWait;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
@@ -1519,6 +1579,9 @@ try {
     } else if (mode === '--source-key-wait') {
         keyWait = await replaySourceWait(true);
         verified = ['Interpreted GET and timed INKEY receive keys, honor timeouts, and wake on Escape'];
+    } else if (mode === '--source-sound') {
+        sound = await replaySourceSound();
+        verified = ['Playback releases a full SOUND queue, and both Escape and debugger Stop interrupt it'];
     } else if (mode === '--foreground') {
         foreground = await replayForeground();
         verified = ['Foreground resumes a pending SDL request and presentation, and shutdown releases a background wait'];
@@ -1555,7 +1618,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst, sound,
         lifecycle, idleEscape, keyWait, timedWait, foreground, writeWait}, null, 2));
 } finally {
     await browser.close();
