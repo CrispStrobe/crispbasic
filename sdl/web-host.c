@@ -85,6 +85,7 @@ static uint32_t crisp_stream_space_waiter;
 static uint32_t crisp_stream_lifecycle;
 enum { CRISP_STREAM_SPACE_WAKE_STRIDE = 1024 };
 static uint32_t crisp_refresh_signal;
+static uint32_t crisp_event_room_signal;
 void crisp_sdl_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);
@@ -518,6 +519,22 @@ void crisp_web_wait_refresh(void) {
         // Service the queued callbacks that SDL_Delay processes on this worker.
         emscripten_current_thread_process_queued_calls();
         emscripten_futex_wait(&crisp_refresh_signal, signal, INFINITY);
+    }
+}
+
+void crisp_web_notify_event_room(void) {
+    __atomic_add_fetch(&crisp_event_room_signal, 1, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&crisp_event_room_signal, 1);
+}
+
+void crisp_web_wait_event_room(int limit) {
+    for (;;) {
+        // A dequeue or shutdown racing the capacity check changes this generation.
+        const uint32_t signal = __atomic_load_n(&crisp_event_room_signal, __ATOMIC_ACQUIRE);
+        crisp_sdl_stream_check_cancelled();
+        if (SDL_AtomicGet((SDL_atomic_t *)&nUserEv) < limit) return;
+        emscripten_current_thread_process_queued_calls();
+        emscripten_futex_wait(&crisp_event_room_signal, signal, INFINITY);
     }
 }
 
@@ -1143,7 +1160,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
     crisp_sdl_wake_stream();
     crisp_wake_stream_writer();
     crisp_web_notify_refresh();
-    emscripten_futex_wake(&nUserEv, 1);
+    crisp_web_notify_event_room();
     emscripten_cancel_main_loop();
     SDL_PauseAudio(1);
 }

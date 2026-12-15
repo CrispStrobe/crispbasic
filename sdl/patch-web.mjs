@@ -14,6 +14,7 @@ export function patchSDLWebEventQueue(original) {
     const {replace, result} = sourceEdits('src/bbcmos.c', original);
     replace('void pushev (int code, void *data1, void *data2)\n{',
 `extern void crisp_sdl_stream_check_cancelled(void);
+extern void crisp_web_wait_event_room(int);
 void pushev (int code, void *data1, void *data2)
 {
     crisp_sdl_stream_check_cancelled();`);
@@ -23,12 +24,7 @@ void pushev (int code, void *data1, void *data2)
         SDL_Delay(1);
     }`);
     replace('while (nUserEv >= MAX_EVENTS)\n\t\tSDL_Delay (1) ;',
-`int queued;
-    while ((queued = SDL_AtomicGet((SDL_atomic_t *)&nUserEv)) >= MAX_EVENTS) {
-        crisp_sdl_stream_check_cancelled();
-        emscripten_current_thread_process_queued_calls();
-        emscripten_futex_wait(&nUserEv, (uint32_t)queued, 5);
-    }`);
+        'if (SDL_AtomicGet((SDL_atomic_t *)&nUserEv) >= MAX_EVENTS) crisp_web_wait_event_room(MAX_EVENTS);');
     replace('size_t waitev (void)\n{\n\tSDL_SemWait (Sema4) ;',
 `size_t waitev (void)
 {
@@ -181,7 +177,7 @@ void crisp_web_oscli(char *cmd, int ordered)
             'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();\n\telse crisp_web_debug_recover();');
     } else if (path === 'src/bbcsdl.c') {
         replace('#include <emscripten/emscripten.h>', '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n' +
-            'extern void crisp_sdl_wake_stream(void);');
+            'extern void crisp_sdl_wake_stream(void);\nextern void crisp_web_notify_event_room(void);');
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',
 `/* Explicit web disposal must join SDL-owned threads before the JS pool is
@@ -283,13 +279,13 @@ static int maintick (void)
         replace('reflag &= 2 ;',
             'if (__atomic_fetch_and(&reflag, 2, __ATOMIC_ACQ_REL) & 1) crisp_web_notify_refresh();');
         replace('nUserEv = 0 ;\n\t\treflag',
-            'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\t\temscripten_futex_wake(&nUserEv, 1);\n\t\treflag');
+            'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\t\tcrisp_web_notify_event_room();\n\t\treflag');
         replace('reflag = 0 ;\n\t\tbBackground = 0 ;',
             '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\t\tcrisp_web_notify_refresh();\n\t\tbBackground = 0 ;');
         replace('reflag = 0 ;          // Worker thread may be waiting on reflag',
             '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\tcrisp_web_notify_refresh();');
         replace('nUserEv = 0 ;         // Worker thread may be waiting on nUserEv',
-            'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\temscripten_futex_wake(&nUserEv, 1);');
+            'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\tcrisp_web_notify_event_room();');
         replace('bBackground = 0 ;     // Worker thread may be waiting on bBackground',
             'bBackground = 0 ;     // Worker thread may be waiting on bBackground\n\tcrisp_sdl_wake_stream();');
         replace('flags |= ESCFLG ;\n\t\t\t\t\tc = 0 ;',
@@ -299,7 +295,7 @@ static int maintick (void)
         replace('case SDL_USEREVENT:\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;',
             'case SDL_USEREVENT:\n\t\t\tcrisp_sdl_gui_event_active(1);\n' +
             '\t\t\tif (SDL_AtomicAdd((SDL_atomic_t *)&nUserEv, -1) == MAX_EVENTS)\n' +
-            '\t\t\t\temscripten_futex_wake(&nUserEv, 1);');
+            '\t\t\t\tcrisp_web_notify_event_room();');
         replace('if ((ev.user.code >> 8) == 25)\n\t\t\t\t\tlastusrev = SDL_GetTicks() ;',
             'crisp_sdl_gui_event_active(0);');
         replace('bYield = 0 ;\n\t\t\t\t\treturn 0 ; // Force yield when SDL_GL_SwapWindow',

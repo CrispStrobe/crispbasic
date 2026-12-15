@@ -489,6 +489,12 @@ through the same signal. The transport fixture covers a frame
 acknowledgement after the worker parks and cancellation that arrives just
 before the wait.
 
+A full SDL event queue uses a separate notification counter for available
+space. The producer samples it before checking capacity, so a dequeue
+or shutdown during the check wakes it even if the queue size changes
+again. The transport fixture covers capacity and cancellation before
+and after the producer parks.
+
 The renderer worker also sleeps without a timer when the VDU ring and
 request mailbox are empty. Writes, requests, stream close and disposal
 wake it through the transport signal. SDL wakes the same worker after
