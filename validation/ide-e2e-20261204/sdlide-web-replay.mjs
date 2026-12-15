@@ -564,6 +564,17 @@ async function sendEditorKey(page, key, code, idle = true) {
     assert.equal(await page.evaluate(() => window.failure), undefined);
 }
 
+async function typeChooserFilename(page, name) {
+    for (const char of name) {
+        await sendEditorKey(page, char === '.' ? 'Period' : char, char.charCodeAt(0), false);
+        // Let the chooser process this character and update the field.
+        const polls = await page.evaluate(() => window.chooserPolls);
+        await page.waitForFunction(previous => window.failure || window.chooserPolls >= previous + 2,
+            polls, {timeout: 30000});
+        assert.equal(await page.evaluate(() => window.failure), undefined);
+    }
+}
+
 async function replay(seed, key, keyCode, expected, useChooser = false) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -585,9 +596,7 @@ async function replay(seed, key, keyCode, expected, useChooser = false) {
         if (useChooser) {
             await input('Control+l', 12, false);
             await ready(() => window.failure || window.chooserReady);
-            for (const char of 'demo.bbc') {
-                await input(char === '.' ? 'Period' : char, char.charCodeAt(0), false);
-            }
+            await typeChooserFilename(page, 'demo.bbc');
             await input('Enter', 13);
         }
         // SDLIDE drains the keyboard queue after cursor movement. Wait for
@@ -1233,14 +1242,7 @@ async function replayMenus(baseline, backdrop) {
         await page.mouse.click(x + 446, y + 483, {delay: 140});
         await page.waitForFunction(previous => window.failure || window.chooserPolls >= previous + 2,
             beforeFocus, {timeout: 30000});
-        for (const char of 'demo.bbc') {
-            await sendEditorKey(page, char === '.' ? 'Period' : char, char.charCodeAt(0), false);
-            // Let the chooser process this character and update the field
-            // before sending the next keystroke.
-            const chooserPolls = await page.evaluate(() => window.chooserPolls);
-            await page.waitForFunction(previous => window.failure || window.chooserPolls >= previous + 2,
-                chooserPolls, {timeout: 30000});
-        }
+        await typeChooserFilename(page, 'demo.bbc');
         await sendEditorKey(page, 'Enter', 13);
         const recentFile = await open(15, file);
         const repeatRecentFile = await open(15, file);

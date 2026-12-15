@@ -482,6 +482,13 @@ and closes successfully. In headless Chromium, the older pack made 90
 status reads over 750 ms of idle time. The notification-enabled pack
 made zero, and both streams drained and closed with exit code zero.
 
+Explicit browser `REFRESH` also uses notifications without a periodic
+retry. The renderer wakes the waiting worker when it presents a frame
+or a mode change clears the pending refresh. Shutdown wakes a worker
+through the same signal. The transport fixture covers a frame
+acknowledgement after the worker parks and cancellation that arrives just
+before the wait.
+
 The renderer worker also sleeps without a timer when the VDU ring and
 request mailbox are empty. Writes, requests, stream close and disposal
 wake it through the transport signal. SDL wakes the same worker after

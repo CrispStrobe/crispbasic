@@ -517,7 +517,7 @@ void crisp_web_wait_refresh(void) {
         if (!(__atomic_load_n(refresh, __ATOMIC_ACQUIRE) & 1)) return;
         // Service the queued callbacks that SDL_Delay processes on this worker.
         emscripten_current_thread_process_queued_calls();
-        emscripten_futex_wait(&crisp_refresh_signal, signal, 5);
+        emscripten_futex_wait(&crisp_refresh_signal, signal, INFINITY);
     }
 }
 

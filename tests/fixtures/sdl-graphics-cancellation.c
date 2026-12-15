@@ -232,7 +232,7 @@ int crisp_web_chain_run(void) {
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
-    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, BEFORE_REFRESH_WAIT, EVENT_ROOM };
+    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, REFRESH_WAIT, EVENT_ROOM };
 
 static void pause_delay(unsigned milliseconds);
 
@@ -279,13 +279,13 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
     const int timed_request = stream_wait && crisp_request_running &&
         (crisp_request_operation == 3 || crisp_request_operation == 6);
     assert(stream_wait ? (timed_request ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
-        : (address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
+        : address == &crisp_refresh_signal ? timeout == INFINITY : address == &nUserEv && timeout == 5);
     if (address == &nUserEv) {
         assert(expected >= MAX_EVENTS);
         if (scenario == EVENT_ROOM) reached(EVENT_ROOM, 1);
-    } else if (address == &crisp_refresh_signal) {
-        reached(scenario == REFRESH_CANCEL ? REFRESH_CANCEL : BEFORE_REFRESH_WAIT, 1);
-    } else if (scenario == NORMAL && !hook_used) {
+    } else if (address == &crisp_refresh_signal && scenario == REFRESH_CANCEL) {
+        reached(REFRESH_CANCEL, 1);
+    } else if (stream_wait && scenario == NORMAL && !hook_used) {
         hook_used = 1;
         // Submit the bytes and request after the worker observed an empty
         // queue but before the worker enters the futex wait.
@@ -298,6 +298,7 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
         if (stream_wait && (scenario == ESCAPE_IDLE ||
             (crisp_request_running && (scenario == ESCAPE_GET || scenario == ESCAPE_INKEY || scenario == ESCAPE_WAIT))))
             reached(scenario, 0);
+        if (address == &crisp_refresh_signal) reached(REFRESH_WAIT, 0);
         if (timeout == INFINITY) {
             result = pthread_cond_wait(&futex_changed, &futex_lock);
         } else {
@@ -584,6 +585,7 @@ static void run(unsigned selected) {
         if (escaping) flags |= ESCFLG;
         else __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
         if (escaping) crisp_sdl_wake_stream();
+        if (selected == REFRESH_CANCEL) crisp_web_notify_refresh();
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();
@@ -748,11 +750,10 @@ static void verify_refresh_acknowledgement(void) {
     pthread_t thread;
     *FIXTURE_REFRESH_FLAG = 1;
     assert(pthread_create(&thread, NULL, refresh_worker, NULL) == 0);
-    await_stage(BEFORE_REFRESH_WAIT);
+    await_stage(REFRESH_WAIT);
     assert(refresh_wakes == 0);
     __atomic_store_n(FIXTURE_REFRESH_FLAG, 0, __ATOMIC_RELEASE);
     crisp_web_notify_refresh();
-    release_stage();
     assert(pthread_join(thread, NULL) == 0);
     assert(refresh_wakes == 1);
 }

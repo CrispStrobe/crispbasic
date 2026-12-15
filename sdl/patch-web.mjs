@@ -202,7 +202,9 @@ static int BBC_PeepEvents(`);
         replace('static int maintick (void)\n{', `void crisp_web_apply_refresh(unsigned mode)
 {
     const unsigned char previous = __atomic_load_n(&reflag, __ATOMIC_RELAXED);
-    __atomic_store_n(&reflag, (previous & ((mode >> 8) & 255)) ^ (mode & 255), __ATOMIC_RELEASE);
+    const unsigned char next = (previous & ((mode >> 8) & 255)) ^ (mode & 255);
+    __atomic_store_n(&reflag, next, __ATOMIC_RELEASE);
+    if ((previous & 1) && !(next & 1)) crisp_web_notify_refresh();
 }
 
 static void crisp_web_display_destination(SDL_Rect *rect, float scale)
