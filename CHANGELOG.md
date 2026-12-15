@@ -53,6 +53,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   browser renderer fills its byte buffer.
 - Use shared-memory notifications for browser SDL stream readiness,
   completion and capture overflow.
+- Let idle browser SDL workers sleep until work, Escape or shutdown,
+  and publish completion once while retaining the canvas.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

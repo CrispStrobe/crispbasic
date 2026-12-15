@@ -177,7 +177,8 @@ void crisp_web_oscli(char *cmd, int ordered)
         replace('if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP',
             'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();\n\telse crisp_web_debug_recover();');
     } else if (path === 'src/bbcsdl.c') {
-        replace('#include <emscripten/emscripten.h>', '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>');
+        replace('#include <emscripten/emscripten.h>', '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n' +
+            'extern void crisp_sdl_wake_stream(void);');
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',
 `/* Explicit web disposal must join SDL-owned threads before the JS pool is
@@ -284,6 +285,10 @@ static int maintick (void)
             '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\tcrisp_web_notify_refresh();');
         replace('nUserEv = 0 ;         // Worker thread may be waiting on nUserEv',
             'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\temscripten_futex_wake(&nUserEv, 1);');
+        replace('bBackground = 0 ;     // Worker thread may be waiting on bBackground',
+            'bBackground = 0 ;     // Worker thread may be waiting on bBackground\n\tcrisp_sdl_wake_stream();');
+        replace('flags |= ESCFLG ;\n\t\t\t\t\tc = 0 ;',
+            'flags |= ESCFLG ;\n\t\t\t\t\tcrisp_sdl_wake_stream();\n\t\t\t\t\tc = 0 ;');
         replace('case SDL_RENDER_TARGETS_RESET:\n\t\t\t{',
             'case SDL_RENDER_TARGETS_RESET:\n\t\t\t{\n                crisp_sdl_discard_backdrops();');
         replace('case SDL_USEREVENT:\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;',

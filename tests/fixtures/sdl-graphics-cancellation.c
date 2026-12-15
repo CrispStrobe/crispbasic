@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <assert.h>
 #include <errno.h>
+#include <math.h>
 #include <pthread.h>
 #include <setjmp.h>
 #include <stdarg.h>
@@ -272,7 +273,9 @@ static void release_stage(void) {
     assert(pthread_mutex_unlock(&control) == 0);
 }
 static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
-    assert((address == &crisp_stream_signal || address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
+    const int idle_wait = address == &crisp_stream_signal;
+    assert(idle_wait ? timeout == INFINITY
+        : (address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
     if (address == &nUserEv) {
         assert(expected >= MAX_EVENTS);
         if (scenario == EVENT_ROOM) reached(EVENT_ROOM, 1);
@@ -284,15 +287,18 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
         // queue but before the worker enters the futex wait.
         reached(BEFORE_IDLE_WAIT, 1);
         assert(__atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE) == expected + 2u);
-    } else if (scenario == ESCAPE_IDLE && !hook_used) {
-        hook_used = 1;
-        reached(ESCAPE_IDLE, 1);
     }
-    const struct timespec until = deadline((unsigned)timeout);
     assert(pthread_mutex_lock(&futex_lock) == 0);
     int result = 0;
-    if (__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == expected)
-        result = pthread_cond_timedwait(&futex_changed, &futex_lock, &until);
+    if (__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == expected) {
+        if (idle_wait) {
+            if (scenario == ESCAPE_IDLE) reached(ESCAPE_IDLE, 0);
+            result = pthread_cond_wait(&futex_changed, &futex_lock);
+        } else {
+            const struct timespec until = deadline((unsigned)timeout);
+            result = pthread_cond_timedwait(&futex_changed, &futex_lock, &until);
+        }
+    }
     assert(pthread_mutex_unlock(&futex_lock) == 0);
     assert(result == 0 || result == ETIMEDOUT);
     return result;
@@ -575,6 +581,7 @@ static void run(unsigned selected) {
         await_stage(selected);
         if (escaping) flags |= ESCFLG;
         else __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
+        if (selected == ESCAPE_IDLE) crisp_sdl_wake_stream();
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();

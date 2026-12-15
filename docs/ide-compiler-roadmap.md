@@ -482,6 +482,14 @@ and closes successfully. In headless Chromium, the older pack made 90
 status reads over 750 ms of idle time. The notification-enabled pack
 made zero, and both streams drained and closed with exit code zero.
 
+The renderer worker also sleeps without a timer when the VDU ring and
+request mailbox are empty. Writes, requests, stream close and disposal
+wake it through the transport signal. SDL wakes the same worker after
+publishing physical Escape or shutdown. The `--idle-escape` replay
+presses Escape on an idle canvas and checks the resulting stream error.
+The lifecycle replay also checks for a single completion publication
+while retaining the canvas.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

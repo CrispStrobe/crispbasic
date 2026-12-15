@@ -10,7 +10,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -185,7 +185,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
-    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, lifecycleChecks = 0;
+    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, lifecycleChecks = 0, lifecycle;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -217,6 +217,9 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                 };
             }
             if (lifecycleProbe) {
+                if (module._crisp_sdl_stream_lifecycle_address) {
+                    lifecycle = new Int32Array(module.HEAPU8.buffer, module._crisp_sdl_stream_lifecycle_address(), 1);
+                }
                 const finished = module._crisp_sdl_finished;
                 module._crisp_sdl_finished = () => {
                     lifecycleChecks++;
@@ -240,13 +243,17 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
     });
     if (probe) {
         window.stop = () => stream.dispose();
+        stream.closed.catch(error => { window.streamFailure = {code: error.code, state: stream.state}; });
         window.probeLifecycle = async () => {
             lifecycleChecks = 0;
             const start = performance.now();
             await new Promise(resolve => setTimeout(resolve, 750));
             const idle = {ms: performance.now() - start, checks: lifecycleChecks, state: stream.state};
             const {exitCode} = await stream.close();
-            return {idle, exitCode, finalState: stream.state};
+            const generation = lifecycle && Atomics.load(lifecycle, 0);
+            await new Promise(resolve => setTimeout(resolve, 250));
+            const notificationsAfterClose = lifecycle && Atomics.load(lifecycle, 0) - generation;
+            return {idle, exitCode, finalState: stream.state, notificationsAfterClose};
         };
         window.displayCLI = async command => {
             const start = performance.now();
@@ -917,6 +924,26 @@ async function replayLifecycle() {
         assert.equal(result.idle.state, 'open');
         assert.equal(result.exitCode, 0);
         assert.equal(result.finalState, 'completed');
+        if (result.notificationsAfterClose !== undefined) assert.equal(result.notificationsAfterClose, 0);
+        return result;
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
+async function replayIdleEscape() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        const canvas = page.locator('#canvas');
+        await canvas.focus();
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => window.streamFailure, undefined, {timeout: 10000});
+        const result = await page.evaluate(() => window.streamFailure);
+        assert.deepEqual(result, {code: 'escape', state: 'failed'});
         return result;
     } finally {
         try { await page.evaluate(() => window.stop?.()); }
@@ -1156,7 +1183,8 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst, lifecycle;
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
+        lifecycle, idleEscape;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1181,6 +1209,9 @@ try {
     } else if (mode === '--lifecycle') {
         lifecycle = await replayLifecycle();
         verified = ['Idle SDL stream lifecycle checks and normal end-of-stream drain'];
+    } else if (mode === '--idle-escape') {
+        idleEscape = await replayIdleEscape();
+        verified = ['Physical Escape wakes and stops an idle SDL renderer'];
     } else if (mode === '--burst' || mode === '--ring') {
         burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
         verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
@@ -1203,7 +1234,7 @@ try {
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
         verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle}, null, 2));
+        lifecycle, idleEscape}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();
