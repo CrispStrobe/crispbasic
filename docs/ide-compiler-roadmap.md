@@ -547,11 +547,12 @@ Timed reads wait for the remaining centiseconds, and zero or negative
 `--key-wait` replay checks both blocking reads with keyboard input,
 the deadline with an empty queue, and Escape during a pending read.
 
-Positive compiled browser `WAIT` sleeps for the remainder of its
+Positive browser `WAIT` sleeps for the remainder of its
 deadline and wakes for Escape or shutdown. An ordinary keyboard event
 stays queued for the next read, while the wait continues to its
 deadline. Zero and negative waits retain their yield behavior. The
-`--wait` replay exercises all three forms, queued input and Escape.
+`--wait` and `--source-wait` replays exercise all three forms, queued
+input and Escape in compiled and interpreted BASIC respectively.
 
 Browser graphics requests wait directly for the renderer reply when
 the runtime also supports lifecycle notifications. An exit, capture

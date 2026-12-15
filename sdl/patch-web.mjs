@@ -62,6 +62,26 @@ export function patchSDLWebSource(path, original) {
             'extern void crisp_sdl_wake_stream(void);');
         replace('kbdqw = al ;\n\t\treturn 1 ;',
             'kbdqw = al ;\n\t\tcrisp_sdl_wake_stream();\n\t\treturn 1 ;');
+        replace(`void oswait (int cs)
+{
+\tunsigned int start = SDL_GetTicks () ;
+\tif (cs < 0)
+\t    {
+\t\tSDL_Delay (0) ;
+\t\treturn ;
+\t    }
+\tcs *= 10 ;
+\tdo
+\t    {
+\t\ttrap () ;
+\t\tSDL_Delay (1) ;
+\t    }
+\twhile ((unsigned int)(SDL_GetTicks () - start) < cs) ;
+}`, `extern void crisp_web_wait_centiseconds(int32_t);
+void oswait (int cs)
+{
+    crisp_web_wait_centiseconds(cs);
+}`);
         replace('// Check for Escape (if enabled) and kill:\nvoid trap (void)\n{',
 `extern void trap(void);
 #include "web-debug.h"

@@ -14,6 +14,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Wake paused browser debug children on commands, Escape, or shutdown.
 - Let Stop end a browser debug child while it waits for the foreground.
 - Let Stop interrupt a browser debug child waiting for an explicit refresh.
+- Let interpreted browser BASIC sleep until its `WAIT` deadline or an interruption.
 - Transfer live compiled WASM output from the worker without cloning the
   message payload, preserving independent byte snapshots for callbacks and
   final results.

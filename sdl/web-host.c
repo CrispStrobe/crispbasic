@@ -585,6 +585,29 @@ void crisp_web_wait_foreground(void) {
     }
 }
 
+void crisp_web_wait_centiseconds(int32_t centiseconds) {
+    if (centiseconds < 0) {
+        SDL_Delay(0);
+        return;
+    }
+    if (centiseconds == 0) {
+        trap();
+        SDL_Delay(1);
+        return;
+    }
+    const uint64_t start = SDL_GetTicks64(), duration = (uint64_t)(uint32_t)centiseconds * 10u;
+    for (;;) {
+        // Take the generation before checking for Escape, Stop or cancellation.
+        const uint32_t signal = __atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE);
+        crisp_sdl_stream_check_cancelled();
+        trap();
+        emscripten_current_thread_process_queued_calls();
+        const uint64_t elapsed = SDL_GetTicks64() - start;
+        if (elapsed >= duration) break;
+        emscripten_futex_wait(&crisp_stream_signal, signal, (double)(duration - elapsed));
+    }
+}
+
 static int crisp_request_key(int32_t wait, int indefinitely) {
     if (!indefinitely && wait <= 0) return oskey(wait);
     const uint64_t start = indefinitely ? 0 : SDL_GetTicks64();
@@ -686,28 +709,7 @@ static void crisp_request_run(void) {
                     (void *)crisp_mouse_if_idle_on_gui))
                 mouse(&r[0], &r[1], &r[2]);
             break;
-        case 6: {
-            if (a[0] < 0) {
-                SDL_Delay(0);
-                break;
-            }
-            if (a[0] == 0) {
-                trap();
-                SDL_Delay(1);
-                break;
-            }
-            const uint64_t start = SDL_GetTicks64(), duration = (uint64_t)(uint32_t)a[0] * 10u;
-            do {
-                // Escape and cancellation publish a wake on the stream signal.
-                const uint32_t signal = __atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE);
-                crisp_sdl_stream_check_cancelled();
-                trap();
-                const uint64_t elapsed = SDL_GetTicks64() - start;
-                if (elapsed >= duration) break;
-                emscripten_futex_wait(&crisp_stream_signal, signal, (double)(duration - elapsed));
-            } while (SDL_GetTicks64() - start < duration);
-            break;
-        }
+        case 6: crisp_web_wait_centiseconds(a[0]); break;
         case 7: sound((short)a[0], (signed char)a[1], (unsigned char)a[2], (unsigned char)a[3]); break;
         case 8: {
             signed char envelope[14];

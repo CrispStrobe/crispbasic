@@ -12,7 +12,7 @@ const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
     '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape',
-    '--debug-background-stop'];
+    '--debug-background-stop', '--source-wait'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -1119,6 +1119,53 @@ async function replayWait() {
     });
 }
 
+async function replaySourceWait() {
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const ascii = text => [...Buffer.from(text, 'ascii')];
+    const lines = [
+        [10, [0x0b, ...ascii(' -1')]],
+        [20, [0x0b, ...ascii(' 0')]],
+        [30, [0xf1, ...ascii(' "waiting"')]],
+        [40, [...ascii('T%='), 0x91]],
+        [50, [0x0b, ...ascii(' 200')]],
+        [60, [0xf1, ...ascii(' ;'), 0x91, ...ascii('-T%')]],
+        [70, [0xf1, ...ascii(' ;'), 0xa6, ...ascii('(0)')]],
+        [80, [0xf1, ...ascii(' "interrupt"')]],
+        [90, [0x0b, ...ascii(' 1000')]],
+        [100, [0xf1, ...ascii(' "unreached"')]],
+        [110, [0xe0]]
+    ];
+    const program = lines.flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]);
+    program.push(0, 255, 255);
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port + '/child');
+        await page.evaluate(async program => {
+            await window.runBasic({path: '/workspace/demo.bbc', program: Uint8Array.from(program), workspace: {}}, {});
+        }, program);
+        await page.waitForFunction(() => window.debugState()?.output.includes('waiting\r\n'), undefined,
+            {timeout: 30000});
+        assert.equal(await page.evaluate(() => window.writeKey(122)), 1);
+        await page.waitForFunction(() => window.debugState()?.output.includes('interrupt\r\n'), undefined,
+            {timeout: 10000});
+        await page.locator('#canvas').focus();
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => window.result(), undefined, {timeout: 5000});
+        const {exitCode, output} = await page.evaluate(() => window.result());
+        const [, elapsed, key] = output.split('\r\n');
+        assert.ok(/^\s*\d+$/.test(elapsed) && Number(elapsed) >= 199, 'WAIT observes its 200 centisecond deadline');
+        assert.equal(Number(key), 122);
+        assert.equal(exitCode, 17);
+        assert.match(output, /Escape at line 90/);
+        assert.deepEqual(errors, [], 'no browser page errors');
+        return {elapsedCentiseconds: Number(elapsed), key: Number(key), exitCode, output};
+    } finally {
+        try { await page.evaluate(() => window.dispose?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayForeground() {
     return replayInputWait(async (_request, page) => {
         async function beginBackgroundRead() {
@@ -1442,6 +1489,9 @@ try {
     } else if (mode === '--wait') {
         timedWait = await replayWait();
         verified = ['SDL WAIT preserves zero and negative yields, keeps ordinary input queued, and wakes on Escape'];
+    } else if (mode === '--source-wait') {
+        timedWait = await replaySourceWait();
+        verified = ['Interpreted WAIT observes its deadline, keeps ordinary input queued, and wakes on Escape'];
     } else if (mode === '--foreground') {
         foreground = await replayForeground();
         verified = ['Foreground resumes a pending SDL request and presentation, and shutdown releases a background wait'];
