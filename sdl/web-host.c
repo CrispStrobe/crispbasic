@@ -80,10 +80,18 @@ static unsigned char crisp_request_bytes[CRISP_SDL_REQUEST_TEXT_CAPACITY + 4];
 static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
 static uint32_t crisp_stream_signal;
+static uint32_t crisp_stream_space_waiter;
+enum { CRISP_STREAM_SPACE_WAKE_STRIDE = 1024 };
 static uint32_t crisp_refresh_signal;
 static void crisp_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);
+}
+static void crisp_wake_stream_writer(void) {
+    if (__atomic_load_n(&crisp_stream_space_waiter, __ATOMIC_SEQ_CST)) {
+        __atomic_store_n(&crisp_stream_space_waiter, 0, __ATOMIC_SEQ_CST);
+        emscripten_futex_wake(&crisp_stream_space_waiter, 1);
+    }
 }
 /* nUserEv drops when the GUI takes an event, before applying its effects. */
 static uint32_t crisp_gui_event_active;
@@ -904,8 +912,13 @@ int crisp_sdl_stream_run(void) {
         if (__atomic_load_n(&crisp_request_state, __ATOMIC_ACQUIRE) == 1 &&
             __atomic_load_n(&crisp_stream_tail, __ATOMIC_RELAXED) == crisp_request_boundary)
             crisp_request_run();
-        const int byte = crisp_stream_read();
-        if (byte >= 0) oswrch((unsigned char)byte);
+        uint32_t consumed;
+        const int byte = crisp_stream_read(&consumed);
+        if (byte >= 0) {
+            // Give the producer room for a block, avoiding wakes for single bytes.
+            if (consumed % CRISP_STREAM_SPACE_WAKE_STRIDE == 0) crisp_wake_stream_writer();
+            oswrch((unsigned char)byte);
+        }
         else if (byte == -1) {
             // Physical Escape is raised through SDL rather than the stream.
             emscripten_futex_wait(&crisp_stream_signal, signal, 5);
@@ -1073,6 +1086,16 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write(uint32_t length) {
     if (written) crisp_wake_stream();
     return written;
 }
+EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_stream_wait_space(void) {
+    __atomic_store_n(&crisp_stream_space_waiter, 1, __ATOMIC_SEQ_CST);
+    const uint32_t head = __atomic_load_n(&crisp_stream_head, __ATOMIC_RELAXED);
+    const uint32_t tail = __atomic_load_n(&crisp_stream_tail, __ATOMIC_SEQ_CST);
+    if ((uint32_t)(head - tail) < CRISP_SDL_STREAM_CAPACITY || crisp_request_cancelled()) {
+        __atomic_store_n(&crisp_stream_space_waiter, 0, __ATOMIC_SEQ_CST);
+        return NULL;
+    }
+    return &crisp_stream_space_waiter;
+}
 EMSCRIPTEN_KEEPALIVE void crisp_sdl_stream_close(void) {
     __atomic_store_n(&crisp_stream_closed, 1, __ATOMIC_RELEASE);
     crisp_wake_stream();
@@ -1081,6 +1104,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
     crisp_web_debug_shutdown();
     __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
     crisp_wake_stream();
+    crisp_wake_stream_writer();
     crisp_web_notify_refresh();
     emscripten_futex_wake(&nUserEv, 1);
     emscripten_cancel_main_loop();

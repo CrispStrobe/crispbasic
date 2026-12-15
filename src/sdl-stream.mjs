@@ -275,6 +275,18 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             // when the renderer stops before it can notify this request.
             return Atomics.waitAsync(state, 0, 1, 16).value;
         };
+        const waitForWriteSpace = () => {
+            if (typeof Atomics.waitAsync !== 'function' ||
+                typeof runtime._crisp_sdl_stream_wait_space !== 'function') return delay();
+            const bytes = runtime.HEAPU8;
+            if (!(bytes.buffer instanceof SharedArrayBuffer)) return delay();
+            const offset = runtime._crisp_sdl_stream_wait_space();
+            if (offset === 0) return delay();
+            if (!Number.isInteger(offset) || offset < 0 || offset % 4 || offset + 4 > bytes.length)
+                throw error('invalid-runtime', 'SDL stream space signal is outside shared memory');
+            const waiting = new Int32Array(bytes.buffer, bytes.byteOffset + offset, 1);
+            return Atomics.waitAsync(waiting, 0, 1, 16).value;
+        };
         const applyWorkspaceChanges = changes => {
             const fs = runtime.FS;
             const filePath = (name, create) => {
@@ -347,7 +359,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         if (!Number.isInteger(written) || written < 0 || written > length)
                             throw error('invalid-runtime', 'SDL stream returned an invalid write count');
                         offset += written; bytesWritten += written;
-                        if (!written) await delay();
+                        if (!written) await waitForWriteSpace();
                     }
                 }).catch(producerFailure)
                     .finally(() => { queuedBytes -= bytes.length; });

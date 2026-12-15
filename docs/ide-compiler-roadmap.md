@@ -454,6 +454,16 @@ batches of 2,048 plots and checks the final pixel with an ordered `TINT`
 query. In two paired headless Chromium runs on Linux, median completion
 time was 71–87 ms with polling and about 66 ms with the wake-up.
 
+When a write fills the 64 KiB VDU byte buffer, browser writers can wait
+for space through shared memory. The worker checks for a waiting writer
+after each 1 KiB of output it consumes. Older runtime packs and browsers
+without asynchronous atomic waits use the timer fallback. The `--ring`
+replay submits 16,384 VDU plots in one write and checks the final pixel.
+In two paired headless Chromium runs on a loaded Linux host, median
+completion time fell from 765 to 711 ms and from 1,023 to 947 ms. The two
+runs recorded 155–170 full-buffer retries with notifications and 222–236
+with polling.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

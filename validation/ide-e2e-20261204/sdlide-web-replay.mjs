@@ -10,7 +10,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -160,7 +160,7 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -185,14 +185,32 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
+    let blockedWrites = 0, waitsArmed = 0;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
         locateFile: () => '/runtime.wasm',
-        createModule: options => createCrispBasicSDL({...options, preRun: [...options.preRun, module => {
-            module.FS.mkdirTree('/lib');
-            for (const [name, bytes] of fonts) module.FS.writeFile('/lib/' + name, bytes);
-        }]}),
+        async createModule(options) {
+            const module = await createCrispBasicSDL({...options, preRun: [...options.preRun, runtime => {
+                runtime.FS.mkdirTree('/lib');
+                for (const [name, bytes] of fonts) runtime.FS.writeFile('/lib/' + name, bytes);
+            }]});
+            if (burstProbe) {
+                const write = module._crisp_sdl_stream_write;
+                module._crisp_sdl_stream_write = length => {
+                    const written = write(length);
+                    if (written === 0) blockedWrites++;
+                    return written;
+                };
+                const arm = module._crisp_sdl_stream_wait_space;
+                if (arm) module._crisp_sdl_stream_wait_space = () => {
+                    const address = arm();
+                    if (address) waitsArmed++;
+                    return address;
+                };
+            }
+            return module;
+        },
         onRun(program) {
             window.saved = [...program.workspace['demo.bbc']];
             if (debug && prepareSDLIDEDebugProgram(program)) {
@@ -217,28 +235,31 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
         window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
         window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
-        window.probeBurst = async () => {
+        window.probeBurst = async plotsPerSample => {
             await stream.write(Uint8Array.of(22, 8, 19, 1, 16, 18, 52, 86, 19, 2, 16, 21, 43, 65));
             const refresh = await window.displayCLI('REFRESH OFF');
             if (refresh.status) throw Error('Cannot suspend automatic refresh');
-            const plots = [];
-            for (let index = 0; index < 2048; index++) {
+            const plots = new Uint8Array(plotsPerSample * 6);
+            for (let index = 0; index < plotsPerSample - 1; index++) {
                 const x = 40 + (index % 64) * 2;
-                const y = 40 + Math.floor(index / 64) * 2;
-                plots.push(25, 69, x & 255, x >> 8, y & 255, y >> 8);
+                const y = 40 + (Math.floor(index / 64) % 32) * 2;
+                plots.set([25, 69, x & 255, x >> 8, y & 255, y >> 8], index * 6);
             }
+            plots.set([25, 69, 200, 0, 112, 0], plots.length - 6);
+            const output = new Uint8Array(3 + plots.length);
+            output[0] = 18;
+            output.set(plots, 3);
             const samples = [];
             for (let index = 0; index < 10; index++) {
-                const colour = index % 2 + 1;
-                const output = Uint8Array.of(18, 0, colour, ...plots);
+                output[2] = index % 2 + 1;
                 const start = performance.now();
                 const drawing = stream.write(output);
-                const [rgb] = await stream.request(GRAPHICS_OPERATIONS.TINT, [166, 102]);
+                const [rgb] = await stream.request(GRAPHICS_OPERATIONS.TINT, [200, 112]);
                 const ms = performance.now() - start;
                 await drawing;
                 if (index >= 2) samples.push({rgb, ms});
             }
-            return samples;
+            return {samples, blockedWrites, waitsArmed};
         };
         window.probeReadback = async () => {
             const read = async () => {
@@ -838,21 +859,23 @@ async function replayInkey() {
     }
 }
 
-async function replayBurst() {
+async function replayBurst(plotsPerSample) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     try {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
-        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
-        const samples = await page.evaluate(() => window.probeBurst());
+        await page.evaluate(saved => window.start({saved, probe: true, burstProbe: true}), program('SDLIDE RUN OK'));
+        const {samples, blockedWrites, waitsArmed} = await page.evaluate(plots => window.probeBurst(plots), plotsPerSample);
+        if (plotsPerSample * 6 > 65536) assert.ok(blockedWrites > 0, 'large burst encounters a full ring');
         assert.deepEqual(samples.map(({rgb}) => rgb), Array.from({length: 8}, (_, index) =>
             index % 2 ? 0x412B15 : 0x563412), 'readback sees the last point in each burst');
         assert.deepEqual(errors, [], 'no browser page errors');
         const times = samples.map(({ms}) => ms).sort((a, b) => a - b);
         const middle = times.length / 2;
-        return {samples: times.length, plotsPerSample: 2048, medianMs: (times[middle - 1] + times[middle]) / 2,
+        return {samples: times.length, plotsPerSample, blockedWrites, waitsArmed,
+            medianMs: (times[middle - 1] + times[middle]) / 2,
             p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
     } finally {
         try { await page.evaluate(() => window.stop?.()); }
@@ -1114,9 +1137,9 @@ try {
     } else if (mode === '--readback') {
         readback = await replayReadback();
         verified = ['Idle and ordered TINT, POINT and screen GET, including UTF-8'];
-    } else if (mode === '--burst') {
-        burst = await replayBurst();
-        verified = ['Ordered TINT after bursts of 2,048 VDU plots'];
+    } else if (mode === '--burst' || mode === '--ring') {
+        burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
+        verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
     } else if (mode?.startsWith('--menus')) {
         menus = await replayMenus(mode === '--menus-baseline', mode === '--menus-backdrop');
         verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];

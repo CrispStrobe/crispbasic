@@ -12,19 +12,19 @@ static unsigned char expected(uint32_t offset) { return (unsigned char)((offset 
 static void *consumer(void *unused) {
     (void)unused;
     for (uint32_t offset = 0; offset < TOTAL;) {
-        const int byte = crisp_stream_read();
+        const int byte = crisp_stream_read(NULL);
         assert(byte >= -1);
         if (byte < 0) { sched_yield(); continue; }
         assert(byte == expected(offset));
         offset++;
     }
     int byte;
-    do { byte = crisp_stream_read(); if (byte == -1) sched_yield(); } while (byte == -1);
+    do { byte = crisp_stream_read(NULL); if (byte == -1) sched_yield(); } while (byte == -1);
     assert(byte == -2);
     return NULL;
 }
 int main(void) {
-    assert(crisp_stream_read() == -1);
+    assert(crisp_stream_read(NULL) == -1);
     assert(crisp_stream_write(1) == 0);
     __atomic_store_n(&crisp_stream_ready, 1, __ATOMIC_RELEASE);
     assert(crisp_stream_write(CRISP_SDL_STREAM_CAPACITY + 1) == 0);
@@ -46,7 +46,7 @@ int main(void) {
     assert(pthread_join(thread, NULL) == 0);
     assert(crisp_stream_write(1) == 0);
     __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
-    assert(crisp_stream_read() == -3);
+    assert(crisp_stream_read(NULL) == -3);
     puts("2000003 exact bytes; ring wrap; uint32 rollover; drain; EOF; cancellation");
     return 0;
 }

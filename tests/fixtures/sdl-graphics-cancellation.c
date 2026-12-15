@@ -48,6 +48,7 @@ static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
 static pthread_mutex_t futex_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
 static uint32_t crisp_stream_signal, crisp_refresh_signal;
+static uint32_t crisp_stream_space_waiter;
 static unsigned refresh_wakes;
 static void emscripten_current_thread_process_queued_calls(void) {}
 static unsigned scenario, stage, released, operation, hook_used, drains;
@@ -193,6 +194,10 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
+    if (address == &crisp_stream_space_waiter) {
+        assert(__atomic_load_n(&crisp_stream_space_waiter, __ATOMIC_ACQUIRE) == 0);
+        return 0;
+    }
     if (address != &crisp_stream_signal && address != &crisp_refresh_signal && address != &nUserEv) {
         assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
         return 0;
@@ -764,6 +769,19 @@ static void verify_full_queue_wake(void) {
     assert(pthread_mutex_destroy(&semaphore.mutex) == 0);
 }
 
+static void verify_stream_writer_wake(void) {
+    crisp_stream_tail = CRISP_STREAM_SPACE_WAKE_STRIDE - 1;
+    crisp_stream_head = crisp_stream_tail + CRISP_SDL_STREAM_CAPACITY;
+    crisp_stream_ring[crisp_stream_tail] = 42;
+    assert(crisp_sdl_stream_wait_space() == &crisp_stream_space_waiter && crisp_stream_space_waiter == 1);
+    uint32_t consumed;
+    assert(crisp_stream_read(&consumed) == 42);
+    assert(consumed == CRISP_STREAM_SPACE_WAKE_STRIDE);
+    crisp_wake_stream_writer();
+    assert(crisp_stream_space_waiter == 0);
+    assert(crisp_sdl_stream_wait_space() == NULL && crisp_stream_space_waiter == 0);
+}
+
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
@@ -775,6 +793,7 @@ int main(void) {
     verify_idle_readback();
     verify_refresh_acknowledgement();
     verify_full_queue_wake();
+    verify_stream_writer_wake();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

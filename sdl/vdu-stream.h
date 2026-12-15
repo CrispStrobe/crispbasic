@@ -36,13 +36,16 @@ static uint32_t crisp_stream_write(uint32_t length) {
 }
 
 /* Return a byte, -1 for temporarily empty, -2 for EOF, -3 for cancellation. */
-static int crisp_stream_read(void) {
+static int crisp_stream_read(uint32_t *consumed) {
     if (__atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE)) return -3;
     const uint32_t tail = __atomic_load_n(&crisp_stream_tail, __ATOMIC_RELAXED);
     const uint32_t head = __atomic_load_n(&crisp_stream_head, __ATOMIC_ACQUIRE);
     if (head != tail) {
         const unsigned char byte = crisp_stream_ring[tail % CRISP_SDL_STREAM_CAPACITY];
-        __atomic_store_n(&crisp_stream_tail, tail + 1, __ATOMIC_RELEASE);
+        const uint32_t next = tail + 1;
+        // Pair with the producer's check after it arms a space notification.
+        __atomic_store_n(&crisp_stream_tail, next, __ATOMIC_SEQ_CST);
+        if (consumed) *consumed = next;
         return byte;
     }
     if (!__atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE)) return -1;

@@ -56,8 +56,8 @@ for (const failure of ['none', 'context', 'browser', 'abort']) {
     });
 }
 
-function fixture({accept = true, ready = true} = {}) {
-    const bytes = [], memory = new Uint8Array(2 << 20);
+function fixture({accept = true, ready = true, shared = false} = {}) {
+    const bytes = [], memory = new Uint8Array(shared ? new SharedArrayBuffer(2 << 20) : 2 << 20);
     let finished = 0, closed = false, terminated = 0, stops = 0, overflow = 0, exitCode = 0;
     const lifetime = [];
     const runtime = {
@@ -512,6 +512,32 @@ test('SDL request completion can wake a shared-memory waiter', {skip: typeof Ato
     assert.equal(Atomics.notify(state, 0, 1), 1);
     assert.deepEqual(await reading, [7]);
     await stream.dispose();
+});
+
+test('a full SDL stream resumes when the renderer makes room', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
+    for (const readyBeforeWait of [false, true]) {
+        const f = fixture({accept: false, shared: true});
+        const address = 2048, space = new Int32Array(f.runtime.HEAPU8.buffer, address, 1);
+        let armed;
+        const waiting = new Promise(resolve => { armed = resolve; });
+        f.runtime._crisp_sdl_stream_wait_space = () => {
+            Atomics.store(space, 0, readyBeforeWait ? 0 : 1);
+            if (readyBeforeWait) f.resume();
+            armed();
+            return address;
+        };
+        const stream = await createSDLStream(f.options);
+        const write = stream.write(Uint8Array.of(0, 7, 255));
+        await waiting;
+        if (!readyBeforeWait) {
+            f.resume();
+            Atomics.store(space, 0, 0);
+            assert.equal(Atomics.notify(space, 0, 1), 1);
+        }
+        await write;
+        assert.deepEqual([...(await stream.close()).output], [0, 7, 255]);
+        await stream.dispose();
+    }
 });
 
 test('cancelling an active SDL request releases its wait, queued output and full display lifetime', async () => {
