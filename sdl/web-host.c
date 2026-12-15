@@ -1082,6 +1082,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
     __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
     crisp_wake_stream();
     crisp_web_notify_refresh();
+    emscripten_futex_wake(&nUserEv, 1);
     emscripten_cancel_main_loop();
     SDL_PauseAudio(1);
 }

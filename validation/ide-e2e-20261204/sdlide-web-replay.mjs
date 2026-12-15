@@ -10,7 +10,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -217,6 +217,29 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
         window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
         window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
+        window.probeBurst = async () => {
+            await stream.write(Uint8Array.of(22, 8, 19, 1, 16, 18, 52, 86, 19, 2, 16, 21, 43, 65));
+            const refresh = await window.displayCLI('REFRESH OFF');
+            if (refresh.status) throw Error('Cannot suspend automatic refresh');
+            const plots = [];
+            for (let index = 0; index < 2048; index++) {
+                const x = 40 + (index % 64) * 2;
+                const y = 40 + Math.floor(index / 64) * 2;
+                plots.push(25, 69, x & 255, x >> 8, y & 255, y >> 8);
+            }
+            const samples = [];
+            for (let index = 0; index < 10; index++) {
+                const colour = index % 2 + 1;
+                const output = Uint8Array.of(18, 0, colour, ...plots);
+                const start = performance.now();
+                const drawing = stream.write(output);
+                const [rgb] = await stream.request(GRAPHICS_OPERATIONS.TINT, [166, 102]);
+                const ms = performance.now() - start;
+                await drawing;
+                if (index >= 2) samples.push({rgb, ms});
+            }
+            return samples;
+        };
         window.probeReadback = async () => {
             const read = async () => {
                 const start = performance.now();
@@ -815,6 +838,28 @@ async function replayInkey() {
     }
 }
 
+async function replayBurst() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        const samples = await page.evaluate(() => window.probeBurst());
+        assert.deepEqual(samples.map(({rgb}) => rgb), Array.from({length: 8}, (_, index) =>
+            index % 2 ? 0x412B15 : 0x563412), 'readback sees the last point in each burst');
+        assert.deepEqual(errors, [], 'no browser page errors');
+        const times = samples.map(({ms}) => ms).sort((a, b) => a - b);
+        const middle = times.length / 2;
+        return {samples: times.length, plotsPerSample: 2048, medianMs: (times[middle - 1] + times[middle]) / 2,
+            p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayReadback() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -1047,7 +1092,7 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback;
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1069,6 +1114,9 @@ try {
     } else if (mode === '--readback') {
         readback = await replayReadback();
         verified = ['Idle and ordered TINT, POINT and screen GET, including UTF-8'];
+    } else if (mode === '--burst') {
+        burst = await replayBurst();
+        verified = ['Ordered TINT after bursts of 2,048 VDU plots'];
     } else if (mode?.startsWith('--menus')) {
         menus = await replayMenus(mode === '--menus-baseline', mode === '--menus-backdrop');
         verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];
@@ -1087,7 +1135,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

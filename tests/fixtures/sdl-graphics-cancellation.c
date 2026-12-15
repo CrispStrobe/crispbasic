@@ -193,7 +193,7 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
-    if (address != &crisp_stream_signal && address != &crisp_refresh_signal) {
+    if (address != &crisp_stream_signal && address != &crisp_refresh_signal && address != &nUserEv) {
         assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
         return 0;
     }
@@ -222,7 +222,7 @@ int crisp_web_chain_run(void) {
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
-    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, BEFORE_REFRESH_WAIT };
+    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, BEFORE_REFRESH_WAIT, EVENT_ROOM };
 
 static void pause_delay(unsigned milliseconds);
 
@@ -265,8 +265,11 @@ static void release_stage(void) {
     assert(pthread_mutex_unlock(&control) == 0);
 }
 static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
-    assert((address == &crisp_stream_signal || address == &crisp_refresh_signal) && timeout == 5);
-    if (address == &crisp_refresh_signal) {
+    assert((address == &crisp_stream_signal || address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
+    if (address == &nUserEv) {
+        assert(expected >= MAX_EVENTS);
+        if (scenario == EVENT_ROOM) reached(EVENT_ROOM, 1);
+    } else if (address == &crisp_refresh_signal) {
         reached(scenario == REFRESH_CANCEL ? REFRESH_CANCEL : BEFORE_REFRESH_WAIT, 1);
     } else if (scenario == NORMAL && !hook_used) {
         hook_used = 1;
@@ -340,9 +343,9 @@ static int BBC_PushEvent(SDL_Event *event) {
         return 1;
     }
     if (scenario == PUSH_FULL) { reached(PUSH_FULL, 0); return 0; }
-    if (scenario == EVENT_FULL) {
+    if (scenario == EVENT_FULL || scenario == EVENT_ROOM) {
         nUserEv = MAX_EVENTS;
-        reached(EVENT_FULL, 0);
+        if (scenario == EVENT_FULL) reached(EVENT_FULL, 0);
         return 1;
     }
     if ((scenario == BLOCK_QUERY && operation == 2) || (scenario == BLOCK_FENCE && operation == 1)) {
@@ -738,6 +741,29 @@ static void verify_refresh_acknowledgement(void) {
     assert(refresh_wakes == 1);
 }
 
+static void *full_queue_worker(void *unused) {
+    (void)unused;
+    pushev(2, NULL, NULL);
+    return NULL;
+}
+
+static void verify_full_queue_wake(void) {
+    scenario = EVENT_ROOM;
+    stage = released = 0;
+    semaphore.value = 0;
+    assert(pthread_mutex_init(&semaphore.mutex, NULL) == 0);
+    assert(pthread_cond_init(&semaphore.changed, NULL) == 0);
+    pthread_t thread;
+    assert(pthread_create(&thread, NULL, full_queue_worker, NULL) == 0);
+    await_stage(EVENT_ROOM);
+    __atomic_sub_fetch(&nUserEv, 1, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&nUserEv, 1);
+    release_stage();
+    assert(pthread_join(thread, NULL) == 0);
+    assert(pthread_cond_destroy(&semaphore.changed) == 0);
+    assert(pthread_mutex_destroy(&semaphore.mutex) == 0);
+}
+
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
@@ -748,6 +774,7 @@ int main(void) {
     verify_idle_font_and_refresh();
     verify_idle_readback();
     verify_refresh_acknowledgement();
+    verify_full_queue_wake();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;

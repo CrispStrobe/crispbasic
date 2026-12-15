@@ -448,6 +448,12 @@ keyboard polls as well as the polls that follow VDU output. In two paired
 headless Chromium runs on Linux, median idle `INKEY(0)` latency fell
 from about 1.2 ms to 0.07–0.11 ms with the same compiled SDLIDE program.
 
+When a VDU burst fills the SDL event queue, the GUI wakes the worker as
+soon as the queue drops below its limit. The `--burst` replay measures
+batches of 2,048 plots and checks the final pixel with an ordered `TINT`
+query. In two paired headless Chromium runs on Linux, median completion
+time was 71–87 ms with polling and about 66 ms with the wake-up.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously
