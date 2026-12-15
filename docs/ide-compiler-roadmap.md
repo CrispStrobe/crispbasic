@@ -509,6 +509,16 @@ that the browser build omits. The `--foreground` replay injects SDL
 lifecycle events and checks that pending graphics and presentation resume,
 then verifies disposal while a request is waiting in the background.
 
+With lifecycle notifications available, a browser VDU writer that has
+armed the full-buffer signal waits for space or shutdown. Earlier
+runtime packs retain the bounded wait. The `--write-wait` replay
+holds the renderer in the background with a full buffer and checks
+both foreground progress and cancellation. With the same WebAssembly
+pack in headless Chromium, the writer armed the space signal 19 times
+with the timer and once with notifications over a 300 ms pause. Both
+versions finished the 96 KiB write on foreground and released a second
+blocked write on shutdown.
+
 The renderer worker also sleeps without a timer when the VDU ring and
 request mailbox are empty. Writes, requests, stream close and disposal
 wake it through the transport signal. SDL wakes the same worker after

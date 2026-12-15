@@ -11,7 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
-    '--key-wait', '--wait', '--foreground'];
+    '--key-wait', '--wait', '--foreground', '--write-wait'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -259,6 +259,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
     if (probe) {
         window.stop = () => stream.dispose();
         stream.closed.catch(error => { window.streamFailure = {code: error.code, state: stream.state}; });
+        if (burstProbe) {
+            window.beginBlockedWrite = length => {
+                waitsArmed = 0;
+                window.writeResult = null;
+                stream.write(new Uint8Array(length)).then(
+                    () => { window.writeResult = {bytes: stream.bytesWritten}; },
+                    error => { window.writeResult = {code: error.code}; });
+            };
+            window.writeBackpressure = () => ({waitsArmed, bytes: stream.bytesWritten, queued: stream.queuedBytes});
+        }
         if (requestProbe) window.beginGraphicsRequest = ({operation, args}) => {
             window.requestResult = null;
             window.requestSubmitted = false;
@@ -984,12 +994,13 @@ async function replayIdleEscape() {
     }
 }
 
-async function replayInputWait(run) {
+async function replayInputWait(run, options = {}) {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     try {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
-        await page.evaluate(saved => window.start({saved, probe: true, requestProbe: true}), program('SDLIDE RUN OK'));
+        await page.evaluate(({saved, options}) => window.start({saved, probe: true, requestProbe: true, ...options}),
+            {saved: program('SDLIDE RUN OK'), options});
         await page.locator('#canvas').focus();
         async function request(operation, args, input) {
             await page.evaluate(value => window.beginGraphicsRequest(value), {operation, args});
@@ -1067,6 +1078,38 @@ async function replayForeground() {
         assert.deepEqual(shutdown, {code: 'cancelled'});
         return {resumed, shutdown};
     });
+}
+
+async function replayWriteWait() {
+    return replayInputWait(async (_request, page) => {
+        const size = 96 * 1024;
+        const startBlockedWrite = async () => {
+            const posted = await page.evaluate(length => {
+                const result = window.pushLifecycleEvent(4);
+                window.beginBlockedWrite(length);
+                return result;
+            }, size);
+            assert.ok(posted >= 0);
+            await page.waitForFunction(() => window.writeBackpressure().waitsArmed > 0, undefined, {timeout: 10000});
+        };
+        await startBlockedWrite();
+        await page.waitForTimeout(300);
+        const paused = await page.evaluate(() => window.writeBackpressure());
+        assert.ok(paused.bytes >= 65536 && paused.bytes < size);
+        assert.equal(paused.queued, size);
+        assert.equal(await page.evaluate(() => window.writeResult), null);
+        assert.ok(await page.evaluate(() => window.pushLifecycleEvent(5)) >= 0);
+        await page.waitForFunction(() => window.writeResult, undefined, {timeout: 10000});
+        const resumed = await page.evaluate(() => window.writeResult);
+        assert.deepEqual(resumed, {bytes: size});
+        await startBlockedWrite();
+        await page.evaluate(() => window.stop());
+        await page.waitForFunction(() => window.writeResult, undefined, {timeout: 10000});
+        const shutdown = await page.evaluate(() => window.writeResult);
+        assert.deepEqual(shutdown, {code: 'cancelled'});
+        assert.equal(await page.evaluate(() => window.writeBackpressure().queued), 0);
+        return {paused, resumed, shutdown};
+    }, {burstProbe: true});
 }
 
 async function replayReadback() {
@@ -1297,7 +1340,7 @@ try {
         server.listen(0, '127.0.0.1', ok);
     });
     let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape, keyWait, timedWait, foreground;
+        lifecycle, idleEscape, keyWait, timedWait, foreground, writeWait;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1334,6 +1377,9 @@ try {
     } else if (mode === '--foreground') {
         foreground = await replayForeground();
         verified = ['Foreground resumes a pending SDL request and presentation, and shutdown releases a background wait'];
+    } else if (mode === '--write-wait') {
+        writeWait = await replayWriteWait();
+        verified = ['Foreground and shutdown release a writer parked on a full VDU buffer'];
     } else if (mode === '--burst' || mode === '--ring') {
         burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
         verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
@@ -1356,7 +1402,7 @@ try {
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
         verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape, keyWait, timedWait, foreground}, null, 2));
+        lifecycle, idleEscape, keyWait, timedWait, foreground, writeWait}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

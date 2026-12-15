@@ -69,6 +69,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   or a shutdown signal without a periodic retry.
 - Resume browser SDL work on a foreground event and wake background
   workers on shutdown.
+- Wake parked browser VDU writers on available buffer space or
+  lifecycle shutdown.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

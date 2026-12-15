@@ -644,6 +644,49 @@ test('a full SDL stream resumes when the renderer makes room', {skip: typeof Ato
     }
 });
 
+test('a full SDL stream waits for space or a renderer exit notification', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async () => {
+    for (const exit of [false, true]) {
+        const f = fixture({accept: false, shared: true});
+        const lifecycleAddress = 2048, spaceAddress = 2052;
+        const lifecycle = new Int32Array(f.runtime.HEAPU8.buffer, lifecycleAddress, 1);
+        const space = new Int32Array(f.runtime.HEAPU8.buffer, spaceAddress, 1);
+        f.runtime._crisp_sdl_stream_lifecycle_address = () => lifecycleAddress;
+        let started, arms = 0;
+        const waiting = new Promise(resolve => { started = resolve; });
+        f.runtime._crisp_sdl_stream_wait_space = () => {
+            arms++;
+            Atomics.store(space, 0, 1);
+            started();
+            return spaceAddress;
+        };
+        const stream = await createSDLStream(f.options);
+        try {
+            const writing = stream.write(Uint8Array.of(0, 7, 255));
+            const done = exit ? assert.rejects(writing, {code: 'escape'}) : writing;
+            await waiting;
+            await new Promise(resolve => setTimeout(resolve, 45));
+            assert.equal(arms, 1);
+            if (exit) {
+                f.finish(17);
+                Atomics.add(lifecycle, 0, 1);
+                assert.equal(Atomics.notify(lifecycle, 0, 1), 1);
+            } else {
+                f.resume();
+                Atomics.store(space, 0, 0);
+                assert.equal(Atomics.notify(space, 0, 1), 1);
+            }
+            await done;
+            assert.equal(Atomics.notify(space, 0), 0);
+            assert.equal(stream.queuedBytes, 0);
+            if (!exit) assert.deepEqual([...(await stream.close()).output], [0, 7, 255]);
+        } finally {
+            await stream.dispose();
+        }
+    }
+});
+
 test('cancelling an active SDL request releases its wait, queued output and full display lifetime', async () => {
     const f = requestFixture({complete: false}), stream = await createSDLStream(f.options);
     const controller = new AbortController();
