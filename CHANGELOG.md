@@ -41,6 +41,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Wake the compiled browser SDL worker when VDU bytes, a renderer request,
   or shutdown arrives.
 - Wake the browser SDL worker when an explicit `*REFRESH` frame completes.
+- Read `POS` and `VPOS` directly on the browser SDL GUI thread when
+  the display and event queues are idle.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

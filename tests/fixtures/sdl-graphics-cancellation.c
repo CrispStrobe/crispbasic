@@ -17,6 +17,8 @@
 
 #define EMSCRIPTEN_KEEPALIVE
 #define SDL_MUTEX_TIMEDOUT 1
+#define SDL_FIRSTEVENT 0
+#define SDL_LASTEVENT 65535
 #define MAX_EVENTS 8
 #define EVT_QUIT 100
 #define KILL 1
@@ -53,6 +55,7 @@ static uint32_t worker_done;
 static int worker_result, nUserEv;
 static size_t iResult = 42;
 static unsigned decoded, fences, queries, sound_calls;
+static int pending_sdl_event;
 static unsigned quiet_calls, exit_events;
 static int flags, bBackground, published_exit;
 int bChanged;
@@ -92,6 +95,13 @@ static int SDL_SetHint(const char *name, const char *value) {
     (void)name;
     (void)value;
     abort();
+}
+static int SDL_HasEvents(uint32_t first, uint32_t last) {
+    assert(first == SDL_FIRSTEVENT && last == SDL_LASTEVENT);
+    return pending_sdl_event;
+}
+static int getcsr_(void) {
+    return (int32_t)0xfedcbabeu;
 }
 
 static uint64_t SDL_GetPerformanceCounter(void) {
@@ -394,8 +404,10 @@ static void pause_delay(unsigned milliseconds) {
     }
 }
 static void getcsr(int *x, int *y) {
-    (void)x; (void)y; ++fences; operation = 1;
+    ++fences; operation = 1;
     pushev(1, NULL, NULL); (void)waitev();
+    if (x) *x = 7;
+    if (y) *y = 8;
 }
 static int vpoint(int x, int y) {
     (void)x; (void)y; ++queries; operation = 2;
@@ -444,6 +456,7 @@ static void run(unsigned selected) {
     scenario = selected; stage = released = operation = hook_used = drains = 0;
     worker_done = 0; worker_result = -999; nUserEv = 0;
     decoded = fences = queries = sound_calls = 0;
+    pending_sdl_event = 0;
     mouse_available = mouse_probes = 0;
     flags = 0; bBackground = selected == BACKGROUND;
     quiet_calls = exit_events = 0; published_exit = -999;
@@ -516,6 +529,22 @@ static void run(unsigned selected) {
             assert(crisp_sdl_request_submit(5, 0, 3) == 1);
             await_value(&crisp_request_state, 2);
             assert(mouse_probes == 2 && queries == 4 && crisp_request_buffer[16] == 42);
+            __atomic_store_n(&nUserEv, 0, __ATOMIC_RELEASE);
+            assert(crisp_sdl_request_submit(13, 0, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 0 && crisp_request_buffer[16] == 0xBABE);
+            assert(crisp_sdl_request_submit(14, 0, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 0 && crisp_request_buffer[16] == 0xFEDC);
+            pending_sdl_event = 1;
+            assert(crisp_sdl_request_submit(14, 0, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 1 && crisp_request_buffer[16] == 8);
+            pending_sdl_event = 0;
+            crisp_sdl_gui_event_active(1);
+            assert(crisp_sdl_request_submit(13, 0, 1) == 1);
+            await_value(&crisp_request_state, 2);
+            assert(fences == 2 && crisp_request_buffer[16] == 7);
         }
         crisp_sdl_stream_close();
     }

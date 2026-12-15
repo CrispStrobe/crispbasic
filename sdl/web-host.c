@@ -20,6 +20,7 @@ extern void crisp_web_debug_shutdown(void);
 extern void oswrch(unsigned char);
 extern int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
 extern void getcsr(int *, int *), mouse(int *, int *, int *);
+extern int getcsr_(void);
 extern int getwid_(int, char *), nUserEv, bBackground;
 extern void crisp_sdl_queue_width_batch(void);
 extern void mouseon(int), mouseoff(void), mouseto(int, int);
@@ -343,6 +344,13 @@ static int crisp_mouse_if_idle_on_gui(void) {
     return crisp_web_mouse_if_idle(&r[0], &r[1], &r[2]);
 }
 
+static int crisp_caret_if_idle_on_gui(void) {
+    if (crisp_disposed || !crisp_display_queue_idle() || SDL_HasEvents(SDL_FIRSTEVENT, SDL_LASTEVENT)) return 0;
+    const uint32_t xy = (uint32_t)getcsr_();
+    crisp_request_buffer[16] = crisp_request_operation == 13 ? xy & 0xFFFFu : xy >> 16;
+    return 1;
+}
+
 static int crisp_measure_idle_width_on_gui(void) {
     if (crisp_disposed || !crisp_display_queue_idle()) return 0;
     crisp_request_buffer[16] = getwid_((int)crisp_request_length, (char *)crisp_request_bytes);
@@ -592,8 +600,13 @@ static void crisp_request_run(void) {
         case 10: mouseon(a[0]); break;
         case 11: mouseoff(); break;
         case 12: mouseto(a[0], a[1]); break;
-        case 13: getcsr(&r[0], NULL); break;
-        case 14: getcsr(NULL, &r[0]); break;
+        case 13: case 14:
+            if (!crisp_display_queue_idle() || !emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
+                    (void *)crisp_caret_if_idle_on_gui)) {
+                if (crisp_request_operation == 13) getcsr(&r[0], NULL);
+                else getcsr(NULL, &r[0]);
+            }
+            break;
         case 15: r[0] = vgetc(a[0], a[1]); break;
         case 16:
             if (!crisp_measure_idle_width()) r[0] = widths(crisp_request_bytes, (int)crisp_request_length);

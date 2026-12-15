@@ -10,7 +10,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -217,6 +217,26 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe}) =
         window.displayTint = (x, y) => stream.request(GRAPHICS_OPERATIONS.TINT, [x, y]);
         window.displayWidth = text => stream.request(GRAPHICS_OPERATIONS.WIDTH, new TextEncoder().encode(text));
         window.displayHeight = () => stream.request(GRAPHICS_OPERATIONS.VDU_FIELD_GET, [220]);
+        window.probeCaret = async () => {
+            const position = async () => {
+                const start = performance.now();
+                const [column] = await stream.request(GRAPHICS_OPERATIONS.POS);
+                const [row] = await stream.request(GRAPHICS_OPERATIONS.VPOS);
+                return {column, row, ms: performance.now() - start};
+            };
+            const first = stream.write(Uint8Array.of(22, 8, 4, 31, 6, 4));
+            const ordered = [await position()];
+            await first;
+            const idle = [];
+            for (let index = 0; index < 36; index++) {
+                const sample = await position();
+                if (index >= 4) idle.push(sample);
+            }
+            const second = stream.write(Uint8Array.of(31, 2, 9));
+            ordered.push(await position());
+            await second;
+            return {idle, ordered};
+        };
         window.probeIdleInkey = async () => {
             const samples = [];
             for (let index = 0; index < 72; index++) {
@@ -767,6 +787,29 @@ async function replayInkey() {
     }
 }
 
+async function replayCaret() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true}), program('SDLIDE RUN OK'));
+        const {idle, ordered} = await page.evaluate(() => window.probeCaret());
+        const positions = ordered.map(({column, row}) => [column, row]);
+        assert.deepEqual(positions, [[6, 4], [2, 9]], 'caret reads observe earlier VDU bytes');
+        assert.ok(idle.every(({column, row}) => column === 6 && row === 4));
+        assert.deepEqual(errors, [], 'no browser page errors');
+        const times = idle.map(({ms}) => ms).sort((a, b) => a - b);
+        const middle = times.length / 2;
+        return {positions, samples: times.length, medianMs: (times[middle - 1] + times[middle]) / 2,
+            p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayMouse() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -946,7 +989,7 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure;
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -962,6 +1005,9 @@ try {
     } else if (mode === '--mouse') {
         mouse = await replayMouse();
         verified = ['Idle MOUSE queries follow pointer movement in BASIC coordinates'];
+    } else if (mode === '--caret') {
+        caret = await replayCaret();
+        verified = ['Idle POS and VPOS and ordered VDU caret movement'];
     } else if (mode?.startsWith('--menus')) {
         menus = await replayMenus(mode === '--menus-baseline', mode === '--menus-backdrop');
         verified = ['File and Run menu opening and reopening, File menu update after loading a recent file'];
@@ -980,7 +1026,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();
