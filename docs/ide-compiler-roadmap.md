@@ -502,6 +502,13 @@ earlier event consumed its semaphore post. The transport fixture
 covers acknowledgement on each side of the wait and cancellation
 when the worker is already parked.
 
+Browser SDL workers also sleep while the application is in the
+background. The foreground event restores the render target and wakes
+the worker directly. The native foreground countdown depends on a timer
+that the browser build omits. The `--foreground` replay injects SDL
+lifecycle events and checks that pending graphics and presentation resume,
+then verifies disposal while a request is waiting in the background.
+
 The renderer worker also sleeps without a timer when the VDU ring and
 request mailbox are empty. Writes, requests, stream close and disposal
 wake it through the transport signal. SDL wakes the same worker after

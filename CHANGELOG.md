@@ -67,6 +67,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   Dequeuing an event or shutting down wakes it.
 - Let synchronous browser SDL commands wait for their acknowledgement
   or a shutdown signal without a periodic retry.
+- Resume browser SDL work on a foreground event and wake background
+  workers on shutdown.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

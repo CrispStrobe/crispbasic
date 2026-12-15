@@ -51,6 +51,7 @@ static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
 static uint32_t crisp_stream_signal, crisp_refresh_signal;
 static uint32_t crisp_event_room_signal;
 static uint32_t crisp_event_ack_signal;
+static uint32_t crisp_foreground_signal;
 static uint32_t crisp_stream_space_waiter;
 static uint32_t crisp_stream_lifecycle;
 static uint32_t crisp_request_operation;
@@ -206,7 +207,8 @@ static int emscripten_futex_wake(void *address, int count) {
         return 0;
     }
     if (address != &crisp_stream_signal && address != &crisp_refresh_signal &&
-        address != &crisp_event_room_signal && address != &crisp_event_ack_signal) {
+        address != &crisp_event_room_signal && address != &crisp_event_ack_signal &&
+        address != &crisp_foreground_signal) {
         assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
         return 0;
     }
@@ -236,9 +238,7 @@ int crisp_web_chain_run(void) {
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
     FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, REFRESH_WAIT, EVENT_ROOM, EVENT_ROOM_RACE,
-    ACK_WAIT, ACK_RACE };
-
-static void pause_delay(unsigned milliseconds);
+    ACK_WAIT, ACK_RACE, FOREGROUND_WAIT, FOREGROUND_RACE };
 
 static struct timespec deadline(unsigned milliseconds) {
     struct timespec time;
@@ -255,7 +255,6 @@ static uint64_t SDL_GetTicks64(void) {
 }
 static SDL_threadID SDL_ThreadID(void) { return (SDL_threadID)pthread_self(); }
 static void SDL_Delay(unsigned milliseconds) {
-    pause_delay(milliseconds);
     struct timespec time = {(time_t)(milliseconds / 1000), (long)(milliseconds % 1000) * 1000000};
     while (nanosleep(&time, &time) && errno == EINTR) {}
 }
@@ -284,12 +283,15 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
         (crisp_request_operation == 3 || crisp_request_operation == 6);
     const int room_wait = address == &crisp_event_room_signal;
     const int ack_wait = address == &crisp_event_ack_signal;
+    const int foreground_wait = address == &crisp_foreground_signal;
     assert(stream_wait ? (timed_request ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
-        : (address == &crisp_refresh_signal || room_wait || ack_wait) && timeout == INFINITY);
+        : (address == &crisp_refresh_signal || room_wait || ack_wait || foreground_wait) && timeout == INFINITY);
     if (room_wait && (scenario == EVENT_ROOM_RACE || scenario == FINAL_EVENT_FULL)) {
         reached(scenario, 1);
     } else if (ack_wait && scenario == ACK_RACE) {
         reached(ACK_RACE, 1);
+    } else if (foreground_wait && scenario == FOREGROUND_RACE) {
+        reached(FOREGROUND_RACE, 1);
     } else if (address == &crisp_refresh_signal && scenario == REFRESH_CANCEL) {
         reached(REFRESH_CANCEL, 1);
     } else if (stream_wait && scenario == NORMAL && !hook_used) {
@@ -308,6 +310,7 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
         if (address == &crisp_refresh_signal) reached(REFRESH_WAIT, 0);
         if (room_wait && (scenario == EVENT_ROOM || scenario == EVENT_FULL)) reached(scenario, 0);
         if (ack_wait && (scenario == ACK_WAIT || scenario == BLOCK_QUERY)) reached(scenario, 0);
+        if (foreground_wait && (scenario == BACKGROUND || scenario == FOREGROUND_WAIT)) reached(scenario, 0);
         if (timeout == INFINITY) {
             result = pthread_cond_wait(&futex_changed, &futex_lock);
         } else {
@@ -435,14 +438,6 @@ static void crisp_backdrop_request_on_gui(void) { abort(); }
 
 /* PATCHED_EVENT_QUEUE */
 
-static void pause_delay(unsigned milliseconds) {
-    if (!__atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) ||
-        SDL_ThreadID() != crisp_dispatch_thread || hook_used) return;
-    if (scenario == BACKGROUND && milliseconds == 5) {
-        hook_used = 1;
-        reached(scenario, 1);
-    }
-}
 static void getcsr(int *x, int *y) {
     ++fences; operation = 1;
     pushev(1, NULL, NULL); (void)waitev();
@@ -593,10 +588,11 @@ static void run(unsigned selected) {
         if (selected == REFRESH_CANCEL) crisp_web_notify_refresh();
         if (selected == EVENT_FULL || selected == FINAL_EVENT_FULL) crisp_web_notify_event_room();
         if (selected == BLOCK_QUERY) crisp_web_wake_event_ack();
+        if (selected == BACKGROUND) crisp_web_wake_foreground();
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();
-        if (selected == CONSUMED_WAKE || selected == BACKGROUND || escaping ||
+        if (selected == CONSUMED_WAKE || escaping ||
             selected == REFRESH_CANCEL || selected == FINAL_EVENT_FULL)
             release_stage();
     }
@@ -816,6 +812,26 @@ static void verify_event_ack(void) {
     }
 }
 
+static void *foreground_worker(void *unused) {
+    (void)unused;
+    crisp_web_wait_foreground();
+    return NULL;
+}
+
+static void verify_foreground_wake(void) {
+    for (unsigned selected = FOREGROUND_WAIT; selected <= FOREGROUND_RACE; ++selected) {
+        scenario = selected;
+        stage = released = 0;
+        crisp_web_set_background(1);
+        pthread_t thread;
+        assert(pthread_create(&thread, NULL, foreground_worker, NULL) == 0);
+        await_stage(selected);
+        crisp_web_set_background(0);
+        if (selected == FOREGROUND_RACE) release_stage();
+        assert(pthread_join(thread, NULL) == 0);
+    }
+}
+
 static void verify_stream_writer_wake(void) {
     crisp_stream_tail = CRISP_STREAM_SPACE_WAKE_STRIDE - 1;
     crisp_stream_head = crisp_stream_tail + CRISP_SDL_STREAM_CAPACITY;
@@ -841,6 +857,7 @@ int main(void) {
     verify_refresh_acknowledgement();
     verify_full_queue_wake();
     verify_event_ack();
+    verify_foreground_wake();
     verify_stream_writer_wake();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");

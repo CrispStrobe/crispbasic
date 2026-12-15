@@ -16,6 +16,7 @@ export function patchSDLWebEventQueue(original) {
 `extern void crisp_sdl_stream_check_cancelled(void);
 extern void crisp_web_wait_event_room(int);
 extern void crisp_web_wait_event_ack(void);
+extern void crisp_web_wait_foreground(void);
 void pushev (int code, void *data1, void *data2)
 {
     crisp_sdl_stream_check_cancelled();`);
@@ -29,10 +30,7 @@ void pushev (int code, void *data1, void *data2)
     replace('size_t waitev (void)\n{\n\tSDL_SemWait (Sema4) ;',
         'size_t waitev (void)\n{\n    crisp_web_wait_event_ack();');
     replace('while (bBackground)\n\t\t\tSDL_Delay (5) ;',
-`while (bBackground) {
-            crisp_sdl_stream_check_cancelled();
-            SDL_Delay(5);
-        }`);
+        'if (__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE)) crisp_web_wait_foreground();');
     replace('void oswrch (unsigned char vdu)\n{',
 `extern void crisp_sdl_capture(unsigned char);
 extern void crisp_sdl_input_ready(void);
@@ -172,7 +170,7 @@ void crisp_web_oscli(char *cmd, int ordered)
     } else if (path === 'src/bbcsdl.c') {
         replace('#include <emscripten/emscripten.h>', '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n' +
             'extern void crisp_sdl_wake_stream(void);\nextern void crisp_web_notify_event_room(void);\n' +
-            'extern void crisp_web_post_event_ack(void);');
+            'extern void crisp_web_post_event_ack(void);\nextern void crisp_web_set_background(int);');
         replace('SDL_SemPost (Sema4) ;', 'crisp_web_post_event_ack();', 18);
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',
@@ -277,13 +275,20 @@ static int maintick (void)
         replace('nUserEv = 0 ;\n\t\treflag',
             'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\t\tcrisp_web_notify_event_room();\n\t\treflag');
         replace('reflag = 0 ;\n\t\tbBackground = 0 ;',
-            '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\t\tcrisp_web_notify_refresh();\n\t\tbBackground = 0 ;');
+            '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\t\tcrisp_web_notify_refresh();\n\t\tcrisp_web_set_background(0);');
         replace('reflag = 0 ;          // Worker thread may be waiting on reflag',
             '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\tcrisp_web_notify_refresh();');
         replace('nUserEv = 0 ;         // Worker thread may be waiting on nUserEv',
             'SDL_AtomicSet((SDL_atomic_t *)&nUserEv, 0);\n\tcrisp_web_notify_event_room();');
         replace('bBackground = 0 ;     // Worker thread may be waiting on bBackground',
-            'bBackground = 0 ;     // Worker thread may be waiting on bBackground\n\tcrisp_sdl_wake_stream();');
+            'crisp_web_set_background(0);\n\tcrisp_sdl_wake_stream();');
+        replace('bBackground = 1 ;', 'crisp_web_set_background(1);');
+        // The native foreground countdown uses PollTimerCallback, absent on the web.
+        replace('bBackground = -FGDLY ;\n\t\t\tbChanged = 1 ;', 'bChanged = 1 ;');
+        replace('\n\t\t\tbreak ;\n\n\t\tcase SDL_RENDER_DEVICE_RESET:', '\n\t\t\tcrisp_web_set_background(0);\n\t\t\tbreak ;\n\n\t\tcase SDL_RENDER_DEVICE_RESET:');
+        replace('if (bBackground)', 'if (__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE))');
+        replace('(bBackground == 0)', '(__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE) == 0)', 3);
+        replace('if (bBackground ||', 'if (__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE) ||');
         replace('flags |= ESCFLG ;\n\t\t\t\t\tc = 0 ;',
             'flags |= ESCFLG ;\n\t\t\t\t\tcrisp_sdl_wake_stream();\n\t\t\t\t\tc = 0 ;');
         replace('case SDL_RENDER_TARGETS_RESET:\n\t\t\t{',
@@ -317,7 +322,7 @@ static int maintick (void)
     /* EVT_QUIT follows the final VDU event, but its changed bitmap may not
      * have been presented yet. Completion must not stop that final frame.
      * Explicitly disabled automatic refresh keeps upstream behavior. */
-    if (!running && (reflag == 2 || (!bChanged && bBackground == 0)))
+    if (!running && (reflag == 2 || (!bChanged && __atomic_load_n(&bBackground, __ATOMIC_ACQUIRE) == 0)))
         crisp_sdl_complete(exitcode);
 }`);
     } else if (path === 'src/bbcvdu.c') {

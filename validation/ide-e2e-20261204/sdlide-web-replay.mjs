@@ -11,7 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
-    '--key-wait', '--wait'];
+    '--key-wait', '--wait', '--foreground'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -228,6 +228,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                 };
             }
             if (requestProbe) {
+                window.pushLifecycleEvent = kind => module._crisp_sdl_test_push_event(kind, 0, 0, 0);
                 const requestState = module._crisp_sdl_request_state;
                 module._crisp_sdl_request_state = () => {
                     requestChecks++;
@@ -1000,7 +1001,7 @@ async function replayInputWait(run) {
             await page.waitForFunction(() => window.requestResult, undefined, {timeout: 10000});
             return page.evaluate(() => window.requestResult);
         }
-        return await run(request);
+        return await run(request, page);
     } finally {
         try { await page.evaluate(() => window.stop?.()); }
         finally { await page.close(); }
@@ -1036,6 +1037,35 @@ async function replayWait() {
         assert.deepEqual(queued.values, [122]);
         assert.deepEqual(escape, {code: 'escape'});
         return {zero, negative, timed, queued, escape};
+    });
+}
+
+async function replayForeground() {
+    return replayInputWait(async (_request, page) => {
+        async function beginBackgroundRead() {
+            const posted = await page.evaluate(() => {
+                const result = window.pushLifecycleEvent(4);
+                window.beginGraphicsRequest({operation: 'TINT', args: [40, 40]});
+                return result;
+            });
+            assert.ok(posted >= 0);
+            await page.waitForFunction(() => window.requestSubmitted, undefined, {timeout: 10000});
+            await page.waitForTimeout(100);
+            assert.equal(await page.evaluate(() => window.requestResult), null);
+        }
+        await beginBackgroundRead();
+        assert.ok(await page.evaluate(() => window.pushLifecycleEvent(5)) >= 0);
+        await page.waitForFunction(() => window.requestResult, undefined, {timeout: 10000});
+        const resumed = await page.evaluate(() => window.requestResult);
+        assert.equal(typeof resumed.values?.[0], 'number');
+        const {status} = await page.evaluate(() => window.displayCLI('REFRESH'));
+        assert.equal(status, 0);
+        await beginBackgroundRead();
+        await page.evaluate(() => window.stop());
+        await page.waitForFunction(() => window.requestResult, undefined, {timeout: 10000});
+        const shutdown = await page.evaluate(() => window.requestResult);
+        assert.deepEqual(shutdown, {code: 'cancelled'});
+        return {resumed, shutdown};
     });
 }
 
@@ -1267,7 +1297,7 @@ try {
         server.listen(0, '127.0.0.1', ok);
     });
     let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape, keyWait, timedWait;
+        lifecycle, idleEscape, keyWait, timedWait, foreground;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1301,6 +1331,9 @@ try {
     } else if (mode === '--wait') {
         timedWait = await replayWait();
         verified = ['SDL WAIT preserves zero and negative yields, keeps ordinary input queued, and wakes on Escape'];
+    } else if (mode === '--foreground') {
+        foreground = await replayForeground();
+        verified = ['Foreground resumes a pending SDL request and presentation, and shutdown releases a background wait'];
     } else if (mode === '--burst' || mode === '--ring') {
         burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
         verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
@@ -1323,7 +1356,7 @@ try {
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
         verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape, keyWait, timedWait}, null, 2));
+        lifecycle, idleEscape, keyWait, timedWait, foreground}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

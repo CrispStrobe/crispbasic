@@ -88,6 +88,7 @@ enum { CRISP_STREAM_SPACE_WAKE_STRIDE = 1024 };
 static uint32_t crisp_refresh_signal;
 static uint32_t crisp_event_room_signal;
 static uint32_t crisp_event_ack_signal;
+static uint32_t crisp_foreground_signal;
 void crisp_sdl_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);
@@ -323,7 +324,7 @@ static int crisp_display_queue_idle(void) {
     // publishes the active flag before decrementing the count.
     return SDL_AtomicGet((SDL_atomic_t *)&nUserEv) == 0 &&
         !__atomic_load_n(&crisp_gui_event_active, __ATOMIC_ACQUIRE) &&
-        !bBackground && ((signed char *)vduvar)[75] <= 0;
+        !__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE) && ((signed char *)vduvar)[75] <= 0;
 }
 
 void crisp_sdl_os_command_fence(void) {
@@ -557,6 +558,25 @@ void crisp_web_wait_event_ack(void) {
         emscripten_futex_wait(&crisp_event_ack_signal, signal, INFINITY);
     }
     crisp_sdl_stream_check_cancelled();
+}
+
+static void crisp_web_wake_foreground(void) {
+    __atomic_add_fetch(&crisp_foreground_signal, 1, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&crisp_foreground_signal, 1);
+}
+
+void crisp_web_set_background(int background) {
+    __atomic_store_n(&bBackground, background, __ATOMIC_RELEASE);
+    if (!background) crisp_web_wake_foreground();
+}
+
+void crisp_web_wait_foreground(void) {
+    while (__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE)) {
+        const uint32_t signal = __atomic_load_n(&crisp_foreground_signal, __ATOMIC_ACQUIRE);
+        crisp_sdl_stream_check_cancelled();
+        if (!__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE)) return;
+        emscripten_futex_wait(&crisp_foreground_signal, signal, INFINITY);
+    }
 }
 
 static int crisp_request_key(int32_t wait, int indefinitely) {
@@ -1015,7 +1035,7 @@ EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_request_state_address(void) { return &c
  * then see it through the same unchanged bbcsdl.c code. 1: SDL_QUIT (window
  * close; Emscripten turns a page close into SDL_APP_TERMINATING instead).
  * 2: SDL_WINDOWEVENT a with data1 b, data2 c. 3: SDL_MULTIGESTURE with
- * dDist a/65536 at normalized (b, c)/65536. */
+ * dDist a/65536 at normalized (b, c)/65536. 4/5: enter background/foreground. */
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_test_push_event(int kind, int a, int b, int c) {
     SDL_Event event;
     memset(&event, 0, sizeof event);
@@ -1033,7 +1053,9 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_test_push_event(int kind, int a, int b, int c
         event.mgesture.x = (float)b / 65536.0f;
         event.mgesture.y = (float)c / 65536.0f;
         event.mgesture.numFingers = 2;
-    } else return -1;
+    } else if (kind == 4) event.type = SDL_APP_WILLENTERBACKGROUND;
+    else if (kind == 5) event.type = SDL_APP_DIDENTERFOREGROUND;
+    else return -1;
     event.common.timestamp = SDL_GetTicks();
     return SDL_PushEvent(&event);
 }
@@ -1183,6 +1205,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
     crisp_web_notify_refresh();
     crisp_web_notify_event_room();
     crisp_web_wake_event_ack();
+    crisp_web_wake_foreground();
     emscripten_cancel_main_loop();
     SDL_PauseAudio(1);
 }
