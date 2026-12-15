@@ -65,6 +65,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   a refresh-mode change or shutdown wakes the renderer worker.
 - Let a browser SDL producer sleep while the event queue is full.
   Dequeuing an event or shutting down wakes it.
+- Let synchronous browser SDL commands wait for their acknowledgement
+  or a shutdown signal without a periodic retry.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

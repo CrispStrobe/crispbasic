@@ -50,6 +50,7 @@ static pthread_mutex_t futex_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
 static uint32_t crisp_stream_signal, crisp_refresh_signal;
 static uint32_t crisp_event_room_signal;
+static uint32_t crisp_event_ack_signal;
 static uint32_t crisp_stream_space_waiter;
 static uint32_t crisp_stream_lifecycle;
 static uint32_t crisp_request_operation;
@@ -204,7 +205,8 @@ static int emscripten_futex_wake(void *address, int count) {
         assert(__atomic_load_n(&crisp_stream_space_waiter, __ATOMIC_ACQUIRE) == 0);
         return 0;
     }
-    if (address != &crisp_stream_signal && address != &crisp_refresh_signal && address != &crisp_event_room_signal) {
+    if (address != &crisp_stream_signal && address != &crisp_refresh_signal &&
+        address != &crisp_event_room_signal && address != &crisp_event_ack_signal) {
         assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
         return 0;
     }
@@ -233,7 +235,8 @@ int crisp_web_chain_run(void) {
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
-    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, REFRESH_WAIT, EVENT_ROOM, EVENT_ROOM_RACE };
+    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, REFRESH_WAIT, EVENT_ROOM, EVENT_ROOM_RACE,
+    ACK_WAIT, ACK_RACE };
 
 static void pause_delay(unsigned milliseconds);
 
@@ -280,10 +283,13 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
     const int timed_request = stream_wait && crisp_request_running &&
         (crisp_request_operation == 3 || crisp_request_operation == 6);
     const int room_wait = address == &crisp_event_room_signal;
+    const int ack_wait = address == &crisp_event_ack_signal;
     assert(stream_wait ? (timed_request ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
-        : (address == &crisp_refresh_signal || room_wait) && timeout == INFINITY);
+        : (address == &crisp_refresh_signal || room_wait || ack_wait) && timeout == INFINITY);
     if (room_wait && (scenario == EVENT_ROOM_RACE || scenario == FINAL_EVENT_FULL)) {
         reached(scenario, 1);
+    } else if (ack_wait && scenario == ACK_RACE) {
+        reached(ACK_RACE, 1);
     } else if (address == &crisp_refresh_signal && scenario == REFRESH_CANCEL) {
         reached(REFRESH_CANCEL, 1);
     } else if (stream_wait && scenario == NORMAL && !hook_used) {
@@ -301,6 +307,7 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
             reached(scenario, 0);
         if (address == &crisp_refresh_signal) reached(REFRESH_WAIT, 0);
         if (room_wait && (scenario == EVENT_ROOM || scenario == EVENT_FULL)) reached(scenario, 0);
+        if (ack_wait && (scenario == ACK_WAIT || scenario == BLOCK_QUERY)) reached(scenario, 0);
         if (timeout == INFINITY) {
             result = pthread_cond_wait(&futex_changed, &futex_lock);
         } else {
@@ -331,25 +338,22 @@ static int SDL_SemWait(MockSemaphore *value) {
     assert(pthread_mutex_unlock(&value->mutex) == 0);
     return 0;
 }
-static int SDL_SemWaitTimeout(MockSemaphore *value, unsigned milliseconds) {
-    const struct timespec until = deadline(milliseconds);
-    int result = 0;
+static int SDL_SemTryWait(MockSemaphore *value) {
     assert(pthread_mutex_lock(&value->mutex) == 0);
-    while (!value->value) {
-        result = pthread_cond_timedwait(&value->changed, &value->mutex, &until);
-        if (result == ETIMEDOUT) break;
-        assert(result == 0);
-    }
-    if (value->value) { --value->value; result = 0; }
+    const int result = value->value ? 0 : SDL_MUTEX_TIMEDOUT;
+    if (result == 0) --value->value;
     assert(pthread_mutex_unlock(&value->mutex) == 0);
-    return result == ETIMEDOUT ? SDL_MUTEX_TIMEDOUT : 0;
+    return result;
 }
-static void post_ack(void) {
-    assert(pthread_mutex_lock(&semaphore.mutex) == 0);
-    ++semaphore.value;
-    assert(pthread_cond_signal(&semaphore.changed) == 0);
-    assert(pthread_mutex_unlock(&semaphore.mutex) == 0);
+static int SDL_SemPost(MockSemaphore *value) {
+    assert(pthread_mutex_lock(&value->mutex) == 0);
+    ++value->value;
+    assert(pthread_cond_signal(&value->changed) == 0);
+    assert(pthread_mutex_unlock(&value->mutex) == 0);
+    return 0;
 }
+void crisp_web_post_event_ack(void);
+static void post_ack(void) { crisp_web_post_event_ack(); }
 static void SDL_AtomicIncRef(SDL_atomic_t *value) { __atomic_add_fetch(value, 1, __ATOMIC_RELAXED); }
 static int BBC_PushEvent(SDL_Event *event) {
     if (event->code == EVT_QUIT) {
@@ -368,7 +372,8 @@ static int BBC_PushEvent(SDL_Event *event) {
         nUserEv = MAX_EVENTS;
         return 1;
     }
-    if ((scenario == BLOCK_QUERY && operation == 2) || (scenario == BLOCK_FENCE && operation == 1)) {
+    if (scenario == BLOCK_QUERY && operation == 2) return 1;
+    if (scenario == BLOCK_FENCE && operation == 1) {
         reached(scenario, 0);
         return 1;
     }
@@ -587,6 +592,7 @@ static void run(unsigned selected) {
         if (escaping) crisp_sdl_wake_stream();
         if (selected == REFRESH_CANCEL) crisp_web_notify_refresh();
         if (selected == EVENT_FULL || selected == FINAL_EVENT_FULL) crisp_web_notify_event_room();
+        if (selected == BLOCK_QUERY) crisp_web_wake_event_ack();
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();
@@ -785,6 +791,31 @@ static void verify_full_queue_wake(void) {
     }
 }
 
+static void *ack_worker(void *unused) {
+    (void)unused;
+    assert(waitev() == 42);
+    return NULL;
+}
+
+static void verify_event_ack(void) {
+    for (unsigned selected = ACK_WAIT; selected <= ACK_RACE; ++selected) {
+        scenario = selected;
+        stage = released = 0;
+        semaphore.value = 0;
+        assert(pthread_mutex_init(&semaphore.mutex, NULL) == 0);
+        assert(pthread_cond_init(&semaphore.changed, NULL) == 0);
+        pthread_t thread;
+        assert(pthread_create(&thread, NULL, ack_worker, NULL) == 0);
+        await_stage(selected);
+        post_ack();
+        if (selected == ACK_RACE) release_stage();
+        assert(pthread_join(thread, NULL) == 0);
+        assert(semaphore.value == 0);
+        assert(pthread_cond_destroy(&semaphore.changed) == 0);
+        assert(pthread_mutex_destroy(&semaphore.mutex) == 0);
+    }
+}
+
 static void verify_stream_writer_wake(void) {
     crisp_stream_tail = CRISP_STREAM_SPACE_WAKE_STRIDE - 1;
     crisp_stream_head = crisp_stream_tail + CRISP_SDL_STREAM_CAPACITY;
@@ -809,6 +840,7 @@ int main(void) {
     verify_idle_readback();
     verify_refresh_acknowledgement();
     verify_full_queue_wake();
+    verify_event_ack();
     verify_stream_writer_wake();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");

@@ -495,6 +495,13 @@ or shutdown during the check wakes it even if the queue size changes
 again. The transport fixture covers capacity and cancellation before
 and after the producer parks.
 
+Synchronous SDL commands retain the original semaphore for their
+acknowledgements. Posting the semaphore also notifies the waiting
+browser worker. Shutdown sends a separate notification even when an
+earlier event consumed its semaphore post. The transport fixture
+covers acknowledgement on each side of the wait and cancellation
+when the worker is already parked.
+
 The renderer worker also sleeps without a timer when the VDU ring and
 request mailbox are empty. Writes, requests, stream close and disposal
 wake it through the transport signal. SDL wakes the same worker after

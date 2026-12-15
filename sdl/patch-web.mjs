@@ -2,10 +2,10 @@
 // No language implementation or graphics/audio behavior is replaced.
 function sourceEdits(path, original) {
     let source = original;
-    const replace = (before, after) => {
+    const replace = (before, after, expected = 1) => {
         const count = source.split(before).length - 1;
-        if (count !== 1) throw new Error(`${path}: SDL web patch expected one match, found ${count}`);
-        source = source.replace(before, after);
+        if (count !== expected) throw new Error(`${path}: SDL web patch expected ${expected} match(es), found ${count}`);
+        source = source.replaceAll(before, after);
     };
     return {replace, result: () => source};
 }
@@ -15,6 +15,7 @@ export function patchSDLWebEventQueue(original) {
     replace('void pushev (int code, void *data1, void *data2)\n{',
 `extern void crisp_sdl_stream_check_cancelled(void);
 extern void crisp_web_wait_event_room(int);
+extern void crisp_web_wait_event_ack(void);
 void pushev (int code, void *data1, void *data2)
 {
     crisp_sdl_stream_check_cancelled();`);
@@ -26,14 +27,7 @@ void pushev (int code, void *data1, void *data2)
     replace('while (nUserEv >= MAX_EVENTS)\n\t\tSDL_Delay (1) ;',
         'if (SDL_AtomicGet((SDL_atomic_t *)&nUserEv) >= MAX_EVENTS) crisp_web_wait_event_room(MAX_EVENTS);');
     replace('size_t waitev (void)\n{\n\tSDL_SemWait (Sema4) ;',
-`size_t waitev (void)
-{
-    /* A preceding pushev can consume shutdown's final wake. A bounded wait
-     * checks the compiled stream's cancellation even in that interleaving. */
-    crisp_sdl_stream_check_cancelled();
-    while (SDL_SemWaitTimeout(Sema4, 5) == SDL_MUTEX_TIMEDOUT)
-        crisp_sdl_stream_check_cancelled();
-    crisp_sdl_stream_check_cancelled();`);
+        'size_t waitev (void)\n{\n    crisp_web_wait_event_ack();');
     replace('while (bBackground)\n\t\t\tSDL_Delay (5) ;',
 `while (bBackground) {
             crisp_sdl_stream_check_cancelled();
@@ -177,7 +171,9 @@ void crisp_web_oscli(char *cmd, int ordered)
             'if (errcode == 0) errcode = setjmp (env) ; // >0 = error, <0 = QUIT, 256 = END/STOP\n\tif (errcode == 0) crisp_web_chain_restore();\n\telse crisp_web_debug_recover();');
     } else if (path === 'src/bbcsdl.c') {
         replace('#include <emscripten/emscripten.h>', '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n' +
-            'extern void crisp_sdl_wake_stream(void);\nextern void crisp_web_notify_event_room(void);');
+            'extern void crisp_sdl_wake_stream(void);\nextern void crisp_web_notify_event_room(void);\n' +
+            'extern void crisp_web_post_event_ack(void);');
+        replace('SDL_SemPost (Sema4) ;', 'crisp_web_post_event_ack();', 18);
         replace('int main(int argc, char* argv[])', 'int crisp_sdl_main(int argc, char* argv[])');
         replace('static int BBC_PeepEvents(',
 `/* Explicit web disposal must join SDL-owned threads before the JS pool is
