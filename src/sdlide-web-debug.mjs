@@ -138,16 +138,21 @@ export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
         throw new TypeError('onProfile must be a function');
     const buffer = new SharedArrayBuffer(16);
     const mailbox = sdlideDebugMailbox(buffer);
-    let disconnect;
+    let disconnect, startupRangeCommand;
     return {
         editorOptions: {sdlideDebugMailbox: buffer},
         reset() {
             disconnect?.();
             Atomics.store(mailbox, COMMAND_WORD, 0n);
+            startupRangeCommand = 0n;
         },
         // Call after the editor finishes processing its launch action.
         prepareDebugProgram(launch) {
-            return prepareSDLIDEProgram(launch, false, readRunRange(Atomics.load(mailbox, COMMAND_WORD)));
+            const command = Atomics.load(mailbox, COMMAND_WORD);
+            const range = readRunRange(command);
+            const prepared = prepareSDLIDEProgram(launch, false, range);
+            if (prepared && startupRangeCommand !== undefined) startupRangeCommand = range ? command : 0n;
+            return prepared;
         },
         connect(runtime, {profiling = false} = {}) {
             disconnect?.();
@@ -157,7 +162,13 @@ export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
                 throw new Error('SDLIDE debugging requires an SDL web runtime with interpreter debugger controls');
             if (profiling && typeof runtime._crisp_sdl_profile_enabled !== 'function')
                 throw new Error('SDLIDE profiling requires an SDL web runtime with interpreter profiling');
-            Atomics.store(mailbox, COMMAND_WORD, 0n);
+            if (startupRangeCommand === undefined) Atomics.store(mailbox, COMMAND_WORD, 0n);
+            else if (startupRangeCommand) {
+                // The child already starts with this range. A command written
+                // during startup still needs to reach the child.
+                Atomics.compareExchange(mailbox, COMMAND_WORD, startupRangeCommand, 0n);
+            }
+            startupRangeCommand = undefined;
             let heartbeat = 0, variableEpoch = 0;
             function forwardCommand(state, command) {
                 if (!command || (state !== RUNNING && state !== PAUSED) || !sendCommand(runtime, command, state, profiling))

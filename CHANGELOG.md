@@ -10,6 +10,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 ## [Unreleased]
 
 - Wake the SDLIDE browser debugger when the editor posts a command.
+- Preserve commands posted while an SDLIDE debug child starts.
 - Transfer live compiled WASM output from the worker without cloning the
   message payload, preserving independent byte snapshots for callbacks and
   final results.

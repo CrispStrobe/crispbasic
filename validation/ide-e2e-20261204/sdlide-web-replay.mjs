@@ -11,7 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
-    '--key-wait', '--wait', '--foreground', '--write-wait'];
+    '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -20,7 +20,7 @@ const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'ut
 const receipt = JSON.parse(await readFile(join(runtimeDirectory, 'build.json'), 'utf8'));
 assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
-if (mode === '--debug') assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
+if (mode === '--debug' || mode === '--debug-startup-stop') assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
 if (mode === '--profile') assert.equal(receipt.capabilities.interpreterProfile?.version, 1);
 if (mode === '--menus-backdrop') assert.equal(receipt.capabilities.compiledGraphics.vduBackdropOperation, 92);
 const app = await readFile(application);
@@ -118,7 +118,8 @@ import {createSDLStream} from '/src/sdl-stream.mjs';
 import {createCompiledWasmSession} from '/src/compiled-wasm-session.mjs';
 import {GRAPHICS_OPERATIONS} from '/src/graphics-protocol.mjs';
 const graphicsNames = new Map(Object.entries(GRAPHICS_OPERATIONS).map(([name, value]) => [value, name]));
-import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram} from '/src/sdlide-web-debug.mjs';
+import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram,
+    sdlideDebugMailbox, writeSDLIDEDebugCommand} from '/src/sdlide-web-debug.mjs';
 const binary = async path => new Uint8Array(await (await fetch(path)).arrayBuffer());
 const variableTable = document.querySelector('#variable-table');
 const variableRows = variableTable.querySelector('tbody');
@@ -161,7 +162,8 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe, lifecycleProbe, requestProbe}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe, lifecycleProbe, requestProbe,
+    stopBeforeConnect}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -184,6 +186,14 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
         await loaded;
         const runtime = await frame.contentWindow.runBasic(
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
+        if (prepared && stopBeforeConnect) await new Promise(resolve => {
+            window.finishDebugLaunch = () => {
+                const command = new Uint8Array(8);
+                new DataView(command.buffer).setInt32(0, -1, true);
+                writeSDLIDEDebugCommand(sdlideDebugMailbox(bridge.editorOptions.sdlideDebugMailbox), command);
+                resolve();
+            };
+        });
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
     let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, spaceAlreadyAvailable = 0, immediateRetries = 0;
@@ -672,14 +682,15 @@ async function selectRunMenu(page, mnemonic) {
     await page.keyboard.press(mnemonic, {delay: 140});
 }
 
-async function replayDebugger(runToCursor = false) {
+async function replayDebugger({runToCursor = false, stopBeforeConnect = false} = {}) {
     const page = await browser.newPage({viewport: {width: 1340, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     try {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
-        await page.evaluate(saved => window.start({saved, debug: true}), debugProgram(runToCursor));
+        await page.evaluate(options => window.start(options),
+            {saved: debugProgram(runToCursor), debug: true, stopBeforeConnect});
         const canvas = page.locator('#canvas');
         const ready = async predicate => {
             await page.waitForFunction(predicate, undefined, {timeout: 30000});
@@ -750,6 +761,15 @@ async function replayDebugger(runToCursor = false) {
         }, start, {timeout: 30000});
         await selectRunMenu(page, 'd');
         const entry = await paused('before\r\n');
+        if (stopBeforeConnect) {
+            await ready(() => window.failure || window.finishDebugLaunch);
+            await page.evaluate(() => window.finishDebugLaunch());
+            await ready(() => window.failure || window.childResult());
+            const result = await page.evaluate(() => window.childResult());
+            assert.deepEqual(result, {exitCode: 0, output: 'before\r\n'});
+            assert.deepEqual(errors, [], 'no browser page errors');
+            return {entry, ...result};
+        }
         await variables({'A%': '7', 'count%': '42', 'wide%%': '9007199254740993', 'speed#': '3.25',
             'label$': '"alpha\\x01<tag>"', 'samples%()': '<array>', 'record{}': '<structure>'});
         await page.keyboard.press('F5', {delay: 120});
@@ -1402,8 +1422,11 @@ try {
     } else if (mode === '--profile') {
         profile = await replayProfiler();
         verified = ['Profile Program via the Run menu, per-line counts and timing, CHAIN time reported separately'];
+    } else if (mode === '--debug-startup-stop') {
+        positions = {startupStop: await replayDebugger({stopBeforeConnect: true})};
+        verified = ['Stop posted before the running child connects to the debugger mailbox'];
     } else if (mode === '--debug') {
-        positions = {breakpoint: await replayDebugger(), runToCursor: await replayDebugger(true)};
+        positions = {breakpoint: await replayDebugger(), runToCursor: await replayDebugger({runToCursor: true})};
         verified = ['Toggle Breakpoint, variable inspector, Step Over, Step Into, Continue and Stop',
             'Run to Cursor, variable inspector and Continue'];
     } else {

@@ -114,7 +114,8 @@ test('SDLIDE debugger commands wake before the heartbeat and rejected commands r
     assert.equal(Atomics.load(mailbox, 0), 0n);
 });
 
-test('the portable debugger preserves the locked SDLIDE child program offsets', () => {
+test('the portable debugger preserves SDLIDE child offsets and commands posted during startup', t => {
+    t.mock.timers.enable({apis: ['setInterval']});
     const encoder = new TextEncoder();
     const first = [...encoder.encode('P% = '), 0xa3, ...encoder.encode(' : '), 0xd6,
         ...encoder.encode(' @lib$+"sdldebug"')];
@@ -135,11 +136,44 @@ test('the portable debugger preserves the locked SDLIDE child program offsets', 
     Atomics.store(mailbox, 1, (999n << 32n) | 800n);
     bridge.reset();
     assert.equal(Atomics.load(mailbox, 1), 0n);
-    Atomics.store(mailbox, 1, (562n << 32n) | 545n);
+    const range = (562n << 32n) | 545n;
+    Atomics.store(mailbox, 1, range);
     const synchronized = bridge.prepareDebugProgram(launch);
     assert.deepEqual([...synchronized.program.subarray(3, 7)], [0x0b, 32, 48, 32]);
     assert.deepEqual(synchronized.environment, {CRISP_BASIC_DEBUG: '1', CRISP_BASIC_DEBUG_ENTRY_OFFSET: '512',
         CRISP_BASIC_DEBUG_RANGE_START: '33', CRISP_BASIC_DEBUG_RANGE_END: '50'});
+
+    const commands = [];
+    let state = 0;
+    const runtime = {
+        _crisp_sdl_debug_state: () => state,
+        _crisp_sdl_debug_position: () => 0,
+        _crisp_sdl_debug_command(command) { commands.push(command); return 1; }
+    };
+    const closeFirst = bridge.connect(runtime);
+    t.after(closeFirst);
+    assert.equal(Atomics.load(mailbox, 1), 0n, 'the startup environment already contains this range');
+    closeFirst();
+
+    bridge.reset();
+    Atomics.store(mailbox, 1, range);
+    bridge.prepareDebugProgram(launch);
+    const stop = new Uint8Array(8);
+    new DataView(stop.buffer).setInt32(0, -1, true);
+    writeSDLIDEDebugCommand(mailbox, stop);
+    const closeSecond = bridge.connect(runtime);
+    t.after(closeSecond);
+    assert.equal(Atomics.load(mailbox, 1), 0xffffffffn, 'a command during startup is preserved');
+    state = 1;
+    t.mock.timers.tick(25);
+    assert.deepEqual(commands, [4]);
+    assert.equal(Atomics.load(mailbox, 1), 0n);
+    closeSecond();
+
+    writeSDLIDEDebugCommand(mailbox, stop);
+    t.after(bridge.connect(runtime));
+    t.mock.timers.tick(25);
+    assert.deepEqual(commands, [4], 'a connection without a launch reset discards stale commands');
 });
 
 test('the SDLIDE profile launch admits only the profiling prelude', () => {

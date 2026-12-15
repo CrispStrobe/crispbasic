@@ -659,6 +659,10 @@ request, and waits for the editor to reach its next idle wait. It then
 calls `bridge.prepareDebugProgram(launch)` to read the queued target range
 and prepare the child. This covers the editor's command write after the
 Run request returns and removes the fixed prelude delay for this path.
+When the child connects, the bridge clears the range already passed in its
+environment. It forwards any newer command posted during startup when the
+interpreter is ready to accept it. The `--debug-startup-stop` replay posts
+Stop before connecting the bridge and checks that the paused child exits.
 
 Runtime packs with `interpreterProfile.version` 1 support SDLIDE's
 **Run → Profile Program** in the browser. The host can call
