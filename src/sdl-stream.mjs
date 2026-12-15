@@ -86,7 +86,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     let audioContext;
     let queuedBytes = 0, queuedRequests = 0, queuedWorkspaceUpdate = false;
     let bytesWritten = 0, chain = Promise.resolve(), output = new Uint8Array();
-    let resolveClosed, rejectClosed, rejectStartup;
+    let resolveClosed, rejectClosed, rejectStartup, rejectHostRequest;
     const messages = [];
     const hostRequests = new AbortController();
     const closed = new Promise((resolve, reject) => { resolveClosed = resolve; rejectClosed = reject; });
@@ -154,7 +154,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         try { output = capturedOutput(); } catch { /* Preserve the prior snapshot. */ }
         state = problem.code === 'cancelled' ? 'cancelled' : 'failed';
         shutdown();
-        rejectStartup(problem);
+        rejectStartup?.(problem);
+        rejectHostRequest?.(problem);
         rejectClosed(problem);
     };
     const abort = () => fail(error('cancelled', 'SDL stream was cancelled'));
@@ -258,15 +259,18 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 throw error('invalid-runtime', 'SDL stream lifecycle signal is outside shared memory');
             lifecycle = new Int32Array(memory.buffer, memory.byteOffset + offset, 1);
         }
-        for (;;) {
-            const generation = lifecycle && Atomics.load(lifecycle, 0);
-            inspect(); check();
-            if (runtime._crisp_sdl_stream_is_ready()) break;
-            const waiting = lifecycle ? Atomics.waitAsync(lifecycle, 0, generation).value : delay();
-            await Promise.race([waiting, startupFailure]);
-        }
+        const ready = (async () => {
+            for (;;) {
+                const generation = lifecycle && Atomics.load(lifecycle, 0);
+                inspect(); check();
+                if (runtime._crisp_sdl_stream_is_ready()) return;
+                await (lifecycle ? Atomics.waitAsync(lifecycle, 0, generation).value : delay());
+            }
+        })();
+        await Promise.race([ready, startupFailure]);
         inspect(); check();
         clearTimeout(startupTimer);
+        rejectStartup = undefined;
         state = 'open';
         if (lifecycle) watchLifecycle().catch(fail);
         else timer = setInterval(inspect, 8);
@@ -477,10 +481,16 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         if (run && !program) return [214];
                         const provider = run ? onRun : onOpenURL;
                         if (!provider) return [255];
-                        const accepted = await Promise.race([
-                            provider(run ? program : url, {signal: hostRequests.signal}), startupFailure
-                        ]);
-                        return [accepted === false ? 255 : 0];
+                        try {
+                            const accepted = await new Promise((resolve, reject) => {
+                                // The ordered queue has at most one active host request.
+                                rejectHostRequest = reject;
+                                Promise.resolve(provider(run ? program : url, {signal: hostRequests.signal})).then(resolve, reject);
+                            });
+                            return [accepted === false ? 255 : 0];
+                        } finally {
+                            rejectHostRequest = undefined;
+                        }
                     }
                     const pointer = runtime._crisp_sdl_request_buffer();
                     const view = () => {

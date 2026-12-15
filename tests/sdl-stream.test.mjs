@@ -405,6 +405,29 @@ test('disposing the editor aborts a pending browser launch and releases the orde
     assert.deepEqual(f.calls, []);
 });
 
+test('startup retries and repeated host requests keep cancellation subscriptions bounded', async t => {
+    const f = requestFixture();
+    const race = t.mock.method(Promise, 'race');
+    let readinessChecks = 0;
+    f.runtime._crisp_sdl_stream_is_ready = () => ++readinessChecks === 6;
+    const onRequest = async () => {};
+    const stream = await createSDLStream({...f.options, onRun: onRequest, onOpenURL: onRequest});
+    t.after(() => stream.dispose());
+    assert.equal(readinessChecks, 6);
+    const startupRaces = race.mock.callCount();
+    assert.equal(startupRaces, 2);
+
+    const path = '/tmp/child.tmp';
+    const program = Uint8Array.of(5, 10, 0, 0xe0, 13, 0);
+    for (let index = 0; index < 24; index++) {
+        assert.deepEqual(await stream.request(GRAPHICS_OPERATIONS.WEB_RUN, Buffer.from(path), {
+            workspaceProgram: {path, program, workspace: {}}
+        }), [0]);
+        assert.deepEqual(await stream.request(GRAPHICS_OPERATIONS.WEB_OPEN_URL, Buffer.from('https://example.com/')), [0]);
+    }
+    assert.equal(race.mock.callCount(), startupRaces);
+});
+
 test('SDL request admission and queue limits leave already accepted work intact', async () => {
     const f = requestFixture({complete: false}), stream = await createSDLStream({...f.options, maxQueuedRequests: 1});
     const pending = stream.request(4);

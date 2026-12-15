@@ -9,6 +9,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Bound browser SDL cancellation subscriptions during startup and across
+  child launches and URL requests.
 - Wake the SDLIDE browser debugger when the editor posts a command.
 - Preserve commands posted while an SDLIDE debug child starts.
 - Wake paused browser debug children on commands, Escape, or shutdown.
