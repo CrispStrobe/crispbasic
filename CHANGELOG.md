@@ -59,6 +59,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   preserving the timeout for timed `INKEY`.
 - Use the renderer wake signal for positive compiled browser `WAIT`
   and preserve its deadline and Escape handling.
+- Let browser graphics requests sleep until the renderer replies or
+  lifecycle shutdown wakes the request.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

@@ -503,6 +503,14 @@ stays queued for the next read, while the wait continues to its
 deadline. Zero and negative waits retain their yield behavior. The
 `--wait` replay exercises all three forms, queued input and Escape.
 
+Browser graphics requests wait directly for the renderer reply when
+the runtime also supports lifecycle notifications. An exit, capture
+overflow or cancellation wakes any pending request during shutdown.
+Older packs keep the bounded wait. The `--wait` replay records the
+number of mailbox status reads for each request. With the same
+WebAssembly pack in headless Chromium, a 350 ms wait took about
+351 ms and went from 21 status reads to two.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

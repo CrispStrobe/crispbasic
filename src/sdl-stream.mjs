@@ -74,6 +74,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     const files = workspace === undefined ? undefined : Object.entries(copyWorkspace(workspace));
 
     let runtime, state = 'starting', problem, timer, startupTimer, closing, startupDiagnostic, lifecycle;
+    let requestWaiter;
     let producerEnded = false;
     const checkProducer = () => {
         if (producerEnded) throw error('closed', 'The SDL stream producer has handed off to a BASIC program');
@@ -125,6 +126,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             Atomics.add(lifecycle, 0, 1);
             Atomics.notify(lifecycle, 0, 1);
         }
+        if (requestWaiter) Atomics.notify(requestWaiter, 0, 1);
         signal?.removeEventListener('abort', abort);
         if (release) {
             hostRequests.abort();
@@ -296,10 +298,14 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             const offset = runtime._crisp_sdl_request_state_address();
             if (!Number.isInteger(offset) || offset < 0 || offset % 4 || offset + 4 > bytes.length)
                 throw error('invalid-runtime', 'SDL graphics request state is outside shared memory');
-            const state = new Int32Array(bytes.buffer, bytes.byteOffset + offset, 1);
-            // A timeout still lets inspect() observe an exit or an overflow
-            // when the renderer stops before it can notify this request.
-            return Atomics.waitAsync(state, 0, 1, 16).value;
+            const waiting = new Int32Array(bytes.buffer, bytes.byteOffset + offset, 1);
+            if (lifecycle) {
+                // Lifecycle observation detects exits independent of the mailbox.
+                // Shutdown wakes this waiter if the renderer cannot reply.
+                requestWaiter = waiting;
+                return Atomics.waitAsync(waiting, 0, 1).value;
+            }
+            return Atomics.waitAsync(waiting, 0, 1, 16).value;
         };
         const waitForWriteSpace = () => {
             if (typeof Atomics.waitAsync !== 'function' ||
@@ -506,6 +512,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     if (operation === GRAPHICS_OPERATIONS.WEB_CHAIN && results[0] === 0) producerEnded = true;
                     return results;
                 }).catch(producerFailure).finally(() => {
+                    requestWaiter = undefined;
                     queuedRequests--; queuedBytes -= requestBytes;
                     if (changes || program) queuedWorkspaceUpdate = false;
                     requestSignal?.removeEventListener('abort', abortRequest);

@@ -186,7 +186,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
-    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, lifecycleChecks = 0, lifecycle;
+    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, lifecycleChecks = 0, lifecycle, requestChecks = 0;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -228,6 +228,11 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                 };
             }
             if (requestProbe) {
+                const requestState = module._crisp_sdl_request_state;
+                module._crisp_sdl_request_state = () => {
+                    requestChecks++;
+                    return requestState();
+                };
                 const submit = module._crisp_sdl_request_submit;
                 module._crisp_sdl_request_submit = (...args) => {
                     const result = submit(...args);
@@ -256,9 +261,10 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
         if (requestProbe) window.beginGraphicsRequest = ({operation, args}) => {
             window.requestResult = null;
             window.requestSubmitted = false;
+            requestChecks = 0;
             const start = performance.now();
             stream.request(GRAPHICS_OPERATIONS[operation], args)
-                .then(values => { window.requestResult = {values, ms: performance.now() - start}; },
+                .then(values => { window.requestResult = {values, ms: performance.now() - start, requestChecks}; },
                     error => { window.requestResult = {code: error.code}; });
         };
         window.probeLifecycle = async () => {

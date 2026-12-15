@@ -576,6 +576,48 @@ test('SDL request completion can wake a shared-memory waiter', {skip: typeof Ato
     await stream.dispose();
 });
 
+test('SDL shutdown wakes a pending mailbox even when the renderer cannot reply', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async () => {
+    const failures = [
+        ['cancelled', ({controller}) => controller.abort()],
+        ['capture-limit', ({f}) => f.overflow()],
+        ['escape', ({f}) => f.finish(17)]
+    ];
+    for (const [code, trigger] of failures) {
+        const f = requestFixture({complete: false});
+        f.runtime.HEAPU8 = new Uint8Array(new SharedArrayBuffer(f.runtime.HEAPU8.length));
+        const lifecycleAddress = 2048, requestAddress = 2052;
+        const lifecycle = new Int32Array(f.runtime.HEAPU8.buffer, lifecycleAddress, 1);
+        const mailbox = new Int32Array(f.runtime.HEAPU8.buffer, requestAddress, 1);
+        f.runtime._crisp_sdl_stream_lifecycle_address = () => lifecycleAddress;
+        let started;
+        const waiting = new Promise(resolve => { started = resolve; });
+        f.runtime._crisp_sdl_request_state_address = () => {
+            started();
+            return requestAddress;
+        };
+        const controller = new AbortController();
+        const stream = await createSDLStream(f.options);
+        Atomics.store(mailbox, 0, 1);
+        const reading = stream.request(4, [], {signal: controller.signal});
+        const failed = assert.rejects(reading, {code});
+        await waiting;
+        trigger({controller, f});
+        if (code !== 'cancelled') {
+            Atomics.add(lifecycle, 0, 1);
+            assert.equal(Atomics.notify(lifecycle, 0, 1), 1);
+        }
+        await failed;
+        await assert.rejects(stream.closed, {code});
+        assert.equal(Atomics.load(mailbox, 0), 1, 'shutdown wakes without writing the renderer state');
+        assert.equal(Atomics.notify(mailbox, 0), 0);
+        assert.equal(stream.queuedRequests, 0);
+        assert.deepEqual(f.lifetime, ['dispose', 'terminate']);
+        await stream.dispose();
+    }
+});
+
 test('a full SDL stream resumes when the renderer makes room', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     for (const readyBeforeWait of [false, true]) {
         const f = fixture({accept: false, shared: true});
