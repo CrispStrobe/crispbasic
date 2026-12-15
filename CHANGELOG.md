@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Prevent compiled WASM file creation from introducing a file and directory path conflict.
 - Report conflicting file and directory paths before loading a browser SDL workspace.
 - Skip loading the browser SDL renderer when Stop cancels startup before its
   factory begins.

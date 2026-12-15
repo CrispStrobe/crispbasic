@@ -179,6 +179,11 @@ export function workspaceTransport(snapshot, memoryBytes, sdlideDebug) {
                 const append = handle === OPEN_APPEND;
                 if (!file && (handle === 1 || append)) {
                     if (files.size === MAX_FILES) return 0;
+                    // Keep new files mountable in SDL's filesystem.
+                    const directory = name + '/';
+                    for (const existing of files.keys()) {
+                        if (existing.startsWith(directory) || name.startsWith(existing + '/')) return 0;
+                    }
                     file = {bytes: new Uint8Array(0), size: 0};
                     files.set(name, file);
                     mark(name);

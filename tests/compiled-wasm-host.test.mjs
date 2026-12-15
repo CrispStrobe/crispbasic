@@ -33,6 +33,36 @@ const call = (index, ...args) => [...args.flatMap(constant), 0x10, ...uint(index
 const drop = 0x1a;
 const I32 = 0x7f, I64 = 0x7e;
 
+test('workspace file creation refuses conflicting parents and children without changing the snapshot', () => {
+    const snapshot = {'assets/font': Uint8Array.of(42), 'notes': Uint8Array.of(11)};
+    const memory = new Uint8Array(256);
+    const workspace = workspaceTransport(snapshot, (start, length) => memory.subarray(start, start + length));
+    const open = (path, mode) => {
+        const bytes = new TextEncoder().encode(path);
+        memory.set(bytes);
+        return workspace.request(0, mode, 0, bytes.length);
+    };
+
+    for (const mode of [1, 4]) {
+        assert.equal(open('/workspace/assets', mode), 0);
+        assert.equal(open('notes/chapter/section', mode), 0);
+        assert.equal(workspace.takeChanges(), undefined);
+        assert.deepEqual(workspace.snapshot(), snapshot);
+    }
+
+    const notes = open('/workspace/notes', 4);
+    assert.ok(notes > 0);
+    assert.equal(workspace.request(5, notes, 0, 0), 1);
+    assert.equal(workspace.request(1, notes, 0, 0), 0);
+    const temp = open('/tmp/notes/chapter', 4);
+    assert.ok(temp > 0);
+    assert.equal(workspace.request(1, temp, 0, 0), 0);
+    assert.equal(open('/tmp/notes', 1), 0);
+    const newFile = open('assets-extra/font', 1);
+    assert.ok(newFile > 0);
+    assert.deepEqual(workspace.takeChanges(), {files: {'assets-extra/font': new Uint8Array()}, deleted: []});
+});
+
 test('the SDLIDE debugger workspace presents complete records across the shared mailbox', () => {
     const bridge = createSDLIDEWebDebugger();
     const mailbox = new BigInt64Array(bridge.editorOptions.sdlideDebugMailbox);

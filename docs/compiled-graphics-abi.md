@@ -796,9 +796,10 @@ record to `createSDLStream` to place files under `/workspace` and start
 there. The snapshot accepts up to 256 relative names and 16 MiB of
 `Uint8Array` data. If a name is both a file and a parent directory,
 `createSDLStream` rejects with `workspace-path` before starting SDL.
-The compiled file workspace and the SDL filesystem
-have separate lifetimes. To run a file written through the compiled
-file API, the host must make its bytes available to SDL.
+An attempt to create such a conflict through the compiled WASM file
+workspace returns a failed open (handle zero). The compiled file workspace
+and the SDL filesystem have separate lifetimes. To run a file written
+through the compiled file API, the host must make its bytes available to SDL.
 
 The renderer stages a tokenized program and checks its record framing
 before acknowledging the transfer. File errors are trappable in the
