@@ -10,7 +10,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
+    '--key-wait'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -160,7 +161,7 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe, lifecycleProbe}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe, lifecycleProbe, keyWaitProbe}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -226,6 +227,14 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                     return finished();
                 };
             }
+            if (keyWaitProbe) {
+                const submit = module._crisp_sdl_request_submit;
+                module._crisp_sdl_request_submit = (...args) => {
+                    const result = submit(...args);
+                    if (result === 1) window.keyReadSubmitted = true;
+                    return result;
+                };
+            }
             return module;
         },
         onRun(program) {
@@ -244,6 +253,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
     if (probe) {
         window.stop = () => stream.dispose();
         stream.closed.catch(error => { window.streamFailure = {code: error.code, state: stream.state}; });
+        if (keyWaitProbe) window.beginKeyRead = wait => {
+            window.keyRead = null;
+            window.keyReadSubmitted = false;
+            const start = performance.now();
+            const reading = wait === null
+                ? stream.request(GRAPHICS_OPERATIONS.GET)
+                : stream.request(GRAPHICS_OPERATIONS.INKEY, [wait]);
+            reading.then(([key]) => { window.keyRead = {key, ms: performance.now() - start}; },
+                error => { window.keyRead = {code: error.code}; });
+        };
         window.probeLifecycle = async () => {
             lifecycleChecks = 0;
             const start = performance.now();
@@ -951,6 +970,39 @@ async function replayIdleEscape() {
     }
 }
 
+async function replayKeyWait() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true, keyWaitProbe: true}), program('SDLIDE RUN OK'));
+        await page.locator('#canvas').focus();
+        async function read(wait, input) {
+            await page.evaluate(value => window.beginKeyRead(value), wait);
+            await page.waitForFunction(() => window.keyReadSubmitted, undefined, {timeout: 10000});
+            if (input) {
+                assert.equal(await page.evaluate(() => window.keyRead), null, 'the request is pending before input');
+                await page.keyboard.press(input);
+            }
+            await page.waitForFunction(() => window.keyRead, undefined, {timeout: 10000});
+            return page.evaluate(() => window.keyRead);
+        }
+        const get = await read(null, 'x');
+        const timed = await read(300, 'y');
+        const timeout = await read(20);
+        const escape = await read(null, 'Escape');
+        assert.equal(get.key, 120);
+        assert.equal(timed.key, 121);
+        assert.equal(timeout.key, -1);
+        assert.ok(timeout.ms >= 190, 'INKEY observes its 200 ms deadline');
+        assert.deepEqual(escape, {code: 'escape'});
+        return {get, timed, timeout, escape};
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayReadback() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -1184,7 +1236,7 @@ try {
         server.listen(0, '127.0.0.1', ok);
     });
     let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape;
+        lifecycle, idleEscape, keyWait;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1212,6 +1264,9 @@ try {
     } else if (mode === '--idle-escape') {
         idleEscape = await replayIdleEscape();
         verified = ['Physical Escape wakes and stops an idle SDL renderer'];
+    } else if (mode === '--key-wait') {
+        keyWait = await replayKeyWait();
+        verified = ['SDL GET and timed INKEY receive physical keys, honor timeouts and wake on Escape'];
     } else if (mode === '--burst' || mode === '--ring') {
         burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
         verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
@@ -1234,7 +1289,7 @@ try {
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
         verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
-        lifecycle, idleEscape}, null, 2));
+        lifecycle, idleEscape, keyWait}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

@@ -522,16 +522,22 @@ void crisp_web_wait_refresh(void) {
 }
 
 static int crisp_request_key(int32_t wait, int indefinitely) {
-    if (!indefinitely && wait < 0) return oskey(wait);
-    const uint64_t start = SDL_GetTicks64();
+    if (!indefinitely && wait <= 0) return oskey(wait);
+    const uint64_t start = indefinitely ? 0 : SDL_GetTicks64();
+    const uint64_t duration = (uint64_t)(uint32_t)wait * 10u;
     for (;;) {
-        /* Poll through the original queue reader; avoid its internal trap
-         * loop so cancellation also works while a compiled GET waits. */
+        // Snapshot before reading the queue to catch a key arriving before the wait.
+        const uint32_t signal = __atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE);
         const int key = oskey(0);
         if (key >= 0) return key;
         if (crisp_request_cancelled()) return -1;
-        if (!indefinitely && SDL_GetTicks64() - start >= (uint64_t)(uint32_t)wait * 10u) return -1;
-        SDL_Delay(5);
+        double remaining = INFINITY;
+        if (!indefinitely) {
+            const uint64_t elapsed = SDL_GetTicks64() - start;
+            if (elapsed >= duration) return -1;
+            remaining = (double)(duration - elapsed);
+        }
+        emscripten_futex_wait(&crisp_stream_signal, signal, remaining);
         crisp_sdl_stream_check_cancelled();
         trap();
     }

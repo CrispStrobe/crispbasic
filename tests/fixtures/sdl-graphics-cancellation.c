@@ -51,6 +51,8 @@ static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
 static uint32_t crisp_stream_signal, crisp_refresh_signal;
 static uint32_t crisp_stream_space_waiter;
 static uint32_t crisp_stream_lifecycle;
+static uint32_t crisp_request_operation;
+static volatile int crisp_request_running;
 static unsigned refresh_wakes;
 static void emscripten_current_thread_process_queued_calls(void) {}
 static unsigned scenario, stage, released, operation, hook_used, drains;
@@ -273,8 +275,9 @@ static void release_stage(void) {
     assert(pthread_mutex_unlock(&control) == 0);
 }
 static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
-    const int idle_wait = address == &crisp_stream_signal;
-    assert(idle_wait ? timeout == INFINITY
+    const int stream_wait = address == &crisp_stream_signal;
+    const int timed_key = stream_wait && crisp_request_running && crisp_request_operation == 3;
+    assert(stream_wait ? (timed_key ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
         : (address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
     if (address == &nUserEv) {
         assert(expected >= MAX_EVENTS);
@@ -291,8 +294,10 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
     assert(pthread_mutex_lock(&futex_lock) == 0);
     int result = 0;
     if (__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == expected) {
-        if (idle_wait) {
-            if (scenario == ESCAPE_IDLE) reached(ESCAPE_IDLE, 0);
+        if (stream_wait && (scenario == ESCAPE_IDLE ||
+            (crisp_request_running && (scenario == ESCAPE_GET || scenario == ESCAPE_INKEY))))
+            reached(scenario, 0);
+        if (timeout == INFINITY) {
             result = pthread_cond_wait(&futex_changed, &futex_lock);
         } else {
             const struct timespec until = deadline((unsigned)timeout);
@@ -448,10 +453,6 @@ static int vgetc(int x, int y) { return vpoint(x, y); }
 static int widths(unsigned char *bytes, int length) { (void)bytes; return vpoint(length, 0); }
 static int oskey(int wait) {
     (void)wait;
-    if ((scenario == ESCAPE_GET || scenario == ESCAPE_INKEY) && !hook_used) {
-        hook_used = 1;
-        reached(scenario, 1);
-    }
     return -1;
 }
 static void mouse(int *x, int *y, int *buttons) { *x = vpoint(0, 0); *y = 0; *buttons = 0; }
@@ -494,6 +495,7 @@ static void run(unsigned selected) {
     *FIXTURE_REFRESH_FLAG = 0;
     crisp_stream_closed = crisp_stream_cancelled = crisp_stream_ready = 0;
     crisp_request_state = crisp_dispatch_active = 0;
+    crisp_request_running = 0;
     // The GUI has dequeued the last VDU event but is still applying it.
     crisp_sdl_gui_event_active(selected == BLOCK_FENCE || selected == CONSUMED_WAKE);
     semaphore.value = 0;
@@ -581,7 +583,7 @@ static void run(unsigned selected) {
         await_stage(selected);
         if (escaping) flags |= ESCFLG;
         else __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
-        if (selected == ESCAPE_IDLE) crisp_sdl_wake_stream();
+        if (escaping) crisp_sdl_wake_stream();
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();

@@ -70,7 +70,10 @@ export function patchSDLWebSource(path, original) {
     if (path === 'src/bbcmos.c') {
         replace('reflag = 0 ;\t// *REFRESH ON', '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE); // *REFRESH ON');
         replace('#include "bbcsdl.h"',
-            '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n#include "bbcsdl.h"');
+            '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n#include "bbcsdl.h"\n' +
+            'extern void crisp_sdl_wake_stream(void);');
+        replace('kbdqw = al ;\n\t\treturn 1 ;',
+            'kbdqw = al ;\n\t\tcrisp_sdl_wake_stream();\n\t\treturn 1 ;');
         replace('// Check for Escape (if enabled) and kill:\nvoid trap (void)\n{',
 `extern void trap(void);
 #include "web-debug.h"
