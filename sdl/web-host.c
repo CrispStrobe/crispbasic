@@ -608,16 +608,20 @@ void crisp_web_wait_centiseconds(int32_t centiseconds) {
     }
 }
 
-static int crisp_request_key(int32_t wait, int indefinitely) {
+int crisp_web_read_key(int32_t wait, int indefinitely) {
     if (!indefinitely && wait <= 0) return oskey(wait);
     const uint64_t start = indefinitely ? 0 : SDL_GetTicks64();
     const uint64_t duration = (uint64_t)(uint32_t)wait * 10u;
+    const int pending = oskey(0);
+    if (pending >= 0) return pending;
     for (;;) {
-        // Snapshot before reading the queue to catch a key arriving before the wait.
+        // Snapshot before the predicates so input or Stop cannot race the wait.
         const uint32_t signal = __atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE);
+        crisp_sdl_stream_check_cancelled();
+        trap();
+        emscripten_current_thread_process_queued_calls();
         const int key = oskey(0);
         if (key >= 0) return key;
-        if (crisp_request_cancelled()) return -1;
         double remaining = INFINITY;
         if (!indefinitely) {
             const uint64_t elapsed = SDL_GetTicks64() - start;
@@ -625,8 +629,6 @@ static int crisp_request_key(int32_t wait, int indefinitely) {
             remaining = (double)(duration - elapsed);
         }
         emscripten_futex_wait(&crisp_stream_signal, signal, remaining);
-        crisp_sdl_stream_check_cancelled();
-        trap();
     }
 }
 
@@ -702,8 +704,8 @@ static void crisp_request_run(void) {
     switch (crisp_request_operation) {
         case 1: r[0] = vpoint(a[0], a[1]); break;
         case 2: r[0] = vtint(a[0], a[1]); break;
-        case 3: r[0] = crisp_request_key(a[0], 0); break;
-        case 4: r[0] = crisp_request_key(0, 1); break;
+        case 3: r[0] = crisp_web_read_key(a[0], 0); break;
+        case 4: r[0] = crisp_web_read_key(0, 1); break;
         case 5:
             if (!crisp_display_queue_idle() || !emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_I,
                     (void *)crisp_mouse_if_idle_on_gui))

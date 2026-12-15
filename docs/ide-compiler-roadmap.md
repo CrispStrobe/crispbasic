@@ -540,12 +540,12 @@ presses Escape on an idle canvas and checks the resulting stream error.
 The lifecycle replay also checks for a single completion publication
 while retaining the canvas.
 
-Compiled browser `GET` and positive `INKEY` wait on the same worker
+Browser `GET` and positive `INKEY` wait on the same worker
 signal. SDL notifies after publishing a key in its existing queue.
 Timed reads wait for the remaining centiseconds, and zero or negative
 `INKEY` calls use the original nonblocking reader directly. The
-`--key-wait` replay checks both blocking reads with keyboard input,
-the deadline with an empty queue, and Escape during a pending read.
+`--key-wait` and `--source-key-wait` replays check blocking reads, timeout,
+and Escape during a pending read in compiled and interpreted BASIC.
 
 Positive browser `WAIT` sleeps for the remainder of its
 deadline and wakes for Escape or shutdown. An ordinary keyboard event

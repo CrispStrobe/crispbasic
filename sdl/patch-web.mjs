@@ -62,6 +62,38 @@ export function patchSDLWebSource(path, original) {
             'extern void crisp_sdl_wake_stream(void);');
         replace('kbdqw = al ;\n\t\treturn 1 ;',
             'kbdqw = al ;\n\t\tcrisp_sdl_wake_stream();\n\t\treturn 1 ;');
+        replace(`int oskey (int wait)
+{
+\tif (wait >= 0)
+\t    {
+\t\tunsigned int start = SDL_GetTicks () ;
+\t\twhile (1)
+\t\t    {
+\t\t\tunsigned char key ;
+\t\t\tif (rdkey (&key))
+\t\t\t\treturn (int) key ;
+\t\t\tif ((unsigned int)(SDL_GetTicks () - start) >= wait * 10)
+\t\t\t\treturn -1 ;
+\t\t\tSDL_Delay (5) ;
+\t\t\ttrap () ;
+\t\t    }
+\t    }`, `extern int crisp_web_read_key(int32_t, int);
+int oskey (int wait)
+{
+    if (wait > 0) return crisp_web_read_key(wait, 0);
+    if (wait == 0) {
+        unsigned char key;
+        return rdkey(&key) ? (int)key : -1;
+    }`);
+        replace(`\toskon () ;
+\twhile (!rdkey (&key))
+\t{
+\t\tSDL_Delay (5) ;
+\t\tif (SDL_GetMouseState (NULL, NULL) & 1) oskon () ;
+\t\ttrap () ;
+\t}
+\treturn key ;`, `    oskon();
+    return (unsigned char)crisp_web_read_key(0, 1);`);
         replace(`void oswait (int cs)
 {
 \tunsigned int start = SDL_GetTicks () ;

@@ -12,7 +12,7 @@ const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
     '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape',
-    '--debug-background-stop', '--source-wait'];
+    '--debug-background-stop', '--source-wait', '--source-key-wait'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -1119,7 +1119,7 @@ async function replayWait() {
     });
 }
 
-async function replaySourceWait() {
+async function replaySourceWait(keyReads = false) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -1131,12 +1131,25 @@ async function replaySourceWait() {
         [40, [...ascii('T%='), 0x91]],
         [50, [0x0b, ...ascii(' 200')]],
         [60, [0xf1, ...ascii(' ;'), 0x91, ...ascii('-T%')]],
-        [70, [0xf1, ...ascii(' ;'), 0xa6, ...ascii('(0)')]],
+        [70, [0xf1, ...ascii(' ;'), 0xa6, ...ascii('(0)')]]
+    ];
+    lines.push(...(keyReads ? [
+        [80, [0xf1, ...ascii(' "get"')]],
+        [90, [0xf1, ...ascii(' ;'), 0xa5]],
+        [100, [0xf1, ...ascii(' "inkey"')]],
+        [110, [0xf1, ...ascii(' ;'), 0xa6, ...ascii('(200)')]],
+        [120, [...ascii('T%='), 0x91]],
+        [130, [0xf1, ...ascii(' ;'), 0xa6, ...ascii('(20)')]],
+        [140, [0xf1, ...ascii(' ;'), 0x91, ...ascii('-T%')]],
+        [150, [0xf1, ...ascii(' "interrupt"')]],
+        [160, [0xf1, ...ascii(' ;'), 0xa5]],
+        [170, [0xe0]]
+    ] : [
         [80, [0xf1, ...ascii(' "interrupt"')]],
         [90, [0x0b, ...ascii(' 1000')]],
         [100, [0xf1, ...ascii(' "unreached"')]],
         [110, [0xe0]]
-    ];
+    ]));
     const program = lines.flatMap(([number, body]) => [body.length + 4, number, 0, ...body, 13]);
     program.push(0, 255, 255);
     try {
@@ -1144,22 +1157,33 @@ async function replaySourceWait() {
         await page.evaluate(async program => {
             await window.runBasic({path: '/workspace/demo.bbc', program: Uint8Array.from(program), workspace: {}}, {});
         }, program);
-        await page.waitForFunction(() => window.debugState()?.output.includes('waiting\r\n'), undefined,
-            {timeout: 30000});
-        assert.equal(await page.evaluate(() => window.writeKey(122)), 1);
-        await page.waitForFunction(() => window.debugState()?.output.includes('interrupt\r\n'), undefined,
-            {timeout: 10000});
+        const inputs = keyReads ? [['waiting', 122], ['get', 120], ['inkey', 121]] : [['waiting', 122]];
+        for (const [marker, key] of inputs) {
+            await page.waitForFunction(marker => window.debugState()?.output.includes(marker + '\r\n'),
+                marker, {timeout: 10000});
+            if (marker === 'get') await page.waitForTimeout(100);
+            assert.equal(await page.evaluate(key => window.writeKey(key), key), 1);
+        }
+        await page.waitForFunction(() => window.debugState()?.output.includes('interrupt\r\n'),
+            undefined, {timeout: 10000});
         await page.locator('#canvas').focus();
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => window.result(), undefined, {timeout: 5000});
         const {exitCode, output} = await page.evaluate(() => window.result());
-        const [, elapsed, key] = output.split('\r\n');
+        const [, elapsed, key, , get, , inkey, timeout, timeoutElapsed] = output.split('\r\n');
         assert.ok(/^\s*\d+$/.test(elapsed) && Number(elapsed) >= 199, 'WAIT observes its 200 centisecond deadline');
         assert.equal(Number(key), 122);
         assert.equal(exitCode, 17);
-        assert.match(output, /Escape at line 90/);
         assert.deepEqual(errors, [], 'no browser page errors');
-        return {elapsedCentiseconds: Number(elapsed), key: Number(key), exitCode, output};
+        const evidence = {elapsedCentiseconds: Number(elapsed), key: Number(key), exitCode, output};
+        if (keyReads) {
+            assert.deepEqual([get, inkey, timeout].map(Number), [120, 121, -1]);
+            assert.ok(/^\s*\d+$/.test(timeoutElapsed) && Number(timeoutElapsed) >= 19, 'INKEY observes its deadline');
+            assert.match(output, /Escape at line 160/);
+            return {...evidence, timeoutCentiseconds: Number(timeoutElapsed)};
+        }
+        assert.match(output, /Escape at line 90/);
+        return evidence;
     } finally {
         try { await page.evaluate(() => window.dispose?.()); }
         finally { await page.close(); }
@@ -1492,6 +1516,9 @@ try {
     } else if (mode === '--source-wait') {
         timedWait = await replaySourceWait();
         verified = ['Interpreted WAIT observes its deadline, keeps ordinary input queued, and wakes on Escape'];
+    } else if (mode === '--source-key-wait') {
+        keyWait = await replaySourceWait(true);
+        verified = ['Interpreted GET and timed INKEY receive keys, honor timeouts, and wake on Escape'];
     } else if (mode === '--foreground') {
         foreground = await replayForeground();
         verified = ['Foreground resumes a pending SDL request and presentation, and shutdown releases a background wait'];
