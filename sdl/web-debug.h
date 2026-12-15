@@ -10,6 +10,7 @@ static int32_t debug_bootstrap_offset, debug_initial_page = -1;
 static int debug_step, debug_entered;
 int crisp_web_debug_active;
 extern uint32_t *crisp_sdl_stream_signal_address(void);
+extern void crisp_web_wake_foreground(void);
 extern void crisp_web_debug_snapshot_variables(void);
 #include "web-profile.h"
 
@@ -46,9 +47,9 @@ static void crisp_web_debug_finish(void)
     crisp_web_debug_active = 0;
 }
 
-static void crisp_web_debug_check_stop(void)
+void crisp_web_debug_check_stop(void)
 {
-    if (__atomic_load_n(&debug_shutdown, __ATOMIC_ACQUIRE))
+    if (crisp_web_debug_active && __atomic_load_n(&debug_shutdown, __ATOMIC_ACQUIRE))
         error(-1, NULL);
 }
 
@@ -126,6 +127,7 @@ void crisp_web_debug_shutdown(void)
 {
     __atomic_store_n(&debug_shutdown, 1, __ATOMIC_RELEASE);
     crisp_sdl_wake_stream();
+    crisp_web_wake_foreground();
 }
 
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start, int32_t end)

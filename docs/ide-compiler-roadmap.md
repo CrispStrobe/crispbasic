@@ -627,6 +627,9 @@ A paused browser debug child waits on the interpreter's wake signal.
 Debugger commands, physical Escape and shutdown wake that wait. The
 `--debug-escape` replay sends Escape to the paused child and checks its
 exit code and output.
+Stop also wakes a debug child waiting for the foreground. The
+`--debug-background-stop` replay checks that the interpreter finishes
+while the renderer is still backgrounded.
 
 An SDLIDE browser host can import `createSDLIDEWebDebugger` and
 `prepareSDLIDEDebugProgram` from `@crispstrobe/crispbasic/sdlide/web-debug`. Pass

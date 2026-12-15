@@ -18,6 +18,7 @@ extern int putkey(char);
 extern int crisp_sdl_main(int, char **);
 extern void crisp_sdl_shutdown(void);
 extern void crisp_web_debug_shutdown(void);
+extern void crisp_web_debug_check_stop(void);
 extern void oswrch(unsigned char);
 extern int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
 extern int vtint_(int, int), getchar_(int, int);
@@ -563,7 +564,7 @@ void crisp_web_wait_event_ack(void) {
     crisp_sdl_stream_check_cancelled();
 }
 
-static void crisp_web_wake_foreground(void) {
+void crisp_web_wake_foreground(void) {
     __atomic_add_fetch(&crisp_foreground_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_foreground_signal, 1);
 }
@@ -577,6 +578,7 @@ void crisp_web_wait_foreground(void) {
     while (__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE)) {
         const uint32_t signal = __atomic_load_n(&crisp_foreground_signal, __ATOMIC_ACQUIRE);
         crisp_sdl_stream_check_cancelled();
+        crisp_web_debug_check_stop();
         if (!__atomic_load_n(&bBackground, __ATOMIC_ACQUIRE)) return;
         emscripten_futex_wait(&crisp_foreground_signal, signal, INFINITY);
     }

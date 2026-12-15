@@ -11,7 +11,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
-    '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape'];
+    '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape',
+    '--debug-background-stop'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -74,6 +75,8 @@ window.result = () => {
 };
 window.debugState = () => runtime && ({state: runtime._crisp_sdl_debug_state(),
     position: runtime._crisp_sdl_debug_position(), output: output()});
+window.pushLifecycleEvent = kind => runtime._crisp_sdl_test_push_event(kind, 0, 0, 0);
+window.writeKey = value => runtime._crisp_sdl_write_key(value);
 window.dispose = () => {
     if (!runtime) return;
     runtime._crisp_sdl_stop();
@@ -682,7 +685,9 @@ async function selectRunMenu(page, mnemonic) {
     await page.keyboard.press(mnemonic, {delay: 140});
 }
 
-async function replayDebugger({runToCursor = false, stopBeforeConnect = false, escapeWhilePaused = false} = {}) {
+async function replayDebugger({
+    runToCursor = false, stopBeforeConnect = false, escapeWhilePaused = false, stopInBackground = false
+} = {}) {
     const page = await browser.newPage({viewport: {width: 1340, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -761,6 +766,26 @@ async function replayDebugger({runToCursor = false, stopBeforeConnect = false, e
         }, start, {timeout: 30000});
         await selectRunMenu(page, 'd');
         const entry = await paused('before\r\n');
+        if (stopInBackground) {
+            const posted = await page.evaluate(() => {
+                const child = document.querySelector('iframe').contentWindow;
+                return {background: child.pushLifecycleEvent(4), key: child.writeKey(65)};
+            });
+            assert.ok(posted.background >= 0);
+            assert.equal(posted.key, 1);
+            // The key wakes the paused interpreter after SDL marks it backgrounded.
+            await page.waitForTimeout(300);
+            assert.equal(await page.evaluate(() => window.childDebug().state), 2);
+            await selectRunMenu(page, 's');
+            await ready(() => window.failure || window.childDebug()?.state === 3);
+            assert.equal(await page.evaluate(() => window.childResult()), null);
+            assert.ok(await page.evaluate(() => document.querySelector('iframe').contentWindow.pushLifecycleEvent(5)) >= 0);
+            await ready(() => window.failure || window.childResult());
+            const result = await page.evaluate(() => window.childResult());
+            assert.deepEqual(result, {exitCode: 0, output: 'before\r\n'});
+            assert.deepEqual(errors, [], 'no browser page errors');
+            return {entry, finishedInBackground: true, ...result};
+        }
         if (escapeWhilePaused) {
             await page.frameLocator('iframe').locator('#canvas').focus();
             await page.keyboard.press('Escape');
@@ -1432,6 +1457,9 @@ try {
     } else if (mode === '--profile') {
         profile = await replayProfiler();
         verified = ['Profile Program via the Run menu, per-line counts and timing, CHAIN time reported separately'];
+    } else if (mode === '--debug-background-stop') {
+        positions = {backgroundStop: await replayDebugger({stopInBackground: true})};
+        verified = ['Stop exits the debug interpreter while it waits for the foreground'];
     } else if (mode === '--debug-escape') {
         positions = {escape: await replayDebugger({escapeWhilePaused: true})};
         verified = ['Physical Escape wakes and exits a paused debug child'];

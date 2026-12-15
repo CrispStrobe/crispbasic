@@ -52,6 +52,7 @@ static uint32_t crisp_stream_signal, crisp_refresh_signal;
 static uint32_t crisp_event_room_signal;
 static uint32_t crisp_event_ack_signal;
 static uint32_t crisp_foreground_signal;
+static uint32_t debugger_stop;
 static uint32_t crisp_stream_space_waiter;
 static uint32_t crisp_stream_lifecycle;
 static uint32_t crisp_request_operation;
@@ -396,6 +397,9 @@ static void sound(short, signed char, unsigned char, unsigned char), quiet(void)
 static void oswrch(unsigned char);
 void trap(void), crisp_sdl_stream_notify_exit(int);
 static void error(int code, const char *message) { (void)message; longjmp(env, code); }
+static void crisp_web_debug_check_stop(void) {
+    if (__atomic_load_n(&debugger_stop, __ATOMIC_ACQUIRE)) error(-1, NULL);
+}
 void crisp_web_notify_refresh(void);
 void crisp_web_wait_refresh(void);
 #define FIXTURE_REFRESH_FLAG ((unsigned char *)sysvar + 182)
@@ -814,11 +818,12 @@ static void verify_event_ack(void) {
 
 static void *foreground_worker(void *unused) {
     (void)unused;
-    crisp_web_wait_foreground();
-    return NULL;
+    const int code = setjmp(env);
+    if (!code) crisp_web_wait_foreground();
+    return (void *)(intptr_t)code;
 }
 
-static void verify_foreground_wake(void) {
+static void verify_foreground_wake(int stop_debugger) {
     for (unsigned selected = FOREGROUND_WAIT; selected <= FOREGROUND_RACE; ++selected) {
         scenario = selected;
         stage = released = 0;
@@ -826,9 +831,17 @@ static void verify_foreground_wake(void) {
         pthread_t thread;
         assert(pthread_create(&thread, NULL, foreground_worker, NULL) == 0);
         await_stage(selected);
-        crisp_web_set_background(0);
+        if (stop_debugger) {
+            __atomic_store_n(&debugger_stop, 1, __ATOMIC_RELEASE);
+            crisp_web_wake_foreground();
+        } else crisp_web_set_background(0);
         if (selected == FOREGROUND_RACE) release_stage();
-        assert(pthread_join(thread, NULL) == 0);
+        void *result;
+        assert(pthread_join(thread, &result) == 0);
+        assert((intptr_t)result == (stop_debugger ? -1 : 0));
+        if (stop_debugger) assert(bBackground);
+        __atomic_store_n(&debugger_stop, 0, __ATOMIC_RELEASE);
+        crisp_web_set_background(0);
     }
 }
 
@@ -857,7 +870,8 @@ int main(void) {
     verify_refresh_acknowledgement();
     verify_full_queue_wake();
     verify_event_ack();
-    verify_foreground_wake();
+    verify_foreground_wake(0);
+    verify_foreground_wake(1);
     verify_stream_writer_wake();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
