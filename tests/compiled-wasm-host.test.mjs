@@ -4,7 +4,7 @@ import test from 'node:test';
 import {runCompiledWasm, CompiledWasmError} from '../src/compiled-wasm.mjs';
 import {workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
 import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram,
-    readSDLIDEWebProfile, readSDLIDEWebVariables, SDLIDE_DEBUG_COMMAND, SDLIDE_DEBUG_STATUS}
+    readSDLIDEWebProfile, readSDLIDEWebVariables, SDLIDE_DEBUG_COMMAND, SDLIDE_DEBUG_STATUS, writeSDLIDEDebugCommand}
     from '../src/sdlide-web-debug.mjs';
 import {createSimulationHost} from '../src/simulation-host.mjs';
 import {compiledSessionFixture, SESSION_BYTES} from './fixtures/compiled-wasm-session-fixtures.mjs';
@@ -63,6 +63,55 @@ test('the SDLIDE debugger workspace presents complete records across the shared 
     assert.equal(transport.request(1, command, 0, 0), 0);
     assert.equal(Atomics.load(mailbox, 1), (562n << 32n) | 545n);
     assert.deepEqual(transport.snapshot(), {});
+});
+
+test('SDLIDE debugger commands wake before the heartbeat and rejected commands retry on it', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async t => {
+    t.mock.timers.enable({apis: ['setInterval']});
+    const bridge = createSDLIDEWebDebugger();
+    const mailbox = new BigInt64Array(bridge.editorOptions.sdlideDebugMailbox);
+    const step = new Uint8Array(8);
+    const stepWord = (0x10000000n << 32n) | 1n;
+    new DataView(step.buffer).setBigInt64(0, stepWord, true);
+    const sent = [];
+    let accept = true, attempted = Promise.withResolvers();
+    const close = bridge.connect({
+        _crisp_sdl_debug_state: () => 2,
+        _crisp_sdl_debug_position: () => 20,
+        _crisp_sdl_debug_command(command) {
+            sent.push(command);
+            attempted.resolve();
+            return accept;
+        }
+    });
+    t.after(close);
+    writeSDLIDEDebugCommand(mailbox, step);
+    await attempted.promise;
+    assert.deepEqual(sent, [3]);
+    assert.equal(Atomics.load(mailbox, 0), 0n);
+    assert.equal(Atomics.load(mailbox, 1), 0n);
+
+    accept = false;
+    attempted = Promise.withResolvers();
+    writeSDLIDEDebugCommand(mailbox, step);
+    await attempted.promise;
+    assert.deepEqual(sent, [3, 3]);
+    assert.equal(Atomics.load(mailbox, 1), stepWord);
+    accept = true;
+    t.mock.timers.tick(25);
+    assert.deepEqual(sent, [3, 3, 3]);
+    assert.equal(Atomics.load(mailbox, 0), (0x202n << 32n) | 532n);
+    assert.equal(Atomics.load(mailbox, 1), 0n);
+
+    accept = false;
+    attempted = Promise.withResolvers();
+    writeSDLIDEDebugCommand(mailbox, step);
+    await attempted.promise;
+    assert.equal(Atomics.load(mailbox, 1), stepWord);
+    close();
+    assert.equal(Atomics.notify(mailbox, 1), 0);
+    assert.equal(Atomics.load(mailbox, 0), 0n);
 });
 
 test('the portable debugger preserves the locked SDLIDE child program offsets', () => {

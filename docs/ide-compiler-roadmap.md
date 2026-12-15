@@ -637,7 +637,9 @@ runtime pack with `interpreterDebug.version` 2.
 The bridge exchanges SDLIDE's `sdldebug.cmd` and `sdldebug.dat` records in
 shared memory. Those records stay outside the saved workspace. The child
 preserves the original program offsets and the prelude's Run to Cursor
-handoff.
+handoff. When the browser supports asynchronous atomic waits, a command
+write wakes the bridge. The 25 ms heartbeat publishes status and retries
+a command when the interpreter is ready to accept it.
 
 Runtime packs with `interpreterDebug.version` 3 publish a read-only variable
 snapshot at each pause. Pass `onVariables(snapshot)` to

@@ -4,7 +4,7 @@ import {detokenizeBbc} from './detokenize.mjs';
 export const SDLIDE_DEBUG_STATUS = '/tmp/sdldebug.dat';
 export const SDLIDE_DEBUG_COMMAND = '/tmp/sdldebug.cmd';
 const STATUS_WORD = 0, COMMAND_WORD = 1, PRELUDE_BYTES = 512;
-const PAUSED = 2, FINISHED = 3;
+const RUNNING = 1, PAUSED = 2, FINISHED = 3;
 const PAUSE = 1, CONTINUE = 2, STEP = 3, STOP = 4, RUN_TO_RANGE = 5;
 
 export function sdlideDebugMailbox(buffer) {
@@ -27,6 +27,7 @@ export function readSDLIDEDebugStatus(mailbox) {
 export function writeSDLIDEDebugCommand(mailbox, bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, 8);
     Atomics.store(mailbox, COMMAND_WORD, view.getBigInt64(0, true));
+    Atomics.notify(mailbox, COMMAND_WORD);
 }
 
 export function prepareSDLIDEDebugProgram(launch) {
@@ -158,6 +159,21 @@ export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
                 throw new Error('SDLIDE profiling requires an SDL web runtime with interpreter profiling');
             Atomics.store(mailbox, COMMAND_WORD, 0n);
             let heartbeat = 0, variableEpoch = 0;
+            function forwardCommand(state, command) {
+                if (!command || (state !== RUNNING && state !== PAUSED) || !sendCommand(runtime, command, state, profiling))
+                    return command;
+                Atomics.compareExchange(mailbox, COMMAND_WORD, command, 0n);
+                Atomics.notify(mailbox, COMMAND_WORD);
+                return 0n;
+            }
+            async function watchCommands() {
+                while (disconnect === close) {
+                    const command = Atomics.load(mailbox, COMMAND_WORD);
+                    const expected = command ? forwardCommand(runtime._crisp_sdl_debug_state(), command) : 0n;
+                    // A rejected command waits for the next write or the heartbeat's retry.
+                    if (disconnect === close) await Atomics.waitAsync(mailbox, COMMAND_WORD, expected).value;
+                }
+            }
             const timer = setInterval(() => {
                 const state = runtime._crisp_sdl_debug_state();
                 if (state === FINISHED) {
@@ -171,9 +187,7 @@ export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
                 const flags = heartbeat | (profiling ? 0x100 : 0) | (state === PAUSED ? 0x200 : 0);
                 const position = PRELUDE_BYTES + runtime._crisp_sdl_debug_position();
                 Atomics.store(mailbox, STATUS_WORD, (BigInt(flags) << 32n) | BigInt.asUintN(32, BigInt(position)));
-                const command = Atomics.load(mailbox, COMMAND_WORD);
-                if (command && sendCommand(runtime, command, state, profiling))
-                    Atomics.compareExchange(mailbox, COMMAND_WORD, command, 0n);
+                forwardCommand(state, Atomics.load(mailbox, COMMAND_WORD));
                 if (onVariables) {
                     const epoch = state === PAUSED ? runtime._crisp_sdl_debug_variables_epoch?.() ?? 0 : 0;
                     if (epoch !== variableEpoch) {
@@ -190,10 +204,15 @@ export function createSDLIDEWebDebugger({onVariables, onProfile} = {}) {
                 if (disconnect !== close) return;
                 Atomics.store(mailbox, STATUS_WORD, 0n);
                 Atomics.store(mailbox, COMMAND_WORD, 0n);
+                Atomics.notify(mailbox, COMMAND_WORD);
                 disconnect = undefined;
                 if (variableEpoch) onVariables?.(null);
             }
             disconnect = close;
+            if (typeof Atomics.waitAsync === 'function') watchCommands().catch(error => {
+                close();
+                queueMicrotask(() => { throw error; });
+            });
             return close;
         }
     };
