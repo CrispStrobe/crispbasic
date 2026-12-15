@@ -478,6 +478,16 @@ verify('empty EOF, blocked writes and startup cancellation release SDL resources
     record.immediateAbort = immediateAbort;
     assert.deepEqual(immediateAbort, {code: 'cancelled', attempts: 0});
 
+    const workspaceConflict = await bounded(page.evaluate(async () => {
+        const before = sdlResources.attemptCount;
+        const bytes = Uint8Array.of(1);
+        const code = await startLive({workspace: {'assets/font': bytes, assets: bytes}})
+            .catch(error => error.code);
+        return {code, attempts: sdlResources.attemptCount - before};
+    }), 'Workspace path validation');
+    record.workspaceConflict = workspaceConflict;
+    assert.deepEqual(workspaceConflict, {code: 'workspace-path', attempts: 0});
+
     const startupAbort = await bounded(page.evaluate(async () => {
         const canvas = document.createElement('canvas'); canvas.id = 'custom-startup';
         canvas.width = 640; canvas.height = 500; document.body.appendChild(canvas);

@@ -794,7 +794,9 @@ The renderer resolves the name in its virtual filesystem and supplies
 `.bbc` when the name has no extension. Optionally pass a `workspace`
 record to `createSDLStream` to place files under `/workspace` and start
 there. The snapshot accepts up to 256 relative names and 16 MiB of
-`Uint8Array` data. The compiled file workspace and the SDL filesystem
+`Uint8Array` data. If a name is both a file and a parent directory,
+`createSDLStream` rejects with `workspace-path` before starting SDL.
+The compiled file workspace and the SDL filesystem
 have separate lifetimes. To run a file written through the compiled
 file API, the host must make its bytes available to SDL.
 

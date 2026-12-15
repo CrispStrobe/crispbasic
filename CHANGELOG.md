@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Report conflicting file and directory paths before loading a browser SDL workspace.
 - Skip loading the browser SDL renderer when Stop cancels startup before its
   factory begins.
 - Dispose a cancelled browser SDL renderer once, including when a Run

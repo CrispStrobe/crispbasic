@@ -70,8 +70,18 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     if (signal?.aborted) throw error('cancelled', 'SDL stream startup was cancelled');
     if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer !== 'function')
         throw error('isolation-required', 'The SDL stream needs HTTP cross-origin isolation headers and SharedArrayBuffer');
+    const snapshot = workspace === undefined ? undefined : copyWorkspace(workspace);
+    const files = snapshot && Object.entries(snapshot);
+    if (files) {
+        for (const [name] of files) {
+            for (let slash = name.indexOf('/'); slash !== -1; slash = name.indexOf('/', slash + 1)) {
+                const parent = name.slice(0, slash);
+                if (Object.hasOwn(snapshot, parent))
+                    throw error('workspace-path', `SDL workspace file "${parent}" is also a parent of "${name}"`);
+            }
+        }
+    }
     const wasm = wasmBinary === undefined ? undefined : Uint8Array.from(byteView(wasmBinary));
-    const files = workspace === undefined ? undefined : Object.entries(copyWorkspace(workspace));
 
     let runtime, state = 'starting', problem, timer, startupTimer, closing, startupDiagnostic, lifecycle;
     let transportWaiter;

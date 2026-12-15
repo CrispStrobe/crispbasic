@@ -101,6 +101,32 @@ test('SDL stream exposes the selected application command line while loading its
     }
 });
 
+test('SDL stream rejects workspace paths that require a file to be a directory before allocation', async () => {
+    const bytes = Uint8Array.of(1);
+    let calls = 0;
+    const createModule = () => { calls++; throw Error('unexpected renderer allocation'); };
+    for (const names of [['assets', 'assets/fonts/demo.fnt'], ['assets/fonts/demo.fnt', 'assets']]) {
+        const workspace = Object.fromEntries(names.map(name => [name, bytes]));
+        await assert.rejects(createSDLStream({canvas, mainScriptUrlOrBlob: '/trusted-runtime.js', createModule, workspace}),
+            {code: 'workspace-path', message: /"assets" is also a parent of "assets\/fonts\/demo\.fnt"/});
+    }
+    assert.equal(calls, 0);
+});
+
+test('SDL stream stages nested files alongside files with a shared name prefix', async () => {
+    const f = fixture(), staged = new Map(), directories = [];
+    f.runtime.FS.mkdirTree = path => { directories.push(path); };
+    f.runtime.FS.writeFile = (path, bytes) => { staged.set(path, [...bytes]); };
+    const stream = await createSDLStream({...f.options, workspace: {
+        assets: Uint8Array.of(1), 'assets-extra/fonts/demo.fnt': Uint8Array.of(2, 3)
+    }});
+    try {
+        assert.ok(directories.includes('/workspace/assets-extra/fonts'));
+        assert.deepEqual(staged.get('/workspace/assets'), [1]);
+        assert.deepEqual(staged.get('/workspace/assets-extra/fonts/demo.fnt'), [2, 3]);
+    } finally { await stream.dispose(); }
+});
+
 test('SDL lifecycle notifications wake startup and asynchronous drain', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
     const f = fixture({shared: true});
     const address = 2048, lifecycle = new Int32Array(f.runtime.HEAPU8.buffer, address, 1);
