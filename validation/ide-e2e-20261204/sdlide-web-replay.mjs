@@ -404,6 +404,11 @@ function program(text) {
     return [...Buffer.concat([Buffer.of(line.length + 5, 10, 0, 0xf1), line,
         Buffer.of(13, 5, 20, 0, 0xe0, 13, 0, 255, 255)])];
 }
+async function waitForEditorIdle(page) {
+    // The full WASM editor can take longer to draw its first frame on a busy runner.
+    await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 60000});
+    assert.equal(await page.evaluate(() => window.failure), undefined);
+}
 async function sendEditorKey(page, key, code, idle = true) {
     const start = await page.evaluate(() => window.keys.length);
     await page.keyboard.press(key, {delay: 100});
@@ -429,7 +434,7 @@ async function replay(seed, key, keyCode, expected, useChooser = false) {
             await page.waitForFunction(predicate, undefined, {timeout: 30000});
             assert.equal(await page.evaluate(() => window.failure), undefined);
         };
-        await ready(() => window.failure || window.waits >= 4);
+        await waitForEditorIdle(page);
         await page.locator('#canvas').focus();
         const input = (key, code, idle) => sendEditorKey(page, key, code, idle);
         if (useChooser) {
@@ -537,7 +542,7 @@ async function replayDebugger(runToCursor = false) {
                 throw new Error('Inspector values did not match. Rows shown:\n' + seen, {cause});
             }
         }
-        await ready(() => window.failure || window.waits >= 4);
+        await waitForEditorIdle(page);
         await canvas.focus();
         if (runToCursor) {
             for (let i = 0; i < 2; i++) {
@@ -613,7 +618,7 @@ async function replayProfiler() {
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(({saved, tailProgram}) => window.start({saved, tailProgram, profile: true}),
             {saved, tailProgram});
-        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        await waitForEditorIdle(page);
         await selectRunMenu(page, 'f');
         try {
             await page.waitForFunction(() => window.failure || window.profile && window.childResult(),
@@ -702,10 +707,11 @@ async function replayDisplayCLI() {
         assert.ok(inherited.every(({status, height}) => status === 0 && height > 0), JSON.stringify(inherited));
         assert.ok(inherited[1].height > inherited[0].height, JSON.stringify(inherited));
         await command(font('not-a-staged-font'), 246);
-        const samples = {font: [], refreshOff: [], refreshOn: []};
+        const samples = {font: [], refreshOff: [], refreshOn: [], explicitRefresh: []};
         for (let index = 0; index < 24; index++) {
             samples.font.push(await command(font(index % 2 ? 'DejaVuSans' : 'DejaVuSansMono')));
             samples.refreshOff.push(await command('REFRESH OFF'));
+            samples.explicitRefresh.push(await command('REFRESH'));
             samples.refreshOn.push(await command('REFRESH ON'));
         }
         const timings = Object.fromEntries(Object.entries(samples).map(([name, values]) => {
@@ -823,7 +829,7 @@ async function replayToolbar() {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(saved => window.start({saved, useChooser: true}), program('SDLIDE RUN OK'));
-        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        await waitForEditorIdle(page);
         const canvas = page.locator('#canvas');
         await canvas.focus();
         const {x, y} = await canvas.boundingBox();
@@ -858,7 +864,7 @@ async function replayMenus(baseline, backdrop) {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(saved => window.start({saved, useChooser: true}), program('SDLIDE RUN OK'));
-        await page.waitForFunction(() => window.failure || window.waits >= 4, undefined, {timeout: 30000});
+        await waitForEditorIdle(page);
         const canvas = page.locator('#canvas');
         await canvas.focus();
         const {x, y} = await canvas.boundingBox();

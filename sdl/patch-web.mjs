@@ -66,6 +66,7 @@ export function patchSDLWebSource(path, original) {
     const {replace, result} = sourceEdits(path,
         path === 'src/bbcmos.c' ? patchSDLWebEventQueue(original) : original);
     if (path === 'src/bbcmos.c') {
+        replace('reflag = 0 ;\t// *REFRESH ON', '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE); // *REFRESH ON');
         replace('#include "bbcsdl.h"',
             '#include <emscripten/emscripten.h>\n#include <emscripten/threading.h>\n#include "bbcsdl.h"');
         replace('// Check for Escape (if enabled) and kill:\nvoid trap (void)\n{',
@@ -92,9 +93,9 @@ int widths (unsigned char *s, int l)`);
             'if (!crisp_stream_mode) {\n        crisp_web_debug_finish();\n        pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));\n    }');
     } else if (path === 'src/bbccli.c') {
         replace('void oscli (char *cmd)\n{', `extern void crisp_sdl_os_command_fence(void);
-extern void crisp_sdl_stream_check_cancelled(void);
 extern int crisp_web_try_font(char *, int);
 extern int crisp_web_try_refresh(int);
+extern void crisp_web_wait_refresh(void);
 void crisp_web_oscli(char *, int);
 
 static void crisp_web_refresh(int mode)
@@ -103,12 +104,7 @@ static void crisp_web_refresh(int mode)
         pushev(EVT_REFLAG, (void *)(intptr_t)mode, NULL);
         waitev();
     }
-    if (mode == 0x201) {
-        while (reflag & 1) {
-            crisp_sdl_stream_check_cancelled();
-            SDL_Delay(1);
-        }
-    }
+    if (mode == 0x201) crisp_web_wait_refresh();
 }
 
 void oscli(char *cmd)
@@ -184,7 +180,8 @@ void crisp_sdl_shutdown(void)
 static int BBC_PeepEvents(`);
         replace('static int maintick (void)\n{', `void crisp_web_apply_refresh(unsigned mode)
 {
-    reflag = (reflag & ((mode >> 8) & 255)) ^ (mode & 255);
+    const unsigned char previous = __atomic_load_n(&reflag, __ATOMIC_RELAXED);
+    __atomic_store_n(&reflag, (previous & ((mode >> 8) & 255)) ^ (mode & 255), __ATOMIC_RELEASE);
 }
 
 static void crisp_web_display_destination(SDL_Rect *rect, float scale)
@@ -258,7 +255,14 @@ static int maintick (void)
         replace('static int exitcode = 0, running = 1 ;',
             'extern void crisp_sdl_complete(int);\nextern void crisp_sdl_width_batch_on_gui(void);\n' +
             'extern void crisp_sdl_gui_event_active(uint32_t);\nextern void crisp_sdl_discard_backdrops(void);\n' +
+            'extern void crisp_web_notify_refresh(void);\n' +
             'static int exitcode = 0, running = 1 ;');
+        replace('reflag &= 2 ;',
+            'if (__atomic_fetch_and(&reflag, 2, __ATOMIC_ACQ_REL) & 1) crisp_web_notify_refresh();');
+        replace('reflag = 0 ;\n\t\tbBackground = 0 ;',
+            '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\t\tcrisp_web_notify_refresh();\n\t\tbBackground = 0 ;');
+        replace('reflag = 0 ;          // Worker thread may be waiting on reflag',
+            '__atomic_store_n(&reflag, 0, __ATOMIC_RELEASE);\n\tcrisp_web_notify_refresh();');
         replace('case SDL_RENDER_TARGETS_RESET:\n\t\t\t{',
             'case SDL_RENDER_TARGETS_RESET:\n\t\t\t{\n                crisp_sdl_discard_backdrops();');
         replace('case SDL_USEREVENT:\n\t\t\tSDL_AtomicDecRef ((SDL_atomic_t*) &nUserEv) ;',

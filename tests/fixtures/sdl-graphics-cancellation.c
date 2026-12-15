@@ -45,7 +45,9 @@ static pthread_mutex_t control = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t changed = PTHREAD_COND_INITIALIZER;
 static pthread_mutex_t futex_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
-static uint32_t crisp_stream_signal;
+static uint32_t crisp_stream_signal, crisp_refresh_signal;
+static unsigned refresh_wakes;
+static void emscripten_current_thread_process_queued_calls(void) {}
 static unsigned scenario, stage, released, operation, hook_used, drains;
 static uint32_t worker_done;
 static int worker_result, nUserEv;
@@ -168,10 +170,11 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
-    if (address != &crisp_stream_signal) {
+    if (address != &crisp_stream_signal && address != &crisp_refresh_signal) {
         assert(__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == 2);
         return 0;
     }
+    if (address == &crisp_refresh_signal) ++refresh_wakes;
     assert(pthread_mutex_lock(&futex_lock) == 0);
     assert(pthread_cond_signal(&futex_changed) == 0);
     assert(pthread_mutex_unlock(&futex_lock) == 0);
@@ -196,7 +199,7 @@ int crisp_web_chain_run(void) {
 
 enum { NORMAL, BLOCK_QUERY, BLOCK_FENCE, CONSUMED_WAKE, PUSH_FULL, EVENT_FULL,
     BACKGROUND, ESCAPE_GET, ESCAPE_INKEY, ESCAPE_WAIT, ESCAPE_IDLE,
-    FINAL_PUSH_FULL, FINAL_EVENT_FULL, BEFORE_IDLE_WAIT };
+    FINAL_PUSH_FULL, FINAL_EVENT_FULL, REFRESH_CANCEL, BEFORE_IDLE_WAIT, BEFORE_REFRESH_WAIT };
 
 static void pause_delay(unsigned milliseconds);
 
@@ -239,8 +242,10 @@ static void release_stage(void) {
     assert(pthread_mutex_unlock(&control) == 0);
 }
 static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
-    assert(address == &crisp_stream_signal && timeout == 5);
-    if (scenario == NORMAL && !hook_used) {
+    assert((address == &crisp_stream_signal || address == &crisp_refresh_signal) && timeout == 5);
+    if (address == &crisp_refresh_signal) {
+        reached(scenario == REFRESH_CANCEL ? REFRESH_CANCEL : BEFORE_REFRESH_WAIT, 1);
+    } else if (scenario == NORMAL && !hook_used) {
         hook_used = 1;
         // Submit the bytes and request after the worker observed an empty
         // queue but before the worker enters the futex wait.
@@ -253,7 +258,7 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
     const struct timespec until = deadline((unsigned)timeout);
     assert(pthread_mutex_lock(&futex_lock) == 0);
     int result = 0;
-    if (__atomic_load_n(&crisp_stream_signal, __ATOMIC_ACQUIRE) == expected)
+    if (__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == expected)
         result = pthread_cond_timedwait(&futex_changed, &futex_lock, &until);
     assert(pthread_mutex_unlock(&futex_lock) == 0);
     assert(result == 0 || result == ETIMEDOUT);
@@ -337,9 +342,13 @@ static void sound(short, signed char, unsigned char, unsigned char), quiet(void)
 static void oswrch(unsigned char);
 void trap(void), crisp_sdl_stream_notify_exit(int);
 static void error(int code, const char *message) { (void)message; longjmp(env, code); }
+void crisp_web_notify_refresh(void);
+void crisp_web_wait_refresh(void);
+#define FIXTURE_REFRESH_FLAG ((unsigned char *)sysvar + 182)
 void crisp_web_oscli(char *command, int ordered) {
-    (void)command; (void)ordered;
-    assert(!"cancellation fixture does not execute OS commands");
+    assert(scenario == REFRESH_CANCEL && ordered && memcmp(command, "REFRESH\r", 8) == 0);
+    __atomic_store_n(FIXTURE_REFRESH_FLAG, 1, __ATOMIC_RELEASE);
+    crisp_web_wait_refresh();
 }
 static void crisp_sdl_input_ready(void) {}
 static int crisp_sdl_stream_enabled(void) { return 1; }
@@ -440,6 +449,7 @@ static void run(unsigned selected) {
     quiet_calls = exit_events = 0; published_exit = -999;
     crisp_stream_head = crisp_stream_tail = UINT32_MAX - 2;
     crisp_stream_signal = UINT32_MAX - 1;
+    *FIXTURE_REFRESH_FLAG = 0;
     crisp_stream_closed = crisp_stream_cancelled = crisp_stream_ready = 0;
     crisp_request_state = crisp_dispatch_active = 0;
     // The GUI has dequeued the last VDU event but is still applying it.
@@ -456,12 +466,14 @@ static void run(unsigned selected) {
         assert(crisp_sdl_stream_write(sizeof(expected_bytes)) == sizeof(expected_bytes));
     }
     const int code = selected == BLOCK_FENCE || selected == CONSUMED_WAKE ? 7 :
-        selected == ESCAPE_GET ? 4 : selected == ESCAPE_INKEY ? 3 : selected == ESCAPE_WAIT ? 6 : 1;
-    const int arguments = code == 7 ? 4 : code == 4 ? 0 : code == 1 ? 2 : 1;
+        selected == ESCAPE_GET ? 4 : selected == ESCAPE_INKEY ? 3 : selected == ESCAPE_WAIT ? 6 :
+        selected == REFRESH_CANCEL ? 40 : 1;
+    const int arguments = code == 7 ? 4 : code == 4 ? 0 : code == 1 ? 2 : code == 40 ? 7 : 1;
     const int results = code == 7 || code == 6 ? 0 : 1;
     const int escaping = selected >= ESCAPE_GET && selected <= ESCAPE_IDLE;
     const int final_event = selected == FINAL_PUSH_FULL || selected == FINAL_EVENT_FULL;
     crisp_request_buffer[0] = 10000;
+    if (selected == REFRESH_CANCEL) memcpy(crisp_request_bytes, "REFRESH", 7);
     if (selected != BACKGROUND && selected != ESCAPE_IDLE)
         assert(crisp_sdl_request_submit(code, arguments, results) == 1);
     if (selected == NORMAL) release_stage();
@@ -514,7 +526,8 @@ static void run(unsigned selected) {
         /* Calling on the GUI/main thread must never jump to the worker frame. */
         crisp_sdl_stream_check_cancelled();
         if (selected == BLOCK_FENCE || selected == CONSUMED_WAKE) post_ack();
-        if (selected == CONSUMED_WAKE || selected == BACKGROUND || escaping) release_stage();
+        if (selected == CONSUMED_WAKE || selected == BACKGROUND || escaping || selected == REFRESH_CANCEL)
+            release_stage();
     }
     await_value(&worker_done, 1);
     assert(pthread_join(thread, NULL) == 0);
@@ -651,6 +664,25 @@ static void verify_idle_font_and_refresh(void) {
     assert(crisp_web_try_refresh(2) == 1 && refresh_changes == 2 && refresh_mode == 2);
 }
 
+static void *refresh_worker(void *unused) {
+    (void)unused;
+    crisp_web_wait_refresh();
+    return NULL;
+}
+
+static void verify_refresh_acknowledgement(void) {
+    pthread_t thread;
+    *FIXTURE_REFRESH_FLAG = 1;
+    assert(pthread_create(&thread, NULL, refresh_worker, NULL) == 0);
+    await_stage(BEFORE_REFRESH_WAIT);
+    assert(refresh_wakes == 0);
+    __atomic_store_n(FIXTURE_REFRESH_FLAG, 0, __ATOMIC_RELEASE);
+    crisp_web_notify_refresh();
+    release_stage();
+    assert(pthread_join(thread, NULL) == 0);
+    assert(refresh_wakes == 1);
+}
+
 int main(void) {
     sysvar[15] = INT32_MIN;
     assert(crisp_window_matches_on_gui(INT32_MIN) == -1);
@@ -659,7 +691,8 @@ int main(void) {
     verify_vdu_regions();
     verify_text_resource_lifetime();
     verify_idle_font_and_refresh();
-    for (unsigned selected = NORMAL; selected <= FINAL_EVENT_FULL; ++selected) run(selected);
+    verify_refresh_acknowledgement();
+    for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");
     return 0;
 }

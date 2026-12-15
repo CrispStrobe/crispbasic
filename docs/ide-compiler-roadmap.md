@@ -404,6 +404,11 @@ identical font widths and inherited font heights after mode changes.
 The File and Run menu images matched after opening and dismissal.
 Total menu timings varied with the queued display work.
 
+For an explicit `REFRESH`, the GUI wakes the worker when it completes
+the frame. The worker checks cancellation while waiting. The
+`--display-cli` replay includes timings for explicit refresh and checks
+the presented pixels with automatic refresh both off and on.
+
 The `--inkey` replay submits 20 rows of VDU text before each `INKEY(0)`.
 With the same compiled SDLIDE input and 12 samples per runtime pack,
 median key-poll latency fell from 93 ms to 28 ms and the 90th percentile

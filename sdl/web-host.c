@@ -78,6 +78,7 @@ static unsigned char crisp_request_bytes[CRISP_SDL_REQUEST_TEXT_CAPACITY + 4];
 static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
 static uint32_t crisp_stream_signal;
+static uint32_t crisp_refresh_signal;
 static void crisp_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);
@@ -458,6 +459,23 @@ void crisp_sdl_stream_check_cancelled(void) {
     if (crisp_request_cancelled() && __atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) &&
         SDL_ThreadID() == crisp_dispatch_thread)
         longjmp(env, crisp_child_running ? ~130 : 130);
+}
+
+void crisp_web_notify_refresh(void) {
+    __atomic_add_fetch(&crisp_refresh_signal, 1, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&crisp_refresh_signal, 1);
+}
+
+void crisp_web_wait_refresh(void) {
+    const unsigned char *refresh = (const unsigned char *)sysvar + 182;
+    for (;;) {
+        const uint32_t signal = __atomic_load_n(&crisp_refresh_signal, __ATOMIC_ACQUIRE);
+        crisp_sdl_stream_check_cancelled();
+        if (!(__atomic_load_n(refresh, __ATOMIC_ACQUIRE) & 1)) return;
+        // Service the queued callbacks that SDL_Delay processes on this worker.
+        emscripten_current_thread_process_queued_calls();
+        emscripten_futex_wait(&crisp_refresh_signal, signal, 5);
+    }
 }
 
 static int crisp_request_key(int32_t wait, int indefinitely) {
@@ -1029,6 +1047,7 @@ EMSCRIPTEN_KEEPALIVE void crisp_sdl_stop(void) {
     crisp_web_debug_shutdown();
     __atomic_store_n(&crisp_stream_cancelled, 1, __ATOMIC_RELEASE);
     crisp_wake_stream();
+    crisp_web_notify_refresh();
     emscripten_cancel_main_loop();
     SDL_PauseAudio(1);
 }
