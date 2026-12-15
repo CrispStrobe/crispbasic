@@ -276,8 +276,9 @@ static void release_stage(void) {
 }
 static int emscripten_futex_wait(void *address, uint32_t expected, double timeout) {
     const int stream_wait = address == &crisp_stream_signal;
-    const int timed_key = stream_wait && crisp_request_running && crisp_request_operation == 3;
-    assert(stream_wait ? (timed_key ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
+    const int timed_request = stream_wait && crisp_request_running &&
+        (crisp_request_operation == 3 || crisp_request_operation == 6);
+    assert(stream_wait ? (timed_request ? timeout > 0 && isfinite(timeout) : timeout == INFINITY)
         : (address == &crisp_refresh_signal || address == &nUserEv) && timeout == 5);
     if (address == &nUserEv) {
         assert(expected >= MAX_EVENTS);
@@ -295,7 +296,7 @@ static int emscripten_futex_wait(void *address, uint32_t expected, double timeou
     int result = 0;
     if (__atomic_load_n((uint32_t *)address, __ATOMIC_ACQUIRE) == expected) {
         if (stream_wait && (scenario == ESCAPE_IDLE ||
-            (crisp_request_running && (scenario == ESCAPE_GET || scenario == ESCAPE_INKEY))))
+            (crisp_request_running && (scenario == ESCAPE_GET || scenario == ESCAPE_INKEY || scenario == ESCAPE_WAIT))))
             reached(scenario, 0);
         if (timeout == INFINITY) {
             result = pthread_cond_wait(&futex_changed, &futex_lock);
@@ -431,8 +432,7 @@ static void crisp_backdrop_request_on_gui(void) { abort(); }
 static void pause_delay(unsigned milliseconds) {
     if (!__atomic_load_n(&crisp_dispatch_active, __ATOMIC_ACQUIRE) ||
         SDL_ThreadID() != crisp_dispatch_thread || hook_used) return;
-    if ((scenario == BACKGROUND && milliseconds == 5) ||
-        (scenario == ESCAPE_WAIT && crisp_request_operation == 6 && crisp_request_state == 1)) {
+    if (scenario == BACKGROUND && milliseconds == 5) {
         hook_used = 1;
         reached(scenario, 1);
     }

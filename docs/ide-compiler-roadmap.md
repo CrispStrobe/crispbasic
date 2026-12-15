@@ -497,6 +497,12 @@ Timed reads wait for the remaining centiseconds, and zero or negative
 `--key-wait` replay checks both blocking reads with keyboard input,
 the deadline with an empty queue, and Escape during a pending read.
 
+Positive compiled browser `WAIT` sleeps for the remainder of its
+deadline and wakes for Escape or shutdown. An ordinary keyboard event
+stays queued for the next read, while the wait continues to its
+deadline. Zero and negative waits retain their yield behavior. The
+`--wait` replay exercises all three forms, queued input and Escape.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously
