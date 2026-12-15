@@ -17,8 +17,8 @@ static uint32_t crisp_stream_closed;
 static uint32_t crisp_stream_cancelled;
 static uint32_t crisp_stream_ready;
 
-static uint32_t crisp_stream_write(uint32_t length) {
-    if (length > CRISP_SDL_STREAM_CAPACITY ||
+static uint32_t crisp_stream_write(uint32_t start, uint32_t length) {
+    if (start > CRISP_SDL_STREAM_CAPACITY || length > CRISP_SDL_STREAM_CAPACITY - start ||
         !__atomic_load_n(&crisp_stream_ready, __ATOMIC_ACQUIRE) ||
         __atomic_load_n(&crisp_stream_closed, __ATOMIC_ACQUIRE) ||
         __atomic_load_n(&crisp_stream_cancelled, __ATOMIC_ACQUIRE)) return 0;
@@ -26,11 +26,12 @@ static uint32_t crisp_stream_write(uint32_t length) {
     const uint32_t tail = __atomic_load_n(&crisp_stream_tail, __ATOMIC_ACQUIRE);
     const uint32_t free_bytes = CRISP_SDL_STREAM_CAPACITY - (uint32_t)(head - tail);
     if (length > free_bytes) length = free_bytes;
+    if (length == 0) return 0;
     const uint32_t offset = head % CRISP_SDL_STREAM_CAPACITY;
     uint32_t first = CRISP_SDL_STREAM_CAPACITY - offset;
     if (first > length) first = length;
-    memcpy(crisp_stream_ring + offset, crisp_stream_staging, first);
-    memcpy(crisp_stream_ring, crisp_stream_staging + first, length - first);
+    memcpy(crisp_stream_ring + offset, crisp_stream_staging + start, first);
+    memcpy(crisp_stream_ring, crisp_stream_staging + start + first, length - first);
     __atomic_store_n(&crisp_stream_head, head + length, __ATOMIC_RELEASE);
     return length;
 }

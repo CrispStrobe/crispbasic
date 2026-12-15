@@ -346,19 +346,29 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 const pending = chain.then(async () => {
                     check();
                     checkProducer();
+                    const supportsSlices = typeof runtime._crisp_sdl_stream_write_slice === 'function';
+                    let stagedOffset = 0, remaining = 0;
                     for (let offset = 0; offset < bytes.length;) {
                         check(); inspect(); check();
-                        const length = Math.min(capacity, bytes.length - offset);
-                        const pointer = runtime._crisp_sdl_stream_buffer();
-                        if (!Number.isInteger(pointer) || pointer < 0 || pointer + length > runtime.HEAPU8.length)
-                            throw error('invalid-runtime', 'SDL stream staging range is invalid');
-                        // The C consumer never reads staging; it reads only the
-                        // published ring. A new HEAPU8 view survives WASM growth.
-                        runtime.HEAPU8.set(bytes.subarray(offset, offset + length), pointer);
-                        const written = runtime._crisp_sdl_stream_write(length);
-                        if (!Number.isInteger(written) || written < 0 || written > length)
+                        if (!remaining || !supportsSlices) {
+                            stagedOffset = 0;
+                            remaining = Math.min(capacity, bytes.length - offset);
+                            const pointer = runtime._crisp_sdl_stream_buffer();
+                            const memory = runtime.HEAPU8;
+                            if (!Number.isInteger(pointer) || pointer < 0 || pointer + remaining > memory.length)
+                                throw error('invalid-runtime', 'SDL stream staging range is invalid');
+                            // Only this queued write uses staging. Its bytes survive WASM growth.
+                            memory.set(bytes.subarray(offset, offset + remaining), pointer);
+                        }
+                        const written = supportsSlices
+                            ? runtime._crisp_sdl_stream_write_slice(stagedOffset, remaining)
+                            : runtime._crisp_sdl_stream_write(remaining);
+                        if (!Number.isInteger(written) || written < 0 || written > remaining)
                             throw error('invalid-runtime', 'SDL stream returned an invalid write count');
-                        offset += written; bytesWritten += written;
+                        stagedOffset += written;
+                        remaining -= written;
+                        offset += written;
+                        bytesWritten += written;
                         if (!written) await waitForWriteSpace();
                     }
                 }).catch(producerFailure)

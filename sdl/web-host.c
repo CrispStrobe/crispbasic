@@ -1080,11 +1080,14 @@ EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_capacity(void) { return CRISP_SDL
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_is_ready(void) {
     return __atomic_load_n(&crisp_stream_ready, __ATOMIC_ACQUIRE);
 }
-EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write(uint32_t length) {
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write_slice(uint32_t start, uint32_t length) {
     if (__atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE)) return 0;
-    const uint32_t written = crisp_stream_write(length);
+    const uint32_t written = crisp_stream_write(start, length);
     if (written) crisp_wake_stream();
     return written;
+}
+EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write(uint32_t length) {
+    return crisp_sdl_stream_write_slice(0, length);
 }
 EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_stream_wait_space(void) {
     __atomic_store_n(&crisp_stream_space_waiter, 1, __ATOMIC_SEQ_CST);

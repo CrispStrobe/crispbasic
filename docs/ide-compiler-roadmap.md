@@ -464,6 +464,15 @@ completion time fell from 765 to 711 ms and from 1,023 to 947 ms. The two
 runs recorded 155–170 full-buffer retries with notifications and 222–236
 with polling.
 
+The browser stages each VDU block once when the runtime supports writing
+from an offset within the staging buffer. After a partial write, the
+producer resumes at the first unpublished byte. Older runtime packs use
+the original write entry point. The `--ring` replay records the number of
+staging calls alongside the blocked writes and timings. In two paired
+headless Chromium runs, staging calls fell from 371 and 450 to 20 in
+each run, which is two calls per draw. Median draw time went from
+588 to 496 ms in one pair and from 581 to 696 ms in the other.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

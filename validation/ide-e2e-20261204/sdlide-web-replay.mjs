@@ -185,7 +185,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
-    let blockedWrites = 0, waitsArmed = 0;
+    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -196,9 +196,16 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                 for (const [name, bytes] of fonts) runtime.FS.writeFile('/lib/' + name, bytes);
             }]});
             if (burstProbe) {
-                const write = module._crisp_sdl_stream_write;
-                module._crisp_sdl_stream_write = length => {
-                    const written = write(length);
+                const buffer = module._crisp_sdl_stream_buffer;
+                module._crisp_sdl_stream_buffer = () => {
+                    stagingCalls++;
+                    return buffer();
+                };
+                const writeExport = module._crisp_sdl_stream_write_slice
+                    ? '_crisp_sdl_stream_write_slice' : '_crisp_sdl_stream_write';
+                const write = module[writeExport];
+                module[writeExport] = (...args) => {
+                    const written = write(...args);
                     if (written === 0) blockedWrites++;
                     return written;
                 };
@@ -249,6 +256,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
             const output = new Uint8Array(3 + plots.length);
             output[0] = 18;
             output.set(plots, 3);
+            stagingCalls = blockedWrites = waitsArmed = 0;
             const samples = [];
             for (let index = 0; index < 10; index++) {
                 output[2] = index % 2 + 1;
@@ -259,7 +267,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                 await drawing;
                 if (index >= 2) samples.push({rgb, ms});
             }
-            return {samples, blockedWrites, waitsArmed};
+            return {samples, stagingCalls, blockedWrites, waitsArmed};
         };
         window.probeReadback = async () => {
             const read = async () => {
@@ -867,14 +875,15 @@ async function replayBurst(plotsPerSample) {
         await page.goto('http://127.0.0.1:' + server.address().port);
         await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
         await page.evaluate(saved => window.start({saved, probe: true, burstProbe: true}), program('SDLIDE RUN OK'));
-        const {samples, blockedWrites, waitsArmed} = await page.evaluate(plots => window.probeBurst(plots), plotsPerSample);
+        const {samples, stagingCalls, blockedWrites, waitsArmed} =
+            await page.evaluate(plots => window.probeBurst(plots), plotsPerSample);
         if (plotsPerSample * 6 > 65536) assert.ok(blockedWrites > 0, 'large burst encounters a full ring');
         assert.deepEqual(samples.map(({rgb}) => rgb), Array.from({length: 8}, (_, index) =>
             index % 2 ? 0x412B15 : 0x563412), 'readback sees the last point in each burst');
         assert.deepEqual(errors, [], 'no browser page errors');
         const times = samples.map(({ms}) => ms).sort((a, b) => a - b);
         const middle = times.length / 2;
-        return {samples: times.length, plotsPerSample, blockedWrites, waitsArmed,
+        return {samples: times.length, plotsPerSample, stagingCalls, blockedWrites, waitsArmed,
             medianMs: (times[middle - 1] + times[middle]) / 2,
             p90Ms: times[Math.ceil(times.length * 0.9) - 1]};
     } finally {

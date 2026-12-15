@@ -49,6 +49,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
   full SDL event queue.
 - Notify browser writers when the SDL worker frees space in the VDU
   byte buffer.
+- Keep staged VDU bytes across partial writes and retries when the
+  browser renderer fills its byte buffer.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

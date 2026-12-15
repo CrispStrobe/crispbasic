@@ -139,6 +139,28 @@ test('live SDL queue limit is immediate and does not poison accepted writes', as
     await stream.dispose();
 });
 
+test('SDL stages each block once when the renderer accepts only part of the block', async () => {
+    const f = fixture();
+    const attempts = [];
+    let stagingCalls = 0;
+    f.runtime._crisp_sdl_stream_buffer = () => { stagingCalls++; return 0; };
+    f.runtime._crisp_sdl_stream_write_slice = (start, length) => {
+        attempts.push([start, length]);
+        const written = attempts.length === 2 ? 0 : Math.min(2, length);
+        f.bytes.push(...f.runtime.HEAPU8.subarray(start, start + written));
+        f.runtime.HEAPU8.set(f.bytes, 4096);
+        return written;
+    };
+    const stream = await createSDLStream(f.options);
+    const first = stream.write(Uint8Array.of(0, 255, 13, 10, 4));
+    const second = stream.write(Uint8Array.of(5, 6));
+    await Promise.all([first, second]);
+    assert.deepEqual(attempts, [[0, 4], [2, 2], [2, 2], [0, 1], [0, 2]]);
+    assert.equal(stagingCalls, 3);
+    assert.deepEqual([...(await stream.close()).output], [0, 255, 13, 10, 4, 5, 6]);
+    await stream.dispose();
+});
+
 test('live SDL cancellation interrupts a blocked write, pending close and worker lifetime', async () => {
     const f = fixture({accept: false}), controller = new AbortController();
     const stream = await createSDLStream({...f.options, signal: controller.signal});
