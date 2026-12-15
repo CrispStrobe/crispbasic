@@ -391,6 +391,13 @@ queues are idle. Pending events use the ordered caret query. In two paired
 headless Chromium runs on Linux, median time for the two idle queries
 fell from about 33 ms to 0.21–0.23 ms.
 
+The browser renderer also reads idle `POINT`, `TINT`, and screen
+`GET(x,y)` on the GUI thread. The `--readback` replay checks idle
+reads and draws followed by a read. It covers palette indices, RGB
+values, UTF-8 characters, and positions outside the viewport. In two
+paired headless Chromium runs on Linux, median time for the three idle
+reads fell from about 50 ms to 3.9–6.4 ms.
+
 The browser menu variant now requires revision 27. It uses
 [SDL backdrop textures](compiled-graphics-abi.md#sdl-backdrop-textures-revision-27-operation-92)
 to save and restore the editor behind an open menu. The renderer copies

@@ -43,6 +43,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Wake the browser SDL worker when an explicit `*REFRESH` frame completes.
 - Read `POS` and `VPOS` directly on the browser SDL GUI thread when
   the display and event queues are idle.
+- Use the same idle path for browser SDL `POINT`, `TINT`, and screen
+  `GET(x,y)` reads.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

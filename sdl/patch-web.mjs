@@ -87,6 +87,20 @@ void trap (void)
 }
 
 int widths (unsigned char *s, int l)`);
+        replace('int vtint (int x, int y)\n{\n\tpushev (EVT_TINT, (void *)(intptr_t)x, (void *)(intptr_t)y) ;\n\treturn waitev () ;\n}',
+`extern int crisp_web_try_readback(int, int, int, int *);
+
+int vtint (int x, int y)
+{
+    int rgb;
+    if (crisp_web_try_readback(x, y, 0, &rgb)) return rgb;
+    pushev(EVT_TINT, (void *)(intptr_t)x, (void *)(intptr_t)y);
+    return waitev();
+}`);
+        replace('pushev (EVT_TINT, (void *)(intptr_t)x, (void *)(intptr_t)y) ;\n\ti = waitev () ;', 'i = vtint(x, y);');
+        replace('pushev (EVT_CHAR, (void *)(intptr_t)x, (void *)(intptr_t)y) ;\n\teax = waitev () ;',
+            'if (!crisp_web_try_readback(x, y, 1, &eax)) {\n' +
+            '        pushev(EVT_CHAR, (void *)(intptr_t)x, (void *)(intptr_t)y);\n        eax = waitev();\n    }');
         replace('const int crisp_stream_mode = crisp_sdl_stream_enabled();',
             'const int crisp_stream_mode = crisp_sdl_stream_enabled();\n    if (!crisp_stream_mode) crisp_web_debug_begin();');
         replace('if (!crisp_stream_mode) pushev(EVT_QUIT, NULL, (void *)(intptr_t)(crisp_result == 256 ? 0 : crisp_result));',

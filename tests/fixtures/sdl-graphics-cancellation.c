@@ -69,7 +69,7 @@ int sysvar[128], stavar[128], vduvar[64];
 unsigned int palette[256];
 char *szLibrary, *szLoadDir, *szUserDir, *szTempDir, *szCmdLine;
 
-enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V, EM_FUNC_SIG_II, EM_FUNC_SIG_VII, EM_FUNC_SIG_III };
+enum { EM_FUNC_SIG_I, EM_FUNC_SIG_VI, EM_FUNC_SIG_V, EM_FUNC_SIG_II, EM_FUNC_SIG_VII, EM_FUNC_SIG_III, EM_FUNC_SIG_IIII };
 #define SDL_HINT_RENDER_SCALE_QUALITY "SDL_RENDER_SCALE_QUALITY"
 
 static int putkey(char value) {
@@ -102,6 +102,14 @@ static int SDL_HasEvents(uint32_t first, uint32_t last) {
 }
 static int getcsr_(void) {
     return (int32_t)0xfedcbabeu;
+}
+static int vtint_(int x, int y) {
+    assert(y == 9);
+    return x < 0 ? -1 : 0x563412;
+}
+static int getchar_(int x, int y) {
+    assert(x == 6 && y == 9);
+    return 0xA3;
 }
 
 static uint64_t SDL_GetPerformanceCounter(void) {
@@ -173,8 +181,13 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
         va_end(args);
         return ((int (*)(int))target)(first);
     }
-    assert(signature == EM_FUNC_SIG_III);
     const int second = va_arg(args, int);
+    if (signature == EM_FUNC_SIG_IIII) {
+        const int third = va_arg(args, int);
+        va_end(args);
+        return ((int (*)(int, int, int))target)(first, second, third);
+    }
+    assert(signature == EM_FUNC_SIG_III);
     va_end(args);
     return ((int (*)(int, int))target)(first, second);
 }
@@ -693,6 +706,19 @@ static void verify_idle_font_and_refresh(void) {
     assert(crisp_web_try_refresh(2) == 1 && refresh_changes == 2 && refresh_mode == 2);
 }
 
+static void verify_idle_readback(void) {
+    int result = 0;
+    assert(crisp_web_try_readback(6, 9, 0, &result) && result == 0x563412);
+    assert(crisp_web_try_readback(-1, 9, 0, &result) && result == -1);
+    assert(crisp_web_try_readback(6, 9, 1, &result) && result == 0xA3);
+    pending_sdl_event = 1;
+    assert(!crisp_web_try_readback(6, 9, 0, &result) && result == 0xA3);
+    pending_sdl_event = 0;
+    crisp_sdl_gui_event_active(1);
+    assert(!crisp_web_try_readback(6, 9, 1, &result) && result == 0xA3);
+    crisp_sdl_gui_event_active(0);
+}
+
 static void *refresh_worker(void *unused) {
     (void)unused;
     crisp_web_wait_refresh();
@@ -720,6 +746,7 @@ int main(void) {
     verify_vdu_regions();
     verify_text_resource_lifetime();
     verify_idle_font_and_refresh();
+    verify_idle_readback();
     verify_refresh_acknowledgement();
     for (unsigned selected = NORMAL; selected <= REFRESH_CANCEL; ++selected) run(selected);
     puts("VDU rollover order; pending waits; consumed wake; full queues; final events; background cancellation; physical Escape; owning-thread cancellation");

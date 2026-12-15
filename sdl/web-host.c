@@ -19,6 +19,7 @@ extern void crisp_sdl_shutdown(void);
 extern void crisp_web_debug_shutdown(void);
 extern void oswrch(unsigned char);
 extern int vpoint(int, int), vtint(int, int), vgetc(int, int), widths(unsigned char *, int), oskey(int);
+extern int vtint_(int, int), getchar_(int, int);
 extern void getcsr(int *, int *), mouse(int *, int *, int *);
 extern int getcsr_(void);
 extern int getwid_(int, char *), nUserEv, bBackground;
@@ -344,10 +345,30 @@ static int crisp_mouse_if_idle_on_gui(void) {
     return crisp_web_mouse_if_idle(&r[0], &r[1], &r[2]);
 }
 
+static int crisp_display_idle_on_gui(void) {
+    return !crisp_disposed && crisp_display_queue_idle() && !SDL_HasEvents(SDL_FIRSTEVENT, SDL_LASTEVENT);
+}
+
 static int crisp_caret_if_idle_on_gui(void) {
-    if (crisp_disposed || !crisp_display_queue_idle() || SDL_HasEvents(SDL_FIRSTEVENT, SDL_LASTEVENT)) return 0;
+    if (!crisp_display_idle_on_gui()) return 0;
     const uint32_t xy = (uint32_t)getcsr_();
     crisp_request_buffer[16] = crisp_request_operation == 13 ? xy & 0xFFFFu : xy >> 16;
+    return 1;
+}
+
+enum { CRISP_READBACK_DEFERRED = -2 }; // The renderer returns -1 or a nonnegative value.
+
+static int crisp_readback_if_idle_on_gui(int x, int y, int character) {
+    if (!crisp_display_idle_on_gui()) return CRISP_READBACK_DEFERRED;
+    return character ? getchar_(x, y) : vtint_(x, y);
+}
+
+int crisp_web_try_readback(int x, int y, int character, int *result) {
+    if (!crisp_display_queue_idle()) return 0;
+    const int value = emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_IIII,
+        (void *)crisp_readback_if_idle_on_gui, x, y, character);
+    if (value == CRISP_READBACK_DEFERRED) return 0;
+    *result = value;
     return 1;
 }
 
