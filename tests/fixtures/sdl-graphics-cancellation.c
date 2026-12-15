@@ -49,6 +49,7 @@ static pthread_mutex_t futex_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t futex_changed = PTHREAD_COND_INITIALIZER;
 static uint32_t crisp_stream_signal, crisp_refresh_signal;
 static uint32_t crisp_stream_space_waiter;
+static uint32_t crisp_stream_lifecycle;
 static unsigned refresh_wakes;
 static void emscripten_current_thread_process_queued_calls(void) {}
 static unsigned scenario, stage, released, operation, hook_used, drains;
@@ -194,6 +195,7 @@ static int emscripten_sync_run_in_main_runtime_thread(int signature, void *targe
 }
 static int emscripten_futex_wake(void *address, int count) {
     assert(count == 1);
+    if (address == &crisp_stream_lifecycle) return 0;
     if (address == &crisp_stream_space_waiter) {
         assert(__atomic_load_n(&crisp_stream_space_waiter, __ATOMIC_ACQUIRE) == 0);
         return 0;

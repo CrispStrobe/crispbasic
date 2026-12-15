@@ -73,7 +73,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     const wasm = wasmBinary === undefined ? undefined : Uint8Array.from(byteView(wasmBinary));
     const files = workspace === undefined ? undefined : Object.entries(copyWorkspace(workspace));
 
-    let runtime, state = 'starting', problem, timer, startupTimer, closing, startupDiagnostic;
+    let runtime, state = 'starting', problem, timer, startupTimer, closing, startupDiagnostic, lifecycle;
     let producerEnded = false;
     const checkProducer = () => {
         if (producerEnded) throw error('closed', 'The SDL stream producer has handed off to a BASIC program');
@@ -121,6 +121,10 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     const shutdown = (release = true) => {
         clearInterval(timer);
         clearTimeout(startupTimer);
+        if (lifecycle) {
+            Atomics.add(lifecycle, 0, 1);
+            Atomics.notify(lifecycle, 0, 1);
+        }
         signal?.removeEventListener('abort', abort);
         if (release) {
             hostRequests.abort();
@@ -186,6 +190,15 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             }
         } catch (failure) { fail(failure); }
     };
+    const watchLifecycle = async () => {
+        while (!terminal()) {
+            // Read the generation before inspecting so a publication in between
+            // is observed either by inspect() or by the atomic wait.
+            const generation = Atomics.load(lifecycle, 0);
+            inspect();
+            if (!terminal()) await Atomics.waitAsync(lifecycle, 0, generation).value;
+        }
+    };
 
     startupTimer = setTimeout(() => fail(error('startup-timeout', 'SDL stream startup exceeded its deadline')), startupTimeoutMs);
     try {
@@ -235,13 +248,26 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         const capacity = runtime._crisp_sdl_stream_capacity();
         if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_QUEUE)
             throw error('invalid-runtime', 'SDL stream capacity is invalid');
-        while (!runtime._crisp_sdl_stream_is_ready()) {
-            inspect(); check(); await Promise.race([delay(), startupFailure]);
+        const memory = runtime.HEAPU8;
+        if (typeof Atomics.waitAsync === 'function' && memory.buffer instanceof SharedArrayBuffer &&
+            typeof runtime._crisp_sdl_stream_lifecycle_address === 'function') {
+            const offset = runtime._crisp_sdl_stream_lifecycle_address();
+            if (!Number.isInteger(offset) || offset < 0 || offset % 4 || offset + 4 > memory.length)
+                throw error('invalid-runtime', 'SDL stream lifecycle signal is outside shared memory');
+            lifecycle = new Int32Array(memory.buffer, memory.byteOffset + offset, 1);
+        }
+        for (;;) {
+            const generation = lifecycle && Atomics.load(lifecycle, 0);
+            inspect(); check();
+            if (runtime._crisp_sdl_stream_is_ready()) break;
+            const waiting = lifecycle ? Atomics.waitAsync(lifecycle, 0, generation).value : delay();
+            await Promise.race([waiting, startupFailure]);
         }
         inspect(); check();
         clearTimeout(startupTimer);
         state = 'open';
-        timer = setInterval(inspect, 8);
+        if (lifecycle) watchLifecycle().catch(fail);
+        else timer = setInterval(inspect, 8);
 
         const requestRevision = () => {
             if (!runtime || requestExports.some(name => typeof runtime[name] !== 'function')) return 0;

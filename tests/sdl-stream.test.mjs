@@ -101,6 +101,46 @@ test('SDL stream exposes the selected application command line while loading its
     }
 });
 
+test('SDL lifecycle notifications wake startup and asynchronous drain', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
+    const f = fixture({shared: true});
+    const address = 2048, lifecycle = new Int32Array(f.runtime.HEAPU8.buffer, address, 1);
+    f.runtime._crisp_sdl_stream_lifecycle_address = () => address;
+    let ready = false, starting, draining;
+    const checkedReady = new Promise(resolve => { starting = resolve; });
+    const requestedClose = new Promise(resolve => { draining = resolve; });
+    f.runtime._crisp_sdl_stream_is_ready = () => { starting(); return Number(ready); };
+    f.runtime._crisp_sdl_stream_close = () => { draining(); };
+    const notify = () => {
+        Atomics.add(lifecycle, 0, 1);
+        assert.equal(Atomics.notify(lifecycle, 0, 1), 1);
+    };
+    const opening = createSDLStream(f.options);
+    await checkedReady;
+    ready = true;
+    notify();
+    const stream = await opening;
+    await stream.write(Uint8Array.of(0, 255));
+    const closing = stream.close();
+    await requestedClose;
+    f.finish();
+    notify();
+    assert.deepEqual([...(await closing).output], [0, 255]);
+    await stream.dispose();
+});
+
+test('SDL lifecycle reports capture overflow while idle', {skip: typeof Atomics.waitAsync !== 'function'}, async () => {
+    const f = fixture({shared: true});
+    const address = 2048, lifecycle = new Int32Array(f.runtime.HEAPU8.buffer, address, 1);
+    f.runtime._crisp_sdl_stream_lifecycle_address = () => address;
+    const stream = await createSDLStream(f.options);
+    f.overflow();
+    Atomics.add(lifecycle, 0, 1);
+    assert.equal(Atomics.notify(lifecycle, 0, 1), 1);
+    await assert.rejects(stream.closed, {code: 'capture-limit'});
+    assert.equal(f.terminated, 1);
+    await stream.dispose();
+});
+
 test('live SDL snapshots typed-array subviews and serializes concurrent binary writes', async () => {
     const f = fixture(), stream = await createSDLStream(f.options);
     assert.equal(f.runtime.ENV.CRISP_BASIC_VDU_STREAM, '1');

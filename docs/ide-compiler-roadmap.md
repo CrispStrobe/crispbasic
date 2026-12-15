@@ -473,6 +473,15 @@ headless Chromium runs, staging calls fell from 371 and 450 to 20 in
 each run, which is two calls per draw. Median draw time went from
 588 to 496 ms in one pair and from 581 to 696 ms in the other.
 
+Browser streams can also wait for lifecycle notifications. The renderer
+signals when it is ready, finishes, or exceeds the optional byte-capture
+limit. Startup keeps its deadline. Older packs and browsers without
+asynchronous atomic waits still use the timer. The `--lifecycle` replay
+counts status reads while idle and then checks that the stream drains
+and closes successfully. In headless Chromium, the older pack made 90
+status reads over 750 ms of idle time. The notification-enabled pack
+made zero, and both streams drained and closed with exit code zero.
+
 The `--toolbar` replay measures the frame drawn on mouse hover over File
 and Run and after the pointer moves away. The toolbar redraw uses one
 viewport height for the bitmap and all its button overlays. Previously

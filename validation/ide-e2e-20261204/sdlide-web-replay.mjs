@@ -10,7 +10,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
-    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring'];
+    '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -160,7 +160,7 @@ function displayProfile(report) {
         return element;
     }));
 }
-window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe}) => {
+window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, burstProbe, lifecycleProbe}) => {
     const workspace = {'demo.bbc': Uint8Array.from(saved)};
     if (tailProgram) workspace['tail.bbc'] = Uint8Array.from(tailProgram);
     for (const name of ['SDLIDE.bmp', 'SDLIDEdark.bmp']) workspace[name] = await binary('/' + name);
@@ -185,7 +185,7 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
             prepared ? {...program, program: prepared.program} : program, prepared?.environment);
         if (prepared) disconnect = bridge.connect(runtime, {profiling});
     }
-    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0;
+    let stagingCalls = 0, blockedWrites = 0, waitsArmed = 0, lifecycleChecks = 0;
     const stream = await createSDLStream({
         canvas, workspace, commandLine: useChooser ? '' : 'demo.bbc', startupTimeoutMs: 45000,
         mainScriptUrlOrBlob: location.origin + '/runtime.js',
@@ -216,6 +216,13 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
                     return address;
                 };
             }
+            if (lifecycleProbe) {
+                const finished = module._crisp_sdl_finished;
+                module._crisp_sdl_finished = () => {
+                    lifecycleChecks++;
+                    return finished();
+                };
+            }
             return module;
         },
         onRun(program) {
@@ -233,6 +240,14 @@ window.start = async ({saved, useChooser, debug, profile, tailProgram, probe, bu
     });
     if (probe) {
         window.stop = () => stream.dispose();
+        window.probeLifecycle = async () => {
+            lifecycleChecks = 0;
+            const start = performance.now();
+            await new Promise(resolve => setTimeout(resolve, 750));
+            const idle = {ms: performance.now() - start, checks: lifecycleChecks, state: stream.state};
+            const {exitCode} = await stream.close();
+            return {idle, exitCode, finalState: stream.state};
+        };
         window.displayCLI = async command => {
             const start = performance.now();
             const [status] = await stream.request(GRAPHICS_OPERATIONS.OS_COMMAND, new TextEncoder().encode(command));
@@ -892,6 +907,23 @@ async function replayBurst(plotsPerSample) {
     }
 }
 
+async function replayLifecycle() {
+    const page = await browser.newPage({viewport: {width: 1100, height: 840}});
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        await page.evaluate(saved => window.start({saved, probe: true, lifecycleProbe: true}), program('SDLIDE RUN OK'));
+        const result = await page.evaluate(() => window.probeLifecycle());
+        assert.equal(result.idle.state, 'open');
+        assert.equal(result.exitCode, 0);
+        assert.equal(result.finalState, 'completed');
+        return result;
+    } finally {
+        try { await page.evaluate(() => window.stop?.()); }
+        finally { await page.close(); }
+    }
+}
+
 async function replayReadback() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -1124,7 +1156,7 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst;
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst, lifecycle;
     if (mode === '--startup-failure') {
         startupFailure = await replayStartupFailure();
         verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
@@ -1146,6 +1178,9 @@ try {
     } else if (mode === '--readback') {
         readback = await replayReadback();
         verified = ['Idle and ordered TINT, POINT and screen GET, including UTF-8'];
+    } else if (mode === '--lifecycle') {
+        lifecycle = await replayLifecycle();
+        verified = ['Idle SDL stream lifecycle checks and normal end-of-stream drain'];
     } else if (mode === '--burst' || mode === '--ring') {
         burst = await replayBurst(mode === '--ring' ? 16384 : 2048);
         verified = [`Ordered TINT after ${burst.plotsPerSample} VDU plots`];
@@ -1167,7 +1202,8 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure, caret, readback, burst,
+        lifecycle}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();

@@ -81,11 +81,16 @@ static uint32_t crisp_request_length;
 static uint32_t crisp_request_state, crisp_request_operation, crisp_request_boundary;
 static uint32_t crisp_stream_signal;
 static uint32_t crisp_stream_space_waiter;
+static uint32_t crisp_stream_lifecycle;
 enum { CRISP_STREAM_SPACE_WAKE_STRIDE = 1024 };
 static uint32_t crisp_refresh_signal;
 static void crisp_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);
+}
+static void crisp_publish_stream_lifecycle(void) {
+    __atomic_add_fetch(&crisp_stream_lifecycle, 1, __ATOMIC_RELEASE);
+    emscripten_futex_wake(&crisp_stream_lifecycle, 1);
 }
 static void crisp_wake_stream_writer(void) {
     if (__atomic_load_n(&crisp_stream_space_waiter, __ATOMIC_SEQ_CST)) {
@@ -829,7 +834,8 @@ void crisp_sdl_capture(unsigned char byte) {
     if (!crisp_capture_enabled) return;
     uint32_t length = __atomic_load_n(&crisp_capture_length, __ATOMIC_RELAXED);
     if (length == CRISP_SDL_CAPTURE_LIMIT) {
-        __atomic_store_n(&crisp_capture_overflow, 1, __ATOMIC_RELEASE);
+        if (!__atomic_exchange_n(&crisp_capture_overflow, 1, __ATOMIC_ACQ_REL))
+            crisp_publish_stream_lifecycle();
         return;
     }
     crisp_capture[length] = byte;
@@ -839,6 +845,7 @@ void crisp_sdl_capture(unsigned char byte) {
 void crisp_sdl_complete(int32_t code) {
     crisp_exit_code = code;
     __atomic_store_n(&crisp_finished, 1, __ATOMIC_RELEASE);
+    crisp_publish_stream_lifecycle();
 }
 
 void crisp_sdl_input_ready(void) {
@@ -901,6 +908,7 @@ int crisp_sdl_stream_run(void) {
     crisp_dispatch_thread = SDL_ThreadID();
     __atomic_store_n(&crisp_dispatch_active, 1, __ATOMIC_RELEASE);
     __atomic_store_n(&crisp_stream_ready, 1, __ATOMIC_RELEASE);
+    crisp_publish_stream_lifecycle();
     for (;;) {
         // Snapshot before checking for work. A submission racing the wait
         // changes the signal, even if it wakes before we go to sleep.
@@ -1079,6 +1087,9 @@ EMSCRIPTEN_KEEPALIVE unsigned char *crisp_sdl_stream_buffer(void) { return crisp
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_capacity(void) { return CRISP_SDL_STREAM_CAPACITY; }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_is_ready(void) {
     return __atomic_load_n(&crisp_stream_ready, __ATOMIC_ACQUIRE);
+}
+EMSCRIPTEN_KEEPALIVE uint32_t *crisp_sdl_stream_lifecycle_address(void) {
+    return &crisp_stream_lifecycle;
 }
 EMSCRIPTEN_KEEPALIVE uint32_t crisp_sdl_stream_write_slice(uint32_t start, uint32_t length) {
     if (__atomic_load_n(&crisp_chain_pending, __ATOMIC_ACQUIRE)) return 0;
