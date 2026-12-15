@@ -34,6 +34,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Let browser SDL nonblocking `INKEY` polls return while the GUI
   finishes applying earlier drawing.
 - Read the browser SDLIDE viewport height once per toolbar redraw.
+- Return browser SDL initialization failures to the application without a
+  modal dialog, preserving the original error through renderer cleanup.
 - Add opt-in pause, step, continue and stop controls to the browser SDL
   interpreter. The SDLIDE browser host connects these controls to the
   editor, including Step Over and Run to Cursor.

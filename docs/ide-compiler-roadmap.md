@@ -440,6 +440,10 @@ node validation/ide-e2e-20261204/sdlide-web-replay.mjs \
   sdlide.wasm "$CRISP_BASIC_SDL_WEB_PACK" "$BBCSDL_CHECKOUT"
 ```
 
+Add `--startup-failure` to run with WebGL disabled and check that SDL
+returns the renderer initialization error to the page without opening
+a modal dialog.
+
 The pinned SDL interpreter and both compiled WASM targets agree on the
 94-byte dialog format and its allocation lifetime. A shorter view rebound
 through `PROC_setptr(RETURN d{}, p%%)` updates the same record as the

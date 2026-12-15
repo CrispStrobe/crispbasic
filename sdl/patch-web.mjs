@@ -326,7 +326,15 @@ TTF_Font *openfont_ (char *filename, int sizestyle)
         replace('\t"B2D_GetProcAddress",\n', '');
         replace('\tB2D_GetProcAddress,\n', '');
     }
-    const source = result();
+    let source = result();
+    if (path === 'src/bbcsdl.c') {
+        // Report the reason before shutdown can emit unrelated diagnostics.
+        // The browser application owns how the error appears on the page.
+        const message = /SDL_ShowSimpleMessageBox\(SDL_MESSAGEBOX_ERROR,\s*szVersion, ([^\n]+), NULL\) ;/g;
+        if ([...source.matchAll(message)].length !== 9)
+            throw new Error(`${path}: SDL web startup diagnostics no longer match`);
+        source = source.replaceAll(message, 'fprintf(stderr, "CrispBASIC SDL startup: %s\\n", $1);');
+    }
     return source === original ? original :
         '/* Modified by CrispBASIC: sdl/patch-web.mjs; original notice follows. */\n' + source;
 }

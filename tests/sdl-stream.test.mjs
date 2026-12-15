@@ -168,6 +168,17 @@ test('live SDL refuses an old runtime, lack of isolation and invalid API values'
     await assert.rejects(stream.closed, SDLStreamError);
 });
 
+test('live SDL reports the renderer startup failure ahead of later shutdown warnings', async () => {
+    const f = fixture({ready: false});
+    f.runtime._crisp_sdl_startup_failed = () => 1;
+    await assert.rejects(createSDLStream({...f.options, createModule(options) {
+        options.printErr("CrispBASIC SDL startup: Couldn't find matching render driver");
+        options.printErr('Blocking on the main thread is very dangerous');
+        return f.options.createModule(options);
+    }}), {code: 'startup-failed', message: "Couldn't find matching render driver"});
+    assert.ok(f.terminated);
+});
+
 test('live SDL times out startup and releases a late runtime', async () => {
     const f = fixture();
     await assert.rejects(createSDLStream({...f.options, startupTimeoutMs: 5,

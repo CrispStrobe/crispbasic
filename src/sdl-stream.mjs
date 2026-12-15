@@ -9,6 +9,7 @@ import {copyWorkspace, workspaceChanges as copyWorkspaceChanges, workspaceProgra
 const SDL_MAILBOX_REVISIONS = new Set([1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
 
 const MAX_QUEUE = 16 * 1024 * 1024;
+const STARTUP_DIAGNOSTIC = 'CrispBASIC SDL startup: ';
 const delay = () => new Promise(resolve => setTimeout(resolve, 2));
 const requiredExports = ['_crisp_sdl_stream_buffer', '_crisp_sdl_stream_capacity',
     '_crisp_sdl_stream_is_ready', '_crisp_sdl_stream_write', '_crisp_sdl_stream_close',
@@ -72,7 +73,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     const wasm = wasmBinary === undefined ? undefined : Uint8Array.from(byteView(wasmBinary));
     const files = workspace === undefined ? undefined : Object.entries(copyWorkspace(workspace));
 
-    let runtime, state = 'starting', problem, timer, startupTimer, closing;
+    let runtime, state = 'starting', problem, timer, startupTimer, closing, startupDiagnostic;
     let producerEnded = false;
     const checkProducer = () => {
         if (producerEnded) throw error('closed', 'The SDL stream producer has handed off to a BASIC program');
@@ -95,7 +96,10 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
     startupFailure.catch(() => {});
     const terminal = () => ['completed', 'failed', 'cancelled', 'disposed'].includes(state);
     const diagnostics = value => {
-        if (messages.length < 64) messages.push(String(value).slice(0, 2048));
+        const message = String(value).slice(0, 2048);
+        if (message.startsWith(STARTUP_DIAGNOSTIC))
+            startupDiagnostic = message.slice(STARTUP_DIAGNOSTIC.length);
+        if (messages.length < 64) messages.push(message);
     };
     const resumeAudio = () => {
         if (audioContext?.state === 'suspended') {
@@ -165,7 +169,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         if (!runtime || terminal()) return;
         try {
             if (runtime._crisp_sdl_startup_failed()) {
-                fail(error('startup-failed', messages.at(-1) || 'SDL runtime initialization failed'));
+                fail(error('startup-failed', startupDiagnostic || messages.at(-1) || 'SDL runtime initialization failed'));
             } else if (runtime._crisp_sdl_output_overflow()) {
                 fail(error('capture-limit', 'Optional SDL byte capture exceeded 16 MiB; use capture: false for an unbounded stream'));
             } else if (runtime._crisp_sdl_finished()) {

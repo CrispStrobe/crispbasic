@@ -9,7 +9,8 @@ import {isAbsolute, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
-const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli', '--inkey', '--toolbar'];
+const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
+    '--inkey', '--toolbar', '--startup-failure'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -387,7 +388,8 @@ const {chromium} = await import(playwright && isAbsolute(playwright) ?
     pathToFileURL(playwright).href : playwright || 'playwright');
 const executablePath = process.env.CRISP_BASIC_CHROMIUM || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
 const browser = await chromium.launch({headless: true, executablePath,
-    args: ['--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+    args: ['--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+        ...(mode === '--startup-failure' ? ['--disable-webgl'] : [])]});
 function program(text) {
     const line = Buffer.from(' "' + text + '"', 'ascii');
     return [...Buffer.concat([Buffer.of(line.length + 5, 10, 0, 0xf1), line,
@@ -763,6 +765,28 @@ async function replayMouse() {
     }
 }
 
+async function replayStartupFailure() {
+    const page = await browser.newPage();
+    const dialogs = [];
+    page.on('dialog', async dialog => {
+        dialogs.push(dialog.message());
+        await dialog.dismiss();
+    });
+    try {
+        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.waitForFunction(() => typeof window.start === 'function', undefined, {timeout: 10000});
+        const failure = await page.evaluate(async saved => {
+            try { await window.start({saved, probe: true}); }
+            catch (error) { return {code: error.code, message: error.message}; }
+            await window.stop();
+        }, program('SDLIDE RUN OK'));
+        assert.deepEqual(dialogs, [], 'startup failure does not show a modal dialog');
+        assert.equal(failure?.code, 'startup-failed');
+        assert.match(failure.message, /render driver|WebGL/i);
+        return failure;
+    } finally { await page.close(); }
+}
+
 async function replayToolbar() {
     const page = await browser.newPage({viewport: {width: 1100, height: 840}});
     const errors = [];
@@ -888,8 +912,11 @@ try {
         server.once('error', fail);
         server.listen(0, '127.0.0.1', ok);
     });
-    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar;
-    if (mode === '--toolbar') {
+    let verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure;
+    if (mode === '--startup-failure') {
+        startupFailure = await replayStartupFailure();
+        verified = ['SDLIDE graphics initialization reports the SDL error without a dialog'];
+    } else if (mode === '--toolbar') {
         toolbar = await replayToolbar();
         verified = ['File and Run toolbar hover highlights and restored background'];
     } else if (mode === '--inkey') {
@@ -919,7 +946,7 @@ try {
     }
     console.log(JSON.stringify({browser: browser.version(), applicationSha256: sha256(app),
         runtimeSha256: receipt.files.find(file => file.path === receipt.wasm).sha256,
-        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar}, null, 2));
+        verified, positions, profile, menus, mouse, displayCLI, inkey, toolbar, startupFailure}, null, 2));
 } finally {
     await browser.close();
     server.closeAllConnections();
