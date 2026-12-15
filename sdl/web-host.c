@@ -89,6 +89,9 @@ static uint32_t crisp_refresh_signal;
 static uint32_t crisp_event_room_signal;
 static uint32_t crisp_event_ack_signal;
 static uint32_t crisp_foreground_signal;
+uint32_t *crisp_sdl_stream_signal_address(void) {
+    return &crisp_stream_signal;
+}
 void crisp_sdl_wake_stream(void) {
     __atomic_add_fetch(&crisp_stream_signal, 1, __ATOMIC_RELEASE);
     emscripten_futex_wake(&crisp_stream_signal, 1);

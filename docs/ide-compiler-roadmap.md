@@ -623,6 +623,11 @@ statement, 2 for continue, 3 for single-step, 4 for stop, or 5 to run until
 the statement offset falls within the half-open `[start, end)` range. It
 returns 1 when it accepts the command and 0 otherwise.
 
+A paused browser debug child waits on the interpreter's wake signal.
+Debugger commands, physical Escape and shutdown wake that wait. The
+`--debug-escape` replay sends Escape to the paused child and checks its
+exit code and output.
+
 An SDLIDE browser host can import `createSDLIDEWebDebugger` and
 `prepareSDLIDEDebugProgram` from `@crispstrobe/crispbasic/sdlide/web-debug`. Pass
 `bridge.editorOptions` from the created bridge into the compiled WASM editor

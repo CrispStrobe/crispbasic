@@ -9,6 +9,7 @@ static int32_t debug_range_start, debug_range_end, pending_range_start, pending_
 static int32_t debug_bootstrap_offset, debug_initial_page = -1;
 static int debug_step, debug_entered;
 int crisp_web_debug_active;
+extern uint32_t *crisp_sdl_stream_signal_address(void);
 extern void crisp_web_debug_snapshot_variables(void);
 #include "web-profile.h"
 
@@ -99,8 +100,11 @@ void crisp_web_debug_statement(void)
     flags &= ~PAUSE;
     crisp_web_debug_snapshot_variables();
     __atomic_store_n(&debug_state, DEBUG_PAUSED, __ATOMIC_RELEASE);
+    uint32_t *const signal = crisp_sdl_stream_signal_address();
     for (;;) {
-        crisp_web_debug_check_stop();
+        /* Escape, shutdown and debugger commands can arrive before we park. */
+        const uint32_t generation = __atomic_load_n(signal, __ATOMIC_ACQUIRE);
+        trap();
         const uint32_t command = __atomic_load_n(&debug_command, __ATOMIC_ACQUIRE);
         if (command == DEBUG_CONTINUE || command == DEBUG_STEP || command == DEBUG_RUN_TO_RANGE) {
             debug_step = command == DEBUG_STEP;
@@ -114,15 +118,14 @@ void crisp_web_debug_statement(void)
         }
         // A pause sent as TRACE STEP fired is already satisfied.
         if (command == DEBUG_PAUSE) __atomic_store_n(&debug_command, 0, __ATOMIC_RELEASE);
-        emscripten_futex_wait(&debug_command, 0, 10);
-        trap();
+        emscripten_futex_wait(signal, generation, INFINITY);
     }
 }
 
 void crisp_web_debug_shutdown(void)
 {
     __atomic_store_n(&debug_shutdown, 1, __ATOMIC_RELEASE);
-    emscripten_futex_wake(&debug_command, 1);
+    crisp_sdl_wake_stream();
 }
 
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start, int32_t end)
@@ -144,7 +147,7 @@ EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start
     pending_range_start = start;
     pending_range_end = end;
     __atomic_store_n(&debug_command, command, __ATOMIC_RELEASE);
-    emscripten_futex_wake(&debug_command, 1);
+    crisp_sdl_wake_stream();
     return 1;
 }
 

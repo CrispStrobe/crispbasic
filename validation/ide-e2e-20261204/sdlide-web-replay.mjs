@@ -11,7 +11,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const [application, runtimeDirectory, checkout, mode] = process.argv.slice(2);
 const modes = ['--debug', '--profile', '--menus', '--menus-baseline', '--menus-backdrop', '--mouse', '--display-cli',
     '--inkey', '--toolbar', '--startup-failure', '--caret', '--readback', '--burst', '--ring', '--lifecycle', '--idle-escape',
-    '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop'];
+    '--key-wait', '--wait', '--foreground', '--write-wait', '--debug-startup-stop', '--debug-escape'];
 assert.ok(application && runtimeDirectory && checkout && (!mode || modes.includes(mode)),
     'Usage: node sdlide-web-replay.mjs SDLIDE.wasm SDL_WEB_PACK BBCSDL_CHECKOUT [' + modes.join('|') + ']');
 const root = fileURLToPath(new URL('../..', import.meta.url));
@@ -20,7 +20,7 @@ const lock = JSON.parse(await readFile(join(root, 'ide/upstream.lock.json'), 'ut
 const receipt = JSON.parse(await readFile(join(runtimeDirectory, 'build.json'), 'utf8'));
 assert.equal(receipt.upstreamCommit, lock.bbcSDL.commit);
 assert.ok(receipt.capabilities.compiledGraphics.revision >= 25);
-if (mode === '--debug' || mode === '--debug-startup-stop') assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
+if (mode?.startsWith('--debug')) assert.ok(receipt.capabilities.interpreterDebug?.version >= 4);
 if (mode === '--profile') assert.equal(receipt.capabilities.interpreterProfile?.version, 1);
 if (mode === '--menus-backdrop') assert.equal(receipt.capabilities.compiledGraphics.vduBackdropOperation, 92);
 const app = await readFile(application);
@@ -41,7 +41,7 @@ for (const [folder, files] of [
         routes.set('/' + name, ['application/octet-stream', bytes]);
     }
 }
-const child = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas"></canvas>
+const child = `<!doctype html><link rel="icon" href="data:,"><canvas id="canvas" tabindex="0"></canvas>
 <script src="/runtime.js"></script><script>
 let runtime;
 window.runBasic = async ({path, program, workspace}, environment) => {
@@ -682,7 +682,7 @@ async function selectRunMenu(page, mnemonic) {
     await page.keyboard.press(mnemonic, {delay: 140});
 }
 
-async function replayDebugger({runToCursor = false, stopBeforeConnect = false} = {}) {
+async function replayDebugger({runToCursor = false, stopBeforeConnect = false, escapeWhilePaused = false} = {}) {
     const page = await browser.newPage({viewport: {width: 1340, height: 840}});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -761,6 +761,16 @@ async function replayDebugger({runToCursor = false, stopBeforeConnect = false} =
         }, start, {timeout: 30000});
         await selectRunMenu(page, 'd');
         const entry = await paused('before\r\n');
+        if (escapeWhilePaused) {
+            await page.frameLocator('iframe').locator('#canvas').focus();
+            await page.keyboard.press('Escape');
+            await ready(() => window.failure || window.childResult());
+            const result = await page.evaluate(() => window.childResult());
+            assert.equal(result.exitCode, 17);
+            assert.match(result.output, /^before\r\n.*Escape/s);
+            assert.deepEqual(errors, [], 'no browser page errors');
+            return {entry, ...result};
+        }
         if (stopBeforeConnect) {
             await ready(() => window.failure || window.finishDebugLaunch);
             await page.evaluate(() => window.finishDebugLaunch());
@@ -1422,6 +1432,9 @@ try {
     } else if (mode === '--profile') {
         profile = await replayProfiler();
         verified = ['Profile Program via the Run menu, per-line counts and timing, CHAIN time reported separately'];
+    } else if (mode === '--debug-escape') {
+        positions = {escape: await replayDebugger({escapeWhilePaused: true})};
+        verified = ['Physical Escape wakes and exits a paused debug child'];
     } else if (mode === '--debug-startup-stop') {
         positions = {startupStop: await replayDebugger({stopBeforeConnect: true})};
         verified = ['Stop posted before the running child connects to the debugger mailbox'];
