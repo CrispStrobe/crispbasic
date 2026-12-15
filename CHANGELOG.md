@@ -9,6 +9,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Dispose a cancelled browser SDL renderer once, including when a Run
+  provider requests disposal during cancellation.
 - Bound browser SDL cancellation subscriptions during startup and across
   child launches and URL requests.
 - Wake the SDLIDE browser debugger when the editor posts a command.

@@ -207,7 +207,8 @@ function trackSDLResources() {
         begin(canvas) {
             // Take the baseline inside the factory, after Playwright installs
             // its own input handlers for the start-button click.
-            const attempt = {canvas, workerStart: workers.length, listenerStart: listeners.length, module: null};
+            const attempt = {canvas, workerStart: workers.length, listenerStart: listeners.length,
+                module: null, stopCalls: 0, disposeCalls: 0};
             attempts.push(attempt);
             return attempt;
         },
@@ -222,6 +223,7 @@ function trackSDLResources() {
                     type: entry.type})),
                 pool: attempt.module ? {running: attempt.module.PThread.runningWorkers.length,
                     unused: attempt.module.PThread.unusedWorkers.length} : null,
+                stopCalls: attempt.stopCalls, disposeCalls: attempt.disposeCalls,
                 canvas: [attempt.canvas.width, attempt.canvas.height]
             };
         }
@@ -241,7 +243,13 @@ async function open(t, reference = false, tracking = false) {
         const factory = window.createCrispBasicSDL;
         window.createCrispBasicSDL = options => {
             const attempt = sdlResources.begin(options.canvas);
-            return Promise.resolve(factory(options)).then(module => { attempt.module = module; return module; });
+            return Promise.resolve(factory(options)).then(module => {
+                attempt.module = module;
+                const stop = module._crisp_sdl_stop, dispose = module._crisp_sdl_dispose;
+                module._crisp_sdl_stop = () => { attempt.stopCalls++; return stop(); };
+                module._crisp_sdl_dispose = () => { attempt.disposeCalls++; return dispose(); };
+                return module;
+            });
         };
     });
     await page.locator('#start').click();
@@ -371,6 +379,8 @@ verify('empty EOF, blocked writes and startup cancellation release SDL resources
         if (initialized) {
             assert.deepEqual(snapshot.pool, {running: 0, unused: 0}, label + ' emptied the pthread pool');
             assert.deepEqual(snapshot.canvas, [0, 0], label + ' destroyed the SDL display');
+            assert.equal(snapshot.stopCalls, 1, label + ' stopped the renderer once');
+            assert.equal(snapshot.disposeCalls, 1, label + ' disposed the renderer once');
         }
     };
     const empty = await bounded(page.evaluate(async () => {
@@ -386,6 +396,7 @@ verify('empty EOF, blocked writes and startup cancellation release SDL resources
     assert.ok(empty.afterClose.canvas.every(size => size > 0), 'close retains the canvas until disposal');
     assert.ok(empty.afterClose.workerTerminated.some(terminated => !terminated), 'close retains display workers');
     assert.ok(empty.afterClose.listeners.length > 0, 'close retains display event handlers');
+    assert.equal(empty.afterClose.stopCalls + empty.afterClose.disposeCalls, 0, 'close retains the renderer');
     released(empty.afterDispose, 'Completed stream disposal');
 
     const customDisplay = await bounded(page.evaluate(async () => {

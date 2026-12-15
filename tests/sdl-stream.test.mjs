@@ -326,6 +326,8 @@ test('live SDL cancellation keeps byte snapshots after disposal and repeated dis
     await stream.dispose();
     await stream.dispose();
     assert.equal(stream.state, 'disposed');
+    assert.equal(f.stops, 1);
+    assert.deepEqual(f.lifetime, ['dispose', 'terminate']);
     assert.deepEqual([...stream.output], [0, 26, 255]);
 });
 
@@ -385,6 +387,7 @@ test('disposing the editor aborts a pending browser launch and releases the orde
     let started;
     const entered = new Promise(resolve => { started = resolve; });
     const stream = await createSDLStream({...f.options, onRun(program, {signal}) {
+        signal.addEventListener('abort', () => { void stream.dispose(); }, {once: true});
         started({program, signal});
         return new Promise(() => {});
     }});
@@ -403,6 +406,7 @@ test('disposing the editor aborts a pending browser launch and releases the orde
     assert.equal(signal.aborted, true);
     assert.equal(stream.queuedRequests, 0);
     assert.deepEqual(f.calls, []);
+    assert.deepEqual(f.lifetime, ['dispose', 'terminate']);
 });
 
 test('startup retries and repeated host requests keep cancellation subscriptions bounded', async t => {

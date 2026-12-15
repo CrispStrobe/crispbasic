@@ -129,16 +129,18 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         if (transportWaiter) Atomics.notify(transportWaiter, 0, 1);
         signal?.removeEventListener('abort', abort);
         if (release) {
+            // A provider can call dispose() from its abort handler.
+            const renderer = runtime;
             hostRequests.abort();
             audioTarget?.removeEventListener('pointerdown', resumeAudio, {capture: true});
             audioTarget?.removeEventListener('keydown', resumeAudio, {capture: true});
             // A completed stream keeps its renderer active to present and
             // maintain the retained canvas. Only disposal stops the main loop.
-            try { runtime?._crisp_sdl_stop?.(); } catch { /* Continue thread cleanup. */ }
+            try { renderer?._crisp_sdl_stop?.(); } catch { /* Continue thread cleanup. */ }
             // SDL must join its own threads before the remaining JS pool is
             // terminated. Its destructor also removes the display resources.
-            try { runtime?._crisp_sdl_dispose?.(); } catch { /* Still terminate after a runtime abort. */ }
-            try { runtime?.PThread?.terminateAllThreads(); } catch { /* Already terminated. */ }
+            try { renderer?._crisp_sdl_dispose?.(); } catch { /* Still terminate after a runtime abort. */ }
+            try { renderer?.PThread?.terminateAllThreads(); } catch { /* Already terminated. */ }
             const ownedAudio = audioContext;
             audioContext = null;
             if (ownedAudio && ownedAudio.state !== 'closed') {
@@ -553,10 +555,11 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 return closing;
             },
             dispose() {
+                const retainedRenderer = state === 'completed';
                 if (!terminal()) abort();
-                shutdown();
-                runtime = null;
                 state = 'disposed';
+                if (retainedRenderer) shutdown();
+                runtime = null;
                 return chain;
             }
         };
