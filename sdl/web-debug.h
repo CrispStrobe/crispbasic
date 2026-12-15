@@ -11,6 +11,7 @@ static int debug_step, debug_entered;
 int crisp_web_debug_active;
 extern uint32_t *crisp_sdl_stream_signal_address(void);
 extern void crisp_web_wake_foreground(void);
+extern void crisp_web_notify_refresh(void);
 extern void crisp_web_debug_snapshot_variables(void);
 #include "web-profile.h"
 
@@ -128,6 +129,7 @@ void crisp_web_debug_shutdown(void)
     __atomic_store_n(&debug_shutdown, 1, __ATOMIC_RELEASE);
     crisp_sdl_wake_stream();
     crisp_web_wake_foreground();
+    crisp_web_notify_refresh();
 }
 
 EMSCRIPTEN_KEEPALIVE int crisp_sdl_debug_command(uint32_t command, int32_t start, int32_t end)

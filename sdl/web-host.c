@@ -522,6 +522,7 @@ void crisp_web_wait_refresh(void) {
     for (;;) {
         const uint32_t signal = __atomic_load_n(&crisp_refresh_signal, __ATOMIC_ACQUIRE);
         crisp_sdl_stream_check_cancelled();
+        crisp_web_debug_check_stop();
         if (!(__atomic_load_n(refresh, __ATOMIC_ACQUIRE) & 1)) return;
         // Service the queued callbacks that SDL_Delay processes on this worker.
         emscripten_current_thread_process_queued_calls();

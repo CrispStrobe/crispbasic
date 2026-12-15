@@ -13,6 +13,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Preserve commands posted while an SDLIDE debug child starts.
 - Wake paused browser debug children on commands, Escape, or shutdown.
 - Let Stop end a browser debug child while it waits for the foreground.
+- Let Stop interrupt a browser debug child waiting for an explicit refresh.
 - Transfer live compiled WASM output from the worker without cloning the
   message payload, preserving independent byte snapshots for callbacks and
   final results.

@@ -630,6 +630,8 @@ exit code and output.
 Stop also wakes a debug child waiting for the foreground. The
 `--debug-background-stop` replay checks that the interpreter finishes
 while the renderer is still backgrounded.
+Stop also releases an explicit refresh wait after SDL has accepted the
+frame request. The renderer can finish presenting the frame independently.
 
 An SDLIDE browser host can import `createSDLIDEWebDebugger` and
 `prepareSDLIDEDebugProgram` from `@crispstrobe/crispbasic/sdlide/web-debug`. Pass
