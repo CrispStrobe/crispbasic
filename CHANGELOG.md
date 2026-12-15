@@ -12,6 +12,8 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 - Transfer live compiled WASM output from the worker without cloning the
   message payload, preserving independent byte snapshots for callbacks and
   final results.
+- Retry a browser VDU write immediately when the renderer has already
+  freed buffer space by the time the writer tries to wait.
 - Generate smaller C functions for large WASM error-handling frames. Statement
   groups and branch conditions run in separate helpers. BASIC jump targets
   and error checkpoints stay in their original frame, reducing the work LLVM

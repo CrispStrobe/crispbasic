@@ -687,6 +687,49 @@ test('a full SDL stream waits for space or a renderer exit notification', {
     }
 });
 
+test('a write retries before the next timer when the renderer already made room', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async () => {
+    const f = fixture({accept: false, shared: true}), stream = await createSDLStream(f.options);
+    let timer;
+    try {
+        const timerFired = new Promise(resolve => {
+            f.runtime._crisp_sdl_stream_wait_space = () => {
+                f.resume();
+                timer = setTimeout(() => resolve(true), 0);
+                return 0;
+            };
+        });
+        const writing = stream.write(Uint8Array.of(0, 7, 255));
+        assert.equal(await Promise.race([timerFired, writing.then(() => false)]), false);
+        assert.deepEqual([...(await stream.close()).output], [0, 7, 255]);
+    } finally {
+        clearTimeout(timer);
+        await stream.dispose();
+    }
+});
+
+test('a renderer that keeps declining to arm its space signal still yields to cancellation', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async () => {
+    const f = fixture({accept: false, shared: true});
+    const controller = new AbortController();
+    const stream = await createSDLStream({...f.options, signal: controller.signal});
+    let arms = 0, timer;
+    try {
+        f.runtime._crisp_sdl_stream_wait_space = () => {
+            if (++arms === 1) timer = setTimeout(() => controller.abort(), 0);
+            return 0;
+        };
+        await assert.rejects(stream.write(Uint8Array.of(255)), {code: 'cancelled'});
+        assert.equal(arms, 2);
+        assert.equal(stream.queuedBytes, 0);
+    } finally {
+        clearTimeout(timer);
+        await stream.dispose();
+    }
+});
+
 test('cancelling an active SDL request releases its wait, queued output and full display lifetime', async () => {
     const f = requestFixture({complete: false}), stream = await createSDLStream(f.options);
     const controller = new AbortController();

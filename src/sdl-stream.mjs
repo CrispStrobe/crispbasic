@@ -313,7 +313,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
             const bytes = runtime.HEAPU8;
             if (!(bytes.buffer instanceof SharedArrayBuffer)) return delay();
             const offset = runtime._crisp_sdl_stream_wait_space();
-            if (offset === 0) return delay();
+            if (offset === 0) return undefined;
             if (!Number.isInteger(offset) || offset < 0 || offset % 4 || offset + 4 > bytes.length)
                 throw error('invalid-runtime', 'SDL stream space signal is outside shared memory');
             return waitForTransport(new Int32Array(bytes.buffer, bytes.byteOffset + offset, 1));
@@ -378,7 +378,7 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     check();
                     checkProducer();
                     const supportsSlices = typeof runtime._crisp_sdl_stream_write_slice === 'function';
-                    let stagedOffset = 0, remaining = 0;
+                    let stagedOffset = 0, remaining = 0, retriedWithoutWaiting = false;
                     for (let offset = 0; offset < bytes.length;) {
                         check(); inspect(); check();
                         if (!remaining || !supportsSlices) {
@@ -400,7 +400,17 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                         remaining -= written;
                         offset += written;
                         bytesWritten += written;
-                        if (!written) await waitForWriteSpace();
+                        if (!written) {
+                            const waiting = waitForWriteSpace();
+                            // Space can open between the failed write and arming the wait.
+                            // Retry once before yielding when the runtime gives no wait address.
+                            if (waiting === undefined && !retriedWithoutWaiting) {
+                                retriedWithoutWaiting = true;
+                                continue;
+                            }
+                            await (waiting ?? delay());
+                        }
+                        retriedWithoutWaiting = false;
                     }
                 }).catch(producerFailure)
                     .finally(() => {

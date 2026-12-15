@@ -464,6 +464,12 @@ completion time fell from 765 to 711 ms and from 1,023 to 947 ms. The two
 runs recorded 155–170 full-buffer retries with notifications and 222–236
 with polling.
 
+When the worker frees space between a rejected write and the attempt to
+arm the space signal, the browser retries once in the same turn. It
+yields on repeated reports of available space without a successful
+write. The `--ring` replay counts how often space opens during this
+interval and how often the writer retries immediately.
+
 The browser stages each VDU block once when the runtime supports writing
 from an offset within the staging buffer. After a partial write, the
 producer resumes at the first unpublished byte. Older runtime packs use
