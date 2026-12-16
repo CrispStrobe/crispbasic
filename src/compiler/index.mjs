@@ -808,22 +808,47 @@ function inferFunctionTypes(definitions) {
     const collect = (node, values) => {
         if (!node || typeof node !== 'object') return;
         if (node.kind === 'return') { if (node.value) values.push(node.value); return; }
-        for (const [key, value] of Object.entries(node)) if (key !== 't') collect(value, values);
+        for (const key of Object.keys(node)) if (key !== 't') collect(node[key], values);
     };
-    for (const def of definitions.filter(def => def.name.startsWith('FN'))) {
+    for (const def of definitions) {
+        if (!def.name.startsWith('FN')) continue;
         const values = [];
         collect(def.body, values);
         returns.set(routineKey(def), values);
     }
-    const types = new Map([...returns.keys()].map(name => [name, 0]));
-    let changed;
-    do {
-        changed = false;
-        for (const [name, values] of returns) {
-            const next = values.reduce((result, value) => result | expressionTypes(value, types), 0);
-            if (next !== types.get(name)) { types.set(name, next); changed = true; }
+
+    const dependents = new Map();
+    const recordDependency = (node, caller) => {
+        // Only direct calls and the operands of unary and binary expressions
+        // consult the inferred result types in expressionTypes().
+        if (node.kind === 'call') {
+            const callee = routineKey(node);
+            if (!returns.has(callee)) return;
+            if (!dependents.has(callee)) dependents.set(callee, new Set());
+            dependents.get(callee).add(caller);
+        } else if (node.kind === 'unary') recordDependency(node.value, caller);
+        else if (node.kind === 'binary') {
+            recordDependency(node.left, caller);
+            recordDependency(node.right, caller);
         }
-    } while (changed);
+    };
+    const types = new Map();
+    for (const [name, values] of returns) {
+        types.set(name, 0);
+        for (const value of values) recordDependency(value, name);
+    }
+
+    // Types grow from zero. Revisit only callers whose inputs changed,
+    // including recursive callers. Re-added entries go to the Set's tail.
+    const pending = new Set(returns.keys());
+    for (const name of pending) {
+        pending.delete(name);
+        let next = 0;
+        for (const value of returns.get(name)) next |= expressionTypes(value, types);
+        if (next === types.get(name)) continue;
+        types.set(name, next);
+        for (const caller of dependents.get(name) ?? []) pending.add(caller);
+    }
     return types;
 }
 
