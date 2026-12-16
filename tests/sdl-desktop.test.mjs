@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, mkdir, open, readFile, rename, rm, symlink, unlink, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, open, readFile, readdir, rename, rm, symlink, unlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -263,6 +263,40 @@ test('native SDL detects conflicting archive paths before opening payload files'
     await unlink(join(pack, config.runtime));
     await assert.rejects(bundleSDL('END', options), /Duplicate SDL archive path/);
     assert.equal(await readFile(output, 'utf8'), 'keep');
+});
+test('native SDL detects output aliases before opening payload files', async t => {
+    const {directory, pack, config} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin');
+    await writeFile(asset, 'keep');
+    await unlink(join(pack, config.runtime));
+    await assert.rejects(bundleSDL('END', {
+        filename: join(directory, 'program.bas'), output: asset, overwrite: true,
+        target: 'windows-x64', runtimePack: pack, assets: [{source: asset, path: 'input.bin'}]
+    }), /Bundle output must differ from source, runtime, and asset inputs/);
+    assert.equal(await readFile(asset, 'utf8'), 'keep');
+});
+test('native SDL rechecks output aliases that appear during packaging', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin'), output = join(directory, 'program.exe');
+    const data = Buffer.from('retained input data');
+    await writeFile(asset, data);
+    const handle = await open(asset);
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const read = prototype.read;
+    t.mock.method(prototype, 'read', async function (buffer, offset, length, position) {
+        if (buffer.length === data.length && position === 0) await symlink(asset, output);
+        return read.call(this, buffer, offset, length, position);
+    });
+    await assert.rejects(bundleSDL('END', {
+        filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack, assets: [{source: asset, path: 'input.bin'}]
+    }), /Bundle output must differ from source, runtime, and asset inputs/);
+    assert.deepEqual(await readFile(output), data);
+    assert.deepEqual(await readFile(asset), data);
+    assert.ok(!(await readdir(directory)).some(path => path.includes('.tmp-')));
 });
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{

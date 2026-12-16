@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Check native SDL output aliases before reading payloads and again before publication.
 - Check native SDL archive path conflicts before reading payload files.
 - Resolve native SDL pack inputs once and keep launcher symlinks inside the pack.
 - Use native CRC32 for macOS app ZIPs when Node provides it.
