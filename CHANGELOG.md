@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stream compiled app resource hashes and refuse inputs that change size during verification.
 - Publish bundles from private staging directories and support long native SDL output names.
 - Protect headless bundle inputs and build receipts from output aliases.
 - Check standalone SDL web output aliases before reading payloads and again before publication.

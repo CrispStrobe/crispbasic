@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {access, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, truncate, writeFile} from 'node:fs/promises';
+import {access, cp, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, truncate, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -180,6 +180,42 @@ test('oversized descriptor, source and resource inputs fail from file size witho
     await assert.rejects(prepareCompiledAppProject(fixture.file), {code: 'app-input-limit', field: 'resources[0].source'});
     await truncate(fixture.file, COMPILED_APP_PROJECT_LIMITS.descriptorBytes + 1);
     await assert.rejects(prepareCompiledAppProject(fixture.file), {code: 'app-input-limit', field: 'descriptor'});
+});
+
+test('compiled app resource receipts preserve exact bytes across hash chunks', async t => {
+    const resource = Buffer.alloc(160 * 1024 + 7);
+    resource.write('first chunk');
+    resource.write('end of resource', resource.length - 15);
+    const resources = resourceSpec(resource);
+    const fixture = await workspace(t, {resource, app: descriptor({resources})});
+    const plan = await prepareCompiledAppProject(fixture.file);
+    assert.deepEqual(plan.inputs.resources, [{...resources[0], bytes: resource.length}]);
+});
+
+test('compiled app emission rejects resources that grow or shrink during verification', async t => {
+    const marker = Buffer.from('changing resource');
+    const resource = Buffer.alloc(160 * 1024);
+    marker.copy(resource);
+    const fixture = await workspace(t, {resource, app: descriptor({resources: resourceSpec(resource)})});
+    const path = join(fixture.project, 'assets', 'sample.bin');
+    const output = join(fixture.root, 'build');
+    const handle = await open(path);
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const read = prototype.read;
+    let newSize;
+    t.mock.method(prototype, 'read', async function (buffer, offset, length, position) {
+        const result = await read.call(this, buffer, offset, length, position);
+        if (result.bytesRead >= marker.length && buffer.subarray(offset, offset + marker.length).equals(marker))
+            await truncate(path, newSize);
+        return result;
+    });
+    for (newSize of [resource.length + 1, 80 * 1024]) {
+        await writeFile(path, resource);
+        await assert.rejects(emitCompiledAppProject(fixture.file, output),
+            {code: 'app-input-changed', stage: 'inputs', field: 'resources[0].source'});
+        await assert.rejects(access(output), {code: 'ENOENT'});
+    }
 });
 
 test('malformed JSON, missing entry and directory entries have distinct input refusals', async t => {

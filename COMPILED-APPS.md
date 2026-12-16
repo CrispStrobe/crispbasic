@@ -237,6 +237,7 @@ source it is the editor column. The CLI's JSON identifies the failure stage:
 | `missing-app-capability` | A source requirement is absent from the descriptor |
 | Existing source/compile code | Invalid source encoding, syntax or compiler language boundary |
 | `app-input-unavailable`, `app-resource-integrity`, `app-input-limit` | Missing input, changed resource or preparation budget exceeded |
+| `app-input-changed` | An input grew or shrank while being read |
 | `app-host-unavailable` | Source can be admitted, but no qualified native app host/SDK is available |
 | `app-output-unavailable` | The output directory already exists or could not be written |
 

@@ -15,10 +15,9 @@ export const COMPILED_APP_PROJECT_LIMITS = Object.freeze({
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const failure = (code, message, field) => new CompiledAppError(code, message, {stage: 'inputs', field});
 
-// Open only regular files, cap the bytes actually read (including a file
-// growing after stat), and reject symlinks. Project paths are declared inputs,
-// not a sandbox for executing untrusted native programs.
-async function boundedFile(filename, limit, field) {
+// Read the size observed on the opened regular file. Resource verification
+// needs only the length and digest, so it reuses a single chunk buffer.
+async function boundedFile(filename, limit, field, hashOnly = false) {
     let handle;
     try {
         const info = await lstat(filename);
@@ -28,24 +27,31 @@ async function boundedFile(filename, limit, field) {
         const opened = await handle.stat();
         if (!opened.isFile()) throw failure('invalid-app-input', `${field} must be a regular file`, field);
         if (opened.size > limit) throw failure('app-input-limit', `${field} exceeds ${limit} bytes`, field);
-        const chunks = [];
-        let length = 0;
-        for (;;) {
-            const buffer = Buffer.alloc(Math.min(64 * 1024, limit + 1 - length));
-            const {bytesRead} = await handle.read(buffer, 0, buffer.length, null);
-            if (!bytesRead) break;
-            chunks.push(buffer.subarray(0, bytesRead));
-            length += bytesRead;
-            if (length > limit) throw failure('app-input-limit', `${field} exceeds ${limit} bytes`, field);
+        const size = opened.size;
+        const buffer = Buffer.allocUnsafe(hashOnly ? Math.min(size, 64 * 1024) : size);
+        const hash = hashOnly ? createHash('sha256') : null;
+        const changedSize = () => failure('app-input-changed', `${field} changed size during read`, field);
+        for (let position = 0; position < size;) {
+            const offset = hashOnly ? 0 : position;
+            const length = Math.min(buffer.length - offset, size - position);
+            const {bytesRead} = await handle.read(buffer, offset, length, position);
+            if (!bytesRead) throw changedSize();
+            hash?.update(buffer.subarray(0, bytesRead));
+            position += bytesRead;
         }
-        return Buffer.concat(chunks, length);
+        const {bytesRead} = await handle.read(Buffer.alloc(1), 0, 1, size);
+        if (bytesRead) {
+            if (size === limit) throw failure('app-input-limit', `${field} exceeds ${limit} bytes`, field);
+            throw changedSize();
+        }
+        return hashOnly ? {bytes: size, sha256: hash.digest('hex')} : buffer;
     } catch (error) {
         if (error instanceof CompiledAppError) throw error;
         throw failure('app-input-unavailable', `Cannot read ${field}: ${error.code || error.message}`, field);
     } finally { await handle?.close(); }
 }
 
-async function projectFile(root, relative, limit, field) {
+async function projectFile(root, relative, limit, field, hashOnly) {
     let current = root;
     // Descriptor validation has already rejected absolute paths and . / ..
     // components. Refuse symlink components even when they point into root.
@@ -61,7 +67,7 @@ async function projectFile(root, relative, limit, field) {
     catch (error) { throw failure('app-input-unavailable', `Cannot resolve ${field}: ${error.code || error.message}`, field); }
     if (!isFileWithinDirectory(root, canonical))
         throw failure('invalid-app-input', `${field} escapes the project directory`, field);
-    return boundedFile(canonical, limit, field);
+    return boundedFile(canonical, limit, field, hashOnly);
 }
 
 function utf8(bytes, field) {
@@ -96,14 +102,13 @@ export async function prepareCompiledAppProject(descriptorPath, options = {}) {
     let total = 0;
     for (const resource of descriptor.resources) {
         const index = resourceIndices.get(resource.path);
-        const bytes = await projectFile(root, resource.source,
+        const {bytes, sha256} = await projectFile(root, resource.source,
             Math.min(COMPILED_APP_PROJECT_LIMITS.resourceBytes,
-                COMPILED_APP_PROJECT_LIMITS.totalResourceBytes - total), `resources[${index}].source`);
-        const sha256 = digest(bytes);
+                COMPILED_APP_PROJECT_LIMITS.totalResourceBytes - total), `resources[${index}].source`, true);
         if (sha256 !== resource.sha256)
             throw failure('app-resource-integrity', `SHA-256 mismatch for resource ${resource.path}`, `resources[${index}].sha256`);
-        total += bytes.length;
-        resources.push({...resource, bytes: bytes.length});
+        total += bytes;
+        resources.push({...resource, bytes});
     }
     return {
         ...plan,
