@@ -1530,13 +1530,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         await bounded(reference.evaluate(() => disposeDisplay()), 'CHAIN reference disposal');
 
         const page = await open(t, chainFixture);
-        const malformed = await page.evaluate(async operation => {
+        const replacement = await page.evaluate(async operation => {
+            const fs = module.FS;
+            fs.mkdirTree('/workspace/replaced/nested');
+            fs.writeFile('/workspace/replaced/nested/old', Uint8Array.of(1));
+            fs.writeFile('/workspace/replaced/other', Uint8Array.of(2));
+            fs.mkdirTree('/workspace/retained');
+            fs.writeFile('/workspace/retained/old', Uint8Array.of(3));
+            fs.writeFile('/workspace/expanded', Uint8Array.of(4));
             const name = new TextEncoder().encode('touchide/bad');
             const request = new Uint8Array(125 + name.length);
             request.set(name, 125);
-            return stream.request(operation, request);
+            const reply = await stream.request(operation, request, {workspaceChanges: {
+                files: {replaced: Uint8Array.of(5), 'expanded/new': Uint8Array.of(6)},
+                deleted: ['replaced/nested/old', 'replaced/other', 'retained/old', 'expanded']
+            }});
+            return {reply, replaced: [...fs.readFile('/workspace/replaced')],
+                expanded: [...fs.readFile('/workspace/expanded/new')],
+                retained: fs.readdir('/workspace/retained').sort()};
         }, GRAPHICS_OPERATIONS.WEB_CHAIN);
-        assert.deepEqual(malformed, [189]);
+        assert.deepEqual(replacement, {reply: [189], replaced: [5], expanded: [6], retained: ['.', '..']});
+        record.workspaceReplacement = replacement;
         await page.evaluate(target => run(target, 0, true), target);
         await page.waitForFunction(() => window.finishProducer || window.failure);
         assert.equal(await page.evaluate(() => window.failure), undefined);

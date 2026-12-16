@@ -358,11 +358,23 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     throw error('workspace-path', 'SDL workspace destination is not a regular file');
                 return create || status.exists ? path : null;
             };
+            const updates = Object.entries(changes.files);
             for (const name of changes.deleted) {
                 const path = filePath(name, false);
-                if (path !== null) fs.unlink(path);
+                if (path === null) continue;
+                fs.unlink(path);
+                // The compiled workspace derives directories from file names.
+                // Remove empty renderer directories only for a replacement file.
+                const replacement = updates.find(([destination]) => name.startsWith(destination + '/'));
+                if (!replacement) continue;
+                const destination = '/workspace/' + replacement[0];
+                for (let directory = path.slice(0, path.lastIndexOf('/')); directory.length >= destination.length;
+                    directory = directory.slice(0, directory.lastIndexOf('/'))) {
+                    if (fs.readdir(directory).length !== 2) break; // "." and ".."
+                    fs.rmdir(directory);
+                }
             }
-            for (const [name, bytes] of Object.entries(changes.files))
+            for (const [name, bytes] of updates)
                 fs.writeFile(filePath(name, true), bytes);
         };
 
