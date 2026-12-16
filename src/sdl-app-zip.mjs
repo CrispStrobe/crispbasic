@@ -4,17 +4,22 @@ import {createReadStream} from 'node:fs';
 import {chmod, lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
+import * as zlib from 'node:zlib';
 import {createBundlePathIndex} from './bundle-paths.mjs';
 import {macOSSigningConfiguration, macOSSigningArguments, macOSNotaryArguments,
     runMacOSSigningTool, verifyMacOSDeveloperID} from './sdl-macos-signing.mjs';
-const table = Uint32Array.from({length: 256}, (_, value) => {
-    for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ value >>> 1 : value >>> 1;
-    return value >>> 0;
-});
-function crc32(bytes) {
-    let crc = 0xffffffff;
-    for (const byte of bytes) crc = table[(crc ^ byte) & 255] ^ crc >>> 8;
-    return (crc ^ 0xffffffff) >>> 0;
+const crc32 = zlib.crc32 ?? createCRC32Fallback();
+function createCRC32Fallback() {
+    const table = Uint32Array.from({length: 256}, (_, value) => {
+        for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ value >>> 1 : value >>> 1;
+        return value >>> 0;
+    });
+    return bytes => {
+        let crc = 0xffffffff;
+        for (let index = 0; index < bytes.length; index++)
+            crc = table[(crc ^ bytes[index]) & 255] ^ crc >>> 8;
+        return (crc ^ 0xffffffff) >>> 0;
+    };
 }
 function validateEntries(entries) {
     if (!Array.isArray(entries) || entries.length > 10000) throw new Error('SDL application exceeds ZIP entry limit');

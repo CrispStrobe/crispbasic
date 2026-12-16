@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Use native CRC32 for macOS app ZIPs when Node provides it.
 - Stream macOS app ZIPs to disk and publish signed archives in chunks after verification.
 - Compare macOS signed resources in chunks before and after ZIP extraction.
 - Check macOS app ZIP layout before signing without building an unsigned archive.
