@@ -41,7 +41,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     const outputElement = document.getElementById('output');
     const outputDecoder = new TextDecoder('windows-1252');
     const captureLimit = 16 * 1024 * 1024;
-    const decode = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
+    const decode = text => {
+        if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(text);
+        const binary = atob(text), bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+        return bytes;
+    };
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
     let runtimeInitialized = false, lifecycle, cancelScriptLoad, releaseRequested = false;
@@ -216,12 +221,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
                     throw new Error('SDL startup cancelled');
                 }
                 runtime.FS.mkdirTree('/lib');
-                runtime.FS.writeFile('/program.bas', decode(payload.program));
+                runtime.FS.writeFile('/program.bas', decode(payload.program), {canOwn: true});
                 for (const asset of payload.resources) {
                     const path = '/' + asset.path;
                     const slash = path.lastIndexOf('/');
                     if (slash > 0) runtime.FS.mkdirTree(path.slice(0, slash));
-                    runtime.FS.writeFile(path, decode(asset.data));
+                    runtime.FS.writeFile(path, decode(asset.data), {canOwn: true});
                 }
                 runtime.ENV.CRISP_BASIC_SOURCE = '/program.bas';
                 runtime.ENV.CRISP_BASIC_BATCH = '1';

@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Decode standalone SDL web assets directly to bytes on modern browsers and mount them without another copy.
 - Keep standalone SDL output available to download after a capture read fails.
 - Keep standalone SDL web pages responsive during large keyboard pastes.
 - Keep standalone SDL keyboard writes ordered and release pending input on Stop.

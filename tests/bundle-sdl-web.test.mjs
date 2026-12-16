@@ -125,13 +125,15 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
 });
 
 function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false,
-    outputBytes = [], lifecycle = false, onFactoryReady, loadScript = true, writeKey = () => 1} = {}) {
-    const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
+    outputBytes = [], lifecycle = false, onFactoryReady, loadScript = true, writeKey = () => 1,
+    embedded = {}, nativeDecoder = false} = {}) {
+    const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: [], ...embedded};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
     const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
     const calls = [], decodedLengths = [], urls = [], revoked = [], downloads = [];
     const blobs = new Map(), clicks = new Map();
+    const mounted = new Map(), decodeCalls = [];
     const timeouts = new Map();
     let scriptsRemoved = 0, nextTimeout = 0;
     const callC = (name, value) => {
@@ -152,7 +154,10 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         _crisp_sdl_write_key: byte => writeKey(byte),
         _crisp_sdl_stop: () => { callC('stop'); events.push('stop'); },
         PThread: {terminateAllThreads: () => { threadStops++; events.push('threads'); }},
-        FS: {mkdirTree() {}, writeFile() { if (preRunFailure) throw new Error('test asset failure'); }}, ENV: {}};
+        FS: {mkdirTree() {}, writeFile(path, bytes, options) {
+            if (preRunFailure) throw new Error('test asset failure');
+            mounted.set(path, {bytes: [...bytes], canOwn: options?.canOwn});
+        }}, ENV: {}};
     if (!legacy) module._crisp_sdl_dispose = () => { callC('dispose'); events.push('dispose'); };
     if (signal) {
         module.HEAPU8 = new Uint8Array(signal.buffer);
@@ -176,8 +181,13 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         addEventListener() {}, removeEventListener() {},
         head: {appendChild(script) { if (loadScript) queueMicrotask(() => script.onload?.()); }}};
     const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
+    class PageBytes extends Uint8Array {}
+    PageBytes.fromBase64 = nativeDecoder ? value => {
+        decodeCalls.push('native');
+        return new Uint8Array(Buffer.from(value, 'base64'));
+    } : undefined;
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
-        Uint8Array, Blob, atob, URL: {
+        Uint8Array: PageBytes, Blob, atob(value) { decodeCalls.push('fallback'); return atob(value); }, URL: {
             createObjectURL(blob) { const url = 'blob:runtime-' + urls.length; urls.push(url); blobs.set(url, blob); return url; },
             revokeObjectURL(url) { revoked.push(url); blobs.delete(url); }
         },
@@ -198,6 +208,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             return module;
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
+        mounted, decodeCalls,
         download() { clicks.get('download')(); return downloads.at(-1); },
         get scriptsRemoved() { return scriptsRemoved; },
         get waitingInput() { return timeouts.size; },
@@ -219,6 +230,23 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         failCapture: () => { captureBroken = true; }, abort: message => factoryOptions.onAbort(message),
         get factoryAudio() { return factoryAudio; }, get threadStops() { return threadStops; }};
 }
+
+test('embedded SDL assets keep every byte with native and fallback Base64 decoding', async () => {
+    const bytes = Array.from({length: 256}, (_, index) => index);
+    const data = Buffer.from(bytes).toString('base64');
+    for (const nativeDecoder of [true, false]) {
+        const page = audioPage({embedded: {program: data, resources: [{path: 'data/input.bin', data}]}, nativeDecoder});
+        const completion = page.api.run();
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(page.api.status, 'running');
+        assert.deepEqual(page.decodeCalls, Array(4).fill(nativeDecoder ? 'native' : 'fallback'));
+        for (const path of ['/program.bas', '/data/input.bin']) {
+            assert.deepEqual(page.mounted.get(path), {bytes, canOwn: true});
+        }
+        page.api.stop();
+        assert.equal((await completion).status, 'cancelled');
+    }
+});
 
 test('Start creates and resumes audio before async loading and SDL reuses that owned context', async () => {
     const page = audioPage();
