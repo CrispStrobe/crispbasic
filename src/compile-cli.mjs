@@ -288,6 +288,7 @@ export async function runCompileCli(
                 platformio: values.platformio,
                 emitProject: values['emit-project'],
                 buildDirectory: values['build-dir'],
+                additionalInputs: [filename, ...additionalInputs],
                 timeoutMs
             });
             result = {...result, ...build, status: build.status || 'built', c: cPath};

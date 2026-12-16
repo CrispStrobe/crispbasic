@@ -9,7 +9,7 @@ export async function publishArtifact(destination, {overwrite, checkOutput}, wri
     const staging = await mkdtemp(join(parent, '.crispbasic-output-'));
     const artifact = join(staging, 'artifact');
     try {
-        await writeArtifact(artifact);
+        const result = await writeArtifact(artifact);
         await checkOutput();
         if (overwrite) await rename(artifact, destination);
         else {
@@ -21,5 +21,6 @@ export async function publishArtifact(destination, {overwrite, checkOutput}, wri
                 throw exists;
             }
         }
+        return result;
     } finally { await rm(staging, {recursive: true, force: true}); }
 }

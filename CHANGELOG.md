@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Refuse overlapping compiler output paths before emitting C and hash staged native, Uno and Pico artifacts before publication.
 - Protect compiler input files before publishing generated C and support long output names.
 - Stream compiled app resource hashes and refuse inputs that change size during verification.
 - Publish bundles from private staging directories and support long native SDL output names.

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import fs, {link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -109,4 +111,63 @@ test('C builder still builds an existing build-directory program.c without repla
     const run = spawnSync(output, [], {timeout: 5000});
     assert.ifError(run.error);
     assert.equal(run.status, 0);
+});
+
+test('compiler refuses aliased final artifacts before changing generated C or invoking tools', async t => {
+    const dir = await workspace(t), previous = 'previous output\n';
+    await writeFile(join(dir, 'program.bas'), basic);
+    await writeFile(join(dir, 'out.c'), previous);
+    await link(join(dir, 'out.c'), join(dir, 'out'));
+    const result = spawnSync(process.execPath, [cli, 'compile', 'program.bas', '--output', 'out',
+        '--cc', join(dir, 'missing-compiler'), '--json'], {cwd: dir, encoding: 'utf8', timeout: 30000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout || result.stderr);
+    assert.match(JSON.parse(result.stdout).error.message, /Compiler output paths must be distinct/);
+    assert.equal(await readFile(join(dir, 'out.c'), 'utf8'), previous);
+    assert.equal(await readFile(join(dir, 'out'), 'utf8'), previous);
+
+    const hex = join(dir, 'board.hex'), elf = join(dir, 'board.elf');
+    await writeFile(hex, previous);
+    await link(hex, elf);
+    await assert.rejects(buildCompiledC({sourcePath: join(dir, 'out.c'), target: 'uno', output: hex,
+        cc: join(dir, 'missing-compiler')}), /Compiler output paths must be distinct/);
+    assert.equal(await readFile(hex, 'utf8'), previous);
+    assert.equal(await readFile(elf, 'utf8'), previous);
+});
+
+test('native binary publication supports a long output basename', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'source.c'), output = join(dir, 'a'.repeat(240));
+    await writeFile(sourcePath, c);
+    const receipt = await buildCompiledC({sourcePath, output});
+    const bytes = await readFile(output);
+    assert.equal(receipt.artifacts[0].sha256, createHash('sha256').update(bytes).digest('hex'));
+    const result = spawnSync(output, [], {timeout: 5000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0);
+});
+
+test('native binary publication reports its own bytes if another writer replaces the destination', async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'source.c'), output = join(dir, 'out');
+    await writeFile(sourcePath, c);
+    const replacement = Buffer.from('another writer');
+    const rename = fs.rename;
+    let published;
+    const mock = t.mock.method(fs, 'rename', async (from, to) => {
+        if (to === output) published = await readFile(from);
+        await rename(from, to);
+        if (to === output) await writeFile(to, replacement);
+    });
+    syncBuiltinESMExports();
+    try {
+        const receipt = await buildCompiledC({sourcePath, output});
+        assert.equal(receipt.artifacts[0].sha256, createHash('sha256').update(published).digest('hex'));
+        assert.equal(receipt.artifacts[0].bytes, published.length);
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.deepEqual(await readFile(output), replacement);
+    assert.deepEqual((await readdir(dir)).sort(), ['out', 'source.c']);
 });

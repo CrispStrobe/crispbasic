@@ -2,9 +2,10 @@
 // Invoke real C toolchains. A successful build is never a simulation result.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
+import {publishArtifact} from './artifact-output.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
@@ -97,12 +98,13 @@ function resolveExecutable(executable) {
     return executable && /[\\/]/.test(executable) ? path.resolve(executable) : executable;
 }
 
-async function publish(from, to) {
-    const temporary = `${to}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-    try { await copyFile(from, temporary); await rename(temporary, to); }
-    finally { await rm(temporary, {force: true}); }
-    const bytes = await readFile(to);
-    return {path: to, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
+async function publish(from, to, checkOutput, inspect) {
+    return publishArtifact(to, {overwrite: true, checkOutput}, async artifact => {
+        await copyFile(from, artifact);
+        const bytes = await readFile(artifact);
+        return {path: to, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+            ...(inspect ? {abi: inspect(bytes)} : {})};
+    });
 }
 
 function picoProject() {
@@ -176,19 +178,24 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
     output, buildDirectory, emitCOnly = false, additionalInputs = []}) {
     const target = resolveCompilerTarget(targetName).id;
     const source = path.resolve(sourcePath);
-    const writes = generatedCPath ? [path.resolve(generatedCPath)] : [];
-    if (!emitCOnly) writes.push(...artifactPaths(target, path.resolve(output)));
+    const generated = generatedCPath ? path.resolve(generatedCPath) : null;
+    const artifacts = emitCOnly ? [] : artifactPaths(target, path.resolve(output));
+    const writes = generated ? [generated, ...artifacts] : [...artifacts];
+    let buildInput;
+    const scratch = [];
     // Original and freestanding builders use fixed names in the supplied work
     // directory. The newer AVR/WASM, compact and SDK builders create their own
     // unique subdirectory, so files in the parent are not planned writes.
     const fixedWorkDirectory = ['native', 'pico', 'arduino-uno'].includes(target) ||
         FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target);
     if (!emitCOnly && buildDirectory && fixedWorkDirectory) {
-        const work = path.resolve(buildDirectory), input = path.join(work, 'program.c');
-        if (generatedCPath || !await sameFile(source, input)) writes.push(input);
-        const scratch = target === 'native' ? ['program', ...(process.platform === 'win32' ? ['program.exe'] : [])] : target === 'arduino-uno'
+        const work = path.resolve(buildDirectory);
+        buildInput = path.join(work, 'program.c');
+        if (generated || !await sameFile(source, buildInput)) writes.push(buildInput);
+        const scratchNames = target === 'native' ? ['program', ...(process.platform === 'win32' ? ['program.exe'] : [])] : target === 'arduino-uno'
             ? ['program.elf', 'program.hex'] : target === 'pico' ? ['CMakeLists.txt'] : ['program.elf'];
-        writes.push(...scratch.map(filename => path.join(work, filename)));
+        scratch.push(...scratchNames.map(filename => path.join(work, filename)));
+        writes.push(...scratch);
         if (target === 'pico') {
             const build = await canonicalPath(path.join(work, 'build'));
             const relative = path.relative(build, await canonicalPath(source));
@@ -207,6 +214,20 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
                 throw new TypeError(`Compiler output must not replace a compiler input: ${input}`);
         }
     }
+    const published = [];
+    for (const artifact of artifacts) {
+        for (const other of [generated, buildInput, ...published]) {
+            if (other && await sameFile(artifact, other))
+                throw new TypeError(`Compiler output paths must be distinct: ${artifact} and ${other}`);
+        }
+        published.push(artifact);
+    }
+    if (generated) {
+        for (const file of scratch) {
+            if (await sameFile(generated, file))
+                throw new TypeError(`Generated C must not overlap a compiler scratch file: ${file}`);
+        }
+    }
 }
 
 /** Build an already generated C99 or compact C89 file through a real toolchain.
@@ -216,7 +237,7 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
  */
 export async function buildCompiledC({sourcePath, target: targetName = 'native', output,
     cc, picoSdkPath = process.env.PICO_SDK_PATH, buildDirectory, timeoutMs = 120000,
-    signal, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
+    signal, additionalInputs, objcopy = 'avr-objcopy', size = 'avr-size', cmake = 'cmake', ...extraOptions} = {}) {
     const target = resolveCompilerTarget(targetName);
     if (extraOptions.ackEmPackage !== undefined && !['em44', 'em22'].includes(target.id))
         throw new TypeError('ackEmPackage requires the em44 or em22 target');
@@ -235,7 +256,10 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         throw new TypeError('sourcePath and output are required file paths');
     }
     const source = path.resolve(sourcePath), destination = path.resolve(output);
-    await validateCompilerOutputPaths({sourcePath: source, target: target.id, output: destination, buildDirectory});
+    const checkOutput = () => validateCompilerOutputPaths({
+        sourcePath: source, target: target.id, output: destination, buildDirectory, additionalInputs
+    });
+    await checkOutput();
     cc = resolveExecutable(cc);
     objcopy = resolveExecutable(objcopy);
     size = resolveExecutable(size);
@@ -256,8 +280,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
             // Use the exact staging name for validation, invocation and copy.
             const stagedExecutable = process.platform === 'win32' ? 'program.exe' : 'program';
             await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', stagedExecutable], runOptions, commands);
-            const nativeAbi = verifyNativeCompiledExecutable(await readFile(path.join(work, stagedExecutable)));
-            artifacts.push({...await publish(path.join(work, stagedExecutable), destination), format: 'executable', abi: nativeAbi});
+            artifacts.push({...await publish(path.join(work, stagedExecutable), destination, checkOutput,
+                verifyNativeCompiledExecutable), format: 'executable'});
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
             try {
@@ -283,8 +307,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 throw new CompilerBuildError('board-capacity', `Arduino Uno image exceeds its flash/SRAM budget (${resources.flashBytes}/32256 flash, ${resources.staticRamBytes}/1536 static RAM bytes)`, {resources});
             }
             await runTool(objcopy, ['-O', 'ihex', '-R', '.eeprom', 'program.elf', 'program.hex'], runOptions, commands);
-            artifacts.push({...await publish(path.join(work, 'program.hex'), destination), format: 'ihex'},
-                {...await publish(path.join(work, 'program.elf'), companionOutput(destination, '.elf')), format: 'elf'});
+            artifacts.push({...await publish(path.join(work, 'program.hex'), destination, checkOutput), format: 'ihex'},
+                {...await publish(path.join(work, 'program.elf'), companionOutput(destination, '.elf'), checkOutput), format: 'elf'});
         } else {
             if (!picoSdkPath) throw new CompilerBuildError('toolchain-unavailable', 'Pico build requires --pico-sdk PATH or PICO_SDK_PATH');
             const sdk = path.resolve(picoSdkPath);
@@ -298,7 +322,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 ...(cc ? [`-DCMAKE_C_COMPILER=${cc}`] : [])], runOptions, commands);
             await runTool(cmake, ['--build', 'build', '--parallel', '2'], runOptions, commands);
             for (const [suffix, dest] of [['uf2', destination], ['elf', companionOutput(destination, '.elf')], ['bin', companionOutput(destination, '.bin')]]) {
-                artifacts.push({...await publish(path.join(work, 'build', `crispbasic_program.${suffix}`), dest), format: suffix});
+                artifacts.push({...await publish(path.join(work, 'build', `crispbasic_program.${suffix}`), dest, checkOutput), format: suffix});
             }
         }
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts,
