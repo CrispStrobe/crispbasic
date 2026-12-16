@@ -116,14 +116,21 @@ test('SDL stream rejects workspace paths that require a file to be a directory b
 test('SDL stream stages nested files alongside files with a shared name prefix', async () => {
     const f = fixture(), staged = new Map(), directories = [];
     f.runtime.FS.mkdirTree = path => { directories.push(path); };
-    f.runtime.FS.writeFile = (path, bytes) => { staged.set(path, [...bytes]); };
-    const stream = await createSDLStream({...f.options, workspace: {
-        assets: Uint8Array.of(1), 'assets-extra/fonts/demo.fnt': Uint8Array.of(2, 3)
+    f.runtime.FS.writeFile = (path, bytes, options) => { staged.set(path, {bytes, options}); };
+    const assets = Uint8Array.of(1), font = Uint8Array.of(2, 3);
+    const starting = createSDLStream({...f.options, workspace: {
+        assets, 'assets-extra/fonts/demo.fnt': font
     }});
+    assets.fill(0);
+    font.fill(0);
+    const stream = await starting;
     try {
         assert.ok(directories.includes('/workspace/assets-extra/fonts'));
-        assert.deepEqual(staged.get('/workspace/assets'), [1]);
-        assert.deepEqual(staged.get('/workspace/assets-extra/fonts/demo.fnt'), [2, 3]);
+        assert.deepEqual(staged.get('/workspace/assets'), {bytes: Uint8Array.of(1), options: {canOwn: true}});
+        const mounted = staged.get('/workspace/assets-extra/fonts/demo.fnt');
+        assert.deepEqual(mounted, {bytes: Uint8Array.of(2, 3), options: {canOwn: true}});
+        mounted.bytes.fill(4);
+        assert.deepEqual(font, Uint8Array.of(0, 0));
     } finally { await stream.dispose(); }
 });
 

@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Avoid a second copy of browser SDL workspace files when mounting or syncing them.
 - Avoid a duplicate copy of the program when SDLIDE Run launches a workspace file.
 - Let browser SDL CHAIN replace directories emptied by earlier CHAIN attempts.
 - Check all browser SDL CHAIN workspace paths before applying file edits.
