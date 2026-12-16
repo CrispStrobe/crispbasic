@@ -128,7 +128,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
-    const calls = [];
+    const calls = [], decodedLengths = [];
     const callC = (name, value) => {
         calls.push(name);
         assert.ok(initialized, 'C exports cannot be called before runtime initialization');
@@ -150,6 +150,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
     if (!legacy) module._crisp_sdl_dispose = () => { callC('dispose'); events.push('dispose'); };
     const element = id => {
         if (!elements.has(id)) elements.set(id, {textContent: id === 'crispbasic-sdl-payload' ? JSON.stringify(payload) : '',
+            get firstChild() { return {appendData: text => { this.textContent += text; }}; },
             addEventListener() {}, focus() {}});
         return elements.get(id);
     };
@@ -163,7 +164,10 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         head: {appendChild(script) { queueMicrotask(() => script.onload()); }}};
     const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
-        Uint8Array, TextDecoder, Blob, atob, URL: {createObjectURL: () => 'blob:owned-runtime', revokeObjectURL() {}},
+        Uint8Array, Blob, atob, URL: {createObjectURL: () => 'blob:owned-runtime', revokeObjectURL() {}},
+        TextDecoder: class extends TextDecoder {
+            decode(bytes) { decodedLengths.push(bytes.length); return super.decode(bytes); }
+        },
         setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, setTimeout,
         addEventListener: (name, callback) => pageEvents.set(name, callback),
         createCrispBasicSDL: async options => {
@@ -174,7 +178,9 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             options.onRuntimeInitialized();
             return module;
         }});
-    return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, tick: () => timer(),
+    return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, tick: () => timer(),
+        publish(bytes) { outputBytes = bytes; module.HEAPU8 = new Uint8Array(bytes); },
+        get preview() { return element('output').textContent; },
         failCapture: () => { captureBroken = true; }, abort: message => factoryOptions.onAbort(message),
         get factoryAudio() { return factoryAudio; }, get threadStops() { return threadStops; }};
 }
@@ -254,6 +260,24 @@ test('normal completion retains the canvas runtime until page departure and lega
     legacy.api.stop();
     assert.equal((await cancelled).status, 'cancelled');
     assert.deepEqual(legacy.events.slice(-3), ['stop', 'threads', 'close']);
+});
+
+test('capture preview decodes only appended bytes and returns independent snapshots', async () => {
+    const page = audioPage({outputBytes: [65, 128]});
+    const completion = page.api.run({capture: true});
+    await new Promise(resolve => setImmediate(resolve));
+    const first = page.api.output;
+    page.publish([65, 128, 0, 255, 66]);
+    page.tick();
+    page.publish([65, 128, 0, 255, 66, 67]);
+    page.api.stop();
+    const result = await completion;
+    assert.deepEqual(page.decodedLengths, [2, 3, 1]);
+    assert.equal(page.preview, 'A€\0ÿBC');
+    assert.deepEqual([...first], [65, 128]);
+    first.fill(0);
+    result.output.fill(0);
+    assert.deepEqual([...page.api.output], [65, 128, 0, 255, 66, 67]);
 });
 
 test('capture export failures preserve the output prefix and settle with cleanup after abort or polling', async () => {

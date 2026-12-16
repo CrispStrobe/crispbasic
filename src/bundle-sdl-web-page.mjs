@@ -38,11 +38,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     const startButton = document.getElementById('start');
     const stopButton = document.getElementById('stop');
     const captureBox = document.getElementById('capture');
+    const outputElement = document.getElementById('output');
+    const outputDecoder = new TextDecoder('windows-1252');
+    const captureLimit = 16 * 1024 * 1024;
     const decode = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
     let runtimeInitialized = false;
-    let output = new Uint8Array(), stopped = false, captureEnabled = false;
+    let output = new Uint8Array(), outputLength = 0, stopped = false, captureEnabled = false;
     const setState = (next, message) => {
         state = next;
         status.textContent = message || next;
@@ -77,14 +80,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         closeAudio();
     };
     const refresh = () => {
-        if (!module || !runtimeInitialized || ['completed', 'cancelled', 'failed'].includes(state)) return output;
+        if (!module || !runtimeInitialized || ['completed', 'cancelled', 'failed'].includes(state)) return;
         const length = module._crisp_sdl_output_length();
-        if (length !== output.length) {
-            const address = module._crisp_sdl_output();
-            output = module.HEAPU8.slice(address, address + length);
-            document.getElementById('output').textContent = new TextDecoder('windows-1252').decode(output);
+        if (length === outputLength) return;
+        const address = module._crisp_sdl_output();
+        const heap = module.HEAPU8;
+        if (!Number.isInteger(length) || length < outputLength || length > captureLimit ||
+            !Number.isInteger(address) || address < 0 || address + length > heap.length)
+            throw new Error('Invalid SDL output capture range');
+        if (length > output.length) {
+            const grown = new Uint8Array(Math.min(captureLimit, Math.max(length, output.length * 2)));
+            grown.set(output.subarray(0, outputLength));
+            output = grown;
         }
-        return output;
+        output.set(heap.subarray(address + outputLength, address + length), outputLength);
+        const text = outputDecoder.decode(output.subarray(outputLength, length));
+        if (outputLength) outputElement.firstChild.appendData(text);
+        else outputElement.textContent = text;
+        outputLength = length;
     };
     const settle = (next, code, error) => {
         if (['completed', 'cancelled', 'failed'].includes(state)) return;
@@ -100,7 +113,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         setState(next, error || (next === 'completed' ? 'Finished (exit ' + code + ')' : next));
         stopButton.disabled = true;
         if (next === 'failed' || next === 'cancelled') releaseRuntime();
-        if (finish) finish({status: next, exitCode: code, output: output.slice(), captured: captureEnabled, error: error || null});
+        if (finish) finish({status: next, exitCode: code, output: output.slice(0, outputLength), captured: captureEnabled, error: error || null});
     };
     async function startRuntime() {
         if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
@@ -200,7 +213,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         captureEnabled = capture;
         captureBox.checked = capture;
         captureBox.disabled = true;
-        if (!capture) document.getElementById('output').textContent = 'Byte capture is disabled for this run.';
+        if (!capture) outputElement.textContent = 'Byte capture is disabled for this run.';
         setState('starting', 'Starting');
         startButton.disabled = true;
         stopButton.disabled = false;
@@ -231,7 +244,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         get captured() { return captureEnabled; },
         get status() { return state; },
         get exitCode() { return exitCode; },
-        get output() { return refresh().slice(); },
+        get output() { refresh(); return output.slice(0, outputLength); },
         get errors() { return errors.slice(); },
         readFile(path) {
             if (!module) throw new Error('The runtime has not started');
@@ -244,7 +257,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     document.addEventListener('keydown', resumeAudio, {capture: true});
     document.getElementById('restart').addEventListener('click', () => location.reload());
     document.getElementById('download').addEventListener('click', () => {
-        const url = URL.createObjectURL(new Blob([refresh()], {type: 'application/octet-stream'}));
+        refresh();
+        const url = URL.createObjectURL(new Blob([output.subarray(0, outputLength)], {type: 'application/octet-stream'}));
         const link = document.createElement('a');
         link.href = url;
         link.download = 'output.bin';
