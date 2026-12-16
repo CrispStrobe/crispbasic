@@ -85,6 +85,28 @@ test('only definitions reachable by name are linked, closed over library-to-libr
     assert.equal(metadata.libraries[0].filename, 'lib/liba.bbc');
 });
 
+test('library retries check numeric literals in newly reachable routines', () => {
+    const numeric = library('numeric', [
+        'DEF PROCnumeric',
+        'PRINT 1e3',
+        'ENDPROC'
+    ]);
+    const entry = library('entry', [
+        'DEF PROCentry',
+        'PRINT "entry"',
+        'DEF PROCtail',
+        'PROCnumeric',
+        'ENDPROC'
+    ], 'b');
+    const libraries = {'@lib$/numeric.bbc': numeric, '@lib$/entry.bbc': entry};
+    const setup = ['INSTALL @lib$+"numeric"', 'INSTALL @lib$+"entry"', '*LOWERCASE ON'];
+    assert.ok(compileSource(lines(...setup, 'END'), {libraries}).c);
+    const error = refusal(lines(...setup, 'PROCentry', 'END'), 'unsupported-os-command', {libraries});
+    assert.equal(error.filename, 'lib/numeric.bbc');
+    assert.equal(error.line, 2);
+    assert.match(error.message, /a number followed by a lowercase e/);
+});
+
 test('a program DEF wins over a library DEF; within one file the last DEF wins', async t => {
     const result = await run(t, lines('INSTALL @lib$+"liba"', 'PRINT FNa(5);" ";FNlast;" ";FNdup', 'PROCdup', 'END',
         'DEF FNa(x) = x * 10', 'DEF FNdup = 1', 'DEF FNdup = 2', 'DEF PROCdup : PRINT "first" : ENDPROC',

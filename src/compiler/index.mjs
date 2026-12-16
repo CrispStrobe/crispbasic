@@ -288,13 +288,23 @@ const keywords = [
     ])
 ].sort((a, b) => b.length - a.length);
 
+const keywordsByInitial = new Map();
+for (const word of keywords) {
+    const initial = word[0];
+    if (!keywordsByInitial.has(initial)) keywordsByInitial.set(initial, []);
+    keywordsByInitial.get(initial).push(word);
+}
+
 function keywordAt(text, index) {
-    return keywords.find(word => {
-        if (!text.startsWith(word, index)) return false;
+    const candidates = keywordsByInitial.get(text[index]);
+    if (!candidates) return undefined;
+    for (const word of candidates) {
+        if (!text.startsWith(word, index)) continue;
         const next = text[index + word.length] ?? '';
-        if (parenthesizedKeywords.has(word)) return next === '(';
-        return !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next);
-    });
+        if (parenthesizedKeywords.has(word) ? next === '(' :
+            !delimitedKeywords.has(word) || !/[A-Za-z_0-9@`]/.test(next)) return word;
+    }
+    return undefined;
 }
 
 // Tokens after which the pinned tokenizer re-enters statement-start mode.
@@ -838,13 +848,13 @@ class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
-        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null} = {}) {
-        // A linked program's tokens: the program's, then each library unit's,
-        // each stream ending in its own eof token.
-        this.tokens = link ? [tokenize(prepared, {dataExpression}),
-            ...link.units.map(unit => tokenize({...prepared, filename: unit.filename, lines: unit.records}))].flat()
-            : tokenize(prepared, {dataExpression, lowercase});
+        chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null,
+        tokens} = {}) {
+        this.tokens = tokens ?? tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
+        // Link retries and the two parser passes share the lexical records.
+        // Which tokens a pass skips belongs to that parser alone.
+        this.unlinkedTokens = link ? new Set() : null;
         // Index of the library unit being parsed, or null in the program.
         this.linkUnit = null;
         this.hasLibraries = !!link;
@@ -3293,7 +3303,7 @@ class Parser {
     // When only a run-time OSCLI could set it, the flag stays unsupported and
     // that OSCLI refuses *LOWERCASE ON when it runs.
     checkLowercaseLiterals() {
-        const literal = this.tokens.find(t => t.lowercaseExponent && !t.unlinked);
+        const literal = this.tokens.find(t => t.lowercaseExponent && !this.unlinkedTokens?.has(t));
         if (this.lowercaseCommand && literal)
             this.error(lowercaseLiteralRefusal, literal, 'unsupported-os-command');
         this.hasLowercase = !literal && !!(this.lowercaseCommand || this.lowercaseOSCLI);
@@ -3321,7 +3331,7 @@ class Parser {
             if (recordStart && t.kind === 'keyword' && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
                 this.unitData.push({...this.tokens[this.i + 1], t});
             // Unlinked records take no part in route-level token checks.
-            while (!['eol', 'eof'].includes(this.token.kind)) this.token.unlinked = true, this.i++;
+            while (!['eol', 'eof'].includes(this.token.kind)) this.unlinkedTokens.add(this.tokens[this.i++]);
         }
         // Only RESTORE +n in the library's linked code can reach them.
         if (this.unitRestores) this.dataEntries.push(...this.unitData);
@@ -7804,11 +7814,19 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         if (libraries !== null) throw new TypeError('Guest assembly does not support linked libraries');
         prepareAssembly(prepared, tokenize, CompileError, assembler);
     }
-    const link = linkLibraries(prepared, libraries, tokenize, {wasmTarget});
+    let mainTokens;
+    const link = linkLibraries(prepared, libraries, unit => {
+        const tokens = tokenize(unit);
+        if (unit === prepared) mainTokens = tokens;
+        return tokens;
+    }, {wasmTarget});
     linkContext = link;
     const parserOptions = {allowFileIO, allowCrispLibCRC16, allowCrispLibCircuit,
         circuitApi: circuitApiSignatures(circuitApi, allowCrispLibCircuit), allowCrispLibSearch, allowCrispLibCalendar, allowCrispLibCeildiv, allowCrispLibGcd, allowCrispLibIsqrt, allowCrispLibBcdDecode, allowCrispLibPopcount16, allowCrispLibSort,
         allowCrispLibPrng, allowCrispLibHex, allowCrispLibJson, allowCrispLibIni, allowCrispLibBase64, allowCrispLibBase64Encode, allowCrispLibHexEncode, allowCrispLibQ8, allowCrispLibCRC8, memoryRefusal, sysRefusal, chainRefusal, nativeHost, link, wasmTarget, tokenizedProgram};
+    // Each unit retains its EOF marker so the parser can step through the link.
+    parserOptions.tokens = link ? link.mainTokens.concat(...link.units.map(unit => unit.tokens))
+        : mainTokens ?? tokenize(prepared);
     const forced = new Set();
     for (;;) {
         try {
@@ -7954,7 +7972,7 @@ function compileLinkedSource(
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');
     const wideRefusal = wideIntegerRefusalFor(target, numericProfile),
-        wideNumericMember = wideRefusal && parser.tokens.find(token => !token.unlinked && token.numericMember && token.value.endsWith('%%'));
+        wideNumericMember = wideRefusal && parser.tokens.find(token => token.numericMember && token.value.endsWith('%%') && !parser.unlinkedTokens?.has(token));
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');

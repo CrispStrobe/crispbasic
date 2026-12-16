@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Reuse compiler tokens across parser passes and index keyword matches by their first character.
 - Decode tokenized BASIC with fewer framing scans and direct lookups for tokens and literal tails.
 - Scan source characters in one pass and avoid temporary line records during source preparation.
 - Refuse changing compiler inputs and check locked SDLIDE and library sizes before reading their bytes.
