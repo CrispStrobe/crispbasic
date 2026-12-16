@@ -34,7 +34,7 @@ function archive(entries) {
         if (total > maximum) throw new Error('Full SDL bundle payload exceeds 512 MiB');
         chunks.push(header, path, entry.bytes);
     }
-    return Buffer.concat(chunks, total);
+    return {chunks, size: total};
 }
 async function canonical(path) {
     try { return await realpath(path); }
@@ -64,8 +64,9 @@ export async function packageSDLApplication(application, {
     if (typeof overwrite !== 'boolean') throw new TypeError('overwrite must be boolean');
     if (typeof title !== 'string' || !title || title.includes('\0')) throw new TypeError('title must be a nonempty string');
     if (!Array.isArray(assets)) throw new TypeError('assets must be an array of {source,path}');
-    const {program, sourceMap, runtimeEntry, ideResources, expectedReceiptSha256} = application;
-    if (!(program instanceof Uint8Array) || program.length > 4 * 1024 * 1024) throw new TypeError('Invalid SDL application bytes');
+    const {program: input, sourceMap, runtimeEntry, ideResources, expectedReceiptSha256} = application;
+    if (!(input instanceof Uint8Array) || input.length > 4 * 1024 * 1024) throw new TypeError('Invalid SDL application bytes');
+    const program = Buffer.from(input);
     if (runtimeEntry !== undefined) validatePath(runtimeEntry);
     const pack = resolve(runtimePack ?? join(root, '.build/sdl/native', target, 'runtime'));
     const destination = resolve(output ?? join(dirname(filename), basename(filename, extname(filename)) + configuration.extension));
@@ -131,7 +132,7 @@ export async function packageSDLApplication(application, {
     }
     if (runtimeEntry) {
         const entry = entries.find(entry => entry.path === 'runtime/' + runtimeEntry);
-        if (!entry || !entry.bytes.equals(Buffer.from(program))) throw new Error('SDL runtime entry does not match the selected program');
+        if (!entry || !entry.bytes.equals(program)) throw new Error('SDL runtime entry does not match the selected program');
         add({path: 'crispbasic/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n'), executable: false});
     } else add({path: 'program/main.bas', bytes: program, executable: false});
     const resources = [];
@@ -177,9 +178,7 @@ export async function packageSDLApplication(application, {
     };
     const payload = archive(entries), encoded = Buffer.from(JSON.stringify(metadata));
     if (encoded.length > 8 * 1024 * 1024) throw new Error('SDL bundle metadata exceeds 8 MiB');
-    const footer = Buffer.alloc(32); magic.copy(footer);
-    footer.writeBigUInt64LE(BigInt(payload.length), 16); footer.writeBigUInt64LE(BigInt(encoded.length), 24);
-    let bytes = Buffer.concat([launcher, payload, encoded, footer]), distribution;
+    let chunks, distribution;
     if (configuration.platform === 'darwin') {
         // Stable app folder name; the user's title is data, never a path.
         const prefix = 'CrispBASIC.app/Contents/';
@@ -215,19 +214,32 @@ export async function packageSDLApplication(application, {
         ];
         if (process.platform === 'darwin') {
             const signed = await createSignedMacAppDistribution(appEntries, {configuration: signing});
-            bytes = signed.bytes;
+            chunks = [signed.bytes];
             distribution = {signing: signed.signing, notarization: signed.notarization,
                 archiveVerification: signed.archiveVerification};
-        } else bytes = createMacAppZip(appEntries);
+        } else chunks = [createMacAppZip(appEntries)];
+    } else {
+        const footer = Buffer.alloc(32); magic.copy(footer);
+        footer.writeBigUInt64LE(BigInt(payload.size), 16); footer.writeBigUInt64LE(BigInt(encoded.length), 24);
+        chunks = [launcher, ...payload.chunks, encoded, footer];
+    }
+    const hash = createHash('sha256');
+    let size = 0;
+    function* measuredChunks() {
+        for (const chunk of chunks) {
+            size += chunk.length;
+            hash.update(chunk);
+            yield chunk;
+        }
     }
     await mkdir(dirname(destination), {recursive: true});
     const temporary = destination + '.tmp-' + randomBytes(8).toString('hex');
     try {
-        await writeFile(temporary, bytes, {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
+        await writeFile(temporary, measuredChunks(), {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
         if (configuration.platform !== 'darwin') await chmod(temporary, 0o755);
         if (overwrite) await rename(temporary, destination);
         else { await link(temporary, destination); await unlink(temporary); }
     } finally { await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
-    return {path: destination, target, profile: 'sdl', bytes: bytes.length, sha256: digest(bytes), capabilities: metadata.capabilities, metadata,
+    return {path: destination, target, profile: 'sdl', bytes: size, sha256: hash.digest('hex'), capabilities: metadata.capabilities, metadata,
         ...(distribution ? {distribution} : {})};
 }

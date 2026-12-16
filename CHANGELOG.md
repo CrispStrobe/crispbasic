@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stream native SDL executable bundles and skip unused archive copies for macOS apps.
 - Index native SDL archive and macOS ZIP paths by file and directory.
 - Batch small HTML fragments when writing standalone SDL web bundles.
 - Validate SDL web asset paths without scanning every previous asset.

@@ -153,9 +153,30 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
 });
 for(const target of ['windows-x64','windows-arm64'])test(target+' package preserves complete PE launcher and its exact binary resources',async t=>{
     const {directory,pack,binary}=await fixture(t,target);
-    const result=await bundleSDL('END',{filename:join(directory,'program.bas'),target,runtimePack:pack});
-    assert.ok(result.path.endsWith('.exe'));const bytes=await readFile(result.path);assert.deepEqual(bytes.subarray(0,binary.length),binary);
-    assert.equal(bytes.subarray(-32,-19).toString(),'CRISPSDLBNDL1');assert.equal(result.sha256,digest(bytes));
+    const data = Buffer.of(0, 13, 10, 255), asset = join(directory, 'input.bin');
+    await writeFile(asset, data);
+    const result = await bundleSDL('END', {filename: join(directory, 'program.bas'), target, runtimePack: pack,
+        assets: [{source: asset, path: 'input.bin'}]});
+    assert.ok(result.path.endsWith('.exe'));
+    const bytes = await readFile(result.path), footer = bytes.subarray(-32);
+    assert.deepEqual(bytes.subarray(0, binary.length), binary);
+    assert.equal(footer.subarray(0, 13).toString(), 'CRISPSDLBNDL1');
+    assert.equal(result.bytes, bytes.length);
+    assert.equal(result.sha256, digest(bytes));
+    const archiveSize = Number(footer.readBigUInt64LE(16)), metadataSize = Number(footer.readBigUInt64LE(24));
+    assert.equal(binary.length + archiveSize + metadataSize + footer.length, bytes.length);
+    let offset = binary.length + 4, embedded;
+    const entries = bytes.readUInt32LE(binary.length);
+    for (let index = 0; index < entries; index++) {
+        const nameSize = bytes.readUInt32LE(offset), dataSize = Number(bytes.readBigUInt64LE(offset + 8));
+        offset += 16;
+        const name = bytes.toString('utf8', offset, offset + nameSize);
+        offset += nameSize;
+        if (name === 'program/input.bin') embedded = bytes.subarray(offset, offset + dataSize);
+        offset += dataSize;
+    }
+    assert.equal(offset, binary.length + archiveSize);
+    assert.deepEqual(embedded, data);
 });
 test('desktop packs refuse altered launchers and incomplete static dependencies before output',async t=>{
     const {directory,pack,receipt}=await fixture(t,'macos-x64');
