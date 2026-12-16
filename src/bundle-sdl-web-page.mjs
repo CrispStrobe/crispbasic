@@ -198,11 +198,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         // Stop may run while the embedded script is loading. Do not start a
         // fresh runtime after cancellation has already closed its audio owner.
         if (state !== 'starting') return;
-        const wasmBytes = decode(payload.wasm);
-        const wasmURL = URL.createObjectURL(new Blob([wasmBytes], {type: 'application/wasm'}));
+        // Let Emscripten stream compilation from the local blob when supported.
+        const wasmURL = URL.createObjectURL(new Blob([decode(payload.wasm)], {type: 'application/wasm'}));
         urls.push(wasmURL);
         module = await createCrispBasicSDL({
-            canvas, wasmBinary: wasmBytes, mainScriptUrlOrBlob: runtimeURL,
+            canvas, mainScriptUrlOrBlob: runtimeURL,
             ...(audioContext ? {SDL2: {audioContext}} : {}),
             arguments: ['/program.bas'],
             locateFile: name => {

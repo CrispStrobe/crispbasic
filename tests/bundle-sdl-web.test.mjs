@@ -209,6 +209,8 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
         mounted, decodeCalls,
+        get runtimeOptions() { return factoryOptions; },
+        getBlob(url) { return blobs.get(url); },
         download() { clicks.get('download')(); return downloads.at(-1); },
         get scriptsRemoved() { return scriptsRemoved; },
         get waitingInput() { return timeouts.size; },
@@ -234,8 +236,11 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
 test('embedded SDL assets keep every byte with native and fallback Base64 decoding', async () => {
     const bytes = Array.from({length: 256}, (_, index) => index);
     const data = Buffer.from(bytes).toString('base64');
+    const wasm = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);
     for (const nativeDecoder of [true, false]) {
-        const page = audioPage({embedded: {program: data, resources: [{path: 'data/input.bin', data}]}, nativeDecoder});
+        const page = audioPage({embedded: {
+            wasm: wasm.toString('base64'), program: data, resources: [{path: 'data/input.bin', data}]
+        }, nativeDecoder});
         const completion = page.api.run();
         await new Promise(resolve => setImmediate(resolve));
         assert.equal(page.api.status, 'running');
@@ -243,6 +248,11 @@ test('embedded SDL assets keep every byte with native and fallback Base64 decodi
         for (const path of ['/program.bas', '/data/input.bin']) {
             assert.deepEqual(page.mounted.get(path), {bytes, canOwn: true});
         }
+        assert.ok(!Object.hasOwn(page.runtimeOptions, 'wasmBinary'), 'the factory receives only the Wasm URL');
+        const blob = page.getBlob(page.runtimeOptions.locateFile('crispbasic-sdl.wasm'));
+        assert.equal(blob.type, 'application/wasm');
+        assert.deepEqual(Buffer.from(await blob.arrayBuffer()), wasm);
+        assert.throws(() => page.runtimeOptions.locateFile('outside.js'), /Unexpected external runtime asset/);
         page.api.stop();
         assert.equal((await completion).status, 'cancelled');
     }
