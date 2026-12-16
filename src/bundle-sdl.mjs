@@ -107,10 +107,6 @@ export async function packageSDLApplication(application, {
         if (receipt.macOSSigning.runtimeEntitlementsSha256 !== digest(await readFile(path)))
             throw new Error('macOS runtime entitlements differ from the signed pack; rebuild it before bundling');
     }
-    const launcherPath = await packFile(validatePath(receipt.launcher?.path), 'SDL launcher');
-    const launcher = await readFile(launcherPath); inputs.add(launcherPath);
-    if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
-    verifySDLNativeBinary(launcher, configuration);
     const entries = [], paths = new Set(), notices = [];
     const programEntry = runtimeEntry ? {
         path: 'crispbasic/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n')
@@ -127,26 +123,39 @@ export async function packageSDLApplication(application, {
         return bytes;
     };
     const addPath = createBundlePathIndex();
-    const add = entry => {
-        validatePath(entry.path);
-        const normalized = configuration.platform === 'linux' ? entry.path : entry.path.normalize('NFC').toLowerCase();
+    const reservePath = path => {
+        validatePath(path);
+        const normalized = configuration.platform === 'linux' ? path : path.normalize('NFC').toLowerCase();
         const conflict = addPath(normalized);
-        if (conflict === 'duplicate') throw new Error('Duplicate SDL archive path (case or normalization collision): ' + entry.path);
-        if (conflict) throw new Error('Conflicting SDL file and directory paths: ' + entry.path);
-        paths.add(entry.path); entries.push(entry);
+        if (conflict === 'duplicate') throw new Error('Duplicate SDL archive path (case or normalization collision): ' + path);
+        if (conflict) throw new Error('Conflicting SDL file and directory paths: ' + path);
+        paths.add(path);
+        return path;
     };
-    for (const file of receipt.files) {
+    const runtimeFiles = receipt.files.map(file => {
         const path = validatePath(file.path);
         if (Object.hasOwn(file, 'executable') && typeof file.executable !== 'boolean')
             throw new Error('Invalid SDL runtime executable flag: ' + path);
         if (path === configuration.runtime && file.executable !== true)
             throw new Error('SDL runtime must be marked executable: ' + path);
+        return {file, path, archivePath: reservePath('runtime/' + path)};
+    });
+    reservePath(programEntry.path);
+    const applicationFiles = assets.map(asset => {
+        const path = validatePath(asset?.path);
+        if (typeof asset.source !== 'string' || !asset.source) throw new TypeError('SDL asset source must name a file');
+        return {asset, path, archivePath: reservePath('program/' + path)};
+    });
+    const launcherPath = await packFile(validatePath(receipt.launcher?.path), 'SDL launcher');
+    const launcher = await readFile(launcherPath); inputs.add(launcherPath);
+    if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
+    verifySDLNativeBinary(launcher, configuration);
+    for (const {file, path, archivePath} of runtimeFiles) {
         const input = await packFile(path, 'SDL runtime entry');
-        const archivePath = 'runtime/' + path;
         const bytes = await readEntry(archivePath, input, 'SDL runtime file', path); inputs.add(input);
         if (digest(bytes) !== file.sha256 || bytes.length !== file.bytes) throw new Error('SDL runtime SHA-256/size mismatch: ' + path);
         if (path === configuration.runtime || path === 'libstb.so' || path.endsWith('.so.0')) verifySDLNativeBinary(bytes, configuration);
-        add({path: archivePath, bytes, executable: file.executable === true});
+        entries.push({path: archivePath, bytes, executable: file.executable === true});
         if (path.startsWith('notices/') && !path.includes('/upstream/')) notices.push({path, text: bytes.toString('utf8')});
     }
     if (configuration.platform !== 'linux' && receipt.linkage !== 'static') throw new Error('Desktop SDL packs require their statically linked dependency closure');
@@ -159,17 +168,14 @@ export async function packageSDLApplication(application, {
         const entry = entries.find(entry => entry.path === 'runtime/' + runtimeEntry);
         if (!entry || !entry.bytes.equals(program)) throw new Error('SDL runtime entry does not match the selected program');
     }
-    add(programEntry);
+    entries.push(programEntry);
     const resources = [];
-    for (const asset of assets) {
-        const path = validatePath(asset?.path);
-        if (typeof asset.source !== 'string' || !asset.source) throw new TypeError('SDL asset source must name a file');
+    for (const {asset, path, archivePath} of applicationFiles) {
         const input = await canonical(resolve(asset.source)); inputs.add(input);
-        const archivePath = 'program/' + path;
         const bytes = await readEntry(archivePath, input, 'SDL asset', input);
         const assetSha256 = digest(bytes);
         if (asset.sha256 !== undefined && asset.sha256 !== assetSha256) throw new Error('SDL asset SHA-256 mismatch: ' + path);
-        add({path: archivePath, bytes, executable: false});
+        entries.push({path: archivePath, bytes, executable: false});
         resources.push({path, bytes: bytes.length, sha256: assetSha256});
     }
     if (inputs.has(await canonical(destination))) {

@@ -247,6 +247,23 @@ test('desktop pack rejects case-folding resource aliases before writing a packag
             assets: paths.map(path => ({source: asset, path}))}), /Conflicting SDL file and directory paths/);
     }
 });
+test('native SDL detects conflicting archive paths before opening payload files', async t => {
+    const {directory, pack, config, receipt} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'program.exe'), missing = join(directory, 'missing.bin');
+    await writeFile(output, 'keep');
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack};
+    await assert.rejects(bundleSDL('END', {...options, assets: [
+        {source: missing, path: 'data/cafe\u0301/child.bin'},
+        {source: missing, path: 'Data/caf\u00e9'}
+    ]}), /Conflicting SDL file and directory paths/);
+
+    receipt.files.push({...receipt.files[0]});
+    await writeFile(join(pack, 'runtime.json'), JSON.stringify(receipt));
+    await unlink(join(pack, config.runtime));
+    await assert.rejects(bundleSDL('END', options), /Duplicate SDL archive path/);
+    assert.equal(await readFile(output, 'utf8'), 'keep');
+});
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{
     const cmake=await readFile(new URL('../sdl/desktop/CMakeLists.txt',import.meta.url),'utf8');
