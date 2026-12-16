@@ -207,7 +207,7 @@ export async function runCompileCli(
         }
         const checkOutput = () => validateCompilerOutputPaths({
             sourcePath: filename, generatedCPath: cPath, target, output, additionalInputs,
-            buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c']
+            buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c'], emitProject: !!values['emit-project']
         });
         await checkOutput();
         const raw = await readFile(filename);

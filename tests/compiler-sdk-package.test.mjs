@@ -7,7 +7,8 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const checks = String.raw`
-import importlib.util,json,pathlib,runpy,struct,tempfile,unittest
+import hashlib,importlib.util,json,pathlib,runpy,struct,sys,tempfile,unittest,zipfile
+from unittest.mock import patch
 root=pathlib.Path.cwd()
 spec=importlib.util.spec_from_file_location('sdk_builder',root/'scripts/build-sdk-target.py')
 sdk=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk)
@@ -53,6 +54,36 @@ class FlashPackage(unittest.TestCase):
   self.env.action([],[],self.env);manifest=json.loads(path.read_text())
   manifest['images'][0]['offset']=0xe000;path.write_text(json.dumps(manifest))
   with self.assertRaisesRegex(ValueError,'overlap'):sdk.firmware_files(self.build,self.board)
+ def test_publication_keeps_the_validated_elf_and_original_project(self):
+  source=self.directory/'input.c';source.write_bytes(b'int main(void){return 0;}')
+  output=self.directory/'firmware.zip'
+  header=bytearray(52);header[:6]=b'\x7fELF\x01\x01'
+  struct.pack_into('<H',header,18,self.board['machine'])
+  struct.pack_into('<HH',header,46,40,0)
+  manifest=(self.build/'crispbasic-flash.json').read_bytes()
+  actual_elf=[]
+  def run(command,**kwargs):
+   work=pathlib.Path(command[-1]);build=work/'.pio/build/crispbasic';build.mkdir(parents=True)
+   elf=build/'firmware.elf';elf.write_bytes(header);actual_elf.append(elf)
+   (build/'crispbasic-flash.json').write_bytes(manifest)
+   # A provider may write its own project.zip, which is not the exported project.
+   (work/'project.zip').write_bytes(b'wrong project')
+   return type('Result',(),{'returncode':0})()
+  inspect=sdk.inspect_elf
+  def inspect_then_change(data,board):
+   resources=inspect(data,board)
+   actual_elf[0].write_bytes(b'unvalidated ELF')
+   return resources
+  with patch.object(sys,'argv',['sdk',str(source),'--target','esp32-c3','-o',str(output)]), \
+       patch.object(sdk.subprocess,'run',run), patch.object(sdk,'inspect_elf',inspect_then_change):
+   receipt=sdk.main()
+  self.assertEqual(output.with_suffix('.elf').read_bytes(),header)
+  with zipfile.ZipFile(output.with_suffix('.project.zip')) as project:
+   self.assertEqual(project.read('src/program.c'),source.read_bytes())
+  for artifact in receipt['artifacts']:
+   data=pathlib.Path(artifact['path']).read_bytes()
+   self.assertEqual(artifact['sha256'],hashlib.sha256(data).hexdigest())
+   self.assertEqual(artifact['bytes'],len(data))
  def test_exported_project_contains_the_capture_hook(self):
   source=self.directory/'input.c';source.write_text('int main(void){return 0;}')
   files=sdk.project_files(source,self.board)

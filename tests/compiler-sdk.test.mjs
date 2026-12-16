@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {link, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {compileSource} from '../src/compiler/index.mjs';
 import {SDK_BOARDS} from '../src/compiler/sdk-platform.mjs';
 import {buildCompiledC} from '../src/compiler-targets.mjs';
@@ -102,4 +104,64 @@ test('SDK missing toolchain is an explicit failure and preserves an existing out
         assert.equal(await readFile(output, 'utf8'), 'prior verified artifact');
         await assert.rejects(buildCompiledC({sourcePath, target: 'esp32', output: sourcePath, emitProject: true}), /\.zip/);
     } finally { await rm(dir, {recursive: true, force: true}); }
+});
+
+test('SDK project export publishes long names with a matching ZIP receipt', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-sdk-long-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const sourcePath = path.join(dir, 'program.c'), output = path.join(dir, 'a'.repeat(248) + '.zip');
+    await writeFile(sourcePath, compileSource('END\n', {target: 'stm32'}).c);
+    const receipt = await buildCompiledC({sourcePath, target: 'stm32', output, emitProject: true});
+    const bytes = await readFile(output);
+    assert.equal(receipt.artifacts[0].sha256, createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(receipt.artifacts[0].bytes, bytes.length);
+    assert.ok(!(await readdir(dir)).some(name => name.startsWith('.crispbasic-sdk-')));
+});
+
+test('SDK project export replaces the selected symlink without changing its target', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-sdk-link-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const sourcePath = path.join(dir, 'program.c'), output = path.join(dir, 'export.zip');
+    const original = path.join(dir, 'original.zip');
+    await writeFile(sourcePath, compileSource('END\n', {target: 'stm32'}).c);
+    await writeFile(original, 'retain this file');
+    await symlink(original, output);
+    const receipt = await buildCompiledC({sourcePath, target: 'stm32', output, emitProject: true});
+    assert.equal(receipt.artifacts[0].path, output);
+    assert.equal((await readFile(output)).subarray(0, 4).toString('hex'), '504b0304');
+    assert.equal(await readFile(original, 'utf8'), 'retain this file');
+});
+
+test('SDK output validation protects additional inputs and rejects hard-linked firmware companions', async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-sdk-collision-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const sourcePath = path.join(dir, 'program.c'), output = path.join(dir, 'out.zip'), elf = path.join(dir, 'out.elf');
+    await writeFile(sourcePath, compileSource('END\n', {target: 'stm32'}).c);
+    await writeFile(output, 'prior artifact');
+    await assert.rejects(buildCompiledC({sourcePath, target: 'stm32', output, emitProject: true,
+        additionalInputs: [output]}), /must not overwrite.*SDK input/);
+    await link(output, elf);
+    await assert.rejects(buildCompiledC({sourcePath, target: 'stm32', output, platformio: path.join(dir, 'missing-pio')}),
+        /SDK artifact paths must be distinct/);
+    assert.equal(await readFile(output, 'utf8'), 'prior artifact');
+    assert.equal(await readFile(elf, 'utf8'), 'prior artifact');
+});
+
+test('SDK project-only CLI ignores unused firmware companion paths', async t => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'crispbasic-sdk-project-paths-'));
+    t.after(() => rm(dir, {recursive: true, force: true}));
+    const filename = path.join(dir, 'out.elf'), output = path.join(dir, 'out.zip');
+    const source = 'PRINT "SDK"\nEND\n';
+    await writeFile(filename, source);
+    const cli = new URL('../bin/crispbasic.mjs', import.meta.url);
+    const result = spawnSync(process.execPath, [fileURLToPath(cli), 'compile', filename,
+        '--target', 'stm32', '--emit-project', '--output', output, '--json'], {encoding: 'utf8', timeout: 30000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout || result.stderr);
+    assert.equal(JSON.parse(result.stdout).status, 'project');
+    assert.equal(await readFile(filename, 'utf8'), source);
 });

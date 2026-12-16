@@ -153,11 +153,13 @@ function artifactPaths(target, destination) {
  * is already C and may itself be the build directory's program.c input.
  */
 export async function validateCompilerOutputPaths({sourcePath, generatedCPath, target: targetName = 'native',
-    output, buildDirectory, emitCOnly = false, additionalInputs = []}) {
+    output, buildDirectory, emitCOnly = false, emitProject = false, additionalInputs = []}) {
     const target = resolveCompilerTarget(targetName).id;
     const source = path.resolve(sourcePath);
     const generated = generatedCPath ? path.resolve(generatedCPath) : null;
     const artifacts = emitCOnly ? [] : artifactPaths(target, path.resolve(output));
+    if (emitProject && artifacts.length && SDK_COMPILER_TARGETS.some(entry => entry.id === target))
+        artifacts.length = 1;
     const writes = generated ? [generated, ...artifacts] : [...artifacts];
     let buildInput;
     const scratch = [];
@@ -222,7 +224,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     if (COMPACT_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildCompactC({sourcePath, target: target.id, output,
         cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
-        timeoutMs, signal, ...extraOptions});
+        timeoutMs, signal, additionalInputs, ...extraOptions});
     if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,
         cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (resolveExtendedCompilerTarget(target.id)) return buildExtendedCompiledC({sourcePath, target: target.id, output,

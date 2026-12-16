@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
+import stat
 import struct
 import subprocess
 import sys
@@ -169,6 +169,50 @@ def inspect_elf(data, board):
             'reservedStackBytes': board['stackReservation'], 'numericFormat': 'binary64'}
 
 
+def check_output_paths(inputs, destinations):
+    def identity(file):
+        try:
+            info = file.stat()
+        except FileNotFoundError:
+            return file.resolve(), None
+        return file.resolve(), (info.st_dev, info.st_ino)
+
+    paths, inodes = set(), set()
+    for file in inputs:
+        canonical, inode = identity(file)
+        paths.add(canonical)
+        if inode is not None:
+            inodes.add(inode)
+    output_paths, output_inodes = set(), set()
+    for destination in destinations:
+        canonical, inode = identity(destination)
+        if canonical in paths or (inode is not None and inode in inodes):
+            raise ValueError(f'artifact output must not overwrite the source or another SDK input: {destination}')
+        if canonical in output_paths or (inode is not None and inode in output_inodes):
+            raise ValueError(f'SDK artifact paths must be distinct: {destination}')
+        output_paths.add(canonical)
+        if inode is not None:
+            output_inodes.add(inode)
+        try:
+            mode = destination.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        if not (stat.S_ISREG(mode) or stat.S_ISLNK(mode)):
+            raise ValueError(f'SDK artifact output must be a regular file or symlink: {destination}')
+
+
+def artifact_record(staged, destination, format_name):
+    digest = hashlib.sha256()
+    size = 0
+    with staged.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(64 * 1024), b''):
+            digest.update(chunk)
+            size += len(chunk)
+    if not size:
+        raise ValueError('empty build product')
+    return {'path': str(destination), 'bytes': size, 'format': format_name, 'sha256': digest.hexdigest()}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source', type=Path)
@@ -177,17 +221,22 @@ def main():
     p.add_argument('--platformio', default=os.environ.get('PLATFORMIO', 'pio'))
     p.add_argument('--timeout-ms', type=int, default=600000)
     p.add_argument('--emit-project', action='store_true')
+    p.add_argument('--protect-input', type=Path, action='append', default=[])
     p.add_argument('--debug-lines', action='store_true', help='build with -g for a DWARF line table')
     args = p.parse_args()
     if not 1 <= args.timeout_ms <= 3600000: p.error('timeout must be in 1..3600000 milliseconds')
-    source, output = args.source.resolve(), args.output.resolve()
+    source = args.source.resolve()
+    # Resolve relative spelling without following the destination's final link.
+    output = Path(os.path.abspath(args.output))
     if output.suffix != '.zip': p.error('SDK output must be a .zip firmware/project package')
     board = CONFIG['boards'][args.target]
     destinations = [output] if args.emit_project else [output, output.with_suffix('.elf'),
                    output.with_suffix('.project.zip'), output.with_suffix('.board.json')]
-    for dest in destinations:
-        if source == dest or (dest.exists() and os.path.samefile(source, dest)):
-            p.error('artifact output must not overwrite the source')
+    inputs = [source, *args.protect_input, ROOT / 'LICENSE', ROOT / 'src/compiler/sdk-boards.json',
+              RUNTIME / 'host.cpp', RUNTIME / 'capture.py']
+    if args.target == 'microbit-v2':
+        inputs.append(RUNTIME / 'microbit-led-matrix.cpp')
+    check_output_paths(inputs, destinations)
     output.parent.mkdir(parents=True, exist_ok=True)
     commands, resources = [], None
     with tempfile.TemporaryDirectory(prefix='.crispbasic-sdk-', dir=output.parent) as temporary:
@@ -195,8 +244,6 @@ def main():
         files = project_files(source, board, args.debug_lines)
         for name, data in files.items():
             item = work / name; item.parent.mkdir(parents=True, exist_ok=True); item.write_bytes(data)
-        project = work / 'project.zip'; archive(project, files)
-        products = [(project, output, 'project-zip')]
         if not args.emit_project:
             command = [args.platformio, 'run', '-e', 'crispbasic', '--project-dir', str(work)]
             commands.append({'executable': command[0], 'args': command[1:]})
@@ -210,7 +257,8 @@ def main():
                 raise RuntimeError(f"SDK build failed ({run.returncode})\n{diagnostic}")
             build = work / '.pio/build/crispbasic'
             elf = build / 'firmware.elf'
-            resources = inspect_elf(elf.read_bytes(), board)
+            elf_bytes = elf.read_bytes()
+            resources = inspect_elf(elf_bytes, board)
             firmware = firmware_files(build, board)
             firmware['board.json'] = files['board.json']
             firmware['LICENSE.crispbasic'] = files['LICENSE.crispbasic']
@@ -219,17 +267,23 @@ def main():
                 'The matching .project.zip can rebuild and upload using: pio run -e crispbasic -t upload\n'
                 'For an ESP32-family board, flash.json also records esptool arguments; select the serial port explicitly.\n'
             ).encode()
-            bundle = work / 'firmware.zip'; archive(bundle, firmware)
-            products = [(bundle, output, 'firmware-zip'), (elf, output.with_suffix('.elf'), 'elf'),
-                        (project, output.with_suffix('.project.zip'), 'project-zip'),
-                        (work / 'board.json', output.with_suffix('.board.json'), 'board-json')]
-        artifacts = []
-        for product, destination, format_name in products:
-            data = product.read_bytes()
-            if not data: raise ValueError('empty build product')
-            staging = work / (destination.name + '.publish'); staging.write_bytes(data); staging.replace(destination)
-            artifacts.append({'path': str(destination), 'bytes': len(data), 'format': format_name,
-                              'sha256': hashlib.sha256(data).hexdigest()})
+        staging = work / 'publish'
+        staging.mkdir()
+        project = staging / 'project.zip'
+        archive(project, files)
+        products = [(project, output, 'project-zip')]
+        if not args.emit_project:
+            bundle, elf, profile = (staging / name for name in ('firmware.zip', 'firmware.elf', 'board.json'))
+            archive(bundle, firmware)
+            elf.write_bytes(elf_bytes)
+            profile.write_bytes(files['board.json'])
+            products = [(bundle, output, 'firmware-zip'), (elf, destinations[1], 'elf'),
+                        (project, destinations[2], 'project-zip'), (profile, destinations[3], 'board-json')]
+        artifacts = [artifact_record(*product) for product in products]
+        # Publish the primary package after its companions.
+        for staged, destination, _ in products[1:] + products[:1]:
+            check_output_paths(inputs, destinations)
+            staged.replace(destination)
     return {'schemaVersion': 1, 'target': args.target, 'toolchain': 'platformio-arduino',
             'status': 'project' if args.emit_project else 'built', 'artifacts': artifacts,
             'resources': resources, 'commands': commands,

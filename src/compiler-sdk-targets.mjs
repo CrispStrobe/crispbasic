@@ -7,11 +7,13 @@ import {SDK_BOARDS} from './compiler/sdk-platform.mjs';
 export {SDK_COMPILER_TARGETS} from './compiler-target-catalog.mjs';
 
 export async function buildSdkC({sourcePath, target, output, timeoutMs = 600000, signal,
-    platformio = process.env.PLATFORMIO, python = process.env.PYTHON || 'python3', emitProject = false}) {
+    platformio = process.env.PLATFORMIO, python = process.env.PYTHON || 'python3', emitProject = false, additionalInputs = []}) {
     if (!SDK_BOARDS[target]) throw new TypeError(`Unknown SDK compiler target ${target}`);
     const script = fileURLToPath(new URL('../scripts/build-sdk-target.py', import.meta.url));
     const args = [script, path.resolve(sourcePath), '--target', target, '-o', path.resolve(output),
-        '--timeout-ms', String(timeoutMs), ...(platformio ? ['--platformio', platformio] : []), ...(emitProject ? ['--emit-project'] : [])];
+        '--timeout-ms', String(timeoutMs), ...(platformio ? ['--platformio', platformio] : []),
+        ...(emitProject ? ['--emit-project'] : []),
+        ...additionalInputs.flatMap(input => ['--protect-input', path.resolve(input)])];
     return new Promise((resolve, reject) => {
         const child = spawn(python, args, {stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false});
         let stdout = '', stderr = '', length = 0;
