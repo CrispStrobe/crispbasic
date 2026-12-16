@@ -178,6 +178,18 @@ test('legacy builds protect C input through primary and debug-artifact aliases',
     assert.equal(await readFile(input, 'utf8'), 'keep source\n');
 });
 
+test('legacy builds refuse primary and debug paths hard-linked to each other', async t => {
+    const dir = await directory(t), sourcePath = path.join(dir, 'input.c');
+    const output = path.join(dir, 'saved.tos'), debug = path.join(dir, 'saved.elf');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous output');
+    await link(output, debug);
+    await assert.rejects(buildLegacyC({sourcePath, target: 'ataritos', output, cc: path.join(dir, 'missing-compiler')}),
+        /Compiler artifact paths must be distinct/);
+    assert.equal(await readFile(output, 'utf8'), 'previous output');
+    assert.equal(await readFile(debug, 'utf8'), 'previous output');
+});
+
 test('a failed legacy compiler leaves existing outputs unchanged', async t => {
     const dir = await directory(t), input = path.join(dir, 'input.c'), output = path.join(dir, 'saved.tos'), debug = path.join(dir, 'saved.elf');
     await writeFile(input, 'not valid C\n'); await writeFile(output, 'saved executable'); await writeFile(debug, 'saved debug');

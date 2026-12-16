@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Publish validated compact and legacy artifacts from private staging and protect EM companions during rollback.
 - Publish the exact validated WASM, AVR and cross-compiler artifacts and recheck output aliases before replacing files.
 - Refuse overlapping compiler output paths before emitting C and hash staged native, Uno and Pico artifacts before publication.
 - Protect compiler input files before publishing generated C and support long output names.

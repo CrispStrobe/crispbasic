@@ -2,10 +2,12 @@
 // Independent C compiler routes and actual OS executable containers for the
 // BK DX-DOS, Amiga CP/M-68K and Atari TOS targets. No interpreter is embedded.
 import {spawn} from 'node:child_process';
-import {createHash, randomUUID} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {publishArtifact} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
 
 const support = fileURLToPath(new URL('../compiler-platforms/legacy/', import.meta.url));
 const error = (code, message, extra = {}) => Object.assign(new Error(message), {name: 'CompilerBuildError', code, ...extra});
@@ -186,18 +188,8 @@ async function locate(command) {
     throw error('toolchain-unavailable', `Cannot find ${command} on PATH`);
 }
 
-async function canonical(filename) {
-    try { return await realpath(filename); }
-    catch (cause) {
-        if (cause.code !== 'ENOENT') throw cause;
-        const parent = path.dirname(filename);
-        if (parent === filename) throw cause;
-        return path.join(await canonical(parent), path.basename(filename));
-    }
-}
-
 export async function buildLegacyC({sourcePath, target, output, cc, ackRoot = process.env.ACK_ROOT, buildDirectory,
-    timeoutMs = 120000, signal} = {}) {
+    timeoutMs = 120000, signal, additionalInputs = []} = {}) {
     if (!['amigacpm', 'bk10dx', 'ataritos'].includes(target)) throw new TypeError('Unknown independent legacy target');
     if (typeof sourcePath !== 'string' || !sourcePath || typeof output !== 'string' || !output) throw new TypeError('sourcePath and output are required');
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) throw new TypeError('Invalid build timeout');
@@ -205,15 +197,13 @@ export async function buildLegacyC({sourcePath, target, output, cc, ackRoot = pr
     const extensions = cpm ? ['.68k'] : tos ? ['.tos', '.prg'] : ['.bin'];
     if (!extensions.includes(path.extname(destination))) throw new TypeError(`${target} output must use ${extensions.join(' or ')}`);
     const debug = destination.slice(0, -path.extname(destination).length) + (m68k ? '.elf' : '.ack');
-    const inputInfo = await stat(source), sourceReal = await realpath(source);
-    if (!inputInfo.isFile()) throw new TypeError('Generated C input must be a regular file');
-    for (const filename of [destination, debug]) {
-        if (await canonical(filename) === sourceReal) throw new TypeError('Legacy artifact would overwrite its C input');
-        try {
-            const info = await stat(filename);
-            if (info.dev === inputInfo.dev && info.ino === inputInfo.ino) throw new TypeError('Legacy artifact aliases its C input');
-        } catch (cause) { if (cause.code !== 'ENOENT') throw cause; }
-    }
+    if (!(await stat(source)).isFile()) throw new TypeError('Generated C input must be a regular file');
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    const checkOutput = async () => {
+        if (signal?.aborted) throw error('build-cancelled', 'Build cancelled before output publication completed');
+        await assertDistinctArtifactPaths(inputs, [destination, debug], 'Legacy artifact would overwrite its C input or other compiler inputs');
+    };
+    await checkOutput();
     await mkdir(path.dirname(destination), {recursive: true});
     const parent = buildDirectory ? path.resolve(buildDirectory) : path.dirname(destination);
     await mkdir(parent, {recursive: true});
@@ -244,9 +234,7 @@ export async function buildLegacyC({sourcePath, target, output, cc, ackRoot = pr
         }
         const artifacts = [];
         for (const [filename, bytes, format] of [[destination, packed.bytes, cpm ? 'cpm68k' : tos ? 'tos' : 'bk-load-image'], [debug, debugBytes, m68k ? 'elf' : 'ack-object']]) {
-            const temporary = `${filename}.${randomUUID()}.tmp`;
-            try { await writeFile(temporary, bytes, {flag: 'wx'}); await rename(temporary, filename); }
-            finally { await rm(temporary, {force: true}); }
+            await publishArtifact(filename, {overwrite: true, checkOutput}, artifact => writeFile(artifact, bytes, {flag: 'wx'}));
             artifacts.push({path: filename, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')});
         }
         return {schemaVersion: 1, status: 'built', target, backend: 'crispbasic-c89', numericProfile: 'portable-integer', toolchain, artifacts, resources: packed.resources, commands,

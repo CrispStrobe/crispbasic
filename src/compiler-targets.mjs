@@ -220,7 +220,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     if (extraOptions.ackEmPackage !== undefined && !['em44', 'em22'].includes(target.id))
         throw new TypeError('ackEmPackage requires the em44 or em22 target');
     if (COMPACT_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildCompactC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
         timeoutMs, signal, ...extraOptions});
     if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,

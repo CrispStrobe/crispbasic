@@ -180,6 +180,86 @@ test('EM44 refuses direct, hard-link and symbolic-link source companions before 
     }
 });
 
+test('EM44 refuses outputs hard-linked to each other before running a provider', async t => {
+    const dir = await workspace(t), sourcePath = path.join(dir, 'source.c'), output = path.join(dir, 'out.em');
+    const companion = path.join(dir, 'out.e');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous output');
+    await link(output, companion);
+    await assert.rejects(buildCompactC({sourcePath, target: 'em44', output, cc: path.join(dir, 'missing-provider')}),
+        /Compiler artifact paths must be distinct/);
+    assert.equal(await readFile(output, 'utf8'), 'previous output');
+    assert.equal(await readFile(companion, 'utf8'), 'previous output');
+});
+
+test('EM44 publishes its validated companions even if a toolchain file changes', async t => {
+    const dir = await workspace(t), sourcePath = path.join(dir, 'source.c'), output = path.join(dir, 'out.em');
+    const companion = path.join(dir, 'out.e'), bytes = image();
+    const cc = await provider(dir, bytes);
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    const originalRead = fs.readFile;
+    const changed = new Set();
+    const replacement = t.mock.method(fs, 'readFile', async (file, ...args) => {
+        const result = await originalRead(file, ...args);
+        if (typeof file === 'string' && ['program.em', 'program.e'].includes(path.basename(file)) && !changed.has(file)) {
+            changed.add(file);
+            await writeFile(file, 'changed after the validation read');
+        }
+        return result;
+    });
+    syncBuiltinESMExports();
+    try {
+        await buildCompactC({sourcePath, target: 'em44', output, cc});
+    } finally {
+        replacement.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.equal(changed.size, 2);
+    assert.deepEqual(await readFile(output), bytes);
+    assert.equal(await readFile(companion, 'utf8'), emText);
+});
+
+test('EM44 stages and replaces companions with long filenames', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const dir = await workspace(t), sourcePath = path.join(dir, 'source.c');
+    const stem = path.join(dir, 'o'.repeat(240)), output = stem + '.em', companion = stem + '.e';
+    const bytes = image();
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous image');
+    await writeFile(companion, 'previous EM');
+    await buildCompactC({sourcePath, target: 'em44', output, cc: await provider(dir, bytes)});
+    assert.deepEqual(await readFile(output), bytes);
+    assert.equal(await readFile(companion, 'utf8'), emText);
+    assert.deepEqual((await readdir(dir)).filter(name => /^\.crispbasic/.test(name)), []);
+});
+
+test('EM44 rolls back its companion without replacing an image that changed during staging', async t => {
+    const dir = await workspace(t), sourcePath = path.join(dir, 'source.c'), output = path.join(dir, 'out.em');
+    const companion = path.join(dir, 'out.e'), replacementPath = path.join(dir, 'external');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous image');
+    await writeFile(companion, 'previous EM');
+    await writeFile(replacementPath, 'an independently published image');
+    const cc = await provider(dir);
+    const originalWrite = fs.writeFile;
+    const replacement = t.mock.method(fs, 'writeFile', async (file, ...args) => {
+        await originalWrite(file, ...args);
+        if (typeof file === 'string' && path.basename(file) === 'artifact-0.tmp')
+            await fs.rename(replacementPath, output);
+    });
+    syncBuiltinESMExports();
+    try {
+        await assert.rejects(buildCompactC({sourcePath, target: 'em44', output, cc}), {code: 'output-changed'});
+    } finally {
+        replacement.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.equal(await readFile(output, 'utf8'), 'an independently published image');
+    assert.equal(await readFile(companion, 'utf8'), 'previous EM');
+    assert.deepEqual((await readdir(dir)).filter(name => /^\.crispbasic/.test(name)), []);
+});
+
 test('EM44 failed export, link and malformed-image validation preserve both old outputs', async t => {
     for (const options of [{text: 'not EM'}, {failLink: true}, {bytes: image().subarray(0, 12)}]) {
         const dir = await workspace(t), sourcePath = path.join(dir, 'source.c'), output = path.join(dir, 'out.em');
