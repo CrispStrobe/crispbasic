@@ -876,12 +876,26 @@ function continuationInfo(tokens) {
     return {hasContinuations, continuedBlockIfLines, continuedInlineIfLines, continuedEntryGuards};
 }
 
+function recordLocator(records) {
+    let positions;
+    return line => {
+        const position = line - 1;
+        if (line < LIBRARY_LINE_BASE && records[position]?.line === line) return position;
+        if (!positions) {
+            positions = new Map();
+            for (const [position, record] of records.entries())
+                if (!positions.has(record.line)) positions.set(record.line, position);
+        }
+        return positions.get(line) ?? -1;
+    };
+}
+
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
         chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null,
-        tokens, continuations} = {}) {
+        tokens, continuations, locateRecord} = {}) {
         this.tokens = tokens ?? tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
         // Link retries and the two parser passes share the lexical records.
@@ -891,7 +905,7 @@ class Parser {
         this.linkUnit = null;
         this.hasLibraries = !!link;
         this.shadowedDefinitions = 0;
-        if (link) prepared = {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]};
+        this.locateRecord = locateRecord;
         const info = continuations ?? continuationInfo(this.tokens);
         this.hasContinuations = info.hasContinuations;
         this.continuedBlockIfLines = info.continuedBlockIfLines;
@@ -1002,6 +1016,13 @@ class Parser {
     }
     error(message, token = this.token, code = 'unsupported-syntax') {
         throw new CompileError(message, token, this.filename, code);
+    }
+    recordPosition(line) {
+        this.locateRecord ??= recordLocator(this.prepared.lines);
+        return this.locateRecord(line);
+    }
+    recordAt(line) {
+        return this.prepared.lines[this.recordPosition(line)];
     }
     memoryProfile(t) {
         if ((!this.wasmTarget || this.guest) && this.memoryRefusal !== null)
@@ -2996,7 +3017,7 @@ class Parser {
         return out;
     }
     definition(t) {
-        const record = this.prepared.lines.find(line => line.line === t.line);
+        const record = this.recordAt(t.line);
         // A DEF that names no PROC or FN (a section marker such as
         // DEF __Menu_Handlers__) is never found by the reference's DEF scan.
         // Executing any DEF skips the rest of its record, so a marker at the
@@ -3169,8 +3190,11 @@ class Parser {
         // A numbered record after the result remains enterable by a jump,
         // including a blank or REM that simply falls into the shared body.
         // A computed destination can name any such record.
-        return !this.prepared.lines.some(({line, basicLine}) => line > result.t.line && line < this.token.line &&
-            (def.jumpLines.has(null) || def.jumpLines.has(basicLine)));
+        const first = this.recordPosition(result.t.line) + 1;
+        const end = this.recordPosition(this.token.line);
+        for (let position = first; position < end; position++)
+            if (def.jumpLines.has(null) || def.jumpLines.has(this.prepared.lines[position].basicLine)) return false;
+        return true;
     }
     fallIntoDefinition(def) {
         // A PROC body without ENDPROC runs into the next DEF line, which the
@@ -3628,7 +3652,7 @@ class Parser {
             if (raw.kind !== 'data') this.error('missing DATA source', t, 'syntax');
             // BBCSDL searches DATA only at the start of a BASIC line. DATA
             // encountered elsewhere still skips the rest of its source line.
-            const line = this.prepared.lines.find(record => record.line === t.line);
+            const line = this.recordAt(t.line);
             if (!line.text.slice(0, t.column - 1).trim()) (this.linkUnit !== null ? this.unitData : this.dataEntries).push({...raw, t});
             return {kind: 'noop', t};
         }
@@ -3654,7 +3678,7 @@ class Parser {
                 return {kind: 'restore-relative', count: this.expression(), t};
             }
             const first = this.token;
-            const source = this.prepared.lines.find(record => record.line === first.line)?.text.slice(first.column - 1) ?? '';
+            const source = this.recordAt(first.line)?.text.slice(first.column - 1) ?? '';
             if (/^-?\d+(?:\.\d*|E[+-]?\d+)/.test(source))
                 this.error('fractional or exponent RESTORE literals require parentheses', first);
             if ((first.kind === 'number' && /^0+$/.test(first.value) && /^0/.test(source)) ||
@@ -4171,7 +4195,7 @@ class Parser {
             if (hasThen && this.token.kind === 'eol') {
                 if (this.inInlineElse)
                     this.error('multiline IF ... THEN after single-line ELSE is outside the compiled subset', t);
-                const record = this.prepared.lines.find(line => line.line === hasThen.line);
+                const record = this.recordAt(hasThen.line);
                 const last = thenSemicolon ?? hasThen;
                 const physicalEmptyThen = record.text.length > last.column - 1 + last.value.length;
                 if (physicalEmptyThen && thenSemicolon)
@@ -6537,13 +6561,7 @@ class Generator {
             }
             case 'restore-relative': {
                 const n = this.fresh('restore_count'), data = this.data ??= dataStates(this.parser);
-                if (!this.recordPositions) {
-                    this.recordPositions = new Map();
-                    this.prepared.lines.forEach(({line}, position) => {
-                        if (!this.recordPositions.has(line)) this.recordPositions.set(line, position);
-                    });
-                }
-                const here = this.recordPositions.get(s.t.line) ?? -1;
+                const here = this.parser.recordPosition(s.t.line);
                 this.emit(`int32_t ${n} = cb_integer_operand(${this.expression(s.count)});`);
                 this.emit(`if (${n} <= 0) ${n} = 1;`);
                 // Each DATA record after this one serves every count that
@@ -6556,7 +6574,7 @@ class Generator {
                 let previous = -1;
                 for (const [index, record] of data.records.entries()) {
                     if (libraryUnitOf(record.line) !== unit) continue;
-                    const at = this.recordPositions.get(record.line) ?? -1;
+                    const at = this.parser.recordPosition(record.line);
                     const duplicate = previous === at;
                     previous = at;
                     if (at <= here || duplicate) continue;
@@ -7880,10 +7898,12 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     parserOptions.tokens = link ? link.mainTokens.concat(...link.units.map(unit => unit.tokens))
         : mainTokens ?? tokenize(prepared);
     parserOptions.continuations = continuationInfo(parserOptions.tokens);
+    const linked = link ? {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]} : prepared;
+    parserOptions.locateRecord = recordLocator(linked.lines);
     const forced = new Set();
     for (;;) {
         try {
-            const discovery = new Parser(prepared, parserOptions);
+            const discovery = new Parser(linked, parserOptions);
             discovery.parseProgram(false);
             const reserved = discovery.definitions.find(def =>
                 (allowCrispLibCRC16 && def.name === 'FNclcrc16') ||
@@ -7908,7 +7928,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
                 (allowCrispLibSearch && (def.name === 'FNclsearchmid' || def.name === 'FNclsearchstep')));
             if (reserved) discovery.error(`${reserved.name} is supplied by CrispLib`, reserved.t, 'duplicate-definition');
             const functionTypes = inferFunctionTypes(discovery.definitions);
-            const parser = new Parser(prepared, {...parserOptions, functionTypes}),
+            const parser = new Parser(linked, {...parserOptions, functionTypes}),
                 main = parser.parseProgram();
             const checkedTypes = inferFunctionTypes(parser.definitions);
             for (const def of parser.definitions)
