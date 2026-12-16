@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Avoid a duplicate copy of the program when SDLIDE Run launches a workspace file.
 - Let browser SDL CHAIN replace directories emptied by earlier CHAIN attempts.
 - Check all browser SDL CHAIN workspace paths before applying file edits.
 - Let browser SDL CHAIN sync a file that replaces a directory emptied by the compiled program.

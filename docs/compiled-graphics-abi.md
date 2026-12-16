@@ -896,7 +896,9 @@ The JavaScript browser host handles these requests outside the SDL mailbox.
   framing. On success it attaches the absolute virtual `path`, owned
   `program` bytes and a copy of the public `workspace` in
   `context.workspaceProgram`. The SDL stream passes that record to
-  `onRun`. The embedding application can start a separate SDL interpreter
+  `onRun`. When the record carries the same bytes as both `program` and
+  the target workspace file, they can share one owned snapshot. The
+  embedding application can start a separate SDL interpreter
   while the original producer and its display remain open.
 - Operation 76 carries up to 4,096 bytes of URL text and returns a BASIC
   status word. The SDL stream validates and normalizes HTTP, HTTPS and

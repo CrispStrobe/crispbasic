@@ -109,20 +109,27 @@ function validProgram(bytes) {
 }
 
 export function workspaceProgram(value, copyBytes = false) {
-    if (!isWorkspaceRecord(value) || typeof value.path !== 'string' || value.path.length > 255 ||
-        (!value.path.startsWith(WORKSPACE_ROOT + '/') && !value.path.startsWith(TEMP_ROOT + '/')) ||
-        workspaceName(value.path) === null || typedArrayName.call(value.program) !== 'Uint8Array' ||
-        typedArrayByteLength.call(value.program) > MAX_BYTES)
+    if (!isWorkspaceRecord(value)) throw new TypeError('Invalid compiled workspace program');
+    const {path, program: input, workspace} = value;
+    const name = typeof path === 'string' ? workspaceName(path) : null;
+    if (name === null || path.length > 255 ||
+        (!path.startsWith(WORKSPACE_ROOT + '/') && !path.startsWith(TEMP_ROOT + '/')) ||
+        typedArrayName.call(input) !== 'Uint8Array' || typedArrayByteLength.call(input) > MAX_BYTES)
         throw new TypeError('Invalid compiled workspace program');
-    const bytes = new Uint8Array(typedArrayBuffer.call(value.program), typedArrayByteOffset.call(value.program),
-        typedArrayByteLength.call(value.program));
+    const bytes = new Uint8Array(typedArrayBuffer.call(input), typedArrayByteOffset.call(input), typedArrayByteLength.call(input));
     const program = copyBytes ? new Uint8Array(bytes) : bytes;
     if (!validProgram(program)) throw new TypeError('Invalid tokenized BASIC records');
-    return {
-        path: value.path,
-        program,
-        workspace: Object.fromEntries(workspaceEntries(value.workspace, copyBytes))
-    };
+    const entries = workspaceEntries(workspace, false);
+    if (copyBytes) {
+        for (const entry of entries) {
+            const [filename, file] = entry;
+            // The worker can send the same view as both the program and a workspace file.
+            const sameProgram = filename === name && typedArrayBuffer.call(file) === bytes.buffer &&
+                typedArrayByteOffset.call(file) === bytes.byteOffset && typedArrayByteLength.call(file) === bytes.byteLength;
+            entry[1] = sameProgram ? program : new Uint8Array(file);
+        }
+    }
+    return {path, program, workspace: Object.fromEntries(entries)};
 }
 
 export function workspaceTransport(snapshot, memoryBytes, sdlideDebug) {

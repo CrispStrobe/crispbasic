@@ -433,14 +433,15 @@ test('disposing the editor aborts a pending browser launch and releases the orde
         started({program, signal});
         return new Promise(() => {});
     }});
-    const path = '/tmp/child.tmp';
+    const path = '/workspace/child.bbc';
     const tokenized = Uint8Array.of(5, 10, 0, 0xe0, 13, 0);
     const running = stream.request(GRAPHICS_OPERATIONS.WEB_RUN, Buffer.from(path), {
-        signal: controller.signal, workspaceProgram: {path, program: tokenized, workspace: {}}
+        signal: controller.signal, workspaceProgram: {path, program: tokenized, workspace: {'child.bbc': tokenized}}
     });
     tokenized.fill(0);
     const {program, signal} = await entered;
     assert.deepEqual([...program.program], [5, 10, 0, 0xe0, 13, 0]);
+    assert.equal(program.program, program.workspace['child.bbc']);
     assert.equal(signal.aborted, false);
     controller.abort();
     await assert.rejects(running, {code: 'cancelled'});

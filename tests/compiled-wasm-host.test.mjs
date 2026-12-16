@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {runCompiledWasm, CompiledWasmError} from '../src/compiled-wasm.mjs';
-import {workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
+import {workspaceProgram, workspaceTransport} from '../src/compiled-wasm-workspace.mjs';
 import {createSDLIDEWebDebugger, prepareSDLIDEDebugProgram, prepareSDLIDEProfileProgram,
     readSDLIDEWebProfile, readSDLIDEWebVariables, SDLIDE_DEBUG_COMMAND, SDLIDE_DEBUG_STATUS, writeSDLIDEDebugCommand}
     from '../src/sdlide-web-debug.mjs';
@@ -61,6 +61,32 @@ test('workspace file creation refuses conflicting parents and children without c
     const newFile = open('assets-extra/font', 1);
     assert.ok(newFile > 0);
     assert.deepEqual(workspace.takeChanges(), {files: {'assets-extra/font': new Uint8Array()}, deleted: []});
+});
+
+test('Run snapshots a closed workspace program once and preserves distinct file contents', () => {
+    const path = '/workspace/demo.bbc', name = 'demo.bbc';
+    const source = Uint8Array.of(5, 10, 0, 0xe0, 13, 0);
+    const pathBytes = new TextEncoder().encode(path);
+    const workspace = workspaceTransport({[name]: source}, (start, length) => pathBytes.subarray(start, start + length));
+    const writer = workspace.request(0, 4, 0, pathBytes.length);
+    assert.ok(writer > 0);
+    assert.deepEqual(workspace.launch(path), {error: 189});
+    assert.equal(workspace.request(1, writer, 0, 0), 0);
+
+    const launch = workspaceProgram(workspace.launch(path));
+    const owned = workspaceProgram(launch, true);
+    assert.equal(owned.program, owned.workspace[name]);
+    assert.notEqual(owned.program.buffer, launch.program.buffer);
+    launch.program[3] = 0xff;
+    assert.deepEqual(owned.program, source);
+
+    const shared = Uint8Array.of(...source, ...source);
+    shared[source.length + 3] = 0xff;
+    const distinct = workspaceProgram({path, program: shared.subarray(0, source.length),
+        workspace: {[name]: shared.subarray(source.length)}}, true);
+    assert.notEqual(distinct.program.buffer, distinct.workspace[name].buffer);
+    assert.deepEqual(distinct.program, source);
+    assert.equal(distinct.workspace[name][3], 0xff);
 });
 
 test('the SDLIDE debugger workspace presents complete records across the shared mailbox', () => {
