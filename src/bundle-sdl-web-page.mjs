@@ -44,7 +44,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     const decode = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
-    let runtimeInitialized = false, lifecycle;
+    let runtimeInitialized = false, lifecycle, cancelScriptLoad, releaseRequested = false;
     let output = new Uint8Array(), outputLength = 0, captureEnabled = false;
     const setState = (next, message) => {
         state = next;
@@ -71,8 +71,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             lifecycle = undefined;
         }
     };
+    const revokeRuntimeURLs = () => {
+        for (const url of urls.splice(0)) URL.revokeObjectURL(url);
+    };
     const releaseRuntime = () => {
         stopWatching();
+        if (!releaseRequested) {
+            releaseRequested = true;
+            cancelScriptLoad?.();
+            // The factory can still be loading its Wasm or worker script.
+            if (starting) starting.then(revokeRuntimeURLs);
+            else revokeRuntimeURLs();
+            document.removeEventListener('pointerdown', resumeAudio, {capture: true});
+            document.removeEventListener('keydown', resumeAudio, {capture: true});
+        }
         if (module && releasedModule !== module) {
             releasedModule = module;
             // preRun can fail before the C runtime has initialized. Its worker
@@ -149,19 +161,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             throw new Error('This SDL page needs isolation headers. Run crispbasic serve your-program.html, then open its local URL.');
         }
         const runtimeURL = URL.createObjectURL(new Blob([decode(payload.module)], {type: 'text/javascript'}));
-        const wasmBytes = decode(payload.wasm);
-        const wasmURL = URL.createObjectURL(new Blob([wasmBytes], {type: 'application/wasm'}));
-        urls.push(runtimeURL, wasmURL);
-        await new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = runtimeURL;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error('Unable to load the embedded SDL runtime'));
-            document.head.appendChild(script);
-        });
+        urls.push(runtimeURL);
+        const script = document.createElement('script');
+        script.src = runtimeURL;
+        try {
+            await new Promise((resolve, reject) => {
+                cancelScriptLoad = resolve;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('Unable to load the embedded SDL runtime'));
+                document.head.appendChild(script);
+            });
+        } finally {
+            cancelScriptLoad = undefined;
+            script.onload = script.onerror = null;
+            script.remove();
+        }
         // Stop may run while the embedded script is loading. Do not start a
         // fresh runtime after cancellation has already closed its audio owner.
         if (state !== 'starting') return;
+        const wasmBytes = decode(payload.wasm);
+        const wasmURL = URL.createObjectURL(new Blob([wasmBytes], {type: 'application/wasm'}));
+        urls.push(wasmURL);
         module = await createCrispBasicSDL({
             canvas, wasmBinary: wasmBytes, mainScriptUrlOrBlob: runtimeURL,
             ...(audioContext ? {SDL2: {audioContext}} : {}),
@@ -297,7 +317,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     document.getElementById('notices').textContent = payload.metadata.notices.map(notice => notice.name + '\n\n' + notice.text).join('\n\n────────\n\n');
     addEventListener('pagehide', () => {
         stop();
-        for (const url of urls) URL.revokeObjectURL(url);
+        revokeRuntimeURLs();
     });
 })();
 </script></body></html>`;

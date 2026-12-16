@@ -125,12 +125,13 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
 });
 
 function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false,
-    outputBytes = [], lifecycle = false, onFactoryReady} = {}) {
+    outputBytes = [], lifecycle = false, onFactoryReady, loadScript = true} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
     const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
-    const calls = [], decodedLengths = [];
+    const calls = [], decodedLengths = [], urls = [], revoked = [];
+    let scriptsRemoved = 0;
     const callC = (name, value) => {
         calls.push(name);
         assert.ok(initialized, 'C exports cannot be called before runtime initialization');
@@ -166,11 +167,15 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         close() { events.push('close'); this.state = 'closed'; return Promise.resolve(); }
     }
     const window = {AudioContext};
-    const document = {getElementById: element, createElement: () => ({}), addEventListener() {},
-        head: {appendChild(script) { queueMicrotask(() => script.onload()); }}};
+    const document = {getElementById: element, createElement: () => ({remove() { scriptsRemoved++; }}),
+        addEventListener() {}, removeEventListener() {},
+        head: {appendChild(script) { if (loadScript) queueMicrotask(() => script.onload?.()); }}};
     const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
-        Uint8Array, Blob, atob, URL: {createObjectURL: () => 'blob:owned-runtime', revokeObjectURL() {}},
+        Uint8Array, Blob, atob, URL: {
+            createObjectURL() { const url = 'blob:runtime-' + urls.length; urls.push(url); return url; },
+            revokeObjectURL(url) { revoked.push(url); }
+        },
         TextDecoder: class extends TextDecoder {
             decode(bytes) { decodedLengths.push(bytes.length); return super.decode(bytes); }
         },
@@ -182,10 +187,11 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             for (const preRun of options.preRun) preRun(module);
             initialized = true;
             options.onRuntimeInitialized();
-            onFactoryReady?.(options);
+            if (onFactoryReady) await onFactoryReady(options);
             return module;
         }});
-    return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, tick: () => timer(),
+    return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
+        get scriptsRemoved() { return scriptsRemoved; },
         complete() {
             finished = true;
             Atomics.add(signal, 0, 1);
@@ -223,6 +229,8 @@ test('startup failure and page departure close the owned audio context and termi
     assert.equal(failed.contexts[0].state, 'closed');
     assert.equal(failed.threadStops, 1);
     assert.deepEqual(failed.events.slice(-4), ['stop', 'dispose', 'threads', 'close']);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(failed.revoked, failed.urls);
     const departed = audioPage();
     const completion = departed.api.run();
     await new Promise(resolve => setImmediate(resolve));
@@ -235,7 +243,7 @@ test('startup failure and page departure close the owned audio context and termi
 });
 
 test('Stop during embedded script loading closes audio and prevents a later runtime from starting', async () => {
-    const page = audioPage();
+    const page = audioPage({loadScript: false});
     const completion = page.api.run();
     page.api.stop();
     assert.equal((await completion).status, 'cancelled');
@@ -244,6 +252,28 @@ test('Stop during embedded script loading closes audio and prevents a later runt
     assert.deepEqual(page.events, ['create', 'resume', 'close']);
     assert.equal(page.threadStops, 0, 'cancellation prevents the worker pool from being created');
     assert.equal(page.contexts[0].state, 'closed');
+    assert.equal(page.scriptsRemoved, 1);
+    assert.equal(page.urls.length, 1, 'Stop before script load skips Wasm allocation');
+    assert.deepEqual(page.revoked, page.urls);
+    page.pageEvents.get('pagehide')();
+    assert.deepEqual(page.revoked, page.urls);
+});
+
+test('Stop releases runtime URLs after an in-flight factory settles', async () => {
+    const factory = Promise.withResolvers();
+    const page = audioPage({onFactoryReady: () => factory.promise});
+    const completion = page.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(page.events.includes('factory'));
+    page.api.stop();
+    assert.equal((await completion).status, 'cancelled');
+    assert.equal(page.threadStops, 1);
+    assert.equal(page.urls.length, 2);
+    assert.deepEqual(page.revoked, []);
+    factory.resolve();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(page.revoked, page.urls);
+    assert.equal(page.threadStops, 1);
 });
 
 test('preRun failure releases preloaded workers without invoking uninitialized C exports', async () => {
@@ -286,7 +316,9 @@ test('normal completion retains the canvas runtime until page departure and lega
     assert.equal((await completion).status, 'completed');
     assert.equal(page.threadStops, 0, 'successful completion keeps the renderer active');
     assert.equal(page.contexts[0].state, 'running');
+    assert.deepEqual(page.revoked, []);
     page.pageEvents.get('pagehide')();
+    assert.deepEqual(page.revoked, page.urls);
     assert.deepEqual(page.events.slice(-4), ['stop', 'dispose', 'threads', 'close']);
     assert.equal(page.api.status, 'completed', 'departure does not rewrite a successful result');
 
