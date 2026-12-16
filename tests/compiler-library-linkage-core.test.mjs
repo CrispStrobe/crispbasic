@@ -107,6 +107,21 @@ test('library retries check numeric literals in newly reachable routines', () =>
     assert.match(error.message, /a number followed by a lowercase e/);
 });
 
+test('a shadowed library DEF reached by fall-through still links its dependencies', () => {
+    const entry = library('entry', [
+        'DEF PROCentry',
+        'PRINT "entry"',
+        'DEF PROCtail',
+        'PROCdependency',
+        'ENDPROC'
+    ]);
+    const dependency = library('dependency', ['DEF PROCdependency : ENDPROC'], 'b');
+    const libraries = {'@lib$/dependency.bbc': dependency, '@lib$/entry.bbc': entry};
+    const {metadata} = compileSource(lines('INSTALL @lib$+"dependency"', 'INSTALL @lib$+"entry"',
+        'PROCentry', 'END', 'DEF PROCtail : ENDPROC'), {libraries});
+    assert.deepEqual(metadata.libraries.map(unit => unit.definitions), [['PROCdependency'], ['PROCentry']]);
+});
+
 test('a program DEF wins over a library DEF; within one file the last DEF wins', async t => {
     const result = await run(t, lines('INSTALL @lib$+"liba"', 'PRINT FNa(5);" ";FNlast;" ";FNdup', 'PROCdup', 'END',
         'DEF FNa(x) = x * 10', 'DEF FNdup = 1', 'DEF FNdup = 2', 'DEF PROCdup : PRINT "first" : ENDPROC',

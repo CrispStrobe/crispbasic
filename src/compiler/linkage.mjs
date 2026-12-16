@@ -145,15 +145,26 @@ export function linkLibraries(prepared, libraries, tokenize, {wasmTarget = false
             numbered: own.lines.some((record, index) => record.basicLine !== index + 1),
             records, lineCount: own.lines.length});
     }
+    const mainRecords = new Map(prepared.lines.map(record => [record.line, record]));
+    const programKeys = definedKeys(mainTokens, mainRecords);
+    const mainReferences = new Set();
+    for (const t of mainTokens)
+        if (t.kind === 'name' && /^(PROC|FN)/.test(t.value)) mainReferences.add(t.value);
+    const segmentsByName = new Map();
     for (const unit of units) {
         unit.tokens = tokenize({...prepared, filename: unit.filename, lines: unit.records});
         unit.recordMap = new Map(unit.records.map(record => [record.line, record]));
         unit.segments = librarySegments(unit.tokens, unit.recordMap);
+        for (const segment of unit.segments) {
+            if (programKeys.has(segment.key)) continue;
+            const matches = segmentsByName.get(segment.name);
+            if (matches) matches.push(segment);
+            else segmentsByName.set(segment.name, [segment]);
+        }
     }
-    const mainRecords = new Map(prepared.lines.map(record => [record.line, record]));
-    const programKeys = definedKeys(mainTokens, mainRecords);
-    return {units, programKeys, mainTokens, installs,
-        selection: selectSegments(units, programKeys, mainTokens, new Set())};
+    const link = {units, programKeys, mainTokens, installs, mainReferences, segmentsByName};
+    link.selection = selectSegments(link, new Set());
+    return link;
 }
 
 // The pinned sortlib's first return selects the portable interpreter sort
@@ -175,21 +186,20 @@ function wasmSortLibrary(lines, hash) {
  * over the segments it selects. A name the program defines (same key) is
  * never linked from a library. `forced` holds segment lines the parser found
  * reached by a PROC body running into them. */
-export function selectSegments(units, programKeys, mainTokens, forced) {
-    const selected = new Set(forced), seen = new Set(), queue = [];
+export function selectSegments({units, mainReferences, segmentsByName}, forced) {
+    const selected = new Set(forced), seen = new Set(mainReferences), queue = [...mainReferences];
     const mention = name => { if (!seen.has(name)) { seen.add(name); queue.push(name); } };
-    for (const t of mainTokens) if (t.kind === 'name' && /^(PROC|FN)/.test(t.value)) mention(t.value);
-    for (const unit of units)
-        for (const segment of unit.segments)
-            if (forced.has(segment.line)) segment.references.forEach(mention);
-    while (queue.length) {
-        const name = queue.shift();
+    if (forced.size) {
         for (const unit of units)
-            for (const segment of unit.segments) {
-                if (segment.name !== name || programKeys.has(segment.key) || selected.has(segment.line)) continue;
-                selected.add(segment.line);
-                segment.references.forEach(mention);
-            }
+            for (const segment of unit.segments)
+                if (forced.has(segment.line)) segment.references.forEach(mention);
+    }
+    for (let index = 0; index < queue.length; index++) {
+        for (const segment of segmentsByName.get(queue[index]) ?? []) {
+            if (selected.has(segment.line)) continue;
+            selected.add(segment.line);
+            segment.references.forEach(mention);
+        }
     }
     return selected;
 }

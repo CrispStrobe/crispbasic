@@ -844,12 +844,31 @@ function endsInlineStatement(statement, terminalKinds) {
         statement.clauses.every(clause => endsInlineStatement(clause.findLast(s => s.kind !== 'noop'), terminalKinds));
 }
 
+function continuationInfo(tokens) {
+    let hasContinuations = false;
+    const continuedBlockIfLines = new Set(), continuedInlineIfLines = new Set();
+    // Entering a later record of a guarded join directly makes the reference
+    // join forward. Keep its description for the resulting diagnostic.
+    const continuedEntryGuards = new Map();
+    for (const token of tokens) {
+        if (!token.continued) continue;
+        hasContinuations = true;
+        if (token.continuedBlockIfLines)
+            for (const line of token.continuedBlockIfLines) continuedBlockIfLines.add(line);
+        if (token.continuedInlineIfLines)
+            for (const line of token.continuedInlineIfLines) continuedInlineIfLines.add(line);
+        if (token.continuedEntryGuards)
+            for (const [line, description] of token.continuedEntryGuards) continuedEntryGuards.set(line, description);
+    }
+    return {hasContinuations, continuedBlockIfLines, continuedInlineIfLines, continuedEntryGuards};
+}
+
 class Parser {
     constructor(prepared, {dataExpression = false, functionTypes = null, allowFileIO = false, allowCrispLibCRC16 = false, allowCrispLibCircuit = false, circuitApi = null, allowCrispLibSearch = false, allowCrispLibCalendar = false, allowCrispLibCeildiv = false, allowCrispLibGcd = false, allowCrispLibIsqrt = false, allowCrispLibBcdDecode = false, allowCrispLibPopcount16 = false, allowCrispLibSort = false,
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
         chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null,
-        tokens} = {}) {
+        tokens, continuations} = {}) {
         this.tokens = tokens ?? tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
         // Link retries and the two parser passes share the lexical records.
@@ -860,12 +879,11 @@ class Parser {
         this.hasLibraries = !!link;
         this.shadowedDefinitions = 0;
         if (link) prepared = {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]};
-        this.hasContinuations = this.tokens.some(t => t.continued);
-        this.continuedBlockIfLines = new Set(this.tokens.flatMap(t => t.continuedBlockIfLines ?? []));
-        this.continuedInlineIfLines = new Set(this.tokens.flatMap(t => t.continuedInlineIfLines ?? []));
-        // BASIC line -> description for later records of ELSE-tail and WHEN
-        // joins. Entering one directly makes the reference join forward.
-        this.continuedEntryGuards = new Map(this.tokens.flatMap(t => t.continuedEntryGuards ?? []));
+        const info = continuations ?? continuationInfo(this.tokens);
+        this.hasContinuations = info.hasContinuations;
+        this.continuedBlockIfLines = info.continuedBlockIfLines;
+        this.continuedInlineIfLines = info.continuedInlineIfLines;
+        this.continuedEntryGuards = info.continuedEntryGuards;
         this.guest = !!prepared.assemblyLabels;
         this.dataExpression = dataExpression;
         this.tokenizedProgram = tokenizedProgram;
@@ -7827,6 +7845,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     // Each unit retains its EOF marker so the parser can step through the link.
     parserOptions.tokens = link ? link.mainTokens.concat(...link.units.map(unit => unit.tokens))
         : mainTokens ?? tokenize(prepared);
+    parserOptions.continuations = continuationInfo(parserOptions.tokens);
     const forced = new Set();
     for (;;) {
         try {
@@ -7866,7 +7885,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
         } catch (error) {
             if (!(error instanceof LinkRetry) || forced.has(error.line)) throw error;
             forced.add(error.line);
-            link.selection = selectSegments(link.units, link.programKeys, link.mainTokens, forced);
+            link.selection = selectSegments(link, forced);
         }
     }
 }
