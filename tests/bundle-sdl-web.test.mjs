@@ -124,10 +124,12 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
     await assert.rejects(bundleSDLWeb('END', {filename, output, runtimePack: pack}), /path/);
 });
 
-function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false, outputBytes = []} = {}) {
+function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false,
+    outputBytes = [], lifecycle = false} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
+    const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
     const calls = [], decodedLengths = [];
     const callC = (name, value) => {
         calls.push(name);
@@ -148,6 +150,10 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         PThread: {terminateAllThreads: () => { threadStops++; events.push('threads'); }},
         FS: {mkdirTree() {}, writeFile() { if (preRunFailure) throw new Error('test asset failure'); }}, ENV: {}};
     if (!legacy) module._crisp_sdl_dispose = () => { callC('dispose'); events.push('dispose'); };
+    if (signal) {
+        module.HEAPU8 = new Uint8Array(signal.buffer);
+        module._crisp_sdl_stream_lifecycle_address = () => 0;
+    }
     const element = id => {
         if (!elements.has(id)) elements.set(id, {textContent: id === 'crispbasic-sdl-payload' ? JSON.stringify(payload) : '',
             get firstChild() { return {appendData: text => { this.textContent += text; }}; },
@@ -179,6 +185,13 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             return module;
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, tick: () => timer(),
+        complete() {
+            finished = true;
+            Atomics.add(signal, 0, 1);
+            return Atomics.notify(signal, 0, 1);
+        },
+        get polling() { return Boolean(timer); },
+        get lifecycleGeneration() { return Atomics.load(signal, 0); },
         publish(bytes) { outputBytes = bytes; module.HEAPU8 = new Uint8Array(bytes); },
         get preview() { return element('output').textContent; },
         failCapture: () => { captureBroken = true; }, abort: message => factoryOptions.onAbort(message),
@@ -260,6 +273,35 @@ test('normal completion retains the canvas runtime until page departure and lega
     legacy.api.stop();
     assert.equal((await cancelled).status, 'cancelled');
     assert.deepEqual(legacy.events.slice(-3), ['stop', 'threads', 'close']);
+});
+
+test('capture-disabled pages wait for SDL completion and Stop releases the wait', {
+    skip: typeof Atomics.waitAsync !== 'function', timeout: 5000
+}, async () => {
+    const page = audioPage({lifecycle: true});
+    const completion = page.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.api.status, 'running');
+    assert.equal(page.polling, false);
+    assert.equal(page.complete(), 1);
+    assert.equal((await completion).status, 'completed');
+    assert.equal(page.threadStops, 0);
+    page.pageEvents.get('pagehide')();
+
+    const stopped = audioPage({lifecycle: true});
+    const pending = stopped.api.run();
+    await new Promise(resolve => setImmediate(resolve));
+    stopped.api.stop();
+    assert.equal((await pending).status, 'cancelled');
+    assert.equal(stopped.lifecycleGeneration, 1);
+    assert.equal(stopped.threadStops, 1);
+
+    const captured = audioPage({lifecycle: true});
+    const capturing = captured.api.run({capture: true});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(captured.polling, true);
+    captured.api.stop();
+    await capturing;
 });
 
 test('capture preview decodes only appended bytes and returns independent snapshots', async () => {

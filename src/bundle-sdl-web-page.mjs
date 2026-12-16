@@ -44,7 +44,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     const decode = text => Uint8Array.from(atob(text), character => character.charCodeAt(0));
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
-    let runtimeInitialized = false;
+    let runtimeInitialized = false, lifecycle;
     let output = new Uint8Array(), outputLength = 0, stopped = false, captureEnabled = false;
     const setState = (next, message) => {
         state = next;
@@ -63,8 +63,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             try { Promise.resolve(owned.close()).catch(() => {}); } catch {}
         }
     };
-    const releaseRuntime = () => {
+    const stopWatching = () => {
         clearInterval(timer);
+        if (lifecycle) {
+            Atomics.add(lifecycle, 0, 1);
+            Atomics.notify(lifecycle, 0, 1);
+            lifecycle = undefined;
+        }
+    };
+    const releaseRuntime = () => {
+        stopWatching();
         if (module && releasedModule !== module) {
             releasedModule = module;
             // preRun can fail before the C runtime has initialized. Its worker
@@ -101,7 +109,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     };
     const settle = (next, code, error) => {
         if (['completed', 'cancelled', 'failed'].includes(state)) return;
-        clearInterval(timer);
+        stopWatching();
         try { refresh(); }
         catch (failure) {
             // Preserve the last committed output and the original abort or
@@ -115,6 +123,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         if (next === 'failed' || next === 'cancelled') releaseRuntime();
         if (finish) finish({status: next, exitCode: code, output: output.slice(0, outputLength), captured: captureEnabled, error: error || null});
     };
+    const inspect = () => {
+        try {
+            refresh();
+            if (module._crisp_sdl_output_overflow()) {
+                settle('failed', null, 'Optional VDU capture exceeded 16 MiB; restart with capture disabled for unbounded execution.');
+            } else if (module._crisp_sdl_finished()) {
+                settle('completed', module._crisp_sdl_exit_code());
+            }
+        } catch (error) {
+            errors.push(error.message);
+            settle('failed', null, error.message);
+        }
+    };
+    async function watchLifecycle(signal) {
+        while (state === 'running') {
+            // Read the generation first so completion cannot race the wait.
+            const generation = Atomics.load(signal, 0);
+            inspect();
+            if (state === 'running') await Atomics.waitAsync(signal, 0, generation).value;
+        }
+    }
     async function startRuntime() {
         if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
             throw new Error('This SDL page needs isolation headers. Run crispbasic serve your-program.html, then open its local URL.');
@@ -176,19 +205,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         }
         setState('running', 'Running');
         canvas.focus({preventScroll: true});
-        timer = setInterval(() => {
-            try {
-                refresh();
-                if (module._crisp_sdl_output_overflow()) {
-                    settle('failed', null, 'Optional VDU capture exceeded 16 MiB; restart with capture disabled for unbounded execution.');
-                } else if (module._crisp_sdl_finished()) {
-                    settle('completed', module._crisp_sdl_exit_code());
-                }
-            } catch (error) {
-                errors.push(error.message);
-                settle('failed', null, error.message);
+        if (!captureEnabled && typeof Atomics.waitAsync === 'function' &&
+            typeof module._crisp_sdl_stream_lifecycle_address === 'function') {
+            const heap = module.HEAPU8;
+            const offset = module._crisp_sdl_stream_lifecycle_address();
+            if (heap.buffer instanceof SharedArrayBuffer && Number.isInteger(offset) && offset >= 0 &&
+                offset + 4 <= heap.length && (heap.byteOffset + offset) % 4 === 0) {
+                lifecycle = new Int32Array(heap.buffer, heap.byteOffset + offset, 1);
+                watchLifecycle(lifecycle).catch(error => settle('failed', null, error.message));
+                return;
             }
-        }, 16);
+        }
+        timer = setInterval(inspect, 16);
     }
     const validateInput = text => {
         if (typeof text !== 'string' || text.length > (1 << 20) || [...text].some(character => character.codePointAt(0) > 255)) {

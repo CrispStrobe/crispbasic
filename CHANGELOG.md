@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Let standalone SDL web pages wait for renderer completion when capture is off.
 - Update the standalone SDL web capture preview with new bytes only.
 - Avoid a second copy of browser SDL workspace files when mounting or syncing them.
 - Avoid a duplicate copy of the program when SDLIDE Run launches a workspace file.
