@@ -72,11 +72,18 @@ export async function packageSDLApplication(application, {
     const program = Buffer.from(input);
     if (runtimeEntry !== undefined) validatePath(runtimeEntry);
     const pack = resolve(runtimePack ?? join(root, '.build/sdl/native', target, 'runtime'));
+    const packRoot = await canonical(pack);
+    const receiptPath = await canonical(join(packRoot, 'runtime.json'));
+    const packFile = async (path, description) => {
+        const input = await canonical(join(packRoot, path));
+        if (!isFileWithinDirectory(packRoot, input)) throw new Error(description + ' escapes runtime pack');
+        return input;
+    };
     const destination = resolve(output ?? join(dirname(filename), basename(filename, extname(filename)) + configuration.extension));
-    const inputs = [resolve(filename), join(pack, 'runtime.json')];
+    const inputs = new Set([await canonical(resolve(filename)), receiptPath]);
     let receipt;
     try {
-        const receiptBytes = await readFile(join(pack, 'runtime.json'));
+        const receiptBytes = await readFile(receiptPath);
         if (expectedReceiptSha256 && digest(receiptBytes) !== expectedReceiptSha256) throw new Error('SDL runtime receipt changed during packaging');
         receipt = JSON.parse(receiptBytes.toString('utf8'));
     }
@@ -96,12 +103,12 @@ export async function packageSDLApplication(application, {
         receipt.macOSSigning.secureTimestamp !== true))
         throw new Error('Developer ID app signing requires a runtime pack built with the same Developer ID identity and hardened runtime');
     if (signing?.entitlements) {
-        const path = resolve(signing.entitlements); inputs.push(path);
+        const path = await canonical(resolve(signing.entitlements)); inputs.add(path);
         if (receipt.macOSSigning.runtimeEntitlementsSha256 !== digest(await readFile(path)))
             throw new Error('macOS runtime entitlements differ from the signed pack; rebuild it before bundling');
     }
-    const launcherPath = join(pack, validatePath(receipt.launcher?.path));
-    const launcher = await readFile(launcherPath); inputs.push(launcherPath);
+    const launcherPath = await packFile(validatePath(receipt.launcher?.path), 'SDL launcher');
+    const launcher = await readFile(launcherPath); inputs.add(launcherPath);
     if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
     verifySDLNativeBinary(launcher, configuration);
     const entries = [], paths = new Set(), notices = [];
@@ -129,14 +136,14 @@ export async function packageSDLApplication(application, {
         paths.add(entry.path); entries.push(entry);
     };
     for (const file of receipt.files) {
-        const path = validatePath(file.path), input = join(pack, path);
+        const path = validatePath(file.path);
         if (Object.hasOwn(file, 'executable') && typeof file.executable !== 'boolean')
             throw new Error('Invalid SDL runtime executable flag: ' + path);
         if (path === configuration.runtime && file.executable !== true)
             throw new Error('SDL runtime must be marked executable: ' + path);
-        if (!isFileWithinDirectory(await canonical(pack), await canonical(input))) throw new Error('SDL runtime entry escapes runtime pack');
+        const input = await packFile(path, 'SDL runtime entry');
         const archivePath = 'runtime/' + path;
-        const bytes = await readEntry(archivePath, input, 'SDL runtime file', path); inputs.push(input);
+        const bytes = await readEntry(archivePath, input, 'SDL runtime file', path); inputs.add(input);
         if (digest(bytes) !== file.sha256 || bytes.length !== file.bytes) throw new Error('SDL runtime SHA-256/size mismatch: ' + path);
         if (path === configuration.runtime || path === 'libstb.so' || path.endsWith('.so.0')) verifySDLNativeBinary(bytes, configuration);
         add({path: archivePath, bytes, executable: file.executable === true});
@@ -157,7 +164,7 @@ export async function packageSDLApplication(application, {
     for (const asset of assets) {
         const path = validatePath(asset?.path);
         if (typeof asset.source !== 'string' || !asset.source) throw new TypeError('SDL asset source must name a file');
-        const input = resolve(asset.source); inputs.push(input);
+        const input = await canonical(resolve(asset.source)); inputs.add(input);
         const archivePath = 'program/' + path;
         const bytes = await readEntry(archivePath, input, 'SDL asset', input);
         const assetSha256 = digest(bytes);
@@ -165,8 +172,7 @@ export async function packageSDLApplication(application, {
         add({path: archivePath, bytes, executable: false});
         resources.push({path, bytes: bytes.length, sha256: assetSha256});
     }
-    const canonicalDestination = await canonical(destination);
-    for (const input of inputs) if (canonicalDestination === await canonical(input)) {
+    if (inputs.has(await canonical(destination))) {
         throw new Error('Bundle output must differ from source, runtime, and asset inputs');
     }
     const metadata = {

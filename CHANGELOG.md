@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Resolve native SDL pack inputs once and keep launcher symlinks inside the pack.
 - Use native CRC32 for macOS app ZIPs when Node provides it.
 - Stream macOS app ZIPs to disk and publish signed archives in chunks after verification.
 - Compare macOS signed resources in chunks before and after ZIP extraction.

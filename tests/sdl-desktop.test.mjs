@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, mkdir, open, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, open, readFile, rename, rm, symlink, unlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -188,6 +188,28 @@ test('desktop packs refuse altered launchers and incomplete static dependencies 
     const options={filename:join(directory,'program.bas'),target:'macos-x64',runtimePack:pack};
     await assert.rejects(bundleSDL('END',options),/Incomplete SDL runtime pack/);
     await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
+});
+
+test('native SDL resolves runtime aliases inside the selected pack', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const {directory, pack, config, binary} = await fixture(t, 'windows-x64');
+    const alias = join(directory, 'selected-pack'), launcher = join(pack, config.launcher);
+    await symlink(pack, alias, 'dir');
+    await rename(launcher, join(pack, 'internal-launcher'));
+    await symlink('internal-launcher', launcher);
+    const output = join(directory, 'program.exe');
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: alias};
+    const bundled = await bundleSDL('END', options);
+    await assert.rejects(bundleSDL('END', {...options, output: launcher}),
+        /Bundle output must differ from source, runtime, and asset inputs/);
+    await unlink(launcher);
+    const outside = join(directory, 'outside-launcher');
+    await writeFile(outside, binary);
+    await symlink(outside, launcher);
+    await assert.rejects(bundleSDL('END', options), /SDL launcher escapes runtime pack/);
+    assert.equal(digest(await readFile(output)), bundled.sha256);
 });
 
 test('native SDL rejects an asset over the remaining archive budget before reading it', async t => {
