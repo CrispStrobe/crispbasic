@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import fs, {mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {basename, join} from 'node:path';
 import vm from 'node:vm';
 import {bundle as createBundle, inspectNativeBundle} from '../src/bundle.mjs';
 import {NATIVE_CAPABILITIES} from '../src/capabilities.mjs';
@@ -87,6 +88,61 @@ test('bundle checks build receipts, never overwrites sources, and preserves exis
     await assert.rejects(bundle('END', {...options, filename: output, overwrite: true}), /differ from the source/);
     await writeFile(join(directory, 'native-build.json'), JSON.stringify({target: 'linux-x64', binarySha256: 'wrong'}));
     await assert.rejects(bundle('END', {...options, overwrite: true}), /build receipt/);
+});
+
+test('headless bundles preserve aliased inputs and receipts before reading the runtime', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const directory = await temporary(t);
+    const filename = join(directory, 'source.bas');
+    const output = join(directory, 'output');
+    const runtime = join(directory, 'native');
+    const modulePath = join(directory, 'runtime.mjs');
+    const wasmPath = join(directory, 'runtime.wasm');
+    const native = {filename, output, runtime, target: 'linux-x64', overwrite: true};
+    const web = {filename, output, modulePath, wasmPath, target: 'web', overwrite: true};
+    const cases = [
+        [native, filename, 'END'],
+        [native, runtime, 'invalid executable'],
+        [native, join(directory, 'native-build.json'), '{}'],
+        [web, modulePath, 'export default null'],
+        [web, wasmPath, 'invalid WASM'],
+        [web, join(directory, 'build.json'), '{}']
+    ];
+    for (const [options, input, contents] of cases) {
+        await writeFile(input, contents);
+        await symlink(input, output);
+        await assert.rejects(bundle('END', options), /Bundle output must differ/);
+        assert.equal(await readFile(output, 'utf8'), contents);
+        assert.equal(await readFile(input, 'utf8'), contents);
+        await rm(output);
+    }
+});
+
+test('headless bundles recheck aliases after staging the artifact', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const directory = await temporary(t);
+    const filename = join(directory, 'source.bas');
+    const output = join(directory, 'program'), runtime = join(directory, 'runtime');
+    const bytes = fakeELF();
+    await writeFile(runtime, bytes);
+    const write = fs.writeFile;
+    const mock = t.mock.method(fs, 'writeFile', async (path, ...args) => {
+        await write(path, ...args);
+        if (basename(path) === 'artifact') await symlink(runtime, output);
+    });
+    syncBuiltinESMExports();
+    try {
+        await assert.rejects(bundle('END', {filename, output, runtime, target: 'linux-x64', overwrite: true}),
+            /Bundle output must differ/);
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.deepEqual(await readFile(output), bytes);
+    assert.deepEqual(await readFile(runtime), bytes);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
 });
 
 test('source diagnostics retain physical line positions and malformed overlays fail closed', async () => {

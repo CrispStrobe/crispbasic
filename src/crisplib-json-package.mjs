@@ -150,15 +150,17 @@ function runtimeNotices(exports, inputs, directory, qualified, notices, symbol, 
             inputs.some(record => record?.path === path && record.sha256 === hash)))
         throw new Error(label + ' runtime and qualified CrispLib input receipt must match');
     return Object.entries(notices).map(([name, source]) => {
+        let sourcePath = join(directory, 'licenses', name);
         let bytes;
-        try { bytes = readFileSync(join(directory, 'licenses', name)); }
+        try { bytes = readFileSync(sourcePath); }
         catch (error) {
             if (error.code !== 'ENOENT') throw error;
             // Flat release assets keep licenses beside the runtime.
-            bytes = readFileSync(join(directory, name));
+            sourcePath = join(directory, name);
+            bytes = readFileSync(sourcePath);
         }
         if (digest(bytes) !== qualified[source]) throw new Error('Incorrect CrispLib notice: ' + name);
-        return {name, bytes};
+        return {name, bytes, sourcePath};
     });
 }
 

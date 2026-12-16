@@ -13,6 +13,7 @@ import {renderBundlePage} from './bundle-page.mjs';
 import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, SDL_NATIVE_TARGETS} from '../scripts/sdl-native-targets.mjs';
 import {bundleSDLWeb} from './bundle-sdl-web.mjs';
+import {canonicalBundlePath, createBundleOutputGuard} from './bundle-paths.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const MAGIC = Buffer.from('CRISPBASICBNDL1\0', 'ascii');
@@ -35,22 +36,24 @@ async function optionalManifest(path) {
     catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
-async function notices(web) {
+async function notices(web, protectedInput) {
     const paths = ['LICENSE', 'native/BBCSDL-LICENSE.txt'];
     if (web) {
-        const lock = JSON.parse(await readFile(join(root, 'wasm/toolchain.lock.json'), 'utf8'));
+        const lock = JSON.parse(await readFile(await protectedInput(join(root, 'wasm/toolchain.lock.json')), 'utf8'));
         paths.push(...lock.emscripten.notices.map(notice => notice.path));
     }
-    return Promise.all(paths.map(async path => ({path, text: await readFile(join(root, path), 'utf8')})));
+    const inputs = await Promise.all(paths.map(path => protectedInput(join(root, path))));
+    return Promise.all(paths.map(async (path, index) => ({path, text: await readFile(inputs[index], 'utf8')})));
 }
 
-async function atomicOutput(path, bytes, executable, overwrite) {
+async function atomicOutput(path, bytes, executable, overwrite, checkOutput) {
     await mkdir(dirname(path), {recursive: true});
     const directory = await mkdtemp(join(dirname(path), '.crispbasic-bundle-'));
     const temporary = join(directory, 'artifact');
     try {
         await writeFile(temporary, bytes);
         if (executable) await chmod(temporary, 0o755);
+        await checkOutput();
         if (overwrite) await rename(temporary, path);
         else {
             try { await link(temporary, path); }
@@ -93,22 +96,28 @@ export async function bundle(source, {
     if (program.length > MAX_SOURCE_BYTES) throw new SourceError('prepared source exceeds the 4 MiB limit', {code: 'source-too-large', filename});
     const stem = basename(filename, extname(filename));
     const destination = resolve(output ?? join(dirname(filename), target === 'web' ? `${stem}.html` : stem));
-    if (destination === resolve(filename)) throw new Error('Bundle output must differ from the source filename');
+    const {rememberInput, checkOutput} = await createBundleOutputGuard(
+        destination, 'Bundle output must differ from the source or runtime inputs');
+    const protectedInput = async path => rememberInput(await canonicalBundlePath(path));
+    await protectedInput(filename);
     let bytes, metadata;
     const base = {schemaVersion: 1, format: 'crispbasic-bundle', target, profile,
         filename: basename(filename), sourceSha256: sha256(program), sourceMap: prepared.sourceMap,
         implementation: 'Pinned BBCSDL interpreter with the CrispBASIC host; original BASIC is embedded, not compiled',
-        notices: await notices(target === 'web')};
+    };
 
     if (target === 'web') {
         const moduleFile = resolve(modulePath ?? join(root, '.build/wasm/crispbasic.mjs'));
         const wasmFile = resolve(wasmPath ?? join(dirname(moduleFile), 'crispbasic.wasm'));
-        if ([moduleFile, wasmFile].includes(destination)) throw new Error('Bundle output must differ from runtime inputs');
+        const moduleDirectory = dirname(moduleFile);
+        const [moduleInput, wasmInput, worker, protocol, sound, receipt] = await Promise.all([
+            moduleFile, wasmFile, join(root, 'src/wasm-worker.mjs'), join(root, 'src/simulation-protocol.mjs'),
+            join(root, 'src/bbc-sound.mjs'), join(moduleDirectory, 'build.json')
+        ].map(protectedInput));
+        base.notices = await notices(true, protectedInput);
         const [moduleBytes, wasmBytes, workerBytes, protocolBytes, soundBytes, manifest] = await Promise.all([
-            readAsset(moduleFile, 'npm run build:wasm'), readAsset(wasmFile, 'npm run build:wasm'),
-            readFile(join(root, 'src/wasm-worker.mjs')), readFile(join(root, 'src/simulation-protocol.mjs')),
-            readFile(join(root, 'src/bbc-sound.mjs')),
-            optionalManifest(join(dirname(moduleFile), 'build.json'))
+            readAsset(moduleInput, 'npm run build:wasm'), readAsset(wasmInput, 'npm run build:wasm'),
+            readFile(worker), readFile(protocol), readFile(sound), optionalManifest(receipt)
         ]);
         if (wasmBytes.length < 8 || !wasmBytes.subarray(0, 8).equals(Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]))) {
             throw new Error('The web runtime is not a WebAssembly v1 module');
@@ -119,8 +128,10 @@ export async function bundle(source, {
         if (manifest && (manifest.moduleSha256 !== sha256(moduleBytes) || manifest.wasmSha256 !== sha256(wasmBytes))) {
             throw new Error('WASM runtime does not match its build receipt; rebuild it before bundling');
         }
-        for (const {name, bytes} of crisplibRuntimeNotices(wasmBytes, manifest, dirname(moduleFile)))
+        for (const {name, bytes, sourcePath} of crisplibRuntimeNotices(wasmBytes, manifest, moduleDirectory)) {
+            await protectedInput(sourcePath);
             base.notices.push({path: 'licenses/' + name, text: bytes.toString('utf8')});
+        }
         metadata = {...base, backend: 'bbcsdl-wasm', capabilities: {
             ...WASM_CAPABILITIES, platforms: ['browser-worker'],
             execution: {...WASM_CAPABILITIES.execution, timeout: false},
@@ -140,12 +151,14 @@ export async function bundle(source, {
         const config = nativeTarget(target);
         const runtimeFile = resolve(runtime ?? (target === hostNativeTarget() ? join(root, '.build/crispbasic-native') :
             join(root, '.build/targets', target, 'crispbasic-native')));
-        if (destination === runtimeFile) throw new Error('Bundle output must differ from the runtime executable');
-        const binary = await readAsset(runtimeFile, `CRISP_BASIC_TARGET=${target} npm run build:native`);
+        const runtimeInput = await protectedInput(runtimeFile);
+        const receipt = await protectedInput(join(dirname(runtimeFile), 'native-build.json'));
+        base.notices = await notices(false, protectedInput);
+        const binary = await readAsset(runtimeInput, `CRISP_BASIC_TARGET=${target} npm run build:native`);
         verifyNativeBinary(binary, config);
         if (!binary.includes(HOST_ABI)) throw new Error('Native runtime lacks bundle ABI v1; rebuild it with npm run build:native');
         if (binary.subarray(-MAGIC.length).equals(MAGIC)) throw new Error('The runtime input is already a bundled executable');
-        const manifest = await optionalManifest(join(dirname(runtimeFile), 'native-build.json'));
+        const manifest = await optionalManifest(receipt);
         if (manifest && (manifest.binarySha256 !== sha256(binary) || manifest.target !== target)) {
             throw new Error('Native runtime does not match its build receipt or target; rebuild it before bundling');
         }
@@ -164,7 +177,7 @@ export async function bundle(source, {
         MAGIC.copy(footer, 8);
         bytes = Buffer.concat([binary, program, encodedMetadata, footer]);
     }
-    await atomicOutput(destination, bytes, target !== 'web', overwrite);
+    await atomicOutput(destination, bytes, target !== 'web', overwrite, checkOutput);
     return {path: destination, target, profile, bytes: bytes.length, sha256: sha256(bytes),
         backend: metadata.backend, capabilities: metadata.capabilities};
 }
