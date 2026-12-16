@@ -7,7 +7,7 @@ import {join, posix, win32} from 'node:path';
 import {Script} from 'node:vm';
 import {bundleSDLWeb} from '../src/bundle-sdl-web.mjs';
 import {isFileWithinDirectory} from '../src/bundle-paths.mjs';
-import {renderSDLWebPage} from '../src/bundle-sdl-web-page.mjs';
+import {renderSDLWebPage, renderSDLWebPageChunks} from '../src/bundle-sdl-web-page.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -74,6 +74,26 @@ test('full SDL page embeds bytes, escapes source and title, and preserves notice
     assert.equal(payload.metadata.execution.captureDefault, false);
     const script = html.match(/<script>\n([\s\S]*?)<\/script>/)[1];
     assert.doesNotThrow(() => new Script(script));
+});
+
+test('large SDL web assets stream in bounded chunks with the exact published digest', async t => {
+    const {dir, pack, filename, output} = await setup(t);
+    const bytes = Buffer.alloc(3 * 48 * 1024 + 2);
+    for (let index = 0; index < bytes.length; index++) bytes[index] = index % 251;
+    const asset = join(dir, 'input.bin');
+    await writeFile(asset, bytes);
+    const result = await bundleSDLWeb('END', {filename, output, runtimePack: pack,
+        assets: [{source: asset, path: 'input.bin'}]});
+    const file = await readFile(output);
+    assert.equal(result.bytes, file.length);
+    assert.equal(result.sha256, sha(file));
+    const html = file.toString('utf8');
+    const payload = JSON.parse(html.match(/id="crispbasic-sdl-payload">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(payload.resources[0].data, bytes.toString('base64'));
+
+    const chunks = [...renderSDLWebPageChunks({...payload, resources: [{...payload.resources[0], data: bytes}]}, 'program.bas')];
+    assert.ok(chunks.every(chunk => Buffer.byteLength(chunk) <= 64 * 1024));
+    assert.equal(chunks.join(''), html);
 });
 
 test('runtime integrity and required BBCSDL notice are enforced', async t => {

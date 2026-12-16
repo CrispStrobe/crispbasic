@@ -4,9 +4,22 @@ const escapeHTML = text => text.replace(/[&<>"']/g, character => ({
 const inlineJSON = value => JSON.stringify(value).replace(/</g, '\\u003c')
     .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-/** Pure renderer: all executable bytes, source, notices and assets are inline. */
-export function renderSDLWebPage(payload, title) {
-    return String.raw`<!doctype html>
+function* embeddedBytes(value) {
+    if (typeof value === 'string') {
+        yield inlineJSON(value);
+        return;
+    }
+    // A multiple of three keeps padding at the end of the asset only.
+    const chunkSize = 48 * 1024;
+    yield '"';
+    for (let offset = 0; offset < value.length; offset += chunkSize)
+        yield value.subarray(offset, offset + chunkSize).toString('base64');
+    yield '"';
+}
+
+/** Render the inline document in chunks. Binary inputs can be Buffers or Base64 strings. */
+export function* renderSDLWebPageChunks({metadata, program, module, wasm, resources}, title) {
+    yield String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHTML(title)} — CrispBASIC</title><link rel="icon" href="data:,">
 <style>
@@ -28,7 +41,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
 <button id="download">Download output.bin</button><pre id="output">Byte capture is disabled by default.</pre></details>
 <details><summary>Runtime capabilities and limitations</summary><pre id="limits"></pre></details>
 <details><summary>Copyright and licence notices</summary><pre id="notices"></pre></details>
-<script type="application/json" id="crispbasic-sdl-payload">${inlineJSON(payload)}</script>
+<script type="application/json" id="crispbasic-sdl-payload">`;
+    yield '{"metadata":' + inlineJSON(metadata) + ',"program":';
+    yield* embeddedBytes(program);
+    yield ',"module":';
+    yield* embeddedBytes(module);
+    yield ',"wasm":';
+    yield* embeddedBytes(wasm);
+    yield ',"resources":[';
+    for (const [index, {data, ...asset}] of resources.entries()) {
+        if (index) yield ',';
+        yield inlineJSON(asset).slice(0, -1) + ',"data":';
+        yield* embeddedBytes(data);
+        yield '}';
+    }
+    yield String.raw`]}</script>
 <script>
 (() => {
     'use strict';
@@ -378,4 +405,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     });
 })();
 </script></body></html>`;
+}
+
+export function renderSDLWebPage(payload, title) {
+    return [...renderSDLWebPageChunks(payload, title)].join('');
 }

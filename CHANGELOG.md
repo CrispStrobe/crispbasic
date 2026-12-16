@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stream standalone SDL web bundle generation to its atomic output file.
 - Drop embedded Base64 assets from standalone SDL pages after decoding or cancellation.
 - Let standalone SDL web pages stream Wasm compilation from their embedded runtime blob.
 - Decode standalone SDL web assets directly to bytes on modern browsers and mount them without another copy.

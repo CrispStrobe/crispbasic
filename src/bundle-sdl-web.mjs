@@ -4,7 +4,7 @@ import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
-import {renderSDLWebPage} from './bundle-sdl-web-page.mjs';
+import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
 import {isFileWithinDirectory} from './bundle-paths.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,12 +25,22 @@ const noticeText = bytes => {
     catch { return bytes.toString('latin1'); }
 };
 
-async function atomicWrite(destination, bytes, overwrite) {
+async function atomicWrite(destination, chunks, overwrite) {
+    const hash = createHash('sha256');
+    let bytes = 0;
+    function* measuredChunks() {
+        for (const chunk of chunks) {
+            const buffer = Buffer.from(chunk);
+            bytes += buffer.length;
+            hash.update(buffer);
+            yield buffer;
+        }
+    }
     await mkdir(dirname(destination), {recursive: true});
     const temporary = await mkdtemp(join(dirname(destination), '.crispbasic-sdl-web-'));
     try {
         const file = join(temporary, 'artifact.html');
-        await writeFile(file, bytes);
+        await writeFile(file, measuredChunks());
         if (overwrite) await rename(file, destination);
         else {
             try { await link(file, destination); }
@@ -39,6 +49,7 @@ async function atomicWrite(destination, bytes, overwrite) {
                 throw error;
             }
         }
+        return {bytes, sha256: hash.digest('hex')};
     } finally { await rm(temporary, {recursive: true, force: true}); }
 }
 
@@ -105,7 +116,7 @@ export async function bundleSDLWeb(source, {
             }
         }
         paths.add(path);
-        resources.push({path, size: bytes.length, sha256: digest(bytes), data: bytes.toString('base64')});
+        resources.push({path, size: bytes.length, sha256: digest(bytes), data: bytes});
     };
     for (const asset of receipt.assets) {
         const bytes = contents.get(validateSDLAssetPath(asset.file));
@@ -137,9 +148,8 @@ export async function bundleSDLWeb(source, {
         },
         implementation: 'Pinned BBCSDL SDL host; source is embedded and tokenized by BBCSDL, not compiled.'
     };
-    const page = Buffer.from(renderSDLWebPage({metadata, program: program.toString('base64'),
-        module: module.toString('base64'), wasm: wasm.toString('base64'), resources}, title));
-    await atomicWrite(destination, page, overwrite);
+    const page = renderSDLWebPageChunks({metadata, program, module, wasm, resources}, title);
+    const published = await atomicWrite(destination, page, overwrite);
     return {path: destination, target: 'web', profile: 'sdl', backend: receipt.backend,
-        bytes: page.length, sha256: digest(page), capabilities: receipt.capabilities};
+        ...published, capabilities: receipt.capabilities};
 }
