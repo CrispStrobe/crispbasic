@@ -75,9 +75,11 @@ URL. Its generated dummy `.worker.js` file is not a runtime dependency.
 
 Every runtime file is hash-checked before packaging. The bundler validates Latin-1
 source through the shared source preparation code, limits prepared source to
-4 MiB and total embedded input bytes to 128 MiB, preserves the source map, and
-requires the BBCSDL notice. It writes output atomically and refuses to overwrite
-source, assets, the receipt or runtime inputs, including symlink aliases.
+4 MiB, and caps both input bytes and embedded bytes before Base64 encoding at
+128 MiB. Each virtual copy of a runtime asset counts toward the embedded limit.
+The bundler preserves the source map and requires the BBCSDL notice. It writes
+output atomically and refuses to overwrite source, assets, the receipt or
+runtime inputs, including symlink aliases.
 
 ## Application resources
 

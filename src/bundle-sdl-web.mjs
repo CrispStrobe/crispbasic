@@ -107,14 +107,24 @@ export async function bundleSDLWeb(source, {
         inputs.push(input);
         contents.set(path, bytes);
     }
-    const module = contents.get(validateSDLAssetPath(receipt.module));
-    const wasm = contents.get(validateSDLAssetPath(receipt.wasm));
+    // A verified runtime file can be embedded more than once.
+    let embeddedBytes = program.length;
+    const embeddedFile = name => {
+        const bytes = contents.get(validateSDLAssetPath(name));
+        if (bytes) {
+            embeddedBytes += bytes.length;
+            if (embeddedBytes > MAX_BYTES) throw new Error('Embedded SDL web inputs exceed 128 MiB');
+        }
+        return bytes;
+    };
+    const module = embeddedFile(receipt.module);
+    const wasm = embeddedFile(receipt.wasm);
     if (!module || !wasm || !wasm.subarray(0, 8).equals(Buffer.from([0, 97, 115, 109, 1, 0, 0, 0])) ||
         !module.includes('createCrispBasicSDL') || !module.includes('mainScriptUrlOrBlob')) {
         throw new Error('Runtime receipt does not identify the supported full SDL module and WASM binary');
     }
     const notices = receipt.notices.map(notice => {
-        const bytes = contents.get(validateSDLAssetPath(notice.path));
+        const bytes = embeddedFile(notice.path);
         if (!bytes || typeof notice.name !== 'string' || !notice.name) throw new Error('Invalid runtime notice');
         return {name: notice.name, text: noticeText(bytes)};
     });
@@ -133,15 +143,16 @@ export async function bundleSDLWeb(source, {
         resources.push({path, size: bytes.length, sha256: digest(bytes), data: bytes});
     };
     for (const asset of receipt.assets) {
-        const bytes = contents.get(validateSDLAssetPath(asset.file));
+        const bytes = embeddedFile(asset.file);
         if (!bytes) throw new Error('Runtime resource is absent from the receipt: ' + asset.file);
         addResource(asset.path, bytes);
     }
     for (const asset of assets) {
         if (!asset || typeof asset.source !== 'string') throw new Error('Each asset needs source and path strings');
         const input = await canonical(asset.source);
-        const bytes = await boundedRead(input, MAX_BYTES - total);
+        const bytes = await boundedRead(input, MAX_BYTES - Math.max(total, embeddedBytes));
         total += bytes.length;
+        embeddedBytes += bytes.length;
         inputs.push(input);
         addResource(asset.path, bytes);
     }

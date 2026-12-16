@@ -134,6 +134,27 @@ test('SDL web packaging rejects an asset that changes size after its file handle
     }
 });
 
+test('runtime asset aliases count separately against the SDL web embedding budget', async t => {
+    const {pack, filename, output, receipt, save} = await setup(t);
+    const name = 'asset.bin', bytes = Buffer.alloc(1024 * 1024, 65);
+    await writeFile(join(pack, name), bytes);
+    receipt.files.push({path: name, bytes: bytes.length, sha256: sha(bytes)});
+    const aliases = count => Array.from({length: count}, (_, index) => ({file: name, path: 'data/copy-' + index}));
+    receipt.assets = aliases(2);
+    await save();
+    const options = {filename, output, runtimePack: pack, overwrite: true};
+    const first = await bundleSDLWeb('END', options);
+    const html = await readFile(output, 'utf8');
+    const payload = JSON.parse(html.match(/id="crispbasic-sdl-payload">([\s\S]*?)<\/script>/)[1]);
+    assert.deepEqual(payload.resources.map(asset => asset.path), ['data/copy-0', 'data/copy-1']);
+    assert.ok(payload.resources.every(asset => Buffer.from(asset.data, 'base64').equals(bytes)));
+
+    receipt.assets = aliases(128);
+    await save();
+    await assert.rejects(bundleSDLWeb('END', options), /Embedded SDL web inputs exceed 128 MiB/);
+    assert.equal(sha(await readFile(output)), first.sha256);
+});
+
 test('runtime integrity and required BBCSDL notice are enforced', async t => {
     const {pack, filename, output, contents, receipt, save} = await setup(t);
     await writeFile(join(pack, 'runtime.wasm'), Buffer.from('corrupt'));

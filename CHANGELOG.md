@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Count every embedded runtime asset alias against the standalone SDL web bundle limit.
 - Enforce standalone SDL bundle input limits before allocating file buffers.
 - Stream standalone SDL web bundle generation to its atomic output file.
 - Drop embedded Base64 assets from standalone SDL pages after decoding or cancellation.
