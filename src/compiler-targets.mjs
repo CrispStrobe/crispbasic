@@ -2,10 +2,11 @@
 // Invoke real C toolchains. A successful build is never a simulation result.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
 import {publishArtifact} from './artifact-output.mjs';
+import {canonicalPath, sameFile} from './compiler-output-paths.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
@@ -134,29 +135,6 @@ function companionOutput(output, extension) {
     return path.join(parsed.dir, `${parsed.name}${extension}`);
 }
 
-// Resolve existing directory aliases even when the output file does not exist
-// yet. Comparing path.resolve() alone misses e.g. output-dir -> source-dir.
-async function canonicalPath(filename) {
-    try { return await realpath(filename); }
-    catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        const parent = path.dirname(filename);
-        if (parent === filename) return filename;
-        return path.join(await canonicalPath(parent), path.basename(filename));
-    }
-}
-
-async function sameFile(first, second) {
-    if (await canonicalPath(first) === await canonicalPath(second)) return true;
-    try {
-        const [a, b] = await Promise.all([stat(first), stat(second)]);
-        return a.dev === b.dev && a.ino === b.ino;
-    } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        return false;
-    }
-}
-
 function artifactPaths(target, destination) {
     if (target === 'pico' && !destination.endsWith('.uf2')) throw new TypeError('Pico output must use the .uf2 extension');
     if (target === 'arduino-uno' && !destination.endsWith('.hex')) throw new TypeError('Arduino Uno output must use the .hex extension');
@@ -246,9 +224,9 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     if (SDK_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildSdkC({sourcePath, target: target.id, output,
         timeoutMs, signal, ...extraOptions});
     if (FREESTANDING_COMPILER_TARGETS.some(entry => entry.id === target.id)) return buildFreestandingC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, ...extraOptions});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, ...extraOptions});
     if (resolveExtendedCompilerTarget(target.id)) return buildExtendedCompiledC({sourcePath, target: target.id, output,
-        cc, buildDirectory, timeoutMs, signal, objcopy, size, ...extraOptions}, {CompilerBuildError});
+        cc, buildDirectory, timeoutMs, signal, additionalInputs, objcopy, size, ...extraOptions}, {CompilerBuildError});
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) {
         throw new TypeError('Build timeout must be an integer from 1 to 3600000 ms');
     }

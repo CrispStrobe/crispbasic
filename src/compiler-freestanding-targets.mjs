@@ -2,9 +2,11 @@
 // Direct C99 cross compilation. No other language compiler/runtime is used.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, rename, rm, stat} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {publishArtifact} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths, sameFile} from './compiler-output-paths.mjs';
 
 const supportRoot = fileURLToPath(new URL('../compiler-platforms/', import.meta.url));
 import {FREESTANDING_COMPILER_TARGETS, resolveFreestandingTarget} from './compiler-target-catalog.mjs';
@@ -116,14 +118,6 @@ export function inspectCompiledElf(bytes, targetOrName) {
         segments: segments.sort((a, b) => a.addr - b.addr)};
 }
 
-async function aliasesSource(source, destination) {
-    if (source === destination) return true;
-    const [left, right] = await Promise.all([stat(source), stat(destination).catch(error => {
-        if (error.code === 'ENOENT') return null; throw error;
-    })]);
-    return right && left.dev === right.dev && left.ino === right.ino;
-}
-
 function companion(destination, extension) {
     const parsed = path.parse(destination);
     return path.join(parsed.dir, parsed.name + extension);
@@ -133,7 +127,7 @@ function companion(destination, extension) {
  * Bare-metal targets require a matching newlib/picolibc with binary64 math.
  * Linux targets use the selected cross compiler's static libc and libm. */
 export async function buildFreestandingC({sourcePath, target: name, output, cc, objcopy,
-    timeoutMs = 120000, signal, buildDirectory, libcSpecs, cFlags = []} = {}) {
+    timeoutMs = 120000, signal, buildDirectory, libcSpecs, cFlags = [], additionalInputs = []} = {}) {
     const target = resolveFreestandingTarget(name);
     if (!target) throw new TypeError(`Unknown direct C cross target ${JSON.stringify(name)}`);
     if (typeof sourcePath !== 'string' || !sourcePath || typeof output !== 'string' || !output)
@@ -146,11 +140,20 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     if (target.bareMetal && !destination.endsWith('.elf')) throw new TypeError(`${target.id} output must use .elf`);
     const destinations = [destination, companion(destination, '.image.json'),
         ...(target.bareMetal ? [companion(destination, '.bin')] : [])];
-    for (const pathName of destinations) if (await aliasesSource(source, pathName))
-        throw new TypeError('Compiler artifacts must not replace the generated C source');
-    if (buildDirectory && await aliasesSource(source, path.join(path.resolve(buildDirectory), 'program.elf')))
-        throw new TypeError('Compiler build directory must not replace the generated C source');
-    if (new Set(destinations).size !== destinations.length) throw new TypeError('Compiler artifact paths must be distinct');
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    if (buildDirectory) {
+        const work = path.resolve(buildDirectory);
+        const elf = path.join(work, 'program.elf');
+        const generated = path.join(work, 'program.c');
+        for (const input of inputs) {
+            if (await sameFile(input, elf) || (input !== source && await sameFile(input, generated)))
+                throw new TypeError('Compiler build directory must not replace the generated C source or other compiler inputs');
+        }
+        inputs.push(generated);
+    }
+    const checkOutput = () => assertDistinctArtifactPaths(inputs, destinations,
+        'Compiler artifacts must not replace the generated C source or other compiler inputs');
+    await checkOutput();
     const executable = executablePath(cc || process.env[target.id === 'riscv32' ? 'RISCV_CC' : target.id === 'rp2040-sram' ? 'ARM_CC' : 'CROSS_CC'] || target.toolchain);
     await mkdir(path.dirname(destination), {recursive: true});
     const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-cross-'));
@@ -158,7 +161,7 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     const options = {cwd: work, timeoutMs, signal}, commands = [];
     try {
         const generated = path.join(work, 'program.c');
-        if (!await aliasesSource(source, generated)) await copyFile(source, generated);
+        if (!await sameFile(source, generated)) await copyFile(source, generated);
         const selectedSpecs = libcSpecs || process.env[target.id === 'riscv32' ? 'RISCV_LIBC_SPECS' : 'ARM_LIBC_SPECS'];
         let specs = selectedSpecs ? [`--specs=${executablePath(selectedSpecs)}`] : [];
         if (target.id === 'riscv32' && !specs.length) {
@@ -197,14 +200,10 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
         }
         // Every compiler and artifact validation gate has passed before any
         // requested path is replaced. Failed builds preserve previous outputs.
-        const {writeFile} = await import('node:fs/promises');
         const artifacts = [];
         for (const product of products) {
-            const stage = `${product.path}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-            try {
-                await writeFile(stage, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644});
-                await rename(stage, product.path);
-            } finally { await rm(stage, {force: true}); }
+            await publishArtifact(product.path, {overwrite: true, checkOutput}, artifact => writeFile(
+                artifact, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644}));
             artifacts.push({path: product.path, format: product.format, bytes: product.bytes.length,
                 sha256: createHash('sha256').update(product.bytes).digest('hex')});
         }

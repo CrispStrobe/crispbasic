@@ -255,6 +255,18 @@ test('direct cross API protects sources from fixed build-directory scratch files
     assert.equal(await readFile(original, 'utf8'), source);
 }));
 
+test('direct cross publication refuses hard-linked companions before running the compiler', async () => temporary(async directory => {
+    const sourcePath = path.join(directory, 'input.c'), output = path.join(directory, 'program.elf');
+    const binary = path.join(directory, 'program.bin');
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(output, 'previous artifact');
+    await link(output, binary);
+    await assert.rejects(buildFreestandingC({sourcePath, output, target: 'rp2040-sram',
+        cc: path.join(directory, 'missing-compiler')}), /Compiler artifact paths must be distinct/);
+    assert.equal(await readFile(output, 'utf8'), 'previous artifact');
+    assert.equal(await readFile(binary, 'utf8'), 'previous artifact');
+}));
+
 test('direct cross API accepts an existing build-directory C input without replacing it', {skip: !haveArm}, async () => temporary(async directory => {
     const source = compileSource('END\n', {target: 'rp2040-sram'}).c;
     const sourcePath = path.join(directory, 'program.c');

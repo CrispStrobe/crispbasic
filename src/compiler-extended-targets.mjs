@@ -2,13 +2,15 @@
 // Real AVR and standalone WASI builds; no host-executable fallback.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, stat} from 'node:fs/promises';
+import {chmod, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {isEmscriptenCommand, resolveNativeTool, resolveToolCommand} from './toolchain-command.mjs';
 
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget} from './compiler-target-catalog.mjs';
 import {guestImportArity} from './assembler/guest.mjs';
 import {inspectCompiledWasmDeclarations} from './compiled-wasm.mjs';
+import {publishArtifact} from './artifact-output.mjs';
+import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
 export {listExtendedCompilerTargets, resolveExtendedCompilerTarget};
 
 class ExtendedBuildError extends Error {
@@ -73,36 +75,13 @@ async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, Bui
     });
 }
 
-async function canonicalPath(filename) {
-    try { return await realpath(filename); }
-    catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        const parent = path.dirname(filename);
-        if (parent === filename) throw error;
-        return path.join(await canonicalPath(parent), path.basename(filename));
-    }
-}
-
-async function protectSource(source, destinations) {
-    const sourceCanonical = await realpath(source), sourceStat = await stat(source);
-    const seen = new Set();
-    for (const destination of destinations) {
-        const canonical = await canonicalPath(destination);
-        let destinationStat;
-        try { destinationStat = await stat(destination); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-        if (canonical === sourceCanonical || (destinationStat && destinationStat.dev === sourceStat.dev && destinationStat.ino === sourceStat.ino))
-            throw new TypeError('Compiler artifacts must not replace their generated C input');
-        if (seen.has(canonical)) throw new TypeError('Compiler artifact paths must be distinct');
-        seen.add(canonical);
-    }
-}
-
-async function publish(source, destination, format) {
-    const bytes = await readFile(source);
+async function publish(source, bytes, destination, format, checkOutput) {
     if (!bytes.length) throw new ExtendedBuildError('invalid-artifact', `Compiler produced an empty ${format} artifact`);
-    const temporary = `${destination}.crispbasic-${process.pid}-${Math.random().toString(16).slice(2)}`;
-    try { await copyFile(source, temporary); await rename(temporary, destination); }
-    finally { await rm(temporary, {force: true}); }
+    const mode = (await stat(source)).mode & 0o777;
+    await publishArtifact(destination, {overwrite: true, checkOutput}, async artifact => {
+        await writeFile(artifact, bytes, {flag: 'wx', mode});
+        await chmod(artifact, mode);
+    });
     return {path: destination, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), format};
 }
 
@@ -181,7 +160,7 @@ function verifyIntelHex(bytes, BuildError) {
 export async function buildExtendedCompiledC({sourcePath, target: targetName, output, cc, buildDirectory,
     timeoutMs = 120000, signal, objcopy = process.env.AVR_OBJCOPY || 'avr-objcopy', size = process.env.AVR_SIZE || 'avr-size',
     wasiSdkPath = process.env.WASI_SDK_PATH, wasiSysroot = process.env.WASI_SYSROOT, wasmLd = process.env.WASM_LD,
-    memoryBytes = 16 * 1024 * 1024, stackBytes: requestedStack, debugLines = false} = {},
+    memoryBytes = 16 * 1024 * 1024, stackBytes: requestedStack, debugLines = false, additionalInputs = []} = {},
     {CompilerBuildError: BuildError = ExtendedBuildError} = {}) {
     const target = resolveExtendedCompilerTarget(targetName);
     if (!target) throw new TypeError(`Unknown extended compiler target ${JSON.stringify(targetName)}`);
@@ -191,7 +170,10 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
     if (!destination.endsWith(wasm ? '.wasm' : '.hex')) throw new TypeError(`${target.id} output must use the ${wasm ? '.wasm' : '.hex'} extension`);
     if (!(await stat(source)).isFile()) throw new TypeError('Generated C source must be a regular file');
     const destinations = wasm ? [destination] : [destination, companion(destination)];
-    await protectSource(source, destinations);
+    const inputs = [source, ...additionalInputs.map(filename => path.resolve(filename))];
+    const checkOutput = () => assertDistinctArtifactPaths(inputs, destinations,
+        'Compiler artifacts must not replace their generated C input or other compiler inputs');
+    await checkOutput();
     if (wasm && requestedStack !== undefined && (!Number.isSafeInteger(requestedStack) ||
         requestedStack < 1024 || requestedStack % 16 || requestedStack >= memoryBytes))
         throw new TypeError('WASM stack must be a positive multiple of 16, at least 1024 bytes and smaller than memory');
@@ -219,7 +201,9 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
                     throw new BuildError('toolchain-incompatible', `${target.id} requires AVR GCC and avr-libc with binary64 (-mdouble=64 -mlong-double=64) support`, {command: error.command, stderr: error.stderr});
                 throw error;
             }
-            verifyAvrElf(await readFile(path.join(work, 'program.elf')), BuildError);
+            const elfPath = path.join(work, 'program.elf');
+            const elf = await readFile(elfPath);
+            verifyAvrElf(elf, BuildError);
             const report = await run(size, ['-A', 'program.elf']);
             const sections = Object.fromEntries([...report.stdout.matchAll(/^\s*(\.\S+)\s+(\d+)\s+/gm)].map(match => [match[1], Number(match[2])]));
             if (!Object.hasOwn(sections, '.text')) throw new BuildError('invalid-size-report', 'avr-size did not report an ELF .text section');
@@ -230,8 +214,11 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             if (resources.flashBytes > resources.flashLimitBytes || resources.staticRamBytes > resources.staticRamLimitBytes)
                 throw new BuildError('board-capacity', `${target.id} image exceeds its flash/SRAM budget (${resources.flashBytes}/${resources.flashLimitBytes} flash, ${resources.staticRamBytes}/${resources.staticRamLimitBytes} static RAM bytes)`, {resources});
             await run(objcopy, ['-O', 'ihex', '-R', '.eeprom', 'program.elf', 'program.hex']);
-            verifyIntelHex(await readFile(path.join(work, 'program.hex')), BuildError);
-            artifacts.push(await publish(path.join(work, 'program.hex'), destination, 'ihex'), await publish(path.join(work, 'program.elf'), companion(destination), 'elf'));
+            const hexPath = path.join(work, 'program.hex');
+            const hex = await readFile(hexPath);
+            verifyIntelHex(hex, BuildError);
+            artifacts.push(await publish(hexPath, hex, destination, 'ihex', checkOutput),
+                await publish(elfPath, elf, destinations[1], 'elf', checkOutput));
         } else {
             const compiler = cc || process.env.WASI_CC || (wasiSdkPath && path.join(wasiSdkPath, 'bin', 'clang')) || process.env.EMCC || 'emcc';
             const emscripten = isEmscriptenCommand(compiler);
@@ -258,10 +245,12 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             if (traps && !emscripten) flags.push('-mllvm', '-wasm-enable-sjlj', '-mexception-handling');
             await run(compiler, [...flags, 'program.c', '-lm', ...(traps && !emscripten ? ['-lsetjmp'] : []),
                 '-o', 'program.wasm']);
-            try { abi = verifyCompiledWasm(await readFile(path.join(work, 'program.wasm')), target.id, memoryBytes); }
+            const wasmPath = path.join(work, 'program.wasm');
+            const bytes = await readFile(wasmPath);
+            try { abi = verifyCompiledWasm(bytes, target.id, memoryBytes); }
             catch (error) { throw new BuildError('invalid-artifact', error.message); }
             resources = {linearMemoryBytes: memoryBytes, stackBytes, memoryGrowth: false, numericFormat: 'binary64'};
-            artifacts.push(await publish(path.join(work, 'program.wasm'), destination, 'wasm'));
+            artifacts.push(await publish(wasmPath, bytes, destination, 'wasm', checkOutput));
         }
         return {schemaVersion: 1, target: target.id, backend: 'c99', toolchain: target.toolchain, artifacts, resources,
             ...(abi ? {abi} : {}), commands, ...(buildDirectory ? {buildDirectory: work} : {}),
