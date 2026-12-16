@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Index native SDL archive and macOS ZIP paths by file and directory.
 - Batch small HTML fragments when writing standalone SDL web bundles.
 - Validate SDL web asset paths without scanning every previous asset.
 - Count every embedded runtime asset alias against the standalone SDL web bundle limit.

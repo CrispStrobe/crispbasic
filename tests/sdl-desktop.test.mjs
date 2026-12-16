@@ -170,6 +170,10 @@ test('desktop pack rejects case-folding resource aliases before writing a packag
     const {directory,pack}=await fixture(t,'windows-x64');const asset=join(directory,'asset');await writeFile(asset,'a');
     await assert.rejects(bundleSDL('END',{filename:join(directory,'program.bas'),target:'windows-x64',runtimePack:pack,
         assets:[{source:asset,path:'Data/a.bin'},{source:asset,path:'data/A.BIN'}]}),/Duplicate SDL archive path/);
+    for (const paths of [['Data/caf\u00e9', 'data/cafe\u0301/child.bin'], ['data/cafe\u0301/child.bin', 'Data/caf\u00e9']]) {
+        await assert.rejects(bundleSDL('END', {filename: join(directory, 'program.bas'), target: 'windows-x64', runtimePack: pack,
+            assets: paths.map(path => ({source: asset, path}))}), /Conflicting SDL file and directory paths/);
+    }
 });
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{

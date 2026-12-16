@@ -3,6 +3,7 @@
 import {chmod, lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
+import {createBundlePathIndex} from './bundle-paths.mjs';
 import {macOSSigningConfiguration, macOSSigningArguments, macOSNotaryArguments,
     runMacOSSigningTool, verifyMacOSDeveloperID} from './sdl-macos-signing.mjs';
 const table = Uint32Array.from({length: 256}, (_, value) => {
@@ -16,15 +17,15 @@ function crc32(bytes) {
 }
 function validateEntries(entries) {
     if (!Array.isArray(entries) || entries.length > 10000) throw new Error('SDL application exceeds ZIP entry limit');
-    const paths = new Map();
+    const paths = new Map(), addPath = createBundlePathIndex();
     for (const entry of entries) {
         if (typeof entry?.path !== 'string' || !entry.path || entry.path.startsWith('/') ||
             /[\\\x00-\x1f\x7f]/.test(entry.path) ||
             entry.path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid app archive path');
         const path = entry.path.normalize('NFC').toLowerCase();
-        if (paths.has(path)) throw new Error('Duplicate app archive path: ' + entry.path);
-        for (const existing of paths.keys()) if (existing.startsWith(path + '/') || path.startsWith(existing + '/'))
-            throw new Error('Conflicting app archive file and directory paths: ' + entry.path);
+        const conflict = addPath(path);
+        if (conflict === 'duplicate') throw new Error('Duplicate app archive path: ' + entry.path);
+        if (conflict) throw new Error('Conflicting app archive file and directory paths: ' + entry.path);
         paths.set(path, entry);
     }
     for (const entry of entries) if (Object.hasOwn(entry, 'symlink')) {

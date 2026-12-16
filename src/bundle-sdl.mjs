@@ -6,7 +6,7 @@ import {prepareSource, SourceError} from './source.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
 import {createMacAppZip, createSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
-import {isFileWithinDirectory} from './bundle-paths.mjs';
+import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -100,17 +100,13 @@ export async function packageSDLApplication(application, {
     if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
     verifySDLNativeBinary(launcher, configuration);
     const entries = [], paths = new Set(), notices = [];
-    const normalizedPaths = new Set();
+    const addPath = createBundlePathIndex();
     const add = entry => {
         validatePath(entry.path);
         const normalized = configuration.platform === 'linux' ? entry.path : entry.path.normalize('NFC').toLowerCase();
-        if (normalizedPaths.has(normalized)) throw new Error('Duplicate SDL archive path (case or normalization collision): ' + entry.path);
-        for (const existing of normalizedPaths) if (existing.startsWith(normalized + '/') || normalized.startsWith(existing + '/'))
-            throw new Error('Conflicting SDL file and directory paths: ' + entry.path);
-        normalizedPaths.add(normalized);
-        for (const path of paths) if (path.startsWith(entry.path + '/') || entry.path.startsWith(path + '/')) {
-            throw new Error('Conflicting SDL file and directory paths: ' + entry.path);
-        }
+        const conflict = addPath(normalized);
+        if (conflict === 'duplicate') throw new Error('Duplicate SDL archive path (case or normalization collision): ' + entry.path);
+        if (conflict) throw new Error('Conflicting SDL file and directory paths: ' + entry.path);
         paths.add(entry.path); entries.push(entry);
     };
     for (const file of receipt.files) {

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
-import {isFileWithinDirectory} from './bundle-paths.mjs';
+import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 128 << 20;
@@ -130,20 +130,13 @@ export async function bundleSDLWeb(source, {
     });
     if (!notices.some(notice => notice.name === 'BBCSDL')) throw new Error('Runtime pack must retain the BBCSDL notice');
     const resources = [];
-    const filePaths = new Set(), directoryPaths = new Set();
+    const addPath = createBundlePathIndex();
     const reserveResourcePath = name => {
         const path = validateSDLAssetPath(name);
         const firstSlash = path.indexOf('/');
         if (reservedRoots.has(firstSlash === -1 ? path : path.slice(0, firstSlash)))
             throw new Error('Reserved virtual asset path: ' + path);
-        const conflict = () => new Error('Duplicate or conflicting virtual asset path: ' + path);
-        if (filePaths.has(path) || directoryPaths.has(path)) throw conflict();
-        for (let slash = firstSlash; slash !== -1; slash = path.indexOf('/', slash + 1)) {
-            const parent = path.slice(0, slash);
-            if (filePaths.has(parent)) throw conflict();
-            directoryPaths.add(parent);
-        }
-        filePaths.add(path);
+        if (addPath(path)) throw new Error('Duplicate or conflicting virtual asset path: ' + path);
         return path;
     };
     const addResource = (path, bytes) => {
