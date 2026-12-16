@@ -93,6 +93,7 @@ test('large SDL web assets stream in bounded chunks with the exact published dig
 
     const chunks = [...renderSDLWebPageChunks({...payload, resources: [{...payload.resources[0], data: bytes}]}, 'program.bas')];
     assert.ok(chunks.every(chunk => Buffer.byteLength(chunk) <= 64 * 1024));
+    assert.ok(chunks.length <= 8, 'small inline fragments are combined before writing');
     assert.equal(chunks.join(''), html);
 });
 

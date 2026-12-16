@@ -17,8 +17,7 @@ function* embeddedBytes(value) {
     yield '"';
 }
 
-/** Render the inline document in chunks. Binary inputs can be Buffers or Base64 strings. */
-export function* renderSDLWebPageChunks({metadata, program, module, wasm, resources}, title) {
+function* renderInlinePage({metadata, program, module, wasm, resources}, title) {
     yield String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHTML(title)} — CrispBASIC</title><link rel="icon" href="data:,">
@@ -405,6 +404,27 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     });
 })();
 </script></body></html>`;
+}
+
+/** Render the inline document in chunks. Binary inputs can be Buffers or Base64 strings. */
+export function* renderSDLWebPageChunks(payload, title) {
+    const batchSize = 64 * 1024;
+    let batch = '', bytes = 0;
+    for (const fragment of renderInlinePage(payload, title)) {
+        const size = Buffer.byteLength(fragment);
+        if (bytes && bytes + size > batchSize) {
+            yield batch;
+            batch = '';
+            bytes = 0;
+        }
+        if (size >= batchSize) {
+            yield fragment;
+        } else {
+            batch += fragment;
+            bytes += size;
+        }
+    }
+    if (bytes) yield batch;
 }
 
 export function renderSDLWebPage(payload, title) {

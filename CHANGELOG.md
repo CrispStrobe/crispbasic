@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Batch small HTML fragments when writing standalone SDL web bundles.
 - Validate SDL web asset paths without scanning every previous asset.
 - Count every embedded runtime asset alias against the standalone SDL web bundle limit.
 - Enforce standalone SDL bundle input limits before allocating file buffers.
