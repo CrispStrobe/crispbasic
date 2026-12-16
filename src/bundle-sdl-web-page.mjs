@@ -32,7 +32,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
 <script>
 (() => {
     'use strict';
-    const payload = JSON.parse(document.getElementById('crispbasic-sdl-payload').textContent);
+    const payloadElement = document.getElementById('crispbasic-sdl-payload');
+    const payload = JSON.parse(payloadElement.textContent);
+    payloadElement.textContent = '';
     const canvas = document.getElementById('canvas');
     const status = document.getElementById('status');
     const startButton = document.getElementById('start');
@@ -46,6 +48,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         const binary = atob(text), bytes = new Uint8Array(binary.length);
         for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
         return bytes;
+    };
+    const takeBytes = (record, key) => {
+        const text = record[key];
+        delete record[key];
+        return decode(text);
     };
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
@@ -85,6 +92,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         stopWatching();
         if (!releaseRequested) {
             releaseRequested = true;
+            delete payload.module;
+            delete payload.wasm;
+            delete payload.program;
+            delete payload.resources;
             cancelScriptLoad?.();
             // The factory can still be loading its Wasm or worker script.
             if (starting) starting.then(revokeRuntimeURLs);
@@ -179,7 +190,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
             throw new Error('This SDL page needs isolation headers. Run crispbasic serve your-program.html, then open its local URL.');
         }
-        const runtimeURL = URL.createObjectURL(new Blob([decode(payload.module)], {type: 'text/javascript'}));
+        const runtimeURL = URL.createObjectURL(new Blob([takeBytes(payload, 'module')], {type: 'text/javascript'}));
         urls.push(runtimeURL);
         const script = document.createElement('script');
         script.src = runtimeURL;
@@ -199,7 +210,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         // fresh runtime after cancellation has already closed its audio owner.
         if (state !== 'starting') return;
         // Let Emscripten stream compilation from the local blob when supported.
-        const wasmURL = URL.createObjectURL(new Blob([decode(payload.wasm)], {type: 'application/wasm'}));
+        const wasmURL = URL.createObjectURL(new Blob([takeBytes(payload, 'wasm')], {type: 'application/wasm'}));
         urls.push(wasmURL);
         module = await createCrispBasicSDL({
             canvas, mainScriptUrlOrBlob: runtimeURL,
@@ -221,12 +232,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
                     throw new Error('SDL startup cancelled');
                 }
                 runtime.FS.mkdirTree('/lib');
-                runtime.FS.writeFile('/program.bas', decode(payload.program), {canOwn: true});
-                for (const asset of payload.resources) {
+                runtime.FS.writeFile('/program.bas', takeBytes(payload, 'program'), {canOwn: true});
+                const resources = payload.resources;
+                delete payload.resources;
+                for (const asset of resources) {
                     const path = '/' + asset.path;
                     const slash = path.lastIndexOf('/');
                     if (slash > 0) runtime.FS.mkdirTree(path.slice(0, slash));
-                    runtime.FS.writeFile(path, decode(asset.data), {canOwn: true});
+                    runtime.FS.writeFile(path, takeBytes(asset, 'data'), {canOwn: true});
                 }
                 runtime.ENV.CRISP_BASIC_SOURCE = '/program.bas';
                 runtime.ENV.CRISP_BASIC_BATCH = '1';

@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Drop embedded Base64 assets from standalone SDL pages after decoding or cancellation.
 - Let standalone SDL web pages stream Wasm compilation from their embedded runtime blob.
 - Decode standalone SDL web assets directly to bytes on modern browsers and mount them without another copy.
 - Keep standalone SDL output available to download after a capture read fails.

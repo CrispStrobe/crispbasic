@@ -129,7 +129,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
     embedded = {}, nativeDecoder = false} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: [], ...embedded};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
-    let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
+    let factoryAudio, factoryOptions, parsedPayload, threadStops = 0, initialized = false, timer, captureBroken = false;
     const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
     const calls = [], decodedLengths = [], urls = [], revoked = [], downloads = [];
     const blobs = new Map(), clicks = new Map();
@@ -187,6 +187,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         return new Uint8Array(Buffer.from(value, 'base64'));
     } : undefined;
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
+        JSON: {parse(text) { parsedPayload = JSON.parse(text); return parsedPayload; }},
         Uint8Array: PageBytes, Blob, atob(value) { decodeCalls.push('fallback'); return atob(value); }, URL: {
             createObjectURL(blob) { const url = 'blob:runtime-' + urls.length; urls.push(url); blobs.set(url, blob); return url; },
             revokeObjectURL(url) { revoked.push(url); blobs.delete(url); }
@@ -209,6 +210,8 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
         mounted, decodeCalls,
+        get retainedPayloadFields() { return Object.keys(parsedPayload); },
+        get payloadText() { return element('crispbasic-sdl-payload').textContent; },
         get runtimeOptions() { return factoryOptions; },
         getBlob(url) { return blobs.get(url); },
         download() { clicks.get('download')(); return downloads.at(-1); },
@@ -241,9 +244,11 @@ test('embedded SDL assets keep every byte with native and fallback Base64 decodi
         const page = audioPage({embedded: {
             wasm: wasm.toString('base64'), program: data, resources: [{path: 'data/input.bin', data}]
         }, nativeDecoder});
+        assert.equal(page.payloadText, '');
         const completion = page.api.run();
         await new Promise(resolve => setImmediate(resolve));
         assert.equal(page.api.status, 'running');
+        assert.deepEqual(page.retainedPayloadFields, ['metadata']);
         assert.deepEqual(page.decodeCalls, Array(4).fill(nativeDecoder ? 'native' : 'fallback'));
         for (const path of ['/program.bas', '/data/input.bin']) {
             assert.deepEqual(page.mounted.get(path), {bytes, canOwn: true});
@@ -307,6 +312,7 @@ test('Stop during embedded script loading closes audio and prevents a later runt
     assert.equal(page.contexts[0].state, 'closed');
     assert.equal(page.scriptsRemoved, 1);
     assert.equal(page.urls.length, 1, 'Stop before script load skips Wasm allocation');
+    assert.deepEqual(page.retainedPayloadFields, ['metadata']);
     assert.deepEqual(page.revoked, page.urls);
     page.pageEvents.get('pagehide')();
     assert.deepEqual(page.revoked, page.urls);
