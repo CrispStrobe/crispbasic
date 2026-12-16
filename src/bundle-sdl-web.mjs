@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
-import {constants, link, mkdir, mkdtemp, open, realpath, rename, rm, writeFile} from 'node:fs/promises';
+import {link, mkdir, mkdtemp, realpath, rename, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
 import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {readBundleFile} from './bundle-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 128 << 20;
@@ -15,26 +16,12 @@ const canonical = async path => {
     try { return await realpath(path); }
     catch (error) { if (error.code === 'ENOENT') return resolve(path); throw error; }
 };
-const boundedRead = async (filename, remaining = MAX_BYTES) => {
-    const file = await open(filename, constants.O_RDONLY | constants.O_NONBLOCK);
-    try {
-        const info = await file.stat();
+const boundedRead = (filename, remaining = MAX_BYTES) =>
+    readBundleFile(filename, 'SDL web', info => {
         if (!info.isFile() || info.size > MAX_BYTES)
             throw new Error(`Expected a regular file of at most ${MAX_BYTES} bytes: ${filename}`);
         if (info.size > remaining) throw new Error('Embedded SDL web inputs exceed 128 MiB');
-
-        const bytes = Buffer.allocUnsafe(info.size);
-        for (let offset = 0; offset < bytes.length;) {
-            const {bytesRead} = await file.read(bytes, offset, bytes.length - offset, offset);
-            if (!bytesRead) throw new Error('SDL web input changed size during read: ' + filename);
-            offset += bytesRead;
-        }
-        // Never grow the allocated buffer based on a later file size.
-        const {bytesRead} = await file.read(Buffer.alloc(1), 0, 1, bytes.length);
-        if (bytesRead) throw new Error('SDL web input changed size during read: ' + filename);
-        return bytes;
-    } finally { await file.close(); }
-};
+    });
 const noticeText = bytes => {
     try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
     catch { return bytes.toString('latin1'); }

@@ -1,5 +1,5 @@
 import {createHash, randomBytes} from 'node:crypto';
-import {chmod, link, mkdir, readFile, realpath, rename, stat, unlink, writeFile} from 'node:fs/promises';
+import {chmod, link, mkdir, readFile, realpath, rename, unlink, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
@@ -7,10 +7,12 @@ import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/
 import {createMacAppZip, createSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
 import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {readBundleFile} from './bundle-file.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const maximum = 512 * 1024 * 1024;
+const archiveEntryHeader = 16;
 export function validateSDLAssetPath(path, {windows = false} = {}) {
     if (typeof path !== 'string' || !path || Buffer.byteLength(path) > 1000 ||
         /[\\\x00-\x1f\x7f]/.test(path) || path.split('/').some(part => !part || part === '.' || part === '..')) {
@@ -27,10 +29,10 @@ function archive(entries) {
     const count = Buffer.alloc(4); count.writeUInt32LE(entries.length);
     const chunks = [count]; let total = 4;
     for (const entry of entries) {
-        const path = Buffer.from(validateSDLAssetPath(entry.path)), header = Buffer.alloc(16);
+        const path = Buffer.from(validateSDLAssetPath(entry.path)), header = Buffer.alloc(archiveEntryHeader);
         header.writeUInt32LE(path.length); header.writeUInt32LE(entry.executable ? 0o700 : 0o600, 4);
         header.writeBigUInt64LE(BigInt(entry.bytes.length), 8);
-        total += 16 + path.length + entry.bytes.length;
+        total += archiveEntryHeader + path.length + entry.bytes.length;
         if (total > maximum) throw new Error('Full SDL bundle payload exceeds 512 MiB');
         chunks.push(header, path, entry.bytes);
     }
@@ -85,6 +87,7 @@ export async function packageSDLApplication(application, {
         receipt.profile !== 'bbcsdl-full-native' || !Array.isArray(receipt.files) || receipt.files.length > 9000) {
         throw new Error('Invalid or incompatible full SDL runtime pack');
     }
+    if (receipt.files.length + assets.length + 1 > 10000) throw new Error('Full SDL archive exceeds 10000 files');
     if (runtimeEntry && receipt.launcher?.programEntry !== 'crispbasic-sdl-entry-v1')
         throw new Error('SDLIDE packaging requires a rebuilt runtime with the native program-entry launcher contract');
     if (signing?.mode === 'developer-id' && (receipt.macOSSigning?.mode !== 'developer-id' ||
@@ -101,6 +104,20 @@ export async function packageSDLApplication(application, {
     if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
     verifySDLNativeBinary(launcher, configuration);
     const entries = [], paths = new Set(), notices = [];
+    const programEntry = runtimeEntry ? {
+        path: 'crispbasic/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n')
+    } : {path: 'program/main.bas', bytes: program};
+    let payloadSize = 4 + archiveEntryHeader + Buffer.byteLength(programEntry.path) + programEntry.bytes.length;
+    const readEntry = async (path, input, description, label) => {
+        const header = archiveEntryHeader + Buffer.byteLength(path);
+        const bytes = await readBundleFile(input, 'SDL', info => {
+            if (!info.isFile()) throw new Error(description + ' must be an ordinary file: ' + label);
+            if (info.size > maximum) throw new Error(description + ' exceeds 512 MiB: ' + label);
+            if (payloadSize + header + info.size > maximum) throw new Error('Full SDL bundle payload exceeds 512 MiB');
+        });
+        payloadSize += header + bytes.length;
+        return bytes;
+    };
     const addPath = createBundlePathIndex();
     const add = entry => {
         validatePath(entry.path);
@@ -117,11 +134,11 @@ export async function packageSDLApplication(application, {
         if (path === configuration.runtime && file.executable !== true)
             throw new Error('SDL runtime must be marked executable: ' + path);
         if (!isFileWithinDirectory(await canonical(pack), await canonical(input))) throw new Error('SDL runtime entry escapes runtime pack');
-        if ((await stat(input)).size > maximum) throw new Error('SDL runtime file exceeds 512 MiB: ' + path);
-        const bytes = await readFile(input); inputs.push(input);
+        const archivePath = 'runtime/' + path;
+        const bytes = await readEntry(archivePath, input, 'SDL runtime file', path); inputs.push(input);
         if (digest(bytes) !== file.sha256 || bytes.length !== file.bytes) throw new Error('SDL runtime SHA-256/size mismatch: ' + path);
         if (path === configuration.runtime || path === 'libstb.so' || path.endsWith('.so.0')) verifySDLNativeBinary(bytes, configuration);
-        add({path: 'runtime/' + path, bytes, executable: file.executable === true});
+        add({path: archivePath, bytes, executable: file.executable === true});
         if (path.startsWith('notices/') && !path.includes('/upstream/')) notices.push({path, text: bytes.toString('utf8')});
     }
     if (configuration.platform !== 'linux' && receipt.linkage !== 'static') throw new Error('Desktop SDL packs require their statically linked dependency closure');
@@ -133,20 +150,18 @@ export async function packageSDLApplication(application, {
     if (runtimeEntry) {
         const entry = entries.find(entry => entry.path === 'runtime/' + runtimeEntry);
         if (!entry || !entry.bytes.equals(program)) throw new Error('SDL runtime entry does not match the selected program');
-        add({path: 'crispbasic/entrypoint', bytes: Buffer.from('CRISPBASIC-SDL-ENTRY-1\nbinary\nruntime/' + runtimeEntry + '\n'), executable: false});
-    } else add({path: 'program/main.bas', bytes: program, executable: false});
+    }
+    add(programEntry);
     const resources = [];
     for (const asset of assets) {
         const path = validatePath(asset?.path);
         if (typeof asset.source !== 'string' || !asset.source) throw new TypeError('SDL asset source must name a file');
         const input = resolve(asset.source); inputs.push(input);
-        const info = await stat(input);
-        if (!info.isFile()) throw new Error('SDL assets must be ordinary files: ' + input);
-        if (info.size > maximum) throw new Error('SDL asset exceeds 512 MiB: ' + input);
-        const bytes = await readFile(input);
+        const archivePath = 'program/' + path;
+        const bytes = await readEntry(archivePath, input, 'SDL asset', input);
         const assetSha256 = digest(bytes);
         if (asset.sha256 !== undefined && asset.sha256 !== assetSha256) throw new Error('SDL asset SHA-256 mismatch: ' + path);
-        add({path: 'program/' + path, bytes, executable: false});
+        add({path: archivePath, bytes, executable: false});
         resources.push({path, bytes: bytes.length, sha256: assetSha256});
     }
     const canonicalDestination = await canonical(destination);

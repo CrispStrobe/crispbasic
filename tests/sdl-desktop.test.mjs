@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, open, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -184,6 +184,31 @@ test('desktop packs refuse altered launchers and incomplete static dependencies 
     const options={filename:join(directory,'program.bas'),target:'macos-x64',runtimePack:pack};
     await assert.rejects(bundleSDL('END',options),/Incomplete SDL runtime pack/);
     await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
+});
+
+test('native SDL rejects an asset over the remaining archive budget before reading it', async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const asset = join(directory, 'input.bin'), output = join(directory, 'program.exe');
+    await writeFile(asset, 'data');
+    await writeFile(output, 'keep');
+    const handle = await open(asset);
+    const identity = await handle.stat();
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const stat = prototype.stat;
+    t.mock.method(prototype, 'stat', async function () {
+        const info = await stat.call(this);
+        if (info.ino === identity.ino && info.dev === identity.dev && info.size === identity.size)
+            info.size = 512 * 1024 * 1024 - 1;
+        return info;
+    });
+    const options = {filename: join(directory, 'program.bas'), output, overwrite: true,
+        target: 'windows-x64', runtimePack: pack};
+    await assert.rejects(bundleSDL('END', {...options, assets: [{source: asset, path: 'input.bin'}]}),
+        /Full SDL bundle payload exceeds 512 MiB/);
+    await assert.rejects(bundleSDL('END', {...options, assets: Array(10000).fill({source: asset, path: 'input.bin'})}),
+        /Full SDL archive exceeds 10000 files/);
+    assert.equal(await readFile(output, 'utf8'), 'keep');
 });
 
 
