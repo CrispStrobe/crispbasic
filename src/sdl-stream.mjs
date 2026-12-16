@@ -340,29 +340,43 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
         };
         const applyWorkspaceChanges = changes => {
             const fs = runtime.FS;
+            // Validate against the planned filesystem before touching any files.
+            const paths = new Map(), mutations = [];
+            const stage = (path, kind, commit) => {
+                paths.set(path, kind);
+                mutations.push(commit);
+            };
+            const kindAt = path => {
+                if (paths.has(path)) return paths.get(path);
+                const status = fs.analyzePath(path, true);
+                if (!status.exists) return null;
+                if (fs.isDir(status.object.mode)) return 'directory';
+                return fs.isFile(status.object.mode) ? 'file' : 'other';
+            };
             const filePath = (name, create) => {
                 const parts = ['workspace', ...name.split('/')], leaf = parts.pop();
                 let directory = '';
                 for (const part of parts) {
                     directory += '/' + part;
-                    const status = fs.analyzePath(directory, true);
-                    if (!status.exists) {
+                    const kind = kindAt(directory);
+                    if (kind === null) {
                         if (!create) return null;
-                        fs.mkdir(directory);
-                    } else if (!fs.isDir(status.object.mode)) {
+                        const path = directory;
+                        stage(path, 'directory', () => fs.mkdir(path));
+                    } else if (kind !== 'directory') {
                         throw error('workspace-path', 'SDL workspace parent is not a directory');
                     }
                 }
-                const path = directory + '/' + leaf, status = fs.analyzePath(path, true);
-                if (status.exists && !fs.isFile(status.object.mode))
+                const path = directory + '/' + leaf, kind = kindAt(path);
+                if (kind !== null && kind !== 'file')
                     throw error('workspace-path', 'SDL workspace destination is not a regular file');
-                return create || status.exists ? path : null;
+                return create || kind === 'file' ? path : null;
             };
             const updates = Object.entries(changes.files);
             for (const name of changes.deleted) {
                 const path = filePath(name, false);
                 if (path === null) continue;
-                fs.unlink(path);
+                stage(path, null, () => fs.unlink(path));
                 // The compiled workspace derives directories from file names.
                 // Remove empty renderer directories only for a replacement file.
                 const replacement = updates.find(([destination]) => name.startsWith(destination + '/'));
@@ -370,12 +384,17 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 const destination = '/workspace/' + replacement[0];
                 for (let directory = path.slice(0, path.lastIndexOf('/')); directory.length >= destination.length;
                     directory = directory.slice(0, directory.lastIndexOf('/'))) {
-                    if (fs.readdir(directory).length !== 2) break; // "." and ".."
-                    fs.rmdir(directory);
+                    if (fs.readdir(directory).some(entry => entry !== '.' && entry !== '..' &&
+                        paths.get(directory + '/' + entry) !== null)) break;
+                    const empty = directory;
+                    stage(empty, null, () => fs.rmdir(empty));
                 }
             }
-            for (const [name, bytes] of updates)
-                fs.writeFile(filePath(name, true), bytes);
+            for (const [name, bytes] of updates) {
+                const path = filePath(name, true);
+                stage(path, 'file', () => fs.writeFile(path, bytes));
+            }
+            for (const commit of mutations) commit();
         };
 
         const stream = {

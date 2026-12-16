@@ -803,6 +803,7 @@ through the compiled file API, the host must make its bytes available to SDL.
 During CHAIN, a new file can replace a directory after the compiled
 program deletes its contents. SDL removes the empty directories along
 the deleted paths that would otherwise block that replacement.
+SDL checks the entire batch for path conflicts before applying the edits.
 
 The renderer stages a tokenized program and checks its record framing
 before acknowledging the transfer. File errors are trappable in the

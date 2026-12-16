@@ -1529,6 +1529,27 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
         ].join('\r\n'));
         await bounded(reference.evaluate(() => disposeDisplay()), 'CHAIN reference disposal');
 
+        const conflict = await open(t, chainFixture);
+        const rejectedChanges = await conflict.evaluate(async operation => {
+            const fs = module.FS;
+            const template = '/workspace/touchide/template.bbc';
+            const untouched = [...fs.readFile(template)];
+            const name = new TextEncoder().encode('touchide/bad');
+            const request = new Uint8Array(125 + name.length);
+            request.set(name, 125);
+            const code = await stream.request(operation, request, {workspaceChanges: {
+                files: {'touchide/template.bbc': Uint8Array.of(7), touchide: Uint8Array.of(8)},
+                deleted: ['touchide/missing.bbc']
+            }}).catch(error => error.code);
+            return {code, before: untouched, after: [...fs.readFile(template)],
+                deletionPreserved: fs.analyzePath('/workspace/touchide/missing.bbc').exists};
+        }, GRAPHICS_OPERATIONS.WEB_CHAIN);
+        assert.equal(rejectedChanges.code, 'workspace-path');
+        assert.deepEqual(rejectedChanges.after, rejectedChanges.before, 'A rejected CHAIN update preserves existing file bytes');
+        assert.ok(rejectedChanges.deletionPreserved, 'A rejected CHAIN update preserves files marked for deletion');
+        record.rejectedWorkspaceChanges = await bounded(conflict.evaluate(() => disposeDisplay()), 'Rejected CHAIN disposal');
+        released(record.rejectedWorkspaceChanges, chainFixture);
+
         const page = await open(t, chainFixture);
         const replacement = await page.evaluate(async operation => {
             const fs = module.FS;
