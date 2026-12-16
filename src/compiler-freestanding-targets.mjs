@@ -2,7 +2,7 @@
 // Direct C99 cross compilation. No other language compiler/runtime is used.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {publishArtifactSet} from './artifact-output.mjs';
@@ -159,7 +159,7 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     const scratch = ['program.elf'];
     if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
         scratch.push('program.c');
-    const work = await compilerWorkspace({buildDirectory, output: destination, destinations,
+    const {work, release} = await compilerWorkspace({buildDirectory, output: destination, destinations,
         scratch, prefix: '.crispbasic-cross-'});
     const options = {cwd: work, timeoutMs, signal}, commands = [];
     try {
@@ -213,5 +213,5 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
             ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
             ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
-    } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
+    } finally { await release?.(); }
 }

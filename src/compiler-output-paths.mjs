@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {lstat, mkdir, mkdtemp, realpath, stat} from 'node:fs/promises';
+import {lstat, mkdir, mkdtemp, open, realpath, rm, stat, unlink} from 'node:fs/promises';
 import path from 'node:path';
 
 // Resolve existing directory aliases even when the output file does not exist
@@ -44,28 +44,61 @@ export async function isWithinCompilerTree(filename, directory) {
         (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
 }
 
-/** Keep an explicit build directory reusable when its scratch names are free. */
+async function reserveWorkspace(lock) {
+    let claim;
+    try { claim = await open(lock, 'wx', 0o600); }
+    catch (error) { if (error.code === 'EEXIST') return null; throw error; }
+    let identity;
+    try { identity = await claim.stat({bigint: true}); }
+    catch (error) { await claim.close(); throw error; }
+    return async () => {
+        try {
+            const current = await lstat(lock, {bigint: true});
+            if (current.dev === identity.dev && current.ino === identity.ino) await unlink(lock);
+        } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        finally { await claim.close(); }
+    };
+}
+
+async function overlapsScratch(parent, destinations, scratch, scratchTree) {
+    // A dangling scratch symlink can still redirect a compiler's first write.
+    for (const filename of [...scratch, ...(scratchTree ? [scratchTree] : [])]) {
+        try {
+            const state = await lstat(path.join(parent, filename));
+            if (state.isSymbolicLink() || (state.isFile() && state.nlink > 1)) return true;
+        } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    }
+    for (const destination of destinations) {
+        if (scratchTree && await isWithinCompilerTree(destination, path.join(parent, scratchTree))) return true;
+        for (const filename of scratch) {
+            if (await sameFile(destination, path.join(parent, filename))) return true;
+        }
+    }
+    return false;
+}
+
+/** Reserve reusable scratch files for one build and isolate concurrent builds. */
 export async function compilerWorkspace({buildDirectory, output, destinations, scratch, scratchTree, prefix}) {
     const parent = buildDirectory ? path.resolve(buildDirectory) : path.dirname(output);
     await mkdir(parent, {recursive: true});
     if (buildDirectory) {
-        // A dangling scratch symlink can still redirect a compiler's first write.
-        for (const filename of [...scratch, ...(scratchTree ? [scratchTree] : [])]) {
-            try {
-                const state = await lstat(path.join(parent, filename));
-                if (state.isSymbolicLink() || (state.isFile() && state.nlink > 1))
-                    return mkdtemp(path.join(parent, prefix));
-            } catch (error) { if (error.code !== 'ENOENT') throw error; }
-        }
+        const lock = path.join(await realpath(parent), '.crispbasic-workspace-lock');
         for (const destination of destinations) {
-            if (scratchTree && await isWithinCompilerTree(destination, path.join(parent, scratchTree)))
-                return mkdtemp(path.join(parent, prefix));
-            for (const filename of scratch) {
-                if (await sameFile(destination, path.join(parent, filename)))
-                    return mkdtemp(path.join(parent, prefix));
-            }
+            if (await sameFile(destination, lock))
+                throw new TypeError('Compiler output overlaps the retained workspace lock: ' + destination);
         }
-        return parent;
+        const release = await reserveWorkspace(lock);
+        if (release) {
+            try {
+                if (!await overlapsScratch(parent, destinations, scratch, scratchTree))
+                    return {work: parent, release};
+            } catch (error) {
+                await release();
+                throw error;
+            }
+            await release();
+        }
     }
-    return mkdtemp(path.join(parent, prefix));
+    const work = await mkdtemp(path.join(parent, prefix));
+    return {work, release: buildDirectory ? undefined : () => rm(work, {recursive: true, force: true})};
 }

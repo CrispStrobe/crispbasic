@@ -2,7 +2,7 @@
 // Invoke real C toolchains. A successful build is never a simulation result.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, readFile, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
 import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
@@ -261,7 +261,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     const scratch = toolchainScratchFiles(target.id);
     if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
         scratch.push('program.c');
-    const work = await compilerWorkspace({buildDirectory, output: destination,
+    const {work, release} = await compilerWorkspace({buildDirectory, output: destination,
         destinations: artifactPaths(target.id, destination), scratch,
         scratchTree: target.id === 'pico' ? 'build' : undefined, prefix: '.crispbasic-build-'});
     const commands = [];
@@ -331,6 +331,6 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
             ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally {
-        if (!buildDirectory) await rm(work, {recursive: true, force: true});
+        await release?.();
     }
 }

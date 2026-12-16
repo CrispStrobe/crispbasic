@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import fs, {link, mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {syncBuiltinESMExports} from 'node:module';
+import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -269,4 +271,78 @@ test('retained native builds isolate a dangling scratch symlink to a new output'
         {code: 'build-failed'});
     await assert.rejects(readFile(output), {code: 'ENOENT'});
     assert.equal(await readlink(scratch), output);
+});
+
+test('concurrent native builds sharing a retained directory compile their own input', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const dir = await workspace(t), buildDirectory = join(dir, 'workspace'), alias = join(dir, 'alias');
+    const firstSource = join(dir, 'first.c'), secondSource = join(dir, 'second.c');
+    const firstOutput = join(dir, 'first'), secondOutput = join(dir, 'second');
+    await mkdir(buildDirectory);
+    await symlink(buildDirectory, alias, 'dir');
+    await writeFile(firstSource, 'int main(void) { return 11; }\n');
+    await writeFile(secondSource, 'int main(void) { return 22; }\n');
+
+    const server = createServer();
+    const connected = once(server, 'connection');
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => server.close());
+    const tool = join(dir, 'waiting-compiler');
+    await writeFile(tool, `#!${process.execPath}
+const {spawnSync} = require('node:child_process');
+const net = require('node:net');
+const socket = net.createConnection(${server.address().port}, '127.0.0.1');
+socket.on('end', () => {
+    const built = spawnSync(process.env.CC || 'gcc', process.argv.slice(2), {stdio: 'inherit'});
+    process.exitCode = built.status ?? 1;
+});
+socket.resume();
+`, {mode: 0o755});
+    const first = buildCompiledC({sourcePath: firstSource, output: firstOutput, buildDirectory, cc: tool, timeoutMs: 45000});
+    const [socket] = await Promise.race([connected, first.then(() => {
+        throw new Error('First build completed before it reached the compiler');
+    })]);
+    let second;
+    try {
+        const module = new URL('../src/compiler-targets.mjs', import.meta.url).href;
+        second = spawnSync(process.execPath, ['--input-type=module', '-e',
+            `import {buildCompiledC} from ${JSON.stringify(module)};
+             console.log(JSON.stringify(await buildCompiledC(JSON.parse(process.argv[1]))));`,
+            JSON.stringify({sourcePath: secondSource, output: secondOutput, buildDirectory: alias})],
+        {encoding: 'utf8', timeout: 30000});
+    } finally { socket.end(); }
+    const firstReceipt = await first;
+    assert.ifError(second.error);
+    assert.equal(second.status, 0, second.stderr);
+    const secondReceipt = JSON.parse(second.stdout);
+    assert.equal(spawnSync(firstOutput, [], {timeout: 5000}).status, 11);
+    assert.equal(spawnSync(secondOutput, [], {timeout: 5000}).status, 22);
+    assert.equal(firstReceipt.buildDirectory, buildDirectory);
+    assert.ok(secondReceipt.buildDirectory.startsWith(join(alias, '.crispbasic-build-')));
+    assert.equal(await readFile(join(buildDirectory, 'program.c'), 'utf8'), await readFile(firstSource, 'utf8'));
+    assert.equal(await readFile(join(secondReceipt.buildDirectory, 'program.c'), 'utf8'),
+        await readFile(secondSource, 'utf8'));
+    assert.ok(!(await readdir(buildDirectory)).includes('.crispbasic-workspace-lock'));
+});
+
+test('a busy retained workspace stays intact when an isolated freestanding build fails', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'input.c'), output = join(dir, 'result.elf');
+    const buildDirectory = join(dir, 'workspace'), lock = join(buildDirectory, '.crispbasic-workspace-lock');
+    await mkdir(buildDirectory);
+    await writeFile(lock, 'existing workspace owner');
+    await writeFile(join(buildDirectory, 'program.c'), 'other source');
+    await writeFile(join(buildDirectory, 'program.elf'), 'other artifact');
+    await writeFile(sourcePath, c);
+    const plan = {sourcePath, output, buildDirectory, target: 'lx386', cc: await failingWorkspaceTool(dir)};
+    await assert.rejects(buildCompiledC(plan), {code: 'build-failed'});
+    assert.equal(await readFile(lock, 'utf8'), 'existing workspace owner');
+    assert.equal(await readFile(join(buildDirectory, 'program.c'), 'utf8'), 'other source');
+    assert.equal(await readFile(join(buildDirectory, 'program.elf'), 'utf8'), 'other artifact');
+    await rm(lock);
+    await assert.rejects(buildCompiledC(plan), {code: 'build-failed'});
+    await assert.rejects(readFile(lock), {code: 'ENOENT'});
 });
