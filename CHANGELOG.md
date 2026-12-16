@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Check macOS app ZIP layout before signing without building an unsigned archive.
 - Check native SDL archive limits before reading runtime files and application assets.
 - Stream native SDL executable bundles and skip unused archive copies for macOS apps.
 - Index native SDL archive and macOS ZIP paths by file and directory.

@@ -117,6 +117,8 @@ test('stored app ZIP has independent CRC anchor and executable POSIX mode',()=>{
     const central=zip.indexOf(Buffer.from([0x50,0x4b,0x01,0x02]));
     assert.equal(zip.readUInt32LE(central+38)>>>16,0o100755);
     assert.throws(()=>createMacAppZip([{path:'../bad',bytes:Buffer.alloc(0)}]),/Invalid app archive path/);
+    assert.throws(() => createMacAppZip([{path: 'é'.repeat(32768), bytes: Buffer.alloc(0)}]),
+        /SDL application exceeds ZIP size limit/);
 });
 for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocatable app and seals its resources on macOS',async t=>{
     const {directory,pack,binary}=await fixture(t,target,{realMac:true});

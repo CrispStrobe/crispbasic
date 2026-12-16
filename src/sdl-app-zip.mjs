@@ -40,7 +40,25 @@ function validateEntries(entries) {
             throw new Error('Invalid internal SDL runtime symlink: ' + entry.path);
     }
 }
-const entryBytes = entry => Buffer.from(Object.hasOwn(entry, 'symlink') ? entry.symlink : entry.bytes);
+const entryBytes = entry => {
+    const data = Object.hasOwn(entry, 'symlink') ? entry.symlink : entry.bytes;
+    return Buffer.isBuffer(data) ? data : Buffer.from(data);
+};
+const localHeaderSize = 30;
+const zipLimit = 512 * 1024 * 1024;
+function zipLayout(entries) {
+    validateEntries(entries);
+    let offset = 0;
+    const records = entries.map(entry => {
+        const path = Buffer.from(entry.path), data = entryBytes(entry);
+        if (path.length > 65535 || data.length > zipLimit || offset + data.length > zipLimit)
+            throw new Error('SDL application exceeds ZIP size limit');
+        const record = {entry, path, data, offset};
+        offset += localHeaderSize + path.length + data.length;
+        return record;
+    });
+    return {records, centralOffset: offset};
+}
 async function readEntry(root, entry) {
     const path = join(root, entry.path), info = await lstat(path);
     if (Object.hasOwn(entry, 'symlink')) {
@@ -51,13 +69,10 @@ async function readEntry(root, entry) {
     return readFile(path);
 }
 export function createMacAppZip(entries) {
-    const chunks = [], directory = []; let offset = 0, centralSize = 0;
-    validateEntries(entries);
-    for (const entry of entries) {
-        const path = Buffer.from(entry.path), data = entryBytes(entry);
-        if (path.length > 65535 || data.length > 512 * 1024 * 1024 || offset + data.length > 512 * 1024 * 1024)
-            throw new Error('SDL application exceeds ZIP size limit');
-        const crc = crc32(data), header = Buffer.alloc(30), central = Buffer.alloc(46);
+    const {records, centralOffset} = zipLayout(entries);
+    const chunks = [], directory = []; let centralSize = 0;
+    for (const {entry, path, data, offset} of records) {
+        const crc = crc32(data), header = Buffer.alloc(localHeaderSize), central = Buffer.alloc(46);
         header.writeUInt32LE(0x04034b50); header.writeUInt16LE(20, 4); header.writeUInt16LE(0x800, 6);
         header.writeUInt16LE(0x21, 12); // Fixed 1980-01-01 timestamp.
         header.writeUInt32LE(crc, 14); header.writeUInt32LE(data.length, 18); header.writeUInt32LE(data.length, 22);
@@ -69,10 +84,10 @@ export function createMacAppZip(entries) {
         central.writeUInt32LE((mode << 16) >>> 0, 38);
         central.writeUInt32LE(offset, 42);
         chunks.push(header, path, data); directory.push(central, path);
-        offset += header.length + path.length + data.length; centralSize += central.length + path.length;
+        centralSize += central.length + path.length;
     }
     const footer = Buffer.alloc(22); footer.writeUInt32LE(0x06054b50); footer.writeUInt16LE(entries.length, 8);
-    footer.writeUInt16LE(entries.length, 10); footer.writeUInt32LE(centralSize, 12); footer.writeUInt32LE(offset, 16);
+    footer.writeUInt16LE(entries.length, 10); footer.writeUInt32LE(centralSize, 12); footer.writeUInt32LE(centralOffset, 16);
     return Buffer.concat([...chunks, ...directory, footer]);
 }
 
@@ -82,7 +97,7 @@ export function createMacAppZip(entries) {
 export async function createSignedMacAppDistribution(entries, {configuration = macOSSigningConfiguration()} = {}) {
     if (process.platform !== 'darwin') throw new Error('Signing the macOS app requires macOS');
     // Validate archive bounds and paths before creating staging files.
-    createMacAppZip(entries);
+    zipLayout(entries);
     const prefix = 'CrispBASIC.app/Contents/';
     const main = prefix + 'MacOS/launcher', seal = prefix + '_CodeSignature/CodeResources';
     const staging = await mkdtemp(join(tmpdir(), 'crispbasic-sign-'));
@@ -134,7 +149,7 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
             // that metadata; the deterministic ZIP writer deliberately does not.
             runMacOSSigningTool('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, distribution]);
             bytes = await readFile(distribution);
-            if (bytes.length > 512 * 1024 * 1024) throw new Error('Notarized SDL application exceeds ZIP size limit');
+            if (bytes.length > zipLimit) throw new Error('Notarized SDL application exceeds ZIP size limit');
             notarization = {id: accepted.id, status: accepted.status, stapled: true, log};
         } else await writeFile(distribution, bytes, {flag: 'wx'});
         // Verify the exact archive bytes that will be delivered. A valid
