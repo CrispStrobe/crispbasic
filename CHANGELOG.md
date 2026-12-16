@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Keep standalone SDL output available to download after a capture read fails.
 - Keep standalone SDL web pages responsive during large keyboard pastes.
 - Keep standalone SDL keyboard writes ordered and release pending input on Stop.
 - Release embedded SDL runtime URLs after Stop or startup failure and cancel pending script loads.

@@ -121,10 +121,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         else outputElement.textContent = text;
         outputLength = length;
     };
-    const settle = (next, code, error) => {
+    const settle = (next, code, error, refreshCapture = true) => {
         if (['completed', 'cancelled', 'failed'].includes(state)) return;
         stopWatching();
-        try { refresh(); }
+        try { if (refreshCapture) refresh(); }
         catch (failure) {
             // Preserve the last committed output and the original abort or
             // cancellation diagnostic if capture itself is no longer usable.
@@ -139,9 +139,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         if (next === 'failed' || next === 'cancelled') releaseRuntime();
         if (finish) finish({status: next, exitCode: code, output: output.slice(0, outputLength), captured: captureEnabled, error: error || null});
     };
-    const inspect = () => {
+    const refreshOutput = () => {
         try {
             refresh();
+            return true;
+        } catch (error) {
+            errors.push('Output capture: ' + error.message);
+            settle('failed', null, error.message, false);
+            return false;
+        }
+    };
+    const inspect = () => {
+        if (!refreshOutput()) return;
+        try {
             if (module._crisp_sdl_output_overflow()) {
                 settle('failed', null, 'Optional VDU capture exceeded 16 MiB; restart with capture disabled for unbounded execution.');
             } else if (module._crisp_sdl_finished()) {
@@ -321,7 +331,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         get captured() { return captureEnabled; },
         get status() { return state; },
         get exitCode() { return exitCode; },
-        get output() { refresh(); return output.slice(0, outputLength); },
+        get output() { refreshOutput(); return output.slice(0, outputLength); },
         get errors() { return errors.slice(); },
         readFile(path) {
             if (!module) throw new Error('The runtime has not started');
@@ -334,7 +344,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     document.addEventListener('keydown', resumeAudio, {capture: true});
     document.getElementById('restart').addEventListener('click', () => location.reload());
     document.getElementById('download').addEventListener('click', () => {
-        refresh();
+        refreshOutput();
         const url = URL.createObjectURL(new Blob([output.subarray(0, outputLength)], {type: 'application/octet-stream'}));
         const link = document.createElement('a');
         link.href = url;

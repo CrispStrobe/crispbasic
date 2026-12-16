@@ -130,7 +130,8 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
     const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
-    const calls = [], decodedLengths = [], urls = [], revoked = [];
+    const calls = [], decodedLengths = [], urls = [], revoked = [], downloads = [];
+    const blobs = new Map(), clicks = new Map();
     const timeouts = new Map();
     let scriptsRemoved = 0, nextTimeout = 0;
     const callC = (name, value) => {
@@ -160,7 +161,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
     const element = id => {
         if (!elements.has(id)) elements.set(id, {textContent: id === 'crispbasic-sdl-payload' ? JSON.stringify(payload) : '',
             get firstChild() { return {appendData: text => { this.textContent += text; }}; },
-            addEventListener() {}, focus() {}});
+            addEventListener(type, callback) { if (type === 'click') clicks.set(id, callback); }, focus() {}});
         return elements.get(id);
     };
     class AudioContext {
@@ -169,14 +170,16 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         close() { events.push('close'); this.state = 'closed'; return Promise.resolve(); }
     }
     const window = {AudioContext};
-    const document = {getElementById: element, createElement: () => ({remove() { scriptsRemoved++; }}),
+    const document = {getElementById: element, createElement: tag => tag === 'a' ? {
+        click() { downloads.push({name: this.download, blob: blobs.get(this.href)}); }
+    } : {remove() { scriptsRemoved++; }},
         addEventListener() {}, removeEventListener() {},
         head: {appendChild(script) { if (loadScript) queueMicrotask(() => script.onload?.()); }}};
     const script = renderSDLWebPage(payload, 'Audio lifecycle').match(/<script>\n([\s\S]*?)<\/script>/)[1];
     new Script(script).runInNewContext({window, document, crossOriginIsolated: true, SharedArrayBuffer,
         Uint8Array, Blob, atob, URL: {
-            createObjectURL() { const url = 'blob:runtime-' + urls.length; urls.push(url); return url; },
-            revokeObjectURL(url) { revoked.push(url); }
+            createObjectURL(blob) { const url = 'blob:runtime-' + urls.length; urls.push(url); blobs.set(url, blob); return url; },
+            revokeObjectURL(url) { revoked.push(url); blobs.delete(url); }
         },
         TextDecoder: class extends TextDecoder {
             decode(bytes) { decodedLengths.push(bytes.length); return super.decode(bytes); }
@@ -195,6 +198,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             return module;
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
+        download() { clicks.get('download')(); return downloads.at(-1); },
         get scriptsRemoved() { return scriptsRemoved; },
         get waitingInput() { return timeouts.size; },
         retryInput() {
@@ -446,6 +450,27 @@ test('capture preview decodes only appended bytes and returns independent snapsh
     first.fill(0);
     result.output.fill(0);
     assert.deepEqual([...page.api.output], [65, 128, 0, 255, 66, 67]);
+});
+
+test('capture reads and downloads preserve the last bytes if a live refresh fails', async () => {
+    const bytes = [0, 255, 13, 10];
+    for (const useDownload of [true, false]) {
+        const page = audioPage({outputBytes: bytes});
+        const completion = page.api.run({capture: true});
+        await new Promise(resolve => setImmediate(resolve));
+        page.tick();
+        page.failCapture();
+        if (!useDownload) assert.deepEqual([...page.api.output], bytes);
+        const download = page.download();
+        assert.equal(download.name, 'output.bin');
+        assert.deepEqual([...new Uint8Array(await download.blob.arrayBuffer())], bytes);
+        const result = await completion;
+        assert.equal(result.status, 'failed');
+        assert.equal(result.error, 'test capture export failure');
+        assert.deepEqual([...result.output], bytes);
+        assert.deepEqual([...page.api.errors], ['Output capture: test capture export failure']);
+        assert.equal(page.threadStops, 1);
+    }
 });
 
 test('capture export failures preserve the output prefix and settle with cleanup after abort or polling', async () => {

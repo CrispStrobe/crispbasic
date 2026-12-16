@@ -311,6 +311,16 @@ for (const [index, fixture] of fixtures.entries()) {
             assert.equal(actual.status, 'completed', JSON.stringify(actual.errors));
             assert.equal(actual.exitCode, expected.exitCode);
             assert.deepEqual(actual.output, expected.output);
+            if (fixture.bytes !== undefined) {
+                await page.locator('details:has(#output) > summary').click();
+                const [download] = await Promise.all([
+                    page.waitForEvent('download'), page.locator('#download').click()
+                ]);
+                assert.equal(download.suggestedFilename(), 'output.bin');
+                const bytes = await readFile(await download.path());
+                assert.deepEqual([...bytes], fixture.bytes);
+                record.download = {filename: download.suggestedFilename(), bytes: bytes.length, sha256: digest(bytes)};
+            }
             assert.deepEqual(pageErrors, []);
             if (fixture.file) assert.deepEqual(await page.evaluate(path => [...crispbasicSDL.readFile(path)], fixture.file), fixture.fileBytes);
             if (fixture.audio) {
