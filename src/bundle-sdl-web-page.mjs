@@ -249,26 +249,36 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             throw new Error('Input must be a Latin-1 string of at most 1 MiB');
         }
     };
+    const pauseInput = delay => new Promise(resolve => {
+        const resume = () => {
+            clearTimeout(retry);
+            wakeInput = undefined;
+            resolve();
+        };
+        const retry = setTimeout(resume, delay);
+        wakeInput = resume;
+    });
     async function writeInput(text) {
         validateInput(text);
         if (state !== 'starting' && state !== 'running') return;
         const pending = inputQueue.then(async () => {
             await inputReady;
-            if (state !== 'running') return;
-            for (const character of text.replace(/\r\n?/g, '\n')) {
-                const byte = character === '\n' ? 13 : character.charCodeAt(0);
-                while (state === 'running' && !module._crisp_sdl_write_key(byte)) {
-                    await new Promise(resolve => {
-                        const resume = () => {
-                            clearTimeout(retry);
-                            wakeInput = undefined;
-                            resolve();
-                        };
-                        const retry = setTimeout(resume, 5);
-                        wakeInput = resume;
-                    });
+            let sent = 0;
+            for (let index = 0; state === 'running' && index < text.length; index++) {
+                let byte = text.charCodeAt(index);
+                if (byte === 13 && text.charCodeAt(index + 1) === 10) index++;
+                if (byte === 10) byte = 13;
+                while (!module._crisp_sdl_write_key(byte)) {
+                    if (state !== 'running') return;
+                    await pauseInput(5);
+                    if (state !== 'running') return;
+                    sent = 0;
                 }
-                if (state !== 'running') break;
+                // Yield even if the interpreter drains the key queue quickly.
+                if (++sent === 1024 && index + 1 < text.length && state === 'running') {
+                    await pauseInput(0);
+                    sent = 0;
+                }
             }
         });
         inputQueue = pending.catch(() => {});

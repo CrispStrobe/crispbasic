@@ -320,6 +320,33 @@ test('queued keyboard writes remain in order under backpressure and Stop release
     assert.equal(tried.at(-1), 88);
 });
 
+test('a large keyboard write yields to Stop while SDL is accepting every byte', {timeout: 5000}, async () => {
+    let written = 0, lastByte;
+    const page = audioPage({writeKey(byte) {
+        lastByte = byte;
+        written++;
+        return 1;
+    }});
+    const completion = page.api.run();
+    const paste = page.api.writeInput('A'.repeat(65536));
+    const tail = page.api.writeInput('B');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(written > 0 && written < 65536, 'the first batch yields before the paste finishes');
+    assert.equal(page.waitingInput, 1);
+    const first = written;
+    page.retryInput();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(written > first && written < 65536);
+
+    page.api.stop();
+    const stoppedAt = written;
+    await Promise.all([paste, tail]);
+    assert.equal((await completion).status, 'cancelled');
+    assert.equal(page.waitingInput, 0);
+    assert.equal(written, stoppedAt);
+    assert.equal(lastByte, 65);
+});
+
 test('preRun failure releases preloaded workers without invoking uninitialized C exports', async () => {
     const page = audioPage({preRunFailure: true});
     const result = await page.api.run();
