@@ -382,6 +382,84 @@ test('extended publication refuses hard-linked AVR companions before running the
     assert.equal(await readFile(elf, 'utf8'), 'previous artifact');
 });
 
+async function avrPublicationFixture(t) {
+    const directory = await workspace(t), sourcePath = path.join(directory, 'input.c');
+    const tool = path.join(directory, 'fixture-avr-tool');
+    const bytes = Buffer.alloc(52);
+    bytes.set([127, 69, 76, 70, 1, 1]);
+    bytes.writeUInt16LE(83, 18);
+    await writeFile(sourcePath, 'int main(void) { return 0; }\n');
+    await writeFile(tool, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (args.includes('-A')) console.log('.text 52 0');
+else if (args.includes('ihex')) fs.writeFileSync(args.at(-1), ':00000001FF\\n');
+else fs.writeFileSync(args[args.indexOf('-o') + 1], Buffer.from('${bytes.toString('hex')}', 'hex'));
+`, {mode: 0o755});
+    return {directory, sourcePath, cc: tool, size: tool, objcopy: tool};
+}
+
+test('AVR artifact sets preserve the previous firmware if a companion cannot publish', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await avrPublicationFixture(t);
+    const output = path.join(options.directory, 'result.hex'), elf = path.join(options.directory, 'result.elf');
+    const rename = fs.rename;
+    const mock = t.mock.method(fs, 'rename', async (from, to) => {
+        if (to === elf && !from.endsWith('.bak')) throw Object.assign(new Error('injected companion failure'), {code: 'EIO'});
+        await rename(from, to);
+    });
+    syncBuiltinESMExports();
+    try {
+        for (const target of ['arduino-uno', 'arduino-nano']) {
+            await writeFile(output, 'prior firmware');
+            await writeFile(elf, 'prior ELF');
+            await assert.rejects(buildCompiledC({...options, target, output}), {code: 'EIO'});
+            assert.equal(await readFile(output, 'utf8'), 'prior firmware', target);
+            assert.equal(await readFile(elf, 'utf8'), 'prior ELF', target);
+        }
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.ok(!(await readdir(options.directory)).some(file => file.startsWith('.crispbasic-output-')));
+});
+
+test('AVR artifact rollback retains the original when another writer takes over a companion', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const options = await avrPublicationFixture(t);
+    const output = path.join(options.directory, 'result.hex'), elf = path.join(options.directory, 'result.elf');
+    const replacement = path.join(options.directory, 'replacement');
+    await writeFile(output, 'prior firmware');
+    await writeFile(elf, 'prior ELF');
+    await writeFile(replacement, 'independent firmware');
+    const rename = fs.rename;
+    const mock = t.mock.method(fs, 'rename', async (from, to) => {
+        if (to === output && !from.endsWith('.bak')) {
+            await rename(replacement, elf);
+            throw Object.assign(new Error('injected primary failure'), {code: 'EIO'});
+        }
+        await rename(from, to);
+    });
+    syncBuiltinESMExports();
+    try {
+        let recovery;
+        await assert.rejects(buildCompiledC({...options, target: 'arduino-nano', output}), error => {
+            assert.equal(error.code, 'output-rollback-failed');
+            assert.deepEqual(error.diagnostics.map(({path}) => path), [elf]);
+            recovery = error.diagnostics[0].backup;
+            return true;
+        });
+        assert.equal(await readFile(recovery, 'utf8'), 'prior ELF');
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.equal(await readFile(output, 'utf8'), 'prior firmware');
+    assert.equal(await readFile(elf, 'utf8'), 'independent firmware');
+});
+
 for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
     test(`managed ${target} files persist between isolated worker runs`, wasmOptions, async t => {
         assert.equal(wasmAvailable, true, 'A WASI compiler is required');

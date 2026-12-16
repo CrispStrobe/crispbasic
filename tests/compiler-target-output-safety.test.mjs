@@ -171,3 +171,30 @@ test('native binary publication reports its own bytes if another writer replaces
     assert.deepEqual(await readFile(output), replacement);
     assert.deepEqual((await readdir(dir)).sort(), ['out', 'source.c']);
 });
+
+test('Pico leaves the whole previous artifact set when the toolchain omits a companion', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'input.c'), output = join(dir, 'pico.uf2');
+    const elf = join(dir, 'pico.elf'), binary = join(dir, 'pico.bin');
+    const sdk = join(dir, 'sdk'), cmake = join(dir, 'cmake-fixture');
+    await mkdir(join(sdk, 'external'), {recursive: true});
+    await writeFile(join(sdk, 'external', 'pico_sdk_import.cmake'), '');
+    await writeFile(sourcePath, c);
+    await writeFile(cmake, `#!${process.execPath}
+const fs = require('node:fs');
+if (process.argv.includes('--build')) {
+    fs.mkdirSync('build', {recursive: true});
+    fs.writeFileSync('build/crispbasic_program.uf2', 'new UF2');
+    fs.writeFileSync('build/crispbasic_program.elf', 'new ELF');
+}
+`, {mode: 0o755});
+    await writeFile(output, 'prior UF2');
+    await writeFile(elf, 'prior ELF');
+    await writeFile(binary, 'prior binary');
+    await assert.rejects(buildCompiledC({sourcePath, target: 'pico', output, picoSdkPath: sdk, cmake}), {code: 'ENOENT'});
+    assert.equal(await readFile(output, 'utf8'), 'prior UF2');
+    assert.equal(await readFile(elf, 'utf8'), 'prior ELF');
+    assert.equal(await readFile(binary, 'utf8'), 'prior binary');
+    assert.ok(!(await readdir(dir)).some(file => file.startsWith('.crispbasic-output-')));
+});

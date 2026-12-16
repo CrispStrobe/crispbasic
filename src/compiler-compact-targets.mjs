@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rename, rm, rmdir, stat, symlink, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
 import {packDosAckOut, validateDosMz} from './compiler-mz.mjs';
-import {publishArtifact} from './artifact-output.mjs';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
 
 export {COMPACT_COMPILER_TARGETS};
@@ -289,70 +289,6 @@ async function outputState(file) {
     } catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
 }
 
-// Two pathnames cannot be replaced by one filesystem rename. Stage both files
-// first, keep the exact originals until both replacements succeed, and restore
-// them on a publication failure. Publish the primary image last. This is a
-// rollback transaction, not a crash-safe or concurrent-writer filesystem lock.
-async function publishCompanions(published, signal, checkOutput) {
-    const staging = await mkdtemp(path.join(path.dirname(published[0].destination), '.crispbasic-output-'));
-    const records = published.map((item, index) => ({...item,
-        staged: path.join(staging, `artifact-${index}.tmp`), backup: path.join(staging, `original-${index}.bak`)}));
-    const publicationOrder = [...records.slice(1), records[0]];
-    const cancelled = () => {
-        if (signal?.aborted) throw failure('build-cancelled', 'Build cancelled before output publication completed');
-    };
-    try {
-        for (const item of records) {
-            cancelled();
-            item.original = await outputState(item.destination);
-            const mode = (item.original ?? await stat(item.source)).mode & 0o777;
-            await writeFile(item.staged, item.bytes, {flag: 'wx', mode});
-            await chmod(item.staged, mode);
-        }
-        for (const item of publicationOrder) {
-            cancelled();
-            await checkOutput();
-            const current = await outputState(item.destination);
-            if (current?.dev !== item.original?.dev || current?.ino !== item.original?.ino)
-                throw failure('output-changed', 'Compact output changed during staging: ' + item.destination);
-            if (item.original) {
-                await rename(item.destination, item.backup);
-                item.backedUp = true;
-            }
-            await rename(item.staged, item.destination);
-            item.published = true;
-        }
-        cancelled();
-    } catch (error) {
-        const rollbackErrors = [];
-        for (const item of [...publicationOrder].reverse()) {
-            try {
-                if (item.backedUp) {
-                    await rename(item.backup, item.destination);
-                    item.backedUp = false;
-                } else if (item.published) await rm(item.destination);
-            } catch (cause) { rollbackErrors.push({path: item.destination, backup: item.backup, message: cause.message}); }
-        }
-        if (rollbackErrors.length) throw failure('output-rollback-failed',
-            'Output publication failed and some originals could not be restored; backup files were retained',
-            {cause: error, rollbackErrors});
-        throw error;
-    } finally {
-        for (const item of records) await rm(item.staged, {force: true}).catch(() => {});
-        // rmdir preserves backups if rollback still needs them.
-        await rmdir(staging).catch(() => {});
-    }
-    // Cleanup failure does not turn a successfully committed pair into a failed
-    // build. Retain the backup and report its path for explicit later cleanup.
-    const retainedBackups = [];
-    for (const item of records) if (item.backedUp) {
-        try { await rm(item.backup); }
-        catch { retainedBackups.push(item.backup); }
-    }
-    await rmdir(staging).catch(() => {});
-    return retainedBackups;
-}
-
 export async function buildCompactC({sourcePath, target: name, output, cc, buildDirectory, ackRoot, ackEmPackage,
     timeoutMs = 120000, signal, assembler, additionalInputs = []} = {}) {
     const target = resolveCompactCompilerTarget(typeof name === 'string' ? name : name?.id);
@@ -371,12 +307,12 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
     const checkOutput = async () => {
         if (signal?.aborted) throw failure('build-cancelled', 'Build cancelled before output publication completed');
         await assertDistinctArtifactPaths(inputs, destinations, 'Output must not overwrite its C source or other compiler inputs');
+        if (companion) {
+            await outputState(destination);
+            await outputState(companion);
+        }
     };
     await checkOutput();
-    if (companion) {
-        await outputState(destination);
-        await outputState(companion);
-    }
     await mkdir(path.dirname(destination), {recursive: true});
     const parent = buildDirectory ? path.resolve(buildDirectory) : path.dirname(destination);
     await mkdir(parent, {recursive: true});
@@ -519,7 +455,14 @@ export async function buildCompactC({sourcePath, target: name, output, cc, build
         let retainedBackups = [];
         if (companionArtifact) {
             published.push(companionArtifact);
-            retainedBackups = await publishCompanions(published, signal, checkOutput);
+            ({retainedBackups} = await publishArtifactSet(published.map(({source, destination, bytes}) => ({
+                destination,
+                async writeArtifact(artifact, original) {
+                    const mode = Number((original ?? await stat(source)).mode) & 0o777;
+                    await writeFile(artifact, bytes, {flag: 'wx', mode});
+                    await chmod(artifact, mode);
+                }
+            })), {signal, checkOutput}));
         } else {
             const mode = (await stat(binary)).mode & 0o777;
             await publishArtifact(destination, {overwrite: true, checkOutput}, async artifact => {

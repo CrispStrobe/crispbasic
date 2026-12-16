@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {publishArtifact} from './artifact-output.mjs';
+import {publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths, sameFile} from './compiler-output-paths.mjs';
 
 const supportRoot = fileURLToPath(new URL('../compiler-platforms/', import.meta.url));
@@ -198,16 +198,16 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
             for (const segment of populated) Buffer.from(segment.bytes, 'base64').copy(raw, segment.addr - target.origin);
             products.push({bytes: raw, path: destinations[2], format: 'binary'});
         }
-        // Every compiler and artifact validation gate has passed before any
-        // requested path is replaced. Failed builds preserve previous outputs.
-        const artifacts = [];
-        for (const product of products) {
-            await publishArtifact(product.path, {overwrite: true, checkOutput}, artifact => writeFile(
-                artifact, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644}));
-            artifacts.push({path: product.path, format: product.format, bytes: product.bytes.length,
-                sha256: createHash('sha256').update(product.bytes).digest('hex')});
-        }
+        const {artifacts, retainedBackups} = await publishArtifactSet(products.map(product => ({
+            destination: product.path,
+            async writeArtifact(artifact) {
+                await writeFile(artifact, product.bytes, {mode: product.format === 'elf' && !target.bareMetal ? 0o755 : 0o644});
+                return {path: product.path, format: product.format, bytes: product.bytes.length,
+                    sha256: createHash('sha256').update(product.bytes).digest('hex')};
+            }
+        })), {checkOutput, signal});
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts, commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }

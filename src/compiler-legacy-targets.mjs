@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {publishArtifact} from './artifact-output.mjs';
+import {publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
 
 const support = fileURLToPath(new URL('../compiler-platforms/legacy/', import.meta.url));
@@ -232,12 +232,18 @@ export async function buildLegacyC({sourcePath, target, output, cc, ackRoot = pr
             await run(linker, ['-b0:0x200', '-a0:2', '-a1:2', '-a2:2', '-a3:2', '-o', 'program.ack', 'startup.o', 'program.o', intrinsics], options, commands);
             debugBytes = await readFile(path.join(work, 'program.ack')); packed = packBkAckOut(debugBytes); toolchain = 'ack-pdp11';
         }
-        const artifacts = [];
-        for (const [filename, bytes, format] of [[destination, packed.bytes, cpm ? 'cpm68k' : tos ? 'tos' : 'bk-load-image'], [debug, debugBytes, m68k ? 'elf' : 'ack-object']]) {
-            await publishArtifact(filename, {overwrite: true, checkOutput}, artifact => writeFile(artifact, bytes, {flag: 'wx'}));
-            artifacts.push({path: filename, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')});
-        }
-        return {schemaVersion: 1, status: 'built', target, backend: 'crispbasic-c89', numericProfile: 'portable-integer', toolchain, artifacts, resources: packed.resources, commands,
+        const products = [[destination, packed.bytes, cpm ? 'cpm68k' : tos ? 'tos' : 'bk-load-image'],
+            [debug, debugBytes, m68k ? 'elf' : 'ack-object']];
+        const {artifacts, retainedBackups} = await publishArtifactSet(products.map(([filename, bytes, format]) => ({
+            destination: filename,
+            async writeArtifact(artifact) {
+                await writeFile(artifact, bytes, {flag: 'wx'});
+                return {path: filename, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')};
+            }
+        })), {checkOutput, signal});
+        return {schemaVersion: 1, status: 'built', target, backend: 'crispbasic-c89', numericProfile: 'portable-integer',
+            toolchain, artifacts, resources: packed.resources, commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }

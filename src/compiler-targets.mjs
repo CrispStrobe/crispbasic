@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
-import {publishArtifact} from './artifact-output.mjs';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {canonicalPath, sameFile} from './compiler-output-paths.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
@@ -99,13 +99,16 @@ function resolveExecutable(executable) {
     return executable && /[\\/]/.test(executable) ? path.resolve(executable) : executable;
 }
 
-async function publish(from, to, checkOutput, inspect) {
-    return publishArtifact(to, {overwrite: true, checkOutput}, async artifact => {
-        await copyFile(from, artifact);
-        const bytes = await readFile(artifact);
-        return {path: to, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
-            ...(inspect ? {abi: inspect(bytes)} : {})};
-    });
+function compilerProduct(from, destination, format, inspect) {
+    return {
+        destination,
+        async writeArtifact(artifact) {
+            await copyFile(from, artifact);
+            const bytes = await readFile(artifact);
+            return {path: destination, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
+                ...(inspect ? {abi: inspect(bytes)} : {})};
+        }
+    };
 }
 
 function picoProject() {
@@ -248,7 +251,8 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     await mkdir(path.dirname(destination), {recursive: true});
     const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-build-'));
     if (buildDirectory) await mkdir(work, {recursive: true});
-    const commands = [], artifacts = [];
+    const commands = [];
+    let artifacts, retainedBackups = [];
     const runOptions = {cwd: work, timeoutMs, signal};
     let resources;
     try {
@@ -260,8 +264,9 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
             // Use the exact staging name for validation, invocation and copy.
             const stagedExecutable = process.platform === 'win32' ? 'program.exe' : 'program';
             await runTool(executable, ['-std=c99', '-Os', '-ffunction-sections', '-fdata-sections', 'program.c', removeUnusedSections, '-lm', '-o', stagedExecutable], runOptions, commands);
-            artifacts.push({...await publish(path.join(work, stagedExecutable), destination, checkOutput,
-                verifyNativeCompiledExecutable), format: 'executable'});
+            const product = compilerProduct(path.join(work, stagedExecutable), destination, 'executable',
+                verifyNativeCompiledExecutable);
+            artifacts = [await publishArtifact(destination, {overwrite: true, checkOutput}, product.writeArtifact)];
         } else if (target.id === 'arduino-uno') {
             const executable = cc || resolveExecutable(process.env.AVR_CC) || 'avr-gcc';
             try {
@@ -287,8 +292,9 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 throw new CompilerBuildError('board-capacity', `Arduino Uno image exceeds its flash/SRAM budget (${resources.flashBytes}/32256 flash, ${resources.staticRamBytes}/1536 static RAM bytes)`, {resources});
             }
             await runTool(objcopy, ['-O', 'ihex', '-R', '.eeprom', 'program.elf', 'program.hex'], runOptions, commands);
-            artifacts.push({...await publish(path.join(work, 'program.hex'), destination, checkOutput), format: 'ihex'},
-                {...await publish(path.join(work, 'program.elf'), companionOutput(destination, '.elf'), checkOutput), format: 'elf'});
+            const products = [compilerProduct(path.join(work, 'program.hex'), destination, 'ihex'),
+                compilerProduct(path.join(work, 'program.elf'), companionOutput(destination, '.elf'), 'elf')];
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         } else {
             if (!picoSdkPath) throw new CompilerBuildError('toolchain-unavailable', 'Pico build requires --pico-sdk PATH or PICO_SDK_PATH');
             const sdk = path.resolve(picoSdkPath);
@@ -301,12 +307,14 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
                 '-DPICO_PLATFORM=rp2040', '-DPICO_SDK_FETCH_FROM_GIT=OFF', '-DCMAKE_BUILD_TYPE=MinSizeRel',
                 ...(cc ? [`-DCMAKE_C_COMPILER=${cc}`] : [])], runOptions, commands);
             await runTool(cmake, ['--build', 'build', '--parallel', '2'], runOptions, commands);
-            for (const [suffix, dest] of [['uf2', destination], ['elf', companionOutput(destination, '.elf')], ['bin', companionOutput(destination, '.bin')]]) {
-                artifacts.push({...await publish(path.join(work, 'build', `crispbasic_program.${suffix}`), dest, checkOutput), format: suffix});
-            }
+            const products = [['uf2', destination], ['elf', companionOutput(destination, '.elf')],
+                ['bin', companionOutput(destination, '.bin')]].map(([suffix, dest]) =>
+                compilerProduct(path.join(work, 'build', `crispbasic_program.${suffix}`), dest, suffix));
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         }
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts,
             ...(resources ? {resources} : {}), commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally {
         if (!buildDirectory) await rm(work, {recursive: true, force: true});

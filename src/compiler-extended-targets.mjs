@@ -9,7 +9,7 @@ import {isEmscriptenCommand, resolveNativeTool, resolveToolCommand} from './tool
 import {listExtendedCompilerTargets, resolveExtendedCompilerTarget} from './compiler-target-catalog.mjs';
 import {guestImportArity} from './assembler/guest.mjs';
 import {inspectCompiledWasmDeclarations} from './compiled-wasm.mjs';
-import {publishArtifact} from './artifact-output.mjs';
+import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
 export {listExtendedCompilerTargets, resolveExtendedCompilerTarget};
 
@@ -75,14 +75,17 @@ async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, Bui
     });
 }
 
-async function publish(source, bytes, destination, format, checkOutput) {
+function compilerProduct(source, bytes, destination, format) {
     if (!bytes.length) throw new ExtendedBuildError('invalid-artifact', `Compiler produced an empty ${format} artifact`);
-    const mode = (await stat(source)).mode & 0o777;
-    await publishArtifact(destination, {overwrite: true, checkOutput}, async artifact => {
-        await writeFile(artifact, bytes, {flag: 'wx', mode});
-        await chmod(artifact, mode);
-    });
-    return {path: destination, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), format};
+    return {
+        destination,
+        async writeArtifact(artifact) {
+            const mode = (await stat(source)).mode & 0o777;
+            await writeFile(artifact, bytes, {flag: 'wx', mode});
+            await chmod(artifact, mode);
+            return {path: destination, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), format};
+        }
+    };
 }
 
 const wasiImports = new Set(['args_get', 'args_sizes_get', 'environ_get', 'environ_sizes_get', 'clock_time_get',
@@ -184,9 +187,9 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
     await mkdir(stagingRoot, {recursive: true});
     // Always isolate intermediates, including when a caller retains a build directory.
     const work = await mkdtemp(path.join(stagingRoot, '.crispbasic-build-'));
-    const commands = [], artifacts = [], runOptions = {cwd: work, timeoutMs, signal};
+    const commands = [], runOptions = {cwd: work, timeoutMs, signal};
     const run = (executable, args) => runTool(executable, args, runOptions, commands, BuildError);
-    let resources, abi;
+    let resources, abi, artifacts, retainedBackups = [];
     try {
         const stagedSource = path.join(work, 'program.c');
         await copyFile(source, stagedSource);
@@ -217,8 +220,9 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             const hexPath = path.join(work, 'program.hex');
             const hex = await readFile(hexPath);
             verifyIntelHex(hex, BuildError);
-            artifacts.push(await publish(hexPath, hex, destination, 'ihex', checkOutput),
-                await publish(elfPath, elf, destinations[1], 'elf', checkOutput));
+            const products = [compilerProduct(hexPath, hex, destination, 'ihex'),
+                compilerProduct(elfPath, elf, destinations[1], 'elf')];
+            ({artifacts, retainedBackups} = await publishArtifactSet(products, {checkOutput, signal}));
         } else {
             const compiler = cc || process.env.WASI_CC || (wasiSdkPath && path.join(wasiSdkPath, 'bin', 'clang')) || process.env.EMCC || 'emcc';
             const emscripten = isEmscriptenCommand(compiler);
@@ -250,10 +254,12 @@ export async function buildExtendedCompiledC({sourcePath, target: targetName, ou
             try { abi = verifyCompiledWasm(bytes, target.id, memoryBytes); }
             catch (error) { throw new BuildError('invalid-artifact', error.message); }
             resources = {linearMemoryBytes: memoryBytes, stackBytes, memoryGrowth: false, numericFormat: 'binary64'};
-            artifacts.push(await publish(wasmPath, bytes, destination, 'wasm', checkOutput));
+            const product = compilerProduct(wasmPath, bytes, destination, 'wasm');
+            artifacts = [await publishArtifact(destination, {overwrite: true, checkOutput}, product.writeArtifact)];
         }
         return {schemaVersion: 1, target: target.id, backend: 'c99', toolchain: target.toolchain, artifacts, resources,
-            ...(abi ? {abi} : {}), commands, ...(buildDirectory ? {buildDirectory: work} : {}),
+            ...(abi ? {abi} : {}), commands,
+            ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}), ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }
