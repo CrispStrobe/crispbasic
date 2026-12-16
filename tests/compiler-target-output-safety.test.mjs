@@ -347,17 +347,21 @@ test('a busy retained workspace stays intact when an isolated freestanding build
     await assert.rejects(readFile(lock), {code: 'ENOENT'});
 });
 
-for (const [mode, target, expected] of [
+for (const [mode, target, expected, suffix = '.elf'] of [
     ['abort', 'native', 'build-cancelled'],
     ['timeout', 'lx386', 'build-timeout'],
     ['overflow', 'native', 'build-output-limit'],
-    ['CLI interrupt', 'native', 'build-cancelled']
+    ['CLI interrupt', 'native', 'build-cancelled'],
+    ['abort', 'cpm8080', 'build-cancelled', '.com'],
+    ['abort', 'ataritos', 'build-cancelled', '.tos'],
+    ['abort', 'stm32', 'build-cancelled', '.zip'],
+    ['timeout', 'stm32', 'build-timeout', '.zip']
 ]) {
-    test(`compiler ${mode} stops subprocesses before releasing the workspace`, {
+    test(`compiler ${mode} stops subprocesses before releasing the ${target} workspace`, {
         skip: process.platform === 'win32' ? 'POSIX process-group fixture' : false
     }, async t => {
         const dir = await workspace(t), buildDirectory = join(dir, 'workspace');
-        const sourcePath = join(dir, 'input.c'), output = join(dir, 'result.elf');
+        const sourcePath = join(dir, 'input.c'), output = join(dir, 'result' + suffix);
         const marker = join(buildDirectory, 'late-toolchain-write');
         await mkdir(buildDirectory);
         await writeFile(sourcePath, mode === 'CLI interrupt' ? 'END\n' : c);
@@ -369,6 +373,7 @@ for (const [mode, target, expected] of [
         const worker = `
 const {createConnection} = require('node:net');
 const {writeFileSync} = require('node:fs');
+process.on('SIGTERM', () => {});
 const socket = createConnection(${server.address().port}, '127.0.0.1', () => process.send('ready'));
 socket.on('data', () => {
     writeFileSync(${JSON.stringify(marker)}, 'subprocess escaped');
@@ -380,7 +385,6 @@ socket.on('data', () => {
 const {spawn} = require('node:child_process');
 const worker = spawn(process.execPath, ['-e', ${JSON.stringify(worker)}], {stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
 if (${JSON.stringify(mode)} === 'overflow') worker.once('message', () => process.stdout.write('x'.repeat(1048577)));
-setInterval(() => {}, 1000);
 `, {mode: 0o755});
         const controller = new AbortController();
         let cliProcess, settled;
@@ -394,7 +398,7 @@ setInterval(() => {}, 1000);
                 ({code: stdout ? JSON.parse(stdout).error?.code : undefined, exitCode}));
         } else {
             const build = buildCompiledC({target, sourcePath, output, buildDirectory, cc: tool,
-                timeoutMs: mode === 'timeout' ? 3500 : 15000, signal: controller.signal});
+                platformio: tool, timeoutMs: mode === 'timeout' ? 3500 : 15000, signal: controller.signal});
             settled = build.then(() => null, error => error);
         }
         const [socket] = await Promise.race([connected, settled.then(error => {
@@ -413,5 +417,6 @@ setInterval(() => {}, 1000);
         await assert.rejects(readFile(marker), {code: 'ENOENT'});
         await assert.rejects(readFile(join(buildDirectory, '.crispbasic-workspace-lock')), {code: 'ENOENT'});
         await assert.rejects(readFile(output), {code: 'ENOENT'});
+        if (target === 'stm32') assert.ok(!(await readdir(dir)).some(file => file.startsWith('.crispbasic-sdk-')));
     });
 }

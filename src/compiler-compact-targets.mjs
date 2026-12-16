@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Direct C toolchains for CrispBASIC's independent, bounded C89 profile.
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -10,6 +9,7 @@ import {COMPACT_COMPILER_TARGETS} from './compiler/compact-platforms.mjs';
 import {packDosAckOut, validateDosMz} from './compiler-mz.mjs';
 import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 export {COMPACT_COMPILER_TARGETS};
 const support = fileURLToPath(new URL('../compiler-platforms/retro/', import.meta.url));
@@ -36,38 +36,8 @@ async function cc65Paths(compiler) {
     } catch (error) { if (error.code !== 'ENOENT') throw error; return []; }
 }
 
-async function run(command, args, options, commands) {
-    assert.ok(typeof command === 'string' && command.length && !command.includes('\0'), 'Invalid tool executable');
-    const record = {executable: command, args: [...args]};
-    commands.push(record);
-    return new Promise((resolve, reject) => {
-        let child;
-        try { child = spawn(command, args, {cwd: options.cwd, shell: false, signal: options.signal, env: options.env,
-            detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe']}); }
-        catch (error) { reject(failure('toolchain-unavailable', error.message, {command: record})); return; }
-        let stdout = '', stderr = '', count = 0, error;
-        const kill = () => {
-            try { process.platform === 'win32' ? child.kill('SIGKILL') : process.kill(-child.pid, 'SIGKILL'); }
-            catch { child.kill('SIGKILL'); }
-        };
-        const timer = setTimeout(() => { error = failure('build-timeout', 'C toolchain timed out', {command: record}); kill(); }, options.timeoutMs);
-        const collect = stream => bytes => {
-            count += bytes.length;
-            if (count > 2 * 1024 * 1024) { error = failure('build-output-limit', 'C toolchain output exceeded 2 MiB', {command: record}); kill(); }
-            else if (stream === 'stdout') stdout += bytes; else stderr += bytes;
-        };
-        child.stdout.on('data', collect('stdout')); child.stderr.on('data', collect('stderr'));
-        child.once('error', cause => { error = failure(cause.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-            command + ': ' + cause.message, {command: record}); });
-        child.once('close', (exitCode, signal) => {
-            clearTimeout(timer);
-            if (error) reject(Object.assign(error, {stdout, stderr}));
-            else if (exitCode !== 0 || signal) reject(failure('build-failed',
-                command + ' failed (' + (signal || exitCode) + '): ' + stderr.trim(), {command: record, stdout, stderr, exitCode, signal}));
-            else resolve({stdout, stderr});
-        });
-    });
-}
+const run = (command, args, options, commands) =>
+    runWorkspaceTool(command, args, options, commands, failure, {outputLimit: 2 * 1024 * 1024});
 
 const kim1LoadAddress = 0x2000;
 const kim1ImageEnd = 0x3c00;

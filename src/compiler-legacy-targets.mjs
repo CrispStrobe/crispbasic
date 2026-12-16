@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Independent C compiler routes and actual OS executable containers for the
 // BK DX-DOS, Amiga CP/M-68K and Atari TOS targets. No interpreter is embedded.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 const support = fileURLToPath(new URL('../compiler-platforms/legacy/', import.meta.url));
 const error = (code, message, extra = {}) => Object.assign(new Error(message), {name: 'CompilerBuildError', code, ...extra});
@@ -154,30 +154,8 @@ export function packBkAckOut(input) {
         prerequisite: 'system EIS emulator ROM at octal 160016 (SMK selection supported)'}};
 }
 
-async function run(command, args, options, commands) {
-    command = executable(command);
-    if (typeof command !== 'string' || !command || command.includes('\0')) throw new TypeError('Invalid compiler executable');
-    const record = {executable: command, args: [...args]}; commands.push(record);
-    return new Promise((resolve, reject) => {
-        const child = spawn(command, args, {cwd: options.cwd, signal: options.signal, shell: false, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32'});
-        let stdout = '', stderr = '', length = 0, failure;
-        const kill = () => { try { process.platform === 'win32' ? child.kill('SIGKILL') : process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } };
-        const timer = setTimeout(() => { failure = error('build-timeout', 'Legacy C compiler exceeded its time limit', {command: record}); kill(); }, options.timeoutMs);
-        const collect = stream => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) { failure = error('build-output-limit', 'Legacy C compiler output exceeded 1 MiB', {command: record}); kill(); }
-            else if (stream === 'stdout') stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout')); child.stderr.on('data', collect('stderr'));
-        child.once('error', cause => { failure = error(cause.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable', `${command}: ${cause.message}`, {command: record}); });
-        child.once('close', (status, signal) => {
-            clearTimeout(timer);
-            if (failure) reject(Object.assign(failure, {stdout, stderr}));
-            else if (status !== 0 || signal) reject(error('build-failed', `${command} failed (${signal || status}): ${stderr}`, {command: record, stdout, stderr, exitCode: status}));
-            else resolve({stdout, stderr});
-        });
-    });
-}
+const run = (command, args, options, commands) =>
+    runWorkspaceTool(executable(command), args, options, commands, error, {label: 'Legacy C compiler'});
 
 async function locate(command) {
     if (/[\\/]/.test(command)) return realpath(path.resolve(command));

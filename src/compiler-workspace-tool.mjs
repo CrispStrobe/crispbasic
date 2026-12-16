@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {spawn} from 'node:child_process';
 
-export function runWorkspaceTool(executable, args, {cwd, timeoutMs, signal}, commands, BuildError, cross = false) {
+const MiB = 1024 * 1024;
+
+export function runWorkspaceTool(executable, args, {cwd, timeoutMs, signal, env}, commands, makeError, {
+    cross = false, outputLimit = MiB, label = cross ? 'Cross compiler' : 'C toolchain', graceMs = 0
+} = {}) {
     if (typeof executable !== 'string' || !executable || executable.includes('\0'))
         throw new TypeError('Compiler executable must be a nonempty executable name or path');
 
@@ -12,26 +16,29 @@ export function runWorkspaceTool(executable, args, {cwd, timeoutMs, signal}, com
         let child, stdout = '', stderr = '', bytes = 0, failure;
 
         const errorFor = (code, message, details = {}) =>
-            new BuildError(code, message, {command, stdout, stderr, ...details});
+            makeError(code, message, {command, stdout, stderr, ...details});
         const cancelled = () => errorFor('build-cancelled', `${executable}: The operation was aborted`);
         if (signal?.aborted) { reject(cancelled()); return; }
         try {
-            child = spawn(executable, args, {cwd, shell: false, detached: processGroup, stdio: ['ignore', 'pipe', 'pipe']});
+            child = spawn(executable, args, {cwd, env, shell: false, detached: processGroup, stdio: ['ignore', 'pipe', 'pipe']});
         } catch (error) {
             reject(errorFor('toolchain-unavailable', `${executable}: ${error.message}`));
             return;
         }
 
-        // Settle only after close, so the caller still owns its workspace while
-        // the driver and its inherited output streams are shutting down.
+        let escalation;
+        const signalGroup = name => {
+            if (!processGroup || !child.pid) return false;
+            try { process.kill(-child.pid, name); return true; }
+            catch (error) { return error.code === 'ESRCH'; }
+        };
+        const kill = () => { if (!signalGroup('SIGKILL')) child.kill('SIGKILL'); };
+        // Settle after close so a retained workspace stays owned during teardown.
         const stop = error => {
             if (failure) return;
             failure = error;
-            if (processGroup && child.pid) {
-                try { process.kill(-child.pid, 'SIGKILL'); return; }
-                catch (cause) { if (cause.code === 'ESRCH') return; }
-            }
-            child.kill('SIGKILL');
+            if (graceMs && signalGroup('SIGTERM')) escalation = setTimeout(kill, graceMs);
+            else kill();
         };
         const abort = () => stop(cancelled());
         const timer = setTimeout(() => stop(
@@ -39,9 +46,8 @@ export function runWorkspaceTool(executable, args, {cwd, timeoutMs, signal}, com
         const collect = stream => chunk => {
             if (failure) return;
             bytes += chunk.length;
-            if (bytes > 1024 * 1024) {
-                const label = cross ? 'Cross compiler' : 'C toolchain';
-                stop(new BuildError('build-output-limit', label + ' output exceeded 1 MiB', {command}));
+            if (bytes > outputLimit) {
+                stop(makeError('build-output-limit', `${label} output exceeded ${outputLimit / MiB} MiB`, {command}));
             } else if (stream === 'stdout') stdout += chunk;
             else stderr += chunk;
         };
@@ -52,13 +58,15 @@ export function runWorkspaceTool(executable, args, {cwd, timeoutMs, signal}, com
         });
         child.once('close', (code, killedBy) => {
             clearTimeout(timer);
+            clearTimeout(escalation);
+            if (failure || code !== 0) signalGroup('SIGKILL');
             signal?.removeEventListener('abort', abort);
             if (cross) command.exitCode = code;
             if (failure) reject(failure);
             else if (cross && killedBy)
-                reject(new BuildError('build-cancelled', `${executable} terminated by ${killedBy}`, {command}));
+                reject(makeError('build-cancelled', `${executable} terminated by ${killedBy}`, {command}));
             else if (code !== 0)
-                reject(errorFor('build-failed', `${executable} failed (${killedBy || code})${stderr ? `\n${stderr.trim()}` : ''}`, {exitCode: code}));
+                reject(errorFor('build-failed', `${executable} failed (${killedBy || code})${stderr ? `\n${stderr.trim()}` : ''}`, {exitCode: code, ...(killedBy ? {signal: killedBy} : {})}));
             else resolve({stdout, stderr});
         });
         signal?.addEventListener('abort', abort, {once: true});

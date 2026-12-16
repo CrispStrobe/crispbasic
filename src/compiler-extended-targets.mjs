@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Real AVR and standalone WASI builds; no host-executable fallback.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {chmod, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -11,6 +10,7 @@ import {guestImportArity} from './assembler/guest.mjs';
 import {inspectCompiledWasmDeclarations} from './compiled-wasm.mjs';
 import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 export {listExtendedCompilerTargets, resolveExtendedCompilerTarget};
 
 class ExtendedBuildError extends Error {
@@ -24,55 +24,14 @@ async function linkerPath(value, BuildError) {
 }
 const companion = output => path.join(path.dirname(output), `${path.parse(output).name}.elf`);
 
-async function runTool(executable, args, {cwd, timeoutMs, signal}, commands, BuildError) {
-    if (typeof executable !== 'string' || !executable || executable.includes('\0')) throw new TypeError('Compiler executable must be a nonempty executable name or path');
+async function runTool(executable, args, options, commands, BuildError) {
+    if (typeof executable !== 'string' || !executable || executable.includes('\0'))
+        throw new TypeError('Compiler executable must be a nonempty executable name or path');
     let command;
     try { command = resolveToolCommand(executable, args); }
     catch (error) { throw new BuildError('toolchain-unavailable', error.message); }
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        let done = false, stdout = '', stderr = '', bytes = 0, timer;
-        const finish = (error, result) => {
-            if (done) return;
-            done = true; clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        let child;
-        const processGroup = process.platform !== 'win32';
-        try {
-            child = spawn(command.executable, command.args, {
-                cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false, detached: processGroup
-            });
-        } catch (error) { finish(new BuildError('toolchain-unavailable', `${executable}: ${error.message}`, {command})); return; }
-        const stopTool = () => {
-            // Clang and the linker inherit the driver's process group.
-            if (processGroup && child.pid) {
-                try { process.kill(-child.pid, 'SIGKILL'); return; }
-                catch (error) { if (error.code === 'ESRCH') return; }
-            }
-            child.kill('SIGKILL');
-        };
-        timer = setTimeout(() => {
-            stopTool();
-            finish(new BuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = stream => chunk => {
-            bytes += chunk.length;
-            if (bytes > 1024 * 1024) {
-                stopTool();
-                finish(new BuildError('build-output-limit', 'C toolchain output exceeded 1 MiB', {command}));
-            } else if (stream === 'stdout') stdout += chunk;
-            else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout')); child.stderr.on('data', collect('stderr'));
-        child.once('error', error => {
-            if (error.name === 'AbortError') stopTool();
-            finish(new BuildError(error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-                `${executable}: ${error.message}`, {command, stdout, stderr}));
-        });
-        child.once('close', (code, signal) => code === 0 ? finish(null, {stdout, stderr}) : finish(new BuildError('build-failed',
-            `${executable} failed (${signal || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code})));
-    });
+    return runWorkspaceTool(command.executable, command.args, options, commands,
+        (code, message, details) => new BuildError(code, message, details));
 }
 
 function compilerProduct(source, bytes, destination, format) {

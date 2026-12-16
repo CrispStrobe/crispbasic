@@ -22,7 +22,8 @@ export class FreestandingBuildError extends Error {
 function executablePath(name) { return name && /[\\/]/.test(name) ? path.resolve(name) : name; }
 
 const run = (executable, args, options, commands) =>
-    runWorkspaceTool(executable, args, options, commands, FreestandingBuildError, true);
+    runWorkspaceTool(executable, args, options, commands,
+        (code, message, details) => new FreestandingBuildError(code, message, details), {cross: true});
 
 /** Validate architecture, real file-backed entry, load bounds and SRAM vectors.
  * A parsed ELF does not establish successful execution on a target CPU. */

@@ -1,39 +1,38 @@
 // SPDX-License-Identifier: BSD-3-Clause
-import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {SDK_BOARDS} from './compiler/sdk-platform.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 export {SDK_COMPILER_TARGETS} from './compiler-target-catalog.mjs';
 
 export async function buildSdkC({sourcePath, target, output, timeoutMs = 600000, signal,
     platformio = process.env.PLATFORMIO, python = process.env.PYTHON || 'python3', emitProject = false, additionalInputs = []}) {
     if (!SDK_BOARDS[target]) throw new TypeError(`Unknown SDK compiler target ${target}`);
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000)
+        throw new TypeError('SDK build timeout must be in 1..3600000 milliseconds');
     const script = fileURLToPath(new URL('../scripts/build-sdk-target.py', import.meta.url));
     const args = [script, path.resolve(sourcePath), '--target', target, '-o', path.resolve(output),
         '--timeout-ms', String(timeoutMs), ...(platformio ? ['--platformio', platformio] : []),
         ...(emitProject ? ['--emit-project'] : []),
         ...additionalInputs.flatMap(input => ['--protect-input', path.resolve(input)])];
-    return new Promise((resolve, reject) => {
-        const child = spawn(python, args, {stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false});
-        let stdout = '', stderr = '', length = 0;
-        const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs + 10000);
-        const collect = stream => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) child.kill('SIGKILL');
-            else if (stream === 1) stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect(1)); child.stderr.on('data', collect(2));
-        child.once('error', error => { clearTimeout(timer); error.code = error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable'; reject(error); });
-        child.once('close', code => {
-            clearTimeout(timer);
-            let result; try { result = JSON.parse(stdout); } catch { /* surfaced with process failure */ }
-            if (code !== 0 || !result || result.status === 'error') {
-                const error = new Error(result?.error?.message || stderr || 'SDK builder failed without a valid receipt');
-                error.code = result?.error?.code || 'build-failed';
-                if (result?.error?.diagnostics) error.diagnostics = result.error.diagnostics;
-                reject(error);
-            } else resolve(result);
-        });
-    });
+    const makeError = (code, message, details) => Object.assign(new Error(message), {code, ...details});
+    let stdout, stderr, failed = false;
+    try {
+        ({stdout, stderr} = await runWorkspaceTool(python, args, {signal, timeoutMs: timeoutMs + 10000}, [],
+            makeError, {label: 'SDK builder', graceMs: 3000}));
+    } catch (error) {
+        if (error.code !== 'build-failed') throw error;
+        ({stdout, stderr} = error);
+        failed = true;
+    }
+    let result;
+    try { result = JSON.parse(stdout); } catch { /* surfaced with process failure */ }
+    if (failed || !result || result.status === 'error') {
+        const error = makeError(result?.error?.code || 'build-failed',
+            result?.error?.message || stderr || 'SDK builder failed without a valid receipt');
+        if (result?.error?.diagnostics) error.diagnostics = result.error.diagnostics;
+        throw error;
+    }
+    return result;
 }

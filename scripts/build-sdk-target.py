@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import stat
 import struct
 import subprocess
@@ -214,6 +215,35 @@ def artifact_record(staged, destination, format_name):
     return {'path': str(destination), 'bytes': size, 'format': format_name, 'sha256': digest.hexdigest()}
 
 
+class BuildCancelled(RuntimeError):
+    code = 'build-cancelled'
+
+
+class BuildCancellation:
+    def __init__(self):
+        self.requested = False
+        self.waiting = False
+
+    def request(self, *_):
+        if self.requested:
+            return
+        self.requested = True
+        if self.waiting:
+            self.check()
+
+    def check(self):
+        if self.requested:
+            raise BuildCancelled('SDK build cancelled')
+
+    def run(self, command, **options):
+        self.waiting = True
+        try:
+            self.check()
+            return subprocess.run(command, **options)
+        finally:
+            self.waiting = False
+
+
 class OutputRollbackError(RuntimeError):
     code = 'output-rollback-failed'
 
@@ -230,7 +260,8 @@ def entry_state(file):
     return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
 
 
-def publish_products(products, inputs):
+def publish_products(products, inputs, check_cancelled):
+    check_cancelled()
     destinations = [destination for _, destination, _ in products]
     check_output_paths(inputs, destinations)
     if len(products) == 1:
@@ -244,6 +275,7 @@ def publish_products(products, inputs):
     try:
         # Keep the primary package in place until its companions are ready.
         for index, (staged, destination, _) in enumerate(products[1:] + products[:1]):
+            check_cancelled()
             check_output_paths(inputs, destinations)
             if entry_state(destination) != originals[destination]:
                 raise ValueError(f'SDK output changed before publication: {destination}')
@@ -253,6 +285,7 @@ def publish_products(products, inputs):
                 destination.replace(backup)
             changes.append((destination, backup, staged_state))
             staged.replace(destination)
+        check_cancelled()
     except (OSError, ValueError, RuntimeError) as error:
         diagnostics = []
         for destination, backup, staged_state in reversed(changes):
@@ -281,7 +314,8 @@ def publish_products(products, inputs):
     return []
 
 
-def main():
+def main(cancellation=None):
+    cancellation = cancellation or BuildCancellation()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source', type=Path)
     p.add_argument('--target', choices=CONFIG['boards'], required=True)
@@ -318,7 +352,7 @@ def main():
             # Logs go to files so an SDK process cannot exhaust Python memory.
             logpath = work / 'build.log'
             with logpath.open('wb') as log:
-                run = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout_ms / 1000)
+                run = cancellation.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout_ms / 1000)
             if run.returncode:
                 with logpath.open('rb') as log:
                     log.seek(max(0, logpath.stat().st_size - 32768)); diagnostic = log.read().decode(errors='replace')
@@ -348,7 +382,7 @@ def main():
             products = [(bundle, output, 'firmware-zip'), (elf, destinations[1], 'elf'),
                         (project, destinations[2], 'project-zip'), (profile, destinations[3], 'board-json')]
         artifacts = [artifact_record(*product) for product in products]
-        retained_backups = publish_products(products, inputs)
+        retained_backups = publish_products(products, inputs, cancellation.check)
     return {'schemaVersion': 1, 'target': args.target, 'toolchain': 'platformio-arduino',
             'status': 'project' if args.emit_project else 'built', 'artifacts': artifacts,
             'resources': resources, 'commands': commands,
@@ -358,8 +392,11 @@ def main():
 
 
 if __name__ == '__main__':
+    cancellation = BuildCancellation()
+    signal.signal(signal.SIGTERM, cancellation.request)
+    signal.signal(signal.SIGINT, cancellation.request)
     try:
-        print(json.dumps(main()))
+        print(json.dumps(main(cancellation)))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         code = ('toolchain-unavailable' if isinstance(error, FileNotFoundError)
                 else 'build-timeout' if isinstance(error, subprocess.TimeoutExpired)

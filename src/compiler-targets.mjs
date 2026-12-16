@@ -53,7 +53,8 @@ export function verifyNativeCompiledExecutable(bytes, {platform = process.platfo
 }
 
 const runTool = (executable, args, options, commands) =>
-    runWorkspaceTool(executable, args, options, commands, CompilerBuildError);
+    runWorkspaceTool(executable, args, options, commands,
+        (code, message, details) => new CompilerBuildError(code, message, details));
 
 function resolveExecutable(executable) {
     return executable && /[\\/]/.test(executable) ? path.resolve(executable) : executable;
