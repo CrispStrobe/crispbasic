@@ -66,12 +66,12 @@ class FlashPackage(unittest.TestCase):
    (build/'crispbasic-flash.json').write_bytes(manifest)
    # A provider may write its own project.zip, which is not the exported project.
    (work/'project.zip').write_bytes(b'wrong project')
-   return type('Result',(),{'returncode':0})()
+   return 0
   return run,header,actual_elf
  def build_firmware(self,output,run):
   source=self.directory/'input.c';source.write_bytes(b'int main(void){return 0;}')
   with patch.object(sys,'argv',['sdk',str(source),'--target','esp32-c3','-o',str(output)]), \
-       patch.object(sdk.subprocess,'run',run):
+       patch.object(sdk.BuildCancellation,'run_platformio',lambda self,command,**kwargs:run(command,**kwargs)):
    return sdk.main()
  def test_publication_keeps_the_validated_elf_and_original_project(self):
   output=self.directory/'firmware.zip'

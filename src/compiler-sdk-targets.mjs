@@ -15,6 +15,7 @@ export async function buildSdkC({sourcePath, target, output, timeoutMs = 600000,
     const args = [script, path.resolve(sourcePath), '--target', target, '-o', path.resolve(output),
         '--timeout-ms', String(timeoutMs), ...(platformio ? ['--platformio', platformio] : []),
         ...(emitProject ? ['--emit-project'] : []),
+        ...(process.platform !== 'win32' ? ['--launcher-owns-process-group'] : []),
         ...additionalInputs.flatMap(input => ['--protect-input', path.resolve(input)])];
     const makeError = (code, message, details) => Object.assign(new Error(message), {code, ...details});
     let stdout, stderr, failed = false;

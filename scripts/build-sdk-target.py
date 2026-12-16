@@ -235,13 +235,25 @@ class BuildCancellation:
         if self.requested:
             raise BuildCancelled('SDK build cancelled')
 
-    def run(self, command, **options):
-        self.waiting = True
-        try:
-            self.check()
-            return subprocess.run(command, **options)
-        finally:
-            self.waiting = False
+    def run_platformio(self, command, *, launcher_owns_group, timeout, **options):
+        self.check()
+        owns_group = os.name == 'posix' and not launcher_owns_group
+        with subprocess.Popen(command, start_new_session=owns_group, **options) as process:
+            self.waiting = True
+            try:
+                self.check()
+                return process.wait(timeout=timeout)
+            finally:
+                self.waiting = False
+                # A standalone builder owns the new session. Under Node the
+                # launcher owns the group, so Python stops and reaps its child.
+                if owns_group and process.returncode != 0:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                elif process.returncode is None:
+                    process.kill()
 
 
 class OutputRollbackError(RuntimeError):
@@ -324,6 +336,7 @@ def main(cancellation=None):
     p.add_argument('--timeout-ms', type=int, default=600000)
     p.add_argument('--emit-project', action='store_true')
     p.add_argument('--protect-input', type=Path, action='append', default=[])
+    p.add_argument('--launcher-owns-process-group', action='store_true', help=argparse.SUPPRESS)
     p.add_argument('--debug-lines', action='store_true', help='build with -g for a DWARF line table')
     args = p.parse_args()
     if not 1 <= args.timeout_ms <= 3600000: p.error('timeout must be in 1..3600000 milliseconds')
@@ -352,11 +365,14 @@ def main(cancellation=None):
             # Logs go to files so an SDK process cannot exhaust Python memory.
             logpath = work / 'build.log'
             with logpath.open('wb') as log:
-                run = cancellation.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout_ms / 1000)
-            if run.returncode:
+                returncode = cancellation.run_platformio(
+                    command, launcher_owns_group=args.launcher_owns_process_group, stdout=log,
+                    stderr=subprocess.STDOUT, timeout=args.timeout_ms / 1000)
+            cancellation.check()
+            if returncode:
                 with logpath.open('rb') as log:
                     log.seek(max(0, logpath.stat().st_size - 32768)); diagnostic = log.read().decode(errors='replace')
-                raise RuntimeError(f"SDK build failed ({run.returncode})\n{diagnostic}")
+                raise RuntimeError(f"SDK build failed ({returncode})\n{diagnostic}")
             build = work / '.pio/build/crispbasic'
             elf = build / 'firmware.elf'
             elf_bytes = elf.read_bytes()

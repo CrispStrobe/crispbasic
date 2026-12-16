@@ -347,7 +347,7 @@ test('a busy retained workspace stays intact when an isolated freestanding build
     await assert.rejects(readFile(lock), {code: 'ENOENT'});
 });
 
-for (const [mode, target, expected, suffix = '.elf'] of [
+for (const [mode, target, expected, suffix = '.elf', standalone = false] of [
     ['abort', 'native', 'build-cancelled'],
     ['timeout', 'lx386', 'build-timeout'],
     ['overflow', 'native', 'build-output-limit'],
@@ -355,9 +355,11 @@ for (const [mode, target, expected, suffix = '.elf'] of [
     ['abort', 'cpm8080', 'build-cancelled', '.com'],
     ['abort', 'ataritos', 'build-cancelled', '.tos'],
     ['abort', 'stm32', 'build-cancelled', '.zip'],
-    ['timeout', 'stm32', 'build-timeout', '.zip']
+    ['timeout', 'stm32', 'build-timeout', '.zip'],
+    ['abort', 'stm32', 'build-cancelled', '.zip', true],
+    ['timeout', 'stm32', 'build-timeout', '.zip', true]
 ]) {
-    test(`compiler ${mode} stops subprocesses before releasing the ${target} workspace`, {
+    test(`compiler ${mode} stops subprocesses before releasing the ${standalone ? 'standalone SDK ' : ''}${target} workspace`, {
         skip: process.platform === 'win32' ? 'POSIX process-group fixture' : false
     }, async t => {
         const dir = await workspace(t), buildDirectory = join(dir, 'workspace');
@@ -388,9 +390,13 @@ if (${JSON.stringify(mode)} === 'overflow') worker.once('message', () => process
 `, {mode: 0o755});
         const controller = new AbortController();
         let cliProcess, settled;
-        if (mode === 'CLI interrupt') {
-            cliProcess = spawn(process.execPath, [cli, 'compile', sourcePath, '--json', '--build-dir', buildDirectory,
-                '--cc', tool, '-o', output], {stdio: ['ignore', 'pipe', 'ignore']});
+        if (mode === 'CLI interrupt' || standalone) {
+            const sdkScript = fileURLToPath(new URL('../scripts/build-sdk-target.py', import.meta.url));
+            const args = standalone ? [sdkScript, sourcePath, '--target', target, '--platformio', tool,
+                '--timeout-ms', mode === 'timeout' ? '3500' : '15000', '-o', output] :
+                [cli, 'compile', sourcePath, '--json', '--build-dir', buildDirectory, '--cc', tool, '-o', output];
+            cliProcess = spawn(standalone ? process.env.PYTHON || 'python3' : process.execPath, args,
+                {stdio: ['ignore', 'pipe', 'ignore']});
             let stdout = '';
             cliProcess.stdout.setEncoding('utf8');
             cliProcess.stdout.on('data', chunk => { stdout += chunk; });
@@ -406,14 +412,17 @@ if (${JSON.stringify(mode)} === 'overflow') worker.once('message', () => process
         })]);
         const closed = socket.destroyed ? Promise.resolve() : new Promise(resolve => socket.once('close', resolve));
         socket.on('error', () => {});
-        if (mode === 'abort') controller.abort();
-        if (cliProcess) cliProcess.kill('SIGINT');
+        if (mode === 'abort') {
+            if (standalone) cliProcess.kill('SIGTERM');
+            else controller.abort();
+        }
+        if (mode === 'CLI interrupt') cliProcess.kill('SIGINT');
         const error = await settled;
         // A surviving subprocess would still be able to write to the released workspace.
         if (!socket.destroyed) socket.end('probe');
         await closed;
         assert.equal(error?.code, expected);
-        if (cliProcess) assert.equal(error.exitCode, 130);
+        if (cliProcess) assert.equal(error.exitCode, standalone ? 1 : 130);
         await assert.rejects(readFile(marker), {code: 'ENOENT'});
         await assert.rejects(readFile(join(buildDirectory, '.crispbasic-workspace-lock')), {code: 'ENOENT'});
         await assert.rejects(readFile(output), {code: 'ENOENT'});
