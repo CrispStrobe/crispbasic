@@ -82,9 +82,9 @@ async function verifyEntry(root, entry, message) {
     }
     if (offset !== expected.length) throw mismatch();
 }
-export function createMacAppZip(entries) {
+export function* createMacAppZipChunks(entries) {
     const {records, centralOffset} = zipLayout(entries);
-    const chunks = [], directory = []; let centralSize = 0;
+    const directory = []; let centralSize = 0;
     for (const {entry, path, data, offset} of records) {
         const crc = crc32(data), header = Buffer.alloc(localHeaderSize), central = Buffer.alloc(46);
         header.writeUInt32LE(0x04034b50); header.writeUInt16LE(20, 4); header.writeUInt16LE(0x800, 6);
@@ -97,18 +97,27 @@ export function createMacAppZip(entries) {
         const mode = Object.hasOwn(entry, 'symlink') ? 0o120777 : entry.executable ? 0o100755 : 0o100644;
         central.writeUInt32LE((mode << 16) >>> 0, 38);
         central.writeUInt32LE(offset, 42);
-        chunks.push(header, path, data); directory.push(central, path);
+        directory.push(central, path);
         centralSize += central.length + path.length;
+        yield header;
+        yield path;
+        yield data;
     }
     const footer = Buffer.alloc(22); footer.writeUInt32LE(0x06054b50); footer.writeUInt16LE(entries.length, 8);
     footer.writeUInt16LE(entries.length, 10); footer.writeUInt32LE(centralSize, 12); footer.writeUInt32LE(centralOffset, 16);
-    return Buffer.concat([...chunks, ...directory, footer]);
+    yield* directory;
+    yield footer;
+}
+
+export function createMacAppZip(entries) {
+    return Buffer.concat([...createMacAppZipChunks(entries)]);
 }
 
 /** Seal the actual completed app, not the standalone launcher. Native signing
  * changes the main Mach-O signature and adds CodeResources. All other input
- * bytes (including the independently signed runtime) must survive intact. */
-export async function createSignedMacAppDistribution(entries, {configuration = macOSSigningConfiguration()} = {}) {
+ * bytes (including the independently signed runtime) must survive intact.
+ * The consumer reads the verified ZIP before its staging directory is removed. */
+export async function withSignedMacAppDistribution(entries, consume, {configuration = macOSSigningConfiguration()} = {}) {
     if (process.platform !== 'darwin') throw new Error('Signing the macOS app requires macOS');
     // Validate archive bounds and paths before creating staging files.
     zipLayout(entries);
@@ -148,11 +157,11 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         const sealBytes = await readFile(join(staging, seal));
         if (!sealBytes.length) throw new Error('macOS resource signature is missing');
         signed.push({path: seal, bytes: sealBytes});
-        let bytes = createMacAppZip(signed), notarization = null;
+        let notarization = null;
         const distribution = join(staging, 'distribution.zip');
         if (configuration.notarizationProfile) {
             const submission = join(staging, 'submission.zip');
-            await writeFile(submission, bytes, {flag: 'wx'});
+            await writeFile(submission, createMacAppZipChunks(signed), {flag: 'wx'});
             const response = runMacOSSigningTool('/usr/bin/xcrun', macOSNotaryArguments('submit', submission, configuration), {timeout: 21 * 60 * 1000});
             const accepted = JSON.parse(response.stdout.toString('utf8'));
             if (accepted.status !== 'Accepted' || !/^[a-f0-9-]{36}$/i.test(accepted.id ?? ''))
@@ -164,10 +173,9 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
             // Apple tickets may use extended filesystem metadata. ditto keeps
             // that metadata; the deterministic ZIP writer deliberately does not.
             runMacOSSigningTool('/usr/bin/ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, distribution]);
-            bytes = await readFile(distribution);
-            if (bytes.length > zipLimit) throw new Error('Notarized SDL application exceeds ZIP size limit');
+            if ((await lstat(distribution)).size > zipLimit) throw new Error('Notarized SDL application exceeds ZIP size limit');
             notarization = {id: accepted.id, status: accepted.status, stapled: true, log};
-        } else await writeFile(distribution, bytes, {flag: 'wx'});
+        } else await writeFile(distribution, createMacAppZipChunks(signed), {flag: 'wx'});
         // Verify the exact archive bytes that will be delivered. A valid
         // staging app alone does not establish that its resource seal or
         // extended-metadata ticket survived ZIP creation and extraction.
@@ -181,11 +189,20 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
             await verifyEntry(extracted, entry, 'macOS distribution archive altered a signed payload: ');
         }
         if (notarization) runMacOSSigningTool('/usr/bin/xcrun', ['stapler', 'validate', restoredApp]);
-        return {bytes, signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
+        await consume(distribution);
+        return {signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
             secureTimestamp: configuration.mode === 'developer-id'}, notarization,
             archiveVerification: {signatureVerified: true, payloadBytesVerified: true,
                 stapledTicketVerified: Boolean(notarization)}};
     } finally { await rm(staging, {recursive: true, force: true}); }
+}
+
+export async function createSignedMacAppDistribution(entries, options) {
+    let bytes;
+    const distribution = await withSignedMacAppDistribution(entries, async filename => {
+        bytes = await readFile(filename);
+    }, options);
+    return {bytes, ...distribution};
 }
 
 export async function createSignedMacAppZip(entries, options) {

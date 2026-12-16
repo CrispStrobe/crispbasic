@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stream macOS app ZIPs to disk and publish signed archives in chunks after verification.
 - Compare macOS signed resources in chunks before and after ZIP extraction.
 - Check macOS app ZIP layout before signing without building an unsigned archive.
 - Check native SDL archive limits before reading runtime files and application assets.

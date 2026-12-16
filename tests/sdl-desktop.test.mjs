@@ -151,7 +151,9 @@ for(const target of ['macos-x64','macos-arm64'])test(target+' packages a relocat
         assert.equal(files['CrispBASIC.app/Contents/_CodeSignature/CodeResources'],undefined);
     }
     assert.equal(files['CrispBASIC.app/Contents/Resources/program/data.bin'].sha,digest(Buffer.from([0,13,10,255])));
-    assert.equal(result.sha256,digest(await readFile(result.path)));
+    const archive = await readFile(result.path);
+    assert.equal(result.bytes, archive.length);
+    assert.equal(result.sha256, digest(archive));
 });
 for(const target of ['windows-x64','windows-arm64'])test(target+' package preserves complete PE launcher and its exact binary resources',async t=>{
     const {directory,pack,binary}=await fixture(t,target);

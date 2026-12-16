@@ -1,10 +1,11 @@
 import {createHash, randomBytes} from 'node:crypto';
+import {createReadStream} from 'node:fs';
 import {chmod, link, mkdir, readFile, realpath, rename, unlink, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
-import {createMacAppZip, createSignedMacAppDistribution} from './sdl-app-zip.mjs';
+import {createMacAppZipChunks, withSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
 import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 import {readBundleFile} from './bundle-file.mjs';
@@ -193,7 +194,7 @@ export async function packageSDLApplication(application, {
     };
     const payload = archive(entries), encoded = Buffer.from(JSON.stringify(metadata));
     if (encoded.length > 8 * 1024 * 1024) throw new Error('SDL bundle metadata exceeds 8 MiB');
-    let chunks, distribution;
+    let chunks, macEntries, distribution;
     if (configuration.platform === 'darwin') {
         // Stable app folder name; the user's title is data, never a path.
         const prefix = 'CrispBASIC.app/Contents/';
@@ -208,7 +209,7 @@ export async function packageSDLApplication(application, {
             '</string><key>CFBundlePackageType</key><string>APPL</string>' +
             '<key>CFBundleVersion</key><string>1</string><key>CFBundleShortVersionString</key><string>1.0</string>' +
             '<key>NSHighResolutionCapable</key><true/></dict></plist>\n';
-        const appEntries = [
+        macEntries = [
             {path: prefix + 'Info.plist', bytes: Buffer.from(plist)},
             {path: prefix + 'MacOS/launcher', bytes: launcher, executable: true},
             {path: prefix + 'Resources/bundle.json', bytes: Buffer.from(JSON.stringify(metadata, null, 2) + '\n')},
@@ -227,12 +228,7 @@ export async function packageSDLApplication(application, {
             // starts child interpreters as @lib$+"../bbcsdl" (SDLIDE *RUN).
             {path: prefix + 'Resources/bbcsdl', symlink: '../MacOS/bbcsdl'}
         ];
-        if (process.platform === 'darwin') {
-            const signed = await createSignedMacAppDistribution(appEntries, {configuration: signing});
-            chunks = [signed.bytes];
-            distribution = {signing: signed.signing, notarization: signed.notarization,
-                archiveVerification: signed.archiveVerification};
-        } else chunks = [createMacAppZip(appEntries)];
+        if (process.platform !== 'darwin') chunks = createMacAppZipChunks(macEntries);
     } else {
         const footer = Buffer.alloc(32); magic.copy(footer);
         footer.writeBigUInt64LE(BigInt(payload.size), 16); footer.writeBigUInt64LE(BigInt(encoded.length), 24);
@@ -240,8 +236,8 @@ export async function packageSDLApplication(application, {
     }
     const hash = createHash('sha256');
     let size = 0;
-    function* measuredChunks() {
-        for (const chunk of chunks) {
+    async function* measuredChunks(parts) {
+        for await (const chunk of parts) {
             size += chunk.length;
             hash.update(chunk);
             yield chunk;
@@ -249,8 +245,13 @@ export async function packageSDLApplication(application, {
     }
     await mkdir(dirname(destination), {recursive: true});
     const temporary = destination + '.tmp-' + randomBytes(8).toString('hex');
+    const writePackage = parts => writeFile(temporary, measuredChunks(parts),
+        {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
     try {
-        await writeFile(temporary, measuredChunks(), {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
+        if (macEntries && process.platform === 'darwin') {
+            distribution = await withSignedMacAppDistribution(macEntries,
+                filename => writePackage(createReadStream(filename)), {configuration: signing});
+        } else await writePackage(chunks);
         if (configuration.platform !== 'darwin') await chmod(temporary, 0o755);
         if (overwrite) await rename(temporary, destination);
         else { await link(temporary, destination); await unlink(temporary); }
