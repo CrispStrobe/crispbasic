@@ -800,9 +800,8 @@ An attempt to create such a conflict through the compiled WASM file
 workspace returns a failed open (handle zero). The compiled file workspace
 and the SDL filesystem have separate lifetimes. To run a file written
 through the compiled file API, the host must make its bytes available to SDL.
-During CHAIN, a new file can replace a directory after the compiled
-program deletes its contents. SDL removes the empty directories along
-the deleted paths that would otherwise block that replacement.
+During CHAIN, a new file can replace an empty directory tree. Deletions
+can arrive in the same CHAIN update or in an earlier attempt.
 SDL checks the entire batch for path conflicts before applying the edits.
 
 The renderer stages a tokenized program and checks its record framing

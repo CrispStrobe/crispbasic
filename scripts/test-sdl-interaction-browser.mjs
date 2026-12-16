@@ -1556,21 +1556,28 @@ for (const target of ['wasm32-wasi', 'wasm32-brickwright']) {
             fs.mkdirTree('/workspace/replaced/nested');
             fs.writeFile('/workspace/replaced/nested/old', Uint8Array.of(1));
             fs.writeFile('/workspace/replaced/other', Uint8Array.of(2));
-            fs.mkdirTree('/workspace/retained');
-            fs.writeFile('/workspace/retained/old', Uint8Array.of(3));
+            fs.mkdirTree('/workspace/retained/nested');
+            fs.writeFile('/workspace/retained/nested/old', Uint8Array.of(3));
             fs.writeFile('/workspace/expanded', Uint8Array.of(4));
             const name = new TextEncoder().encode('touchide/bad');
             const request = new Uint8Array(125 + name.length);
             request.set(name, 125);
             const reply = await stream.request(operation, request, {workspaceChanges: {
                 files: {replaced: Uint8Array.of(5), 'expanded/new': Uint8Array.of(6)},
-                deleted: ['replaced/nested/old', 'replaced/other', 'retained/old', 'expanded']
+                deleted: ['replaced/nested/old', 'replaced/other', 'retained/nested/old', 'expanded']
+            }});
+            const retained = fs.readdir('/workspace/retained').sort();
+            const retry = await stream.request(operation, request, {workspaceChanges: {
+                files: {retained: Uint8Array.of(7)}, deleted: []
             }});
             return {reply, replaced: [...fs.readFile('/workspace/replaced')],
                 expanded: [...fs.readFile('/workspace/expanded/new')],
-                retained: fs.readdir('/workspace/retained').sort()};
+                retained, retry, replacedOnRetry: [...fs.readFile('/workspace/retained')]};
         }, GRAPHICS_OPERATIONS.WEB_CHAIN);
-        assert.deepEqual(replacement, {reply: [189], replaced: [5], expanded: [6], retained: ['.', '..']});
+        assert.deepEqual(replacement, {
+            reply: [189], replaced: [5], expanded: [6], retained: ['.', '..', 'nested'],
+            retry: [189], replacedOnRetry: [7]
+        });
         record.workspaceReplacement = replacement;
         await page.evaluate(target => run(target, 0, true), target);
         await page.waitForFunction(() => window.finishProducer || window.failure);

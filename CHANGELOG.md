@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Let browser SDL CHAIN replace directories emptied by earlier CHAIN attempts.
 - Check all browser SDL CHAIN workspace paths before applying file edits.
 - Let browser SDL CHAIN sync a file that replaces a directory emptied by the compiled program.
 - Prevent compiled WASM file creation from introducing a file and directory path conflict.

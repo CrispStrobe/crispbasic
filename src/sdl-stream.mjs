@@ -353,6 +353,27 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 if (fs.isDir(status.object.mode)) return 'directory';
                 return fs.isFile(status.object.mode) ? 'file' : 'other';
             };
+            const removeEmptyTree = path => {
+                for (const [name, kind] of paths) {
+                    if (kind === 'file' && name.startsWith(path + '/')) return false;
+                }
+                const directories = [path];
+                for (let index = 0; index < directories.length; index++) {
+                    const directory = directories[index];
+                    for (const entry of fs.readdir(directory)) {
+                        if (entry === '.' || entry === '..') continue;
+                        const child = directory + '/' + entry;
+                        const kind = kindAt(child);
+                        if (kind === null) continue;
+                        if (kind !== 'directory') return false;
+                        directories.push(child);
+                    }
+                }
+                // Every descendant is empty after planned file deletions.
+                for (const directory of directories.reverse())
+                    stage(directory, null, () => fs.rmdir(directory));
+                return true;
+            };
             const filePath = (name, create) => {
                 const parts = ['workspace', ...name.split('/')], leaf = parts.pop();
                 let directory = '';
@@ -368,7 +389,8 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                     }
                 }
                 const path = directory + '/' + leaf, kind = kindAt(path);
-                if (kind !== null && kind !== 'file')
+                if (kind !== null && kind !== 'file' &&
+                    !(create && kind === 'directory' && removeEmptyTree(path)))
                     throw error('workspace-path', 'SDL workspace destination is not a regular file');
                 return create || kind === 'file' ? path : null;
             };
@@ -377,18 +399,6 @@ export async function createSDLStream({createModule, canvas, mainScriptUrlOrBlob
                 const path = filePath(name, false);
                 if (path === null) continue;
                 stage(path, null, () => fs.unlink(path));
-                // The compiled workspace derives directories from file names.
-                // Remove empty renderer directories only for a replacement file.
-                const replacement = updates.find(([destination]) => name.startsWith(destination + '/'));
-                if (!replacement) continue;
-                const destination = '/workspace/' + replacement[0];
-                for (let directory = path.slice(0, path.lastIndexOf('/')); directory.length >= destination.length;
-                    directory = directory.slice(0, directory.lastIndexOf('/'))) {
-                    if (fs.readdir(directory).some(entry => entry !== '.' && entry !== '..' &&
-                        paths.get(directory + '/' + entry) !== null)) break;
-                    const empty = directory;
-                    stage(empty, null, () => fs.rmdir(empty));
-                }
             }
             for (const [name, bytes] of updates) {
                 const path = filePath(name, true);
