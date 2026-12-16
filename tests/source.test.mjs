@@ -62,6 +62,17 @@ test('mixed numbering is rejected in either order and reports the physical edito
     sourceFailure('PRINT 1\n\n20 PRINT 2', 'mixed-line-numbering', 3);
 });
 
+test('character and line-number diagnostics keep their precedence across the source', () => {
+    sourceFailure('10 PRINT 1\nPRINT 2\n0 END', 'line-number-range', 3);
+    sourceFailure('10 PRINT 1\nPRINT 2\n+20 END', 'invalid-line-number', 3);
+    assert.throws(() => prepareSource('0 END\r\nPRINT 2\rREM 🧱\nREM \x00'), {
+        code: 'unsupported-character', line: 3, column: 5, message: /U\+1F9F1/
+    });
+    assert.throws(() => prepareSource('\uFEFF\r\n\tREM é\x9f🧱'), {
+        code: 'source-control-byte', line: 2, column: 7, message: /0x9f/
+    });
+});
+
 test('duplicate, descending, zero and out-of-range numbers cannot corrupt source maps', () => {
     sourceFailure('10 PRINT 1\n10 PRINT 2', 'line-number-order', 2);
     sourceFailure('20 PRINT 1\n10 PRINT 2', 'line-number-order', 2);
