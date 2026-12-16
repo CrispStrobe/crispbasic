@@ -39,7 +39,10 @@ The native command writes the generated `.c` beside the executable. Pico keeps
 UF2, ELF and BIN artifacts; Uno keeps Intel HEX and ELF. `--json` returns source
 diagnostics, artifact paths and build evidence. `--cc` selects an executable
 without shell interpolation. `--build-dir` retains the toolchain project for
-inspection. `compile --help` lists all options.
+inspection. If a native, Uno, Pico or freestanding build would write scratch
+files over the requested outputs, it uses a private workspace inside
+`--build-dir`. The JSON receipt gives the actual workspace in `buildDirectory`.
+`compile --help` lists all options.
 
 Pico uses an existing pico-sdk checkout and its GCC toolchain. Its SDK-facing
 project uses C11 because current SDK headers require it; the generated language

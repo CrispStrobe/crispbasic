@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import fs, {link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import fs, {link, mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -197,4 +197,76 @@ if (process.argv.includes('--build')) {
     assert.equal(await readFile(elf, 'utf8'), 'prior ELF');
     assert.equal(await readFile(binary, 'utf8'), 'prior binary');
     assert.ok(!(await readdir(dir)).some(file => file.startsWith('.crispbasic-output-')));
+});
+
+async function failingWorkspaceTool(directory) {
+    const tool = join(directory, 'tool-fixture');
+    await writeFile(tool, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+if (args.includes('-S')) process.exit(0);
+if (args.includes('--build')) {
+    fs.mkdirSync('build', {recursive: true});
+    fs.writeFileSync('build/crispbasic_program.uf2', 'incomplete toolchain output');
+} else {
+    fs.writeFileSync(args[args.indexOf('-o') + 1], 'incomplete toolchain output');
+}
+process.exitCode = 1;
+`, {mode: 0o755});
+    return tool;
+}
+
+for (const [target, outputName, scratchName] of [
+    ['native', 'program', 'program'],
+    ['arduino-uno', 'program.hex', 'program.elf'],
+    ['lx386', 'program.elf', 'program.elf'],
+    ['pico', 'build/crispbasic_program.uf2', 'build/crispbasic_program.uf2']
+]) {
+    test(`retained ${target} builds isolate scratch files that overlap published artifacts`, {
+        skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+    }, async t => {
+        const dir = await workspace(t), sourcePath = join(dir, 'input.c');
+        const buildDirectory = join(dir, 'workspace');
+        const output = join(buildDirectory, outputName), original = join(buildDirectory, scratchName);
+        const sdk = join(dir, 'sdk'), tool = await failingWorkspaceTool(dir);
+        await mkdir(join(buildDirectory, 'build'), {recursive: true});
+        await mkdir(join(sdk, 'external'), {recursive: true});
+        await writeFile(join(sdk, 'external', 'pico_sdk_import.cmake'), '');
+        await writeFile(sourcePath, c);
+        await writeFile(original, 'prior artifact');
+        await assert.rejects(buildCompiledC({sourcePath, target, output, buildDirectory,
+            cc: tool, cmake: tool, picoSdkPath: sdk}), {code: 'build-failed'});
+        assert.equal(await readFile(original, 'utf8'), 'prior artifact');
+        assert.ok((await readdir(buildDirectory)).some(file => file.startsWith('.crispbasic-')));
+    });
+}
+
+test('retained native builds publish successfully from a private workspace on a scratch collision', async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'input.c');
+    const buildDirectory = join(dir, 'workspace');
+    const output = join(buildDirectory, process.platform === 'win32' ? 'program.exe' : 'program');
+    await mkdir(buildDirectory);
+    await writeFile(sourcePath, c);
+    await writeFile(output, 'prior executable');
+    const receipt = await buildCompiledC({sourcePath, output, buildDirectory});
+    assert.equal(receipt.artifacts[0].path, output);
+    assert.ok(receipt.buildDirectory.startsWith(join(buildDirectory, '.crispbasic-build-')));
+    assert.equal(await readFile(join(receipt.buildDirectory, 'program.c'), 'utf8'), c);
+    const result = spawnSync(output, [], {timeout: 5000});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0);
+});
+
+test('retained native builds isolate a dangling scratch symlink to a new output', {
+    skip: process.platform === 'win32' ? 'POSIX toolchain fixture' : false
+}, async t => {
+    const dir = await workspace(t), sourcePath = join(dir, 'input.c'), output = join(dir, 'new-program');
+    const buildDirectory = join(dir, 'workspace'), scratch = join(buildDirectory, 'program');
+    await mkdir(buildDirectory);
+    await writeFile(sourcePath, c);
+    await symlink(output, scratch);
+    await assert.rejects(buildCompiledC({sourcePath, output, buildDirectory, cc: await failingWorkspaceTool(dir)}),
+        {code: 'build-failed'});
+    await assert.rejects(readFile(output), {code: 'ENOENT'});
+    assert.equal(await readlink(scratch), output);
 });

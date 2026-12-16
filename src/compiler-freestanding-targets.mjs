@@ -2,11 +2,11 @@
 // Direct C99 cross compilation. No other language compiler/runtime is used.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {publishArtifactSet} from './artifact-output.mjs';
-import {assertDistinctArtifactPaths, sameFile} from './compiler-output-paths.mjs';
+import {assertDistinctArtifactPaths, compilerWorkspace, sameFile} from './compiler-output-paths.mjs';
 
 const supportRoot = fileURLToPath(new URL('../compiler-platforms/', import.meta.url));
 import {FREESTANDING_COMPILER_TARGETS, resolveFreestandingTarget} from './compiler-target-catalog.mjs';
@@ -156,8 +156,11 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
     await checkOutput();
     const executable = executablePath(cc || process.env[target.id === 'riscv32' ? 'RISCV_CC' : target.id === 'rp2040-sram' ? 'ARM_CC' : 'CROSS_CC'] || target.toolchain);
     await mkdir(path.dirname(destination), {recursive: true});
-    const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-cross-'));
-    if (buildDirectory) await mkdir(work, {recursive: true});
+    const scratch = ['program.elf'];
+    if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
+        scratch.push('program.c');
+    const work = await compilerWorkspace({buildDirectory, output: destination, destinations,
+        scratch, prefix: '.crispbasic-cross-'});
     const options = {cwd: work, timeoutMs, signal}, commands = [];
     try {
         const generated = path.join(work, 'program.c');
@@ -208,6 +211,7 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
         })), {checkOutput, signal});
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts, commands,
             ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
+            ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally { if (!buildDirectory) await rm(work, {recursive: true, force: true}); }
 }

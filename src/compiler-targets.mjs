@@ -2,11 +2,11 @@
 // Invoke real C toolchains. A successful build is never a simulation result.
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {access, copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {access, copyFile, mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
 import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
-import {canonicalPath, sameFile} from './compiler-output-paths.mjs';
+import {compilerWorkspace, isWithinCompilerTree, sameFile} from './compiler-output-paths.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
@@ -151,6 +151,15 @@ function artifactPaths(target, destination) {
         ...(target === 'pico' ? [companionOutput(destination, '.bin')] : [])];
 }
 
+const picoProducts = ['uf2', 'elf', 'bin'];
+function toolchainScratchFiles(target) {
+    if (target === 'native') return process.platform === 'win32' ? ['program', 'program.exe'] : ['program'];
+    if (target === 'arduino-uno') return ['program.elf', 'program.hex'];
+    if (target === 'pico') return ['CMakeLists.txt',
+        ...picoProducts.map(suffix => path.join('build', `crispbasic_program.${suffix}`))];
+    return ['program.elf'];
+}
+
 /** Check every planned write before emitting C or invoking a toolchain.
  * generatedCPath identifies the CLI's generated output; without it the source
  * is already C and may itself be the build directory's program.c input.
@@ -166,6 +175,7 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
     const writes = generated ? [generated, ...artifacts] : [...artifacts];
     let buildInput;
     const scratch = [];
+    const inputs = additionalInputs.map(filename => path.resolve(filename));
     // Original and freestanding builders use fixed names in the supplied work
     // directory. The newer AVR/WASM, compact and SDK builders create their own
     // unique subdirectory, so files in the parent are not planned writes.
@@ -175,19 +185,18 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
         const work = path.resolve(buildDirectory);
         buildInput = path.join(work, 'program.c');
         if (generated || !await sameFile(source, buildInput)) writes.push(buildInput);
-        const scratchNames = target === 'native' ? ['program', ...(process.platform === 'win32' ? ['program.exe'] : [])] : target === 'arduino-uno'
-            ? ['program.elf', 'program.hex'] : target === 'pico' ? ['CMakeLists.txt'] : ['program.elf'];
-        scratch.push(...scratchNames.map(filename => path.join(work, filename)));
+        scratch.push(...toolchainScratchFiles(target).map(filename => path.join(work, filename)));
         writes.push(...scratch);
         if (target === 'pico') {
-            const build = await canonicalPath(path.join(work, 'build'));
-            const relative = path.relative(build, await canonicalPath(source));
-            if (!relative || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
-                throw new TypeError('Compiler build directory must not replace the source file');
+            const build = path.join(work, 'build');
+            for (const input of [source, ...inputs]) {
+                if (await isWithinCompilerTree(input, build))
+                    throw new TypeError('Compiler build directory must not replace the source file or another compiler input');
             }
+            if (generated && await isWithinCompilerTree(generated, build))
+                throw new TypeError('Generated C must not overlap the compiler scratch directory');
         }
     }
-    const inputs = additionalInputs.map(filename => path.resolve(filename));
     for (const destination of writes) {
         if (await sameFile(source, destination)) {
             throw new TypeError(`Compiler output must not replace the source file: ${destination}`);
@@ -249,8 +258,12 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
     cmake = resolveExecutable(cmake);
     if (!(await stat(source)).isFile()) throw new TypeError('Generated C source must be a regular file');
     await mkdir(path.dirname(destination), {recursive: true});
-    const work = buildDirectory ? path.resolve(buildDirectory) : await mkdtemp(path.join(path.dirname(destination), '.crispbasic-build-'));
-    if (buildDirectory) await mkdir(work, {recursive: true});
+    const scratch = toolchainScratchFiles(target.id);
+    if (buildDirectory && !await sameFile(source, path.join(path.resolve(buildDirectory), 'program.c')))
+        scratch.push('program.c');
+    const work = await compilerWorkspace({buildDirectory, output: destination,
+        destinations: artifactPaths(target.id, destination), scratch,
+        scratchTree: target.id === 'pico' ? 'build' : undefined, prefix: '.crispbasic-build-'});
     const commands = [];
     let artifacts, retainedBackups = [];
     const runOptions = {cwd: work, timeoutMs, signal};
@@ -315,6 +328,7 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         return {schemaVersion: 1, target: target.id, toolchain: target.toolchain, artifacts,
             ...(resources ? {resources} : {}), commands,
             ...(retainedBackups.length ? {retainedOutputBackups: retainedBackups} : {}),
+            ...(buildDirectory ? {buildDirectory: work} : {}),
             validation: {status: 'build-only', simulator: 'not-run', hardware: 'not-run'}};
     } finally {
         if (!buildDirectory) await rm(work, {recursive: true, force: true});

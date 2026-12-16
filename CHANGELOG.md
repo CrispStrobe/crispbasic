@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Isolate toolchain builds when scratch files would overlap the requested outputs in a retained build directory.
 - Roll back AVR, Pico, freestanding and legacy artifact sets when publication fails.
 - Restore SDK firmware companions when publication fails and retain recovery files when a rollback is blocked.
 - Stage SDK projects and firmware packages under fixed filenames, preserve validated bytes and refuse output aliases.
