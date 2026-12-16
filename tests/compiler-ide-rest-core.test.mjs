@@ -63,6 +63,36 @@ test('ide rest / library DATA is linked only when the library restores into it',
     assert.match(quiet, /static size_t cb_data_pos = 0;/);
 });
 
+test('numbered RESTORE and relative RESTORE keep the program and library DATA cursors separate', async t => {
+    const source = [
+        '10 INSTALL "records"',
+        '20 RESTORE 75',
+        '30 READ a$ : PRINT a$',
+        '40 PROCload',
+        '50 READ a$ : PRINT a$',
+        '55 RESTORE +5',
+        '',
+        '60 READ a$ : PRINT a$',
+        '70 END',
+        '75 REM between program records',
+        '100 DATA "program first"',
+        '130 DATA "program second"'
+    ].join('\n');
+    const records = [
+        'DEF PROCload',
+        'LOCAL DATA',
+        'RESTORE +3 : READ a$ : PRINT a$ : RESTORE +4 : READ a$ : PRINT a$',
+        'ENDPROC',
+        'REM between library records',
+        'DATA "library first"',
+        'DATA "library second"'
+    ].join('\n');
+    const result = await compiledRun(t, source, {libraries: library('records', records)});
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'),
+        'program first\r\nlibrary first\r\nlibrary second\r\nprogram second\r\nprogram second\r\n');
+});
+
 test('ide rest / programs without these forms carry no host-routine runtime', () => {
     assert.doesNotMatch(compileSource('PRINT 1\n').c, /cb_fn_entries|cb_shellsort/);
     assert.match(compileSource(restCases.find(c => /two-dimensional/.test(c.name)).source).c, /cb_shellsort/);

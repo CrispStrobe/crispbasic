@@ -6526,8 +6526,14 @@ class Generator {
                 break;
             }
             case 'restore-relative': {
-                const n = this.fresh('restore_count'), data = dataStates(this.parser);
-                const here = this.prepared.lines.findIndex(record => record.line === s.t.line);
+                const n = this.fresh('restore_count'), data = this.data ??= dataStates(this.parser);
+                if (!this.recordPositions) {
+                    this.recordPositions = new Map();
+                    this.prepared.lines.forEach(({line}, position) => {
+                        if (!this.recordPositions.has(line)) this.recordPositions.set(line, position);
+                    });
+                }
+                const here = this.recordPositions.get(s.t.line) ?? -1;
                 this.emit(`int32_t ${n} = cb_integer_operand(${this.expression(s.count)});`);
                 this.emit(`if (${n} <= 0) ${n} = 1;`);
                 // Each DATA record after this one serves every count that
@@ -6537,15 +6543,16 @@ class Generator {
                 // program's records or one library's.
                 let branch = 'if';
                 const unit = libraryUnitOf(s.t.line);
-                const own = data.records.map((record, index) => ({record, index}))
-                    .filter(({record}) => libraryUnitOf(record.line) === unit);
-                own.forEach(({record, index}, k) => {
-                    const at = this.prepared.lines.findIndex(line => line.line === record.line);
-                    const previous = k ? this.prepared.lines.findIndex(line => line.line === own[k - 1].record.line) : -1;
-                    if (at <= here || (previous > here && previous === at)) return;
+                let previous = -1;
+                for (const [index, record] of data.records.entries()) {
+                    if (libraryUnitOf(record.line) !== unit) continue;
+                    const at = this.recordPositions.get(record.line) ?? -1;
+                    const duplicate = previous === at;
+                    previous = at;
+                    if (at <= here || duplicate) continue;
                     this.emit(`${branch} (${n} <= ${at - here}) cb_data_pos = ${data.starts[index]};`);
                     branch = 'else if';
-                });
+                }
                 this.emit(`${branch === 'if' ? '' : 'else '}cb_data_pos = SIZE_MAX;`);
                 break;
             }
@@ -7659,7 +7666,7 @@ class Generator {
         this.definition = null;
         this.frameInfo = null;
         if (this.parser.hasEvents) this.buildEventHandlers();
-        const data = dataStates(this.parser);
+        const data = this.data ??= dataStates(this.parser);
         this.emit('static void cb_read_item(cb_var *target) {');
         this.indent++;
         this.emit('unsigned long saved_line = cb_line;');
@@ -7718,10 +7725,14 @@ class Generator {
         this.indent++;
         this.emit('switch (target) {');
         this.indent++;
+        // Target line numbers increase, so each rejected DATA record also
+        // fails every subsequent target. Keep the original DATA search order.
+        let next = 0;
         for (const line of this.prepared.lines) {
             if (line.line >= LIBRARY_LINE_BASE) continue;
-            const next = data.records.findIndex(record => libraryUnitOf(record.line) < 0 && record.basicLine >= line.basicLine);
-            this.emit(`case ${line.basicLine}: cb_data_pos = ${next < 0 ? 'SIZE_MAX' : data.starts[next]}; return;`);
+            while (next < data.records.length &&
+                (libraryUnitOf(data.records[next].line) >= 0 || data.records[next].basicLine < line.basicLine)) next++;
+            this.emit(`case ${line.basicLine}: cb_data_pos = ${next === data.records.length ? 'SIZE_MAX' : data.starts[next]}; return;`);
         }
         this.emit('default: cb_fail("no such line");');
         this.indent--;
