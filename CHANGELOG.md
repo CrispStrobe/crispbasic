@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Compare macOS signed resources in chunks before and after ZIP extraction.
 - Check macOS app ZIP layout before signing without building an unsigned archive.
 - Check native SDL archive limits before reading runtime files and application assets.
 - Stream native SDL executable bundles and skip unused archive copies for macOS apps.

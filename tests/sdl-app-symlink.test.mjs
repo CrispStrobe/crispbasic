@@ -106,10 +106,14 @@ test('native macOS seals the compatibility link and verifies it after archiving 
     const plist = '<?xml version="1.0"?><plist version="1.0"><dict>' +
         '<key>CFBundleExecutable</key><string>launcher</string><key>CFBundleIdentifier</key><string>org.crispbasic.link-test</string>' +
         '<key>CFBundlePackageType</key><string>APPL</string><key>CFBundleVersion</key><string>1</string></dict></plist>';
+    const large = Buffer.alloc(3 * 65536 + 1);
+    for (let index = 0; index < large.length; index++) large[index] = index % 251;
     const result = await createSignedMacAppDistribution([
         {path: prefix + 'Info.plist', bytes: Buffer.from(plist)},
         {path: prefix + 'MacOS/launcher', bytes: binary, executable: true},
-        {...runtime, bytes: binary}, resource, link
+        {...runtime, bytes: binary}, resource, link,
+        {path: prefix + 'Resources/large.bin', bytes: large},
+        {path: prefix + 'Resources/empty.bin', bytes: Buffer.alloc(0)}
     ], {configuration: {mode: 'ad-hoc', identity: '-'}});
     assert.equal(result.archiveVerification.signatureVerified, true);
     assert.equal(result.archiveVerification.payloadBytesVerified, true);
@@ -123,6 +127,8 @@ test('native macOS seals the compatibility link and verifies it after archiving 
     assert.equal((await lstat(restoredLink)).isSymbolicLink(), true);
     assert.equal(await readlink(restoredLink), '../MacOS/bbcsdl');
     assert.deepEqual(await readFile(restoredLink), binary);
+    assert.deepEqual(await readFile(join(relocated, 'Contents/Resources/large.bin')), large);
+    assert.equal((await readFile(join(relocated, 'Contents/Resources/empty.bin'))).length, 0);
     assert.equal(run(restoredLink, []).stdout, 'runtime-link-ok\n');
     await unlink(restoredLink); await symlink('../MacOS/launcher', restoredLink);
     const tampered = spawnSync('/usr/bin/codesign', ['--verify', '--strict', '--deep', relocated], {encoding: 'utf8'});

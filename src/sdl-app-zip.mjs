@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Store-only ZIP32 with explicit POSIX modes. No host zip program is required.
+import {createReadStream} from 'node:fs';
 import {chmod, lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -59,14 +60,27 @@ function zipLayout(entries) {
     });
     return {records, centralOffset: offset};
 }
-async function readEntry(root, entry) {
-    const path = join(root, entry.path), info = await lstat(path);
+async function regularAppFile(root, entry) {
+    const path = join(root, entry.path);
+    if (!(await lstat(path)).isFile()) throw new Error('macOS app file type changed: ' + entry.path);
+    return path;
+}
+async function verifyEntry(root, entry, message) {
+    const expected = entryBytes(entry);
+    const mismatch = () => new Error(message + entry.path);
     if (Object.hasOwn(entry, 'symlink')) {
-        if (!info.isSymbolicLink()) throw new Error('macOS runtime symlink was replaced: ' + entry.path);
-        return Buffer.from(await readlink(path));
+        const path = join(root, entry.path);
+        if (!(await lstat(path)).isSymbolicLink()) throw new Error('macOS runtime symlink was replaced: ' + entry.path);
+        if (!(await readlink(path, {encoding: 'buffer'})).equals(expected)) throw mismatch();
+        return;
     }
-    if (!info.isFile() || info.isSymbolicLink()) throw new Error('macOS app file type changed: ' + entry.path);
-    return readFile(path);
+    const path = await regularAppFile(root, entry);
+    let offset = 0;
+    for await (const chunk of createReadStream(path)) {
+        if (!chunk.equals(expected.subarray(offset, offset + chunk.length))) throw mismatch();
+        offset += chunk.length;
+    }
+    if (offset !== expected.length) throw mismatch();
 }
 export function createMacAppZip(entries) {
     const {records, centralOffset} = zipLayout(entries);
@@ -124,10 +138,12 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         if (configuration.mode === 'developer-id') verifyMacOSDeveloperID(app);
         const signed = [];
         for (const entry of entries) {
-            const bytes = await readEntry(staging, entry);
-            if (entry.path !== main && !bytes.equals(entryBytes(entry)))
-                throw new Error('macOS signing altered an unexpected payload: ' + entry.path);
-            signed.push(Object.hasOwn(entry, 'symlink') ? {...entry} : {...entry, bytes});
+            if (entry.path === main) {
+                signed.push({...entry, bytes: await readFile(await regularAppFile(staging, entry))});
+            } else {
+                await verifyEntry(staging, entry, 'macOS signing altered an unexpected payload: ');
+                signed.push(entry);
+            }
         }
         const sealBytes = await readFile(join(staging, seal));
         if (!sealBytes.length) throw new Error('macOS resource signature is missing');
@@ -162,8 +178,7 @@ export async function createSignedMacAppDistribution(entries, {configuration = m
         sign(['--verify', '--strict', '--deep', restoredApp]);
         if (configuration.mode === 'developer-id') verifyMacOSDeveloperID(restoredApp);
         for (const entry of signed) {
-            if (!(await readEntry(extracted, entry)).equals(entryBytes(entry)))
-                throw new Error('macOS distribution archive altered a signed payload: ' + entry.path);
+            await verifyEntry(extracted, entry, 'macOS distribution archive altered a signed payload: ');
         }
         if (notarization) runMacOSSigningTool('/usr/bin/xcrun', ['stapler', 'validate', restoredApp]);
         return {bytes, signing: {mode: configuration.mode, hardenedRuntime: configuration.mode === 'developer-id',
