@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import fs, {link, mkdir, mkdtemp, readFile, readdir, readlink, rm, symlink, writeFile} from 'node:fs/promises';
 import {syncBuiltinESMExports} from 'node:module';
@@ -346,3 +346,72 @@ test('a busy retained workspace stays intact when an isolated freestanding build
     await assert.rejects(buildCompiledC(plan), {code: 'build-failed'});
     await assert.rejects(readFile(lock), {code: 'ENOENT'});
 });
+
+for (const [mode, target, expected] of [
+    ['abort', 'native', 'build-cancelled'],
+    ['timeout', 'lx386', 'build-timeout'],
+    ['overflow', 'native', 'build-output-limit'],
+    ['CLI interrupt', 'native', 'build-cancelled']
+]) {
+    test(`compiler ${mode} stops subprocesses before releasing the workspace`, {
+        skip: process.platform === 'win32' ? 'POSIX process-group fixture' : false
+    }, async t => {
+        const dir = await workspace(t), buildDirectory = join(dir, 'workspace');
+        const sourcePath = join(dir, 'input.c'), output = join(dir, 'result.elf');
+        const marker = join(buildDirectory, 'late-toolchain-write');
+        await mkdir(buildDirectory);
+        await writeFile(sourcePath, mode === 'CLI interrupt' ? 'END\n' : c);
+
+        const server = createServer(), connected = once(server, 'connection');
+        server.listen(0, '127.0.0.1');
+        await once(server, 'listening');
+        t.after(() => server.close());
+        const worker = `
+const {createConnection} = require('node:net');
+const {writeFileSync} = require('node:fs');
+const socket = createConnection(${server.address().port}, '127.0.0.1', () => process.send('ready'));
+socket.on('data', () => {
+    writeFileSync(${JSON.stringify(marker)}, 'subprocess escaped');
+    socket.end();
+});
+`;
+        const tool = join(dir, 'driver');
+        await writeFile(tool, `#!${process.execPath}
+const {spawn} = require('node:child_process');
+const worker = spawn(process.execPath, ['-e', ${JSON.stringify(worker)}], {stdio: ['ignore', 'ignore', 'ignore', 'ipc']});
+if (${JSON.stringify(mode)} === 'overflow') worker.once('message', () => process.stdout.write('x'.repeat(1048577)));
+setInterval(() => {}, 1000);
+`, {mode: 0o755});
+        const controller = new AbortController();
+        let cliProcess, settled;
+        if (mode === 'CLI interrupt') {
+            cliProcess = spawn(process.execPath, [cli, 'compile', sourcePath, '--json', '--build-dir', buildDirectory,
+                '--cc', tool, '-o', output], {stdio: ['ignore', 'pipe', 'ignore']});
+            let stdout = '';
+            cliProcess.stdout.setEncoding('utf8');
+            cliProcess.stdout.on('data', chunk => { stdout += chunk; });
+            settled = once(cliProcess, 'close').then(([exitCode]) =>
+                ({code: stdout ? JSON.parse(stdout).error?.code : undefined, exitCode}));
+        } else {
+            const build = buildCompiledC({target, sourcePath, output, buildDirectory, cc: tool,
+                timeoutMs: mode === 'timeout' ? 3500 : 15000, signal: controller.signal});
+            settled = build.then(() => null, error => error);
+        }
+        const [socket] = await Promise.race([connected, settled.then(error => {
+            throw new Error('Compiler stopped before the subprocess was ready', {cause: error});
+        })]);
+        const closed = socket.destroyed ? Promise.resolve() : new Promise(resolve => socket.once('close', resolve));
+        socket.on('error', () => {});
+        if (mode === 'abort') controller.abort();
+        if (cliProcess) cliProcess.kill('SIGINT');
+        const error = await settled;
+        // A surviving subprocess would still be able to write to the released workspace.
+        if (!socket.destroyed) socket.end('probe');
+        await closed;
+        assert.equal(error?.code, expected);
+        if (cliProcess) assert.equal(error.exitCode, 130);
+        await assert.rejects(readFile(marker), {code: 'ENOENT'});
+        await assert.rejects(readFile(join(buildDirectory, '.crispbasic-workspace-lock')), {code: 'ENOENT'});
+        await assert.rejects(readFile(output), {code: 'ENOENT'});
+    });
+}

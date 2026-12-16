@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Direct C99 cross compilation. No other language compiler/runtime is used.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {publishArtifactSet} from './artifact-output.mjs';
 import {assertDistinctArtifactPaths, compilerWorkspace, sameFile} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 
 const supportRoot = fileURLToPath(new URL('../compiler-platforms/', import.meta.url));
 import {FREESTANDING_COMPILER_TARGETS, resolveFreestandingTarget} from './compiler-target-catalog.mjs';
@@ -21,43 +21,8 @@ export class FreestandingBuildError extends Error {
 
 function executablePath(name) { return name && /[\\/]/.test(name) ? path.resolve(name) : name; }
 
-async function run(executable, args, {cwd, timeoutMs, signal}, commands) {
-    const command = {executable, args: [...args]};
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        const child = spawn(executable, args, {cwd, signal, shell: false, stdio: ['ignore', 'pipe', 'pipe']});
-        let stdout = '', stderr = '', length = 0, settled = false;
-        const finish = (error, result) => {
-            if (settled) return;
-            settled = true; clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        const timer = setTimeout(() => {
-            child.kill('SIGKILL');
-            finish(new FreestandingBuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = which => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) {
-                child.kill('SIGKILL');
-                finish(new FreestandingBuildError('build-output-limit', 'Cross compiler output exceeded 1 MiB', {command}));
-                return;
-            }
-            if (which === 'stdout') stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout'));
-        child.stderr.on('data', collect('stderr'));
-        child.once('error', error => finish(new FreestandingBuildError(
-            error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable', `${executable}: ${error.message}`, {command})));
-        child.once('close', (code, signalName) => {
-            command.exitCode = code;
-            if (code) finish(new FreestandingBuildError('build-failed',
-                `${executable} failed (${signalName || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code}));
-            else if (signalName) finish(new FreestandingBuildError('build-cancelled', `${executable} terminated by ${signalName}`, {command}));
-            else finish(null, {stdout, stderr});
-        });
-    });
-}
+const run = (executable, args, options, commands) =>
+    runWorkspaceTool(executable, args, options, commands, FreestandingBuildError, true);
 
 /** Validate architecture, real file-backed entry, load bounds and SRAM vectors.
  * A parsed ELF does not establish successful execution on a target CPU. */
@@ -151,8 +116,11 @@ export async function buildFreestandingC({sourcePath, target: name, output, cc, 
         }
         inputs.push(generated);
     }
-    const checkOutput = () => assertDistinctArtifactPaths(inputs, destinations,
-        'Compiler artifacts must not replace the generated C source or other compiler inputs');
+    const checkOutput = async () => {
+        if (signal?.aborted) throw new FreestandingBuildError('build-cancelled', 'Build cancelled');
+        await assertDistinctArtifactPaths(inputs, destinations,
+            'Compiler artifacts must not replace the generated C source or other compiler inputs');
+    };
     await checkOutput();
     const executable = executablePath(cc || process.env[target.id === 'riscv32' ? 'RISCV_CC' : target.id === 'rp2040-sram' ? 'ARM_CC' : 'CROSS_CC'] || target.toolchain);
     await mkdir(path.dirname(destination), {recursive: true});

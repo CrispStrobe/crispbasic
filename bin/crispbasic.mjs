@@ -97,8 +97,23 @@ async function main() {
         return runVDUReplayCli(args.slice(1), {writeOut, writeError});
     }
     if (args[0] === 'compile') {
-        const {runCompileCli} = await import('../src/compile-cli.mjs');
-        return runCompileCli(args.slice(1), {writeOut, writeError});
+        const cancellation = new AbortController();
+        let exitCode;
+        const interrupt = () => { exitCode ??= 130; cancellation.abort(); };
+        const terminate = () => { exitCode ??= 143; cancellation.abort(); };
+        activeSession = {cancel: () => cancellation.abort()};
+        process.on('SIGINT', interrupt);
+        process.on('SIGTERM', terminate);
+        try {
+            const {runCompileCli} = await import('../src/compile-cli.mjs');
+            return await runCompileCli(args.slice(1), {writeOut, writeError, signal: cancellation.signal});
+        } finally {
+            process.removeListener('SIGINT', interrupt);
+            process.removeListener('SIGTERM', terminate);
+            activeSession = null;
+            if (outputFailure) process.exitCode = outputFailure.code === 'EPIPE' ? 141 : 1;
+            else if (exitCode !== undefined) process.exitCode = exitCode;
+        }
     }
     if (args[0] === 'debug') {
         const {runDebugCli} = await import('../src/debug-cli.mjs');

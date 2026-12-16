@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Invoke real C toolchains. A successful build is never a simulation result.
-import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {access, copyFile, mkdir, readFile, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {endianness} from 'node:os';
 import {publishArtifact, publishArtifactSet} from './artifact-output.mjs';
 import {compilerWorkspace, isWithinCompilerTree, sameFile} from './compiler-output-paths.mjs';
+import {runWorkspaceTool} from './compiler-workspace-tool.mjs';
 import {verifyElfNativeExecutable, verifyMachONativeExecutable, verifyPeNativeExecutable} from './compiler-native-artifacts.mjs';
 import {resolveExtendedCompilerTarget, buildExtendedCompiledC} from './compiler-extended-targets.mjs';
 import {SDK_COMPILER_TARGETS, buildSdkC} from './compiler-sdk-targets.mjs';
@@ -52,48 +52,8 @@ export function verifyNativeCompiledExecutable(bytes, {platform = process.platfo
     }
 }
 
-async function runTool(executable, args, {cwd, timeoutMs, signal}, commands) {
-    if (typeof executable !== 'string' || !executable.length || executable.includes('\0')) {
-        throw new TypeError('Compiler executable must be a nonempty executable name or path');
-    }
-    const command = {executable, args: [...args]};
-    commands.push(command);
-    return new Promise((resolve, reject) => {
-        let child;
-        try { child = spawn(executable, args, {cwd, stdio: ['ignore', 'pipe', 'pipe'], signal, shell: false}); }
-        catch (error) { reject(new CompilerBuildError('toolchain-unavailable', `${executable}: ${error.message}`, {command})); return; }
-        let stdout = '', stderr = '', length = 0, done = false;
-        const finish = (error, result) => {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            error ? reject(error) : resolve(result);
-        };
-        const timer = setTimeout(() => {
-            child.kill('SIGKILL');
-            finish(new CompilerBuildError('build-timeout', `${executable} exceeded ${timeoutMs} ms`, {command, stdout, stderr}));
-        }, timeoutMs);
-        const collect = stream => chunk => {
-            length += chunk.length;
-            if (length > 1024 * 1024) {
-                child.kill('SIGKILL');
-                finish(new CompilerBuildError('build-output-limit', 'C toolchain output exceeded 1 MiB', {command}));
-                return;
-            }
-            if (stream === 'stdout') stdout += chunk; else stderr += chunk;
-        };
-        child.stdout.on('data', collect('stdout'));
-        child.stderr.on('data', collect('stderr'));
-        child.once('error', error => finish(new CompilerBuildError(
-            error.name === 'AbortError' ? 'build-cancelled' : 'toolchain-unavailable',
-            `${executable}: ${error.message}`, {command, stdout, stderr})));
-        child.once('close', (code, killedBy) => {
-            if (code !== 0) finish(new CompilerBuildError('build-failed',
-                `${executable} failed (${killedBy || code})${stderr ? `\n${stderr.trim()}` : ''}`, {command, stdout, stderr, exitCode: code}));
-            else finish(null, {stdout, stderr});
-        });
-    });
-}
+const runTool = (executable, args, options, commands) =>
+    runWorkspaceTool(executable, args, options, commands, CompilerBuildError);
 
 function resolveExecutable(executable) {
     return executable && /[\\/]/.test(executable) ? path.resolve(executable) : executable;
@@ -248,9 +208,12 @@ export async function buildCompiledC({sourcePath, target: targetName = 'native',
         throw new TypeError('sourcePath and output are required file paths');
     }
     const source = path.resolve(sourcePath), destination = path.resolve(output);
-    const checkOutput = () => validateCompilerOutputPaths({
-        sourcePath: source, target: target.id, output: destination, buildDirectory, additionalInputs
-    });
+    const checkOutput = async () => {
+        if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Build cancelled');
+        await validateCompilerOutputPaths({
+            sourcePath: source, target: target.id, output: destination, buildDirectory, additionalInputs
+        });
+    };
     await checkOutput();
     cc = resolveExecutable(cc);
     objcopy = resolveExecutable(objcopy);

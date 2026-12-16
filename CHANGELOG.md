@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Stop POSIX compiler subprocesses on cancellation, timeout or excessive logs before releasing their retained workspace.
 - Isolate concurrent builds that share a retained compiler workspace.
 - Isolate toolchain builds when scratch files would overlap the requested outputs in a retained build directory.
 - Roll back AVR, Pico, freestanding and legacy artifact sets when publication fails.

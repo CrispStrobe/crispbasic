@@ -4,7 +4,7 @@ import {parseArgs} from 'node:util';
 import {basename, dirname, extname, resolve, join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {CompileError, compileSource} from './compiler/index.mjs';
-import {buildCompiledC, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
+import {buildCompiledC, CompilerBuildError, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
 import {publishArtifact} from './artifact-output.mjs';
 
@@ -71,7 +71,7 @@ Firmware results are build-only until an actual simulator or hardware run.
 
 export async function runCompileCli(
     args,
-    {writeOut = (text) => process.stdout.write(text), writeError = (text) => process.stderr.write(text)} = {}
+    {writeOut = (text) => process.stdout.write(text), writeError = (text) => process.stderr.write(text), signal} = {}
 ) {
     let json = args.includes('--json');
     try {
@@ -205,10 +205,13 @@ export async function runCompileCli(
             additionalInputs.push(libraryLockPath,
                 ...libraryLock.bbcSDL.libraries.map(entry => join(libraryDirectory, entry.install)));
         }
-        const checkOutput = () => validateCompilerOutputPaths({
-            sourcePath: filename, generatedCPath: cPath, target, output, additionalInputs,
-            buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c'], emitProject: !!values['emit-project']
-        });
+        const checkOutput = async () => {
+            if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Compilation cancelled');
+            await validateCompilerOutputPaths({
+                sourcePath: filename, generatedCPath: cPath, target, output, additionalInputs,
+                buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c'], emitProject: !!values['emit-project']
+            });
+        };
         await checkOutput();
         const raw = await readFile(filename);
         let source = sourceFromFileBytes(raw);
@@ -289,7 +292,7 @@ export async function runCompileCli(
                 emitProject: values['emit-project'],
                 buildDirectory: values['build-dir'],
                 additionalInputs: [filename, ...additionalInputs],
-                timeoutMs
+                signal, timeoutMs
             });
             result = {...result, ...build, status: build.status || 'built', c: cPath};
         }
