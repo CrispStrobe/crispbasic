@@ -9,7 +9,7 @@ import {createMacAppZipChunks, withSignedMacAppDistribution} from './sdl-app-zip
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 import {publishArtifact} from './artifact-output.mjs';
-import {readBundleFile} from './bundle-file.mjs';
+import {readBundleFile} from './file-snapshot.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');

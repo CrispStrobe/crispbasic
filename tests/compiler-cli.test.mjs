@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
-import fs, {mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import {spawn, spawnSync} from 'node:child_process';
+import fs, {mkdir, mkdtemp, open, readFile, readdir, rm, symlink, truncate, utimes, writeFile} from 'node:fs/promises';
+import {once} from 'node:events';
 import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -116,6 +117,84 @@ test('compiler C emission rejects a BASIC source alias created after staging', {
     assert.deepEqual(await readFile(source), original);
     assert.deepEqual(await readFile(output), original);
     assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-output-')));
+});
+
+test('compiler C emission rejects a regular source changed during its read', async t => {
+    const source = 'REM original source\nEND\n';
+    const dir = await workspace(t, source);
+    const filename = join(dir, 'program.bas'), output = join(dir, 'program.c');
+    const marker = Buffer.from('REM original source');
+    const handle = await open(filename);
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const read = prototype.read;
+    let change;
+    t.mock.method(prototype, 'read', async function (buffer, offset, length, position) {
+        const result = await read.call(this, buffer, offset, length, position);
+        if (position === 0 && result.bytesRead >= marker.length &&
+            buffer.subarray(offset, offset + marker.length).equals(marker)) await change();
+        return result;
+    });
+
+    const exitCode = process.exitCode;
+    try {
+        for (change of [
+            () => truncate(filename, source.length + 1),
+            () => truncate(filename, source.length - 1),
+            async () => {
+                await writeFile(filename, source.replace('original', 'modified'));
+                await utimes(filename, new Date(0), new Date(0));
+            }
+        ]) {
+            await writeFile(filename, source);
+            await writeFile(output, 'prior generated C');
+            let stdout = '';
+            const result = await runCompileCli([filename, '--emit-c', '--json', '-o', output],
+                {writeOut: text => { stdout += text; }});
+            assert.equal(result, null);
+            const {error} = JSON.parse(stdout);
+            assert.equal(error.code, 'compiler-input-changed');
+            assert.equal(error.filename, filename);
+            assert.equal(await readFile(output, 'utf8'), 'prior generated C');
+        }
+    } finally { process.exitCode = exitCode; }
+});
+
+test('compiler C emission still accepts an explicitly streamed BASIC source', {
+    skip: process.platform === 'win32' ? 'POSIX FIFO fixture' : false
+}, async t => {
+    const dir = await workspace(t), fifo = join(dir, 'source.bas'), output = join(dir, 'output.c');
+    const created = spawnSync('mkfifo', [fifo], {encoding: 'utf8', timeout: 5000});
+    assert.ifError(created.error);
+    assert.equal(created.status, 0, created.stderr);
+    const writer = spawn(process.execPath,
+        ['-e', 'require("node:fs").writeFileSync(process.argv[1], "END\\n")', fifo], {stdio: 'ignore'});
+    const closed = once(writer, 'close');
+    const result = spawnSync(process.execPath, [cli, 'compile', fifo, '--emit-c', '--json', '-o', output],
+        {cwd: dir, encoding: 'utf8', timeout: 5000, killSignal: 'SIGKILL'});
+    if (result.status !== 0) writer.kill('SIGKILL');
+    const [exitCode] = await closed;
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.equal(exitCode, 0);
+    assert.match(await readFile(output, 'utf8'), /int main\(/);
+});
+
+test('CLI refuses a FIFO in place of locked SDLIDE without waiting for bytes', {
+    skip: process.platform === 'win32' ? 'POSIX FIFO fixture' : false
+}, async t => {
+    const dir = await workspace(t);
+    const fifo = join(dir, 'SDLIDE.bbc');
+    const created = spawnSync('mkfifo', [fifo], {encoding: 'utf8', timeout: 5000});
+    assert.ifError(created.error);
+    assert.equal(created.status, 0, created.stderr);
+    const result = spawnSync(process.execPath, [cli, 'compile', fifo, '--target', 'wasm32-wasi',
+        '--allow-file-io', '--library-dir', dir, '--emit-c', '--readable-menus', '--json'],
+    {cwd: dir, encoding: 'utf8', timeout: 3500, killSignal: 'SIGKILL'});
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout || result.stderr);
+    assert.match(JSON.parse(result.stdout).error.message, /requires the locked SDLIDE\.bbc file/);
+    assert.deepEqual((await readdir(dir)).sort(), ['SDLIDE.bbc', 'program.bas']);
 });
 
 test('compile --debug records the protocol only for opted-in compilations', async t => {

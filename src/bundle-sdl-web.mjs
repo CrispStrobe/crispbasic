@@ -7,7 +7,7 @@ import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 import {publishArtifact} from './artifact-output.mjs';
-import {readBundleFile} from './bundle-file.mjs';
+import {readBundleFile} from './file-snapshot.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 128 << 20;

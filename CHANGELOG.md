@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Refuse changing compiler inputs and check locked SDLIDE and library sizes before reading their bytes.
 - Stop and reap PlatformIO subprocesses on timeout or cancellation in standalone POSIX SDK builds.
 - Stop and reap compact, legacy, AVR, WASM and SDK tooling through the shared compiler process runner.
 - Stop POSIX compiler subprocesses on cancellation, timeout or excessive logs before releasing their retained workspace.

@@ -1,4 +1,4 @@
-import {readFile, writeFile} from 'node:fs/promises';
+import {readFile, stat, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {basename, dirname, extname, resolve, join} from 'node:path';
@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 import {CompileError, compileSource} from './compiler/index.mjs';
 import {buildCompiledC, CompilerBuildError, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
+import {SourceError} from './source.mjs';
+import {readFileSnapshot} from './file-snapshot.mjs';
 import {publishArtifact} from './artifact-output.mjs';
 
 const HELP = `Usage: crispbasic compile program.bas [options]
@@ -68,6 +70,29 @@ Native graphics require --allow-native-graphics and a separate connected host.
 The compiled native pipe runner supports Linux, macOS and Windows.
 Firmware results are build-only until an actual simulator or hardware run.
 `;
+
+async function readCompilerInput(filename, signal, checkLockedSize) {
+    try {
+        // Keep stream-backed paths (such as shell process substitution) on the
+        // existing reader. Regular files are read at their opened size.
+        if (!checkLockedSize && !(await stat(filename)).isFile()) return await readFile(filename, {signal});
+        return await readFileSnapshot(filename, {
+            signal, checkMetadata: true,
+            check(info) {
+                if (checkLockedSize) checkLockedSize(info);
+                if (!info.isFile()) throw new SourceError('expected a regular compiler input', {filename});
+                // Keep the byte ceiling of the previous fs.readFile path.
+                if (info.size > 0x7fffffff)
+                    throw new SourceError('compiler input exceeds the file reader limit', {filename, code: 'source-too-large'});
+            },
+            changed: () => new SourceError('compiler input changed while it was being read',
+                {filename, code: 'compiler-input-changed'})
+        });
+    } catch (error) {
+        if (signal?.aborted) throw new CompilerBuildError('build-cancelled', 'Compilation cancelled');
+        throw error;
+    }
+}
 
 export async function runCompileCli(
     args,
@@ -213,17 +238,22 @@ export async function runCompileCli(
             });
         };
         await checkOutput();
-        const raw = await readFile(filename);
-        let source = sourceFromFileBytes(raw);
+        let source;
         if (values['readable-menus']) {
             const lock = JSON.parse(await readFile(ideLockPath, 'utf8'));
             const entry = lock.bbcSDL.files.find(file => file.path === 'examples/tools/SDLIDE.bbc');
-            if (!(source instanceof Uint8Array) || raw.length !== entry?.bytes ||
-                createHash('sha256').update(raw).digest('hex') !== entry.sha256)
-                throw new Error('--readable-menus requires the locked SDLIDE.bbc file');
+            const needsLockedIDE = () => new Error('--readable-menus requires the locked SDLIDE.bbc file');
+            const raw = await readCompilerInput(filename, signal, info => {
+                if (!info.isFile() || info.size !== entry?.bytes) throw needsLockedIDE();
+            });
+            source = sourceFromFileBytes(raw);
+            if (!(source instanceof Uint8Array) || createHash('sha256').update(raw).digest('hex') !== entry.sha256)
+                throw needsLockedIDE();
             const {decodeInterpreterSource} = await import('./detokenize.mjs');
             const {fastSDLIDEMenus, readableSDLIDEMenus} = await import('./sdlide-menus.mjs');
             source = fastSDLIDEMenus(readableSDLIDEMenus(decodeInterpreterSource(source, {filename})), {browser: true});
+        } else {
+            source = sourceFromFileBytes(await readCompilerInput(filename, signal));
         }
         const tokenized = source instanceof Uint8Array;
         if (tokenized && !['wasm32-wasi', 'wasm32-brickwright'].includes(target)) {
@@ -255,7 +285,7 @@ export async function runCompileCli(
             allowCrispLibPopcount16: values['allow-crisplib-popcount16'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             allowCrispLibCircuit: values['allow-crisplib-circuit'] ?? false,
-            circuitApi: circuitApiPath ? JSON.parse(await readFile(circuitApiPath, 'utf8')) : null,
+            circuitApi: circuitApiPath ? JSON.parse((await readCompilerInput(resolve(circuitApiPath), signal)).toString('utf8')) : null,
             filename,
             target,
             allowFileIO: values['allow-file-io'] ?? false,

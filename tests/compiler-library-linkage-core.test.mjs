@@ -192,6 +192,24 @@ test('linkage is opt-in: without a library table INSTALL keeps its refusal and @
     assert.equal(metadata.procedures, 1);
 });
 
+test('a locked library rejects a FIFO before waiting for file data', {
+    skip: process.platform === 'win32' ? 'POSIX FIFO fixture' : false
+}, async t => {
+    const directory = await workspace(t), fifo = join(directory, 'locked.bbc');
+    const created = spawnSync('mkfifo', [fifo], {encoding: 'utf8', timeout: 5000});
+    assert.ifError(created.error);
+    assert.equal(created.status, 0, created.stderr);
+    const module = new URL('../src/library-lock.mjs', import.meta.url);
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import assert from 'node:assert/strict';
+        import {loadLockedLibraries} from ${JSON.stringify(module.href)};
+        const lock = {bbcSDL: {libraries: [{install: 'locked.bbc', path: 'lib/locked.bbc', bytes: 42, sha256: '0'.repeat(64)}]}};
+        assert.throws(() => loadLockedLibraries({directory: process.argv[1], lock}), /Library SHA-256.*size mismatch/);
+    `, directory], {encoding: 'utf8', timeout: 3500, killSignal: 'SIGKILL'});
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+});
+
 test('the pinned library lock matches the BBCSDL checkout when one is present', {skip: !existsSync(new URL('../.build/BBCSDL/.git', import.meta.url))}, async () => {
     const {loadLockedLibraries} = await import('../src/library-lock.mjs');
     const pinned = loadLockedLibraries({checkout: new URL('../.build/BBCSDL', import.meta.url).pathname});

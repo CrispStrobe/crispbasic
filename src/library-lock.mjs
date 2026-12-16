@@ -4,7 +4,7 @@
 // and detokenizing belong here, outside the independent compiler.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
+import {closeSync, constants, fstatSync, openSync, readFileSync, readSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {decodeInterpreterSource} from './detokenize.mjs';
@@ -22,6 +22,23 @@ export function readLibraryLock(path = join(root, 'ide/libraries.lock.json')) {
     return lock;
 }
 
+function readLockedLibrary(filename, entry) {
+    const mismatch = () => new Error(`Library SHA-256/size mismatch: ${entry.path}`);
+    const file = openSync(filename, constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+        const info = fstatSync(file);
+        if (!info.isFile() || info.size !== entry.bytes) throw mismatch();
+        const bytes = Buffer.allocUnsafe(info.size);
+        for (let offset = 0; offset < bytes.length;) {
+            const count = readSync(file, bytes, offset, bytes.length - offset, offset);
+            if (!count) throw mismatch();
+            offset += count;
+        }
+        if (readSync(file, Buffer.alloc(1), 0, 1, bytes.length)) throw mismatch();
+        return bytes;
+    } finally { closeSync(file); }
+}
+
 /**
  * Libraries for compileSource({libraries}). Exactly one source:
  * - checkout: a BBCSDL Git checkout; the blobs are read at the locked commit;
@@ -36,7 +53,7 @@ export function loadLockedLibraries({checkout = null, directory = null, lock = r
         const bytes = checkout !== null
             ? execFileSync('git', ['-C', checkout, 'show', `${lock.bbcSDL.commit}:${entry.path}`],
                 {maxBuffer: 16 << 20, stdio: ['ignore', 'pipe', 'pipe']})
-            : readFileSync(join(directory, entry.install));
+            : readLockedLibrary(join(directory, entry.install), entry);
         if (bytes.length !== entry.bytes || sha256(bytes) !== entry.sha256)
             throw new Error(`Library SHA-256/size mismatch: ${entry.path}`);
         libraries['@lib$/' + entry.install] = {filename: entry.path, sha256: entry.sha256,
