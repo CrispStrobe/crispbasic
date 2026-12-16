@@ -1,10 +1,12 @@
-import {readFile, writeFile, mkdir, rename, rm} from 'node:fs/promises';
+import {readFile, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {basename, dirname, extname, resolve, join} from 'node:path';
-import {createHash, randomUUID} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {CompileError, compileSource} from './compiler/index.mjs';
 import {buildCompiledC, listCompilerTargets, resolveCompilerTarget, validateCompilerOutputPaths} from './compiler-targets.mjs';
 import {sourceFromFileBytes} from './file-source.mjs';
+import {publishArtifact} from './artifact-output.mjs';
 
 const HELP = `Usage: crispbasic compile program.bas [options]
 
@@ -66,17 +68,6 @@ Native graphics require --allow-native-graphics and a separate connected host.
 The compiled native pipe runner supports Linux, macOS and Windows.
 Firmware results are build-only until an actual simulator or hardware run.
 `;
-
-async function atomicWrite(path, text) {
-    await mkdir(dirname(path), {recursive: true});
-    const temporary = `${path}.${randomUUID()}.tmp`;
-    try {
-        await writeFile(temporary, text, {flag: 'wx'});
-        await rename(temporary, path);
-    } finally {
-        await rm(temporary, {force: true});
-    }
-}
 
 export async function runCompileCli(
     args,
@@ -201,14 +192,28 @@ export async function runCompileCli(
             throw new Error('Output would overwrite the BASIC source file.');
         if (!values['emit-c'] && output === cPath)
             throw new Error('Executable and C output paths must differ; use --emit-c for a .c output.');
-        await validateCompilerOutputPaths({
-            sourcePath: filename, generatedCPath: cPath, target, output,
+        const circuitApiPath = values['crisplib-circuit-api'];
+        const libraryDirectory = values['library-dir'];
+        const ideLockPath = fileURLToPath(new URL('../ide/upstream.lock.json', import.meta.url));
+        const additionalInputs = circuitApiPath ? [circuitApiPath] : [];
+        if (values['readable-menus'] || libraryDirectory) additionalInputs.push(ideLockPath);
+        let libraryProvider, libraryLock;
+        if (libraryDirectory) {
+            const libraryLockPath = fileURLToPath(new URL('../ide/libraries.lock.json', import.meta.url));
+            libraryProvider = await import('./library-lock.mjs');
+            libraryLock = libraryProvider.readLibraryLock(libraryLockPath);
+            additionalInputs.push(libraryLockPath,
+                ...libraryLock.bbcSDL.libraries.map(entry => join(libraryDirectory, entry.install)));
+        }
+        const checkOutput = () => validateCompilerOutputPaths({
+            sourcePath: filename, generatedCPath: cPath, target, output, additionalInputs,
             buildDirectory: values['build-dir'], emitCOnly: !!values['emit-c']
         });
+        await checkOutput();
         const raw = await readFile(filename);
         let source = sourceFromFileBytes(raw);
         if (values['readable-menus']) {
-            const lock = JSON.parse(await readFile(new URL('../ide/upstream.lock.json', import.meta.url), 'utf8'));
+            const lock = JSON.parse(await readFile(ideLockPath, 'utf8'));
             const entry = lock.bbcSDL.files.find(file => file.path === 'examples/tools/SDLIDE.bbc');
             if (!(source instanceof Uint8Array) || raw.length !== entry?.bytes ||
                 createHash('sha256').update(raw).digest('hex') !== entry.sha256)
@@ -247,8 +252,7 @@ export async function runCompileCli(
             allowCrispLibPopcount16: values['allow-crisplib-popcount16'] ?? false,
             allowCrispLibCRC16: values['allow-crisplib-crc16'] ?? false,
             allowCrispLibCircuit: values['allow-crisplib-circuit'] ?? false,
-            circuitApi: values['crisplib-circuit-api']
-                ? JSON.parse(await readFile(values['crisplib-circuit-api'], 'utf8')) : null,
+            circuitApi: circuitApiPath ? JSON.parse(await readFile(circuitApiPath, 'utf8')) : null,
             filename,
             target,
             allowFileIO: values['allow-file-io'] ?? false,
@@ -256,9 +260,11 @@ export async function runCompileCli(
             debug: values.debug ?? false,
             allowNativeGraphics: values['allow-native-graphics'] ?? false,
             ...(values['numeric-profile'] ? {numericProfile: values['numeric-profile']} : {}),
-            ...(values['library-dir'] ? {libraries: (await import('./library-lock.mjs')).loadLockedLibraries({directory: values['library-dir']})} : {})
+            ...(libraryProvider ? {libraries: libraryProvider.loadLockedLibraries(
+                {directory: libraryDirectory, lock: libraryLock})} : {})
         });
-        await atomicWrite(cPath, compiled.c);
+        await publishArtifact(cPath, {overwrite: true, checkOutput},
+            artifact => writeFile(artifact, compiled.c, {flag: 'wx'}));
         let result = {
             schemaVersion: 1,
             status: 'emitted',

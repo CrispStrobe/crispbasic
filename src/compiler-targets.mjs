@@ -173,7 +173,7 @@ function artifactPaths(target, destination) {
  * is already C and may itself be the build directory's program.c input.
  */
 export async function validateCompilerOutputPaths({sourcePath, generatedCPath, target: targetName = 'native',
-    output, buildDirectory, emitCOnly = false}) {
+    output, buildDirectory, emitCOnly = false, additionalInputs = []}) {
     const target = resolveCompilerTarget(targetName).id;
     const source = path.resolve(sourcePath);
     const writes = generatedCPath ? [path.resolve(generatedCPath)] : [];
@@ -197,9 +197,14 @@ export async function validateCompilerOutputPaths({sourcePath, generatedCPath, t
             }
         }
     }
+    const inputs = additionalInputs.map(filename => path.resolve(filename));
     for (const destination of writes) {
         if (await sameFile(source, destination)) {
             throw new TypeError(`Compiler output must not replace the source file: ${destination}`);
+        }
+        for (const input of inputs) {
+            if (await sameFile(input, destination))
+                throw new TypeError(`Compiler output must not replace a compiler input: ${input}`);
         }
     }
 }

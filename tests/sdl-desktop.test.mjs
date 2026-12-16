@@ -204,7 +204,7 @@ test('native SDL publishes once when two bundles request the same output', async
     assert.equal(failure.code, 'EEXIST');
     assert.match(failure.message, /Output already exists: .*use --force/);
     assert.equal(digest(await readFile(output)), successes[0].value.sha256);
-    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('native SDL staging supports an output basename near the filesystem limit', {
@@ -215,7 +215,7 @@ test('native SDL staging supports an output basename near the filesystem limit',
     const options = {filename: join(directory, 'program.bas'), output, target: 'windows-x64', runtimePack: pack};
     const result = await bundleSDL('END', options);
     assert.equal(digest(await readFile(output)), result.sha256);
-    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('native SDL resolves runtime aliases inside the selected pack', {
@@ -324,7 +324,7 @@ test('native SDL rechecks output aliases that appear during packaging', {
     }), /Bundle output must differ from source, runtime, and asset inputs/);
     assert.deepEqual(await readFile(output), data);
     assert.deepEqual(await readFile(asset), data);
-    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{

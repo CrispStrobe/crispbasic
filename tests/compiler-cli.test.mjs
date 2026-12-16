@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import fs, {mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile} from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import {runCompileCli} from '../src/compile-cli.mjs';
+import {readLibraryLock} from '../src/library-lock.mjs';
 const cli = fileURLToPath(new URL('../bin/crispbasic.mjs', import.meta.url));
 function run(args, cwd) {
     return spawnSync(process.execPath, [cli, 'compile', ...args], {cwd, encoding: 'utf8', timeout: 30000});
@@ -47,6 +50,72 @@ test('emit-c needs no toolchain and retains the requested target platform', asyn
     assert.equal(receipt.validation.status, 'not-run');
     assert.match(await readFile(join(dir, 'program.c'), 'utf8'), /avr\/io.h/);
     assert.deepEqual((await readdir(dir)).sort(), ['program.bas', 'program.c']);
+});
+
+test('compiler C emission preserves the Circuit API manifest and locked library inputs', async t => {
+    const dir = await workspace(t, 'PRINT FNCircuitOledShow\nEND\n');
+    const apiPath = join(dir, 'circuit.json');
+    const api = JSON.stringify({schemaVersion: 1, functions: {FNCircuitOledShow: ''}});
+    await writeFile(apiPath, api);
+    const circuit = ['--target', 'cpm8080', '--allow-crisplib-circuit', '--crisplib-circuit-api', apiPath];
+    const emit = (output, ...options) => run(['program.bas', '--emit-c', '--json', '-o', output, ...options], dir);
+    const allowed = emit('program.c', ...circuit);
+    assert.equal(allowed.status, 0, allowed.stderr || allowed.stdout);
+    assert.match(await readFile(join(dir, 'program.c'), 'utf8'), /cloledshow/);
+    const refused = emit(apiPath, ...circuit);
+    assert.equal(refused.status, 1, refused.stderr || refused.stdout);
+    assert.match(JSON.parse(refused.stdout).error.message, /must not replace a compiler input/);
+    assert.equal(await readFile(apiPath, 'utf8'), api);
+
+    const libraryDirectory = join(dir, 'lib');
+    await mkdir(libraryDirectory);
+    const library = join(libraryDirectory, readLibraryLock().bbcSDL.libraries.at(-1).install);
+    await writeFile(library, 'keep this library');
+    const libraryRefused = emit(library, '--library-dir', libraryDirectory);
+    assert.equal(libraryRefused.status, 1, libraryRefused.stderr || libraryRefused.stdout);
+    assert.match(JSON.parse(libraryRefused.stdout).error.message, /must not replace a compiler input/);
+    assert.equal(await readFile(library, 'utf8'), 'keep this library');
+});
+
+test('compiler C emission supports long output names and replaces existing C', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const dir = await workspace(t);
+    const output = join(dir, 'a'.repeat(240) + '.c');
+    await writeFile(output, 'old C');
+    const result = run(['program.bas', '--emit-c', '--json', '-o', output], dir);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.match(await readFile(output, 'utf8'), /int main\(/);
+    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-output-')));
+});
+
+test('compiler C emission rejects a BASIC source alias created after staging', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const dir = await workspace(t);
+    const source = join(dir, 'program.bas'), output = join(dir, 'program.c');
+    const original = await readFile(source);
+    const write = fs.writeFile;
+    const mock = t.mock.method(fs, 'writeFile', async (path, text, options) => {
+        await write(path, text, options);
+        if (typeof text === 'string' && text.includes('int main(')) await symlink(source, output);
+    });
+    syncBuiltinESMExports();
+    const previousExit = process.exitCode;
+    let stdout = '';
+    try {
+        const result = await runCompileCli([source, '--emit-c', '--json', '-o', output],
+            {writeOut: text => { stdout += text; }});
+        assert.equal(result, null);
+        assert.match(JSON.parse(stdout).error.message, /must not replace the source file/);
+    } finally {
+        process.exitCode = previousExit;
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.deepEqual(await readFile(source), original);
+    assert.deepEqual(await readFile(output), original);
+    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('compile --debug records the protocol only for opted-in compilations', async t => {

@@ -8,7 +8,7 @@ import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/
 import {createMacAppZipChunks, withSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
-import {publishBundleOutput} from './bundle-output.mjs';
+import {publishArtifact} from './artifact-output.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
@@ -255,7 +255,7 @@ export async function packageSDLApplication(application, {
             yield chunk;
         }
     }
-    await publishBundleOutput(destination, {overwrite, checkOutput}, async artifact => {
+    await publishArtifact(destination, {overwrite, checkOutput}, async artifact => {
         const writePackage = parts => writeFile(artifact, measuredChunks(parts),
             {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
         if (macEntries && process.platform === 'darwin') {

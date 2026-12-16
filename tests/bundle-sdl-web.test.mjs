@@ -238,7 +238,7 @@ test('SDL web rechecks output aliases after staging the HTML', {
     }
     assert.deepEqual(await readFile(output), data);
     assert.deepEqual(await readFile(asset), data);
-    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-bundle-')));
+    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('runtime receipt paths cannot escape their pack through traversal or symlinks', async t => {

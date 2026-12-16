@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Protect compiler input files before publishing generated C and support long output names.
 - Stream compiled app resource hashes and refuse inputs that change size during verification.
 - Publish bundles from private staging directories and support long native SDL output names.
 - Protect headless bundle inputs and build receipts from output aliases.

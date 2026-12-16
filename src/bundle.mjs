@@ -14,7 +14,7 @@ import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, SDL_NATIVE_TARGETS} from '../scripts/sdl-native-targets.mjs';
 import {bundleSDLWeb} from './bundle-sdl-web.mjs';
 import {canonicalBundlePath, createBundleOutputGuard} from './bundle-paths.mjs';
-import {publishBundleOutput} from './bundle-output.mjs';
+import {publishArtifact} from './artifact-output.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const MAGIC = Buffer.from('CRISPBASICBNDL1\0', 'ascii');
@@ -159,7 +159,7 @@ export async function bundle(source, {
         MAGIC.copy(footer, 8);
         bytes = Buffer.concat([binary, program, encodedMetadata, footer]);
     }
-    await publishBundleOutput(destination, {overwrite, checkOutput}, async artifact => {
+    await publishArtifact(destination, {overwrite, checkOutput}, async artifact => {
         await writeFile(artifact, bytes);
         if (target !== 'web') await chmod(artifact, 0o755);
     });

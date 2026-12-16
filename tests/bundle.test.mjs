@@ -142,7 +142,7 @@ test('headless bundles recheck aliases after staging the artifact', {
     }
     assert.deepEqual(await readFile(output), bytes);
     assert.deepEqual(await readFile(runtime), bytes);
-    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-output-')));
 });
 
 test('source diagnostics retain physical line positions and malformed overlays fail closed', async () => {

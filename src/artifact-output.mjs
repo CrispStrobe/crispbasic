@@ -3,10 +3,10 @@ import {link, mkdir, mkdtemp, rename, rm} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 
 /** Stage beside the destination so publication stays on the same filesystem. */
-export async function publishBundleOutput(destination, {overwrite, checkOutput}, writeArtifact) {
+export async function publishArtifact(destination, {overwrite, checkOutput}, writeArtifact) {
     const parent = dirname(destination);
     await mkdir(parent, {recursive: true});
-    const staging = await mkdtemp(join(parent, '.crispbasic-bundle-'));
+    const staging = await mkdtemp(join(parent, '.crispbasic-output-'));
     const artifact = join(staging, 'artifact');
     try {
         await writeArtifact(artifact);

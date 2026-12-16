@@ -6,7 +6,7 @@ import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
-import {publishBundleOutput} from './bundle-output.mjs';
+import {publishArtifact} from './artifact-output.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +35,7 @@ async function writePage(destination, chunks, overwrite, checkOutput) {
             yield buffer;
         }
     }
-    await publishBundleOutput(destination, {overwrite, checkOutput}, artifact => writeFile(artifact, measuredChunks()));
+    await publishArtifact(destination, {overwrite, checkOutput}, artifact => writeFile(artifact, measuredChunks()));
     return {bytes, sha256: hash.digest('hex')};
 }
 
