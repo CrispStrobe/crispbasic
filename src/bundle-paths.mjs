@@ -1,5 +1,26 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {realpath} from 'node:fs/promises';
 import path from 'node:path';
+
+export async function canonicalBundlePath(filename) {
+    try { return await realpath(filename); }
+    catch (error) { if (error.code === 'ENOENT') return path.resolve(filename); throw error; }
+}
+
+export async function createBundleOutputGuard(destination, message) {
+    const initialDestination = await canonicalBundlePath(destination);
+    const inputs = new Set();
+    return {
+        rememberInput(input) {
+            if (input === initialDestination) throw new Error(message);
+            inputs.add(input);
+            return input;
+        },
+        async checkOutput() {
+            if (inputs.has(await canonicalBundlePath(destination))) throw new Error(message);
+        }
+    };
+}
 
 /** Compare already-canonical filesystem paths using their host path rules.
  * Runtime/archive resource names remain POSIX strings; filesystem realpaths

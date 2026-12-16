@@ -1,13 +1,13 @@
 import {createHash, randomBytes} from 'node:crypto';
 import {createReadStream} from 'node:fs';
-import {chmod, link, mkdir, readFile, realpath, rename, unlink, writeFile} from 'node:fs/promises';
+import {chmod, link, mkdir, readFile, rename, unlink, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/sdl-native-targets.mjs';
 import {createMacAppZipChunks, withSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
-import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
@@ -39,10 +39,6 @@ function archive(entries) {
     }
     return {chunks, size: total};
 }
-async function canonical(path) {
-    try { return await realpath(path); }
-    catch (error) { if (error.code === 'ENOENT') return resolve(path); throw error; }
-}
 /** Package the full SDL host as a native executable or relocatable macOS app.
  * Receipts and hashes are mandatory; resources are addressed through @dir$.
  */
@@ -72,23 +68,17 @@ export async function packageSDLApplication(application, {
     const program = Buffer.from(input);
     if (runtimeEntry !== undefined) validatePath(runtimeEntry);
     const pack = resolve(runtimePack ?? join(root, '.build/sdl/native', target, 'runtime'));
-    const packRoot = await canonical(pack);
-    const receiptPath = await canonical(join(packRoot, 'runtime.json'));
+    const packRoot = await canonicalBundlePath(pack);
+    const receiptPath = await canonicalBundlePath(join(packRoot, 'runtime.json'));
     const packFile = async (path, description) => {
-        const input = await canonical(join(packRoot, path));
+        const input = await canonicalBundlePath(join(packRoot, path));
         if (!isFileWithinDirectory(packRoot, input)) throw new Error(description + ' escapes runtime pack');
         return input;
     };
     const destination = resolve(output ?? join(dirname(filename), basename(filename, extname(filename)) + configuration.extension));
-    const initialDestination = await canonical(destination);
-    const inputs = new Set();
-    const outputAlias = () => new Error('Bundle output must differ from source, runtime, and asset inputs');
-    const rememberInput = input => {
-        if (input === initialDestination) throw outputAlias();
-        inputs.add(input);
-        return input;
-    };
-    rememberInput(await canonical(resolve(filename)));
+    const {rememberInput, checkOutput} = await createBundleOutputGuard(
+        destination, 'Bundle output must differ from source, runtime, and asset inputs');
+    rememberInput(await canonicalBundlePath(resolve(filename)));
     rememberInput(receiptPath);
     let receipt;
     try {
@@ -112,7 +102,7 @@ export async function packageSDLApplication(application, {
         receipt.macOSSigning.secureTimestamp !== true))
         throw new Error('Developer ID app signing requires a runtime pack built with the same Developer ID identity and hardened runtime');
     if (signing?.entitlements) {
-        const path = rememberInput(await canonical(resolve(signing.entitlements)));
+        const path = rememberInput(await canonicalBundlePath(resolve(signing.entitlements)));
         if (receipt.macOSSigning.runtimeEntitlementsSha256 !== digest(await readFile(path)))
             throw new Error('macOS runtime entitlements differ from the signed pack; rebuild it before bundling');
     }
@@ -159,7 +149,7 @@ export async function packageSDLApplication(application, {
     for (const runtime of runtimeFiles)
         runtime.input = rememberInput(await packFile(runtime.path, 'SDL runtime entry'));
     for (const applicationFile of applicationFiles)
-        applicationFile.input = rememberInput(await canonical(resolve(applicationFile.asset.source)));
+        applicationFile.input = rememberInput(await canonicalBundlePath(resolve(applicationFile.asset.source)));
 
     const launcher = await readFile(launcherPath);
     if (digest(launcher) !== receipt.launcher.sha256) throw new Error('SDL launcher SHA-256 mismatch');
@@ -274,7 +264,7 @@ export async function packageSDLApplication(application, {
                 filename => writePackage(createReadStream(filename)), {configuration: signing});
         } else await writePackage(chunks);
         if (configuration.platform !== 'darwin') await chmod(temporary, 0o755);
-        if (inputs.has(await canonical(destination))) throw outputAlias();
+        await checkOutput();
         if (overwrite) await rename(temporary, destination);
         else { await link(temporary, destination); await unlink(temporary); }
     } finally { await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; }); }

@@ -1,21 +1,17 @@
 import {createHash} from 'node:crypto';
-import {link, mkdir, mkdtemp, realpath, rename, rm, writeFile} from 'node:fs/promises';
+import {link, mkdir, mkdtemp, rename, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
-import {createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 128 << 20;
 const reservedRoots = new Set(['dev', 'proc', 'tmp', 'usr', 'program.bas']);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const canonical = async path => {
-    try { return await realpath(path); }
-    catch (error) { if (error.code === 'ENOENT') return resolve(path); throw error; }
-};
 const boundedRead = (filename, remaining = MAX_BYTES) =>
     readBundleFile(filename, 'SDL web', info => {
         if (!info.isFile() || info.size > MAX_BYTES)
@@ -27,7 +23,7 @@ const noticeText = bytes => {
     catch { return bytes.toString('latin1'); }
 };
 
-async function atomicWrite(destination, chunks, overwrite) {
+async function atomicWrite(destination, chunks, overwrite, checkOutput) {
     const hash = createHash('sha256');
     let bytes = 0;
     function* measuredChunks() {
@@ -43,6 +39,7 @@ async function atomicWrite(destination, chunks, overwrite) {
     try {
         const file = join(temporary, 'artifact.html');
         await writeFile(file, measuredChunks());
+        await checkOutput();
         if (overwrite) await rename(file, destination);
         else {
             try { await link(file, destination); }
@@ -67,8 +64,11 @@ export async function bundleSDLWeb(source, {
     if (program.length > (4 << 20)) throw new SourceError('prepared program exceeds 4 MiB', {filename, code: 'program-too-large'});
     const destination = resolve(output || filename.slice(0, filename.length - extname(filename).length) + '.html');
     const pack = resolve(runtimePack || join(root, '.build/sdl-web'));
-    const packRoot = await canonical(pack);
-    const receiptPath = join(pack, 'build.json');
+    const packRoot = await canonicalBundlePath(pack);
+    const {rememberInput, checkOutput} = await createBundleOutputGuard(
+        destination, 'Output must not overwrite source, runtime, receipt or asset input');
+    rememberInput(await canonicalBundlePath(filename));
+    const receiptPath = rememberInput(await canonicalBundlePath(join(packRoot, 'build.json')));
     let receipt;
     try { receipt = JSON.parse((await boundedRead(receiptPath)).toString('utf8')); }
     catch (error) {
@@ -80,18 +80,37 @@ export async function bundleSDLWeb(source, {
         !Array.isArray(receipt.notices) || !Array.isArray(receipt.assets)) {
         throw new Error('Invalid or unsupported SDL web runtime receipt');
     }
-    const inputs = [await canonical(filename), await canonical(receiptPath)];
-    const contents = new Map();
-    let total = program.length;
+    const resources = [];
+    const addPath = createBundlePathIndex();
+    const reserveResourcePath = name => {
+        const path = validateSDLAssetPath(name);
+        const firstSlash = path.indexOf('/');
+        if (reservedRoots.has(firstSlash === -1 ? path : path.slice(0, firstSlash)))
+            throw new Error('Reserved virtual asset path: ' + path);
+        if (addPath(path)) throw new Error('Duplicate or conflicting virtual asset path: ' + path);
+        return path;
+    };
+    const runtimeAssets = receipt.assets.map(asset => ({file: asset.file, path: reserveResourcePath(asset.path)}));
+    const applicationAssets = assets.map(asset => {
+        if (!asset || typeof asset.source !== 'string') throw new Error('Each asset needs source and path strings');
+        return {source: asset.source, path: reserveResourcePath(asset.path)};
+    });
+    for (const asset of applicationAssets)
+        asset.input = rememberInput(await canonicalBundlePath(asset.source));
+    const runtimeFiles = new Map();
     for (const file of receipt.files) {
         const path = validateSDLAssetPath(file.path);
-        if (contents.has(path)) throw new Error('Duplicate runtime file: ' + path);
-        const input = await canonical(join(pack, path));
+        if (runtimeFiles.has(path)) throw new Error('Duplicate runtime file: ' + path);
+        const input = await canonicalBundlePath(join(packRoot, path));
         if (!isFileWithinDirectory(packRoot, input)) throw new Error('Runtime file escapes the runtime pack: ' + path);
+        runtimeFiles.set(path, {file, input: rememberInput(input)});
+    }
+    const contents = new Map();
+    let total = program.length;
+    for (const [path, {file, input}] of runtimeFiles) {
         const bytes = await boundedRead(input, MAX_BYTES - total);
         if (bytes.length !== file.bytes || digest(bytes) !== file.sha256) throw new Error('Runtime file SHA-256 or size mismatch: ' + path);
         total += bytes.length;
-        inputs.push(input);
         contents.set(path, bytes);
     }
     // A verified runtime file can be embedded more than once.
@@ -116,36 +135,20 @@ export async function bundleSDLWeb(source, {
         return {name: notice.name, text: noticeText(bytes)};
     });
     if (!notices.some(notice => notice.name === 'BBCSDL')) throw new Error('Runtime pack must retain the BBCSDL notice');
-    const resources = [];
-    const addPath = createBundlePathIndex();
-    const reserveResourcePath = name => {
-        const path = validateSDLAssetPath(name);
-        const firstSlash = path.indexOf('/');
-        if (reservedRoots.has(firstSlash === -1 ? path : path.slice(0, firstSlash)))
-            throw new Error('Reserved virtual asset path: ' + path);
-        if (addPath(path)) throw new Error('Duplicate or conflicting virtual asset path: ' + path);
-        return path;
-    };
     const addResource = (path, bytes) => {
         resources.push({path, size: bytes.length, sha256: digest(bytes), data: bytes});
     };
-    for (const asset of receipt.assets) {
-        const bytes = embeddedFile(asset.file);
-        if (!bytes) throw new Error('Runtime resource is absent from the receipt: ' + asset.file);
-        addResource(reserveResourcePath(asset.path), bytes);
+    for (const {file, path} of runtimeAssets) {
+        const bytes = embeddedFile(file);
+        if (!bytes) throw new Error('Runtime resource is absent from the receipt: ' + file);
+        addResource(path, bytes);
     }
-    for (const asset of assets) {
-        if (!asset || typeof asset.source !== 'string') throw new Error('Each asset needs source and path strings');
-        const path = reserveResourcePath(asset.path);
-        const input = await canonical(asset.source);
+    for (const {path, input} of applicationAssets) {
         const bytes = await boundedRead(input, MAX_BYTES - Math.max(total, embeddedBytes));
         total += bytes.length;
         embeddedBytes += bytes.length;
-        inputs.push(input);
         addResource(path, bytes);
     }
-    const canonicalOutput = await canonical(destination);
-    if (inputs.includes(canonicalOutput)) throw new Error('Output must not overwrite source, runtime, receipt or asset input');
     const metadata = {
         schemaVersion: 1, format: 'crispbasic-bundle', profile: 'sdl', target: 'web', backend: receipt.backend,
         filename: basename(filename), sourceSha256: digest(Buffer.from(prepared.source, 'latin1')),
@@ -161,7 +164,7 @@ export async function bundleSDLWeb(source, {
         implementation: 'Pinned BBCSDL SDL host; source is embedded and tokenized by BBCSDL, not compiled.'
     };
     const page = renderSDLWebPageChunks({metadata, program, module, wasm, resources}, title);
-    const published = await atomicWrite(destination, page, overwrite);
+    const published = await atomicWrite(destination, page, overwrite, checkOutput);
     return {path: destination, target: 'web', profile: 'sdl', backend: receipt.backend,
         ...published, capabilities: receipt.capabilities};
 }

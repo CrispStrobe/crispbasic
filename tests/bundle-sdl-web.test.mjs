@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp, mkdir, open, readFile, rm, symlink, truncate, writeFile} from 'node:fs/promises';
+import fs, {mkdtemp, mkdir, open, readFile, readdir, rm, symlink, truncate, writeFile} from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
 import {tmpdir} from 'node:os';
-import {join, posix, win32} from 'node:path';
+import {basename, join, posix, win32} from 'node:path';
 import {Script} from 'node:vm';
 import {bundleSDLWeb} from '../src/bundle-sdl-web.mjs';
 import {isFileWithinDirectory} from '../src/bundle-paths.mjs';
@@ -198,6 +199,46 @@ test('atomic output never replaces an existing file or any aliased input acciden
     await assert.rejects(bundleSDLWeb('END', {filename, output: alias, runtimePack: pack, overwrite: true}), /must not overwrite/);
     await assert.rejects(bundleSDLWeb('END', {filename, output: join(pack, 'runtime.js'), runtimePack: pack, overwrite: true}), /must not overwrite/);
     assert.equal(await readFile(filename, 'utf8'), 'PRINT "hello"\nEND\n');
+});
+
+test('SDL web detects output aliases before opening payload files', async t => {
+    const {dir, pack, filename} = await setup(t);
+    const asset = join(dir, 'input.bin');
+    await writeFile(asset, 'keep');
+    await rm(join(pack, 'runtime.js'));
+    for (const output of [filename, join(pack, 'build.json'), join(pack, 'notice.txt'), asset]) {
+        const original = await readFile(output);
+        await assert.rejects(bundleSDLWeb('END', {
+            filename, output, runtimePack: pack, overwrite: true, assets: [{source: asset, path: 'input.bin'}]
+        }), /must not overwrite/);
+        assert.deepEqual(await readFile(output), original);
+    }
+});
+
+test('SDL web rechecks output aliases after staging the HTML', {
+    skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
+}, async t => {
+    const {dir, pack, filename, output} = await setup(t);
+    const asset = join(dir, 'input.bin');
+    const data = Buffer.from('retained input data');
+    await writeFile(asset, data);
+    const write = fs.writeFile;
+    const mock = t.mock.method(fs, 'writeFile', async (path, ...args) => {
+        await write(path, ...args);
+        if (basename(path) === 'artifact.html') await symlink(asset, output);
+    });
+    syncBuiltinESMExports();
+    try {
+        await assert.rejects(bundleSDLWeb('END', {
+            filename, output, runtimePack: pack, overwrite: true, assets: [{source: asset, path: 'input.bin'}]
+        }), /must not overwrite/);
+    } finally {
+        mock.mock.restore();
+        syncBuiltinESMExports();
+    }
+    assert.deepEqual(await readFile(output), data);
+    assert.deepEqual(await readFile(asset), data);
+    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-sdl-web-')));
 });
 
 test('runtime receipt paths cannot escape their pack through traversal or symlinks', async t => {
