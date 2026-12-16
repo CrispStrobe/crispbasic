@@ -87,6 +87,18 @@ test('DATA, REM and star-command tails preserve raw Latin-1 bytes and quotes', (
     }
 });
 
+test('maximum-length literal tails stop before the next record in a sliced byte view', () => {
+    const tail = Array.from({length: 250}, (_, offset) => [0, 0x8d, 0xff, 34, 13, 0x9f][offset % 6]);
+    for (const [token, prefix] of [[0xdc, 'DATA'], [0xf4, 'REM'], [0x2a, '*']]) {
+        const first = program([token, ...tail]).subarray(0, 255);
+        const second = program([0xf1, 32, 0x22, 0xf1, 0x22, 58, 0xe0], 20);
+        const bytes = Uint8Array.from([0xff, ...first, ...second, 0xff, 0xff]).subarray(1);
+        const expected = `10 ${prefix}${String.fromCharCode(...tail)}\n20 PRINT "ñ":END\n`;
+        assert.equal(detokenizeBbc(bytes), expected);
+        assert.equal(decodeInterpreterSource(bytes, {filename: 'maximal.bbc'}), expected);
+    }
+});
+
 test('keyword delimiters distinguish crunched constants from legal identifiers', () => {
     const compact = program([0xF1, 0xB3, 0x32, 58, 0xF1, 0x54, 0x52, 0x55, 0x45, 0x31]);
     assert.equal(detokenizeBbc(compact), '10 PRINTRND 2:PRINTTRUE1\n');

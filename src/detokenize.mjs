@@ -11,7 +11,8 @@ import {SourceError} from './source.mjs';
 import {isTokenizedBbc} from './file-source.mjs';
 export {isTokenizedBbc} from './file-source.mjs';
 
-const TOKEN_MAP = new Map([
+const TOKEN_TEXT = new Array(256).fill(undefined);
+for (const [byte, keyword] of [
     [0x80, 'AND'], [0x81, 'DIV'], [0x82, 'EOR'], [0x83, 'MOD'],
     [0x84, 'OR'], [0x85, 'ERROR'], [0x86, 'LINE'], [0x87, 'OFF'],
     [0x88, 'STEP'], [0x89, 'SPC'], [0x8A, 'TAB('], [0x8B, 'ELSE'],
@@ -50,7 +51,9 @@ const TOKEN_MAP = new Map([
     [0x05, 'ORIGIN'], [0x06, 'QUIT'], [0x07, 'RECTANGLE'], [0x08, 'SWAP'],
     [0x09, 'SYS'], [0x0A, 'TINT'], [0x0B, 'WAIT'], [0x0C, 'INSTALL'],
     [0x0E, 'PRIVATE'], [0x0F, 'BY'], [0x10, 'EXIT']
-]);
+]) TOKEN_TEXT[byte] = keyword;
+
+const LATIN1 = Array.from({length: 256}, (_, byte) => String.fromCharCode(byte));
 
 const TLINO = 0x8D;
 const TREM = 0xF4;
@@ -63,14 +66,18 @@ const TCLOSE = 0xD9;
 const TMOUSE = 0x04;
 const TMOVE = 0xEC;
 const TSYS = 0x09;
-const LEFT_MODE_TOKENS = new Set([TTHEN, TELSE, TREPEAT, TERROR, TCLOSE, TMOUSE, TMOVE, TSYS, 0x3A]);
+const LEFT_MODE = 1;
+const NEEDS_DELIMITER = 2;
+const tokenFlags = new Uint8Array(256);
+for (const token of [TTHEN, TELSE, TREPEAT, TERROR, TCLOSE, TMOUSE, TMOVE, TSYS, 0x3A])
+    tokenFlags[token] |= LEFT_MODE;
 // Tokens whose keyword table entry in BBCSDL requires a non-range1 delimiter.
-const DELIMITED_TOKENS = new Set([
+for (const token of [
     0x9A, 0xD5, 0x0F, 0xD8, 0xD9, 0xDA, 0xDB, 0x9C, 0xE1, 0xCE, 0xCB, 0xCD, 0xE0,
     0x9E, 0xC5, 0x9F, 0x10, 0xA2, 0xA3, 0x93, 0xD3, 0x92, 0xD2, 0x87, 0xCA,
     0x90, 0xD0, 0x8F, 0xCF, 0xAF, 0xB1, 0x06, 0xF8, 0xF6, 0xF9, 0xB3, 0xFA,
     0x91, 0xD1, 0xB9, 0xBC, 0x0B
-]);
+]) tokenFlags[token] |= NEEDS_DELIMITER;
 const isRange1Byte = (b) =>
     (b >= 0x30 && b <= 0x39) || (b >= 0x40 && b <= 0x5A) || (b >= 0x5F && b <= 0x7A);
 
@@ -84,7 +91,11 @@ export function detokenizeBbc(bytes) {
     if (!isTokenizedBbc(bytes)) {
         throw new Error('Input is not a valid tokenized BBC BASIC binary');
     }
-    const records = [];
+    return decodeRecords(bytes);
+}
+
+function decodeRecords(bytes) {
+    const lines = [];
     let pos = 0;
     while (pos < bytes.length) {
         const len = bytes[pos];
@@ -101,14 +112,20 @@ export function detokenizeBbc(bytes) {
                 mode ^= 0x80;
             }
             if (mode & 0xF0) {
-                out += String.fromCharCode(b);
+                if (mode & 0x70) {
+                    // A DATA, REM or star-command tail stays literal through the end of the record.
+                    out += LATIN1[b];
+                    while (p < end) out += LATIN1[bytes[p++]];
+                    break;
+                }
+                out += LATIN1[b];
                 prevRawAlnum = false;
             } else {
                 if (b === 0x2A && (mode & 0x01)) mode |= 0x10;
                 if (b === TDATA && (mode & 0x01)) mode |= 0x20;
                 if (b === TREM) mode |= 0x40;
                 if (b !== 0x20) mode &= ~0x03;
-                if (LEFT_MODE_TOKENS.has(b)) mode |= 0x01;
+                if (tokenFlags[b] & LEFT_MODE) mode |= 0x01;
                 if (b === TLINO && p + 3 <= end) {
                     if (prevRawAlnum) out += ' ';
                     const ah = bytes[p++];
@@ -120,29 +137,29 @@ export function detokenizeBbc(bytes) {
                     }
                     prevRawAlnum = false;
                 } else if (b >= 0x20 && b <= 0x7E) {
-                    out += String.fromCharCode(b);
+                    out += LATIN1[b];
                     prevRawAlnum = isRange1Byte(b) || b === 0x26 || b === 0x2E;
                 } else {
-                    const kw = TOKEN_MAP.get(b);
+                    const kw = TOKEN_TEXT[b];
                     if (kw !== undefined) {
                         if (prevRawAlnum) out += ' ';
                         out += kw;
                         const nxt = p < end ? bytes[p] : 0x0D;
-                        if (DELIMITED_TOKENS.has(b) && (isRange1Byte(nxt) || nxt === TLINO || TOKEN_MAP.has(nxt))) {
+                        if ((tokenFlags[b] & NEEDS_DELIMITER) && (isRange1Byte(nxt) || nxt === TLINO || TOKEN_TEXT[nxt] !== undefined)) {
                             out += ' ';
                         }
                         prevRawAlnum = false;
                     } else {
-                        out += String.fromCharCode(b);
+                        out += LATIN1[b];
                         prevRawAlnum = false;
                     }
                 }
             }
         }
-        records.push({lino, body: out});
+        lines.push(lino > 0 ? `${lino} ${out}` : out);
         pos += len;
     }
-    return records.map(r => (r.lino > 0 ? `${r.lino} ${r.body}` : r.body)).join('\n') + '\n';
+    return lines.join('\n') + '\n';
 }
 
 export function decodeInterpreterSource(source, {filename = 'main.bas'} = {}) {
@@ -153,7 +170,7 @@ export function decodeInterpreterSource(source, {filename = 'main.bas'} = {}) {
                 filename
             });
         }
-        return detokenizeBbc(source);
+        return decodeRecords(source);
     }
     return source;
 }
