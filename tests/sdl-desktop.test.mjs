@@ -190,6 +190,34 @@ test('desktop packs refuse altered launchers and incomplete static dependencies 
     await writeFile(join(pack,'launcher'),Buffer.from('bad'));await assert.rejects(bundleSDL('END',options),/SHA-256 mismatch/);
 });
 
+test('native SDL publishes once when two bundles request the same output', async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'program.exe');
+    const options = {filename: join(directory, 'program.bas'), output, target: 'windows-x64', runtimePack: pack};
+    const results = await Promise.allSettled([
+        bundleSDL('PRINT 1', options),
+        bundleSDL('PRINT 2', options)
+    ]);
+    const successes = results.filter(result => result.status === 'fulfilled');
+    assert.equal(successes.length, 1);
+    const failure = results.find(result => result.status === 'rejected').reason;
+    assert.equal(failure.code, 'EEXIST');
+    assert.match(failure.message, /Output already exists: .*use --force/);
+    assert.equal(digest(await readFile(output)), successes[0].value.sha256);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+});
+
+test('native SDL staging supports an output basename near the filesystem limit', {
+    skip: process.platform === 'win32' ? 'POSIX filename length fixture' : false
+}, async t => {
+    const {directory, pack} = await fixture(t, 'windows-x64');
+    const output = join(directory, 'a'.repeat(240) + '.exe');
+    const options = {filename: join(directory, 'program.bas'), output, target: 'windows-x64', runtimePack: pack};
+    const result = await bundleSDL('END', options);
+    assert.equal(digest(await readFile(output)), result.sha256);
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
+});
+
 test('native SDL resolves runtime aliases inside the selected pack', {
     skip: process.platform === 'win32' ? 'POSIX symlink fixture' : false
 }, async t => {
@@ -296,7 +324,7 @@ test('native SDL rechecks output aliases that appear during packaging', {
     }), /Bundle output must differ from source, runtime, and asset inputs/);
     assert.deepEqual(await readFile(output), data);
     assert.deepEqual(await readFile(asset), data);
-    assert.ok(!(await readdir(directory)).some(path => path.includes('.tmp-')));
+    assert.ok(!(await readdir(directory)).some(path => path.startsWith('.crispbasic-bundle-')));
 });
 
 test('macOS enables Objective-C before configuring static SDL dependencies',async()=>{

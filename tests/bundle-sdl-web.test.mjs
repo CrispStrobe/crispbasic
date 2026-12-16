@@ -225,7 +225,7 @@ test('SDL web rechecks output aliases after staging the HTML', {
     const write = fs.writeFile;
     const mock = t.mock.method(fs, 'writeFile', async (path, ...args) => {
         await write(path, ...args);
-        if (basename(path) === 'artifact.html') await symlink(asset, output);
+        if (basename(path) === 'artifact') await symlink(asset, output);
     });
     syncBuiltinESMExports();
     try {
@@ -238,7 +238,7 @@ test('SDL web rechecks output aliases after staging the HTML', {
     }
     assert.deepEqual(await readFile(output), data);
     assert.deepEqual(await readFile(asset), data);
-    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-sdl-web-')));
+    assert.ok(!(await readdir(dir)).some(path => path.startsWith('.crispbasic-bundle-')));
 });
 
 test('runtime receipt paths cannot escape their pack through traversal or symlinks', async t => {

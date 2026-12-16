@@ -1,6 +1,6 @@
-import {createHash, randomBytes} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
-import {chmod, link, mkdir, readFile, rename, unlink, writeFile} from 'node:fs/promises';
+import {chmod, readFile, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
@@ -8,6 +8,7 @@ import {hostSDLTarget, sdlNativeTarget, verifySDLNativeBinary} from '../scripts/
 import {createMacAppZipChunks, withSignedMacAppDistribution} from './sdl-app-zip.mjs';
 import {macOSSigningConfiguration} from './sdl-macos-signing.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {publishBundleOutput} from './bundle-output.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const magic = Buffer.alloc(16); magic.write('CRISPSDLBNDL1');
@@ -254,20 +255,15 @@ export async function packageSDLApplication(application, {
             yield chunk;
         }
     }
-    await mkdir(dirname(destination), {recursive: true});
-    const temporary = destination + '.tmp-' + randomBytes(8).toString('hex');
-    const writePackage = parts => writeFile(temporary, measuredChunks(parts),
-        {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
-    try {
+    await publishBundleOutput(destination, {overwrite, checkOutput}, async artifact => {
+        const writePackage = parts => writeFile(artifact, measuredChunks(parts),
+            {flag: 'wx', mode: configuration.platform === 'darwin' ? 0o644 : 0o755});
         if (macEntries && process.platform === 'darwin') {
             distribution = await withSignedMacAppDistribution(macEntries,
                 filename => writePackage(createReadStream(filename)), {configuration: signing});
         } else await writePackage(chunks);
-        if (configuration.platform !== 'darwin') await chmod(temporary, 0o755);
-        await checkOutput();
-        if (overwrite) await rename(temporary, destination);
-        else { await link(temporary, destination); await unlink(temporary); }
-    } finally { await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
+        if (configuration.platform !== 'darwin') await chmod(artifact, 0o755);
+    });
     return {path: destination, target, profile: 'sdl', bytes: size, sha256: hash.digest('hex'), capabilities: metadata.capabilities, metadata,
         ...(distribution ? {distribution} : {})};
 }

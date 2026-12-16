@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
-import {link, mkdir, mkdtemp, rename, rm, writeFile} from 'node:fs/promises';
+import {writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
 import {validateSDLAssetPath} from './bundle-sdl.mjs';
 import {renderSDLWebPageChunks} from './bundle-sdl-web-page.mjs';
 import {canonicalBundlePath, createBundleOutputGuard, createBundlePathIndex, isFileWithinDirectory} from './bundle-paths.mjs';
+import {publishBundleOutput} from './bundle-output.mjs';
 import {readBundleFile} from './bundle-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,7 +24,7 @@ const noticeText = bytes => {
     catch { return bytes.toString('latin1'); }
 };
 
-async function atomicWrite(destination, chunks, overwrite, checkOutput) {
+async function writePage(destination, chunks, overwrite, checkOutput) {
     const hash = createHash('sha256');
     let bytes = 0;
     function* measuredChunks() {
@@ -34,22 +35,8 @@ async function atomicWrite(destination, chunks, overwrite, checkOutput) {
             yield buffer;
         }
     }
-    await mkdir(dirname(destination), {recursive: true});
-    const temporary = await mkdtemp(join(dirname(destination), '.crispbasic-sdl-web-'));
-    try {
-        const file = join(temporary, 'artifact.html');
-        await writeFile(file, measuredChunks());
-        await checkOutput();
-        if (overwrite) await rename(file, destination);
-        else {
-            try { await link(file, destination); }
-            catch (error) {
-                if (error.code === 'EEXIST') throw new Error(`Output already exists: ${destination}; use --force to replace it.`);
-                throw error;
-            }
-        }
-        return {bytes, sha256: hash.digest('hex')};
-    } finally { await rm(temporary, {recursive: true, force: true}); }
+    await publishBundleOutput(destination, {overwrite, checkOutput}, artifact => writeFile(artifact, measuredChunks()));
+    return {bytes, sha256: hash.digest('hex')};
 }
 
 /** Package the pinned full SDL WebAssembly host and source into one HTML file. */
@@ -164,7 +151,7 @@ export async function bundleSDLWeb(source, {
         implementation: 'Pinned BBCSDL SDL host; source is embedded and tokenized by BBCSDL, not compiled.'
     };
     const page = renderSDLWebPageChunks({metadata, program, module, wasm, resources}, title);
-    const published = await atomicWrite(destination, page, overwrite, checkOutput);
+    const published = await writePage(destination, page, overwrite, checkOutput);
     return {path: destination, target: 'web', profile: 'sdl', backend: receipt.backend,
         ...published, capabilities: receipt.capabilities};
 }

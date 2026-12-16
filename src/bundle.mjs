@@ -1,7 +1,7 @@
 // Original code, BSD-3-Clause. Packaging never translates BASIC statements.
 import {crisplibRuntimeNotices} from './crisplib-json-package.mjs';
 import {createHash} from 'node:crypto';
-import {chmod, link, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
+import {chmod, readFile, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
@@ -14,6 +14,7 @@ import {bundleSDL} from './bundle-sdl.mjs';
 import {hostSDLTarget, SDL_NATIVE_TARGETS} from '../scripts/sdl-native-targets.mjs';
 import {bundleSDLWeb} from './bundle-sdl-web.mjs';
 import {canonicalBundlePath, createBundleOutputGuard} from './bundle-paths.mjs';
+import {publishBundleOutput} from './bundle-output.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const MAGIC = Buffer.from('CRISPBASICBNDL1\0', 'ascii');
@@ -44,25 +45,6 @@ async function notices(web, protectedInput) {
     }
     const inputs = await Promise.all(paths.map(path => protectedInput(join(root, path))));
     return Promise.all(paths.map(async (path, index) => ({path, text: await readFile(inputs[index], 'utf8')})));
-}
-
-async function atomicOutput(path, bytes, executable, overwrite, checkOutput) {
-    await mkdir(dirname(path), {recursive: true});
-    const directory = await mkdtemp(join(dirname(path), '.crispbasic-bundle-'));
-    const temporary = join(directory, 'artifact');
-    try {
-        await writeFile(temporary, bytes);
-        if (executable) await chmod(temporary, 0o755);
-        await checkOutput();
-        if (overwrite) await rename(temporary, path);
-        else {
-            try { await link(temporary, path); }
-            catch (error) {
-                if (error.code === 'EEXIST') throw new Error(`Output already exists: ${path}; use --force to replace it.`);
-                throw error;
-            }
-        }
-    } finally { await rm(directory, {recursive: true, force: true}); }
 }
 
 /**
@@ -177,7 +159,10 @@ export async function bundle(source, {
         MAGIC.copy(footer, 8);
         bytes = Buffer.concat([binary, program, encodedMetadata, footer]);
     }
-    await atomicOutput(destination, bytes, target !== 'web', overwrite, checkOutput);
+    await publishBundleOutput(destination, {overwrite, checkOutput}, async artifact => {
+        await writeFile(artifact, bytes);
+        if (target !== 'web') await chmod(artifact, 0o755);
+    });
     return {path: destination, target, profile, bytes: bytes.length, sha256: sha256(bytes),
         backend: metadata.backend, capabilities: metadata.capabilities};
 }

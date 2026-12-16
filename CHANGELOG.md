@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Publish bundles from private staging directories and support long native SDL output names.
 - Protect headless bundle inputs and build receipts from output aliases.
 - Check standalone SDL web output aliases before reading payloads and again before publication.
 - Check native SDL output aliases before reading payloads and again before publication.
