@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const checks = String.raw`
-import hashlib,importlib.util,json,pathlib,runpy,struct,sys,tempfile,unittest,zipfile
+import hashlib,importlib.util,json,os,pathlib,runpy,struct,sys,tempfile,unittest,zipfile
 from unittest.mock import patch
 root=pathlib.Path.cwd()
 spec=importlib.util.spec_from_file_location('sdk_builder',root/'scripts/build-sdk-target.py')
@@ -54,9 +54,7 @@ class FlashPackage(unittest.TestCase):
   self.env.action([],[],self.env);manifest=json.loads(path.read_text())
   manifest['images'][0]['offset']=0xe000;path.write_text(json.dumps(manifest))
   with self.assertRaisesRegex(ValueError,'overlap'):sdk.firmware_files(self.build,self.board)
- def test_publication_keeps_the_validated_elf_and_original_project(self):
-  source=self.directory/'input.c';source.write_bytes(b'int main(void){return 0;}')
-  output=self.directory/'firmware.zip'
+ def firmware_provider(self):
   header=bytearray(52);header[:6]=b'\x7fELF\x01\x01'
   struct.pack_into('<H',header,18,self.board['machine'])
   struct.pack_into('<HH',header,46,40,0)
@@ -69,21 +67,78 @@ class FlashPackage(unittest.TestCase):
    # A provider may write its own project.zip, which is not the exported project.
    (work/'project.zip').write_bytes(b'wrong project')
    return type('Result',(),{'returncode':0})()
+  return run,header,actual_elf
+ def build_firmware(self,output,run):
+  source=self.directory/'input.c';source.write_bytes(b'int main(void){return 0;}')
+  with patch.object(sys,'argv',['sdk',str(source),'--target','esp32-c3','-o',str(output)]), \
+       patch.object(sdk.subprocess,'run',run):
+   return sdk.main()
+ def test_publication_keeps_the_validated_elf_and_original_project(self):
+  output=self.directory/'firmware.zip'
+  run,header,actual_elf=self.firmware_provider()
   inspect=sdk.inspect_elf
   def inspect_then_change(data,board):
    resources=inspect(data,board)
    actual_elf[0].write_bytes(b'unvalidated ELF')
    return resources
-  with patch.object(sys,'argv',['sdk',str(source),'--target','esp32-c3','-o',str(output)]), \
-       patch.object(sdk.subprocess,'run',run), patch.object(sdk,'inspect_elf',inspect_then_change):
-   receipt=sdk.main()
+  with patch.object(sdk,'inspect_elf',inspect_then_change):
+   receipt=self.build_firmware(output,run)
   self.assertEqual(output.with_suffix('.elf').read_bytes(),header)
   with zipfile.ZipFile(output.with_suffix('.project.zip')) as project:
-   self.assertEqual(project.read('src/program.c'),source.read_bytes())
+   self.assertEqual(project.read('src/program.c'),(self.directory/'input.c').read_bytes())
   for artifact in receipt['artifacts']:
    data=pathlib.Path(artifact['path']).read_bytes()
    self.assertEqual(artifact['sha256'],hashlib.sha256(data).hexdigest())
    self.assertEqual(artifact['bytes'],len(data))
+ def test_primary_rename_failure_restores_previous_outputs_and_removes_new_companions(self):
+  output=self.directory/'firmware.zip'
+  elf,project,profile=(output.with_suffix(suffix) for suffix in ('.elf','.project.zip','.board.json'))
+  output.write_bytes(b'old package')
+  elf.write_bytes(b'old ELF')
+  inode=elf.stat().st_ino
+  run,header,_=self.firmware_provider()
+  replace=pathlib.Path.replace
+  def fail_primary(file,destination):
+   if destination==output and file.name in ('firmware.zip','firmware.zip.publish'):
+    self.assertEqual(elf.read_bytes(),header)
+    self.assertTrue(project.exists())
+    self.assertTrue(profile.exists())
+    raise OSError('injected primary publication failure')
+   return replace(file,destination)
+  with patch.object(pathlib.Path,'replace',fail_primary):
+   with self.assertRaisesRegex(OSError,'injected primary publication failure'):
+    self.build_firmware(output,run)
+  self.assertEqual(output.read_bytes(),b'old package')
+  self.assertEqual(elf.read_bytes(),b'old ELF')
+  self.assertEqual(elf.stat().st_ino,inode)
+  self.assertFalse(project.exists())
+  self.assertFalse(profile.exists())
+  self.assertEqual(list(self.directory.glob('.crispbasic-sdk-*')),[])
+ def test_failed_rollback_retains_the_original_without_overwriting_another_writer(self):
+  output=self.directory/'firmware.zip'
+  elf=output.with_suffix('.elf')
+  output.write_bytes(b'old package')
+  elf.write_bytes(b'old ELF')
+  other=self.directory/'other'
+  other.write_bytes(b'other writer')
+  run,_,_=self.firmware_provider()
+  replace=pathlib.Path.replace
+  def fail_primary(file,destination):
+   if destination==output and file.name in ('firmware.zip','firmware.zip.publish'):
+    os.replace(other,elf)
+    raise OSError('injected primary publication failure')
+   return replace(file,destination)
+  with patch.object(pathlib.Path,'replace',fail_primary):
+   with self.assertRaises((OSError,RuntimeError)) as failure:
+    self.build_firmware(output,run)
+  self.assertEqual(output.read_bytes(),b'old package')
+  self.assertEqual(elf.read_bytes(),b'other writer')
+  self.assertEqual(getattr(failure.exception,'code',None),'output-rollback-failed')
+  diagnostics=failure.exception.diagnostics
+  self.assertEqual([entry['path'] for entry in diagnostics],[str(elf)])
+  backup=pathlib.Path(diagnostics[0]['backup'])
+  self.assertEqual(backup.read_bytes(),b'old ELF')
+  self.assertEqual(list(self.directory.glob('.crispbasic-sdk-*')),[backup.parent])
  def test_exported_project_contains_the_capture_hook(self):
   source=self.directory/'input.c';source.write_text('int main(void){return 0;}')
   files=sdk.project_files(source,self.board)

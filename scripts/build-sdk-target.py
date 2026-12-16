@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import stat
 import struct
 import subprocess
@@ -213,6 +214,73 @@ def artifact_record(staged, destination, format_name):
     return {'path': str(destination), 'bytes': size, 'format': format_name, 'sha256': digest.hexdigest()}
 
 
+class OutputRollbackError(RuntimeError):
+    code = 'output-rollback-failed'
+
+    def __init__(self, directory, diagnostics):
+        super().__init__(f'SDK publication could not restore every output. Recovery files are in {directory}')
+        self.diagnostics = diagnostics
+
+
+def entry_state(file):
+    try:
+        info = file.lstat()
+    except FileNotFoundError:
+        return None
+    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
+
+
+def publish_products(products, inputs):
+    destinations = [destination for _, destination, _ in products]
+    check_output_paths(inputs, destinations)
+    if len(products) == 1:
+        staged, destination, _ = products[0]
+        staged.replace(destination)
+        return []
+
+    originals = {destination: entry_state(destination) for destination in destinations}
+    recovery = Path(tempfile.mkdtemp(prefix='.crispbasic-sdk-recovery-', dir=destinations[0].parent))
+    changes = []
+    try:
+        # Keep the primary package in place until its companions are ready.
+        for index, (staged, destination, _) in enumerate(products[1:] + products[:1]):
+            check_output_paths(inputs, destinations)
+            if entry_state(destination) != originals[destination]:
+                raise ValueError(f'SDK output changed before publication: {destination}')
+            staged_state = entry_state(staged)
+            backup = recovery / f'original-{index}' if originals[destination] is not None else None
+            if backup is not None:
+                destination.replace(backup)
+            changes.append((destination, backup, staged_state))
+            staged.replace(destination)
+    except (OSError, ValueError, RuntimeError) as error:
+        diagnostics = []
+        for destination, backup, staged_state in reversed(changes):
+            try:
+                current = entry_state(destination)
+                if current is not None and current != staged_state:
+                    if backup is not None:
+                        raise ValueError('Another writer replaced this output during publication')
+                    continue
+                if backup is not None:
+                    backup.replace(destination)
+                elif current is not None:
+                    destination.unlink()
+            except (OSError, ValueError) as cause:
+                diagnostics.append({'path': str(destination), 'backup': str(backup) if backup else None,
+                                    'message': str(cause)})
+        if diagnostics:
+            raise OutputRollbackError(recovery, diagnostics) from error
+        shutil.rmtree(recovery, ignore_errors=True)
+        raise
+    try:
+        shutil.rmtree(recovery)
+    except OSError:
+        # All replacements succeeded. Report retained recovery files separately.
+        return [str(backup) for _, backup, _ in changes if backup and (backup.exists() or backup.is_symlink())]
+    return []
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source', type=Path)
@@ -280,13 +348,11 @@ def main():
             products = [(bundle, output, 'firmware-zip'), (elf, destinations[1], 'elf'),
                         (project, destinations[2], 'project-zip'), (profile, destinations[3], 'board-json')]
         artifacts = [artifact_record(*product) for product in products]
-        # Publish the primary package after its companions.
-        for staged, destination, _ in products[1:] + products[:1]:
-            check_output_paths(inputs, destinations)
-            staged.replace(destination)
+        retained_backups = publish_products(products, inputs)
     return {'schemaVersion': 1, 'target': args.target, 'toolchain': 'platformio-arduino',
             'status': 'project' if args.emit_project else 'built', 'artifacts': artifacts,
             'resources': resources, 'commands': commands,
+            **({'retainedOutputBackups': retained_backups} if retained_backups else {}),
             'validation': {'status': 'project-only' if args.emit_project else 'build-only',
                            'simulator': 'not-run', 'hardware': 'not-run'}}
 
@@ -295,6 +361,11 @@ if __name__ == '__main__':
     try:
         print(json.dumps(main()))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
-        print(json.dumps({'status': 'error', 'error': {'code': 'toolchain-unavailable' if isinstance(error, FileNotFoundError)
-              else 'build-timeout' if isinstance(error, subprocess.TimeoutExpired) else 'build-failed', 'message': str(error)}}))
+        code = ('toolchain-unavailable' if isinstance(error, FileNotFoundError)
+                else 'build-timeout' if isinstance(error, subprocess.TimeoutExpired)
+                else getattr(error, 'code', 'build-failed'))
+        diagnostic = {'code': code, 'message': str(error)}
+        if isinstance(error, OutputRollbackError):
+            diagnostic['diagnostics'] = error.diagnostics
+        print(json.dumps({'status': 'error', 'error': diagnostic}))
         sys.exit(1)

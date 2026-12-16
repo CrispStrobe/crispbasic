@@ -9,6 +9,7 @@ and [VALIDATION.md](VALIDATION.md) for the exact scope of each gate.
 
 ## [Unreleased]
 
+- Restore SDK firmware companions when publication fails and retain recovery files when a rollback is blocked.
 - Stage SDK projects and firmware packages under fixed filenames, preserve validated bytes and refuse output aliases.
 - Publish validated compact and legacy artifacts from private staging and protect EM companions during rollback.
 - Publish the exact validated WASM, AVR and cross-compiler artifacts and recheck output aliases before replacing files.

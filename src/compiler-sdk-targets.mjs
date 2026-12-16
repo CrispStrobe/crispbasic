@@ -30,7 +30,9 @@ export async function buildSdkC({sourcePath, target, output, timeoutMs = 600000,
             let result; try { result = JSON.parse(stdout); } catch { /* surfaced with process failure */ }
             if (code !== 0 || !result || result.status === 'error') {
                 const error = new Error(result?.error?.message || stderr || 'SDK builder failed without a valid receipt');
-                error.code = result?.error?.code || 'build-failed'; reject(error);
+                error.code = result?.error?.code || 'build-failed';
+                if (result?.error?.diagnostics) error.diagnostics = result.error.diagnostics;
+                reject(error);
             } else resolve(result);
         });
     });
