@@ -46,6 +46,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
     let runtimeInitialized = false, lifecycle, cancelScriptLoad, releaseRequested = false;
     let output = new Uint8Array(), outputLength = 0, captureEnabled = false;
+    let inputQueue = Promise.resolve(), resolveInputReady, wakeInput;
+    const inputReady = new Promise(resolve => { resolveInputReady = resolve; });
     const setState = (next, message) => {
         state = next;
         status.textContent = message || next;
@@ -131,6 +133,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         }
         exitCode = code;
         setState(next, error || (next === 'completed' ? 'Finished (exit ' + code + ')' : next));
+        resolveInputReady();
+        wakeInput?.();
         stopButton.disabled = true;
         if (next === 'failed' || next === 'cancelled') releaseRuntime();
         if (finish) finish({status: next, exitCode: code, output: output.slice(0, outputLength), captured: captureEnabled, error: error || null});
@@ -225,6 +229,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             return;
         }
         setState('running', 'Running');
+        resolveInputReady();
         canvas.focus({preventScroll: true});
         if (!captureEnabled && typeof Atomics.waitAsync === 'function' &&
             typeof module._crisp_sdl_stream_lifecycle_address === 'function') {
@@ -240,20 +245,34 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         timer = setInterval(inspect, 16);
     }
     const validateInput = text => {
-        if (typeof text !== 'string' || text.length > (1 << 20) || [...text].some(character => character.codePointAt(0) > 255)) {
+        if (typeof text !== 'string' || text.length > (1 << 20) || /[^\x00-\xff]/.test(text)) {
             throw new Error('Input must be a Latin-1 string of at most 1 MiB');
         }
     };
     async function writeInput(text) {
         validateInput(text);
-        await starting;
-        for (const character of text.replace(/\r\n?/g, '\n')) {
-            const byte = character === '\n' ? 13 : character.charCodeAt(0);
-            while (state === 'running' && !module._crisp_sdl_write_key(byte)) {
-                await new Promise(resolve => setTimeout(resolve, 5));
+        if (state !== 'starting' && state !== 'running') return;
+        const pending = inputQueue.then(async () => {
+            await inputReady;
+            if (state !== 'running') return;
+            for (const character of text.replace(/\r\n?/g, '\n')) {
+                const byte = character === '\n' ? 13 : character.charCodeAt(0);
+                while (state === 'running' && !module._crisp_sdl_write_key(byte)) {
+                    await new Promise(resolve => {
+                        const resume = () => {
+                            clearTimeout(retry);
+                            wakeInput = undefined;
+                            resolve();
+                        };
+                        const retry = setTimeout(resume, 5);
+                        wakeInput = resume;
+                    });
+                }
+                if (state !== 'running') break;
             }
-            if (state !== 'running') break;
-        }
+        });
+        inputQueue = pending.catch(() => {});
+        return pending;
     }
     function run({input = '', capture = false} = {}) {
         if (state !== 'idle') return completion || Promise.reject(new Error('Restart this page to run again'));

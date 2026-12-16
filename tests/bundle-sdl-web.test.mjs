@@ -125,13 +125,14 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
 });
 
 function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false,
-    outputBytes = [], lifecycle = false, onFactoryReady, loadScript = true} = {}) {
+    outputBytes = [], lifecycle = false, onFactoryReady, loadScript = true, writeKey = () => 1} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
     const signal = lifecycle ? new Int32Array(new SharedArrayBuffer(4)) : null;
     const calls = [], decodedLengths = [], urls = [], revoked = [];
-    let scriptsRemoved = 0;
+    const timeouts = new Map();
+    let scriptsRemoved = 0, nextTimeout = 0;
     const callC = (name, value) => {
         calls.push(name);
         assert.ok(initialized, 'C exports cannot be called before runtime initialization');
@@ -147,6 +148,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         _crisp_sdl_exit_code: () => callC('exit_code', startupFailed ? 7 : 0),
         _crisp_sdl_output_overflow: () => callC('output_overflow', 0),
         _crisp_sdl_finished: () => callC('finished', Number(finished)),
+        _crisp_sdl_write_key: byte => writeKey(byte),
         _crisp_sdl_stop: () => { callC('stop'); events.push('stop'); },
         PThread: {terminateAllThreads: () => { threadStops++; events.push('threads'); }},
         FS: {mkdirTree() {}, writeFile() { if (preRunFailure) throw new Error('test asset failure'); }}, ENV: {}};
@@ -179,7 +181,9 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         TextDecoder: class extends TextDecoder {
             decode(bytes) { decodedLengths.push(bytes.length); return super.decode(bytes); }
         },
-        setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, setTimeout,
+        setInterval: callback => { timer = callback; return 1; }, clearInterval() {},
+        setTimeout(callback) { timeouts.set(++nextTimeout, callback); return nextTimeout; },
+        clearTimeout(id) { timeouts.delete(id); },
         addEventListener: (name, callback) => pageEvents.set(name, callback),
         createCrispBasicSDL: async options => {
             factoryOptions = options;
@@ -192,6 +196,13 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, urls, revoked, tick: () => timer(),
         get scriptsRemoved() { return scriptsRemoved; },
+        get waitingInput() { return timeouts.size; },
+        retryInput() {
+            for (const [id, callback] of [...timeouts]) {
+                timeouts.delete(id);
+                callback();
+            }
+        },
         complete() {
             finished = true;
             Atomics.add(signal, 0, 1);
@@ -265,8 +276,10 @@ test('Stop releases runtime URLs after an in-flight factory settles', async () =
     const completion = page.api.run();
     await new Promise(resolve => setImmediate(resolve));
     assert.ok(page.events.includes('factory'));
+    const input = page.api.writeInput('queued before startup');
     page.api.stop();
     assert.equal((await completion).status, 'cancelled');
+    await input;
     assert.equal(page.threadStops, 1);
     assert.equal(page.urls.length, 2);
     assert.deepEqual(page.revoked, []);
@@ -274,6 +287,37 @@ test('Stop releases runtime URLs after an in-flight factory settles', async () =
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(page.revoked, page.urls);
     assert.equal(page.threadStops, 1);
+});
+
+test('queued keyboard writes remain in order under backpressure and Stop releases them', {timeout: 5000}, async () => {
+    const tried = [], accepted = [];
+    let blocked = true;
+    const page = audioPage({writeKey(byte) {
+        tried.push(byte);
+        if (blocked) return 0;
+        accepted.push(byte);
+        return 1;
+    }});
+    const completion = page.api.run({input: 'A\r\nB'});
+    const later = page.api.writeInput('C\ré');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(tried, [65]);
+    assert.equal(page.waitingInput, 1);
+    blocked = false;
+    page.retryInput();
+    await later;
+    assert.deepEqual(accepted, [65, 13, 66, 67, 13, 233]);
+
+    blocked = true;
+    const pending = page.api.writeInput('X');
+    const tail = page.api.writeInput('Y');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(page.waitingInput, 1);
+    page.api.stop();
+    await Promise.all([pending, tail]);
+    assert.equal((await completion).status, 'cancelled');
+    assert.equal(page.waitingInput, 0);
+    assert.equal(tried.at(-1), 88);
 });
 
 test('preRun failure releases preloaded workers without invoking uninitialized C exports', async () => {
