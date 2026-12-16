@@ -130,31 +130,39 @@ export async function bundleSDLWeb(source, {
     });
     if (!notices.some(notice => notice.name === 'BBCSDL')) throw new Error('Runtime pack must retain the BBCSDL notice');
     const resources = [];
-    const paths = new Set(['program.bas']);
-    const addResource = (path, bytes) => {
-        path = validateSDLAssetPath(path);
-        if (reservedRoots.has(path.split('/')[0])) throw new Error('Reserved virtual asset path: ' + path);
-        for (const previous of paths) {
-            if (previous === path || previous.startsWith(path + '/') || path.startsWith(previous + '/')) {
-                throw new Error('Duplicate or conflicting virtual asset path: ' + path);
-            }
+    const filePaths = new Set(), directoryPaths = new Set();
+    const reserveResourcePath = name => {
+        const path = validateSDLAssetPath(name);
+        const firstSlash = path.indexOf('/');
+        if (reservedRoots.has(firstSlash === -1 ? path : path.slice(0, firstSlash)))
+            throw new Error('Reserved virtual asset path: ' + path);
+        const conflict = () => new Error('Duplicate or conflicting virtual asset path: ' + path);
+        if (filePaths.has(path) || directoryPaths.has(path)) throw conflict();
+        for (let slash = firstSlash; slash !== -1; slash = path.indexOf('/', slash + 1)) {
+            const parent = path.slice(0, slash);
+            if (filePaths.has(parent)) throw conflict();
+            directoryPaths.add(parent);
         }
-        paths.add(path);
+        filePaths.add(path);
+        return path;
+    };
+    const addResource = (path, bytes) => {
         resources.push({path, size: bytes.length, sha256: digest(bytes), data: bytes});
     };
     for (const asset of receipt.assets) {
         const bytes = embeddedFile(asset.file);
         if (!bytes) throw new Error('Runtime resource is absent from the receipt: ' + asset.file);
-        addResource(asset.path, bytes);
+        addResource(reserveResourcePath(asset.path), bytes);
     }
     for (const asset of assets) {
         if (!asset || typeof asset.source !== 'string') throw new Error('Each asset needs source and path strings');
+        const path = reserveResourcePath(asset.path);
         const input = await canonical(asset.source);
         const bytes = await boundedRead(input, MAX_BYTES - Math.max(total, embeddedBytes));
         total += bytes.length;
         embeddedBytes += bytes.length;
         inputs.push(input);
-        addResource(asset.path, bytes);
+        addResource(path, bytes);
     }
     const canonicalOutput = await canonical(destination);
     if (inputs.includes(canonicalOutput)) throw new Error('Output must not overwrite source, runtime, receipt or asset input');

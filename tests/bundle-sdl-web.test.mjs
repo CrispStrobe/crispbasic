@@ -177,6 +177,14 @@ test('virtual resource paths reject traversal, reserved roots and collisions', a
         await assert.rejects(bundleSDLWeb('END', {filename, output, runtimePack: pack,
             assets: paths.map(path => ({source: asset, path}))}), /Duplicate|conflicting/);
     }
+    const missing = join(dir, 'missing.bin');
+    await assert.rejects(
+        bundleSDLWeb('END', {filename, output, runtimePack: pack,
+            assets: [{source: asset, path: 'data/nested/deeper/file'}, {source: missing, path: 'data/nested'}]}),
+        /Duplicate or conflicting virtual asset path: data\/nested/
+    );
+    await bundleSDLWeb('END', {filename, output, runtimePack: pack,
+        assets: ['data', 'data-extra/nested', 'data-extra/other'].map(path => ({source: asset, path}))});
 });
 
 test('atomic output never replaces an existing file or any aliased input accidentally', async t => {
