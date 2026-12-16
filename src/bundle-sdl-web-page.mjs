@@ -45,7 +45,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
     const urls = [], errors = [];
     let module, releasedModule, starting, completion, finish, timer, audioContext, state = 'idle', exitCode = null;
     let runtimeInitialized = false, lifecycle;
-    let output = new Uint8Array(), outputLength = 0, stopped = false, captureEnabled = false;
+    let output = new Uint8Array(), outputLength = 0, captureEnabled = false;
     const setState = (next, message) => {
         state = next;
         status.textContent = message || next;
@@ -161,7 +161,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         });
         // Stop may run while the embedded script is loading. Do not start a
         // fresh runtime after cancellation has already closed its audio owner.
-        if (stopped) return;
+        if (state !== 'starting') return;
         module = await createCrispBasicSDL({
             canvas, wasmBinary: wasmBytes, mainScriptUrlOrBlob: runtimeURL,
             ...(audioContext ? {SDL2: {audioContext}} : {}),
@@ -177,7 +177,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             onExit: code => settle(code ? 'failed' : 'completed', code, code ? 'Runtime exited with code ' + code : null),
             preRun: [runtime => {
                 module = runtime;
-                if (stopped) {
+                if (state !== 'starting') {
                     releaseRuntime();
                     throw new Error('SDL startup cancelled');
                 }
@@ -195,12 +195,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
             }]
         });
         runtimeInitialized = true;
-        if (module._crisp_sdl_startup_failed()) {
-            settle('failed', module._crisp_sdl_exit_code(), errors.at(-1) || 'SDL initialization failed');
+        // Emscripten can call onExit or onAbort before the factory resolves.
+        if (state !== 'starting') {
+            if (state !== 'completed') releaseRuntime();
             return;
         }
-        if (stopped) {
-            releaseRuntime();
+        if (module._crisp_sdl_startup_failed()) {
+            settle('failed', module._crisp_sdl_exit_code(), errors.at(-1) || 'SDL initialization failed');
             return;
         }
         setState('running', 'Running');
@@ -263,7 +264,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;line-height:1.5;
         return completion;
     }
     function stop() {
-        stopped = true;
         settle('cancelled', null);
         releaseRuntime();
     }

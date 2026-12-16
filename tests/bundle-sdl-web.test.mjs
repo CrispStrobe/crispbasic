@@ -125,7 +125,7 @@ test('runtime receipt paths cannot escape their pack through traversal or symlin
 });
 
 function audioPage({startupFailed = false, preRunFailure = false, legacy = false, finished = false,
-    outputBytes = [], lifecycle = false} = {}) {
+    outputBytes = [], lifecycle = false, onFactoryReady} = {}) {
     const payload = {metadata: {limitations: [], notices: []}, module: '', wasm: '', program: '', resources: []};
     const events = [], contexts = [], elements = new Map(), pageEvents = new Map();
     let factoryAudio, factoryOptions, threadStops = 0, initialized = false, timer, captureBroken = false;
@@ -182,6 +182,7 @@ function audioPage({startupFailed = false, preRunFailure = false, legacy = false
             for (const preRun of options.preRun) preRun(module);
             initialized = true;
             options.onRuntimeInitialized();
+            onFactoryReady?.(options);
             return module;
         }});
     return {api: window.crispbasicSDL, contexts, events, calls, pageEvents, decodedLengths, tick: () => timer(),
@@ -253,6 +254,28 @@ test('preRun failure releases preloaded workers without invoking uninitialized C
     assert.deepEqual(page.calls, []);
     assert.deepEqual(page.events, ['create', 'resume', 'factory', 'threads', 'close']);
     assert.equal(page.threadStops, 1);
+});
+
+test('a terminal callback before the factory resolves keeps the page settled', async () => {
+    for (const [hook, argument, status, exitCode, error] of [
+        ['onExit', 0, 'completed', 0, null],
+        ['onExit', 7, 'failed', 7, 'Runtime exited with code 7'],
+        ['onAbort', 'startup abort', 'failed', null, 'startup abort']
+    ]) {
+        const page = audioPage({outputBytes: [65], onFactoryReady: options => options[hook](argument)});
+        const result = await page.api.run({capture: true});
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(result.status, status);
+        assert.equal(result.exitCode, exitCode);
+        assert.equal(result.error, error);
+        assert.deepEqual([...result.output], [65]);
+        assert.equal(page.api.status, status);
+        assert.equal(page.polling, false);
+        assert.ok(!page.calls.includes('startup_failed'));
+        assert.equal(page.threadStops, status === 'completed' ? 0 : 1);
+        page.pageEvents.get('pagehide')();
+        assert.equal(page.threadStops, 1);
+    }
 });
 
 test('normal completion retains the canvas runtime until page departure and legacy packs remain cancellable', async () => {
