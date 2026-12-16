@@ -38,3 +38,19 @@ test('indirect calls / programs without routine addresses carry no routine runti
     assert.match(used, /#define CB_ROUTINE_COUNT 4\n/);
     assert.match(used, /cb_routine_names\[CB_ROUTINE_COUNT\] = \{"PROCa", "PROCb", "FNc\(", "FNd"\}/);
 });
+
+test('direct calls and routine addresses use the last DEF of each parenthesis form', async t => {
+    const source = [
+        'PROCsame : PROCsame(1)',
+        'p%% = ^PROCsame : q%% = ^PROCsame()',
+        'PROC(p%%) : PROC(q%%)(2)',
+        'END',
+        'DEF PROCsame : PRINT "old zero" : ENDPROC',
+        'DEF PROCsame(n%) : PRINT "old argument" : ENDPROC',
+        'DEF PROCsame : PRINT "new zero" : ENDPROC',
+        'DEF PROCsame(n%) : PRINT "new argument ";n% : ENDPROC'
+    ].join('\n');
+    const result = await compiledRun(t, source);
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), 'new zero\r\nnew argument 1\r\nnew zero\r\nnew argument 2\r\n');
+});

@@ -960,6 +960,7 @@ class Parser {
         this.i = 0;
         this.filename = prepared.filename;
         this.definitions = [];
+        this.definitionsByKey = dataExpression ? null : new Map();
         this.dataEntries = [];
         this.numericDataRead = false;
         this.localizedArrays = new Set();
@@ -3094,19 +3095,23 @@ class Parser {
             }
         }
         this.context = null;
-        const existing = this.definitions.find(d => routineKey(d) === routineKey(def));
+        const key = routineKey(def);
+        const existing = this.definitionsByKey.get(key);
         if (existing) {
             // Every DEF scan (bbexec.c defscan) overwrites an entry it finds,
             // and the program is scanned after the library chain: within one
             // file the last DEF of a name wins, and the program's DEF wins
             // over any library's. The loser stays compiled but unreachable.
             const mine = libraryUnitOf(def.t.line), theirs = libraryUnitOf(existing.t.line);
-            if (mine === theirs || mine === -1) this.shadow(existing);
-            else if (theirs === -1) this.shadow(def);
+            if (mine === theirs || mine === -1) {
+                this.shadow(existing);
+                this.definitionsByKey.set(existing.key, existing);
+            } else if (theirs === -1) this.shadow(def);
             else this.error(`${def.name} is defined by both ${this.link.units[theirs].filename} and ${this.link.units[mine].filename}; ` +
                 'a call reaches the one INSTALLed last at run time, which the compiled linkage does not select', t, 'library-collision');
         }
         this.definitions.push(def);
+        this.definitionsByKey.set(routineKey(def), def);
         return {kind: 'noop', multilineDef: !isSingleLineDef, definition: def, t};
     }
     wasmUnavailableAndroidFunction() {
@@ -3206,9 +3211,10 @@ class Parser {
                 this.error('a shared PROC or FN body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
             if (target.endTok?.line === target.t.line)
                 this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
-            if (this.definitions.some(d => d.key === `${routineKey(target)}\u0000shared`))
+            const key = `${routineKey(target)}\u0000shared`;
+            if (this.definitionsByKey.has(key))
                 this.error('two definitions of one name both continue a shared PROC body; this is outside the compiled subset', target.t, 'definition-fallthrough');
-            hidden = {kind: 'definition', name: target.name, key: `${routineKey(target)}\u0000shared`, paren: false, params: [],
+            hidden = {kind: 'definition', name: target.name, key, paren: false, params: [],
                 body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
             target.sharedBody = hidden;
             const entry = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
@@ -3217,6 +3223,7 @@ class Parser {
             target.endLine = undefined;
             target.endLineEntry = undefined;
             this.definitions.push(hidden);
+            this.definitionsByKey.set(key, hidden);
         }
         return {kind: 'procedure', name: target.name, key: hidden.key, paren: false, args: [], endLine: target.t.line, t: target.t};
     }
@@ -4590,6 +4597,8 @@ class Generator {
         this.frameInfo = null;
         // Routines whose list entry or DEF pointer the program can obtain.
         this.routines = [];
+        this.routineIndices = new Map();
+        this.definitionIndices = new Map(parser.definitions.map((definition, index) => [definition, index]));
     }
     routineKeyOf(def) { return routineKey(def); }
     routineUnit(def) { return libraryUnitOf(def.t.line); }
@@ -4642,7 +4651,7 @@ class Generator {
         if (Array.isArray(node)) return node.some((value) => this.mayInput(value, seen));
         if (node.kind === 'input' || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find((d) => routineKey(d) === routineKey(node));
+            const definition = this.parser.definitionsByKey.get(routineKey(node));
             if (definition) {
                 const next = new Set(seen);
                 next.add(routineKey(node));
@@ -4662,7 +4671,7 @@ class Generator {
             : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$')) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
+            const definition = this.parser.definitionsByKey.get(routineKey(node));
             if (definition) {
                 // Parameter binding is itself a dynamically scoped write.
                 if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
@@ -4678,7 +4687,7 @@ class Generator {
         if (Array.isArray(node)) return node.some(value => this.callsRoutine(value));
         if (isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) &&
-            this.parser.definitions.some(def => routineKey(def) === routineKey(node))) return true;
+            this.parser.definitionsByKey.has(routineKey(node))) return true;
         return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
     }
     mayTouchMemory(node, seen = new Set(), programOnly = false) {
@@ -4699,7 +4708,7 @@ class Generator {
         // raw bytes that decode back into any variable whose image they touch.
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
+            const definition = this.parser.definitionsByKey.get(routineKey(node));
             if (definition) {
                 const next = new Set(seen);
                 next.add(routineKey(node));
@@ -4726,7 +4735,7 @@ class Generator {
             : ['local', 'private', 'read', 'input', 'file-input', 'graphics-mouse', 'graphics-command', 'sys-call'].includes(node.kind) ? node.variables ?? [] : [];
         if (writes.some(same) || isIndirectNode(node)) return true;
         if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitions.find(def => routineKey(def) === routineKey(node));
+            const definition = this.parser.definitionsByKey.get(routineKey(node));
             if (definition) {
                 // Binding and RETURN copyback can also change a dynamically
                 // visible name. Follow known helper calls conservatively.
@@ -5428,7 +5437,7 @@ class Generator {
             PROCmatrixClear: [0, 'crispbasic_microbit_matrix_clear']
         } : {};
         const builtin = (e.kind === 'procedure' ? {...pinProcs, ...matrixProcs} : pinFns)[e.name];
-        const def = this.parser.definitions.find((d) => routineKey(d) === routineKey(e));
+        const def = this.parser.definitionsByKey.get(routineKey(e));
         // The same name with the other parenthesis form is a different
         // routine in the reference (No such FN/PROC); keep the arity refusal.
         const sibling = def ? null : this.parser.definitions.find(d => d.name === e.name && !d.key);
@@ -5587,9 +5596,10 @@ class Generator {
                     this.error(`${argument.name}() is a routine reference; only a RETURN scalar parameter can receive it`,
                         argument.t, 'unsupported-return-argument');
                 admitRoutine(this.parser, argument.t, 'a routine reference');
-                const routine = this.routines.indexOf(this.parser.definitions.find(d =>
-                    this.routineKeyOf(d) === argument.name + '('));
-                if (routine < 0) this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
+                const definition = this.parser.definitionsByKey.get(argument.name + '(');
+                const routine = this.routineIndices.get(definition);
+                if (routine === undefined)
+                    this.error(`${argument.name}() names no routine with parameters (No such FN/PROC)`, argument.t, 'undefined-procedure');
                 const cell = this.fresh('routine_cell'), target = this.fresh('return_target'), loaded = this.fresh('routine_loaded');
                 this.emit(`int64_t ${loaded} = cb_routine_value(${routine});`);
                 if (parameter.name.endsWith('$'))
@@ -5643,7 +5653,7 @@ class Generator {
         });
         if (def && this.parser.hasContinuations) this.sourceLine(e.endLine);
         const arguments_ = values.flatMap((value, index) => returned.has(index) ? [value, returned.get(index)] : [value]);
-        const call = `${def ? `cb_function_${this.parser.definitions.indexOf(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
+        const call = `${def ? `cb_function_${this.definitionIndices.get(def)}` : builtin[1]}(${(def ? [scope, ...arguments_] : values).join(', ')})`;
         const repoint = () => {
             for (const {array, cell, kind} of arrayPointers)
                 this.emit(`${this.parser.wasmTarget ? 'cb_wasm' : 'cb_raw'}_array_repoint(&${array}, ${kind}, cb_get(&${cell})); cb_release(${cell}.value);`);

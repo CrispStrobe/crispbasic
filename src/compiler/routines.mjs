@@ -416,22 +416,27 @@ static void cb_routine_mismatch(int routine, int fn_site, int arguments) {
 }
 `;
 
+function registerRoutine(gen, definition) {
+    let index = gen.routineIndices.get(definition);
+    if (index === undefined) {
+        index = gen.routines.length;
+        gen.routines.push(definition);
+        gen.routineIndices.set(definition, index);
+    }
+    return index;
+}
+
 /** The generator's routine table: definitions whose address or DEF pointer
  * the program can obtain. */
 export function resolveRoutine(gen, node) {
     const key = node.name + (node.paren ? '(' : '');
-    const def = gen.parser.definitions.find(d => gen.routineKeyOf(d) === key);
+    const def = gen.parser.definitionsByKey.get(key);
     if (!def) {
         const other = gen.parser.definitions.find(d => d.name === node.name && !d.key);
         gen.error(other ? `${node.name}${node.paren ? '()' : ''} names no routine: DEF ${node.name} ${other.params.length ? 'has' : 'has no'} parameters, ` +
             'and the reference matches the name with its parenthesis (No such FN/PROC)' : `undefined ${node.name}`, node.t, 'undefined-procedure');
     }
-    let index = gen.routines.indexOf(def);
-    if (index < 0) {
-        index = gen.routines.length;
-        gen.routines.push(def);
-    }
-    return index;
+    return registerRoutine(gen, def);
 }
 
 /** Expression ^PROCname / ^FNname(. */
@@ -451,10 +456,10 @@ export function collectRoutines(gen, roots) {
         if (Array.isArray(node)) { node.forEach(walk); return; }
         if (node.kind === 'routine-address' || node.kind === 'routine-ref') {
             const key = node.name + (node.paren ? '(' : '');
-            const def = gen.parser.definitions.find(d => gen.routineKeyOf(d) === key);
-            if (def && !gen.routines.includes(def)) gen.routines.push(def);
+            const def = gen.parser.definitionsByKey.get(key);
+            if (def) registerRoutine(gen, def);
         }
-        for (const [key, value] of Object.entries(node)) if (key !== 't' && key !== 'carets') walk(value);
+        for (const key of Object.keys(node)) if (key !== 't' && key !== 'carets') walk(node[key]);
     };
     walk(roots);
 }
