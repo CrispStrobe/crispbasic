@@ -316,6 +316,20 @@ function starCommandPosition(previous) {
     return !previous || previous.kind === 'eol' || (previous.kind === 'operator' && previous.value === ':') ||
         (previous.kind === 'keyword' && starCommandKeywords.has(previous.value));
 }
+
+const numericMemberPattern = /[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/y;
+const hexPattern = /&[\da-fA-F]+/y;
+const binaryPattern = /%[01]+/y;
+const systemVariablePattern = /@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/y;
+const routinePattern = /(?:PROC|FN)[A-Za-z_0-9`@]+(?:\$|%%|%|#|&)?/y;
+const namePattern = /[A-Za-z_`][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/y;
+const operatorPattern = /(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/y;
+
+function lexemeAt(pattern, text, index) {
+    pattern.lastIndex = index;
+    return pattern.exec(text)?.[0];
+}
+
 // lowercase: lex as with *LOWERCASE ON (liston bit 3), where bbeval.c con()
 // also takes a lowercase e as the exponent. Only DATA expressions are lexed
 // so; program text records the literals whose reading the flag would change.
@@ -323,8 +337,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
     const result = [], delimiters = [];
     // In DATA, READ evaluates the text with con(), which takes the exponent
     // letter and its sign even without digits (1E is 1.0).
-    const numberPattern = new RegExp(`^(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`);
+    const numberPattern = new RegExp(`(?:\\d+(?:\\.\\d*)?|\\.\\d${dataExpression ? '*' : '+'})(?:${lowercase ? '[Ee]' : 'E'}[+-]?\\d${dataExpression ? '*' : '+'})?`, 'y');
     let pendingContinuation = null;
+    let hasContinuation = false;
     for (let recordIndex = 0; recordIndex < prepared.lines.length; recordIndex++) {
         const record = prepared.lines[recordIndex];
         const {text, line, basicLine} = record;
@@ -358,6 +373,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             }
             const start = i,
                 ch = text[i];
+            const digit = ch >= '0' && ch <= '9';
             if (ch === '\\' && !dataExpression) {
                 const t = {line, basicLine, column: start + 1};
                 if (!text.slice(0, start).trim() && !continued)
@@ -370,6 +386,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     throw new CompileError('a continued line must begin with a matching backslash',
                         t, prepared.filename, 'unsupported-continuation');
                 add('continuation', '\\', start);
+                hasContinuation = true;
                 pendingContinuation = t;
                 break;
             }
@@ -420,34 +437,32 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 i++;
                 continue;
             }
-            if (!dataExpression && (delimiters.at(-1) === '{' ||
+            if (digit && !dataExpression && (delimiters.at(-1) === '{' ||
                 (previous?.numericMemberDot && adjacent))) {
-                const member = /^[0-9][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i));
-                if (member) {
-                    const tail = i + /^[0-9]+/.exec(member[0])[0].length;
-                    // The reference still tokenizes a keyword after the
-                    // leading digits: 0PI is invalid while 0PIx is a name.
-                    // Reuse ordinary keyword delimiters rather than accepting
-                    // tokenized keywords or PROC/FN names as member text.
-                    if (!keywordAt(text, tail)) {
-                        add('name', member[0], start);
-                        result.at(-1).numericMember = true;
-                        i += member[0].length;
-                        continue;
-                    }
+                const member = lexemeAt(numericMemberPattern, text, i);
+                const tail = i + /^[0-9]+/.exec(member)[0].length;
+                // The reference still tokenizes a keyword after the
+                // leading digits: 0PI is invalid while 0PIx is a name.
+                // Reuse ordinary keyword delimiters rather than accepting
+                // tokenized keywords or PROC/FN names as member text.
+                if (!keywordAt(text, tail)) {
+                    add('name', member, start);
+                    result.at(-1).numericMember = true;
+                    i += member.length;
+                    continue;
                 }
             }
-            const number = numberPattern.exec(text.slice(i));
+            const number = (digit || ch === '.') && lexemeAt(numberPattern, text, i);
             if (number) {
-                i += number[0].length;
-                add('number', number[0].replace('e', 'E'), start);
+                i += number.length;
+                add('number', number.replace('e', 'E'), start);
                 if (!dataExpression && text[i] === 'E') result.at(-1).incompleteExponent = true;
                 // bbeval.c con(): with *LOWERCASE ON this e is the exponent.
                 if (!lowercase && text[i] === 'e') result.at(-1).lowercaseExponent = true;
                 continue;
             }
             if (ch === '&' || (ch === '%' && /[01]/.test(text[i + 1] ?? ''))) {
-                const m = (ch === '&' ? /^&[\da-fA-F]+/ : /^%[01]+/).exec(text.slice(i));
+                const m = lexemeAt(ch === '&' ? hexPattern : binaryPattern, text, i);
                 if (!m)
                     throw new CompileError(
                         'invalid numeric literal',
@@ -458,9 +473,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 // bbeval.c accumulates the digits in 64 bits (higher bits shift
                 // out) and, unless *HEX 64 is on, keeps the low 32 bits sign-
                 // extended. *HEX is refused, so the default always applies.
-                const value = BigInt((ch === '&' ? '0x' : '0b') + m[0].slice(1));
+                const value = BigInt((ch === '&' ? '0x' : '0b') + m.slice(1));
                 add('number', BigInt.asIntN(32, value).toString(), start);
-                i += m[0].length;
+                i += m.length;
                 continue;
             }
             if (ch === '@' && text[i + 1] === '%') {
@@ -470,19 +485,19 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             }
             // Named system variables are a separate namespace, never ordinary
             // variables. Structure forms such as @vdu.hf% start with @vdu.
-            const systemVariable = !dataExpression && ch === '@' && /^@[A-Za-z_][A-Za-z0-9_]*[%$&#]?/.exec(text.slice(i));
+            const systemVariable = !dataExpression && ch === '@' && lexemeAt(systemVariablePattern, text, i);
             if (systemVariable) {
-                add('sysvar', systemVariable[0], start);
-                i += systemVariable[0].length;
+                add('sysvar', systemVariable, start);
+                i += systemVariable.length;
                 continue;
             }
             if (/[A-Za-z_`]/.test(ch)) {
                 // '@' is a name character after the first (bbmain.c range1), so
                 // FN_listbox@dlg is one routine name, as libraries use it.
-                const fn = !dataExpression && /^(PROC|FN)([A-Za-z_0-9`@]+(?:\$|%%|%|#|&)?)/.exec(text.slice(i));
+                const fn = !dataExpression && (ch === 'P' || ch === 'F') && lexemeAt(routinePattern, text, i);
                 if (fn) {
-                    add('name', fn[0], start);
-                    i += fn[0].length;
+                    add('name', fn, start);
+                    i += fn.length;
                     continue;
                 }
                 const kw = !dataExpression && keywordAt(text, i);
@@ -511,7 +526,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     }
                     continue;
                 }
-                const name = /^[A-Za-z_`][A-Za-z_0-9`]*(?:\$|%%|%|#|&)?/.exec(text.slice(i))[0];
+                const name = lexemeAt(namePattern, text, i);
                 add('name', name, start);
                 i += name.length;
                 continue;
@@ -533,9 +548,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 i = text.length;
                 break;
             }
-            const op = /^(?:>>>|>>|<<|<=|=<|>=|=>|<>|><|==|\+=|-=|\*=|\/=|\^=|[+\-*/^=<>(),:;~'!?\[\]$|@#{}.])/.exec(
-                text.slice(i)
-            );
+            const op = lexemeAt(operatorPattern, text, i);
             if (!op && dataExpression) {
                 add('invalid', ch, start);
                 i++;
@@ -547,8 +560,8 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                     {line, basicLine, column: start + 1},
                     prepared.filename
                 );
-            add('operator', op[0], start);
-            i += op[0].length;
+            add('operator', op, start);
+            i += op.length;
         }
         if (!pendingContinuation) add('eol', '\n', text.length);
     }
@@ -559,7 +572,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
         basicLine: prepared.lines.at(-1)?.basicLine ?? 1,
         column: 1
     });
-    if (dataExpression) return result;
+    if (!hasContinuation) return result;
     // Keep each token's original physical position. Conventional paired
     // expression continuations may also form a complete block-IF header or
     // an inline IF whose condition consumes every join. A chain ending in
