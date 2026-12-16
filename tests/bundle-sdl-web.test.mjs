@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, open, readFile, rm, symlink, truncate, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, posix, win32} from 'node:path';
 import {Script} from 'node:vm';
@@ -94,6 +94,44 @@ test('large SDL web assets stream in bounded chunks with the exact published dig
     const chunks = [...renderSDLWebPageChunks({...payload, resources: [{...payload.resources[0], data: bytes}]}, 'program.bas')];
     assert.ok(chunks.every(chunk => Buffer.byteLength(chunk) <= 64 * 1024));
     assert.equal(chunks.join(''), html);
+});
+
+test('SDL web input limits protect existing output and reject non-regular assets', async t => {
+    const {dir, pack, filename, output} = await setup(t);
+    const asset = join(dir, 'input.bin');
+    await writeFile(output, 'keep');
+    await writeFile(asset, '');
+    const options = {filename, output, runtimePack: pack, overwrite: true,
+        assets: [{source: asset, path: 'input.bin'}]};
+    const limit = 128 * 1024 * 1024;
+    await truncate(asset, limit);
+    await assert.rejects(bundleSDLWeb('END', options), /Embedded SDL web inputs exceed 128 MiB/);
+    await truncate(asset, limit + 1);
+    await assert.rejects(bundleSDLWeb('END', options), /Expected a regular file of at most/);
+    await assert.rejects(bundleSDLWeb('END', {...options, assets: [{source: dir, path: 'input.bin'}]}),
+        error => /Expected a regular file/.test(error.message) || error.code === 'EISDIR');
+    assert.equal(await readFile(output, 'utf8'), 'keep');
+});
+
+test('SDL web packaging rejects an asset that changes size after its file handle is checked', async t => {
+    const {dir, pack, filename, output} = await setup(t);
+    const asset = join(dir, 'input.bin');
+    await writeFile(asset, 'data');
+    const handle = await open(asset);
+    const prototype = Object.getPrototypeOf(handle);
+    await handle.close();
+    const read = prototype.read;
+    let changedSize;
+    t.mock.method(prototype, 'read', async function (buffer, offset, length, position) {
+        if (buffer.length === 4 && position === 0) await truncate(asset, changedSize);
+        return read.call(this, buffer, offset, length, position);
+    });
+    for (changedSize of [2, 6]) {
+        await writeFile(asset, 'data');
+        await assert.rejects(bundleSDLWeb('END', {filename, output, runtimePack: pack,
+            assets: [{source: asset, path: 'input.bin'}]}), /SDL web input changed size during read/);
+        await assert.rejects(readFile(output), {code: 'ENOENT'});
+    }
 });
 
 test('runtime integrity and required BBCSDL notice are enforced', async t => {

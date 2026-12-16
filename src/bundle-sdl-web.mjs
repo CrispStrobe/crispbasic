@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {link, mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {constants, link, mkdir, mkdtemp, open, realpath, rename, rm, writeFile} from 'node:fs/promises';
 import {basename, dirname, extname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {prepareSource, SourceError} from './source.mjs';
@@ -15,10 +15,25 @@ const canonical = async path => {
     try { return await realpath(path); }
     catch (error) { if (error.code === 'ENOENT') return resolve(path); throw error; }
 };
-const boundedRead = async filename => {
-    const info = await stat(filename);
-    if (!info.isFile() || info.size > MAX_BYTES) throw new Error(`Expected a regular file of at most ${MAX_BYTES} bytes: ${filename}`);
-    return readFile(filename);
+const boundedRead = async (filename, remaining = MAX_BYTES) => {
+    const file = await open(filename, constants.O_RDONLY | constants.O_NONBLOCK);
+    try {
+        const info = await file.stat();
+        if (!info.isFile() || info.size > MAX_BYTES)
+            throw new Error(`Expected a regular file of at most ${MAX_BYTES} bytes: ${filename}`);
+        if (info.size > remaining) throw new Error('Embedded SDL web inputs exceed 128 MiB');
+
+        const bytes = Buffer.allocUnsafe(info.size);
+        for (let offset = 0; offset < bytes.length;) {
+            const {bytesRead} = await file.read(bytes, offset, bytes.length - offset, offset);
+            if (!bytesRead) throw new Error('SDL web input changed size during read: ' + filename);
+            offset += bytesRead;
+        }
+        // Never grow the allocated buffer based on a later file size.
+        const {bytesRead} = await file.read(Buffer.alloc(1), 0, 1, bytes.length);
+        if (bytesRead) throw new Error('SDL web input changed size during read: ' + filename);
+        return bytes;
+    } finally { await file.close(); }
 };
 const noticeText = bytes => {
     try { return new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
@@ -86,10 +101,9 @@ export async function bundleSDLWeb(source, {
         if (contents.has(path)) throw new Error('Duplicate runtime file: ' + path);
         const input = await canonical(join(pack, path));
         if (!isFileWithinDirectory(packRoot, input)) throw new Error('Runtime file escapes the runtime pack: ' + path);
-        const bytes = await boundedRead(input);
+        const bytes = await boundedRead(input, MAX_BYTES - total);
         if (bytes.length !== file.bytes || digest(bytes) !== file.sha256) throw new Error('Runtime file SHA-256 or size mismatch: ' + path);
         total += bytes.length;
-        if (total > MAX_BYTES) throw new Error('Embedded SDL web inputs exceed 128 MiB');
         inputs.push(input);
         contents.set(path, bytes);
     }
@@ -126,9 +140,8 @@ export async function bundleSDLWeb(source, {
     for (const asset of assets) {
         if (!asset || typeof asset.source !== 'string') throw new Error('Each asset needs source and path strings');
         const input = await canonical(asset.source);
-        const bytes = await boundedRead(input);
+        const bytes = await boundedRead(input, MAX_BYTES - total);
         total += bytes.length;
-        if (total > MAX_BYTES) throw new Error('Embedded SDL web inputs exceed 128 MiB');
         inputs.push(input);
         addResource(asset.path, bytes);
     }
