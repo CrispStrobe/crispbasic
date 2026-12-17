@@ -898,13 +898,16 @@ function endsInlineStatement(statement, terminalKinds) {
         statement.clauses.every(clause => endsInlineStatement(clause.findLast(s => s.kind !== 'noop'), terminalKinds));
 }
 
-function continuationInfo(tokens) {
+function collectTokenInfo(tokens) {
     let hasContinuations = false;
+    const lowercaseLiterals = [], wideNumericMembers = [];
     const continuedBlockIfLines = new Set(), continuedInlineIfLines = new Set();
     // Entering a later record of a guarded join directly makes the reference
     // join forward. Keep its description for the resulting diagnostic.
     const continuedEntryGuards = new Map();
     for (const token of tokens) {
+        if (token.lowercaseExponent) lowercaseLiterals.push(token);
+        if (token.numericMember && token.value.endsWith('%%')) wideNumericMembers.push(token);
         if (!token.continued) continue;
         hasContinuations = true;
         if (token.continuedBlockIfLines)
@@ -914,7 +917,8 @@ function continuationInfo(tokens) {
         if (token.continuedEntryGuards)
             for (const [line, description] of token.continuedEntryGuards) continuedEntryGuards.set(line, description);
     }
-    return {hasContinuations, continuedBlockIfLines, continuedInlineIfLines, continuedEntryGuards};
+    return {hasContinuations, continuedBlockIfLines, continuedInlineIfLines, continuedEntryGuards,
+        lowercaseLiterals, wideNumericMembers};
 }
 
 function recordLocator(records) {
@@ -936,7 +940,7 @@ class Parser {
         allowCrispLibPrng = false, allowCrispLibHex = false, allowCrispLibJson = false, allowCrispLibIni = false, allowCrispLibBase64 = false, allowCrispLibBase64Encode = false, allowCrispLibHexEncode = false, allowCrispLibQ8 = false, allowCrispLibCRC8 = false,
         rejectDataStructures = false, memoryRefusal = defaultMemoryRefusal, sysRefusal = defaultSysRefusal, nativeHost = false,
         chainRefusal = defaultChainRefusal, link = null, lowercase = false, wasmTarget = false, tokenizedProgram = null,
-        tokens, continuations, locateRecord} = {}) {
+        tokens, tokenInfo, locateRecord} = {}) {
         this.tokens = tokens ?? tokenize(prepared, {dataExpression, lowercase});
         this.link = link;
         // Link retries and the two parser passes share the lexical records.
@@ -947,11 +951,13 @@ class Parser {
         this.hasLibraries = !!link;
         this.shadowedDefinitions = 0;
         this.locateRecord = locateRecord;
-        const info = continuations ?? continuationInfo(this.tokens);
+        const info = tokenInfo ?? collectTokenInfo(this.tokens);
         this.hasContinuations = info.hasContinuations;
         this.continuedBlockIfLines = info.continuedBlockIfLines;
         this.continuedInlineIfLines = info.continuedInlineIfLines;
         this.continuedEntryGuards = info.continuedEntryGuards;
+        this.lowercaseLiterals = info.lowercaseLiterals;
+        this.wideNumericMembers = info.wideNumericMembers;
         this.guest = !!prepared.assemblyLabels;
         this.dataExpression = dataExpression;
         this.tokenizedProgram = tokenizedProgram;
@@ -3408,7 +3414,7 @@ class Parser {
     // When only a run-time OSCLI could set it, the flag stays unsupported and
     // that OSCLI refuses *LOWERCASE ON when it runs.
     checkLowercaseLiterals() {
-        const literal = this.tokens.find(t => t.lowercaseExponent && !this.unlinkedTokens?.has(t));
+        const literal = this.lowercaseLiterals.find(t => !this.unlinkedTokens?.has(t));
         if (this.lowercaseCommand && literal)
             this.error(lowercaseLiteralRefusal, literal, 'unsupported-os-command');
         this.hasLowercase = !literal && !!(this.lowercaseCommand || this.lowercaseOSCLI);
@@ -3425,18 +3431,24 @@ class Parser {
         this.unitRestores = false;
         const records = this.link.units[unit].recordMap;
         while (this.token.kind !== 'eof') {
-            const t = this.token, previous = this.tokens[this.i - 1];
-            const recordStart = ['eol', 'eof'].includes(previous.kind) &&
-                !records.get(t.line).text.slice(0, t.column - 1).trim();
-            if (recordStart && t.kind === 'keyword' && t.value === 'DEF' && this.link.selection.has(t.line)) {
-                this.statement();
-                continue;
-            }
+            const t = this.token;
             if (t.kind === 'eol') { this.i++; continue; }
-            if (recordStart && t.kind === 'keyword' && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
-                this.unitData.push({...this.tokens[this.i + 1], t});
-            // Unlinked records take no part in route-level token checks.
-            while (!['eol', 'eof'].includes(this.token.kind)) this.unlinkedTokens.add(this.tokens[this.i++]);
+            if (t.kind === 'keyword' && (t.value === 'DEF' || t.value === 'DATA')) {
+                const previous = this.tokens[this.i - 1];
+                const recordStart = (previous.kind === 'eol' || previous.kind === 'eof') &&
+                    !records.get(t.line).text.slice(0, t.column - 1).trim();
+                if (recordStart && t.value === 'DEF' && this.link.selection.has(t.line)) {
+                    this.statement();
+                    continue;
+                }
+                if (recordStart && t.value === 'DATA' && this.tokens[this.i + 1]?.kind === 'data')
+                    this.unitData.push({...this.tokens[this.i + 1], t});
+            }
+            // Track only skipped tokens that can enter route-level checks.
+            while (this.token.kind !== 'eol' && this.token.kind !== 'eof') {
+                const token = this.tokens[this.i++];
+                if (token.lowercaseExponent || token.numericMember) this.unlinkedTokens.add(token);
+            }
         }
         // Only RESTORE +n in the library's linked code can reach them.
         if (this.unitRestores) this.dataEntries.push(...this.unitData);
@@ -4547,7 +4559,7 @@ function hasDeferredDataError(node) {
 function dataStates(parser) {
     const records = parser.dataEntries, states = [], indices = new Map();
     const plainLexed = [], lowercaseLexed = [];
-    const continuations = continuationInfo([]);
+    const tokenInfo = collectTokenInfo([]);
     const at = (record, offset = 0, invalid = false) => {
         if (record >= records.length) return -1;
         const key = `${record}:${offset}:${invalid}`;
@@ -4621,7 +4633,7 @@ function dataStates(parser) {
                 if (starts) cache[state.record] = {tokens, starts, lastExponent};
             }
             const expressionParser = new Parser(prepared, {dataExpression: true, rejectDataStructures: parser.numericDataRead,
-                tokens, continuations});
+                tokens, tokenInfo});
             expressionParser.i = start ?? 0;
             let expression = null, numericNext;
             try {
@@ -7970,7 +7982,7 @@ export function parseCompilerSource(source, {filename = 'main.bas', allowFileIO 
     // Each unit retains its EOF marker so the parser can step through the link.
     parserOptions.tokens = link ? link.mainTokens.concat(...link.units.map(unit => unit.tokens))
         : mainTokens ?? tokenize(prepared);
-    parserOptions.continuations = continuationInfo(parserOptions.tokens);
+    parserOptions.tokenInfo = collectTokenInfo(parserOptions.tokens);
     const linked = link ? {...prepared, lines: [...prepared.lines, ...link.units.flatMap(unit => unit.records)]} : prepared;
     parserOptions.locateRecord = recordLocator(linked.lines);
     const forced = new Set();
@@ -8118,7 +8130,7 @@ function compileLinkedSource(
         parser.error('debug sessions do not cover linked libraries', main.find(statement => statement.kind === 'install')?.t ?? parser.tokens[0],
             'unsupported-install');
     const wideRefusal = wideIntegerRefusalFor(target, numericProfile),
-        wideNumericMember = wideRefusal && parser.tokens.find(token => token.numericMember && token.value.endsWith('%%') && !parser.unlinkedTokens?.has(token));
+        wideNumericMember = wideRefusal && parser.wideNumericMembers.find(token => !parser.unlinkedTokens?.has(token));
     if (wideNumericMember) parser.error(wideRefusal, wideNumericMember, 'target-precision');
     if (parser.timeStringToken && target !== 'native')
         parser.error('TIME$ requires a hosted native target with a wall clock', parser.timeStringToken, 'unsupported-syntax');

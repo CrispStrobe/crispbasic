@@ -127,6 +127,20 @@ test('a shadowed library DEF reached by fall-through still links its dependencie
     assert.deepEqual(metadata.libraries.map(unit => unit.definitions), [['PROCdependency'], ['PROCentry']]);
 });
 
+test('board precision checks report the first linked wide numeric member', () => {
+    const records = library('records', [
+        'DEF PROCunused', 'DIM s{0%%}', 'ENDPROC',
+        'DEF PROCwide', 'DIM s{0%%}', 'ENDPROC'
+    ]);
+    const options = {target: 'pico', libraries: {'records.bbc': records}};
+    const install = 'INSTALL "records"';
+    assert.doesNotThrow(() => compileSource(lines(install, 'END'), options));
+    const error = refusal(lines(install, 'PROCwide', 'END'), 'target-precision', options);
+    assert.equal(error.filename, 'lib/records.bbc');
+    assert.equal(error.line, 5);
+    assert.equal(error.column, 7);
+});
+
 test('a program DEF wins over a library DEF; within one file the last DEF wins', async t => {
     const result = await run(t, lines('INSTALL @lib$+"liba"', 'PRINT FNa(5);" ";FNlast;" ";FNdup', 'PROCdup', 'END',
         'DEF FNa(x) = x * 10', 'DEF FNdup = 1', 'DEF FNdup = 2', 'DEF PROCdup : PRINT "first" : ENDPROC',
