@@ -37,7 +37,12 @@ const liba = library('liba', [
     'DEF FNviaprivate(x) = FN_private@liba(x)',
     'DEF PROCthrow : ERROR 77, "thrown" : ENDPROC',
     'DEF PROCjump : GOTO 10 : ENDPROC',
-    'DEF FNrefused = 1 + USR(1)'
+    'DEF FNrefused = 1 + USR(1)',
+    'DEF PROCloopfail',
+    'REPEAT',
+    'num%=1',
+    'UNTIL num% DIV 0',
+    'ENDPROC'
 ]);
 const libb = library('libb', ['DEF FNa(x) = x * 3', 'DEF FNb = 42'], 'b');
 const libraries = {'@lib$/liba.bbc': liba, '@lib$/libb.bbc': libb};
@@ -156,6 +161,12 @@ test('an untrapped No such FN/PROC stops the program with error 29', async t => 
     assert.equal(result.status, 1);
     assert.equal(result.stdout, 'x\r\n');
     assert.match(result.stderr, /error 29: No such FN\/PROC/);
+});
+
+test('an untrapped error in a library loop condition reports physical line zero', async t => {
+    const result = await run(t, lines('INSTALL @lib$+"liba"', 'PROCloopfail', 'END'));
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, 'BASIC line 0: division by zero\n');
 });
 
 test('raising HIMEM above the library base (HIMEM at the first INSTALL) discards every library', async t => {

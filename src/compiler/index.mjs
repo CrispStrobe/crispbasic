@@ -4639,6 +4639,7 @@ class Generator {
         this.serial = 0;
         this.lines = [];
         this.outlinedStatements = [];
+        this.indentation = [''];
         this.indent = 0;
         this.loops = [];
         this.caseValues = [];
@@ -4656,19 +4657,22 @@ class Generator {
         throw new CompileError(message, t, this.prepared.filename, code);
     }
     emit(line = '') {
-        // Library records have line number 0 in the reference; the encoded
-        // record number stays in cb_basic_line for ERL and REPORT$.
-        if (this.parser.hasLibraries)
-            line = line.replace(/\bcb_line = (\d+);/g, (match, number) => Number(number) >= LIBRARY_LINE_BASE ? 'cb_line = 0;' : match);
-        this.lines.push('    '.repeat(this.indent) + line);
+        const padding = this.indentation[this.indent] ??= '    '.repeat(this.indent);
+        this.lines.push(padding + line);
     }
     binaryOperator(op) {
         if (op === '^') this.usesPower = true;
         return cstring(op);
     }
+    emitPhysicalLine(line, prefix = '') {
+        // The reference reports physical line 0 inside an INSTALLed library.
+        // Keep its encoded record number in cb_basic_line for ERL and REPORT$.
+        const reported = this.parser.hasLibraries && line >= LIBRARY_LINE_BASE ? 0 : line;
+        this.emit(`${prefix}cb_line = ${reported};`);
+    }
     sourceLine(line, condition = null) {
         const prefix = condition === null ? '' : `if (${condition}) `;
-        this.emit(`${prefix}cb_line = ${line};`);
+        this.emitPhysicalLine(line, prefix);
         // Expression lookahead and argument evaluation already select the
         // physical cursor. ERL must follow the same cursor in numbered source.
         if (this.parser.hasErrorTrapping)
@@ -5269,7 +5273,7 @@ class Generator {
                 // Resolve the binding before evaluating the axis. Copy only its
                 // shape into automatic storage: axis functions can localize the
                 // array or throw, without leaving a retained array/string tree.
-                this.emit(`cb_line = ${e.operand.line};`);
+                this.emitPhysicalLine(e.operand.line);
                 if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.operand.basicLine};`);
                 this.emit(`const cb_struct_array *${snap} = cb_struct_array_query_array(&${sa});`);
                 const dimensions = this.fresh('sa_dimensions');
@@ -5285,7 +5289,7 @@ class Generator {
                 this.emit(`if (${dimensions} > ${capacity}u) cb_fail("invalid structure array query rank");`);
                 this.emit(`memcpy(${bounds}, ${snap}->bounds, ${dimensions} * sizeof(size_t));`);
                 const axis = this.expression(e.axis);
-                this.emit(`cb_line = ${e.endLine};`);
+                this.emitPhysicalLine(e.endLine);
                 if (this.parser.hasErrorTrapping) this.emit(`cb_basic_line = ${e.endBasicLine};`);
                 return this.temp(`cb_struct_array_query_bound(${dimensions}, ${bounds}, ${axis})`);
             }
@@ -6147,7 +6151,7 @@ class Generator {
         // Inline IF bodies intentionally omit BBC event delivery, but host
         // cancellation must still reach every executed statement boundary.
         else this.appCancelPoint();
-        this.emit(`cb_line = ${s.t.line};`);
+        this.emitPhysicalLine(s.t.line);
         if (this.parser.hasErrorTrapping && s.t.basicLine !== undefined)
             this.emit(`cb_basic_line = ${s.t.basicLine};`);
         if (this.parser.hasStructViews && s.kind !== 'noop') this.emit('cb_view_flush();');
@@ -7035,7 +7039,7 @@ class Generator {
                     // The handler's statements before its block IF, then the
                     // condition. Normal flow enters the first branch.
                     this.block(s.handler.slice(0, -1));
-                    this.emit(`cb_line = ${tail.t.line};`);
+                    this.emitPhysicalLine(tail.t.line);
                     if (this.parser.hasErrorTrapping && tail.t.basicLine !== undefined)
                         this.emit(`cb_basic_line = ${tail.t.basicLine};`);
                     const v = this.expression(tail.condition);
@@ -7475,7 +7479,7 @@ class Generator {
                 this.loops.pop();
                 this.emitLineLabel(s.nextLineEntry);
                 this.eventPoint();
-                this.emit(`cb_line = ${s.nextLine};`);
+                this.emitPhysicalLine(s.nextLine);
                 this.emit(`if (!cb_for_next(${p}, ${end}, ${step})) break;`);
                 this.indent--;
                 this.emit('}');
@@ -7490,7 +7494,7 @@ class Generator {
                 this.emit('for (;;) {');
                 this.indent++;
                 if (s.kind === 'while') {
-                    this.emit(`cb_line = ${s.t.line};`);
+                    this.emitPhysicalLine(s.t.line);
                     this.emit(`if (!${this.condition(s.condition)}) break;`);
                 }
                 this.loops.push({kind: s.kind, label, depth: this.loops.length + 1});
@@ -7499,7 +7503,7 @@ class Generator {
                 if (s.kind === 'repeat') {
                     this.emitLineLabel(s.untilLineEntry);
                     this.eventPoint();
-                    this.emit(`cb_line = ${s.untilLine};`);
+                    this.emitPhysicalLine(s.untilLine);
                     this.emit(`if (${this.condition(s.condition)}) break;`);
                 } else {
                     this.emitLineLabel(s.endwhileLineEntry);
