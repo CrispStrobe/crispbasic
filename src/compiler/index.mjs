@@ -1010,6 +1010,7 @@ class Parser {
         this.hasArrayExpressions = false;
         this.hasArrayRepoint = false;
         this.hasGosub = false;
+        this.hasJumpTargets = false;
         this.hasErrorTrapping = false;
         // Revision 5 event handlers: ON CLOSE/TIME/MOVE/MOUSE/SYS bodies.
         this.eventHandlers = [];
@@ -3766,6 +3767,7 @@ class Parser {
             }
             const selector = this.expression();
             if (this.take('GOTO') || this.take('GOSUB')) {
+                this.hasJumpTargets = true;
                 const mode = this.tokens[this.i - 1].value === 'GOTO' ? 'goto' : 'gosub';
                 if (mode === 'gosub') this.hasGosub = true;
                 const targets = [];
@@ -3801,6 +3803,7 @@ class Parser {
             return {kind: 'inline-if', clauses, t};
         }
         if (this.take('GOTO') || this.take('GOSUB')) {
+            this.hasJumpTargets = true;
             const kind = t.value === 'GOTO' ? 'goto' : 'gosub';
             if (kind === 'gosub') this.hasGosub = true;
             return {kind, target: this.expression(), t};
@@ -3810,7 +3813,9 @@ class Parser {
             // statement sequence; the handler compiles as a C function.
             if (this.inEventHandler && this.endStatement()) return {kind: 'event-return', t};
             this.hasGosub = true;
-            return {kind: 'gosub-return', target: this.endStatement() ? null : this.expression(), t};
+            const target = this.endStatement() ? null : this.expression();
+            if (target) this.hasJumpTargets = true;
+            return {kind: 'gosub-return', target, t};
         }
         if (this.take('WAIT')) {
             this.graphics(t);
@@ -4399,6 +4404,7 @@ class Parser {
         }
         if (this.inInlineIf && t.kind === 'number' && /^\d+$/.test(t.value)) {
             this.i++;
+            this.hasJumpTargets = true;
             return {kind: 'goto', target: {kind: 'number', value: t.value, t}, t};
         }
         if (this.is('TRACE') && this.tokens[this.i + 1]?.kind === 'keyword' && this.tokens[this.i + 1].value === 'OFF') {
@@ -5736,68 +5742,72 @@ class Generator {
     analyzeFrame(body, def = null) {
         const frameId = ++this.serial;
         const lines = new Map(), hoisted = [], errFrames = [], jumps = [];
+        const canOutline = this.parser.wasmTarget && !this.debug && !this.parser.recover;
         let hasLineJumps = false, hasGosub = false, hasDynamicJump = false;
         let outlinable = 0;
-        const registerLine = (lineEntry, forStack, caseStack) => {
-            if (lineEntry !== undefined && !lines.has(lineEntry))
-                lines.set(lineEntry, {forStack: [...forStack], caseStack: [...caseStack]});
+        // Nested FOR and CASE statements create new scopes. Line entries in
+        // the same scope can share its stacks throughout jump validation.
+        const registerLine = (lineEntry, scope) => {
+            if (this.parser.hasJumpTargets && lineEntry !== undefined && !lines.has(lineEntry))
+                lines.set(lineEntry, scope);
         };
-        const walk = (nodes, forStack, caseStack) => {
+        const walk = (nodes, scope) => {
             for (const s of nodes) {
                 if (!s) continue;
-                if (this.canOutlineStatement(s, def)) outlinable++;
-                if (!s.multilineDef) registerLine(s.lineEntry, forStack, caseStack);
+                if (canOutline && outlinable < 64 && this.canOutlineStatement(s, def)) outlinable++;
+                if (!s.multilineDef) registerLine(s.lineEntry, scope);
                 if (s.kind === 'goto' || s.kind === 'gosub' || (s.kind === 'gosub-return' && s.target)) {
                     hasLineJumps = true;
                     if (s.kind !== 'goto') hasGosub = true;
-                    jumps.push({target: s.target, forStack: [...forStack], caseStack: [...caseStack]});
+                    jumps.push({target: s.target, scope});
                 } else if (s.kind === 'gosub-return') {
                     hasLineJumps = true;
                     hasGosub = true;
                 } else if (s.kind === 'on-error') {
                     s._errFrame = this.fresh('ef');
                     errFrames.push(s._errFrame);
-                    walk(s.handler, forStack, caseStack);
+                    walk(s.handler, scope);
                 } else if (s.kind === 'on-jump') {
                     hasLineJumps = true;
                     if (s.mode === 'gosub') hasGosub = true;
                     for (const target of s.targets)
-                        jumps.push({target, forStack: [...forStack], caseStack: [...caseStack]});
+                        jumps.push({target, scope});
                 } else if (s.kind === 'if') {
-                    walk(s.yes, forStack, caseStack);
-                    walk(s.no, forStack, caseStack);
-                    registerLine(s.elseLineEntry, forStack, caseStack);
-                    registerLine(s.endifLineEntry, forStack, caseStack);
+                    walk(s.yes, scope);
+                    walk(s.no, scope);
+                    registerLine(s.elseLineEntry, scope);
+                    registerLine(s.endifLineEntry, scope);
                 } else if (s.kind === 'inline-if') {
-                    for (const clause of s.clauses) walk(clause, forStack, caseStack);
+                    for (const clause of s.clauses) walk(clause, scope);
                 } else if (s.kind === 'for') {
                     s._forId = ++this.serial;
                     s._forEnd = this.fresh('for_end');
                     s._forStep = this.fresh('for_step');
-                    const innerFor = [...forStack, s._forId];
-                    walk(s.body, innerFor, caseStack);
-                    registerLine(s.nextLineEntry, innerFor, caseStack);
+                    const inner = {...scope, forStack: [...scope.forStack, s._forId]};
+                    walk(s.body, inner);
+                    registerLine(s.nextLineEntry, inner);
                     hoisted.push(`cb_value ${s._forEnd} = {0}, ${s._forStep} = {0};`);
                 } else if (s.kind === 'while') {
-                    walk(s.body, forStack, caseStack);
-                    registerLine(s.endwhileLineEntry, forStack, caseStack);
+                    walk(s.body, scope);
+                    registerLine(s.endwhileLineEntry, scope);
                 } else if (s.kind === 'repeat') {
-                    walk(s.body, forStack, caseStack);
-                    registerLine(s.untilLineEntry, forStack, caseStack);
+                    walk(s.body, scope);
+                    registerLine(s.untilLineEntry, scope);
                 } else if (s.kind === 'case') {
                     s._caseId = ++this.serial;
                     s._caseSlot = this.fresh('case_val');
                     s._caseMatched = this.fresh('case_matched');
-                    const innerCase = [...caseStack, {id: s._caseId, slot: s._caseSlot}];
-                    for (const branch of s.branches) walk(branch.body, forStack, innerCase);
-                    walk(s.otherwise, forStack, innerCase);
-                    registerLine(s.endcaseLineEntry, forStack, innerCase);
+                    const inner = {...scope, caseStack: [...scope.caseStack, {id: s._caseId, slot: s._caseSlot}]};
+                    for (const branch of s.branches) walk(branch.body, inner);
+                    walk(s.otherwise, inner);
+                    registerLine(s.endcaseLineEntry, inner);
                     hoisted.push(`cb_value ${s._caseSlot} = {0}; int ${s._caseMatched} = 0;`);
                 }
             }
         };
-        walk(body, [], []);
-        if (def?.endLineEntry !== undefined) registerLine(def.endLineEntry, [], []);
+        const root = {forStack: [], caseStack: []};
+        walk(body, root);
+        registerLine(def?.endLineEntry, root);
         const targets = new Set(), dynamicTargets = [];
         if (hasLineJumps) {
             for (const jump of jumps) {
@@ -5810,8 +5820,8 @@ class Generator {
                             this.error('cannot jump across PROC/FN boundaries or into the middle of a continued line', jump.target.t, 'unsupported-jump');
                         this.error(`target BASIC line ${num} does not exist`, jump.target.t, 'no-such-line');
                     }
-                    if (dst.forStack.some(id => !jump.forStack.includes(id)) ||
-                        dst.caseStack.some(item => !jump.caseStack.some(c => c.id === item.id)))
+                    if (dst.forStack.some(id => !jump.scope.forStack.includes(id)) ||
+                        dst.caseStack.some(item => !jump.scope.caseStack.some(c => c.id === item.id)))
                         this.error('jumping into the interior of a FOR or CASE block is outside the compiled subset', jump.target.t, 'unsupported-jump');
                     targets.add(num);
                 } else {
@@ -5830,7 +5840,7 @@ class Generator {
         // Wasm SjLj needs an exception edge for calls in a function that
         // contains setjmp. Large editor frames otherwise put thousands of
         // such edges in the same function, even for simple assignments.
-        const outline = this.parser.wasmTarget && !this.debug && !this.parser.recover && errFrames.length > 0 && outlinable >= 64;
+        const outline = canOutline && errFrames.length > 0 && outlinable >= 64;
         return {frameId, lines, targets, dynamicTargets, hasLineJumps, hasGosub, hasDynamicJump, hoisted, errFrames,
             outline, gosubReturns: []};
     }

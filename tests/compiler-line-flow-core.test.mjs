@@ -28,6 +28,15 @@ test('line flow emits on all 21 C99 targets and all 17 compact targets for stati
     }
 });
 
+test('each standalone jump form registers its destination in the compiled frame', () => {
+    for (const jump of ['IF TRUE THEN 40', 'ON 1 GOTO 40 ELSE PRINT 1', 'RETURN 40']) {
+        const source = `10 ${jump}\n20 END\n40 PRINT 2\n`;
+        const {c} = compileSource(source);
+        assert.match(c, /goto cb_line_\d+_40;/, jump);
+        assert.match(c, /cb_line_\d+_40:;/, jump);
+    }
+});
+
 test('compact C89 compiles and executes GOTO, GOSUB/RETURN, and ON GOSUB cleanly under UBSan', async t => {
     const dir = await workspace(t), file = join(dir, 'flow.c'), bin = join(dir, 'flow');
     await writeFile(file, compileSource(compactSource, {numericProfile: 'portable-integer'}).c);
