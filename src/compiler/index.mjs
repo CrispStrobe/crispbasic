@@ -3245,7 +3245,7 @@ class Parser {
         // own parameters and its own DEF-line statements. The shared records
         // become a hidden parameterless PROC that every entry calls last, so
         // they are emitted once; ENDPROC there returns through each caller.
-        const defTok = this.token, nameTok = this.tokens[this.i + 1];
+        const defIndex = this.i, defTok = this.token, nameTok = this.tokens[defIndex + 1];
         // A linked PROC that runs into a library DEF the link did not
         // select: relink with that definition and parse again.
         if (this.linkUnit !== null && !this.link.selection.has(defTok.line)) throw new LinkRetry(defTok.line);
@@ -3257,23 +3257,24 @@ class Parser {
         this.context = null;
         const next = this.definition(defTok).definition;
         this.context = def;
-        const call = this.sharedBody(next);
+        const call = this.sharedBody(next, defIndex);
         // An FN entry returns the shared records' result.
         def.body.push(def.name.startsWith('FN') ? {kind: 'return', value: {...call, kind: 'call'}, t: call.t} : call);
     }
-    sharedBody(target) {
+    sharedBody(target, defIndex) {
         let hidden = target.sharedBody;
         if (!hidden) {
             const own = [], rest = [];
             for (const statement of target.body) (statement.t.line === target.t.line && !rest.length ? own : rest).push(statement);
             // The DEF record must hold only complete statements: entering
             // through the chain skips that record and nothing else.
-            const defIndex = this.tokens.indexOf(target.t);
-            let eol = defIndex;
-            while (this.tokens[eol].kind !== 'eol' && this.tokens[eol].kind !== 'eof') eol++;
-            const first = rest.length ? this.tokens.indexOf(rest[0].t) : this.tokens.indexOf(target.endTok);
-            if (this.tokens[eol].line !== target.t.line || first < eol ||
-                this.tokens.slice(eol, first).some(token => token.kind !== 'eol' && !(token.kind === 'operator' && token.value === ':')))
+            let end = defIndex;
+            while (this.tokens[end].kind !== 'eol' && this.tokens[end].kind !== 'eof') end++;
+            const entry = rest.length ? rest[0].t : target.endTok;
+            let first = end;
+            while (this.tokens[first] !== entry && (this.tokens[first].kind === 'eol' ||
+                (this.tokens[first].kind === 'operator' && this.tokens[first].value === ':'))) first++;
+            if (this.tokens[end].line !== target.t.line || this.tokens[first] !== entry)
                 this.error('a shared PROC or FN body requires its DEF record to end before the shared records begin', target.t, 'definition-fallthrough');
             if (target.endTok?.line === target.t.line)
                 this.error('a PROC body that runs into a single-record definition continues past its ENDPROC; this is outside the compiled subset', target.t, 'definition-fallthrough');
@@ -3283,9 +3284,9 @@ class Parser {
             hidden = {kind: 'definition', name: target.name, key, paren: false, params: [],
                 body: rest, t: target.t, endTok: target.endTok, endLine: target.endLine, endLineEntry: target.endLineEntry, sharedRoutine: true};
             target.sharedBody = hidden;
-            const entry = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
+            const sharedCall = {kind: target.name.startsWith('FN') ? 'call' : 'procedure', name: target.name, key: hidden.key, paren: false, args: [],
                 endLine: target.t.line, t: target.t};
-            target.body = [...own, target.name.startsWith('FN') ? {kind: 'return', value: entry, t: target.t} : entry];
+            target.body = [...own, target.name.startsWith('FN') ? {kind: 'return', value: sharedCall, t: target.t} : sharedCall];
             target.endLine = undefined;
             target.endLineEntry = undefined;
             this.definitions.push(hidden);

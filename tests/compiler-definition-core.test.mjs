@@ -83,3 +83,25 @@ test('mixed FN return types propagate around a cycle into the expression-boundar
     assert.throws(() => compileSource(source), error =>
         error.code === 'ambiguous-function-boundary' && error.line === 1);
 });
+
+test('a chained PROC shares later records while each direct entry runs its own DEF record', async t => {
+    const source = [
+        'PROCfirst : PROCsecond : PROCthird',
+        'END',
+        'DEF PROCfirst',
+        'PRINT "first"',
+        'DEF PROCsecond : PRINT "second entry"',
+        '',
+        'PRINT "second body"',
+        'DEF PROCthird : PRINT "third entry"',
+        'PRINT "third body"',
+        'ENDPROC'
+    ].join('\n');
+    const result = await compiledRun(t, source);
+    assert.equal(result.status, 0, result.stderr.toString());
+    assert.equal(result.stdout.toString('latin1'), [
+        'first', 'second body', 'third body',
+        'second entry', 'second body', 'third body',
+        'third entry', 'third body', ''
+    ].join('\r\n'));
+});
