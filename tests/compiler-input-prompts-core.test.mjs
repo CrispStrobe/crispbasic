@@ -11,3 +11,18 @@ test('SPC and TAB inside INPUT continue to fail closed with unsupported-print-fo
         );
     }
 });
+
+test('INPUT subscript analysis checks arguments at repeated calls to the same routine', () => {
+    const source = [
+        'DIM a%(0)',
+        'INPUT a%(FNpass(0)+FNpass(FNread))',
+        'END',
+        'DEF FNpass(n%) = n%',
+        'DEF FNread',
+        'INPUT z%',
+        '=0'
+    ].join('\n');
+    assert.throws(() => compileSource(source), error =>
+        error.code === 'reentrant-input' && error.line === 2);
+    assert.doesNotThrow(() => compileSource(source.replace('INPUT z%', 'z%=0')));
+});

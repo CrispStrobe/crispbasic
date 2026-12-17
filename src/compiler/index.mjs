@@ -4699,23 +4699,25 @@ class Generator {
         this.emit(`cb_value ${name} = ${code};`);
         return name;
     }
-    mayInput(node, seen = new Set()) {
+    // These reachability checks can visit each routine body once per query.
+    // The arguments still belong to the individual call site.
+    mayInput(node, visited = new Set()) {
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some((value) => this.mayInput(value, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayInput(value, visited));
         if (node.kind === 'input' || isIndirectNode(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitionsByKey.get(routineKey(node));
-            if (definition) {
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayInput(definition.body, next)) return true;
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
+                if (definition && this.mayInput(definition.body, visited)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayInput(value, seen));
+        return Object.keys(node).some(key => key !== 't' && this.mayInput(node[key], visited));
     }
-    mayWriteString(node, seen = new Set()) {
+    mayWriteString(node, visited = new Set()) {
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, seen));
+        if (Array.isArray(node)) return node.some(value => this.mayWriteString(value, visited));
         // A raw store can decode into any variable whose address was taken.
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
         const writes = ['assign', 'array-assign', 'array-expression-assign'].includes(node.kind) ? [node.variable]
@@ -4723,17 +4725,17 @@ class Generator {
             : node.kind === 'swap' ? [node.left, node.right]
             : ['local', 'private', 'dim', 'read', 'input', 'file-input'].includes(node.kind) ? node.variables : [];
         if (writes.some(variable => variable?.name?.endsWith('$')) || isIndirectNode(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitionsByKey.get(routineKey(node));
-            if (definition) {
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
                 // Parameter binding is itself a dynamically scoped write.
-                if (definition.params.some(parameter => parameter.name.endsWith('$'))) return true;
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayWriteString(definition.body, next)) return true;
+                if (definition && (definition.params.some(parameter => parameter.name.endsWith('$')) ||
+                    this.mayWriteString(definition.body, visited))) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayWriteString(value, seen));
+        return Object.keys(node).some(key => key !== 't' && this.mayWriteString(node[key], visited));
     }
     callsRoutine(node) {
         if (!node || typeof node !== 'object') return false;
@@ -4743,32 +4745,32 @@ class Generator {
             this.parser.definitionsByKey.has(routineKey(node))) return true;
         return Object.entries(node).some(([key, value]) => key !== 't' && this.callsRoutine(value));
     }
-    mayTouchMemory(node, seen = new Set(), programOnly = false) {
+    mayTouchMemory(node, visited = new Set(), programOnly = false) {
         // Raw memory writes (indirection, SYS, CALL) could reach any string's
         // storage. Follow user calls conservatively. programOnly: stores and
         // LOCALs of a VDU member (@vdu.l.x%) write renderer memory, never this
         // program's strings.
         if (!node || typeof node !== 'object') return false;
-        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, seen, programOnly));
+        if (Array.isArray(node)) return node.some(value => this.mayTouchMemory(value, visited, programOnly));
         if (programOnly && ['raw-store', 'raw-local'].includes(node.kind) &&
             (node.target?.kind === 'web-vdu-field' || node.target?.kind === 'raw-peek' &&
                 !node.target.base && node.target.address?.kind === 'vdu-address'))
-            return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, seen, programOnly);
+            return this.mayTouchMemory(node.kind === 'raw-store' ? node.value : null, visited, programOnly);
         if (typeof node.kind === 'string' && /indirect|poke|^sys|machine|memory-(?:store|write|assign)/.test(node.kind)) return true;
         // Hosted memory profile 1: indirection stores (? ! | ] $ $$ and op=),
         // LOCAL of an indirection (restored by byte copy at ENDPROC/ENDFN or
         // unwind) and DIM blocks (DIM LOCAL release, heap growth) all write
         // raw bytes that decode back into any variable whose image they touch.
         if (['raw-store', 'raw-local', 'raw-dim'].includes(node.kind) || isRawFileInput(node)) return true;
-        if (['call', 'procedure'].includes(node.kind) && !seen.has(routineKey(node))) {
-            const definition = this.parser.definitionsByKey.get(routineKey(node));
-            if (definition) {
-                const next = new Set(seen);
-                next.add(routineKey(node));
-                if (this.mayTouchMemory(definition.body, next, programOnly)) return true;
+        if (node.kind === 'call' || node.kind === 'procedure') {
+            const key = routineKey(node);
+            if (!visited.has(key)) {
+                visited.add(key);
+                const definition = this.parser.definitionsByKey.get(key);
+                if (definition && this.mayTouchMemory(definition.body, visited, programOnly)) return true;
             }
         }
-        return Object.entries(node).some(([key, value]) => key !== 't' && this.mayTouchMemory(value, seen, programOnly));
+        return Object.keys(node).some(key => key !== 't' && this.mayTouchMemory(node[key], visited, programOnly));
     }
     // restoredFormals: a call whose routine has its own value formal of this
     // name leaves the variable as it found it when it returns. Binding saves
