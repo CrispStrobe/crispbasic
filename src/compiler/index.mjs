@@ -752,36 +752,41 @@ function browserRunOperands(node) {
 }
 const pinFns = {FNdigitalRead: [1, 'cb_pin_read'], FNmillis: [0, 'cb_millis']};
 
+const fixedExpressionTypes = new Map();
+for (const kind of ['string', 'report-string', 'time-string', 'wasm-byte-array-string'])
+    fixedExpressionTypes.set(kind, STRING_RESULT);
+for (const kind of ['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named',
+    'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar',
+    'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call',
+    'json-call', 'hex-pair', 'prng-next', 'graphics-width', 'file-open', 'memory-value', 'sys-address', 'sys-variable',
+    'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset', 'struct-member-address',
+    'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
+    'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address',
+    'wasm-key-queue-pointer', 'web-vdu-resource', 'web-key-expansion-active', 'wasm-low-word', 'wasm-string-address',
+    'array-query', 'struct-array-query', 'guest-call', 'raw-address', 'raw-ptr', 'routine-address', 'indirect-call'])
+    fixedExpressionTypes.set(kind, NUMBER_RESULT);
+
 // INPUT# into an indirection writes raw memory like a raw store.
 const isRawFileInput = node => node.kind === 'file-input' &&
     node.variables.some(variable => variable.kind === 'raw-peek' || variable.kind === 'wasm-byte-array-string');
 // Possible types of a successfully returned value. Zero is the recursive
 // bottom (no result established), not a guess that an FN returns a number.
 function expressionTypes(node, functionTypes = null) {
+    const fixed = fixedExpressionTypes.get(node.kind);
+    if (fixed !== undefined) return fixed;
     // EVAL's result type is the evaluated text's, known only at run time.
     if (node.kind === 'eval') return NUMBER_RESULT | STRING_RESULT;
-    if (['string', 'report-string', 'time-string', 'wasm-byte-array-string'].includes(node.kind) ||
-        (node.kind === 'file-query' && node.op === 'GET$')) return STRING_RESULT;
-    if (['number', 'constant', 'err-code', 'err-line', 'crc16-byte', 'circuit-call', 'circuit-named', 'calendar-days', 'ceildiv-call', 'gcd-call', 'bcd_decode-call', 'isqrt-call', 'popcount16-call', 'search-scalar', 'sort-scalar', 'crc8-byte', 'q8-mul', 'base64-call', 'base64_encode-call', 'hex_encode-call', 'ini-call', 'json-call', 'hex-pair', 'prng-next',
-        'graphics-width', 'file-open', 'file-query', 'memory-value',
-        'sys-address', 'sys-variable', 'vdu-pointer', 'vdu-address', 'struct-size', 'struct-value', 'struct-offset',
-        'struct-member-address', 'wasm-vdu-cursor', 'wasm-array-pointer', 'wasm-static-address', 'wasm-directory-address', 'wasm-accumulator-pair',
-        'web-window-marker', 'web-window-match', 'wasm-array-element-address', 'wasm-routine-text-address', 'wasm-key-queue-pointer',
-        'web-vdu-resource', 'web-key-expansion-active',
-        'wasm-low-word', 'wasm-string-address'].includes(node.kind)) return NUMBER_RESULT;
-    if (node.kind === 'array-query' || node.kind === 'struct-array-query') return NUMBER_RESULT;
-    if (node.kind === 'guest-call') return NUMBER_RESULT;
+    if (node.kind === 'file-query') return node.op === 'GET$' ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'raw-peek' || node.kind === 'guest-peek' || node.kind === 'web-vdu-field' ||
         node.kind === 'wasm-memory-value' || node.kind === 'web-palette-word')
         return node.type >= 128 ? STRING_RESULT : NUMBER_RESULT;
-    if (node.kind === 'raw-address' || node.kind === 'raw-ptr') return NUMBER_RESULT;
-    if (node.kind === 'routine-address' || node.kind === 'indirect-call') return NUMBER_RESULT;
     if (node.kind === 'array-reduce')
         return node.name === 'SUM' && node.variable.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (['builtin', 'variable', 'struct-member', 'graphics-value', 'host-value'].includes(node.kind))
         return node.name.endsWith('$') ? STRING_RESULT : NUMBER_RESULT;
     if (node.kind === 'call') {
-        if (functionTypes?.has(routineKey(node))) return functionTypes.get(routineKey(node));
+        const type = functionTypes?.get(routineKey(node));
+        if (type !== undefined) return type;
         if (Object.hasOwn(pinFns, node.name)) return NUMBER_RESULT;
         // The discovery parse leaves calls unknown. In the final parse an
         // undefined FN retains the generator's existing undefined diagnostic.
