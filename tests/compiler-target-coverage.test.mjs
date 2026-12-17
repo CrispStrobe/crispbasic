@@ -33,3 +33,11 @@ test('all canonical routes compile the same BASIC source through the existing pa
         assert.match(result.c, /CrispBASIC/);
     }
 });
+
+test('native and compact C preserve the octal bytes of BASIC string literals', () => {
+    const text = '\t' + Array.from({length: 224}, (_, index) => String.fromCharCode(index + 32)).join('')
+        .replace(/[\x7f-\x9f]/g, '');
+    const basic = 'PRINT "' + text.replaceAll('"', '""') + '"\n';
+    const encoded = '"' + Array.from(text, character => '\\' + character.charCodeAt(0).toString(8).padStart(3, '0')).join('') + '"';
+    for (const target of ['native', 'cpm8080']) assert.ok(compileSource(basic, {target}).c.includes(encoded), target);
+});

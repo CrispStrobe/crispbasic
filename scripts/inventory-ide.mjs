@@ -403,7 +403,7 @@ for (const r of results) {
     delete r.occurrences;
 }
 
-const sourcePaths = ['scripts/inventory-ide.mjs', 'src/compiler/index.mjs', 'src/detokenize.mjs', 'src/source.mjs',
+const sourcePaths = ['scripts/inventory-ide.mjs', 'src/compiler/index.mjs', 'src/compiler/c-string.mjs', 'src/detokenize.mjs', 'src/source.mjs',
     'ide/upstream.lock.json', 'ide/libraries.lock.json', 'sdl/upstream.lock.json', 'src/compiler-target-catalog.mjs',
     'src/compiler/linkage.mjs', 'src/graphics-protocol.mjs', 'src/library-lock.mjs'];
 const receipt = {schemaVersion: 1, format: 'crispbasic-ide-refusal-inventory',

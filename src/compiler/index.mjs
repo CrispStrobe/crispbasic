@@ -9,6 +9,7 @@ import {chainRuntime, fileGetRuntime, hostStartupRuntime, hostValueRuntime, osPr
     webRunRuntime, webURLRuntime} from './os-runtime.mjs';
 import {prepareSource, SourceError} from '../source.mjs';
 import {compilerPlatform} from './platform.mjs';
+import {cstring} from './c-string.mjs';
 import {COMPILED_APP_HOST_HEADER, nativeAppRuntime, nativeAppEntry, validateNativeAppSource} from './app-host.mjs';
 import runtime, {fileIORuntime, debugRuntime, memoryProfilePrelude, memoryProfileRuntime} from './runtime.mjs';
 import {rawFileInput, rawMemoryRuntime, wasmStructSizeRuntime, wasmStructureViewRuntime, systemStringRuntime,
@@ -4462,11 +4463,6 @@ class Parser {
     }
 }
 
-function cstring(value) {
-    return (
-        '"' + Array.from(value, (ch) => `\\${ch.charCodeAt(0).toString(8).padStart(3, '0')}`).join('') + '"'
-    );
-}
 function literalInteger(expression) {
     if (expression?.kind === 'number' && /^-?\d+$/.test(expression.value))
         return BigInt(expression.value);

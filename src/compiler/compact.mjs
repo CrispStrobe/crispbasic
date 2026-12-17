@@ -3,9 +3,9 @@
 // This consumes CrispBASIC's own parsed syntax tree; it embeds no interpreter
 // and invokes no other language compiler.
 import {compactPlatform} from './compact-platforms.mjs';
+import {cstring} from './c-string.mjs';
 
 const MIN = -2147483648n, MAX = 2147483647n;
-const cstring = value => '"' + Array.from(value, character => `\\${character.charCodeAt(0).toString(8).padStart(3, '0')}`).join('') + '"';
 const literal = value => value === MIN ? 'CB_MIN' : `((cb_int)${value}L)`;
 
 const prelude = (target, lastSourceLine) => {
