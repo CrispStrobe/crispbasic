@@ -579,13 +579,15 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
     // an inline IF whose condition consumes every join. A chain ending in
     // ENDPROC may also join two guard lists immediately before an IF.
     const tokens = [], group = [];
+    const locateRecord = recordLocator(prepared.lines);
     const controls = new Set(['IF', 'THEN', 'ELSE', 'ENDIF', 'CASE', 'OF', 'WHEN',
         'OTHERWISE', 'ENDCASE', 'FOR', 'TO', 'STEP', 'NEXT', 'WHILE', 'ENDWHILE',
         'REPEAT', 'UNTIL', 'EXIT', 'DEF', 'ENDPROC', 'RETURN', 'END', 'QUIT',
         'ERROR', 'LOCAL', 'DATA', 'READ', 'RESTORE', 'INPUT', 'ON', 'GOTO', 'GOSUB']);
     const flush = () => {
-        const marker = group.find(t => t.kind === 'continuation');
-        if (marker) {
+        const markerIndex = group.findIndex(t => t.kind === 'continuation');
+        if (markerIndex !== -1) {
+            const marker = group[markerIndex];
             const exponent = group.find(t => t.incompleteExponent);
             if (exponent)
                 throw new CompileError('a decimal exponent must be complete before a continuation boundary',
@@ -594,13 +596,13 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
             const blockIf = first.kind === 'keyword' && first.value === 'IF' &&
                 last?.kind === 'keyword' && last.value === 'THEN' &&
                 group.at(-1)?.kind === 'eol' &&
-                prepared.lines.find(record => record.line === last.line).text.length ===
+                prepared.lines[locateRecord(last.line)].text.length ===
                     last.column - 1 + last.value.length &&
                 !group.some(t => t.kind === 'operator' && t.value === ':') &&
                 !group.some(t => t.kind === 'keyword' && controls.has(t.value) &&
                     t !== first && t !== last);
             const startsWithIf = first.kind === 'keyword' && first.value === 'IF';
-            const afterMarker = group[group.indexOf(marker) + 1];
+            const afterMarker = group[markerIndex + 1];
             const endprocChain = startsWithIf && last?.kind === 'keyword' && last.value === 'ENDPROC' &&
                 afterMarker.kind === 'keyword' && afterMarker.value === 'IF' &&
                 !group.some(t => (t.kind === 'continuation' && t !== marker) ||
@@ -617,9 +619,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
             // record's CR, and the statement loop then skips every record
             // that begins with the paired backslash. Joining is therefore
             // exact for the admitted statements below.
-            const markers = group.filter(t => t.kind === 'continuation');
-            const elseTail = !blockIf && !inlineIf && !endprocChain && markers.every(m => {
-                const before = group[group.indexOf(m) - 1];
+            const elseTail = !blockIf && !inlineIf && !endprocChain && group.every((t, index) => {
+                if (t.kind !== 'continuation') return true;
+                const before = group[index - 1];
                 return before?.kind === 'keyword' && before.value === 'ELSE';
             });
             const elseTailControl = (t, index) => {
@@ -644,7 +646,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
             // finishes the list through nxt(), which joins records.
             const colon = group.findIndex(t => t.kind === 'operator' && t.value === ':');
             const whenList = !elseTail && first.kind === 'keyword' && first.value === 'WHEN' &&
-                markers.every(m => colon < 0 || group.indexOf(m) < colon);
+                (colon < 0 || !group.some((t, index) => index > colon && t.kind === 'continuation'));
             // A SYS call's arguments and TO join through nxt(). Every SYS is
             // refused by name, so admitting the join only reports that name.
             const sysCall = !elseTail && !whenList && first.kind === 'keyword' && first.value === 'SYS' &&
@@ -683,6 +685,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
                     .map(t => t.basicLine))].map(basicLine => [basicLine, elseTail ? 'a continued ELSE clause'
                         : whenList ? 'a continued WHEN list' : untilJoin ? 'a continued UNTIL condition'
                             : operandJoin ? `a continued ${first.value} statement` : 'a continued SYS statement']);
+            let before, afterIndex = 0;
             for (let index = 0; index < group.length; index++) {
                 const t = group[index];
                 t.continued = true;
@@ -693,9 +696,16 @@ function tokenize(prepared, {dataExpression = false, lowercase = false, startOff
                 if ((inlineIf || endprocChain) && t.line !== first.line) t.continuedInlineIfPart = true;
                 if (endprocChain && t.kind === 'keyword' && (t.value === 'IF' || t === last))
                     t.continuedEndprocChain = marker;
-                if (t.kind !== 'continuation') continue;
-                const before = group.slice(0, index).findLast(t => t.kind !== 'continuation');
-                const after = group.slice(index + 1).find(t => t.kind !== 'continuation');
+                if (t.kind !== 'continuation') {
+                    before = t;
+                    continue;
+                }
+                // Consecutive joins can share the next real token.
+                if (afterIndex <= index) {
+                    afterIndex = index + 1;
+                    while (group[afterIndex]?.kind === 'continuation') afterIndex++;
+                }
+                const after = group[afterIndex];
                 if (before?.kind === 'keyword' && before.value === 'LET')
                     throw new CompileError('LET and its assignment target must begin on the same physical line',
                         t, prepared.filename, 'unsupported-continuation');

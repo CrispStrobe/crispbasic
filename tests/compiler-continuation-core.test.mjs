@@ -113,6 +113,18 @@ test('string contents at continuation boundaries cannot be mistaken for compound
 });
 
 
+test('consecutive continuation markers keep the same neighbouring operands and diagnostics', async t => {
+    const markerOnly = slash + ' ' + slash;
+    const result = await execute(t, source('x%=1+' + slash, markerOnly, markerOnly, slash + '2',
+        'PRINT ;x%', 'END'), 'native-bbcsdl');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '3\r\n');
+
+    assert.throws(() => compileSource(source('10 LET ' + slash, '20 ' + markerOnly, '30 ' + slash + 'x%=1')),
+        error => error.code === 'unsupported-continuation' && error.line === 1 && error.basicLine === 10 &&
+            /LET and its assignment target/.test(error.message));
+});
+
 test('continued DIM structure delimiters fail at the join marker on all targets', () => {
     for (const target of listCompilerTargets()) for (const fixture of structureDelimiterRefusals) {
         assert.throws(() => compileSource(fixture.source, {target: target.id, filename: 'continued-struct.bas'}),
