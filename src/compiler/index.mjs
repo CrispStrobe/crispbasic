@@ -334,7 +334,7 @@ function lexemeAt(pattern, text, index) {
 // lowercase: lex as with *LOWERCASE ON (liston bit 3), where bbeval.c con()
 // also takes a lowercase e as the exponent. Only DATA expressions are lexed
 // so; program text records the literals whose reading the flag would change.
-function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
+function tokenize(prepared, {dataExpression = false, lowercase = false, startOffset = 0, columnOffset = 0} = {}) {
     const result = [], delimiters = [];
     // In DATA, READ evaluates the text with con(), which takes the exponent
     // letter and its sign even without digits (1E is 1.0).
@@ -349,9 +349,9 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
             result.push(...record.assemblyTokens, {kind: 'eol', value: '\n', line, basicLine, column: text.length + 1});
             continue;
         }
-        let i = 0;
+        let i = startOffset;
         const add = (kind, value, column) => {
-            result.push({kind, value, line, basicLine, column: column + 1});
+            result.push({kind, value, line, basicLine, column: columnOffset + column + 1});
             if (kind === 'operator') {
                 if (value === '(' || value === '{') delimiters.push(value);
                 else if (value === ')' && delimiters.at(-1) === '(') delimiters.pop();
@@ -467,7 +467,7 @@ function tokenize(prepared, {dataExpression = false, lowercase = false} = {}) {
                 if (!m)
                     throw new CompileError(
                         'invalid numeric literal',
-                        {line, basicLine, column: start + 1},
+                        {line, basicLine, column: columnOffset + start + 1},
                         prepared.filename,
                         'syntax'
                     );
@@ -4535,6 +4535,8 @@ function hasDeferredDataError(node) {
 // source cursor transitions now; generated C never parses BASIC at run time.
 function dataStates(parser) {
     const records = parser.dataEntries, states = [], indices = new Map();
+    const plainLexed = [], lowercaseLexed = [];
+    const continuations = continuationInfo([]);
     const at = (record, offset = 0, invalid = false) => {
         if (record >= records.length) return -1;
         const key = `${record}:${offset}:${invalid}`;
@@ -4583,15 +4585,33 @@ function dataStates(parser) {
             state.string = text.slice(cursor, end < 0 ? text.length : end);
             state.stringNext = end < 0 ? next(state.record) : at(state.record, end + 1);
         }
-        const column = record.column + state.offset;
+        const prepared = {filename: parser.filename, lines: [{line: record.line, basicLine: record.basicLine, text}]};
         // READ evaluates the item with exprn() each time; while *LOWERCASE ON
         // is in effect con() also reads a lowercase e exponent. When that
         // changes the item, the state has a second reading for the flag.
         const read = lowercase => {
-            const expressionParser = new Parser({filename: parser.filename, lines: [{
-                line: record.line, basicLine: record.basicLine,
-                text: ' '.repeat(column - 1) + text.slice(state.offset)
-            }]}, {dataExpression: true, rejectDataStructures: parser.numericDataRead, lowercase});
+            const cache = lowercase ? lowercaseLexed : plainLexed;
+            const cached = cache[state.record];
+            const start = cached?.starts.get(state.offset);
+            let tokens, lastExponent = -1;
+            if (start !== undefined) {
+                ({tokens, lastExponent} = cached);
+            } else {
+                tokens = tokenize(prepared, {dataExpression: true, lowercase, startOffset: state.offset,
+                    columnOffset: record.column - 1});
+                const starts = state.offset === 0 ? new Map([[0, 0]]) : null;
+                for (const [index, token] of tokens.entries()) {
+                    if (token.lowercaseExponent) lastExponent = index;
+                    if (starts && token.kind === 'operator' && token.value === ',')
+                        starts.set(token.column - record.column + 1, index + 1);
+                }
+                // A comma inside a string token has no entry. If a string
+                // READ can start there, lex afresh from its actual offset.
+                if (starts) cache[state.record] = {tokens, starts, lastExponent};
+            }
+            const expressionParser = new Parser(prepared, {dataExpression: true, rejectDataStructures: parser.numericDataRead,
+                tokens, continuations});
+            expressionParser.i = start ?? 0;
             let expression = null, numericNext;
             try {
                 const parsed = expressionParser.expression();
@@ -4602,7 +4622,7 @@ function dataStates(parser) {
             }
             if (parser.numericDataRead && expressionParser.token.value === '\\')
                 parser.error('numeric DATA line continuation is outside the compiled subset; quote literal string data', expressionParser.token);
-            return {expression, numericNext, differs: expressionParser.tokens.some(t => t.lowercaseExponent)};
+            return {expression, numericNext, differs: lastExponent >= (start ?? 0)};
         };
         const plain = read(false);
         state.expression = plain.expression;

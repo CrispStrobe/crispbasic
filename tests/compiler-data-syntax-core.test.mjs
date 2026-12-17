@@ -24,6 +24,19 @@ async function sanitized(t, source, numericProfile, {preamble = '', harness = ''
     return run;
 }
 
+test('DATA cursors can resume inside quoted text and still reach later numeric fields', async t => {
+    const source = [
+        '*LOWERCASE ON',
+        'DIM v%(1,1) : v%(0,1)=7',
+        'READ a$,b$,n%,m%',
+        'PRINT a$;"|";b$;"|";n%;"|";m%',
+        'END',
+        'DATA prefix "joined,tail", v%(0,1),2e1'
+    ].join('\n');
+    const run = await sanitized(t, source, 'native-bbcsdl');
+    assert.equal(run.stdout.toString('latin1'), 'prefix "joined|tail"|7|20\r\n');
+});
+
 for (const numericProfile of ['native-bbcsdl', 'binary64']) {
     test(`numeric DATA syntax preserves error order and source records under ASan/UBSan: ${numericProfile}`, async t => {
         for (const fixture of dataSyntaxCases) {
