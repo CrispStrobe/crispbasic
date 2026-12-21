@@ -9,6 +9,7 @@ export const BOARD_PROFILE_CASES = Object.freeze([
     {name: '8051', id: 'mcu', file: '8051', out: 8, input: 9, outName: 'P1.0', inputName: 'P1.1', excluded: 64},
     {name: 'stc15', id: 'stc15_mcu', file: 'stc15', out: 44, input: 45, outName: 'P5.4', inputName: 'P5.5', excluded: 32},
     {name: 'stm32', id: 'stm32f030', file: 'stm32', out: 17, input: 0, outName: 'PB1', inputName: 'PA0', excluded: 8},
+    {name: 'stm32g030', id: 'stm32g030', out: 17, input: 0, outName: 'PB1', inputName: 'PA0', excluded: 8},
     {name: 'pico', id: 'pi_pico', file: 'pico', out: 25, input: 2, outName: 'GP25', inputName: 'GP2', excluded: 23},
     {name: 'nano', id: 'arduino_nano', file: 'nano', out: 13, input: 2, outName: 'D13', inputName: 'D2', excluded: 20},
     {name: 'esp8266', id: 'esp8266', file: 'esp8266', out: 12, input: 0, outName: 'GPIO12', inputName: 'GPIO0', excluded: 6},
