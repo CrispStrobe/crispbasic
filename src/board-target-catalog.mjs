@@ -5,9 +5,9 @@ export default {
   "schemaVersion": 1,
   "provenance": {
     "repository": "CrispStrobe/bw-board",
-    "commit": "95d102ff301261c4e9ea559484f46585b528aad5",
+    "commit": "d3bad0e435b3cd442ee2a72fb77357371d478851",
     "path": "src/portable-gpio.js",
-    "blobSha": "da57fb0536f9687fb70bac80c16f7aab35e576bc"
+    "blobSha": "e9e9f8196ae8f21cf447fbfeb039294e73678a5f"
   },
   "profiles": [
     {
@@ -1636,6 +1636,62 @@ export default {
       "nominalVoltage": 3.3,
       "numbering": "16 * port index + bit (A = 0)",
       "help": "PA0–PA7, PA9 and PA10 keep their bit numbers; PB1 uses 17. Boot, reset, crystal and SWD pads are excluded.",
+      "execution": "host-driven-circuit",
+      "hardware": false,
+      "nativeInterpreter": false,
+      "pins": [
+        {
+          "pin": 0,
+          "terminal": "pa0"
+        },
+        {
+          "pin": 1,
+          "terminal": "pa1"
+        },
+        {
+          "pin": 2,
+          "terminal": "pa2"
+        },
+        {
+          "pin": 3,
+          "terminal": "pa3"
+        },
+        {
+          "pin": 4,
+          "terminal": "pa4"
+        },
+        {
+          "pin": 5,
+          "terminal": "pa5"
+        },
+        {
+          "pin": 6,
+          "terminal": "pa6"
+        },
+        {
+          "pin": 7,
+          "terminal": "pa7"
+        },
+        {
+          "pin": 9,
+          "terminal": "pa9"
+        },
+        {
+          "pin": 10,
+          "terminal": "pa10"
+        },
+        {
+          "pin": 17,
+          "terminal": "pb1"
+        }
+      ]
+    },
+    {
+      "kind": "stm32g030",
+      "label": "STM32G030 GPIO interface",
+      "nominalVoltage": 3.3,
+      "numbering": "16 * port index + bit (A = 0)",
+      "help": "On a 3.3 V STM32G030 bench, PA0–PA7, PA9 and PA10 keep their bit numbers; PB1 uses 17. Only declared digital pads are available.",
       "execution": "host-driven-circuit",
       "hardware": false,
       "nativeInterpreter": false,
