@@ -11,6 +11,7 @@ const cases = [
     ['8051', 'mcu', 'P1.0', 8, 'P1.1', 9, 'P8.0'],
     ['stc15', 'stc15_mcu', 'P5.4', 44, 'P5.5', 45, 'P4.0'],
     ['stm32', 'stm32f030', 'PB1', 17, 'PA0', 0, 'PA8'],
+    ['stm32g030', 'stm32g030', 'PB1', 17, 'PA0', 0, 'PA8'],
     ['pico', 'pi_pico', 'GP25', 25, 'GP2', 2, 'GP23'],
     ['rp2040', 'pi_pico', 'GP25', 25, 'GP2', 2, 'GP29'],
     ['nano', 'arduino_nano', 'D13', 13, 'D2', 2, 'A6'],
@@ -21,8 +22,8 @@ const cases = [
 
 test('all canonical profiles and explicit aliases resolve to immutable targets', () => {
     const targets = listBoardTargets();
-    assert.equal(targets.length, 18);
-    assert.equal(new Set(targets.map(target => target.id)).size, 18);
+    assert.equal(targets.length, 19);
+    assert.equal(new Set(targets.map(target => target.id)).size, 19);
     for (const target of targets) {
         assert.equal(resolveBoardTarget(target.id), target);
         for (const alias of target.aliases) assert.equal(resolveBoardTarget(alias.toUpperCase()), target);
