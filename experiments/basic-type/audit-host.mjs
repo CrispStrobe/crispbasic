@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {basename, join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright-core';
 import {validateExternalManifest, classifyCorpusBytes} from '../../scripts/audit-external-corpus.mjs';
 import {createNativeSession} from '../../src/native-session.mjs';
@@ -74,6 +75,8 @@ try {
             const download = await pending;
             const actual = readFileSync(await download.path());
             await download.delete();
+            // Chromium can drop the eleventh download in a one-second burst.
+            await delay(110);
             row.bytes = actual.length;
             row.outputSha256 = hash(actual);
             row.graphicsPreview = await page.locator('#graphics').isVisible();

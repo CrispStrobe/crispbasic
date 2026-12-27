@@ -58,5 +58,16 @@ export function prepareLayout(parsed, refuse) {
         if (text === undefined) refuse(node, 'Unsupported numeric PRINT format');
         return text;
     });
-    return {main, wide, specialized: true};
+    // Field widths and cursor positions are now explicit. A held PRINT can
+    // share its output queue with the next PRINT on the same row, avoiding
+    // a separate statement step for each short fragment.
+    const rows = [];
+    for (const s of main) {
+        const previous = rows.at(-1)?.printLayout;
+        if (!wide && previous?.hold && s.printLayout) {
+            previous.values.push(...s.printLayout.values);
+            previous.hold = s.printLayout.hold;
+        } else rows.push(s);
+    }
+    return {main: rows, wide, specialized: true};
 }

@@ -10,6 +10,15 @@ const root = join(import.meta.dirname, '../..');
 const font = readFileSync(join(root, '.build/basic-type/CrispBASICFont.ttf'));
 const run = createRunner(font);
 const vdu = createRunner(font, {vdu: true});
+
+test('precomputed output packs held PRINT fragments and preserves fields and row breaks', () => {
+    const source = 'PRINT "start";:PRINT 7:PRINT:FOR I=1 TO 12:FOR J=1 TO 22:PRINT ;J;:NEXT:PRINT:NEXT';
+    const layout = createRunner(font, {specialize: true, emitGrid: true})(source);
+    assert.equal(layout.split('↵').length, 14);
+    assert.equal(createRunner(font, {specialize: true})(source),
+        'start         7\n\n' + '12345678910111213141516171819202122\n'.repeat(12));
+});
+
 const fixtures = {
     sequence: '    1    2    4    7   13   24   44   81  149  274\n',
     sets: 'Warm: red/gold\nCool: green/blue\nTogether: red/green/blue/gold\nNo overlap\n',
