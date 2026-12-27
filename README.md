@@ -56,8 +56,8 @@ See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
 **[Run BASIC in a font](https://crispstrobe.github.io/crispbasic/)** ·
-[Word font and worksheet](https://crispstrobe.github.io/crispbasic/#word) ·
-[Offline kit](https://crispstrobe.github.io/crispbasic/CrispBASICFont.zip)
+[Word font and worksheet](experiments/basic-type/README.md#try-it-in-microsoft-word) ·
+[Offline kit](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICFont.zip)
 
 [CrispBASIC Font](experiments/basic-type/README.md) uses the CrispBASIC parser
 to run small multiline programs in a pixel font, with an offline editor

@@ -2,18 +2,40 @@
 
 [Live demo](https://crispstrobe.github.io/crispbasic/) ·
 [Multiline editor](https://crispstrobe.github.io/crispbasic/run.html) ·
-[Offline kit](https://crispstrobe.github.io/crispbasic/CrispBASICFont.zip)
+[Offline kit](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICFont.zip)
 
 CrispBASIC Font runs small BASIC programs during OpenType text layout.
 Type a program, apply the font and see its output. The font uses
 no Moonotype code, font outlines or runtime. The earlier
 [Moonotype adaptation](../font/README.md) remains available separately.
 
+To run the demo offline, unzip the kit and open `index.html` in Chromium.
+The **Microsoft Word** section includes the font, a worksheet and examples.
+
+### Compatibility snapshot
+
+We checked the 91 execution cases at external corpus revision
+`64e4aa67d1ecacaf2d98861adc587adad48c46ba` with the compiler in
+[0067ded0](https://github.com/CrispStrobe/crispbasic/commit/0067ded0).
+These results cover the browser fonts and editor. The Word font has its
+own smaller test suite.
+
+| Mode | Verified cases | What runs |
+| --- | ---: | --- |
+| Standalone font after compilation | 19 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 54 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
+
+For the first two rows we checked the TTF display bytes against the
+interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
+For the interpreter we compared 86 results with saved expectations and five
+with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-audit).
+
 ## Try it in Microsoft Word
 
-1. Install [CrispBASICWord.ttf](https://crispstrobe.github.io/crispbasic/CrispBASICWord.ttf).
+1. Install [CrispBASICWord.ttf](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICWord.ttf).
    Save your work, fully quit Word and reopen it.
-2. Open the [worksheet](https://crispstrobe.github.io/crispbasic/CrispBASIC-Worksheet.docx).
+2. Open the [worksheet](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASIC-Worksheet.docx).
    The first green line should display **42**. Click the empty green line beneath it.
 3. Type `PRINT;9*8`, press Return and type `PRINT;2+3*4`. Word displays
    **72** and **14**. The **BASIC line** paragraph style keeps the font on
@@ -21,7 +43,7 @@ no Moonotype code, font outlines or runtime. The earlier
 
 In your own document, select one line and choose **CrispBASIC Word**.
 Switch back to a regular font to edit the code. Copying as plain text gives
-you the source. The [examples document](https://crispstrobe.github.io/crispbasic/CrispBASIC-Word.docx)
+you the source. The [examples document](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASIC-Word.docx)
 shows the same code in a normal font and the Word font.
 
 Word's font box can shorten both installed names to **CrispBASIC…**.
