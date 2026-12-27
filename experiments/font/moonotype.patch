@@ -1,0 +1,87 @@
+diff --git a/src/build.ts b/src/build.ts
+index d49ebf5..e3ac7d8 100644
+--- a/src/build.ts
++++ b/src/build.ts
+@@ -35 +35 @@ const root = path.resolve(import.meta.dirname, '..');
+-const sourceFile = path.join(root, 'node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff');
++const sourceFile = path.join(root, '../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff');
+@@ -39 +39 @@ const LIGHT: Rgb[] = [[0x0A, 0x72, 0x3C], [0x7A, 0x7F, 0x8C], [0x1D, 0x4E, 0xD8]
+-const DARK: Rgb[] = [[0x8F, 0xD6, 0x94], [0x7D, 0x85, 0x99], [0xF2, 0xD4, 0x7C], [0xFF, 0x8A, 0x80], [0xC9, 0xA6, 0xF5], [0x8F, 0xD6, 0x94], [0xEE, 0x94, 0x64], [0xB8, 0x64, 0x40], [0x7C, 0x45, 0x32], [0x48, 0x2F, 0x29]];
++const DARK: Rgb[] = [[0xFF, 0xCD, 0x83], [0x7D, 0x85, 0x99], [0x7C, 0xF6, 0xC6], [0xFF, 0x8A, 0x80], [0x98, 0xB9, 0xFF], [0xFF, 0xCD, 0x83], [0xEE, 0x94, 0x64], [0xB8, 0x64, 0x40], [0x7C, 0x45, 0x32], [0x48, 0x2F, 0x29]];
+@@ -169 +169 @@ export function buildFont(): MoonotypeFont {
+-		family: 'Moonotype',
++		family: 'CrispBASIC',
+diff --git a/src/lua.ts b/src/lua.ts
+index 0287c5e..bcc4b60 100644
+--- a/src/lua.ts
++++ b/src/lua.ts
+@@ -24,0 +25 @@
++import { basicSyntax } from './basic.ts';
+@@ -190,4 +190,0 @@ const PLAIN_WORDS = ['local', 'then', 'true', 'false', 'nil', 'and', 'or', 'not'
+-/** Arrays have no other keys, and Lua does not say which order `pairs` goes in. */
+-const ALIASES: Record<string, string> = { 'pairs(': 'ipairs(' };
+-const UNNESTED_WORDS = [...PLAIN_WORDS, ...Object.keys(ALIASES)];
+-const UNSUPPORTED_WORDS = ['goto'];
+@@ -195 +192 @@ const SYMBOLS = ['==', '~=', '<=', '>=', '//', '..', '<', '>', '=', '+', '-', '*
+-const ALPHANUMERIC = CHARACTERS.filter(char => /\w/.test(char));
++const ALPHANUMERIC = CHARACTERS.filter(char => /[\w%$]/.test(char));
+@@ -403,0 +401 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
++		'stop',
+@@ -421 +419,3 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-	const wordGlyphs = new Map([...BLOCK_WORDS, ...UNNESTED_WORDS].map((name) => {
++	const undecidedBlocks = new Map([...BLOCK_WORDS, 'eof'].map(word => [word, machine.mark(`undecided ${word}`)]));
++	const basic = basicSyntax(textTokens, undecidedBlocks, identifiers, depths);
++	const wordGlyphs = new Map([...basic.words.keys()].map((name) => {
+@@ -438 +437,0 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-	const undecidedBlocks = new Map([...BLOCK_WORDS, 'eof'].map(word => [word, machine.mark(`undecided ${word}`)]));
+@@ -1322 +1321 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		.filter(char => char !== QUOTES[variant] && char !== '\\')
++		.filter(char => char !== QUOTES[variant])
+@@ -2726 +2725 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		{ when: { TOKEN: 'eof' }, set: { MODE: 'halt' } },
++		{ when: { TOKEN: ['eof', 'stop'] }, set: { MODE: 'halt' } },
+@@ -3877 +3876 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-	const quotes = (['double', 'single'] as const).map((variant) => {
++	const quotes = (['double'] as const).map((variant) => {
+@@ -3891,8 +3889,0 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		...escaped.flatMap(({ variant, lead, glyphs }): Rule[] => {
+-			const others = CHARACTERS.filter(char => !(char in ESCAPES));
+-			const known = glyphs.entries().map(([char, glyph]): [number, number[]] => [plain(char), [glyph]]).toArray();
+-			return [
+-				{ back: [[lead]], input: [known.map(([glyph]) => glyph)], actions: [[0, replace(`escape in ${variant}`, known)]] },
+-				{ back: [[lead]], input: [everyPlain], actions: [[0, replace(`wrong escape in ${variant}`, others.map(char => [plain(char), [unsupported, variantOf(variant, char)]]))]] },
+-			];
+-		}),
+@@ -3909,2 +3900,3 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		{ input: [[plain('-')]], ahead: [[plain('-')], [plain('[')], [plain('[')]], actions: [[0, toBlock]] },
+-		{ input: [[plain('-')]], ahead: [[plain('-')]], actions: [[0, toComment]] },
++		{ back: [ALPHANUMERIC.map(plain)], input: [[plain('R')]], actions: [] },
++		{ input: [[plain('R')]], ahead: [[plain('E')], [plain('M')], ALPHANUMERIC.map(plain)], actions: [] },
++		{ input: [[plain('R')]], ahead: [[plain('E')], [plain('M')]], actions: [[0, toComment]] },
+@@ -3948,4 +3939,0 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-	const wordMarks = new Map([
+-		...BLOCK_WORDS.map((word): [string, number] => [word, undecidedBlocks.get(word)!]),
+-		...UNNESTED_WORDS.map((word): [string, number] => [word, textToken(ALIASES[word] ?? word)]),
+-	]);
+@@ -3964 +3952 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		...wordMarks.entries().map(([word, mark]): Rule => {
++		...basic.words.entries().map(([word, marks]): Rule => {
+@@ -3967,2 +3955,2 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-				ahead: word.endsWith('(') ? [] : [wordEnd],
+-				actions: foldInto(word, [mark, wordGlyphs.get(word)!]),
++				ahead: /[A-Z]$/.test(word) ? [wordEnd] : [],
++				actions: foldInto(word, [...marks, wordGlyphs.get(word)!]),
+@@ -3971,3 +3958,0 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		...UNSUPPORTED_WORDS.map((word): Rule => {
+-			return { input: [...word].map(char => [plain(char)]), ahead: [wordEnd], actions: [[0, reject]] };
+-		}),
+@@ -3976 +3961 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-		...SYMBOLS.map((symbol): Rule => {
++		...basic.symbols.entries().map(([symbol, mark]): Rule => {
+@@ -3978 +3963 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
+-			return { input: [...symbol].map(char => [plain(char)]), actions: [[0, replace(`symbol ${symbol}`, [[first, [textToken(symbol), first]]])]] };
++			return { input: [...symbol].map(char => [plain(char)]), actions: [[0, replace(`symbol ${symbol}`, [[first, [mark, first]]])]] };
+@@ -4694,0 +4680 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
++		...basic.beforeBlocks,
+@@ -4702,0 +4689 @@ export function buildLua(baseGlyphs: number, characters: Map<string, number>): P
++		...basic.afterNames,

@@ -1,0 +1,4 @@
+10 FOR I=1 TO 8
+20 PRINT ;I;" x ";I;" = ";I*I
+30 NEXT I
+40 END

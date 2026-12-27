@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import {hostedPlugin} from './hosted-build.mjs';
+import {build} from 'esbuild';
+import {copyFileSync, cpSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+process.chdir(import.meta.dirname);
+const dist = '../../.build/basic-type';
+const hb = fileURLToPath(import.meta.resolve('harfbuzzjs'));
+const {outputFiles} = await build({
+    entryPoints: ['editor.mjs'], bundle: true, format: 'esm', platform: 'browser',
+    write: false, minify: true, external: ['module'],
+    loader: {'.bas': 'text', '.ttf': 'binary', '.wasm': 'binary'},
+    // Pass the bundled shaper to Emscripten so file:// works without fetch.
+    plugins: [hostedPlugin, {
+        name: 'offline-harfbuzz',
+        setup(builder) {
+            builder.onLoad({filter: /index\.mjs$/}, ({path}) => {
+                if (path !== hb) return;
+                const src = readFileSync(path, 'utf8');
+                const init = 'init(await createHarfBuzz());';
+                if (!src.includes(init)) throw new Error('Review harfbuzzjs initialization');
+                return {contents: `import wasmBinary from './harfbuzz.wasm';\n`
+                    + src.replace(init, 'init(await createHarfBuzz({wasmBinary}));')};
+            });
+        }
+    }]
+});
+const template = readFileSync('run.html', 'utf8');
+writeFileSync(join(dist, 'run.html'), template.replace('/* bundle */', () => outputFiles[0].text));
+copyFileSync(join(dirname(hb), '../LICENSE'), join(dist, 'harfbuzzjs-LICENSE.txt'));
+copyFileSync('HarfBuzz-LICENSE.txt', join(dist, 'HarfBuzz-LICENSE.txt'));
+for (const name of ['index.html', 'standalone.html']) copyFileSync(name, join(dist, name));
+cpSync('examples', join(dist, 'examples'), {recursive: true});
+copyFileSync('../../native/BBCSDL-LICENSE.txt', join(dist, 'BBCSDL-LICENSE.txt'));
+cpSync('../../wasm/licenses', join(dist, 'wasm-licenses'), {recursive: true});

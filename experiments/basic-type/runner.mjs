@@ -1,0 +1,408 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import {lowerGrid} from './lower.mjs';
+import {booleanFields} from './boolean-fields.mjs';
+import {compileWide, isWide} from './wide.mjs';
+import * as hb from 'harfbuzzjs';
+import {parseCompilerSource} from '../../src/compiler/index.mjs';
+import {formatFields, printItems} from './print.mjs';
+import {fieldLoops, combineFields} from './fixed-fields.mjs';
+import {prepareLayout} from './prepare.mjs';
+import target from './target.json' with {type: 'json'};
+
+const {registers, separator, maxValue, comparisons, ifDepth, rows, columns} = target;
+
+// The ordinary compiler preserves runtime arithmetic and control flow.
+// Static specialization is requested separately and labelled in every host.
+export function compileGrid(source, filename = 'main.bas', {specialize = false} = {}) {
+    const parsed = parseCompilerSource(source, {filename});
+    let lowered;
+    if (specialize) lowered = prepareLayout(parsed, refuse);
+    else {
+        const booleanLayout = !isWide(source) && booleanFields(parsed.main, parsed.parser.definitions, columns);
+        if (booleanLayout) lowered = {main: booleanLayout};
+        else lowered = lowerGrid(parsed.main, parsed.parser.definitions, filename, isWide(source));
+        if (!booleanLayout) {
+            const fields = fieldLoops(lowered.main, refuse);
+            lowered.main = formatFields(fields, refuse);
+            if (fields.some(s => s.variable?.name === '@%'))
+                lowered.main = combineFields(lowered.main);
+        }
+    }
+    const {main, wide, textSpecialized, specialized} = lowered;
+    if (wide) return {...compileWide(main, filename), textSpecialized, specialized};
+    const names = new Map();
+    const counters = new Set();
+    let initialized = new Set();
+    let needsScreen = false;
+    const lines = [];
+    const instructions = [];
+    function refuse(node, message) {
+        const {line = 1, column = 1} = node?.t ?? {};
+        const error = new Error([filename, line, column].join(':') + ': ' + message);
+        error.construct = [node?.kind, node?.op ?? (node?.kind === 'builtin' ? node.name : '')].filter(Boolean).join(' ');
+        throw error;
+    }
+    function emit(text, line) {
+        lines.push(line);
+        instructions.push(text);
+    }
+    function slot(variable, define = false) {
+        const {name, indices} = variable;
+        if (indices || (typeof name !== 'symbol' && !/^[a-zA-Z_][a-zA-Z_0-9]*%?$/.test(name)))
+            refuse(variable, 'CrispBASIC Font requires a scalar numeric variable');
+        if (define) initialized.add(name);
+        else if (!initialized.has(name)) refuse(variable, `Assign ${name} before using it`);
+        if (!names.has(name)) {
+            if (names.size === registers.length) refuse(variable, 'CrispBASIC Font has ten registers');
+            names.set(name, registers[names.size]);
+        }
+        return names.get(name);
+    }
+
+    // Reserve variables from the left and scratch registers from the right.
+    // Materialize nested operations to preserve the parser's precedence.
+    let scratch, statementDepth = 0;
+    function temporary(node, message) {
+        if (scratch <= names.size) refuse(node, message);
+        return registers[--scratch];
+    }
+    function divide(node) {
+        const quotient = node.op === 'DIV', divisor = Number(node.right.value);
+        const dividend = expression(node.left, true);
+        if (!divisor) {
+            emit('ERR', node.t.line);
+            return '0';
+        }
+        if (divisor === 1) return quotient ? dividend : '0';
+        if (statementDepth >= ifDepth) refuse(node, 'No spare IF level for integer division');
+        const remainder = temporary(node, 'No spare register for the remainder');
+        const result = quotient ? temporary(node, 'No spare register for the quotient') : remainder;
+        const put = text => emit(text, node.t.line);
+        put(remainder + '=' + dividend);
+        if (quotient) put(result + '=0');
+        // Consume one quotient bit per branch, starting at the highest
+        // usable bit. Each subtraction and addition fits in one byte.
+        const weights = [];
+        for (let weight = 1; weight * divisor <= maxValue; weight *= 2) weights.push(weight);
+        for (const weight of weights.reverse()) {
+            const multiple = weight * divisor;
+            put('IF ' + remainder + '>=' + multiple + ' THEN');
+            put(remainder + '=' + remainder + '-' + multiple);
+            if (quotient) put(result + '=' + result + '+' + weight);
+            put('ENDIF');
+        }
+        return result;
+    }
+    function stringSlot(v) {
+        if (!initialized.has(v.name)) refuse(v, 'Assign ' + v.name + ' before using it');
+        return 'A$';
+    }
+    function writeString(s) {
+        let v = s.value;
+        const append = v.kind === 'binary' && v.op === '+' && v.left.kind === 'runtime-string';
+        if (append) {
+            stringSlot(v.left);
+            v = v.right;
+        }
+        let prefix = append ? 'A$+=' : 'A$=';
+        if (v.kind === 'builtin' && v.name === 'CHR$') {
+            emit(prefix + 'CHR$' + expression(v.args[0]), s.t.line);
+        } else if (v.kind === 'string') {
+            if (/[^ -~]/.test(v.value)) refuse(v, 'Use printable ASCII');
+            if (!append && !v.value) emit('A$=""', s.t.line);
+            for (const ch of v.value) {
+                emit(prefix + (ch === '"' ? 'CHR$34' : '"' + ch + '"'), s.t.line);
+                prefix = 'A$+=';
+            }
+        } else refuse(s, 'Runtime strings support setting or appending printable text and CHR$');
+        initialized.add(s.variable.name);
+    }
+    function expression(node, nested = false) {
+        if (node.kind === 'builtin' && node.name === 'LEN' && node.args[0]?.kind === 'runtime-string')
+            return 'LEN(' + stringSlot(node.args[0]) + ')';
+        if (node.kind === 'variable') return slot(node);
+        if (node.kind === 'number' && /^\d+$/.test(node.value) && Number(node.value) <= maxValue)
+            return String(Number(node.value));
+        if (node.kind === 'binary' && ['DIV', 'MOD'].includes(node.op) && node.right.kind === 'number' &&
+            /^\d+$/.test(node.right.value) && Number(node.right.value) <= maxValue)
+            return divide(node);
+        // Reuse a computed base for each factor. Multiplication and
+        // overflow checks still execute in the font.
+        if (node.kind === 'binary' && node.op === '^' && node.right.kind === 'number' &&
+            /^[1-8]$/.test(node.right.value)) {
+            const base = expression(node.left, true);
+            let power = base;
+            for (let i = 1; i < +node.right.value; i++) {
+                power += '*' + base;
+                if (!nested && i === +node.right.value - 1) break;
+                const temp = temporary(node, 'No spare register for this power');
+                emit(temp + '=' + power, node.t.line);
+                power = temp;
+            }
+            return power;
+        }
+        if (node.kind !== 'binary' || !['+', '-', '*'].includes(node.op))
+            refuse(node, `CrispBASIC Font accepts integers 0–${maxValue}, variables and +, - or *`);
+        const text = expression(node.left, true) + node.op + expression(node.right, true);
+        if (!nested) return text;
+        const temp = temporary(node, 'No spare register for this expression');
+        emit(temp + '=' + text, node.t.line);
+        return temp;
+    }
+
+    function branch(s, condition, yes, no, depth) {
+        if (depth >= ifDepth) refuse(s, `CrispBASIC Font supports ${ifDepth} nested IF levels`);
+        const test = condition.kind === 'binary' && Object.hasOwn(comparisons, condition.op)
+            ? expression(condition.left, true) + condition.op + expression(condition.right, true)
+            : expression(condition, true) + '<>0';
+        emit('IF ' + test + ' THEN', s.t.line);
+        const before = new Set(initialized);
+        statements(yes, depth + 1);
+        const thenAssigned = initialized;
+        initialized = before;
+        if (no.length) {
+            emit('ELSE', s.t.line);
+            statements(no, depth + 1);
+        }
+        // Both paths share the register map, but only names assigned along
+        // both paths can be read after the join.
+        for (const name of initialized) if (!thenAssigned.has(name)) initialized.delete(name);
+        emit('ENDIF', s.t.line);
+    }
+
+    function statements(body, depth = 0) {
+        for (const s of body) {
+            scratch = registers.length;
+            statementDepth = depth;
+            switch (s.kind) {
+            case 'noop': break;
+            case 'assign': {
+                if (s.op !== '=') refuse(s, 'CrispBASIC Font assignments use =');
+                if (s.variable.kind === 'runtime-string') {
+                    writeString(s);
+                    break;
+                }
+                const value = expression(s.value);
+                emit(slot(s.variable, true) + '=' + value, s.t.line);
+                break;
+            }
+            case 'if':
+                branch(s, s.condition, s.yes, s.no, depth);
+                break;
+            case 'inline-if': {
+                const [[guard, ...yes], ...rest] = s.clauses;
+                const no = rest[0]?.[0]?.kind === 'inline-if-guard'
+                    ? [{...s, clauses: rest}] : rest[0] ?? [];
+                branch(s, guard.condition, yes, no, depth);
+                break;
+            }
+            case 'error':
+                // Reaching an explicit error must stop the font. The bad
+                // token deliberately triggers its ordinary error path.
+                if (!depth || s.code.kind !== 'number' || s.value?.kind !== 'string') refuse(s, 'Unsupported ERROR');
+                emit('ERR', s.t.line);
+                break;
+            case 'vdu-bytes':
+                if (s.bytes.length !== 1 || s.bytes[0] !== 12) refuse(s, 'CrispBASIC Font supports CLS');
+                // Clearing a fresh screen has no effect on glyph placement.
+                // Keep the command for exact VDU output.
+                if (instructions.length) needsScreen = true;
+                emit('CLS', s.t.line);
+                break;
+            case 'print': {
+                const {values, hold} = printItems(s, refuse);
+                const items = values.map(item => {
+                    if (item.kind === 'tab') {
+                        if (item.args.length !== 2) refuse(s, 'Use TAB(column,row)');
+                        needsScreen = true;
+                        return 'TAB ' + item.args.map(arg => expression(arg, true)).join(',');
+                    }
+                    if (item.kind !== 'value') refuse(s, 'Separate PRINT items with semicolons');
+                    if (item.value.kind === 'runtime-string') return stringSlot(item.value);
+                    if (item.value.kind === 'builtin' && item.value.name === 'CHR$')
+                        return 'CHR$' + expression(item.value.args[0]);
+                    if (item.value.kind !== 'string') return (item.field ? ',' : '') + expression(item.value);
+                    if (/[^ -~]/.test(item.value.value))
+                        refuse(item.value, 'Use printable ASCII');
+                    return item.value.value.split('"').map(part => part ? '"' + part + '"' : '')
+                        .join(';CHR$34;').replace(/^;|;$/g, '');
+                }).filter(Boolean);
+                // Empty literals leave no glyphs. Only a source-level trailing
+                // semicolon should suppress the newline in PRINT "abc";"".
+                emit('PRINT ' + items.join(';') + (hold ? ';' : ''), s.t.line);
+                break;
+            }
+            case 'for': {
+                if (s.step.kind !== 'number' || s.step.value !== '1') refuse(s, 'CrispBASIC Font supports STEP 1');
+                if (s.end.kind === 'number' && Number(s.end.value) === maxValue)
+                    refuse(s.end, 'The counter must fit after NEXT increments it');
+                const start = expression(s.start, true);
+                const end = expression(s.end, true);
+                const counter = slot(s.variable, true);
+                if (counters.has(counter)) refuse(s, 'Use a different counter for each active loop');
+                counters.add(counter);
+                emit(`FOR ${counter}=${start} TO ${end}`, s.t.line);
+                statements(s.body, depth);
+                counters.delete(counter);
+                emit('NEXT ' + counter, s.nextLine);
+                break;
+            }
+            case 'end': emit('END', s.t.line); break;
+            default: refuse(s, `Unsupported font statement (${s.kind})`);
+            }
+        }
+    }
+    statements(main);
+    return {program: instructions.join(separator), lines, filename, needsScreen, textSpecialized, specialized};
+}
+
+// The grun feature shares the standalone font's execution lookups. Its
+// status glyph remains in the buffer, separating output from machine state.
+const features = [new hb.Feature('calt', 0), new hb.Feature('grun', 1)];
+const {steps, maxBatches, stateBase} = target;
+
+export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimit = maxBatches, specialize = false, onCompile} = {}) {
+    if (!Number.isInteger(batchLimit) || batchLimit < 1 || batchLimit > maxBatches)
+        throw new RangeError(`Batch limit must be between 1 and ${maxBatches}`);
+    const font = new hb.Font(new hb.Face(new hb.Blob(Uint8Array.from(bytes).buffer)));
+    function shape(program, state) {
+        const buffer = new hb.Buffer();
+        if (state) buffer.addCodePoints(state);
+        else buffer.addText(program);
+        buffer.guessSegmentProperties();
+        // Preflight a font export using the same single calt run as a
+        // standalone renderer, independent of the runner's batch size.
+        hb.shape(font, buffer, emitGrid ? [] : features);
+        return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance}) =>
+            ({id: codepoint, name: font.glyphName(codepoint), xAdvance}));
+    }
+
+    // Each next() runs exactly one shaping pass. Yield between passes so
+    // the editor can accept Stop and edits without sharing mutable state.
+    return function* execute(source, filename) {
+        const {program, lines, wide, needsScreen, filename: file} = compileGrid(source, filename, {specialize});
+        onCompile?.(!!wide);
+        if (emitGrid && needsScreen)
+            throw new Error('Mid-program CLS and TAB need the runner. Use Copy in the output pane for this program.');
+        if (!program) return vdu ? new Uint8Array() : '';
+        const output = [];
+        let state;
+        for (let batch = 1; ; batch++) {
+            const glyphs = shape(program, state);
+            if (wide && glyphs.some(g => g.name === 'wideError')) {
+                // A fused count instruction includes the matching NEXT.
+                let pc = 0;
+                for (const {name} of glyphs) {
+                    if (name.startsWith('pc')) break;
+                    if (name.startsWith('opCount')) pc += 2;
+                    else if (name.startsWith('op') || name === 'wideFrame' || name === 'wideInner' || name === 'wideDead') pc++;
+                }
+                throw new Error(`${file}:${lines[pc] ?? 1}: WIDE arithmetic outside ±${target.wideMax} or invalid instruction`);
+            }
+            const failed = glyphs.findIndex(g => g.name === 'fail');
+            if (failed >= 0) {
+                const pc = glyphs.slice(0, failed).filter(g => ['dEol', 'anchor'].includes(g.name)).length;
+                throw new Error(`${file}:${lines[pc]}: arithmetic outside 0–${maxValue}, invalid cursor or invalid instruction`);
+            }
+            const marker = glyphs.findIndex(g => g.name === 'tail' || g.name === 'busy' || g.name === 'wideBusy');
+            if (emitGrid && marker < 0)
+                throw new Error(`${file}: standalone font could not finish within ${wide ? target.wideSteps : target.standaloneSteps} steps or shaping limits`);
+            if (marker < 0 && wide)
+                throw new Error(`${file}: WIDE reached the text shaper's work limit`);
+            if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
+            decodeVDU(glyphs.slice(0, marker), output);
+            if (glyphs[marker].name === 'tail') {
+                if (vdu && !emitGrid) return Uint8Array.from(output);
+                const text = screenText(output);
+                if (vdu) return Uint8Array.from(output);
+                return emitGrid ? program : text;
+            }
+            if (batch >= batchLimit)
+                throw new Error(`${file}: CrispBASIC Font exceeded ${batchLimit * steps} steps`);
+
+            // The font reopens its output queue at stateBase. Carry only
+            // the untouched glyph suffix, including partially drained PRINTs.
+            state = [wide ? stateBase + font.glyphFromName('wideResume') : stateBase];
+            for (let i = marker + 1; i < glyphs.length; i++) {
+                const id = glyphs[i].id;
+                if (font.nominalGlyph(stateBase + id) !== id)
+                    throw new Error('CrispBASIC Font returned an invalid continuation');
+                state.push(stateBase + id);
+            }
+            yield batch * steps;
+        }
+    };
+}
+
+export function createRunner(bytes, options) {
+    const execute = createExecution(bytes, options);
+    return (source, filename) => {
+        const session = execute(source, filename);
+        let result;
+        do result = session.next(); while (!result.done);
+        return result.value;
+    };
+}
+
+// Keep the same byte stream as the native text VDU. In particular, TAB
+// coordinates are bytes, even when they happen to be control characters.
+function decodeVDU(glyphs, bytes) {
+    let row = 0, column = 0;
+    for (const {name, xAdvance} of glyphs) {
+        const cell = /^R(\d+)C(\d+)$/.exec(name);
+        const cursor = /^paper([XY])(\d+)$/.exec(name);
+        if (cell) {
+            if (+cell[1] !== (row < rows ? row : 0) || xAdvance !== 600)
+                throw new Error('Invalid character position');
+            bytes.push(+cell[2]);
+            column++;
+        } else if (/^cr\d+$/.test(name)) {
+            if (xAdvance !== -600 * Math.min(columns, column))
+                throw new Error('Invalid carriage return');
+            bytes.push(13, 10);
+            row++;
+            column = 0;
+        } else if (cursor) {
+            if (cursor[1] === 'X') bytes.push(31);
+            bytes.push(+cursor[2]);
+        } else if (name === 'paperCls') {
+            bytes.push(12);
+        } else {
+            throw new Error('Incomplete CrispBASIC Font output');
+        }
+    }
+}
+
+// Replay only the text controls emitted by CrispBASIC Font. Overwriting a cell leaves
+// the rest of the line intact, including spaces printed by the program.
+export function screenText(bytes) {
+    const screen = [];
+    let x = 0, y = 0;
+    for (let i = 0; i < bytes.length; i++) {
+        const value = bytes[i];
+        switch (value) {
+        case 31:
+            x = bytes[++i];
+            y = bytes[++i];
+            break;
+        case 12:
+            screen.length = 0;
+            x = y = 0;
+            break;
+        case 13:
+            x = 0;
+            break;
+        case 10:
+            if (++y > rows) throw new Error('Screen overflow');
+            screen[y] ??= '';
+            break;
+        default: {
+            if (y >= rows || x >= columns) throw new Error(`Output exceeds the ${columns} × ${rows} screen`);
+            const line = (screen[y] ?? '').padEnd(x);
+            screen[y] = line.slice(0, x) + String.fromCharCode(value) + line.slice(x + 1);
+            x++;
+        }
+        }
+    }
+    return screen.join('\n');
+}

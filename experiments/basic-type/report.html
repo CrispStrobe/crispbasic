@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>CrispBASIC · BBC BASIC corpus</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 4vw 80px;max-width:1320px;font:15px/1.5 system-ui,sans-serif;color:#142f29;background:#f3f5ec}
+header,nav,.stats,.pager{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.05em}
+h2{font-size:19px;margin:0 0 8px}h3{font-size:16px}
+small,.meta{color:#53675d}
+code,pre{font:14px/1.5 Menlo,monospace}
+button,select,input{font:inherit;padding:8px 12px;color:inherit;background:#fff;border:1px solid #bac8bb;border-radius:6px;max-width:100%}
+button,summary,select{cursor:pointer}
+button:hover,select:hover{border-color:#20725f}
+button:disabled{opacity:.5;cursor:default}
+input{min-width:0;flex:1 1 17em}
+.stats{margin:12px 0 24px;background:#12362c;color:#f6fff5;padding:20px;border-radius:10px}
+.stats div{flex:1 1 128px}
+strong{display:block;color:#a9efb6;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+#interpreter-stats{background:#243c56;color:#f4f8ff}
+#interpreter-stats strong{color:#bde2ff}
+#layout-stats{background:#4b3329;color:#fff9f3}
+#layout-stats strong{color:#ffd7a3}
+#interpreter-section .meta,#layout-section .meta{margin:0}
+#bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:7px;margin-bottom:26px}
+#bars button{display:flex;justify-content:space-between;text-align:left;gap:10px;border:0;border-left:3px solid #30856b;border-radius:0;font-size:14px}
+#bars button:hover{text-decoration:underline}
+#bars b{font-variant-numeric:tabular-nums}
+.pager{margin:12px 0}#found{margin-right:auto}
+details{border-bottom:1px solid #cbd6c9;background:#fff;padding:12px}
+details[open]{background:#e5eee4}
+summary{overflow-wrap:anywhere}
+summary b{display:inline-block;width:110px;font-size:13px;font-weight:600}
+summary small{display:block;margin-left:126px}
+.ok{color:#197049}
+p,pre{overflow-wrap:anywhere}
+pre{overflow:auto;background:#102e24;color:#b1ffb6;padding:14px}
+.outcome{margin-top:16px}
+.outcome h3,.outcome p{margin:4px 0}
+.outcome code{overflow-wrap:anywhere;user-select:all}
+@media(max-width:600px){summary small{margin-left:0}summary b{display:block}}
+</style>
+<header><h1>CrispBASIC · Corpus audit</h1><code id="version"></code></header>
+<section id="interpreter-section" hidden aria-labelledby="interpreter-heading">
+    <h2 id="interpreter-heading">Interpreter (WASM)</h2>
+    <p id="interpreter-cohort" class="meta"></p>
+    <div id="interpreter-stats" class="stats"></div>
+</section>
+<section id="layout-section" hidden aria-labelledby="layout-heading">
+    <h2 id="layout-heading">Precomputed layout</h2>
+    <p class="meta">The host computes BASIC operations and resolves control flow ahead of time. Only PRINT formatting and display remain for the font.</p>
+    <p id="layout-cohort" class="meta"></p>
+    <div id="layout-stats" class="stats"></div>
+</section>
+<h2 id="font-heading">CrispBASIC Font</h2>
+<p class="meta">Standalone counts compiled programs that finished in a single font layout. Some use text resolved by the compiler. Pixel checks compare the rendered WOFF2 with reference text in Chromium.</p>
+<nav><select id="group" aria-label="Font cohort"><option value="all">All candidates</option><option value="curated">Curated scripts</option></select>
+<select id="stage" aria-label="Font outcome"><option value="">All font outcomes</option><option value="completed">Completed</option><option value="Standalone">Standalone</option><option value="Runner">Runner only</option><option value="text">Text resolved at compile time</option><option value="encoding">Encoding</option><option value="parser">Front end</option><option value="lowering">Font compiler</option><option value="runtime">Runtime</option><option value="empty">Empty</option><option value="gained">New completions</option><option value="lost">Lost completions</option></select>
+<select id="interpreter-result" aria-label="Interpreter result" hidden><option value="">All interpreter results</option><option value="matched">Matched output bytes</option><option value="manifest">Matched manifest bytes</option><option value="native">Matched native bytes</option><option value="mismatch">Output bytes differed</option><option value="incomplete">Did not complete</option><option value="unverified">No byte comparison</option></select>
+<select id="layout-result" aria-label="Precomputed layout result" hidden><option value="">All layout results</option><option value="attempted">Precomputed layout attempted</option><option value="vdu">Exact VDU match</option><option value="pixels">Verified WOFF2 pixels</option><option value="different">Different VDU bytes or pixels</option><option value="incomplete">Layout did not finish</option><option value="unverified">Layout had no byte comparison</option></select>
+<input type="search" id="query" placeholder="Search path, construct or error" aria-label="Search diagnostics">
+<button id="reset">Reset</button></nav>
+<section id="stats" class="stats" aria-labelledby="font-heading"></section>
+<h3>Most common first font diagnostics</h3><section id="bars"></section>
+<nav class="pager"><span id="found" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></nav>
+<main></main>
+<script type="application/json" id="data">/* data */</script>
+<script>
+const byId = id => document.getElementById(id);
+const {rows, revision, chromium, compared, hosted, hostedChromium, specialized, layoutChromium} = JSON.parse(byId('data').textContent);
+byId('version').textContent = revision.slice(0, 10) + (chromium ? ' · Font Chromium ' + chromium : '');
+const group = byId('group'), stage = byId('stage'), query = byId('query'), interpreterResult = byId('interpreter-result');
+const layoutResult = byId('layout-result');
+const defaultCohort = hosted ? 'curated' : 'all';
+group.value = defaultCohort;
+if (!compared) for (const option of [...stage.options].slice(-2)) option.remove();
+function element(tag, text, parent) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+}
+function stat(parent, label, value) {
+    const cell = element('div', '', parent);
+    element('strong', value.toLocaleString('en-US'), cell);
+    cell.append(label);
+}
+const matched = result => result === 'manifest' || result === 'native';
+const resultLabel = {manifest: 'Matched manifest bytes', native: 'Matched native bytes', mismatch: 'Output bytes differed',
+    incomplete: 'Did not complete', unverified: 'No byte comparison'};
+const layoutStage = {'specialized-compile-error': 'Compilation failed', 'specialized-shape-error': 'Layout failed',
+    'specialized-empty': 'Empty layout', 'specialized-shaped': 'Layout finished'};
+const layoutFilters = {
+    attempted: () => true,
+    vdu: row => row.vduMatch === true,
+    pixels: row => row.vduMatch === true && row.pixelsMatch === true,
+    different: row => row.vduMatch === false || row.pixelsMatch === false,
+    incomplete: row => row.stage !== 'specialized-shaped',
+    unverified: row => row.stage === 'specialized-shaped' && row.vduMatch === undefined
+};
+if (hosted) {
+    byId('interpreter-section').hidden = interpreterResult.hidden = false;
+    byId('interpreter-cohort').textContent = 'Curated scripts in the offline editor' + (hostedChromium ? ' · Chromium ' + hostedChromium : '');
+    const audited = rows.flatMap(row => row.interpreter ? [row.interpreter] : []);
+    const stats = byId('interpreter-stats');
+    stat(stats, 'Matched output bytes', audited.filter(row => matched(row.result)).length + '/' + audited.length);
+    stat(stats, 'Completed', audited.filter(row => row.result !== 'incomplete').length);
+    for (const [result, label] of Object.entries(resultLabel)) {
+        const total = audited.filter(row => row.result === result).length;
+        if (matched(result) || total) stat(stats, label, total);
+    }
+}
+if (specialized) {
+    byId('layout-section').hidden = layoutResult.hidden = false;
+    byId('layout-cohort').textContent = 'Curated scripts that failed ordinary font compilation' +
+        (layoutChromium ? ' · WOFF2 checked in Chromium ' + layoutChromium + ' with JavaScript disabled' : '');
+    const audited = rows.flatMap(row => row.layout ? [row.layout] : []);
+    const stats = byId('layout-stats');
+    const pixelsChecked = audited.filter(row => row.pixelsMatch !== undefined).length;
+    stat(stats, 'Layouts attempted', audited.length);
+    stat(stats, 'Standalone layouts finished', audited.filter(row => row.stage === 'specialized-shaped').length);
+    stat(stats, 'Exact VDU matches', audited.filter(layoutFilters.vdu).length);
+    stat(stats, 'Verified WOFF2 pixels', audited.filter(layoutFilters.pixels).length + '/' + pixelsChecked);
+}
+function showHashes(row, parent) {
+    for (const [label, hash] of [['Output SHA-256', row.outputSha256], ['Expected SHA-256', row.expectedSha256]]) {
+        if (hash) element('code', hash, element('p', label + ' ', parent));
+    }
+}
+function showInterpreter(row, parent) {
+    const outcome = element('section', '', parent);
+    outcome.className = 'outcome';
+    element('h3', 'Interpreter (WASM)', outcome);
+    element('p', resultLabel[row.result] + (row.reference && !matched(row.result) ? ' · ' + row.reference + ' reference' : '') +
+        (row.bytes === undefined ? '' : ' · ' + row.bytes.toLocaleString('en-US') + ' output bytes'), outcome);
+    if (row.status) element('p', row.status, outcome);
+    if (row.graphicsPreview) element('p', 'Graphics preview shown', outcome);
+    showHashes(row, outcome);
+}
+function showLayout(row, parent) {
+    const outcome = element('section', '', parent);
+    outcome.className = 'outcome';
+    element('h3', 'Precomputed layout', outcome);
+    element('p', layoutStage[row.stage], outcome);
+    if (row.error) element('p', row.error, outcome);
+    if (row.vduMatch !== undefined)
+        element('p', row.vduMatch ? 'Exact VDU match with the hosted interpreter' : 'VDU bytes differed from the hosted interpreter', outcome);
+    if (row.pixelsMatch !== undefined)
+        element('p', row.pixelsMatch ? 'Verified WOFF2 pixels' : 'WOFF2 pixels differed', outcome);
+    if (row.bytes !== undefined) element('p', row.bytes.toLocaleString('en-US') + ' output bytes', outcome);
+    showHashes(row, outcome);
+}
+let page = 0;
+const size = 40;
+function draw() {
+    const cohort = rows.filter(r => group.value === 'all' || r.curated);
+    const stats = byId('stats'), bars = byId('bars'), list = document.querySelector('main');
+    stats.replaceChildren();
+    bars.replaceChildren();
+    list.replaceChildren();
+    for (const [label, test] of [
+        ['Candidates', () => true], ['Compiled', r => r.mode], ['Completed', r => r.stage === 'completed'],
+        ['Standalone', r => r.display === 'Standalone'], ['Text resolved at compile time', r => r.textSpecialized], ['Font bytes match WASM', r => r.wasm], ['Font pixels match Chromium', r => r.pixels]
+    ]) stat(stats, label, cohort.filter(test).length);
+    const counts = new Map();
+    for (const r of cohort) if (r.stage !== 'completed') counts.set(r.reason, (counts.get(r.reason) || 0) + 1);
+    const top = [...counts].sort((a,b) => b[1] - a[1]).slice(0, 10);
+    for (const [reason,n] of top) {
+        const btn = element('button', reason, bars);
+        element('b', n, btn);
+        const pct = n / top[0][1] * 100 + '%';
+        btn.style.background = 'linear-gradient(to right,#cce5d2 ' + pct + ',#fff ' + pct + ')';
+        btn.onclick = () => { query.value = reason; stage.value = ''; refresh(); };
+    }
+    const term = query.value.toLowerCase(), f = stage.value, i = interpreterResult.value, l = layoutResult.value;
+    const matches = cohort.filter(r => (!f || r.stage === f || r.display === f || (f === 'text' && r.textSpecialized) ||
+        (f === 'gained' && r.change.endsWith('→ completed')) || (f === 'lost' && r.change.startsWith('completed →'))) &&
+        (!i || (i === 'matched' ? matched(r.interpreter?.result) : r.interpreter?.result === i)) &&
+        (!l || (r.layout && layoutFilters[l](r.layout))) &&
+        [r.path, r.reason, r.construct, r.error, r.format, r.interpreter?.status, r.layout?.error,
+            layoutStage[r.layout?.stage]].some(s => s?.toLowerCase().includes(term)));
+    const first = page * size;
+    byId('found').textContent = matches.length ? (first+1) + '–' + Math.min(matches.length, first+size) + ' of ' + matches.length : 'No files match';
+    byId('prev').disabled = !page;
+    byId('next').disabled = first + size >= matches.length;
+    for (const r of matches.slice(first, first+size)) {
+        const entry = element('details', '', list);
+        const title = element('summary', '', entry);
+        const name = element('b', r.display || r.stage, title);
+        if (r.display) name.className = 'ok';
+        title.append(r.path.split('/').pop());
+        element('small', [r.change, r.mode || r.reason, r.construct,
+            r.interpreter && 'Interpreter (WASM) · ' + resultLabel[r.interpreter.result],
+            r.layout && 'Precomputed layout · ' + layoutStage[r.layout.stage]].filter(Boolean).join(' · '), title);
+        element('p', r.path + ' · ' + r.format + (r.curated ? ' · curated' : ''), entry);
+        const outcome = element('section', '', entry);
+        outcome.className = 'outcome';
+        element('h3', 'Font', outcome);
+        if (r.error || r.detail) element('p', r.error || r.detail, outcome);
+        for (const [test, result] of [['Bytes vs WASM',r.wasm],['Bytes vs manifest',r.anchored],['Pixels vs Chromium',r.pixels]])
+            if (result !== undefined) element('span', test + (result ? ' ✓  ' : ' ✗  '), outcome);
+        if (r.output !== undefined) {
+            const bytes = atob(r.output);
+            element('pre', bytes.replace(/\r\n/g,'\n').replace(/[\x00-\x09\x0b-\x1f]/g,c => '⟨'+c.charCodeAt(0)+'⟩') || '(empty output)', outcome);
+        }
+        if (r.interpreter) showInterpreter(r.interpreter, entry);
+        if (r.layout) showLayout(r.layout, entry);
+    }
+}
+function refresh() { page = 0; draw(); }
+group.onchange = stage.onchange = interpreterResult.onchange = layoutResult.onchange = query.oninput = refresh;
+byId('reset').onclick = () => { group.value = defaultCohort; stage.value = interpreterResult.value = layoutResult.value = query.value = ''; refresh(); };
+byId('prev').onclick = () => { page--; draw(); };
+byId('next').onclick = () => { page++; draw(); };
+draw();
+</script>
+</html>

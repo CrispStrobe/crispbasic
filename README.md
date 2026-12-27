@@ -55,6 +55,19 @@ node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
 See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
+**[Run BASIC in a font](https://crispstrobe.github.io/crispbasic/)** ·
+[Word font and worksheet](https://crispstrobe.github.io/crispbasic/#word) ·
+[Offline kit](https://crispstrobe.github.io/crispbasic/CrispBASICFont.zip)
+
+[CrispBASIC Font](experiments/basic-type/README.md) uses the CrispBASIC parser
+to run small multiline programs in a pixel font, with an offline editor
+and a command-line host for text output. Both also offer the restricted
+CrispBASIC WASM interpreter as a separate execution mode for larger programs.
+[CrispBASIC Word](experiments/basic-type/README.md#try-it-in-microsoft-word)
+is a smaller font for calculations and short counting loops in Word.
+The [Moonotype adaptation](experiments/font/README.md)
+supports a larger subset of BASIC on one line. Both demos run offline.
+
 For the developing Brickwright-to-native-app route,
 [`crispbasic app check`](COMPILED-APPS.md) validates an explicit application
 profile, source capabilities and resource hashes. `app emit-c` produces C

@@ -1,0 +1,20 @@
+{
+  "name": "crispbasic-font",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node package.mjs",
+    "test": "node --test runner.test.mjs byte-extensions.test.mjs interpreter.test.mjs print.test.mjs specialize.test.mjs",
+    "test:browser": "node --test browser.test.mjs"
+  },
+  "dependencies": {
+    "harfbuzzjs": "1.6.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.62.1"
+  }
+}

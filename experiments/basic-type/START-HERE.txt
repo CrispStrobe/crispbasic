@@ -1,0 +1,69 @@
+CrispBASIC Font
+===============
+
+Extract the entire folder. Everything runs offline.
+
+Microsoft Word
+--------------
+
+1. Install CrispBASICWord.ttf. Save your work, fully quit Word and reopen it.
+2. Open CrispBASIC-Worksheet.docx. The first green line should read 42.
+3. Type PRINT;9*8 on the next green line. Press Return and type PRINT;2+3*4.
+   The worksheet keeps the font for each new line. You should see 72 and 14.
+   Switch to an ordinary font to edit. Copying as plain text gives you the
+   code. Open CrispBASIC-Word.docx for six worked examples.
+
+If the code stays visible in pixel letters, type the full name
+CrispBASIC Word in the font box and press Return. Both font names may
+appear shortened to CrispBASIC… in the toolbar. On macOS you can also
+select the BASIC line and double-click Apply-CrispBASIC-Word.command
+in Finder. This changes only the font of the selection in Word.
+
+Use one paragraph per program. Try print ; (2 + 3) * 4 or print “Hello”.
+Word has its own small font for arithmetic
+in the range 0 to 99, single-digit A and B, counting loops and quoted text.
+Use run.html for multiline BASIC. Copy for font targets CrispBASIC Font,
+which is a different font from CrispBASIC Word.
+
+Offline editor
+--------------
+
+Open run.html in Chromium or Chrome.
+
+1. Choose alphabet.bas in Examples and press Run.
+2. Change 65 to 97 in the first loop and press Run again.
+3. Copy saves the output as ordinary text. Copy for font gives you
+   one line of instructions that the font can run during text layout.
+
+Try word.bas to build ABCDEF one letter at a time in the font. Change
+the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
+Try countdown.bas for WHILE and REPEAT loops.
+
+For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
+expand Program input if it needs answers, and press Run. Save .vdu keeps
+the exact display bytes. The interpreter runs the program and the font
+displays the text. Choose curves.bas to see a graphics preview. Choosing
+one of the other examples switches back to Font mode.
+
+Precomputed layout runs the calculations in the compiler. Copy for font
+then gives you only the resulting PRINT instructions.
+
+Standalone browser demo
+-----------------------
+
+To try the font without JavaScript, open standalone.html. Click the
+screen, paste the following line and press Tab.
+
+FOR I=65 TO 90:PRINT CHR$I;:NEXT I
+
+You should see the alphabet. Copying that display gives you the program.
+Use a colon to separate statements or ↵ to represent a new BASIC line.
+Keep it all in one text run with contextual alternates and kerning on.
+
+CrispBASICFont.ttf is the desktop font. CrispBASICFont.woff2 is the
+web font used by the demos. Keep it alongside the HTML files. In font
+menus look for CrispBASIC Font. Font support varies between applications.
+
+The font supports a small subset of BASIC. Use the editor to check your
+source and to compile functions, arrays and literal strings. Programs
+with screen controls or longer execution times may require the editor.

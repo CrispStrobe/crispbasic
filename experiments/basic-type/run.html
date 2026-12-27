@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC Font · Run BASIC</title>
+<style>
+@font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
+* { box-sizing: border-box }
+body { margin: 0; background: #e8ebdf; color: #182b26; font: 16px/1.5 system-ui, sans-serif }
+main { width: min(1110px, 94%); margin: clamp(20px, 6vh, 68px) auto }
+header, nav, footer, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+header, footer, .bar { justify-content: space-between }
+header { border-bottom: 1px solid #acb6a8; padding-bottom: 18px }
+h1 { margin: 0; font-size: clamp(34px, 5vw, 58px); letter-spacing: -.06em; line-height: 1.1 }
+h1::before { content: ''; display: inline-block; height: .72em; width: .3em; margin-right: .25em;
+  background: linear-gradient(#e5572e 30%,transparent 30% 35%,#e99729 35% 65%,transparent 65% 70%,#2b8a64 70%) }
+h1 span { font-weight: 400 }
+a { color: inherit; text-underline-offset: .25em }
+nav, .bar, footer, button, select { font: bold 13px/1.5 Menlo, Consolas, monospace }
+[hidden] { display: none !important }
+#engine { background: #19382e; color: white; border-color: #19382e }
+#inputArea { margin: -4px 0 16px; font-size: 14px }
+#input { height: 74px; padding: 8px; background: #fffdf3; font-size: 15px; border: 1px solid #acb6a8 }
+#graphics { width: 100%; max-height: 390px; object-fit: contain; image-rendering: pixelated; background: black }
+nav { margin: 22px 0 15px }
+button, select { padding: .6em 1em; background: transparent; border: 1px solid #9fa99a; color: inherit; cursor: pointer; border-radius: 6px }
+button:hover, select { background: #fffef2 }
+button:disabled { opacity: .5; cursor: default }
+#run { margin-left: auto; background: #19382e; color: white; border-color: #19382e; padding-inline: 24px }
+#run:hover { background: #235540 }
+section { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden;
+  border: 2px solid #163029; box-shadow: 0 5px #163029 }
+article { background: #fffdf3; min-width: 0 }
+.bar { padding: 12px 20px; border-bottom: 1px solid #18322730; letter-spacing: .06em; min-height: 58px }
+.bar button { padding: 4px 9px; font-size: 12px }
+.bar button:enabled:hover { background: #34554b }
+textarea, pre { border: 0; margin: 0; padding: 20px; width: 100%; height: 390px;
+  overflow: auto; display: block; white-space: pre; tab-size: 2 }
+textarea { resize: none; font: 18px/1.6 Menlo, Consolas, monospace; color: #173a30; background: transparent }
+textarea:focus { outline: 2px solid #e99729; outline-offset: -2px }
+article + article { background: #112823; color: #d7eddb }
+article + article .bar { border-color: #ccffcc30 }
+pre { font: 20px/1.35 "CrispBASIC Font", monospace; font-feature-settings: "calt" 0, "kern" 0; color: #91ffad;
+  background: repeating-linear-gradient(#0000 0 3px,#0001 3px 4px) }
+#status { min-height: 2em; margin-top: 20px; font-weight: 600 }
+.error { color: #a92312 }
+footer { border-top: 1px solid #acb6a8; padding: 18px 0 }
+@media (max-width:760px) {
+  section { grid-template-columns: 1fr }
+  textarea, pre { height: 250px; font-size: 16px }
+  button, select { padding: .5em .7em }
+}
+</style>
+<main>
+<header>
+  <h1>CrispBASIC<span> Font</span></h1>
+  <strong>Write BASIC. Run it in the font.</strong>
+</header>
+<nav aria-label="Program controls">
+  <select id="engine" aria-label="Execution engine">
+    <option value="font">Font</option>
+    <option value="specialized">Precomputed layout</option>
+    <option value="interpreter">Interpreter · WASM</option>
+  </select>
+  <select id="example" aria-label="Load example"><option value="">Examples…</option></select>
+  <input hidden type="file" id="file" accept=".bas,.bbc,.txt">
+  <button id="open">Open file</button>
+  <button id="save">Save .bas</button>
+  <button id="encode" disabled title="Copy the program as a single text run for CrispBASIC Font">Copy for font</button>
+  <button id="run" disabled>▶ Run</button>
+</nav>
+<details id="inputArea" hidden>
+  <summary>Program input for INPUT and GET</summary>
+  <textarea id="input" aria-label="Program input" spellcheck="false" placeholder="Type each response on a separate line"></textarea>
+</details>
+<section>
+  <article>
+    <label class="bar" for="source"><span id="name">SOURCE</span><span>Ctrl / ⌘ + Enter</span></label>
+    <textarea id="source" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+  </article>
+  <article>
+    <div class="bar">OUTPUT <span>
+      <button id="vdu" disabled hidden>Save .vdu</button>
+      <button id="copy" disabled>Copy</button>
+      <button id="download" disabled>Save .txt</button>
+    </span></div>
+    <canvas id="graphics" hidden aria-label="VDU graphics preview"></canvas>
+    <pre id="result" aria-label="Program output" tabindex="0"></pre>
+  </article>
+</section>
+<p id="status" role="status">Loading the local font and text shaper…</p>
+<footer>
+  <span><span id="limits"></span></span>
+  <a href="index.html">Live font preview ↗</a>
+</footer>
+</main>
+<script type="module">/* bundle */</script>
+</html>

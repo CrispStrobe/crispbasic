@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC · Run BASIC in a font</title>
+<meta name="description" content="Edit a BASIC program and watch OpenType draw the result. Try the browser demo or download the separate Microsoft Word font.">
+<style>
+@font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
+@font-face { font-family: "CrispBASIC Word"; src: url("CrispBASICWord.ttf") format("truetype") }
+:root { --ink:#142e27; --cream:#fffcf1; --muted:#52635b; --line:#b6bcae; --green:#c5f58a; --mono:Menlo,Consolas,monospace }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:#eeefe6; font:16px/1.5 system-ui,sans-serif }
+main { width:min(1136px,92%); margin:auto }
+header,nav,footer,.row,.bar,.examples,.action { display:flex; align-items:center; gap:14px; flex-wrap:wrap }
+header,footer,.row,.bar { justify-content:space-between }
+header { padding:22px 0; border-bottom:1px solid var(--line) }
+.brand { display:flex; align-items:center; font-size:26px; font-weight:780; line-height:1; letter-spacing:-.06em; gap:11px }
+.brand i { width:32px; height:30px; background:linear-gradient(#ec5838 29%,transparent 29% 35%,#f0aa31 35% 64%,transparent 64% 70%,#1d805f 70%); transform:skewX(-16deg); margin-left:4px }
+nav,button,.action,footer { font:600 14px/1.35 var(--mono) }
+a { color:inherit; text-underline-offset:.25em }
+nav a { text-decoration:none }
+nav { gap:26px }
+nav a:hover,footer a:hover { text-decoration:underline }
+h1,h2 { font-weight:720; letter-spacing:-.05em; word-spacing:.04em; line-height:1.04; margin:0; text-wrap:balance }
+h1 { font-size:clamp(39px,5.6vw,76px); margin:40px 0 15px }
+h1 span { color:#14714e }
+h2 { font-size:clamp(31px,4vw,48px) }
+p { margin:0; max-width:65ch }
+.intro { font-size:clamp(16px,1.8vw,20px); color:var(--muted) }
+.examples { margin:30px 0 13px; gap:7px }
+button,.action { cursor:pointer; padding:9px 14px; border-radius:6px; border:1px solid var(--line); background:transparent; color:inherit; text-decoration:none; justify-content:center }
+button[aria-pressed=true],.action { color:var(--cream); background:var(--ink); border-color:var(--ink) }
+button:hover,.action:hover { background:#32604f; border-color:#32604f; color:white }
+.light { color:var(--ink); border-color:var(--ink); background:transparent }
+#reset { margin-left:auto; border-color:transparent }
+.console { display:grid; grid-template-columns:1fr 1fr; overflow:hidden; border-radius:12px; border:2px solid var(--ink); box-shadow:0 5px var(--ink) }
+article { background:var(--cream); min-width:0 }
+article + article { background:#102a23; color:#d5f5e1 }
+.bar { border-bottom:1px solid #16302936; padding:14px 22px; font:bold 13px/1.25 var(--mono); letter-spacing:.1em }
+.bar small { font:400 13px/1.25 var(--mono); letter-spacing:0 }
+article + article .bar { border-color:#ccffcc30 }
+.lamp::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:8px }
+textarea,pre { border:0; margin:0; padding:21px 22px; width:100%; height:306px; white-space:pre; tab-size:2; background:transparent; display:block; overflow:auto }
+textarea { resize:none; font:18px/1.63 var(--mono); color:inherit }
+textarea:focus,input:focus { outline:3px solid #e99729; outline-offset:-3px }
+pre { font:25px/1 "CrispBASIC Font",monospace; color:#a0faae; font-feature-settings:"calt","kern"; letter-spacing:0; background:repeating-linear-gradient(#0000 0 3px,#0001 3px 4px) }
+.caption { margin:23px 0 40px; font-size:15px; color:var(--muted) }
+.caption a { font-weight:600; color:var(--ink) }
+#word { padding:40px 0; display:grid; grid-template-columns:1fr 1fr; gap:40px; border-block:1px solid var(--line); align-items:center }
+#word p { margin:16px 0 22px }
+.row.links { justify-content:flex-start; gap:9px }
+.word-try { padding:26px; background:#e2e7d8; border-radius:12px }
+label, .eyebrow { font:bold 13px/1.3 var(--mono); letter-spacing:.08em }
+input { font:18px/1.5 var(--mono); border:1px solid #a6b0a1; padding:11px 15px; border-radius:5px; background:var(--cream); color:var(--ink); width:100%; margin:12px 0 20px }
+#answer { display:block; min-height:54px; white-space:pre; overflow:auto; margin:6px 0; font:40px/1.25 "CrispBASIC Word",monospace; color:#126046; letter-spacing:0 }
+details { padding:23px 0; max-width:80ch }
+summary { font-weight:bold; cursor:pointer }
+details p { margin:12px 0 0 }
+footer { border-top:1px solid var(--line); padding:24px 0 38px; font-size:13px }
+code { font-family:var(--mono) }
+[hidden] { display:none }
+@media(max-width:780px) {
+  header { gap:16px }
+  nav { gap:16px; font-size:13px }
+  h1 { margin-top:26px }
+  .console,#word { grid-template-columns:1fr }
+  #word { gap:20px; padding:28px 0 }
+  .examples { margin-top:20px }
+  button { font-size:12px; padding:8px }
+  #reset { margin-left:0 }
+  textarea,pre { padding:14px; height:238px; font-size:16px }
+  pre { font-size:20px }
+  .bar { padding:12px 14px }
+  .word-try { padding:18px }
+  .caption { margin-bottom:25px }
+}
+</style>
+<main>
+<header>
+  <div class="brand"><i aria-hidden="true"></i>CrispBASIC</div>
+  <nav aria-label="Explore"><a href="#word">Microsoft Word</a><a href="run.html">Full editor ↗</a><a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type">GitHub ↗</a></nav>
+</header>
+<h1>Run BASIC <span>in a font.</span></h1>
+<p class="intro">Change <code>TO 6</code> to <code>TO 8</code>. OpenType runs the loop as your browser draws the text.</p>
+<div class="examples" role="group" aria-label="Example programs">
+  <button aria-pressed="true">Running total</button>
+  <button aria-pressed="false">Squares</button>
+  <button aria-pressed="false">Fibonacci</button>
+  <button aria-pressed="false">Greeting</button>
+  <button id="reset">↺ Reset</button>
+</div>
+<section class="console" aria-label="BASIC playground">
+  <article>
+    <div class="bar"><label for="source">SOURCE</label><small>Uppercase BASIC</small></div>
+    <textarea id="source" wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off">S=0
+FOR I=1 TO 6
+  S=S+I
+  PRINT "ADD ";I;" SUM ";S
+NEXT I
+PRINT
+PRINT "TOTAL ";S</textarea>
+  </article>
+  <article>
+    <div class="bar"><span class="lamp">OUTPUT</span><small>OpenType · 240 steps</small></div>
+    <pre id="screen" aria-label="Visual font output" tabindex="0">S=0↵FOR I=1 TO 6↵  S=S+I↵  PRINT "ADD ";I;" SUM ";S↵NEXT I↵PRINT↵PRINT "TOTAL ";S</pre>
+  </article>
+</section>
+<div class="row caption">
+  <p>Copying the display gives you the source. <a href="run.html">Open the editor</a> for copyable output.</p>
+  <a href="standalone.html">Try without JavaScript →</a>
+</div>
+<section id="word">
+  <div>
+    <h2>CrispBASIC Word</h2>
+    <p>Install the Word font, quit and reopen Microsoft Word, then type on the green line in the worksheet. In your own document, select one line and choose <strong>CrispBASIC Word</strong>. Switch back to a normal font to edit.</p>
+    <div class="row links">
+      <a class="action" download href="CrispBASICWord.ttf">↓ Word font</a>
+      <a class="action light" download href="CrispBASIC-Worksheet.docx">↓ Worksheet</a>
+      <a class="action light" download href="CrispBASIC-Word.docx">↓ Examples</a>
+    </div>
+  </div>
+  <div class="word-try">
+    <label for="formula">TRY THE WORD FONT</label>
+    <input id="formula" value="PRINT;6*7" spellcheck="false" autocorrect="off" autocapitalize="off">
+    <div class="eyebrow">DISPLAY</div>
+    <output for="formula" id="answer" aria-label="Word font preview">PRINT;6*7</output>
+    <small>Try <code>PRINT;2+3*4</code> or <code>A=8:B=5:PRINT;A*B</code>. Keep each calculation and its intermediate values between 0 and 99.</small>
+  </div>
+</section>
+<details>
+  <summary>What does the font actually run?</summary>
+  <p>The editor above replaces line breaks with ↵ and passes that single line to the font. Its substitution rules implement registers, arithmetic, loops, comparisons and printing. Use unsigned integers up to 255. Long programs can reach the font or browser’s limits.</p>
+  <p>The smaller Word font uses different rules for short calculations, text and counting loops. A new paragraph starts a new program. Unsupported input may show partial results.</p>
+  <p>For more examples, signed numbers, or the separate WebAssembly interpreter, <a href="run.html">use the full editor</a>. All three demos run locally in your browser.</p>
+</details>
+<footer>
+  <!-- archive -->
+  <a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type">Source and documentation ↗</a>
+  <a download href="CrispBASICFont.woff2">Browser font (.woff2)</a>
+  <a download href="LICENSE.txt">License</a>
+</footer>
+</main>
+<script>
+const formula = document.querySelector('#formula');
+formula.addEventListener('input', () => { document.querySelector('#answer').textContent = formula.value; });
+const source = document.querySelector('#source');
+const output = document.querySelector('#screen');
+const choices = document.querySelectorAll('button[aria-pressed]');
+const examples = [source.defaultValue,
+`FOR I=1 TO 9
+  PRINT ;I;" x ";I;" = ";I*I
+NEXT I`,
+`A=0
+B=1
+FOR I=1 TO 7
+  PRINT ;A
+  T=A+B
+  A=B
+  B=T
+NEXT I`,
+`REM Try a different greeting
+FOR N=1 TO 4
+  PRINT "Hello, BASIC ";N
+NEXT N`];
+let selected = 0;
+function refresh() {
+  output.textContent = source.value.replaceAll('\n', '↵');
+}
+function reset() {
+  source.value = examples[selected];
+  refresh();
+}
+source.addEventListener('input', refresh);
+choices.forEach((button, index) => button.addEventListener('click', () => {
+  selected = index;
+  choices.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+  reset();
+}));
+document.querySelector('#reset').addEventListener('click', reset);
+refresh();
+</script>
+</html>

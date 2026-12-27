@@ -1,0 +1,18 @@
+{
+  "registers": "ABCIJNSTXY",
+  "maxValue": 255,
+  "steps": 64,
+  "wideSteps": 2048,
+  "wideMax": 99999,
+  "standaloneSteps": 240,
+  "maxBatches": 64,
+  "stateBase": 57344,
+  "ifDepth": 4,
+  "rows": 32,
+  "columns": 144,
+  "tabRows": 16,
+  "tabColumns": 48,
+  "separator": "↵",
+  "lineAliases": ["␤", "␊", "⏎"],
+  "comparisons": {"=": "Eq", "<>": "Ne", "<": "Lt", ">": "Gt", "<=": "Le", ">=": "Ge"}
+}

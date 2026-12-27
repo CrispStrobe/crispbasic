@@ -1,0 +1,275 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import test from 'node:test';
+import {chromium} from 'playwright-core';
+
+test('offline Run returns copyable text and clears stale results', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // Exercise Copy without modifying the developer's clipboard.
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => { window.copied = text; }}});
+    });
+    await page.goto(new URL('../../.build/basic-type/run.html', import.meta.url).href);
+    await page.waitForFunction(() => !document.querySelector('#run').disabled);
+    assert.equal(await page.locator('h1').textContent(), 'CrispBASIC Font');
+    const result = page.locator('#result');
+    assert.match(await result.textContent(), /Total = 15\n$/);
+    const source = page.locator('#source');
+    await source.fill('10 A=6\n20 B=7\n30 PRINT "Answer = ";A*B');
+    assert.equal(await result.textContent(), '');
+    await source.press('Control+Enter');
+    const expected = 'Answer = 42\n';
+    assert.equal(await result.textContent(), expected);
+    await page.click('#copy');
+    assert.equal(await page.evaluate(() => window.copied), expected);
+    await page.click('#encode');
+    assert.equal(await page.evaluate(() => window.copied), 'A=6↵B=7↵PRINT "Answer = ";A*B');
+    const download = page.waitForEvent('download');
+    await page.click('#download');
+    assert.equal(readFileSync(await (await download).path(), 'utf8'), expected);
+    await page.selectOption('#engine', 'specialized');
+    await source.fill('PRINT ;6*7');
+    await page.click('#run');
+    assert.equal(await result.textContent(), '42\n');
+    assert.match(await page.locator('#status').textContent(), /Precomputed layout/);
+    await page.click('#encode');
+    assert.equal(await page.evaluate(() => window.copied), 'PRINT 42');
+    await page.selectOption('#engine', 'font');
+    assert.equal(await result.textContent(), '');
+    await page.click('#run');
+    await page.click('#encode');
+    assert.equal(await page.evaluate(() => window.copied), 'PRINT 6*7');
+    await source.fill('FOR I=1 TO 5\nNEXT J');
+    await page.click('#run');
+    assert.match(await page.locator('#status').textContent(), /:2:.*NEXT must match/);
+    assert.equal(await result.textContent(), '');
+    assert.equal(await page.locator('#copy').isDisabled(), true);
+    await page.locator('#file').setInputFiles(join(import.meta.dirname, 'examples/fibonacci.bas'));
+    await page.waitForFunction(() => document.querySelector('#name').textContent === 'fibonacci.bas');
+    await page.click('#run');
+    assert.equal(await result.textContent(), '0\n1\n1\n2\n3\n5\n8\n');
+    await page.selectOption('#example', 'screen');
+    await page.click('#run');
+    assert.equal(await result.textContent(), '  GRID\n *   *\n  * *\n   O\n  * *\n *   *');
+    await page.click('#copy');
+    assert.equal(await page.evaluate(() => window.copied), await result.textContent());
+    await page.click('#encode');
+    assert.match(await page.locator('#status').textContent(), /need the runner/);
+    assert.equal(await page.evaluate(() => window.copied), await result.textContent());
+    await page.selectOption('#example', 'balance');
+    assert.match(await page.locator('#limits').textContent(), /WIDE.*2048/);
+    await page.click('#run');
+    assert.equal(await result.textContent(), '-2500\n10001\n');
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /^WIDE:A=-12500↵FOR I=1 TO 10000/);
+    await page.selectOption('#example', 'ledger');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#result').textContent.includes('Paid'));
+    assert.equal(await result.textContent(), 'Owed: -275\nOwed: -25\nPaid: 225\n');
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /FOR J=1 TO 2.*IF A<0 THEN.*Owed:/);
+    await page.selectOption('#example', 'polynomial');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#result').textContent.includes('Value = 45'));
+    assert.match(await page.locator('#limits').textContent(), /WIDE/);
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /^WIDE:.*PRINT "Value = ";/);
+    await page.selectOption('#example', 'stock');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#result').textContent.includes('Total: 29'));
+    assert.equal(await result.textContent(), 'New stock\n         6         9        14\nTotal: 29\n');
+    await page.selectOption('#example', 'alphabet');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#result').textContent.includes('ABCDEF'));
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /CHR\$65\+A/);
+    await page.selectOption('#example', 'diamond');
+    // Stop immediately after the first batch, before the next timer fires.
+    const stopped = await page.evaluate(() => {
+        const run = document.querySelector('#run');
+        run.click();
+        const progress = document.querySelector('#status').textContent;
+        run.click();
+        return [progress, document.querySelector('#status').textContent];
+    });
+    assert.match(stopped[0], /64 steps completed/);
+    assert.match(stopped[1], /Stopped/);
+    assert.equal(await result.textContent(), '');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Finished in'));
+    assert.equal(await result.textContent(), '    *\n   ***\n  *****\n *******\n*********\n *******\n  *****\n   ***\n    *\n');
+    assert.equal(await page.locator('#encode').isDisabled(), true);
+    await page.click('#copy');
+    assert.equal(await page.evaluate(() => window.copied), await result.textContent());
+    // Compare the actual WOFF2 projection with plain, unshaped text
+    // rendered in the same alphabet, one em per line.
+    await page.selectOption('#example', 'triangle');
+    await page.click('#run');
+    await page.click('#encode');
+    await page.waitForFunction(() => window.copied?.startsWith('FOR A=1 TO 4↵'));
+    const proof = page.locator('#result');
+    await proof.evaluate(element => {
+        // A fading scrollbar from the previous output changes the screenshot.
+        element.style.overflow = 'hidden';
+        element.style.lineHeight = '1';
+        element.style.fontFeatureSettings = '"calt" 1, "kern" 1';
+        element.textContent = window.copied;
+    });
+    await page.evaluate(() => document.fonts.ready);
+    // Capture only settled frames. Headless Chromium can still be
+    // compositing the old frame just after toggling font features.
+    async function settledPixels() {
+        let last = await proof.screenshot();
+        for (let i = 0; i < 4; i++) {
+            const next = await proof.screenshot();
+            if (next.equals(last)) return next;
+            last = next;
+        }
+        throw new Error('Editor output did not settle');
+    }
+    const shaped = await settledPixels();
+    await proof.evaluate(element => {
+        element.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+        element.textContent = '*\n**\n***\n****';
+    });
+    assert.ok(shaped.equals(await settledPixels()), 'the standalone font should draw the same triangle');
+    assert.deepEqual(errors, []);
+});
+
+test('standalone layout runs edited source with JavaScript disabled', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true, javaScriptEnabled: false, viewport: {width: 1280, height: 1100}});
+    await page.goto(new URL('../../.build/basic-type/standalone.html', import.meta.url).href);
+    const screen = page.locator('pre');
+    const first = await screen.screenshot();
+    const source = (await screen.textContent()).replace('TO 4', 'TO 6');
+    await screen.click();
+    await screen.fill(source);
+    await screen.press('Tab');
+    const second = await screen.screenshot();
+    assert.equal(await screen.textContent(), source);
+    const longRuns = [];
+    for (const sep of [':', '↵', '␤', '␊', '⏎']) {
+        await screen.click();
+        await screen.fill(['FOR I=1 TO 119', 'A=I', 'NEXT I', 'PRINT ;A'].join(sep));
+        await screen.press('Tab');
+        longRuns.push([sep, await screen.screenshot()]);
+    }
+    await screen.click();
+    await screen.fill('WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I');
+    await screen.press('Tab');
+    const signed = await screen.screenshot();
+    await screen.click();
+    await screen.fill('A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)');
+    await screen.press('Tab');
+    const word = await screen.screenshot();
+    await screen.evaluate(element => {
+        element.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+        element.textContent = '1\n3\n6\n10';
+    });
+    assert.ok(first.equals(await screen.screenshot()));
+    await screen.evaluate(element => { element.textContent += '\n15\n21'; });
+    assert.ok(second.equals(await screen.screenshot()));
+    await screen.evaluate(element => { element.textContent = '119'; });
+    const expected = await screen.screenshot();
+    await screen.evaluate(element => { element.textContent = '-2500\n10001'; });
+    assert.ok(signed.equals(await screen.screenshot()), 'a signed 10,000-iteration loop should render both values');
+    await screen.evaluate(element => { element.textContent = 'ABCDEF:6'; });
+    assert.ok(word.equals(await screen.screenshot()), 'a string built in a loop should render its value and length');
+    for (const [sep, pixels] of longRuns)
+        assert.ok(pixels.equals(expected), `240 steps with ${sep} should print 119`);
+});
+
+test('offline interpreter handles input, VDU downloads, graphics, cancellation and errors', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(new URL('../../.build/basic-type/run.html', import.meta.url).href);
+    const source = page.locator('#source'), status = page.locator('#status');
+    const run = async () => {
+        await page.click('#run');
+        await page.waitForFunction(() => document.getElementById('run').textContent.includes('Run'));
+    };
+    assert.equal(await page.inputValue('#engine'), 'font');
+    await page.selectOption('#engine', 'interpreter');
+    assert.equal(await page.isVisible('#encode'), false);
+    await source.fill('INPUT name$\nPRINT "Hi ";name$');
+    await page.click('#inputArea summary');
+    await page.fill('#input', 'Ada');
+    await run();
+    assert.match(await page.textContent('#result'), /Hi Ada\n$/);
+    await source.fill('PRINT STRING$(70,"X")');
+    await run();
+    assert.equal(await page.textContent('#result'), 'X'.repeat(70) + '\n');
+    const pending = page.waitForEvent('download');
+    await page.click('#vdu');
+    assert.deepEqual(readFileSync(await (await pending).path()), Buffer.from('X'.repeat(70) + '\r\n'));
+    await source.fill('REPEAT\nUNTIL FALSE');
+    await page.click('#run');
+    assert.match(await status.textContent(), /Running/);
+    await page.click('#run');
+    assert.match(await status.textContent(), /Stopped/);
+    assert.equal(await page.isDisabled('#vdu'), true);
+    await source.fill('ERROR 42,"test error"');
+    await run();
+    assert.match(await status.textContent(), /test error/);
+    assert.equal(await page.textContent('#result'), '');
+    await page.locator('#file').setInputFiles({name: 'hi.bbc', mimeType: 'application/octet-stream',
+        buffer: Buffer.from([10,10,0,0xf1,32,34,72,73,34,13,0,255,255])});
+    await page.waitForFunction(() => document.getElementById('name').textContent === 'hi.bas');
+    await run();
+    assert.equal(await page.textContent('#result'), 'HI\n');
+    await page.selectOption('#example', 'curves');
+    await run();
+    assert.equal(await page.isVisible('#graphics'), true);
+    assert.ok(await page.locator('#graphics').evaluate(el =>
+        el.getContext('2d').getImageData(0,0,el.width,el.height).data.some((n,i) => i%4 !== 3 && n)));
+    await page.selectOption('#example', 'total');
+    assert.equal(await page.inputValue('#engine'), 'font');
+    assert.equal(await page.isVisible('#graphics'), false);
+    assert.deepEqual(errors, []);
+});
+
+test('live playground shapes the source and Word expressions in the browser', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true, viewport: {width: 1280, height: 960}});
+    await page.goto(new URL('../../.build/basic-type/index.html', import.meta.url).href);
+    await page.evaluate(() => document.fonts.ready);
+    const screen = page.locator('#screen');
+    const answer = page.locator('#answer');
+    const check = async (target, plain) => {
+        // Keep Chromium's fractional scanline gradient and fading overlay
+        // scrollbars out of the glyph comparison.
+        await target.evaluate(el => {
+            el.style.overflow = 'hidden';
+            el.style.backgroundImage = 'none';
+        });
+        const rendered = await target.screenshot();
+        await target.evaluate((el, text) => {
+            el.style.fontFeatureSettings = '"calt" 0, "kern" 0, "rlig" 0';
+            el.textContent = text;
+        }, plain);
+        assert.ok(rendered.equals(await target.screenshot()), 'Rendered text should match ' + plain);
+        await target.evaluate(el => el.style.removeProperty('font-feature-settings'));
+    };
+    await page.fill('#source', 'A=6\nB=7\nPRINT ;A*B');
+    assert.equal(await screen.textContent(), 'A=6↵B=7↵PRINT ;A*B');
+    await check(screen, '42');
+    await page.click('#reset');
+    assert.match(await screen.textContent(), /FOR I=1 TO 6/);
+    await page.fill('#formula', 'print ; ( 2 + 3 ) * ( 4 - 1 )');
+    assert.equal(await answer.textContent(), 'print ; ( 2 + 3 ) * ( 4 - 1 )');
+    await check(answer, '15');
+    await page.setViewportSize({width: 375, height: 820});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+});

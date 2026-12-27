@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC • A font that runs BASIC</title>
+<style>
+@font-face {
+  font-family: CrispBASIC;
+  src: url("CrispBASIC.woff2") format("woff2");
+}
+@font-palette-values --screen { font-family: CrispBASIC; base-palette: 1 }
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #f7f5eb;
+  color: #16272b;
+  font: 17px/1.5 system-ui, sans-serif;
+}
+main { width: min(960px, 92%); margin: clamp(24px, 6vh, 68px) auto }
+header, footer, nav, .hint { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.4rem }
+header, footer { justify-content: space-between }
+h1 { margin: 0; letter-spacing: -.06em; font: 800 clamp(35px, 7vw, 68px)/1.1 system-ui, sans-serif }
+h1::after { content: ""; background: #f16132; display: inline-block; height: .76em; width: .43em; margin-left: .1em }
+a { color: inherit; text-underline-offset: .25em }
+nav, .hint, label { font: 600 14px/1.5 Menlo, Consolas, monospace }
+nav a:hover, footer a:hover { color: #bb421b }
+p { margin: 14px 0 30px; text-wrap: pretty }
+section { border-radius: 12px; background: #122126; color: #f8f6ea; overflow: hidden; box-shadow: 0 5px 0 #091518 }
+.options { display: flex; flex-wrap: wrap; padding: 14px 18px; gap: 5px; background: #1d3137 }
+label { cursor: pointer; padding: 7px 12px; border-radius: 5px; color: #c3d5d9 }
+label:hover { background: #32474d }
+label:has(:checked) { background: #ffcd83; color: #122126 }
+label:focus-within { outline: 2px solid white; outline-offset: 2px }
+input { position: absolute; opacity: 0; width: 1px; height: 1px }
+article { display: none }
+section:has(#squares:checked) .squares,
+section:has(#triangle:checked) .triangle,
+section:has(#fibonacci:checked) .fibonacci,
+section:has(#parity:checked) .parity,
+section:has(#hello:checked) .hello { display: block }
+pre {
+  margin: 0;
+  padding: 22px 26px;
+  height: calc(12 * 1.32em + 44px);
+  overflow: auto;
+  font: clamp(16px, 2.2vw, 23px)/1.32 CrispBASIC, monospace;
+  font-feature-settings: "calt", "curs";
+  font-palette: --screen;
+  letter-spacing: 0;
+  white-space: pre;
+  caret-color: white;
+  background: linear-gradient(#192c32 calc(1.32em + 23px), transparent 0);
+}
+pre:focus { outline: 2px solid #7cf6c6; outline-offset: -2px }
+.hint { color: #c3d5d9; padding: 16px 26px; border-top: 1px solid #32474d; font-weight: normal }
+.hint b { color: #7cf6c6 }
+footer { margin-top: 26px; font-size: 14px; color: #445657 }
+@media (max-width: 640px) {
+  .options { padding: 10px }
+  label { padding: 6px 8px }
+  pre, .hint { padding-inline: 16px }
+}
+</style>
+<main>
+  <header>
+    <h1>CrispBASIC</h1>
+    <nav aria-label="Download font"><a download href="CrispBASIC.ttf">↓ TTF</a><a download href="CrispBASIC.woff2">↓ WOFF2</a></nav>
+  </header>
+  <p>A font that runs BASIC. Edit the first line and watch the answer change as you type.</p>
+  <section aria-label="Editable BASIC examples">
+    <div class="options" role="radiogroup" aria-label="Program">
+      <label><input id="squares" type="radio" name="example" checked>Squares</label>
+      <label><input id="triangle" type="radio" name="example">Triangle</label>
+      <label><input id="fibonacci" type="radio" name="example">Fibonacci</label>
+      <label><input id="parity" type="radio" name="example">Odd or even</label>
+      <label><input id="hello" type="radio" name="example">Hello</label>
+    </div>
+    <article class="squares">
+      <pre contenteditable="plaintext-only" role="textbox" aria-label="Squares program" spellcheck="false" autocapitalize="off">FOR I=1 TO 8:PRINT ;I;" x ";I;" = ";I*I:NEXT I</pre>
+      <div class="hint"><b>Try it</b> Change 8 to 10 to add two more rows.</div>
+    </article>
+    <article class="triangle">
+      <pre contenteditable="plaintext-only" role="textbox" aria-label="Triangle program" spellcheck="false" autocapitalize="off">FOR Y=1 TO 8:FOR X=1 TO Y:PRINT "* ";:NEXT:PRINT:NEXT</pre>
+      <div class="hint"><b>Try it</b> Replace the star with a pair of slashes.</div>
+    </article>
+    <article class="fibonacci">
+      <pre contenteditable="plaintext-only" role="textbox" aria-label="Fibonacci program" spellcheck="false" autocapitalize="off">A=0:B=1:FOR I=1 TO 10:PRINT ;A:T=A+B:A=B:B=T:NEXT</pre>
+      <div class="hint"><b>Try it</b> Set A to 2 for the Lucas numbers.</div>
+    </article>
+    <article class="parity">
+      <pre contenteditable="plaintext-only" role="textbox" aria-label="Parity program" spellcheck="false" autocapitalize="off">N=42:IF N MOD 2=0 THEN PRINT "Even" ELSE PRINT "Odd"</pre>
+      <div class="hint"><b>Try it</b> Change 42 to any positive integer up to ten digits.</div>
+    </article>
+    <article class="hello">
+      <pre contenteditable="plaintext-only" role="textbox" aria-label="Greeting program" spellcheck="false" autocapitalize="off">name$="CrispBASIC":PRINT "Hello, ";name$;"!"</pre>
+      <div class="hint"><b>Try it</b> Type your name between the first two quotes.</div>
+    </article>
+  </section>
+  <footer>
+    <span>One line per program. Use uppercase keywords and separate statements with a colon.</span>
+    <span>Built on <a href="https://github.com/Cherry/moonotype">Moonotype</a> · <a href="OFL.txt">Font license</a></span>
+  </footer>
+</main>
+</html>

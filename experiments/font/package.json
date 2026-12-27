@@ -1,0 +1,16 @@
+{
+  "name": "crispbasic-font",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.10" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test font.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "harfbuzzjs": "1.6.4",
+    "moonotype": "https://codeload.github.com/Cherry/moonotype/tar.gz/1648899c7e644957523b0bd2d895709741de22bd",
+    "wawoff2": "2.0.1"
+  }
+}

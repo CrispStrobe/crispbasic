@@ -1,0 +1,9 @@
+PRINT "CrispBASIC"
+FOR i%=0 TO 25
+  PRINT CHR$(65+i%);
+NEXT
+PRINT
+FOR i%=0 TO 25
+  PRINT CHR$(97+i%);
+NEXT
+PRINT

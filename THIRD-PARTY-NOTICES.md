@@ -1,5 +1,24 @@
 # Third-party notices
 
+## CrispBASIC Font runner
+
+The optional [CrispBASIC Font runner](experiments/basic-type/README.md) bundles
+harfbuzzjs 1.6.4 and its WebAssembly build of HarfBuzz 15.0.0. The package
+includes the harfbuzzjs MIT license and the
+[HarfBuzz and Unicode notices](experiments/basic-type/HarfBuzz-LICENSE.txt).
+The offline editor also bundles the restricted BBCSDL-based WebAssembly
+interpreter described below. The archive includes BBCSDL-LICENSE.txt and
+the Emscripten, compiler-rt and libc notices in wasm-licenses/.
+The standalone CrispBASIC Font contains the project's own outlines and rules.
+
+## Moonotype-based OpenType experiment
+
+The [font experiment](experiments/font/README.md) adapts
+[Moonotype](https://github.com/Cherry/moonotype) by James Ross under its
+[MIT license](experiments/font/Moonotype-LICENSE.txt). Its generated
+CrispBASIC font uses JetBrains Mono outlines and is released under the
+SIL Open Font License 1.1. The build copies both notices into the demo folder.
+
 ## BBCSDL interpreter
 
 CrispBASIC's native and restricted WASM backends build the BBCSDL interpreter by R. T.

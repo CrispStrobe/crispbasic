@@ -1,0 +1,459 @@
+"""Generate a small BASIC interpreter as OpenType lookups."""
+import json
+import screen
+import string_bank
+import wide
+from copy import copy
+from pathlib import Path
+from shutil import copyfile
+from struct import unpack_from
+from fontTools.ttLib.tables.DefaultTable import DefaultTable
+from fontTools.fontBuilder import FontBuilder
+from fontTools.otlLib.builder import buildLigatureSubstSubtable
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from letters import draw
+
+DEST = Path(__file__).resolve().parents[2] / ".build" / "basic-type"
+TARGET = json.loads(Path(__file__).with_name("target.json").read_text())
+N, TICKS = TARGET["maxValue"] + 1, TARGET["steps"]
+STANDALONE = TARGET["standaloneSteps"]
+ROWS, COLS = TARGET["rows"], TARGET["columns"]
+TAB_ROWS, TAB_COLS = TARGET["tabRows"], TARGET["tabColumns"]
+VARS = TARGET["registers"]
+IF_DEPTH = TARGET["ifDepth"]
+COMPARISONS = TARGET["comparisons"]
+ASCII = list(range(32, 127))
+# U+21B5 stands for a physical newline, including inside REM.
+BREAK = ord(TARGET["separator"])
+glyphs = {".notdef": draw("?")}
+widths = {".notdef": 600}
+marks = []
+code, phases = [], []
+emit = code.append
+
+
+def glyph(name, text="", row=0):
+    assert name not in glyphs, name
+    glyphs[name] = draw(text, row)
+    widths[name] = 600 * len(text)
+    if not text:
+        marks.append(name)
+    return name
+
+
+def group(seq):
+    return "[" + " ".join(seq) + "]"
+
+
+def define(name, seq):
+    emit(f"@{name} = {group(seq)};")
+
+
+def lookup(name, rules, visible=None, phase="prepare"):
+    flags = ""
+    if visible:
+        flags = f"lookupflag UseMarkFilteringSet {group(visible)};"
+    emit(f"lookup {name} useExtension {{ {flags}")
+    code.extend(rules)
+    emit(f"}} {name};")
+    if phase:
+        phases.append((phase, name))
+
+
+def tick(name, rules, visible=None):
+    lookup(name, rules, visible, "step")
+
+
+def src(c):
+    return f"u{ord(c)}"
+
+
+def spell(word):
+    return " ".join(map(src, word))
+
+
+def lexer():
+    chars = [glyph(f"u{i}", chr(i)) for i in ASCII] + [glyph(f"u{BREAK}", ":")]
+    define("chars", chars)
+    glyph("boot")
+    glyph("eof")
+    # Anchor both ends before folding characters into tokens.
+    lookup("openLine", [f"sub {c} by boot {c};" for c in chars], phase=None)
+    lookup("startLine", ["ignore sub @chars @chars';", "sub @chars' lookup openLine;"])
+    lookup("endLine", [f"sub {c} by {c} eof;" for c in chars], phase=None)
+    lookup("lastChar", ["ignore sub @chars' @chars;", "sub @chars' lookup endLine;"])
+
+    wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])))
+    # If the shaper gives up before cleanup, leave a visible diagnostic
+    # on the execution head while preserving its zero-width mark class.
+    glyphs["wideHead"] = draw("LIMIT")
+
+    # Protect string data before recognizing keywords or stripping whitespace.
+    quoted = [f"pQ{i}" if i != 34 else glyph("quoteEnd") for i in ASCII]
+    glyph("quoteStart")
+    define("quoted", quoted)
+    define("commentable", ["@charsASCII", "@quoted", "quoteStart", "@pending"])
+    define("inside", ["quoteStart"] + [q for q in quoted if q != "quoteEnd"])
+    lookup("quotes", ["sub @inside @charsASCII' by @quoted;", "sub u34' by quoteStart;"])
+    words = {"PRINT": "Print", "FOR": "For", "NEXT": "Next", "TO": "To",
+             "CLS": "Cls", "CHR$": "Chr", "TAB": "Tab", "LET": "Let", "REM": "Rem", "END": "End",
+             "IF": "If", "THEN": "Then", "ELSE": "Else", "ENDIF": "Endif",
+             **{k: v for k, v in COMPARISONS.items() if len(k) == 2}}
+    lookup("keywords", [f"sub {spell(w)} by p{t};" for w, t in words.items()])
+    glyph("comment")
+    lookup("comments", ["sub [pRem comment] @commentable' by comment;"])
+    lookup("strip", [f"sub {c} by NULL;" for c in ["comment", "pRem", "u32", "pLet"]])
+    string_bank.lexer(lookup, spell)
+    lookup("stripQuotes", ["sub [quoteStart quoteEnd] by NULL;"])
+    lookup("targets", [f"sub {src(v)} u61 by pSet{v};" for v in VARS])
+    # An assignment-shaped token directly after IF denotes an equality.
+    lookup("equality", [f"sub pIf pSet{v}' by p{v} pEq;" for v in VARS])
+    lookup("numbers", [f"sub {spell(f'{i:02}')} by pV{i};" for i in range(N)])
+    raw = {src(v): v for v in VARS}
+    raw.update({src(str(i)): f"V{i}" for i in range(10)})
+    raw.update({src(k): v for k, v in COMPARISONS.items() if len(k) == 1})
+    raw.update({"u58": "Eol", f"u{BREAK}": "Eol", "eof": "Eol",
+                "u44": "Comma", "u43": "Plus", "u45": "Minus", "u42": "Times", "u59": "Semi"})
+    lookup("tokens", [f"sub {c} by p{raw.get(c, 'Bad')};" for c in chars + ["eof"]])
+    string_bank.memory(glyph, define, lookup, ASCII)
+    registers = "tail " + " ".join(f"r{v}0" for v in VARS)
+    lookup("memory", [f"sub boot by {registers};",
+                      f"sub strBoot by {registers} rStrHead " + " ".join(["rStrGap"] * string_bank.CAPACITY) + ";"])
+
+
+def loops():
+    # Keep one frame immediately after each active header. The closest frame
+    # supplies the counter and saved limit to NEXT, including inside a loop.
+    for name in ("push", "counterSlot", "limitSlot", "retired", "again"):
+        glyph(name)
+    tick("anchorLoop", ["sub wTo @values dEol' by push;"], ["wTo", "@values", "dEol"])
+    tick("pushFrame", ["sub push by counterSlot limitSlot anchor;"])
+    tick("saveCounter", [f"sub wSet{v} counterSlot' by count{v};" for v in VARS],
+         ["@sets", "counterSlot"])
+    # Share this large dispatch table across ticks. Revalidating 256
+    # contexts per step can exhaust the shaper's GSUB validation budget.
+    lookup("saveLimitValue", [f"sub wV{i} limitSlot' by limit{i};" for i in range(N)],
+           ["@values", "limitSlot"], phase=None)
+    tick("saveLimit", ["sub limitSlot' lookup saveLimitValue;"])
+    lookup("pastEnd", [f"sub limit{i} wNext' @sets {group(f'wV{j}' for j in range(i+1,N))} by finished;"
+                       for i in range(N-1)], ["@limits", "wNext", "@sets", "@values"], phase=None)
+    tick("testLimit", ["sub wNext' lookup pastEnd;"])
+    tick("repeat", ["sub wNext @sets @values wEol' by again;"], ["@work"])
+    tick("rewind", ["rsub @done' again by @pending;"], ["@done", "again", "anchor"])
+    # On exit, turn the innermost frame back into an ordinary statement
+    # separator so a later outer rewind can run this FOR again.
+    tick("pop", ["sub anchor' finished by retired;"], ["anchor", "finished"])
+    tick("popFrame", ["sub @counter' @limits retired by NULL;", "sub @limits' retired by NULL;"],
+         ["@counter", "@limits", "retired"])
+    tick("restore", ["sub again by wEol;", "sub retired by dEol;"])
+
+
+def branches():
+    # A true comparison consumes the operator. Unchanged operators are false.
+    glyph("truth")
+    relations = []
+    for i in range(N):
+        for ops, rhs in [("wEq wLe wGe", [i]), ("wLt wLe wNe", range(i+1, N)),
+                         ("wGt wGe wNe", range(i))]:
+            if rhs:
+                values = group(f"wV{j}" for j in rhs)
+                relations.append(f"sub wV{i} [{ops}]' {values} by truth;")
+    lookup("compare", relations, ["@work"], phase=None)
+    tick("test", ["sub @ops' lookup compare;"])
+    jumps = [glyph(f"jump{i}") for i in range(IF_DEPTH)]
+    define("jumps", jumps + [glyph("land")])
+    tick("branch", ["sub wIf @values @ops @values wThen wEol' by jump0;",
+                    "sub wElse wEol' by jump0;"], ["@work", "truth"])
+    # Mark skipped instructions as done without executing them. Keep their
+    # original tokens for rewinds and for mapping errors back to source.
+    rules = ["sub jump0 pElse' by dElse land;", "sub land pEol' by dEol;"]
+    for i, marker in enumerate(jumps):
+        deeper = jumps[i+1] if i+1 < IF_DEPTH else "fail"
+        parent = jumps[i-1] if i else "land"
+        rules += [f"sub {marker} pIf' by dIf {deeper};",
+                  f"sub {marker} pEndif' by dEndif {parent};",
+                  f"sub {marker} @pending' by @done;"]
+    tick("skip", rules, ["@pending", "@jumps", "fail"])
+
+
+def machine():
+    values = [f"V{i}" for i in range(N)]
+    strings = [f"Q{i}" for i in ASCII]
+    targets = ["Set" + v for v in VARS]
+    tokens = (values + strings + targets + list(VARS)
+              + list(COMPARISONS.values())
+              + "Cls Chr Tab Comma If Then Else Endif Print For Next To Let Rem End Eol Plus Minus Times Semi Bad".split()
+              + string_bank.TOKENS)
+    for prefix, cls in [("p", "pending"), ("d", "done"), ("w", "work")]:
+        define(cls, [glyph(prefix + t) for t in tokens])
+    define("values", ["w" + v for v in values])
+    define("ops", ["w" + op for op in COMPARISONS.values()])
+    define("texts", ["w" + s for s in strings])
+    define("sets", ["w" + s for s in targets])
+    define("vars", ["w" + v for v in VARS])
+    define("counter", [glyph("count" + v) for v in VARS])
+    define("limits", [glyph(f"limit{i}") for i in range(N)])
+    for v in VARS:
+        define("reg" + v, [glyph(f"r{v}{i}") for i in range(N)])
+    for name in "tail anchor finished valid fail halt sent".split():
+        glyph(name)
+    xs = [f"X{i}" for i in range(TAB_COLS)]
+    ys = [f"Y{i}" for i in range(TAB_ROWS)]
+    printable = values + strings + ["Eol", "Cls", "Pad7", "Pad8", "Pad9"] + xs + ys
+    define("queue", [glyph("q" + t) for t in printable])
+    define("queuedX", ["q"+v for v in xs])
+    define("queuedY", ["q"+v for v in ys])
+    define("queuedNumbers", ["q"+v for v in values])
+    define("queuedTexts", ["q"+t for t in strings])
+    define("paper", [glyph("paper" + t) for t in printable])
+    define("sends", [glyph("send" + t) for t in printable])
+    define("charsASCII", [f"u{i}" for i in ASCII])
+    lexer()
+
+    # Each step copies the next statement to scratch space, leaving the
+    # instruction stream in place so NEXT can rewind it. Finish queued PRINT
+    # output before fetching another statement.
+    lookup("copy", [f"sub p{t} by d{t} w{t};" for t in tokens], phase=None)
+    tick("fetch", ["ignore sub [@pending wEol @queue fail halt] @pending';",
+                   "sub @pending' lookup copy;"],
+         ["@pending", "@queue", "wEol", "fail", "halt"])
+    tick("nextName", ["sub wNext @vars' by NULL;"], ["@work"])
+    tick("counterName", [f"sub count{v} wNext' by {glyph('next'+v)};" for v in VARS],
+         ["@counter", "wNext"])
+    tick("increment", [f"sub next{v} by wNext wSet{v} w{v} wPlus wV1;" for v in VARS])
+    # Reading and writing a byte shares the same 256 substitutions across
+    # every register. Writing first clears only the destination, allowing
+    # each store to match a single glyph per register.
+    for i in range(N):
+        lookup(f"get{i}", [f"sub @vars by wV{i};"], phase=None)
+        lookup(f"put{i}", [f"sub r{v}0 by r{v}{i};" for v in VARS], phase=None)
+    for v in VARS:
+        lookup("read" + v, [f"sub r{v}{i} w{v}' lookup get{i};" for i in range(N)],
+               ["@reg" + v, "w" + v], phase=None)
+        scope = ["@reg" + v, "wSet" + v, "@values"]
+        lookup("clear" + v, [f"sub @reg{v}' wSet{v} @values by r{v}0;"], scope, phase=None)
+        lookup("write" + v, [f"sub r{v}0' lookup put{i} wSet{v} wV{i};" for i in range(N)],
+               scope, phase=None)
+    string_bank.length(lookup)
+    tick("readVariables", [f"sub w{v}' lookup read{v};" for v in VARS]
+         + ["sub wStrLen' lookup stringLength;"])
+
+    # Reserve two extension lookups. Populate their subtables in bulk
+    # after feature compilation to avoid quadratic parsing of 65k rules.
+    for name, op in [("multiply", "Times"), ("sum", "Plus")]:
+        lookup(name, [f"sub wV0 w{op} wV0 by wV0;"], ["@work"], "math")
+        tick("apply"+name, [f"sub @values' lookup {name};"], ["@work"])
+    tick("moreSum", ["sub @values' lookup sum;"], ["@work"])
+
+    loops()
+    branches()
+    tick("writeVariables", [f"sub @reg{v}' lookup clear{v} lookup write{v};" for v in VARS])
+
+    # Check the whole statement before erasing the working tokens.
+    lookup("validateStatement", [
+        "sub wIf' @values [@ops truth] @values wThen [wEol @jumps] by valid;",
+        "sub wElse' @jumps by valid;",
+        "sub wEndif' wEol by valid;",
+        "sub wFor' @sets @values wTo @values wEol by valid;",
+        "sub [wNext finished]' @sets @values wEol by valid;",
+        "sub @sets' @values wEol by valid;",
+        "sub wEnd' wEol by halt;",
+        "sub [valid halt] [@work truth]' by valid;",
+    ], ["@work", "valid", "finished", "halt", "truth", "@jumps"], phase=None)
+    tick("accept", ["sub [@work finished truth]' lookup validateStatement;"])
+    # The runner receives typed cursor events. Only in-range coordinates
+    # consume the TAB and comma tokens. Others reach the error pass.
+    # Choose the field width before enqueueing, so a pause may split
+    # padding and digits without losing the width of the original value.
+    pads = [f"sub [wPrint wSemi] wComma' {group('wV'+str(i) for i in range(N) if len(str(i)) == n)} by qPad{10-n};"
+            for n in (1, 2, 3) if N > 10 ** (n-1)]
+    lookup("chooseWidth", pads, ["@work", "@queue"], phase=None)
+    # Convert a computed ASCII value before the PRINT queue consumes it.
+    # Retain unmatched operands so the error pass catches out-of-range codes.
+    chr_rules = [f"sub wChr {group(f'wV{i}' for i in ASCII)}' by @texts;"] if N > max(ASCII) else []
+    tick("coordinates", chr_rules + [
+        "sub wComma' lookup chooseWidth;",
+        f"sub wTab {group('wV'+str(i) for i in range(TAB_COLS))}' by @queuedX;",
+        f"sub @queuedX wComma {group('wV'+str(i) for i in range(TAB_ROWS))}' by @queuedY;",
+    ], ["@work", "@queue"])
+    string_bank.edit(glyph, define, lookup, ASCII)
+    string_bank.read(glyph, define, lookup, ASCII)
+    tick("position", ["sub rStrHead' lookup editStringBank;",
+                      "sub wChr' @texts by NULL;", "sub wCls wEol' by sent;",
+                      "sub wTab' @queuedX wComma @queuedY by NULL;",
+                      "sub @queuedX wComma' @queuedY by NULL;",
+                      "sub wStrRead' lookup printString;"],
+         ["rStrHead", "@work", "@queue"])
+    tick("printing", [
+        "sub [wPrint @queue sent] @values' by @queuedNumbers;",
+        "sub [wPrint @queue sent] @texts' by @queuedTexts;",
+        "sub [wPrint @queue sent] wSemi' by sent;",
+        "sub sent wEol' by valid;",
+        "sub [wPrint @queue] wEol' by qEol;",
+        "sub wCls' sent by qCls;",
+    ], ["@work", "@queue", "sent"])
+    tick("discard", ["sub @jumps by NULL;", "sub wPrint by NULL;", "sub sent by NULL;", "sub valid by NULL;",
+                     "sub strBlank by NULL;",
+                     "sub wEol by NULL;"])
+    tick("errors", ["sub @work by fail;", "sub finished by fail;"])
+    # The tail consumes one queue item and moves right of the emitted cell.
+    lookup("dequeue", [f"sub tail q{t} by send{t};" for t in printable], ["tail", "@queue"], phase=None)
+    lookup("append", [f"sub send{t} by paper{t} tail;" for t in printable], phase=None)
+    # Both operations start at the tail position. One contextual lookup
+    # can perform them in order and share both tables across all steps.
+    lookup("emitCell", ["sub tail' lookup dequeue lookup append;"], phase="output")
+
+
+def display():
+    def finish(name, rules, visible=None):
+        lookup(name, rules, visible, "finish")
+    glyph("error")
+    glyph("busy")
+    finish("status", ["sub tail' fail by error;", "sub tail' [@pending @queue] by busy;"],
+           ["tail", "fail", "halt", "@pending", "@queue"])
+    finish("message", ["sub " + state + " by " +
+                       " ".join(f"paperQ{ord(c)}" for c in text) + ";"
+                       for state, text in [("error", "ERR"), ("busy", "LIMIT"),
+                                           ("wideError", "ERR"), ("wideBusy", "LIMIT")]])
+    letters = [f"paperQ{i}" for i in ASCII]
+    define("ink", letters)
+    finish("padding", [f"sub paperPad{n} by " + " ".join(["paperQ32"] * n) + ";" for n in (7, 8, 9)])
+    finish("decimal", [f"sub paperV{i} by " + " ".join(f"paperQ{ord(c)}" for c in str(i)) + ";"
+                       for i in range(N)])
+    screen.measure(glyph, define, lookup, finish, ASCII, COLS)
+    # Number each newline, then propagate its row to the following letters.
+    breaks = [glyph(f"line{i}") for i in range(1, ROWS+1)]
+    define("breaks", breaks)
+    finish("numberLines",
+           [f"sub line{i} paperEol' by line{min(i+1,ROWS)};" for i in range(1, ROWS+1)]
+           + ["sub paperEol' by line1;"], ["@breaks", "paperEol"])
+    for row in range(ROWS):
+        define(f"row{row}", [glyph(f"R{row}C{i}", chr(i), row) for i in ASCII])
+    # Each row has a distinct glyph set with a
+    # shifted baseline. All intermediate ink glyphs have zero advance.
+    for row in range(1, ROWS):
+        finish(f"place{row}", [f"sub [line{row} @row{row}] @ink' by @row{row};"],
+               ["@ink", "@breaks"])
+    finish("placeFirst", ["sub @ink by @row0;"])
+    screen.carriage(glyph, define, finish, emit, marks, COLS)
+
+
+def arithmetic(lookup, ops):
+    # Chunk by the first operand so all offsets within a subtable fit
+    # in 16 bits. Overflow and underflow have no matching ligature.
+    template = lookup.SubTable[0]
+    lookup.SubTable = []
+    for start in range(0, N, 12):
+        rules = {}
+        for i in range(start, min(start + 12, N)):
+            for op, function in ops:
+                for j in range(N):
+                    z = function(i, j)
+                    if 0 <= z < N:
+                        rules[f"wV{i}", f"w{op}", f"wV{j}"] = f"wV{z}"
+        subtable = copy(template)
+        subtable.ExtSubTable = buildLigatureSubstSubtable(rules)
+        lookup.SubTable.append(subtable)
+    lookup.SubTableCount = len(lookup.SubTable)
+
+
+def build():
+    machine()
+    # Reserve private-use characters for a suspended execution. Code point
+    # stateBase reintroduces the output tail. Following code points encode
+    # machine glyph IDs directly, preserving loop frames and queued output.
+    base = TARGET["stateBase"]
+    cmap = {i: f"u{i}" for i in ASCII+[BREAK]}
+    # Printable line symbols share the newline token, including after REM.
+    cmap.update({ord(c): f"u{BREAK}" for c in TARGET["lineAliases"]})
+    cmap[base] = "tail"
+    for gid, name in enumerate(glyphs):
+        if (name.startswith(("p", "d", "r", "q", "count", "limit", "op", "lit"))
+                or name in {"anchor", "wideEol", "wideDead", "wideFrame", "wideInner", "wideResume"}):
+            assert 0xE000 <= base + gid <= 0xF8FF
+            cmap[base + gid] = name
+    display()
+    emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
+    # Use temporary feature tags to find the start, step and finish lookups
+    # after feaLib has added its own nested, contextual lookup definitions.
+    for phase, tag in [("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
+        emit(f"feature {tag} {{")
+        for stage, name in phases:
+            if stage == phase:
+                emit(f"lookup {name};")
+        emit(f"}} {tag};")
+
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(list(glyphs))
+    fb.setupCharacterMap(cmap)
+    fb.setupGlyf(glyphs)
+    fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupNameTable(dict(familyName="CrispBASIC Font", styleName="Regular",
+                           fullName="CrispBASIC Font Regular", psName="CrispBASICFont-Regular",
+                           description="Run small BASIC programs with OpenType contextual alternates."))
+    fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
+    fb.setupPost()
+    font = fb.font
+    addOpenTypeFeaturesFromString(font, "\n".join(code))
+    table = font["GSUB"].table
+    features = {r.FeatureTag: r.Feature.LookupListIndex for r in table.FeatureList.FeatureRecord}
+    # Shapers run a lookup once per feature, even if its index occurs twice.
+    # Give each tick fresh indices, sharing the underlying subtable bytes.
+    step = features["tick"] + features["send"] * 4
+    assert TICKS <= STANDALONE and TICKS % 16 == TARGET["wideSteps"] % 16 == 0
+    prep = features["prep"] + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
+    sequence = prep + step * STANDALONE + features["show"]
+    lookups = table.LookupList.Lookup
+    multiply, add = features["math"]
+    arithmetic(lookups[multiply], [("Times", int.__mul__)])
+    arithmetic(lookups[add], [("Plus", int.__add__), ("Minus", int.__sub__)])
+    indices = list(range(len(lookups), len(lookups) + len(sequence)))
+    # Reserve lightweight entries. Serializing the full arithmetic tables
+    # once per tick would require hundreds of MB of intermediate objects.
+    small = next(item for item in lookups
+                 if item.LookupType == 7 and item.SubTable[0].ExtensionLookupType == 1
+                 and len(item.SubTable[0].ExtSubTable.mapping) == 1)
+    lookups.extend([small] * len(sequence))
+    table.LookupList.LookupCount = len(lookups)
+    record, runner = table.FeatureList.FeatureRecord[:2]
+    record.FeatureTag = "calt"
+    record.Feature.LookupListIndex = indices
+    record.Feature.LookupCount = len(indices)
+    # The runner yields sooner for Stop and progress updates. It shares
+    # the first batch and the display lookups except for the ERR/LIMIT text.
+    wide_end = len(prep) - len(features["wend"])
+    prefix = (indices[:len(features["prep"]) + TICKS // 16]
+              + indices[wide_end:len(prep) + len(step) * TICKS])
+    display_indices = indices[-len(features["show"]):]
+    runner.FeatureTag = "grun"
+    runner.Feature.LookupListIndex = prefix + display_indices[:1] + display_indices[2:]
+    runner.Feature.LookupCount = len(runner.Feature.LookupListIndex)
+    table.FeatureList.FeatureRecord = [record, runner]
+    table.FeatureList.FeatureCount = 2
+    lang = table.ScriptList.ScriptRecord[0].Script.DefaultLangSys
+    lang.FeatureIndex, lang.FeatureCount = [0, 1], 2
+    # LookupList entries are 16-bit offsets from the same origin. Point
+    # each reserved entry at the already-serialized lookup for that pass.
+    data = bytearray(font.getTableData("GSUB"))
+    start = unpack_from(">H", data, 8)[0] + 2
+    for target, original in zip(indices, sequence):
+        a, b = start + 2*target, start + 2*original
+        data[a:a+2] = data[b:b+2]
+    font["GSUB"] = DefaultTable("GSUB")
+    font["GSUB"].data = bytes(data)
+    DEST.mkdir(parents=True, exist_ok=True)
+    print(f"{len(glyphs)} glyphs, {len(indices)} passes", flush=True)
+    font.save(DEST / "CrispBASICFont.ttf")
+    font.flavor = "woff2"
+    font.save(DEST / "CrispBASICFont.woff2")
+    # Older local previews refer to the historic file names.
+    for suffix in ("ttf", "woff2"):
+        copyfile(DEST / ("CrispBASICFont." + suffix), DEST / ("CrispGrid." + suffix))
+    for page in ("index.html", "standalone.html"):
+        copyfile(Path(__file__).with_name(page), DEST / page)
+    copyfile(Path(__file__).resolve().parents[2] / "LICENSE", DEST / "LICENSE.txt")
+
+
+if __name__ == "__main__":
+    build()

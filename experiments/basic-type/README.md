@@ -1,0 +1,734 @@
+# CrispBASIC Font
+
+[Live demo](https://crispstrobe.github.io/crispbasic/) ·
+[Multiline editor](https://crispstrobe.github.io/crispbasic/run.html) ·
+[Offline kit](https://crispstrobe.github.io/crispbasic/CrispBASICFont.zip)
+
+CrispBASIC Font runs small BASIC programs during OpenType text layout.
+Type a program, apply the font and see its output. The font uses
+no Moonotype code, font outlines or runtime. The earlier
+[Moonotype adaptation](../font/README.md) remains available separately.
+
+## Try it in Microsoft Word
+
+1. Install [CrispBASICWord.ttf](https://crispstrobe.github.io/crispbasic/CrispBASICWord.ttf).
+   Save your work, fully quit Word and reopen it.
+2. Open the [worksheet](https://crispstrobe.github.io/crispbasic/CrispBASIC-Worksheet.docx).
+   The first green line should display **42**. Click the empty green line beneath it.
+3. Type `PRINT;9*8`, press Return and type `PRINT;2+3*4`. Word displays
+   **72** and **14**. The **BASIC line** paragraph style keeps the font on
+   new lines. Each paragraph starts with fresh state.
+
+In your own document, select one line and choose **CrispBASIC Word**.
+Switch back to a regular font to edit the code. Copying as plain text gives
+you the source. The [examples document](https://crispstrobe.github.io/crispbasic/CrispBASIC-Word.docx)
+shows the same code in a normal font and the Word font.
+
+Word's font box can shorten both installed names to **CrispBASIC…**.
+If you see pixel letters spelling out the code, type the full name
+**CrispBASIC Word** into the font box and press Return. On macOS you
+can also select the code and double-click
+[Apply-CrispBASIC-Word.command](Apply-CrispBASIC-Word.command) in Finder.
+The shortcut applies that font to the selection in Word and leaves the
+document unsaved. You can run it from the repository root with
+`osascript experiments/basic-type/Apply-CrispBASIC-Word.command`.
+
+We tested these programs with the default settings in Word for Mac 16.111.1.
+Keep each program in one uniformly formatted run. Version 1.100 accepts
+mixed case, spaces around operators, straight or curly double quotes and
+one level of parentheses around numeric expressions.
+
+| Source | Display |
+| --- | --- |
+| `PRINT;6*7` | `42` |
+| `PRINT;12+30` | `42` |
+| `PRINT;2+3*4` | `14` |
+| `A=8:B=5:PRINT;A*B` | `40` |
+| `FOR I=1 TO 5:PRINT;I;:NEXT I` | `12345` |
+| `PRINT "Hello BASIC"` | `Hello BASIC` |
+| `print ; ( 2 + 3 ) * ( 4 - 1 )` | `15` |
+| `print “MixEd  text”` | `MixEd  text` |
+| `for i = 3 to 7 : print ; i ; : next i` | `34567` |
+
+The [Word profile](word.py) uses the required ligatures feature (`rlig`).
+It supports short expressions with `+`, `-` and `*` whose operands and
+intermediate values stay within 0–99. Assign one digit each to A and B.
+Counting loops use the form above with ascending single-digit bounds.
+Unsupported input may leave fragments visible or give an incomplete answer.
+
+The full **CrispBASIC Font** uses contextual alternates and more complex
+substitutions. In our Word test the full font showed source by default and
+`ERR` with contextual alternates enabled. Use the browser for the full
+font, multiline programs and programs exported by **Copy for font**.
+
+## Try the standalone font
+
+Open `.build/basic-type/standalone.html` in Chromium. Keep `CrispBASICFont.woff2`
+in the same directory. This example uses only HTML and CSS. Click the
+output to edit the single line of source in an ordinary font.
+
+```text
+S=0↵FOR I=1 TO 4↵S=S+I↵PRINT ;S↵NEXT I
+```
+
+Change `TO 4` to `TO 6`. Press Tab or click outside the screen. CSS applies
+CrispBASIC Font again and the browser draws six running totals. Copying gives
+you the source. Reloading resets the demo.
+
+### Statement and line separators
+
+For a compact one-line program, use the [BBC BASIC colon convention](https://www.bbcbasic.co.uk/bbcwin/tutorial/chapter02.html).
+This example takes exactly 240 steps and prints 119. The FOR header and
+final PRINT each take one step. The assignment and NEXT each run 119 times.
+
+```text
+FOR I=1 TO 119:A=I:NEXT I:PRINT ;A
+```
+
+A colon in a quoted string stays literal. A colon after REM stays in the
+comment. To end a comment or represent a physical BASIC line in the font,
+use any of the four visible line symbols below. The compiler emits ↵.
+
+| Symbol | Code point | Meaning in the font |
+| --- | --- | --- |
+| `:` | U+003A | Next statement on the same BASIC line |
+| `↵` | U+21B5 | New BASIC line |
+| `⏎` | U+23CE | New BASIC line |
+| `␤` | U+2424 | New BASIC line |
+| `␊` | U+240A | New BASIC line |
+
+Unicode names these [return symbols](https://www.unicode.org/Public/UCD/latest/charts/nameslist/2300/)
+and [control pictures](https://www.unicode.org/Public/UCD/latest/charts/nameslist/2400/).
+The font assigns their BASIC meaning. The [Unicode line breaking rules](https://www.unicode.org/reports/tr14/)
+require a break for U+2028 LINE SEPARATOR. Real line breaks can split font
+execution. In a .bas file or the runner, use ordinary newlines.
+
+## Running a program
+
+Open `.build/basic-type/run.html` in Chromium, type or open a multiline
+`.bas` file and press **Run** or **Ctrl/⌘ + Enter**. The first example runs
+when the page opens. Editing clears the preceding result. Each run starts
+with fresh state. Return adds a line in the editor.
+
+```basic
+total%=0
+FOR i%=1 TO 5
+  total%=total%+i%
+NEXT i%
+PRINT "Total = ";total%
+```
+
+The right pane contains the text `Total = 15` followed by a newline.
+Select it, press **Copy** or use **Save .txt**. **Save .bas** saves the
+source separately. Output appears when execution finishes.
+**Font** is the default engine. It runs the compiled instructions during
+shaping. Changing engines is explicit. A font error never triggers an
+interpreter run.
+
+### Interpreter mode
+
+Select **Interpreter · WASM** for broader BASIC support. It runs the
+restricted CrispBASIC interpreter in a local worker. The font displays
+the resulting text with execution disabled. The editor accepts plain
+`.bas` files and Russell-tokenized `.bbc` files. Opening a binary file
+decodes it into editable BASIC. **Save .bas** saves the decoded text.
+
+For `INPUT` or `GET`, expand **Program input** and enter responses before
+pressing **Run**. The editor ends the final response with a newline.
+Each run has a 30-second deadline and a 64 KiB display output limit.
+**Stop** cancels the worker. There is no persistent interpreter session.
+**Copy for font** is unavailable in Interpreter mode.
+
+Load [curves.bas](examples/curves.bas) for a graphics example. This
+example selects the interpreter. Other examples select Font. **Save .vdu**
+preserves the original display bytes, including graphics commands.
+The canvas previews lines, points, filled rectangles and basic colours.
+It approximates display modes, palette and text placement. A byte match
+does not guarantee an identical picture. **Save .txt** saves the text pane.
+
+### Precomputed layout
+
+Select **Precomputed layout** to evaluate a program with known inputs
+in the compiler. The [evaluator](specialize.mjs) handles a bounded subset
+of arrays, routines, loops and DATA. The font receives only the resulting
+PRINT instructions. For example, **Copy for font** exports `PRINT 42` for
+`PRINT ;6*7`. In Font mode the exported program is `PRINT 6*7` and the
+font performs the multiplication. The audit counts these modes separately.
+
+### Font mode
+
+Try [countdown.bas](examples/countdown.bas) for `WHILE…ENDWHILE` and
+`REPEAT…UNTIL`. The compiler uses a private loop counter and an IF test
+for each loop. The font checks the condition before each WHILE iteration
+and after each REPEAT iteration.
+
+For a longer program, select **diamond.bas** and press **Run**. Its two
+nested loops and conditionals take five batches. Each batch gives the
+font another 64 steps. The status line shows progress between batches.
+Press **Stop** to discard the current run. Editing the program also
+cancels it. The next run begins from the first line.
+
+```text
+    *
+   ***
+  *****
+ *******
+*********
+ *******
+  *****
+   ***
+    *
+```
+
+For a positioned display, load **screen.bas** from the Examples menu and
+press **Run**. The font computes the coordinates of two diagonals. The
+runner draws both and overwrites their intersection with an O. Copying
+or saving gives you the final screen, including leading spaces.
+
+```text
+  GRID
+ *   *
+  * *
+   O
+  * *
+ *   *
+```
+
+**Copy for font** puts a compiled program on the clipboard after a successful
+run. Paste it as one unwrapped line in a layout engine with contextual
+alternates and kerning enabled, then apply CrispBASIC Font. The underlying text
+remains the program. Try this with **triangle.bas**. Programs using `CLS` after the first instruction
+or two-argument `TAB` need the runner to apply their cursor events. **Copy for font**
+checks that the program can run in one standalone layout. For longer
+programs use **Copy** or **Save .txt** in the output pane.
+
+### Signed arithmetic with WIDE
+
+Open [balance.bas](examples/balance.bas) in the examples menu. A first
+line of `REM WIDE` selects the decimal compiler. Native CrispBASIC reads
+this as a comment, so you can run the same file in both environments.
+
+```basic
+REM WIDE
+balance%=-12500
+FOR i%=1 TO 10000
+  balance%=balance%+1
+NEXT i%
+PRINT ;balance%
+PRINT ;i%
+```
+
+The first line of output is `-2500`. The second is `10001`, the value of
+the loop counter after the final NEXT. To try the standalone font, paste
+this single line into the screen in `standalone.html` and press Tab.
+
+```text
+WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I
+```
+
+| Capability | Byte mode | WIDE |
+| --- | --- | --- |
+| Integers | 0 to 255 | −99,999 to 99,999 |
+| Registers | Ten | Three data registers plus I and J |
+| Arithmetic | Addition, subtraction, multiplication | Addition, subtraction, literal multipliers |
+| Control flow | Nested FOR, IF, END | Two nested FOR levels, one active IF, END |
+| PRINT | Text, numbers, cursor moves | Text, numbers and semicolons |
+| Standalone step ceiling | 240 | 2,048 internal instructions |
+| Runner step ceiling | 4,096 | 4,096 |
+
+Try [ledger.bas](examples/ledger.bas) for a signed balance, two nested loops
+and a conditional label. Its three output lines are `Owed: -275`,
+`Owed: -25` and `Paid: 225`. To test the branch directly in the font,
+change the sign of A in this encoded program.
+
+```text
+WIDE:A=-325:IF A<0 THEN:PRINT "Owed: ";:PRINT ;A:ELSE:PRINT "Paid":ENDIF
+```
+
+The compiler maps data names to A, B and C. Temporary values also occupy
+these registers. Multiplication by a literal on the right becomes doubles
+and adds or subtracts. Comparisons use a signed difference unless the
+right side is zero. Every intermediate result must fit the signed range.
+Only one IF can be active at a time. Both inline and block IF are accepted.
+
+Loops use one read-only counter name per depth, mapped to I and J.
+The outer loop starts at 0 or 1 and the inner loop starts at 1.
+Both need STEP 1 and a literal end from the start through 99,998.
+Raw WIDE instructions include `A=-1234`, `B=A`, `A=A+B`, `A=A-I`,
+`A=A+A`, `A=A+1`, `A=A-1`, `FOR I=1 TO 10`, `NEXT I`, `IF A<0 THEN`,
+`ELSE`, `ENDIF`, `PRINT ;A` and `END`. Use one PRINT per item and a trailing
+semicolon to keep the current row. Each quoted character takes one dispatch.
+The raw font needs a leading `WIDE:`. Use the runner for source validation.
+
+**Execution limits depend on the text shaper.** The 10,000-iteration
+example fits because the font recognizes the entire increment loop and
+adds its count in one operation. An ordinary loop evaluates each body
+instruction and NEXT separately. A short source line can exhaust the
+shaper's work allowance before reaching 2,048 instructions. The runner
+can resume in 64-step batches. Copy for font tests a single standalone
+run with the bundled shaper. Other applications can impose different
+limits.
+
+### Small tables and procedures
+
+Open [tables.bas](examples/tables.bas) in the editor.
+
+```basic
+DIM city$(2), count%(2)
+city$()="Oslo","Lima","Tokyo"
+count%()=7,12,16
+FOR i%=0 TO DIM(city$(),1)
+  PRINT city$(i%);": ";count%(i%)
+NEXT
+PRINT "Total: ";SUM(count%())
+```
+
+The [compiler](lower.mjs) turns a simple read-only table loop into a
+counted loop with a condition for each index. The font tests the index
+and runs the selected statements. Use **Copy for font** to get the
+encoded program.
+
+Try [stock.bas](examples/stock.bas) to change a numeric array through a
+procedure. The example adds two to each bin, prints the new quantities
+in three right-aligned columns and reports the total. The font executes
+the additions. Each written element needs a register.
+
+- Declare one or two dimensions with literal bounds, up to 32 elements
+  per array. A whole-array initializer supplies a literal for each element.
+  String elements are read-only. Numeric writes use fixed indices or
+  bounded loop counters. A new numeric array starts with zeros on its
+  first element assignment.
+- Table loops require fixed bounds within 0–31, STEP 1 or STEP -1 and
+  a straight-line body of assignments, PRINT or a second loop. For
+  writes, reverse iteration and nested loops the compiler expands
+  each iteration into instructions. This expansion has a budget of
+  128 table iterations per program. The normal register and instruction
+  limits also apply.
+- Use DIM with a constant axis, SUM, SUMLEN and MOD(array())^2.
+  The dot operator accepts initialized constant vectors and matrices of
+  compatible shapes. A matrix product emits a sum of products per cell.
+  Array initializers with negative numbers, vector dot products,
+  descending vector loops and product accumulators can select WIDE
+  automatically. The editor updates its limits on Run.
+
+### Functions, procedures and LOCAL
+
+Open [polynomial.bas](examples/polynomial.bas) and press **Run**.
+
+~~~basic
+DIM weights(2)
+weights()=5,-2,3
+PRINT "Value = ";FNvalue(weights(),4)
+END
+
+DEF FNvalue(a(),x)
+LOCAL k%,total
+FOR k%=DIM(a(),1) TO 0 STEP -1
+  total=total*x+a(k%)
+NEXT
+=total
+~~~
+
+The result is `Value = 45`. Change the argument 4 to 5 to get
+`Value = 70`. The [inliner](inline.mjs) binds the array and the argument,
+then the compiler resolves each fixed index. The WIDE font evaluates
+each multiply and add. A literal multiplier becomes doubles and adds.
+
+Functions accept numeric parameters and whole arrays. Numeric functions
+must finish with one result expression. Procedures can print, update array
+parameters and assign scalar RETURN parameters before copying them back.
+Use an unconditional assignment for each numeric RETURN result. Routine
+bodies must declare all names or receive them as parameters. Calls may
+nest up to 16 levels. Numeric recursion is unsupported.
+
+Try [basket.bas](examples/basket.bas). A routine can reserve a private
+array with `LOCAL prices%()` followed by `DIM prices%(2)`. Each call gets
+its own array. The compiler resolves the indices and the font computes
+the sum and product. The example prints `Basket: 57`.
+
+### Characters and strings
+
+Open [alphabet.bas](examples/alphabet.bas) to see the font choose a
+character on each loop iteration. In the BASIC editor, use
+
+~~~basic
+FOR code%=65 TO 90
+  PRINT CHR$(code%);
+NEXT
+~~~
+
+For the standalone font, paste this encoded line into the demo.
+
+~~~text
+FOR I=65 TO 90:PRINT CHR$I;:NEXT I
+~~~
+
+The font maps the counter value to its printable ASCII character each
+time it reaches PRINT. Change the bounds to 97 and 122 for lowercase.
+Computed CHR$ works in byte mode for codes 32 to 126. A BASIC apostrophe
+inside PRINT starts a new output row.
+
+For known text, the [compiler](strings.mjs) can resolve concatenation,
+LEN, ASC, CHR$, LEFT$, RIGHT$, MID$ and INSTR. It uses one-based string
+positions. [labels.bas](examples/labels.bas) passes two literal strings to
+a function with local text variables. The encoded program contains
+PRINT instructions with the resulting labels. **Copy for font** lets
+you inspect that form.
+
+Open [word.bas](examples/word.bas) for a string that changes at runtime.
+The font stores one mutable string separately from the numeric registers.
+The editor maps the chosen BASIC name to `A$`. In the standalone demo try
+
+~~~text
+A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)
+~~~
+
+The result is `ABCDEF:6`. Change the final counter value to 9 for
+`ABCDEFGHIJ:10`. In byte mode, initialize with `A$=""`, set a character
+with `A$="X"`, or append one using `A$+="X"` or `A$+=CHR$I`. Each raw
+write accepts one printable ASCII character. The compiler splits longer
+literal assignments into individual writes. LEN, PRINT and subsequent
+assignments read the stored characters across branches, loop iterations
+and batch boundaries. The capacity is 24 characters. Overflow fails the run.
+
+Other string assignments must be unconditional and known when compiling.
+A loop from zero to the upper bound of a literal string vector can pass
+its elements to a string procedure, including a scalar RETURN parameter.
+The compiler also handles small string routines with literal string
+arguments, local offsets and conditional results. A procedure can update
+a string RETURN argument in a top-level call. A recursive string function
+must have a single argument that gets shorter on each call and fit the
+16-call limit. Internal ASCII delimiters are allowed. The display accepts
+printable ASCII only. The audit marks programs whose text is resolved
+during compilation.
+
+### Numeric output
+
+In a BASIC file, `PRINT 42` uses the default ten-column field.
+`PRINT ;42` prints just the digits. Use `PRINT 1,20,300` for an
+aligned row. A semicolon selects compact output until a comma restores
+field formatting. A trailing semicolon keeps the next PRINT on this row.
+The [formatter](print.mjs) aligns commas when the column or its alignment
+is known. It also handles constant SPC counts, one-argument TAB at a
+known column and literal changes to @% for supported fields.
+
+The raw font keeps its existing compact `PRINT A` syntax. The compiler emits
+`PRINT ,A` for a padded field in either backend. The font determines
+the number of spaces from the value at execution time, including the
+minus sign in WIDE.
+
+### Command line
+
+Use a file or `-` for stdin. By default stdout contains the final screen
+with LF line endings. A failed run writes a diagnostic to stderr, returns
+a nonzero exit code and discards partial output.
+
+```sh
+node experiments/basic-type/run.mjs experiments/basic-type/examples/diamond.bas
+printf 'PRINT ;6*7\n' | node experiments/basic-type/run.mjs -
+node experiments/basic-type/run.mjs --emit-font experiments/basic-type/examples/triangle.bas
+printf 'PRINT ;6*7\n' | node experiments/basic-type/run.mjs --specialize --emit-font -
+node experiments/basic-type/run.mjs --vdu experiments/basic-type/examples/screen.bas > screen.vdu
+node experiments/basic-type/run.mjs --interpreter --vdu experiments/basic-type/examples/curves.bas > curves.vdu
+node experiments/basic-type/run.mjs --interpreter --input answers.txt quiz.bbc
+```
+
+`--emit-font` checks that the program finishes in one standalone font run
+and fits the standalone display. The earlier `--emit-grid` flag remains an alias.
+The command emits one font text run with no
+trailing newline. `--vdu` returns
+the binary display stream before screen rendering, using CR LF for a line
+break, byte 12 for clear and bytes 31, x, y for an absolute cursor move.
+Use a file for these bytes as coordinates can include control characters.
+
+With `--interpreter` the same restricted WASM engine as the editor
+accepts text or tokenized BBC BASIC, including from stdin. `--input FILE`
+supplies raw input bytes exactly as saved. This mode preserves output
+on error, reports diagnostics on stderr and forwards QUIT exit codes.
+Timeout returns 124 and the output limit returns 125. Use `--vdu` for
+graphics and control codes. The interpreter cannot use `--emit-font` or
+`--specialize`. Combining those two flags exports a precomputed layout.
+
+## Build and try it
+
+From the repository root, using Python 3.13, run
+
+```sh
+python3.13 -m venv .build/type-venv
+.build/type-venv/bin/python -m pip install -r experiments/basic-type/requirements.txt
+.build/type-venv/bin/python experiments/basic-type/build.py
+.build/type-venv/bin/python experiments/basic-type/test_font.py
+.build/type-venv/bin/python experiments/basic-type/word.py
+.build/type-venv/bin/python experiments/basic-type/word_sample.py
+.build/type-venv/bin/python experiments/basic-type/test_word.py
+```
+
+This builds both fonts, the Word sample and the live preview. For the offline runner
+and CLI, use Node.js 22 or later and run these additional commands.
+
+```sh
+npm run build:wasm
+npm ci --prefix experiments/basic-type
+npm run build --prefix experiments/basic-type
+npm test --prefix experiments/basic-type
+npm run test:browser --prefix experiments/basic-type
+```
+
+To package the demos, font files, licenses and examples after the build,
+run `python3 experiments/basic-type/archive.py`. Extract
+`.build/CrispBASICFont.zip` and open START-HERE.txt.
+
+The browser check uses an existing Chromium installation. Set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable if necessary.
+Keep the generated files together, including all license notices.
+
+For the live preview, open `.build/basic-type/index.html` in Chromium.
+Edit a program, press Return to add lines, or switch between examples.
+Reset restores the current example. The Word preview uses the compact TTF.
+The multiline preview uses the browser WOFF2. Use the fonts only for text
+you want to execute.
+
+To stage the public demo after building, run
+`python3 experiments/basic-type/archive.py --site .build/font-site` with
+a fresh output directory. Publish only the contents of that directory to
+the `gh-pages` branch. It includes the ZIP, demo files and license notices.
+
+With the native interpreter built (`npm run build:native`), set
+`CRISP_FONT_NATIVE=1` on the Python and npm test commands to compare the examples with
+CrispBASIC. The Node tests compare the seventeen Font examples byte for byte with the
+native VDU stream. Python tests check characters, rows and advances in both
+font formats. The Chromium test compares the pixels of the compiled triangle
+in WOFF2 with the same four rows rendered as plain text.
+
+### Run the external corpus audit
+
+Use a separate Git checkout with the [external corpus manifest](../../AUDITING.md)
+at `qualification/corpus.json`. Build the font and install the Node dependencies
+as above. From the CrispBASIC root run
+
+```sh
+npm run build:wasm
+node experiments/basic-type/audit.mjs /path/to/bbcbasic font-check --browser
+```
+
+Each run writes a new JSON file in the corpus checkout's `.build` directory.
+Choose a fresh label for each run. Candidate selection and classification
+use the existing external audit helpers. The font audit also decodes
+Russell-tokenized files with CrispBASIC's interpreter decoder. Acorn and
+invalid UTF-8 files stay in the totals as encoding exclusions.
+
+For every nonempty compiled program the audit runs the TTF in batches and
+tries one standalone layout. It compares exact VDU bytes with any manifest
+expectation and checks the 144 × 32 screen. `--wasm` additionally runs every
+completed font program in the bounded CrispBASIC WebAssembly interpreter, including
+programs outside the curated list. `--browser` includes that comparison and
+checks the standalone WOFF2 against reference text in offline Chromium
+with page JavaScript disabled. Without either flag no reference interpreter
+runs. This audit measures the font subset independently of native code
+generation. Each refusal records the first diagnostic encountered.
+
+For an independent check of Interpreter mode, run the following command.
+It opens the offline editor in Chromium, supplies the curated inputs and
+compares each downloaded VDU stream byte for byte with the manifest.
+Use `--native` only with trusted scripts. It runs scripts missing saved
+expectations in native CrispBASIC for comparison. Without the flag these
+scripts are reported as unverified.
+
+~~~sh
+node experiments/basic-type/audit-host.mjs /path/to/bbcbasic interpreter-check --native
+~~~
+
+To measure precomputed layouts separately, try the programs that failed
+ordinary compilation and check their output against the interpreter run.
+This optional audit uses the built TTF and WOFF2.
+
+~~~sh
+node experiments/basic-type/audit-specialized.mjs /path/to/bbcbasic layout-check /path/to/bbcbasic/.build/interpreter-check.json --browser --python .build/type-venv/bin/python
+~~~
+
+For a searchable offline report, run the following command. The optional
+second file enables the new and lost completion filters. Both audits must
+use the same revision and source digests.
+
+~~~sh
+node experiments/basic-type/report.mjs /path/to/bbcbasic/.build/font-check.json /path/to/bbcbasic/.build/font-previous.json --hosted /path/to/bbcbasic/.build/interpreter-check.json
+~~~
+
+Add `--specialized /path/to/bbcbasic/.build/layout-check.json` to include
+the precomputed layouts. Omit `--hosted` for a font-only report. Interpreter results require a
+matching revision, manifest and curated source hashes. Open the new HTML
+file next to the first JSON file. The report includes
+private paths, diagnostics and output. Keep it with the corpus.
+
+## What runs where
+
+### Font engine in the editor and CLI
+
+[runner.mjs](runner.mjs) uses CrispBASIC's [compiler parser](../../src/compiler/index.mjs).
+It accepts numbered or unnumbered source, maps scalar names such as
+`total%` to the ten numeric registers, and emits extra assignments for
+nested arithmetic. Those assignments occupy registers and execution steps.
+The compiler retains a physical source line for each instruction.
+
+The host shapes the complete program with the generated TTF using the
+WebAssembly build of HarfBuzz supplied by harfbuzzjs. The font's GSUB rules
+perform arithmetic, branching, loops and printing. The host checks completion,
+reads character and cursor glyphs and verifies line advances. It decodes the
+VDU stream and renders the screen as text with substitutions disabled.
+This makes output available to the clipboard, screen readers and shell
+pipelines. Compiler diagnostics
+include source locations. Execution or display limits can fail the whole run.
+
+### Live preview and standalone font
+
+The textarea holds ordinary multiline source. The editor replaces each
+newline with ↵ (U+21B5) and copies the result to one text node. The glyph
+substitution rules recognize ↵ as a line boundary. This keeps registers
+and loops alive across lines even though browsers can shape separate
+paragraphs independently. The editor never evaluates BASIC.
+
+To use the font without JavaScript, put the encoded program in one
+unwrapped text run. The following example draws 15.
+
+```html
+<style>
+  @font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2"); }
+  .output {
+    font: 20px/1 "CrispBASIC Font";
+    font-feature-settings: "calt", "kern";
+    letter-spacing: 0;
+    white-space: pre;
+    min-height: 32em;
+  }
+</style>
+<pre class="output">S=0↵FOR I=1 TO 5↵S=S+I↵NEXT I↵PRINT ;S</pre>
+```
+
+The font draws only the output. The underlying text is still the encoded
+source, including when copied or read by a screen reader. Output rows
+extend below the normal line box. Reserve space for them in the layout.
+
+## Byte mode instructions and limits
+
+[target.json](target.json) defines the limits shared by the compiler and
+font generator. The runner accepts a subset of CrispBASIC and lowers it
+to uppercase font instructions separated by ↵. For example, this source
+
+```basic
+side%=12
+IF side%*side%>=100 THEN PRINT "BIG" ELSE PRINT "SMALL"
+```
+
+produces one text run
+
+```text
+A=12↵Y=A*A↵IF Y>=100 THEN↵PRINT "BIG"↵ELSE↵PRINT "SMALL"↵ENDIF
+```
+
+and prints `BIG` followed by a newline.
+
+- Ten numeric registers `A B C I J N S T X Y` start at zero. The compiler
+  requires assignment before reading a name, including on both paths after
+  a branch. It reserves spare registers for intermediate results.
+- All numeric values must be unsigned integers from 0 to 255. Use `+`, `-`
+  and `*`. The compiler handles parentheses and precedence. Integer powers
+  with literal exponents 1–8 lower to repeated multiplication. The compiler
+  emits conditional subtractions for `DIV` and `MOD` by positive byte
+  literals. These operations use temporary registers and an extra IF level.
+  When writing raw instructions, use short expressions such as `A+2*B`.
+- `PRINT` accepts double-quoted printable ASCII with doubled quotes for a literal quote
+  and numbers. Semicolons separate items. A trailing semicolon suppresses
+  the newline. See [numeric output](#numeric-output) for field widths.
+- `FOR I=1 TO 8` saves its own limit. Loops can nest with distinct counters
+  and step 1. `NEXT` increments before testing, so the final increment
+  must fit in a byte. The compiler checks the optional counter on `NEXT`.
+- The compiler accepts inline and block `IF`. In raw font instructions, put `IF A<B THEN`,
+  optional `ELSE` and `ENDIF` on separate lines. Up to four levels can nest.
+  Comparisons support `=`, `<>`, `<`, `>`, `<=` and `>=`. The compiler also
+  accepts a numeric condition and compares it with zero.
+- Sequential output fits 144 columns and 32 rows. In the runner, `CLS`
+  clears the screen and homes the cursor. Use
+  `PRINT TAB(column,row);"X";` to overwrite a cell. Coordinates start at
+  (0,0) in the upper left and end at (47,15). The text screen does not scroll.
+  The font emits cursor events for the host to replay. Standalone layout
+  only draws sequential output.
+- Separate source statements with newlines or colons. `REM` comments end at a
+  physical newline. `END` stops execution.
+
+Byte mode has 240 standalone steps. The editor and CLI can run up to 64
+batches, or 4,096 steps. The runner reports an error and discards buffered
+output if the program needs more time. Each step executes at most one
+instruction and drains up to four queued output items. A number, character,
+newline or clear takes one item and a cursor move takes two. Long strings,
+loop iterations and temporary assignments spend additional steps.
+The raw preview can show LIMIT for unfinished work or ERR for malformed
+instructions. It lacks the runner's source checks and can display partial
+results. There is no interactive input, floating point, GOTO or general
+procedure stack.
+
+## Implementation
+
+[letters.py](letters.py) draws the pixel outlines. [build.py](build.py)
+generates OpenType rules with fontTools. Pending, executed and working
+copies of each token have separate glyph IDs. Each step copies a statement
+into working glyphs, reads registers through mark filtering, reduces
+arithmetic ligatures, then updates registers or queues output. A false IF
+marks skipped tokens as executed up to the matching ELSE or ENDIF. Each FOR
+stores a counter identifier and a saved limit at its header. NEXT rewinds
+executed tokens up to the nearest active loop anchor, restoring any skipped
+branches for the next iteration. The final pass expands
+numbers into digits, selects a shifted outline for each row and uses GPOS
+to move back to the left margin. Lookup indices share serialized rules
+across steps to keep the font small.
+
+[string_bank.py](string_bank.py) reserves one glyph per runtime character
+when the byte program uses string instructions. A write looks for the
+first free cell. A read maps each occupied cell to the corresponding
+printable token. LEN counts occupied cells with a filtered context match.
+
+### WIDE execution
+
+[wide.mjs](wide.mjs) lowers the parsed program to decimal instructions.
+[wide.py](wide.py) builds the additional lookup tables in the same font.
+The lexer fuses instruction patterns into opcodes. One opcode at a time
+has a live glyph that serves as the program counter. Each loop depth has its own frame and remaining
+count. A false test advances to the instruction after ELSE or ENDIF. Each callable block runs up to 16 dispatches.
+The machine stops at an explicit END or an implicit final stop instruction.
+
+Six decimal digits store each register in ten's complement, with the
+highest digit reserved for sign extension. Mark filters isolate source
+and destination digits from interleaved registers. The font computes
+carries and borrows from low to high and checks the signed range after
+each operation. PRINT snapshots a register before converting it to text.
+
+For a loop whose entire body is a single increment or decrement by one,
+the font updates both the destination and I by the loop count. This
+optimization preserves overflow detection because each update is monotonic.
+A loop containing PRINT or other operations takes the ordinary path.
+
+### Resuming execution
+
+Standalone layout uses the OpenType feature `calt`. The runner disables
+`calt` and enables `grun`, which uses the first 64 steps of the same
+execution rules and skips the lookup that draws diagnostic messages. This leaves an explicit status glyph
+between the output and the machine state. A printed string such as "LIMIT"
+is ordinary data.
+
+On `busy` or `wideBusy`, the runner appends the output bytes to a private buffer and
+passes the remaining glyphs back to HarfBuzz using the font's private-use
+character map. U+E000 reopens the default output queue.
+WIDE uses the private code point for `wideResume` to restore the head and
+output position. Each following code point
+encodes a glyph ID relative to U+E000. Registers, pending and completed
+instructions, loop frames and queued print items all survive. The host
+keeps the glyph order intact, even when a batch ends between the two
+coordinates of a cursor move. These glyph IDs are local to the font build.
+
+`createExecution(font)(source, filename)` returns a generator. Each
+`next()` runs a batch and yields the cumulative step count if more work
+remains. On completion it returns the final text or VDU bytes. The browser
+schedules each continuation with a timer so Stop can cancel the next
+batch. The CLI drains the same generator synchronously.
+
+The original code, alphabet and generated fonts use the repository's
+[BSD-3-Clause license](../../LICENSE).
