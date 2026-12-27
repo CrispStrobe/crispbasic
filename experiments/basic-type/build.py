@@ -1,5 +1,6 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
+import automaton
 import layout
 import membership
 import switches
@@ -96,7 +97,7 @@ def lexer():
     lookup("endLine", [f"sub {c} by {c} eof;" for c in chars], phase=None)
     lookup("lastChar", ["ignore sub @inputLine' @inputLine;", "sub @inputLine' lookup endLine;"])
 
-    wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])))
+    wide_syntax = wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])))
     # If the shaper gives up before cleanup, leave a visible diagnostic
     # on the execution head while preserving its zero-width mark class.
     glyphs["wideHead"] = draw("LIMIT")
@@ -133,6 +134,7 @@ def lexer():
     registers = "tail " + " ".join(f"r{v}0" for v in VARS)
     lookup("memory", [f"sub boot by {registers};",
                       f"sub strBoot by {registers} rStrHead " + " ".join(["rStrGap"] * string_bank.CAPACITY) + ";"])
+    return wide_syntax
 
 
 def loops():
@@ -223,7 +225,7 @@ def machine():
     define("paper", [glyph("paper" + t) for t in printable])
     define("sends", [glyph("send" + t) for t in printable])
     define("charsASCII", [f"u{i}" for i in ASCII])
-    lexer()
+    wide_syntax = lexer()
 
     # Each step copies the next statement to scratch space, leaving the
     # instruction stream in place so NEXT can rewind it. Finish queued PRINT
@@ -311,6 +313,7 @@ def machine():
     # The tail consumes one queue item and moves right of the emitted cell.
     lookup("dequeue", [f"sub tail q{t} by send{t};" for t in printable], ["tail", "@queue"], phase="output")
     lookup("append", [f"sub send{t} by paper{t} tail;" for t in printable], phase="output")
+    return wide_syntax
 
 
 def display():
@@ -351,7 +354,7 @@ def display():
 def build():
     emit("languagesystem DFLT dflt; languagesystem latn dflt;")
     glyph("erased")
-    machine()
+    wide_syntax = machine()
     # Reserve private-use characters for a suspended execution. Code point
     # stateBase reintroduces the output tail. Following code points encode
     # machine glyph IDs directly, preserving loop frames and queued output.
@@ -361,20 +364,26 @@ def build():
     # Printable line symbols share the newline token, including after REM.
     cmap.update({ord(c): f"u{BREAK}" for c in TARGET["lineAliases"]})
     cmap[base] = "tail"
+    wide_controls = dict(zip(("start", "end", "line", "pad"), range(0xF2200, 0xF2204)))
+    cmap.update(zip(wide_controls.values(), ("wideBoot", "wideEof", "wideEol", "erased")))
     for gid, name in enumerate(glyphs):
         if (name.startswith(("p", "d", "r", "q", "count", "limit", "op", "lit"))
                 or name in {"anchor", "wideEol", "wideDead", "wideFrame", "wideInner", "wideResume"}):
             assert 0xF4000 <= base + gid <= 0xFFFFD
             cmap[base + gid] = name
-    cmap.update(membership.generate(glyph, define, lookup))
-    cmap.update(switches.generate(glyph, define, lookup))
-    cmap.update(exchange.generate(glyph, define, lookup, group))
+    for extension in (membership.generate(glyph, define, lookup), switches.generate(glyph, define, lookup),
+                      exchange.generate(glyph, define, lookup, group), automaton.generate(glyph, define, lookup)):
+        overlap = cmap.keys() & extension.keys()
+        if overlap:
+            raise ValueError(f"Overlapping instruction code points: {sorted(hex(i) for i in overlap)}")
+        cmap.update(extension)
     display()
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
     for phase, tag in [("logic", "bits"), ("logicFinish", "bfin"),
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
+                       ("automaton", "cell"), ("automatonFinish", "cfin"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
@@ -389,9 +398,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.3
+    fb.font['head'].fontRevision = 1.4
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.300", uniqueFontIdentifier="CrispBASIC Font 1.300",
+                           version="Version 1.400", uniqueFontIdentifier="CrispBASIC Font 1.400",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -412,10 +421,11 @@ def build():
         passes[i:i] = features["math"]
     insert_after("prepare", "openGroups", features["prep"])
     insert_after("step", "readVariables", step)
-    assert TICKS <= STANDALONE and TICKS % 16 == TARGET["wideSteps"] % 16 == 0
+    assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
     initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
-    prep = initial + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
+    initial += features["cell"] * automaton.ROWS + features["cfin"]
+    prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]
     sequence = prep + step * STANDALONE + features["show"]
     lookups = table.LookupList.Lookup
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
@@ -426,7 +436,7 @@ def build():
     # The runner yields sooner for Stop and progress updates. It shares
     # the first batch and the display lookups except for the ERR/LIMIT text.
     wide_end = len(prep) - len(features["wend"])
-    prefix = (indices[:len(initial) + TICKS // 16]
+    prefix = (indices[:len(initial) + TICKS // wide.BLOCK]
               + indices[wide_end:len(prep) + len(step) * TICKS])
     display_indices = indices[-len(features["show"]):]
     runner.FeatureTag = "grun"
@@ -436,11 +446,19 @@ def build():
     font["GSUB"] = DefaultTable("GSUB")
     font["GSUB"].data = bytes(data)
     DEST.mkdir(parents=True, exist_ok=True)
+    codes = {name: cp for cp, name in cmap.items()}
+    (DEST / "wide-encoding.json").write_text(json.dumps({
+        **wide_controls,
+        "opcodes": {syntax: codes[name] for syntax, name in wide_syntax.items()},
+        "digits": [[codes[f"lit{place}{digit}"] for digit in range(10)]
+                   for place in range(len(str(TARGET["wideMax"])))],
+        "characters": {chr(i): codes[f"opChar{i}"] for i in ASCII if i != 34},
+    }))
     print(f"{len(glyphs)} glyphs, {len(indices)} passes", flush=True)
     font.save(DEST / "CrispBASICFont.ttf")
     font.flavor = "woff2"
     font.save(DEST / "CrispBASICFont.woff2")
-    for page in ("index.html", "standalone.html"):
+    for page in ("index.html", "standalone.html", "cells.html", "courier.html"):
         copyfile(Path(__file__).with_name(page), DEST / page)
     copyfile(Path(__file__).resolve().parents[2] / "LICENSE", DEST / "LICENSE.txt")
 

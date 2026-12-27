@@ -123,6 +123,65 @@ test('rejects procedure, loop, input, and output mutations', () => {
     ]) assert.equal(compile(source), undefined);
 });
 
+const quick = `DEF PROCarrange(a%(), start%, count%)
+LOCAL left%, right%, last%, pivot
+IF count%<2 THEN ENDPROC
+last%=start%+count%-1
+left%=start%
+right%=last%
+pivot=a%((left%+right%) DIV 2)
+REPEAT
+  WHILE a%(left%)<pivot : left%+=1 : ENDWHILE
+  WHILE a%(right%)>pivot : right%-=1 : ENDWHILE
+  IF left%<=right% THEN
+    SWAP a%(left%),a%(right%)
+    left%+=1
+    right%-=1
+  ENDIF
+UNTIL left%>right%
+IF start%<right% PROCarrange(a%(),start%,right%-start%+1)
+IF left%<last% PROCarrange(a%(),left%,last%-left%+1)
+ENDPROC`;
+
+const counting = `DEF PROCarrange(a%(), minimum%, maximum%)
+LOCAL slot%, dest%, counts%()
+DIM counts%(maximum%-minimum%)
+FOR slot%=0 TO DIM(a%(),1)
+  counts%(a%(slot%)-minimum%)+=1
+NEXT
+FOR slot%=minimum% TO maximum%
+  WHILE counts%(slot%-minimum%)
+    a%(dest%)=slot%
+    dest%+=1
+    counts%(slot%-minimum%)-=1
+  ENDWHILE
+NEXT
+ENDPROC`;
+
+test('whole-array quicksort and counting sort lower to live comparisons', () => {
+    const values = [8, -9, 0, 8, 2];
+    const sort = (data, bounds, routine) => program('bubble', data)
+        .replace(`scores%(),${data.length}`, `scores%(),${bounds}`)
+        .replace(routines.bubble, routine);
+    const partition = sort(values, '0,5', quick);
+    const histogram = sort(values, '-9,8', counting);
+    const expected = compile(program('insertion', values));
+    assert.deepEqual(compile(partition), expected);
+    assert.deepEqual(compile(histogram), expected);
+    assert.deepEqual(compile(sort(values.toReversed(), '0,5', quick)).pairs, expected.pairs);
+    assert.deepEqual(compile(sort(values.toReversed(), '-9,8', counting)).pairs, expected.pairs);
+    for (const source of [
+        sort(values, '1,4', quick),
+        sort(values, '0,4', quick),
+        sort(values, '-8,8', counting),
+        sort(values, '-9,7', counting),
+        partition.replace('a%(left%)<pivot', 'a%(left%)<=pivot'),
+        partition.replace('right%-start%+1', 'right%-start%'),
+        histogram.replace('dest%+=1', 'dest%+=2'),
+        histogram.replace('LOCAL slot%, dest%, counts%()', 'LOCAL slot%, counts%()')
+    ]) assert.equal(compile(source), undefined);
+});
+
 function inlineProgram(schedule, values = [8, -999, 999, 8]) {
     return `DIM cells%(${values.length - 1})
 cells%()=${values.join(',')}

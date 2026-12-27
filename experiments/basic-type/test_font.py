@@ -11,6 +11,7 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 from build import BREAK, DEST, TARGET
+from automaton import BASE as AUTOMATON_BASE, COLUMNS as AUTOMATON_COLUMNS, ROWS as AUTOMATON_ROWS
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = Path(__file__).with_name("index.html").read_text()
@@ -171,6 +172,34 @@ class FontTest(StandaloneCases, unittest.TestCase):
         with TTFont(DEST / "CrispBASICFont.ttf") as ttf, TTFont(DEST / "CrispBASICFont.woff2") as web:
             for tag in ("GSUB", "GPOS", "GDEF", "cmap", "hmtx"):
                 self.assertTrue(ttf.getTableData(tag) == web.getTableData(tag), tag)
+
+    def test_wide_indirect_addressing_and_extended_run(self):
+        setup = ":".join(f"B={address}:A={address - 8}:M(B)=A" for address in range(16))
+        reads = ":".join(f"B={address}:A=M(B):PRINT ;A" for address in reversed(range(16)))
+        for font in self.fonts:
+            self.assertEqual(self.shape(font, "WIDE:" + setup + ":" + reads),
+                             "".join(f"{address - 8}\n" for address in reversed(range(16))))
+            self.assertEqual(self.shape(font, "WIDE:B=-1:A=M(B):PRINT ;A"), "ERR")
+            self.assertEqual(self.shape(font, "WIDE:B=16:M(B)=A:PRINT ;A"), "ERR")
+            program = "WIDE:A=0:B=1:" + "A=A+B:" * 2100 + "PRINT ;A"
+            self.assertEqual(self.shape(font, program), "2100\n")
+
+    def test_cellular_automaton(self):
+        def verify(rule, seed, rows):
+            bits = [int(bit) for bit in seed]
+            codes = [rule + 6, 0, *[2 + bit for bit in bits], 1, *([4] * rows), 5]
+            stream = "".join(chr(AUTOMATON_BASE + code) for code in codes) + " " * 1024
+            expected = []
+            for _ in range(rows):
+                expected.append("".join(".#"[bit] for bit in bits) + "\n")
+                padded = [0, *bits, 0]
+                bits = [(rule >> (4 * a + 2 * b + c)) & 1 for a, b, c in zip(padded, padded[1:], padded[2:])]
+            for font in self.fonts:
+                self.assertEqual(self.shape(font, stream), "".join(expected))
+
+        for rule in range(256):
+            verify(rule, "001011100", 3)
+        verify(30, "0" * (AUTOMATON_COLUMNS - 1) + "1", AUTOMATON_ROWS)
 
     def test_continuation(self):
         base = TARGET["stateBase"]

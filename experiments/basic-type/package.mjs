@@ -31,7 +31,11 @@ const template = readFileSync('run.html', 'utf8');
 writeFileSync(join(dist, 'run.html'), template.replace('/* bundle */', () => outputFiles[0].text));
 copyFileSync(join(dirname(hb), '../LICENSE'), join(dist, 'harfbuzzjs-LICENSE.txt'));
 copyFileSync('HarfBuzz-LICENSE.txt', join(dist, 'HarfBuzz-LICENSE.txt'));
-for (const name of ['index.html', 'standalone.html']) copyFileSync(name, join(dist, name));
+for (const name of ['index.html', 'standalone.html', 'cells.html']) copyFileSync(name, join(dist, name));
+const courier = await build({entryPoints: ['courier.mjs'], bundle: true, format: 'esm',
+    platform: 'browser', write: false, minify: true});
+writeFileSync(join(dist, 'courier.html'),
+    readFileSync('courier.html', 'utf8').replace('/* bundle */', () => courier.outputFiles[0].text));
 cpSync('examples', join(dist, 'examples'), {recursive: true});
 copyFileSync('../../native/BBCSDL-LICENSE.txt', join(dist, 'BBCSDL-LICENSE.txt'));
 cpSync('../../wasm/licenses', join(dist, 'wasm-licenses'), {recursive: true});

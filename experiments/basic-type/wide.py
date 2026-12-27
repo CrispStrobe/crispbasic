@@ -4,6 +4,7 @@ REGS = 'ABCIJLKP'  # I/J = counters, L/K = remaining iterations, P = print scrat
 PUBLIC = 'ABCIJ'
 MEMORY = ['M' + c for c in 'ABCDEFGHIJKLMNOP']
 PORT = 'Z'
+BLOCK = 32
 
 
 def generate(glyph, define, lookup, group, newline, digits):
@@ -142,8 +143,10 @@ def generate(glyph, define, lookup, group, newline, digits):
 
     instructions = {}
     patterns = []
+    opcodes_by_text = {}
     def instruction(op, text, action, literal=False):
         instructions[op] = action
+        opcodes_by_text[text] = "op" + op
         encoded = ['wa' + str(ord(c)) for c in text]
         if text.endswith("1"):
             encoded[-1] = 'lit01'  # trailing digits already have place tags
@@ -178,6 +181,20 @@ def generate(glyph, define, lookup, group, newline, digits):
         for op, prefix, action in transfers:
             instruction(op + slot, prefix + slot if prefix else slot + '=A',
                         f'open{slot} lookup {action} lookup close{slot}')
+
+    # B is a zero-based address. Match every digit so negative and large
+    # addresses cannot alias a cell. The selected cell uses the same port
+    # and copy operations as directly addressed memory.
+    indexed = []
+    for op, syntax, action in [('IndexedLoad', 'A=M(B)', transfers[0][2]),
+                               ('IndexedStore', 'M(B)=A', transfers[1][2])]:
+        rules = []
+        for i, slot in enumerate(MEMORY):
+            address = ' '.join('regWB' + digit for digit in reversed(str(i).zfill(digits)))
+            rules.append(f"sub wideHead' lookup open{slot} lookup {action} lookup close{slot} {address};")
+        rules.append("sub wideHead' by wideFault;")
+        instruction(op, syntax, proc(op, rules, ['wideHead', '@regWB']))
+        indexed.extend(['op' + op, 'pc' + op])
 
     # Independent counters and frames let an outer loop re-enter the inner FOR.
     glyph('wideInner')
@@ -333,8 +350,9 @@ def generate(glyph, define, lookup, group, newline, digits):
 
     for end in (16, 12, 8, 4):
         name = f'wideBank{end}'
-        define(name, [prefix + op + slot for slot in MEMORY[end-4:end]
-                      for op, _, _ in transfers for prefix in ('op', 'pc')])
+        selected = [prefix + op + slot for slot in MEMORY[end-4:end]
+                    for op, _, _ in transfers for prefix in ('op', 'pc')]
+        define(name, selected + (indexed if end == len(MEMORY) else []))
         proc('allocate' + name, [initialize(MEMORY[:end])])
         lookup('init' + name, [f"sub wideBoot' lookup allocate{name} @{name};"], ['wideBoot', '@' + name])
     lookup('initWide', [initialize([])])
@@ -372,7 +390,9 @@ def generate(glyph, define, lookup, group, newline, digits):
     subst('skipDone', 'wideSkip', 'wideHead')
     call('stepW', 'dispatchW', 'finishW', 'finishInner', 'advanceW', 'jumpW', 'jumpInner',
          'skipW', 'backDone', 'innerDone', 'skipDone')
-    call('blockW', *(['stepW'] * 16))
+    # Chain short dispatch bursts within a lookup. This doubles the work
+    # per outer pass without increasing the nesting depth of each opcode.
+    call('blockW', *(['stepW'] * BLOCK))
     lookup('runWide', ["sub wideHead' lookup blockW;"], phase='wide')
 
     # A pause keeps the PC, registers and loop frame after the output.
@@ -390,3 +410,4 @@ def generate(glyph, define, lookup, group, newline, digits):
                         'sub fieldStart by NULL;', 'sub fieldNegative by NULL;',
                         'sub fieldSpace by paperQ32;', 'sub fieldSign by paperQ32;',
                         'sub wideSink by tail;'], phase='wideFinish')
+    return opcodes_by_text

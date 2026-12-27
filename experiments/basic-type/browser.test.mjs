@@ -94,7 +94,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
     await page.click('#encode');
     assert.match(await page.evaluate(() => window.copied), /^WIDE:A=1↵MA=A↵A=2↵MB=A/);
     await page.selectOption('#example', 'balance');
-    assert.match(await page.locator('#limits').textContent(), /WIDE.*2048/);
+    assert.match(await page.locator('#limits').textContent(), /WIDE.*4096/);
     await page.click('#run');
     assert.equal(await result.textContent(), '-2500\n10001\n');
     await page.click('#encode');
@@ -201,6 +201,14 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     await screen.fill('A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)');
     await screen.press('Tab');
     const word = await screen.screenshot();
+    const contour = await page.locator('#contour').textContent();
+    const contours = [];
+    for (const cutoff of [5, 2]) {
+        await screen.click();
+        await screen.fill(contour.replace('A<5', 'A<' + cutoff));
+        await screen.press('Tab');
+        contours.push(await screen.screenshot());
+    }
     await screen.evaluate(element => {
         element.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
         element.textContent = '1\n3\n6\n10';
@@ -216,6 +224,78 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     assert.ok(word.equals(await screen.screenshot()), 'a string built in a loop should render its value and length');
     for (const [sep, pixels] of longRuns)
         assert.ok(pixels.equals(expected), `240 steps with ${sep} should print 119`);
+    for (const [i, text] of ['..#..\n.###.\n#####\n.###.\n..#..', '.....\n..#..\n.###.\n..#..\n.....'].entries()) {
+        await screen.evaluate((element, output) => { element.textContent = output; }, text);
+        assert.ok(contours[i].equals(await screen.screenshot()), 'the contour should respond to changing the cutoff');
+    }
+});
+
+test('the cellular automaton encodes inputs and draws with JavaScript disabled', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const url = new URL('../../.build/basic-type/cells.html', import.meta.url).href;
+    const page = await browser.newPage({offline: true});
+    await page.goto(url);
+    await page.locator('#rule').fill('90');
+    await page.locator('#seed').fill('0001000');
+    await page.locator('#rows').fill('5');
+    await page.getByRole('button', {name: 'Draw'}).click();
+    const stream = await page.locator('pre').textContent();
+    assert.equal(stream.codePointAt(0), 0xf2006 + 90);
+
+    const standalone = await browser.newPage({offline: true, javaScriptEnabled: false});
+    await standalone.goto(url);
+    await standalone.evaluate(() => document.fonts.ready);
+    const screen = standalone.locator('pre');
+    await screen.evaluate((el, text) => { el.textContent = text; }, stream);
+    const actual = await screen.screenshot();
+    await screen.evaluate(el => {
+        el.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
+        el.textContent = '...#...\n..#.#..\n.#...#.\n#.#.#.#\n.......';
+    });
+    assert.ok(actual.equals(await screen.screenshot()));
+});
+
+test('Courier replays a blocked move, pickup and delivery in the font', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true});
+    await page.goto(new URL('../../.build/basic-type/courier.html', import.meta.url).href);
+    await page.evaluate(() => document.fonts.ready);
+    const board = page.locator('pre');
+    await board.evaluate(el => { el.style.overflow = 'hidden'; });
+    async function move(...groups) {
+        await board.evaluate((element, movements) => {
+            element.focus();
+            for (const [direction, steps] of movements) {
+                for (let i = 0; i < steps; i++)
+                    element.dispatchEvent(new KeyboardEvent('keydown', {key: 'Arrow' + direction}));
+            }
+        }, groups);
+        await board.evaluate(element => element.blur());
+    }
+    async function checkBoard(expected) {
+        const source = await board.textContent();
+        const actual = await board.screenshot();
+        await board.evaluate((el, text) => {
+            el.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
+            el.textContent = text;
+        }, expected);
+        assert.ok(actual.equals(await board.screenshot()), expected);
+        await board.evaluate((el, text) => {
+            el.style.removeProperty('font-feature-settings');
+            el.textContent = text;
+        }, source);
+    }
+    await move(['Right', 2], ['Down', 1]);
+    await checkBoard('D.@..\n..#..\n..#..\n..#..\n....P');
+    await page.getByRole('button', {name: 'Reset'}).click();
+    await move(['Down', 4], ['Right', 4]);
+    await checkBoard('D....\n..#..\n..#..\n..#..\n....@\nRETURN TO DOCK');
+    await move(['Up', 4], ['Left', 4]);
+    await checkBoard('@....\n..#..\n..#..\n..#..\n....P\nDELIVERED');
+    await page.locator('#perspective').check();
+    await checkBoard('###############\n'.repeat(7) + 'DELIVERED');
 });
 
 test('offline interpreter handles input, VDU downloads, graphics, cancellation and errors', async t => {

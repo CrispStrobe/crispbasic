@@ -9,7 +9,7 @@ dist = here.parents[1] / ".build" / "basic-type"
 files = [dist / name for name in (
     "CrispBASICFont.ttf", "CrispBASIC-Examples.docx", "CrispBASIC-Worksheet.docx",
     "CrispBASICFont.woff2",
-    "index.html", "standalone.html", "run.html",
+    "index.html", "standalone.html", "cells.html", "courier.html", "run.html",
     "LICENSE.txt", "HarfBuzz-LICENSE.txt", "harfbuzzjs-LICENSE.txt")]
 files += [dist / "BBCSDL-LICENSE.txt", *sorted((dist / "wasm-licenses").glob("*.txt"))]
 offline = [here / "Run-Selection.command"] + [dist / "runtime" / name for name in

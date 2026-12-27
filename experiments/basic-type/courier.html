@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC Font · Courier</title>
+<style>
+@font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
+body { margin: 0; color: #182b26; background: #e8ebdf; font: 17px/1.5 system-ui, sans-serif }
+main { width: min(840px, 90%); margin: 6vh auto }
+h1 { margin: .35em 0; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em }
+.controls { display: flex; flex-wrap: wrap; gap: .5em; margin: 1em 0 }
+button { font: inherit; padding: .5em .75em; border: 1px solid #163029; border-radius: 4px; background: #fffdf3; cursor: pointer }
+pre { margin: 0; min-height: 244px; overflow: auto; padding: 20px; color: #91ffad; background: #112823;
+  border: 2px solid #163029; border-radius: 10px; white-space: pre; letter-spacing: 0;
+  font: 30px/1 "CrispBASIC Font", monospace; font-feature-settings: "rlig" 1, "kern" 1 }
+a { color: #126046 }
+</style>
+<main>
+<a href="index.html">CrispBASIC Font</a>
+<h1>Courier</h1>
+<p>Pick up the parcel <kbd>P</kbd> and bring it back to the dock <kbd>D</kbd> in 24 moves.
+You are <kbd>@</kbd>. Use the buttons or focus the board and use the arrow keys.</p>
+<pre tabindex="0" aria-label="Courier board"></pre>
+<div class="controls">
+<button type="button" data-move="ArrowUp">Up</button>
+<button type="button" data-move="ArrowLeft">Left</button>
+<button type="button" data-move="ArrowDown">Down</button>
+<button type="button" data-move="ArrowRight">Right</button>
+<button type="button" id="undo">Undo</button>
+<button type="button" id="reset">Reset</button>
+</div>
+<label><input id="perspective" type="checkbox"> First-person view</label>
+<p><output id="remaining">24 moves left</output></p>
+<noscript><p>Use a browser with JavaScript to send movements to the font.</p></noscript>
+</main>
+<script type="module">/* bundle */</script>
+</html>

@@ -18,7 +18,7 @@ export function scopeFor(paths) {
             const file = path.slice('experiments/basic-type/'.length);
             if (!['desktop_sample.py', 'test_desktop.py', 'Apply-CrispBASIC-Font.command'].includes(file))
                 checks.font = true;
-            if (['build.py', 'target.json', 'wide.py', 'letters.py', 'string_bank.py', 'screen.py',
+            if (['build.py', 'target.json', 'wide.py', 'letters.py', 'string_bank.py', 'screen.py', 'automaton.py',
                 'membership.py', 'switches.py', 'exchange.py', 'test_font.py', 'index.html',
                 'requirements.txt', 'layout.py', 'desktop_sample.py', 'test_desktop.py',
                 'Apply-CrispBASIC-Font.command'].includes(file)) checks.desktop = true;

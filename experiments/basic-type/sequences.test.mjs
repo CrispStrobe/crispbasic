@@ -4,8 +4,17 @@ import test from 'node:test';
 import {parseCompilerSource} from '../../src/compiler/index.mjs';
 import {compileSequences} from './sequences.mjs';
 import {render} from './test-shape.mjs';
+import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
+
+test('packed WIDE instructions preserve signed literals, indexed data, and output', () => {
+    const instructions = ['B=15', 'A=-42', 'M(B)=A', 'A=0', 'A=M(B)',
+        'IF A<0 THEN', 'PRINT "negative: ";', 'ELSE', 'PRINT "positive: ";', 'ENDIF', 'PRINT ;A'];
+    assert.equal(render(packWide(instructions)), 'negative: -42\r\n');
+    assert.equal(render(packWide(instructions)), render('WIDE:' + instructions.join('↵')));
+    assert.throws(() => packWide(['A=10000000']), /Cannot encode/);
+});
 
 function subsequences(values = ['a', 'bee', 'c', 'd']) {
     return `DIM labels$(${values.length - 1})
@@ -86,4 +95,140 @@ test('font detects adjacency and formats short and long signed ranges', () => {
 test('unmatched sequence operations decline structural lowering', () => {
     assert.equal(compile(subsequences().replace('STEP 2', 'STEP 1')), undefined);
     assert.equal(compile(ranges('1,2,3').replace('size%+=1', 'size%+=2')), undefined);
+});
+
+test('zig-zag cells are calculated during layout and use the source field width', () => {
+    const source = `N%=3
+DIM grid%(N%-1,N%-1)
+Y%=1
+X%=1
+FOR id%=0 TO N%^2-1
+  grid%(Y%-1,X%-1)=id%
+  IF ((Y%+X%) AND 1)=0 THEN
+    IF X%<N% THEN X%+=1 ELSE Y%+=2
+    IF Y%>1 THEN Y%-=1
+  ELSE
+    IF Y%<N% THEN Y%+=1 ELSE X%+=2
+    IF X%>1 THEN X%-=1
+  ENDIF
+NEXT
+@%=&903
+FOR r%=0 TO N%-1
+  FOR c%=0 TO N%-1
+    PRINT grid%(r%,c%);
+  NEXT
+  PRINT
+NEXT`;
+    const {program} = compile(source);
+    assert.equal(render(program), '  0  1  5\r\n  2  4  6\r\n  3  7  8\r\n');
+    assert.equal(render(program.replace('A=0*1+0', 'A=0*1+9')).slice(0, 3), '  9');
+    assert.equal(compile(source.replace('X%+=2', 'X%+=1')), undefined);
+    assert.equal(compile(source.replace('grid%(r%,c%)', 'grid%(c%,r%)')), undefined);
+});
+
+test('duration division and separators depend on live decimal registers', () => {
+    const source = `PRINT FNunits(133)
+PRINT FNunits(60)
+PRINT FNunits(0)
+END
+DEF FNunits(t%)
+LOCAL mask%(), names$(), i%, q%, result$
+DIM mask%(2)
+DIM names$(2)
+mask%()=60,5,1
+names$()="min","ticks","sec"
+result$=""
+FOR i%=0 TO 2
+  IF t%>=mask%(i%) THEN
+    q%=t% DIV mask%(i%)
+    t%=t% MOD mask%(i%)
+    result$+=STR$(q%)+" "+names$(i%)
+    IF i%<2 AND t%>0 THEN result$+=" / "
+  ENDIF
+NEXT
+=result$`;
+    const {program} = compile(source);
+    assert.equal(render(program), '2 min / 2 ticks / 3 sec\r\n1 min\r\n\r\n');
+    assert.equal(render(program.replace('A=133', 'A=134')), '2 min / 2 ticks / 4 sec\r\n1 min\r\n\r\n');
+    assert.equal(compile(source.replace('t% MOD', 't% DIV')), undefined);
+    assert.equal(compile(source.replace('60,5,1', '60,1,5')), undefined);
+});
+
+test('concatenation compares repeated decimal digits and swaps original values', () => {
+    const source = `DIM entries%(4)
+entries%()=12,121,9,0
+PRINT FNjoin(4)
+END
+DEF FNjoin(size%)
+LOCAL step%,done%,first$,second$,joined$
+REPEAT
+  done%=TRUE
+  FOR step%=0 TO size%-2
+    first$=STR$(entries%(step%))
+    second$=STR$(entries%(step%+1))
+    IF first$+second$<second$+first$ THEN SWAP entries%(step%),entries%(step%+1):done%=FALSE
+  NEXT
+UNTIL done%
+FOR step%=0 TO size%-1
+  joined$+=STR$(entries%(step%))
+NEXT
+=joined$`;
+    const {program} = compile(source);
+    assert.equal(render(program), '9121210\r\n');
+    assert.equal(render(program.replace('A=999999', 'A=1')), '1212190\r\n');
+    assert.equal(render(compile(source.replace('12,121,9,0', '12,121,122,1')).program), '122121211\r\n');
+    assert.equal(compile(source.replace('12,121,9,0', '12,121,1000,0')), undefined);
+    assert.equal(compile(source.replace('second$+first$', 'first$+second$')), undefined);
+});
+
+test('the decimal machine accumulates weighted check digits including zero', () => {
+    const source = `PRINT FNdigit("A1")
+PRINT FNdigit("00")
+END
+DEF FNdigit(id$)
+LOCAL digit%,pos%,sum%,coeff%()
+DIM coeff%(2)
+coeff%()=0,3,7
+FOR pos%=1 TO 2
+  digit%=ASC(MID$(id$,pos%))-48
+  sum%+=(digit%+7*(digit%>9))*coeff%(pos%)
+NEXT
+=id$+CHR$(48+(10-sum% MOD 10) MOD 10)`;
+    const {program} = compile(source);
+    assert.equal(render(program), 'A13\r\n000\r\n');
+    assert.equal(render(program.replace('B=10↵C=B', 'B=11↵C=B')), 'A10\r\n000\r\n');
+    assert.equal(compile(source.replace('"A1"', '"a1"')), undefined);
+    assert.equal(compile(source.replace('digit%>9', 'digit%>=9')), undefined);
+});
+
+test('edit distance retains a live row of minimum costs', () => {
+    const source = `PRINT "Distance ";:PRINT ;FNdistance("cab","ab")
+PRINT "Distance ";:PRINT ;FNdistance("band","bags")
+END
+DEF FNdistance(a$,b$)
+LOCAL x%,y%,m%,cost%()
+DIM cost%(LEN(a$),LEN(b$))
+FOR x%=0 TO DIM(cost%(),1)
+  cost%(x%,0)=x%
+NEXT
+FOR y%=0 TO DIM(cost%(),2)
+  cost%(0,y%)=y%
+NEXT
+FOR y%=1 TO DIM(cost%(),2)
+  FOR x%=1 TO DIM(cost%(),1)
+    IF MID$(a$,x%,1)=MID$(b$,y%,1) THEN
+      cost%(x%,y%)=cost%(x%-1,y%-1)
+    ELSE
+      m%=cost%(x%-1,y%-1)
+      IF cost%(x%,y%-1)<m% THEN m%=cost%(x%,y%-1)
+      IF cost%(x%-1,y%)<m% THEN m%=cost%(x%-1,y%)
+      cost%(x%,y%)=m%+1
+    ENDIF
+  NEXT
+NEXT
+=cost%(x%-1,y%-1)`;
+    const result = compile(source);
+    assert.equal(result?.mode, 'edit-distance');
+    assert.equal(render(result.program), 'Distance 1\r\nDistance 2\r\n');
+    assert.equal(compile(source.replace('m%+1', 'm%+2')), undefined);
 });

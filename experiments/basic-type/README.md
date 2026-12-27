@@ -3,6 +3,8 @@
 [Live demo](https://crispbasic-font.vercel.app/) ·
 [Multiline editor](https://crispbasic-font.vercel.app/run.html) ·
 [Standalone screen](https://crispbasic-font.vercel.app/standalone.html) ·
+[Cellular automaton](https://crispbasic-font.vercel.app/cells.html) ·
+[Courier](https://crispbasic-font.vercel.app/courier.html) ·
 [Offline kit](https://crispbasic-font.vercel.app/CrispBASICFont.zip)
 
 CrispBASIC Font runs small BASIC programs during OpenType text layout.
@@ -18,29 +20,48 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited release TTF (1.300) has SHA-256
-`14f4888c42566d6ada46e1f9baa7c8dcc6b77d17d9d7338ce25c9c9720a16851`.
+The audited TTF (1.400) has SHA-256
+`c2080ec8f9e71a9d3f7afbeef56ebe603d61f1f961c36a7b9331f4b61e8148d7`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 44 standalone outputs matched in both tests.
+disabled. All 51 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 44 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 29 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 51 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 22 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
-All 36 previous standalone cases still pass. The eight additions cover
-matrix powers, vector products, two Pascal triangle programs, n-step
-Fibonacci sequences, permutations, non-continuous subsequences and range
-extraction. The compiler recognizes bounded forms of these algorithms.
-Range extraction in particular can take several seconds to shape.
-The remaining 47 cases need more compiler or font support for standalone
-execution.
+Quicksort and counting sort use a sorting network that runs on the original
+values. For zig-zag matrices, the font computes diagonal indices and
+prints them in row order. For compound durations, it computes quotients
+and remainders for the supplied units and prints the nonzero components.
+For largest-number concatenation, the font compares repeated decimal
+digits and prints the original numbers in the resulting order. For SEDOL
+check digits, it multiplies decoded characters by the supplied weights
+and reduces the sum modulo ten. Levenshtein distance keeps a rolling row of
+edit costs and computes each minimum in the font. The compiler resolves
+character equality for the supplied strings and lays out the order of the
+updates. The remaining 40 cases need more compiler or font support for
+standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
 For the interpreter we compared 86 results with saved expectations and five
 with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-audit).
+
+## Pictures and games
+
+The standalone screen has an editable contour that runs with JavaScript
+disabled. The cellular automaton supports rules 0–255 on an initial row
+of up to 21 cells, with up to 24 output rows. The page encodes the rule,
+seed and row count. The font computes every subsequent row using each
+cell's three neighbors and treats cells beyond the ends as zero.
+
+Courier is a small parcel-delivery game. The page records up to 24 moves
+and encodes them directly as WIDE instructions. The font replays those moves,
+checks collisions and draws the board. The optional first-person view
+casts three rays through the same map and uses the distances to draw wall
+heights. Undo removes the last input from the replay.
 
 ## Use CrispBASIC Font in a document
 
@@ -241,6 +262,9 @@ stooge sort procedures. Heap and pancake sort also use a cursor stored
 in the font. A comparison can move the cursor, and a later instruction
 can check its current value before swapping two cells. The compiler
 enumerates possible moves. The font takes the path chosen by the values.
+For recognized whole-array quicksort and counting sort routines, the compiler
+uses the same ascending compare-and-swap schedule as insertion sort. Counting
+sort also checks that the original values fall within the supplied bounds.
 
 In [switches.bas](examples/switches.bas), multiples of two and three flip
 a lamp. Numbers 6 and 12 flip twice and stay dark. Change the final test
@@ -344,7 +368,7 @@ WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I
 | Arithmetic | Addition, subtraction, multiplication | Addition, subtraction, literal multipliers |
 | Control flow | Nested FOR, IF, END | Two nested FOR levels, one active IF, END |
 | PRINT | Text, numbers, cursor moves | Text, numbers and semicolons |
-| Standalone step ceiling | 240 | 2,048 internal instructions |
+| Standalone step ceiling | 240 | 4,096 internal instructions |
 | Runner step ceiling | 4,096 | 4,096 |
 
 Try [ledger.bas](examples/ledger.bas) for a signed balance, two nested loops
@@ -364,6 +388,12 @@ to combine values. This example displays 1750000.
 ```text
 WIDE:A=1250000:MA=A:A=3000000:A=A-MA:PRINT ;A
 ```
+
+In raw WIDE, `M(B)=A` stores a value using B as a zero-based address,
+and `A=M(B)` reads it. B must be between 0 and 15. The font stops if
+an address is out of range. The 4,096-instruction ceiling is also subject
+to the shaper's operation budget, so a short source that loops many
+times can reach the shaper limit first.
 
 The general WIDE compiler maps data names to A, B and C. Temporary values also occupy
 these registers. Multiplication by a literal on the right becomes doubles

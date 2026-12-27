@@ -212,12 +212,355 @@ function ranges(main, def) {
         lines: code.map(() => sourceLine(output))};
 }
 
+function zigzag(main) {
+    const [size, dim, first, second, fill, format, display, ...extra] = main;
+    if (extra.length && (extra.length !== 1 || extra[0].kind !== 'end')) return;
+    const side = n(size?.value), word = n(format?.value);
+    if (!(side >= 1 && side <= 6) || word === undefined || (word & 0xffff00) !== 0x900) return;
+    const width = word & 255;
+    if (width > 10 || word !== 0x900 + width) return;
+    const [array] = dim?.variables ?? [];
+    const [columns] = body(display?.body);
+    const names = [size?.variable, first?.variable, second?.variable, fill?.variable,
+        display?.variable, columns?.variable].map(scalar);
+    if (!names.every(name => name?.endsWith('%')) || !array?.name.endsWith('%') ||
+            new Set([...names, array.name]).size !== 7) return;
+    const [length, row, col, entry, r, c] = names.map(variable);
+    const one = num(1), two = num(2), zero = num(0);
+    const bound = sub(length, one);
+    const pair = (a, b) => ({kind: 'variable', name: array.name, indices: [a, b]});
+    const advance = (a, b) => [
+        branch(binary('<', a, length), [assign(a, one, '+=')], [assign(b, two, '+=')]),
+        branch(binary('>', b, one), [assign(b, one, '-=')]),
+    ];
+    const output = {kind: 'print', items: [{kind: 'value', value: pair(r, c)}, {kind: 'semicolon'}]};
+    if (!matches(size, assign(length, num(side))) ||
+        !matches(dim, {kind: 'dim', variables: [pair(bound, bound)]}) ||
+        !matches(first, assign(row, one)) || !matches(second, assign(col, one)) ||
+        !matches(fill, loop(entry, zero, sub(binary('^', length, two), one), [
+            assign(pair(sub(row, one), sub(col, one)), entry),
+            branch(binary('=', binary('AND', add(row, col), one), zero), advance(col, row), advance(row, col)),
+        ])) ||
+        !matches(format, assign(variable('@%'), num(word))) ||
+        !matches(display, loop(r, zero, bound, [loop(c, zero, bound, [output]), {kind: 'print', items: []}]))) return;
+
+    // Visit output cells in row order. The font computes the triangular
+    // number for each diagonal and adds the offset along that diagonal.
+    // Beyond the middle diagonal, reflect the cell and reverse the index.
+    const code = [];
+    for (let y = 0; y < side; y++) {
+        for (let x = 0; x < side; x++) {
+            const reflect = x + y >= side;
+            const i = reflect ? side - 1 - y : y, j = reflect ? side - 1 - x : x;
+            const diagonal = i + j;
+            const a = diagonal % 2 ? diagonal : diagonal / 2;
+            const b = diagonal % 2 ? (diagonal + 1) / 2 : diagonal + 1;
+            code.push(`A=${a}*${b}+${diagonal % 2 ? i : j}`);
+            if (reflect) code.push(`A=${side * side - 1}-A`);
+            if (width >= 2) code.push('IF A<10 THEN', 'PRINT " ";', 'ENDIF');
+            const padding = width > 2 ? '"' + ' '.repeat(width - 2) + '";' : '';
+            code.push('PRINT ' + padding + ';A;');
+        }
+        code.push('PRINT');
+    }
+    if (code.length > target.standaloneSteps) return;
+    return {program: code.join(target.separator), lines: code.map(() => sourceLine(display))};
+}
+
+function duration(main, def) {
+    const parameter = scalar(def.params[0]);
+    if (!def.name.startsWith('FN') || !parameter?.endsWith('%') || !main.length) return;
+    const [local, dimUnits, dimLabels, setUnits, setLabels, clear, iterate, result, ...extra] = body(def.body);
+    const units = setUnits?.values?.map(n), labels = setLabels?.values?.map(ascii);
+    if (extra.length || !units?.length || units.length > 8 || labels?.length !== units.length ||
+            units.at(-1) !== 1 || units.some((v, i) => !(v >= 1 && v <= target.wideMax) || (i && units[i - 1] <= v)) ||
+            labels.some(s => s === undefined || s.length > 16 || s.includes('"'))) return;
+    const denomination = setUnits.variable?.name, label = array(setLabels.variable);
+    const [test] = body(iterate?.body), [divide] = body(test?.yes);
+    const names = [scalar(iterate?.variable), scalar(divide?.variable), scalar(clear?.variable)];
+    const [index, count, text] = names.map(variable);
+    const last = num(units.length - 1), seconds = variable(parameter);
+    const distinct = [parameter, denomination, label, ...names];
+    if (!denomination?.endsWith('%') || !label || !names[0]?.endsWith('%') ||
+            !names[1]?.endsWith('%') || !names[2]?.endsWith('$') ||
+            new Set(distinct).size !== distinct.length || local?.kind !== 'local' ||
+            local.variables.length !== distinct.length - 1 ||
+            ![{...variable(denomination), indices: []}, {...variable(label), indices: []}, index, count, text]
+                .every(expected => local.variables.some(v => matches(v, expected)))) return;
+    const divisor = cell(denomination, index);
+    const joiner = test?.yes?.[3]?.clauses?.[0]?.[1]?.value ?? test?.yes?.[3]?.yes?.[0]?.value;
+    const separator = ascii(joiner);
+    if (separator === undefined || separator.length > 8 || separator.includes('"')) return;
+    const append = value => assign(text, value, '+=');
+    const declaration = name => ({kind: 'dim', variables: [cell(name, last)]});
+    const initializer = (name, values) => ({kind: 'array-assign', variable: {...variable(name), indices: []}, values});
+    if (!matches(dimUnits, declaration(denomination)) || !matches(dimLabels, declaration(label)) ||
+        !matches(setUnits, initializer(denomination, units.map(num))) ||
+        !matches(setLabels, initializer(label, labels.map(str))) || !matches(clear, assign(text, str(''))) ||
+        !matches(iterate, loop(index, num(0), last, [branch(binary('>=', seconds, divisor), [
+            assign(count, binary('DIV', seconds, divisor)),
+            assign(seconds, binary('MOD', seconds, divisor)),
+            append(join({...builtin('STR$', count), hex: false}, str(' '), cell(label, index))),
+            branch(binary('AND', binary('<', index, last), binary('>', seconds, num(0))), [append(str(separator))]),
+        ])])) || !matches(result, {kind: 'return', value: text})) return;
+
+    const code = [], lines = [];
+    for (const statement of main) {
+        const amount = n(statement.items?.[0]?.value?.args?.[0]);
+        if (!(amount >= 0 && amount <= target.wideMax) ||
+                !matches(statement, print({kind: 'call', name: def.name, args: [num(amount)]}))) return;
+        const put = (...items) => {
+            for (const instruction of items) {
+                code.push(instruction);
+                // WIDE emits one opcode per character in a quoted PRINT.
+                const text = /^PRINT "(.*)";$/.exec(instruction);
+                const count = text ? text[1].length : 1;
+                for (let i = 0; i < count; i++) lines.push(sourceLine(statement));
+            }
+        };
+        const maxWidth = units.reduce((width, unit, i) => {
+            const bound = i ? Math.min(amount, units[i - 1] - 1) : amount;
+            return width + String(Math.floor(bound / unit)).length + 1 + labels[i].length + separator.length;
+        }, 0);
+        if (maxWidth > target.columns) return;
+        put('A=' + amount);
+        for (const [i, unit] of units.entries()) {
+            const bound = i ? Math.min(amount, units[i - 1] - 1) : amount;
+            if (unit > bound) continue;
+            if (unit === 1) put('C=A');
+            else {
+                put('C=0');
+                // Try powers of two in descending order. A retains the
+                // remainder and C accumulates the accepted quotient bits.
+                const weights = [];
+                for (let bit = 1; bit * unit <= bound; bit *= 2) weights.push(bit);
+                for (const bit of weights.reverse()) {
+                    put('B=' + bit * unit, 'A=A-B', 'IF A<0 THEN', 'A=A+B',
+                        'ELSE', 'B=' + bit, 'C=C+B', 'ENDIF');
+                }
+            }
+            put('IF C>0 THEN', 'PRINT ;C;', 'PRINT " ' + labels[i] + '";', 'ENDIF');
+            if (unit !== 1 && separator)
+                put('B=0', 'IF C>0 THEN', 'B=A', 'ENDIF', 'IF B>0 THEN', 'PRINT "' + separator + '";', 'ENDIF');
+        }
+        put('PRINT');
+    }
+    if (lines.length > target.wideSteps || main.length > target.rows) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'duration', lines};
+}
+
+function concatenatedIntegers(main, def) {
+    const [dim, ...calls] = main;
+    const [table] = dim?.variables ?? [];
+    const capacity = n(table?.indices?.[0]) + 1;
+    const parameter = scalar(def.params[0]);
+    if (!def.name.startsWith('FN') || !parameter?.endsWith('%') ||
+        !table?.name.endsWith('%') || !(capacity >= 2 && capacity <= 32) ||
+        !matches(dim, {kind: 'dim', variables: [cell(table.name, num(capacity - 1))]}) ||
+        !calls.length || calls.length % 2 || calls.length / 2 > target.rows) return;
+    const [local, sort, collect, result, ...extra] = body(def.body);
+    const [, sweep] = body(sort?.body);
+    const [left, right] = body(sweep?.body);
+    const integers = [scalar(sweep?.variable), scalar(sort?.condition)];
+    const strings = [scalar(left?.variable), scalar(right?.variable), scalar(result?.value)];
+    if (extra.length || !locals(local, parameter, integers, strings) ||
+            [...integers, ...strings, parameter].includes(table.name)) return;
+    const [i, sorted, a, b, text] = [...integers, ...strings].map(variable);
+    const count = variable(parameter), one = num(1), zero = num(0);
+    const at = cell(table.name, i), next = cell(table.name, add(i, one));
+    const show = value => ({...builtin('STR$', value), hex: false});
+    const boolean = value => ({kind: 'constant', value});
+    if (!matches(sort, {kind: 'repeat', condition: sorted, body: sequence(
+        assign(sorted, boolean('TRUE')),
+        loop(i, zero, sub(count, num(2)), [
+            assign(a, show(at)), assign(b, show(next)),
+            branch(binary('<', add(a, b), add(b, a)), [
+                {kind: 'swap', left: at, right: next}, assign(sorted, boolean('FALSE')),
+            ]),
+        ]),
+    )}) || !matches(collect, loop(i, zero, sub(count, one), [assign(text, show(at), '+=')])) ||
+        !matches(result, {kind: 'return', value: text})) return;
+
+    const code = [], lines = [];
+    const slots = 'ABCDEFGHIJKLMNOP';
+    for (let k = 0; k < calls.length; k += 2) {
+        const [load, output] = calls.slice(k, k + 2);
+        const values = load.values?.map(n), size = values?.length;
+        if (!(size >= 2 && size <= Math.min(8, capacity)) || !values.every(v => v >= 0 && v <= 999) ||
+            !matches(load, {kind: 'array-assign', variable: {...variable(table.name), indices: []}, values: values.map(num)}) ||
+            !matches(output, print({kind: 'call', name: def.name, args: [num(size)]}))) return;
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(output)));
+        };
+        const key = i => 'M' + slots[i];
+        const item = i => 'M' + slots[i + 8];
+        for (const [i, value] of values.entries()) {
+            // Comparing ab with ba orders the infinite repetitions of a
+            // and b. Six digits cover every period for lengths 1, 2 and 3.
+            const repeated = String(value).repeat(6).slice(0, 6);
+            put('A=' + Number(repeated), key(i) + '=A', 'A=' + value, item(i) + '=A');
+        }
+        for (let end = size - 1; end > 0; end--) {
+            for (let i = 0; i < end; i++) {
+                const leftKey = key(i), rightKey = key(i + 1);
+                const leftValue = item(i), rightValue = item(i + 1);
+                put('A=' + leftKey, 'B=A', 'A=' + rightKey, 'C=A', 'A=A-B', 'IF A>0 THEN',
+                    'A=C', leftKey + '=A', 'A=B', rightKey + '=A',
+                    'A=' + leftValue, 'B=A', 'A=' + rightValue, leftValue + '=A', 'A=B', rightValue + '=A', 'ENDIF');
+            }
+        }
+        for (let i = 0; i < size; i++) put('A=' + item(i), 'PRINT ;A;');
+        put('PRINT');
+    }
+    if (code.length > target.wideSteps) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'concatenation', lines};
+}
+
+function weightedCheckDigit(main, def) {
+    const parameter = scalar(def.params[0]);
+    if (!def.name.startsWith('FN') || !parameter?.endsWith('$') ||
+        !main.length || main.length > target.rows) return;
+    const [local, dim, load, accumulate, result, ...extra] = body(def.body);
+    const [decode, product] = body(accumulate?.body);
+    const table = load?.variable?.name, weights = load?.values?.map(n), end = (weights?.length ?? 0) - 1;
+    const names = [scalar(decode?.variable), scalar(accumulate?.variable), scalar(product?.variable)];
+    const distinct = [parameter, table, ...names];
+    if (extra.length || !table?.endsWith('%') || !(end >= 1 && end <= 10) ||
+        !weights.every(w => w >= 0 && w <= 9) || !names.every(name => name?.endsWith('%')) ||
+        new Set(distinct).size !== distinct.length || local?.kind !== 'local' || local.variables.length !== 4 ||
+        ![...names.map(variable), {...variable(table), indices: []}]
+            .every(expected => local.variables.some(v => matches(v, expected)))) return;
+    const [value, i, sum] = names.map(variable), input = variable(parameter);
+    const digit = num(48), ten = num(10);
+    const character = (name, ...args) => ({...builtin(name, ...args), hex: false});
+    const residue = x => binary('MOD', x, ten);
+    if (!matches(dim, {kind: 'dim', variables: [cell(table, num(end))]}) ||
+        !matches(load, {kind: 'array-assign', variable: {...variable(table), indices: []}, values: weights.map(num)}) ||
+        !matches(accumulate, loop(i, num(1), num(end), [
+            assign(value, sub(character('ASC', character('MID$', input, i)), digit)),
+            assign(sum, binary('*', add(value, binary('*', num(7), binary('>', value, num(9)))), cell(table, i)), '+='),
+        ])) || !matches(result, {kind: 'return', value: add(input, character('CHR$', add(digit, residue(sub(ten, residue(sum))))))}))
+        return;
+
+    const code = [], lines = [];
+    for (const statement of main) {
+        const label = ascii(statement.items?.[0]?.value?.args?.[0]);
+        if (label?.length !== end || /[^0-9A-Z]/.test(label) ||
+                !matches(statement, print({kind: 'call', name: def.name, args: [str(label)]}))) return;
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(statement)));
+        };
+        put('A=0');
+        for (const [j, letter] of [...label].entries()) {
+            const weight = weights[j + 1];
+            if (!weight) continue;
+            // Decode the literal alphabet. The weighted sum is computed
+            // in the decimal machine using doubles and adds.
+            put('B=' + parseInt(letter, 36));
+            const bits = weight.toString(2).slice(1);
+            if (bits.includes('1')) put('C=B');
+            for (const bit of bits) {
+                put('B=B+B');
+                if (bit === '1') put('B=B+C');
+            }
+            put('A=A+B');
+        }
+        // Reduce modulo ten using descending binary multiples of ten.
+        const multiples = [], maximum = weights.slice(1).reduce((sum, w) => sum + 35 * w, 0);
+        for (let multiple = 10; multiple <= maximum; multiple *= 2) multiples.push(multiple);
+        for (const multiple of multiples.reverse()) put('B=' + multiple, 'A=A-B', 'IF A<0 THEN', 'A=A+B', 'ENDIF');
+        put('IF A>0 THEN', 'B=10', 'B=B-A', 'A=B', 'ENDIF', 'PRINT "' + label + '";', 'PRINT ;A');
+        for (let j = 1; j < label.length; j++) lines.push(sourceLine(statement));
+    }
+    if (lines.length > target.wideSteps) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'check-digit', lines};
+}
+
+function editDistance(main, def) {
+    const [left, right] = def.params.map(scalar);
+    if (!def.name.startsWith('FN') || ![left, right].every(name => name?.endsWith('$')) ||
+            !main.length || main.length % 2 || main.length / 2 > target.rows) return;
+    const [local, dim, column, row, rows, result, ...extra] = body(def.body);
+    const [inner] = body(rows?.body);
+    const [choose] = body(inner?.body);
+    const [minimum] = body(choose?.no);
+    const table = dim?.variables?.[0]?.name;
+    const names = [scalar(column?.variable), scalar(row?.variable), scalar(minimum?.variable)];
+    if (extra.length || !table?.endsWith('%') || !names.every(name => name?.endsWith('%')) ||
+            new Set([left, right, table, ...names]).size !== 6 || local?.kind !== 'local' ||
+            local.variables.length !== 4 || ![...names.map(variable), {...variable(table), indices: []}]
+                .every(expected => local.variables.some(v => matches(v, expected)))) return;
+    const [i, j, m] = names.map(variable), zero = num(0), one = num(1);
+    const s = variable(left), t = variable(right);
+    const array = (x, y) => ({...variable(table), indices: [x, y]});
+    const extent = axis => ({kind: 'array-query', variable: {...variable(table), indices: []}, axis: num(axis)});
+    const x = sub(i, one), y = sub(j, one);
+    const diag = array(x, y), above = array(i, y), west = array(x, j);
+    const minWith = value => branch(binary('<', value, m), [assign(m, value)]);
+    if (!matches(dim, {kind: 'dim', variables: [array(builtin('LEN', s), builtin('LEN', t))]}) ||
+        !matches(column, loop(i, zero, extent(1), [assign(array(i, zero), i)])) ||
+        !matches(row, loop(j, zero, extent(2), [assign(array(zero, j), j)])) ||
+        !matches(rows, loop(j, one, extent(2), [loop(i, one, extent(1), [
+            branch(binary('=', builtin('MID$', s, i, one), builtin('MID$', t, j, one)),
+                [assign(array(i, j), diag)],
+                [assign(m, diag), minWith(above), minWith(west), assign(array(i, j), add(m, one))]),
+        ])])) || !matches(result, {kind: 'return', value: diag})) return;
+
+    const code = [], lines = [];
+    for (let k = 0; k < main.length; k += 2) {
+        const [heading, output] = main.slice(k, k + 2);
+        const call = output.items?.[1]?.value, label = ascii(heading.items?.[0]?.value);
+        if (call?.args?.length !== 2 || label === undefined || label.includes('"') || label.length + 2 > target.columns)
+            return;
+        const [first, second] = call.args.map(ascii);
+        if (!first?.length || !second?.length || Math.min(first.length, second.length) > 15 ||
+                Math.max(first.length, second.length) > 32 ||
+                !matches(heading, {kind: 'print', items: [{kind: 'value', value: str(label)}, {kind: 'semicolon'}]}) ||
+                !matches(output, {kind: 'print', items: [{kind: 'semicolon'},
+                    {kind: 'value', value: {kind: 'call', name: def.name, args: [str(first), str(second)]}}]})) return;
+        const [columns, rows] = first.length <= second.length ? [first, second] : [second, first];
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(output)));
+        };
+        const cell = i => 'M' + 'ABCDEFGHIJKLMNOP'[i];
+        if (label) {
+            put('PRINT "' + label + '";');
+            for (let i = 1; i < label.length; i++) lines.push(sourceLine(heading));
+        }
+        for (let i = 0; i <= columns.length; i++) put('A=' + i, cell(i) + '=A');
+        for (let j = 0; j < rows.length; j++) {
+            put('C=' + j, 'A=' + (j + 1), cell(0) + '=A');
+            for (let i = 0; i < columns.length; i++) {
+                // B preserves the old cell as the next diagonal. Cell i
+                // already holds the new value to the left of the cursor.
+                const current = cell(i + 1), previous = cell(i);
+                put('A=' + current, 'B=A');
+                if (columns[i] === rows[j]) put('A=C');
+                else put('A=A-' + previous, 'IF A>0 THEN', 'A=' + previous,
+                    'ELSE', 'A=B', 'ENDIF', 'A=A-C', 'IF A>0 THEN', 'A=C',
+                    'ELSE', 'A=A+C', 'ENDIF', 'A=A+1');
+                put(current + '=A', 'C=B');
+            }
+        }
+        put('PRINT ;A');
+    }
+    if (lines.length > target.wideSteps) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'edit-distance', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
+    if (definitions?.length === 0) return zigzag(main);
     if (main.at(-1)?.kind !== 'end' || definitions?.length !== 1) return;
     const [def] = definitions;
-    if (def.kind !== 'definition' || def.paren !== true || def.params.length !== 1 ||
+    if (def.kind !== 'definition' || def.paren !== true ||
         def.params.some(p => p.returnParameter || p.struct)) return;
     main.pop();
-    return def.params[0].array ? subsequences(main, def) : ranges(main, def);
+    if (def.params.length === 2) return editDistance(main, def);
+    if (def.params.length !== 1) return;
+    return def.params[0].array ? subsequences(main, def) :
+        ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ?? weightedCheckDigit(main, def);
 }

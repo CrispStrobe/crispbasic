@@ -2,7 +2,7 @@
   "registers": "ABCIJNSTXY",
   "maxValue": 255,
   "steps": 64,
-  "wideSteps": 2048,
+  "wideSteps": 4096,
   "wideMax": 9999999,
   "standaloneSteps": 240,
   "maxBatches": 64,

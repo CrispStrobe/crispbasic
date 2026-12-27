@@ -139,6 +139,54 @@ const descending = (variable, start, end, ...body) => ({...loop(variable, start,
 const earlyReturn = {kind: 'return', value: null};
 const integerNames = names => names.every(name => name?.endsWith('%'));
 
+// These routines have the same observable result as an ascending sorting
+// network when called on the whole array with the checked bounds below.
+function quicksort(def, [table, start, count]) {
+    const [local, stop, end, lower, upper, pivot, scan, first, last, ...extra] = executable(def.body);
+    const names = [end, lower, upper, pivot].map(s => scalarName(s?.variable));
+    if (extra.length || !locals(local, [table, start, count], names) ||
+            !integerNames(names.slice(0, 3)) || names[3].endsWith('%')) return false;
+    const [tail, left, right, key] = names.map(variable);
+    const from = variable(start), length = variable(count);
+    const low = element(table, left), high = element(table, right);
+    const partition = (offset, bound) => call(def.name, ref(table), offset, binary('+', binary('-', bound, offset), one));
+    const whileLoop = (condition, update) => ({kind: 'while', condition, body: statements(update)});
+    return match(stop, branch(binary('<', length, number(2)), earlyReturn)) &&
+        match(end, assign(tail, lessOne(binary('+', from, length)))) &&
+        match(lower, assign(left, from)) && match(upper, assign(right, tail)) &&
+        match(pivot, assign(key, element(table, binary('DIV', binary('+', left, right), number(2))))) &&
+        match(scan, {kind: 'repeat', condition: binary('>', left, right), body: statements(
+            whileLoop(binary('<', low, key), assign(left, one, '+=')),
+            whileLoop(binary('>', high, key), assign(right, one, '-=')),
+            branch(binary('<=', left, right), swap(low, high), assign(left, one, '+='), assign(right, one, '-='))
+        )}) &&
+        match(first, branch(binary('<', from, right), partition(from, right))) &&
+        match(last, branch(binary('<', left, tail), partition(left, tail)));
+}
+
+function countingSort(def, [table, lower, upper]) {
+    const [local, dim, count, restore, ...extra] = executable(def.body);
+    const [array] = dim?.variables ?? [];
+    const [write] = executable(executable(restore?.body)[0]?.body);
+    const index = scalarName(count?.variable), output = scalarName(write?.variable?.indices?.[0]);
+    const bins = array?.name;
+    const declared = local?.variables ?? [];
+    const tables = declared.filter(v => arrayName(v) === bins && typeof bins === 'string');
+    if (extra.length || !table.endsWith('%') || !integerNames([index, output, bins]) ||
+            new Set([table, lower, upper, index, output, bins]).size !== 6 ||
+            local?.kind !== 'local' || declared.length !== 3 || tables.length !== 1 ||
+            !locals({...local, variables: declared.filter(v => v !== tables[0])}, [table, lower, upper, bins], [index, output]))
+        return false;
+    const i = variable(index), z = variable(output);
+    const lo = variable(lower), hi = variable(upper);
+    const bin = value => element(bins, binary('-', value, lo));
+    return match(dim, {kind: 'dim', variables: [element(bins, binary('-', hi, lo))]}) &&
+        match(count, loop(i, zero, dimensionOf(table), assign(bin(element(table, i)), one, '+='))) &&
+        match(restore, loop(i, lo, hi, {kind: 'while', condition: bin(i), body: statements(
+            assign(element(table, z), i), assign(z, one, '+='), assign(bin(i), one, '-=')
+        )}));
+}
+
 function procedureParams(def, arity, table) {
     if (def?.kind !== 'definition' || def.paren !== true || !def.name.startsWith('PROC') ||
             def.params.length !== arity || def.params.some(p => p.returnParameter || p.struct || p.structArray)) return;
@@ -453,6 +501,16 @@ export function compileExchange(parsed) {
         def.params.some(p => p.returnParameter || p.struct || p.structArray) ||
         !bounds.every(n => n?.endsWith('%'))) return;
     const params = [arrayParameter, ...bounds], pairs = [];
+    if (bounds.length === 2) {
+        const first = integer(sort.args[1]), last = integer(sort.args[2]);
+        const quick = first === 0 && last === size && quicksort(def, params);
+        const counting = first >= -999 && last <= 999 && last >= first &&
+            values.every(n => n >= first && n <= last) && countingSort(def, params);
+        if (quick || counting) {
+            insertionPairs(size, 1, pairs);
+            return {values, pairs};
+        }
+    }
     if (bounds.length === 2) {
         if (integer(sort.args[1]) !== 0 || ![number(dimension), query].some(bound => match(sort.args[2], bound)) ||
             !stooge(def, params)) return;
