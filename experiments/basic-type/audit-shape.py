@@ -24,6 +24,8 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
             sys.exit('Invalid position or output exceeds the font screen')
         column += 1
         data.append(int(cell[2]))
+    elif name == 'paperCls' and not data and not pos.x_advance:
+        data.append(12)
     elif name.startswith('cr'):
         if pos.x_advance != -600*column or row >= target['rows']:
             sys.exit('Invalid return or output exceeds the font screen')

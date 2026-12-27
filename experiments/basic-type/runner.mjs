@@ -1,4 +1,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileExchange} from './exchange.mjs';
+import {encodeExchange} from './vector.mjs';
+import {compileRanks} from './ranks.mjs';
+import {compileLists} from './compare-lists.mjs';
+import {compileScan} from './scans.mjs';
+import {compileSwitches} from './switches.mjs';
 import {lowerGrid} from './lower.mjs';
 import {booleanFields} from './boolean-fields.mjs';
 import {compileWide, isWide} from './wide.mjs';
@@ -18,6 +24,13 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
     let lowered;
     if (specialize) lowered = prepareLayout(parsed, refuse);
     else {
+        if (!isWide(source)) {
+            const exchange = compileExchange(parsed);
+            if (exchange) return encodeExchange(exchange, filename);
+            const fused = compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+                compileRanks(parsed) ?? compileLists(parsed, filename);
+            if (fused) return {...fused, filename, needsScreen: false};
+        }
         const booleanLayout = !isWide(source) && booleanFields(parsed.main, parsed.parser.definitions, columns);
         if (booleanLayout) lowered = {main: booleanLayout};
         else lowered = lowerGrid(parsed.main, parsed.parser.definitions, filename, isWide(source));
@@ -280,8 +293,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
     // Each next() runs exactly one shaping pass. Yield between passes so
     // the editor can accept Stop and edits without sharing mutable state.
     return function* execute(source, filename) {
-        const {program, lines, wide, needsScreen, filename: file} = compileGrid(source, filename, {specialize});
-        onCompile?.(!!wide);
+        const {program, lines, wide, mode, needsScreen, filename: file} = compileGrid(source, filename, {specialize});
+        onCompile?.(!!wide, mode);
         if (emitGrid && needsScreen)
             throw new Error('Mid-program CLS and TAB need the runner. Use Copy in the output pane for this program.');
         if (!program) return vdu ? new Uint8Array() : '';
@@ -289,6 +302,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
         let state;
         for (let batch = 1; ; batch++) {
             const glyphs = shape(program, state);
+            if (mode === 'exchange' && glyphs.some(g => g.name === 'exchangeBusy' || g.name === 'exchangeError'))
+                throw new Error(file + ': invalid exchange stream or instruction limit exceeded');
             if (wide && glyphs.some(g => g.name === 'wideError')) {
                 // A fused count instruction includes the matching NEXT.
                 let pc = 0;

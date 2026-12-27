@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node package.mjs",
-    "test": "node --test runner.test.mjs byte-extensions.test.mjs interpreter.test.mjs print.test.mjs specialize.test.mjs",
+    "test": "node --test runner.test.mjs exchange.test.mjs compare-lists.test.mjs array.test.mjs byte-extensions.test.mjs interpreter.test.mjs print.test.mjs specialize.test.mjs",
     "test:browser": "node --test browser.test.mjs"
   },
   "dependencies": {

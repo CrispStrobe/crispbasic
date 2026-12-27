@@ -11,6 +11,9 @@ const font = readFileSync(join(root, '.build/basic-type/CrispBASICFont.ttf'));
 const run = createRunner(font);
 const vdu = createRunner(font, {vdu: true});
 const fixtures = {
+    switches: 'Lamp 2\nLamp 3\nLamp 4\nLamp 8\nLamp 9\nLamp 10\n',
+    sort: [-7, -7, 0, 4, 28, 105].map(n => String(n).padStart(10)).join('') + '\n',
+    weights: '15\n',
     countdown: '5 4 3 2 1 GO\n2 4 6 8 10 DONE\n',
     word: 'ABCDEF:6\n',
     alphabet: 'CrispBASIC\nABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n',

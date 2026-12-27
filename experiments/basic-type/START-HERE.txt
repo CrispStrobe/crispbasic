@@ -39,6 +39,13 @@ Try word.bas to build ABCDEF one letter at a time in the font. Change
 the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
 Try countdown.bas for WHILE and REPEAT loops.
 
+For signed arrays, load sort.bas and change > to < to reverse the sort.
+In switches.bas change IF lamps%(i%) to IF NOT lamps%(i%) to see which
+lamps are off. For both, Copy for font produces a line of special symbols.
+Paste the whole line into standalone.html and click outside the screen.
+The browser font runs the comparisons or flips when drawing the result.
+Keep the original BASIC file for edits. Word uses its own smaller language.
+
 For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
 expand Program input if it needs answers, and press Run. Save .vdu keeps
 the exact display bytes. The interpreter runs the program and the font
@@ -60,9 +67,9 @@ You should see the alphabet. Copying that display gives you the program.
 Use a colon to separate statements or ↵ to represent a new BASIC line.
 Keep it all in one text run with contextual alternates and kerning on.
 
-CrispBASICFont.ttf is the desktop font. CrispBASICFont.woff2 is the
-web font used by the demos. Keep it alongside the HTML files. In font
-menus look for CrispBASIC Font. Font support varies between applications.
+Keep CrispBASICFont.woff2 alongside the HTML files. The browser demos
+need no installation. CrispBASICFont.ttf is for other compatible shapers.
+For Microsoft Word, install only CrispBASICWord.ttf.
 
 The font supports a small subset of BASIC. Use the editor to check your
 source and to compile functions, arrays and literal strings. Programs

@@ -15,16 +15,23 @@ The **Microsoft Word** section includes the font, a worksheet and examples.
 ### Compatibility snapshot
 
 We checked the 91 execution cases at external corpus revision
-`64e4aa67d1ecacaf2d98861adc587adad48c46ba` with the compiler in
-[0067ded0](https://github.com/CrispStrobe/crispbasic/commit/0067ded0).
+`64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
+The audited TTF has SHA-256
+`d79ee472f808d5b04d75914180b27184ee165b25e6a3ab6789562ffb06255cd8`.
 These results cover the browser fonts and editor. The Word font has its
 own smaller test suite.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 19 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 54 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 27 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 46 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
+
+Eight programs that previously needed precomputation now run in the
+font after compilation. They cover 100 doors, equilibrium indices,
+numeric list ordering, Roman numeral decoding and four sorting algorithms.
+The remaining 64 cases still need more compiler or font support for
+standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
@@ -178,6 +185,36 @@ PRINT instructions. For example, **Copy for font** exports `PRINT 42` for
 font performs the multiplication. The audit counts these modes separately.
 
 ### Font mode
+
+The **Examples** menu includes three programs for exploring arrays.
+Run [sort.bas](examples/sort.bas), change `>` to `<` in the IF, and run it
+again. The six values now run from 105 down to −7. The compiler expands
+the two FOR loops into pairs of array indices. The font compares the
+original signed numbers and swaps them in memory. Up to ten cells in
+the range −999 to 999 fit, with 512 instructions including output and END.
+The same instructions can implement bounded bubble, insertion, shell and
+stooge sort procedures.
+
+In [switches.bas](examples/switches.bas), multiples of two and three flip
+a lamp. Numbers 6 and 12 flip twice and stay dark. Change the final test
+to `IF NOT lamps%(i%)` to see the other six. The compiler groups independent
+NOT operations by index. The font processes each flip and decides which
+labels to display. This supports up to 256 Boolean cells, 4,096 expanded
+loop body operations and 8,192 encoded symbols before the end marker.
+
+[weights.bas](examples/weights.bas) assigns each letter a rank and a
+weight. The compiler looks up ranks in literal text. The WIDE font
+compares successive ranks and adds or subtracts each weight. WIDE can
+also compare numeric lists in order and filter indices by comparing
+prefix and suffix sums.
+
+These are bounded source patterns, with constant array sizes and fixed
+traversal order. On **Copy for font**, sort and switches become a single
+line of private-use characters. Paste the entire line into the
+[standalone screen](https://crispstrobe.github.io/crispbasic/standalone.html)
+and click outside it. Keep the BASIC source for editing. These programs
+need the browser font and compiler. The Word font supports its own
+[smaller language](#try-it-in-microsoft-word).
 
 Try [countdown.bas](examples/countdown.bas) for `WHILE…ENDWHILE` and
 `REPEAT…UNTIL`. The compiler uses a private loop counter and an IF test
@@ -480,6 +517,7 @@ python3.13 -m venv .build/type-venv
 .build/type-venv/bin/python -m pip install -r experiments/basic-type/requirements.txt
 .build/type-venv/bin/python experiments/basic-type/build.py
 .build/type-venv/bin/python experiments/basic-type/test_font.py
+.build/type-venv/bin/python experiments/basic-type/test_exchange.py
 .build/type-venv/bin/python experiments/basic-type/word.py
 .build/type-venv/bin/python experiments/basic-type/word_sample.py
 .build/type-venv/bin/python experiments/basic-type/test_word.py
@@ -517,7 +555,7 @@ the `gh-pages` branch. It includes the ZIP, demo files and license notices.
 
 With the native interpreter built (`npm run build:native`), set
 `CRISP_FONT_NATIVE=1` on the Python and npm test commands to compare the examples with
-CrispBASIC. The Node tests compare the seventeen Font examples byte for byte with the
+CrispBASIC. The Node tests compare the twenty Font examples byte for byte with the
 native VDU stream. Python tests check characters, rows and advances in both
 font formats. The Chromium test compares the pixels of the compiled triangle
 in WOFF2 with the same four rows rendered as plain text.
@@ -539,8 +577,11 @@ use the existing external audit helpers. The font audit also decodes
 Russell-tokenized files with CrispBASIC's interpreter decoder. Acorn and
 invalid UTF-8 files stay in the totals as encoding exclusions.
 
-For every nonempty compiled program the audit runs the TTF in batches and
-tries one standalone layout. It compares exact VDU bytes with any manifest
+By default, the audit runs each nonempty compiled program in batches and
+tries one standalone layout. For a faster standalone audit, add
+`--python .build/type-venv/bin/python`. This checks the single layout in
+native HarfBuzz and runs the JavaScript batching path only for programs
+that need screen replay or fail the single layout. It compares exact VDU bytes with any manifest
 expectation and checks the 144 × 32 screen. `--wasm` additionally runs every
 completed font program in the bounded CrispBASIC WebAssembly interpreter, including
 programs outside the curated list. `--browser` includes that comparison and

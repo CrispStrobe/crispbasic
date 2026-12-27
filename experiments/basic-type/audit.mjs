@@ -3,6 +3,7 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
+import {parseArgs} from 'node:util';
 import {join} from 'node:path';
 import {classifyCorpusBytes, validateExternalManifest} from '../../scripts/audit-external-corpus.mjs';
 import {decodeInterpreterSource} from '../../src/detokenize.mjs';
@@ -10,9 +11,11 @@ import {SourceError} from '../../src/source.mjs';
 import {createWasmSession} from '../../src/wasm-session.mjs';
 import {compileGrid, createRunner, screenText} from './runner.mjs';
 
-const args = process.argv.slice(2);
-const [directory, label = 'grid'] = args.filter(arg => !arg.startsWith('--'));
-if (!directory || !/^[a-z0-9_-]+$/i.test(label)) throw Error('Usage: node audit.mjs CORPUS [label] [--wasm] [--browser]');
+const {values: {python, browser, wasm: useWasm}, positionals: [directory, label = 'grid', ...extra]} = parseArgs({
+    options: {python: {type: 'string'}, browser: {type: 'boolean'}, wasm: {type: 'boolean'}}, allowPositionals: true
+});
+if (!directory || extra.length || !/^[a-z0-9_-]+$/i.test(label))
+    throw Error('Usage: node audit.mjs CORPUS [label] [--wasm] [--browser] [--python PYTHON]');
 const root = realpathSync(directory);
 const git = (...args) => execFileSync('git', ['-C', root, ...args], {encoding: 'utf8'}).trimEnd();
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -27,12 +30,11 @@ const curated = new Map(execution.map(entry => [entry.path, entry]));
 const font = readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url));
 const run = createRunner(font, {vdu: true});
 const standalone = createRunner(font, {emitGrid: true, vdu: true});
-const browser = args.includes('--browser');
-const wasm = browser || args.includes('--wasm');
+const wasm = browser || useWasm;
 const layouts = [];
 const engine = wasm ? hash(readFileSync(new URL('../../.build/wasm/crispbasic.wasm', import.meta.url))) : undefined;
 async function compare(row, source, entry) {
-    const session = createWasmSession({timeoutMs: 5000, maxOutputBytes: 65536});
+    const session = createWasmSession({timeoutMs: 30000, maxOutputBytes: 65536});
     try {
         const ref = await session.run(source, {filename: row.path, input: entry?.input ?? ''});
         row.reference = {status: ref.status, exitCode: ref.exitCode};
@@ -54,12 +56,12 @@ for (const path of candidates) {
         catch (error) { row.error = error.message; }
     }
     if (typeof source !== 'string') { row.stage = 'encoding'; continue; }
-    let program, wide, textSpecialized;
+    let program, wide, mode, needsScreen, textSpecialized;
     try {
-        ({program, wide, textSpecialized} = compileGrid(source, path));
+        ({program, wide, mode, needsScreen, textSpecialized} = compileGrid(source, path));
         if (!program) { row.stage = 'empty'; continue; }
         row.textSpecialized = textSpecialized;
-        row.mode = wide ? 'wide' : 'byte';
+        row.mode = mode ?? (wide ? 'wide' : 'byte');
     } catch (error) {
         if (error instanceof TypeError || error instanceof ReferenceError) throw error;
         row.construct = error.construct;
@@ -69,16 +71,31 @@ for (const path of candidates) {
         continue;
     }
     try {
-        const actual = Buffer.from(run(source, path));
+        // With --python, measure the one-pass layout directly. Use the JS
+        // runner only for cases that need continuation or screen replay.
+        let actual;
+        if (python && !needsScreen) {
+            try {
+                actual = execFileSync(python, [join(import.meta.dirname, 'audit-shape.py')],
+                    {input: program, stdio: 'pipe', timeout: 180000});
+                row.standalone = true;
+            } catch (error) {
+                if (error.status !== 1 || !error.stderr?.length || error.stderr.includes('Traceback')) throw error;
+                row.standaloneError = error.stderr.toString().trim();
+                row.standalone = false;
+            }
+        }
+        actual ??= Buffer.from(run(source, path));
         row.stage = 'completed';
         row.bytes = actual.length;
         row.output = actual.toString('base64');
         if (row.anchored) row.match = actual.equals(Buffer.from(entry.expectedText, 'latin1'));
     } catch (error) {
+        if (error.syscall || error.status !== undefined) throw error;
         row.stage = 'runtime';
         row.error = error.message;
     }
-    try {
+    if (row.standalone === undefined) try {
         const bytes = Buffer.from(standalone(source, path));
         row.standalone = bytes.toString('base64') === row.output;
         if (!row.standalone) row.standaloneError = 'Standalone output differs from runner';
@@ -118,10 +135,10 @@ function stats(rows) {
 const summary = {all: stats(results), curated: stats(results.filter(r => r.curated))};
 const reasons = tally(results.filter(r => r.reason), 'reason');
 const compiler = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: import.meta.dirname, encoding: 'utf8'}).trim();
-const sources = Object.fromEntries(['runner.mjs', 'wide.mjs', 'lower.mjs', 'inline.mjs', 'strings.mjs', 'print.mjs', 'fixed-fields.mjs', 'boolean-fields.mjs', 'search.mjs', 'specialize.mjs', 'numeric-format.mjs', 'prepare.mjs', 'target.json', 'audit.mjs', 'audit-browser.mjs',
+const sources = Object.fromEntries(['runner.mjs', 'exchange.mjs', 'vector.mjs', 'switches.mjs', 'compare-lists.mjs', 'scans.mjs', 'ranks.mjs', 'audit-shape.py', 'wide.mjs', 'lower.mjs', 'inline.mjs', 'strings.mjs', 'print.mjs', 'fixed-fields.mjs', 'boolean-fields.mjs', 'search.mjs', 'specialize.mjs', 'numeric-format.mjs', 'prepare.mjs', 'target.json', 'audit.mjs', 'audit-browser.mjs',
     '../../src/compiler/index.mjs'].map(file => [file, hash(readFileSync(new URL(file, import.meta.url)))]));
 const woff2 = browser ? hash(readFileSync(new URL('../../.build/basic-type/CrispBASICFont.woff2', import.meta.url))) : undefined;
-const report = {compiler, sources, engine, chromium, woff2, revision: git('rev-parse', 'HEAD'), manifest: hash(manifest), font: hash(font), summary, reasons, results};
+const report = {shaper: python ? 'uharfbuzz' : 'harfbuzzjs', compiler, sources, engine, chromium, woff2, revision: git('rev-parse', 'HEAD'), manifest: hash(manifest), font: hash(font), summary, reasons, results};
 const out = join(root, '.build');
 mkdirSync(out, {recursive: true});
 if (realpathSync(out) !== out) throw Error('Unexpected output directory');

@@ -62,6 +62,30 @@ test('offline Run returns copyable text and clears stale results', async t => {
     await page.click('#encode');
     assert.match(await page.locator('#status').textContent(), /need the runner/);
     assert.equal(await page.evaluate(() => window.copied), await result.textContent());
+    const standalone = await browser.newPage({offline: true, javaScriptEnabled: false});
+    await standalone.goto(new URL('../../.build/basic-type/standalone.html', import.meta.url).href);
+    const display = standalone.locator('pre');
+    for (const [example, base, expected] of [
+        ['switches', 0xf0200, 'Lamp 2\nLamp 3\nLamp 4\nLamp 8\nLamp 9\nLamp 10\n'],
+        ['sort', 0xf0000, [-7, -7, 0, 4, 28, 105].map(n => String(n).padStart(10)).join('') + '\n']
+    ]) {
+        await page.selectOption('#example', example);
+        await page.click('#run');
+        assert.equal(await result.textContent(), expected);
+        await page.click('#encode');
+        const line = await page.evaluate(() => window.copied);
+        assert.equal(line.codePointAt(0), base);
+        await display.click();
+        await display.fill(line);
+        await display.press('Tab');
+        const actual = await display.screenshot();
+        await display.evaluate((el, text) => {
+            el.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+            el.textContent = text;
+        }, expected);
+        assert.ok(actual.equals(await display.screenshot()), example + ' export should reproduce the editor screen');
+        await display.evaluate(el => el.style.removeProperty('font-feature-settings'));
+    }
     await page.selectOption('#example', 'balance');
     assert.match(await page.locator('#limits').textContent(), /WIDE.*2048/);
     await page.click('#run');

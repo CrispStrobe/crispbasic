@@ -1,5 +1,7 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
+import switches
+import exchange
 import screen
 import string_bank
 import wide
@@ -314,6 +316,7 @@ def display():
     finish("message", ["sub " + state + " by " +
                        " ".join(f"paperQ{ord(c)}" for c in text) + ";"
                        for state, text in [("error", "ERR"), ("busy", "LIMIT"),
+                                           ("exchangeError", "ERR"), ("exchangeBusy", "LIMIT"),
                                            ("wideError", "ERR"), ("wideBusy", "LIMIT")]])
     letters = [f"paperQ{i}" for i in ASCII]
     define("ink", letters)
@@ -372,11 +375,14 @@ def build():
                 or name in {"anchor", "wideEol", "wideDead", "wideFrame", "wideInner", "wideResume"}):
             assert 0xE000 <= base + gid <= 0xF8FF
             cmap[base + gid] = name
+    cmap.update(switches.generate(glyph, define, lookup))
+    cmap.update(exchange.generate(glyph, define, lookup, group))
     display()
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
-    for phase, tag in [("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
+    for phase, tag in [("exchange", "exch"), ("exchangeFinish", "exfn"),
+                       ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
             if stage == phase:
@@ -402,7 +408,8 @@ def build():
     # Give each tick fresh indices, sharing the underlying subtable bytes.
     step = features["tick"] + features["send"] * 4
     assert TICKS <= STANDALONE and TICKS % 16 == TARGET["wideSteps"] % 16 == 0
-    prep = features["prep"] + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
+    initial = features["prep"] + features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
+    prep = initial + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
     sequence = prep + step * STANDALONE + features["show"]
     lookups = table.LookupList.Lookup
     multiply, add = features["math"]
@@ -423,7 +430,7 @@ def build():
     # The runner yields sooner for Stop and progress updates. It shares
     # the first batch and the display lookups except for the ERR/LIMIT text.
     wide_end = len(prep) - len(features["wend"])
-    prefix = (indices[:len(features["prep"]) + TICKS // 16]
+    prefix = (indices[:len(initial) + TICKS // 16]
               + indices[wide_end:len(prep) + len(step) * TICKS])
     display_indices = indices[-len(features["show"]):]
     runner.FeatureTag = "grun"

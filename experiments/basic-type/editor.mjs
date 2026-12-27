@@ -7,6 +7,9 @@ import {isWide} from './wide.mjs';
 import {createExecution, createRunner} from './runner.mjs';
 import font from '../../.build/basic-type/CrispBASICFont.ttf';
 import target from './target.json' with {type: 'json'};
+import switches from './examples/switches.bas';
+import sort from './examples/sort.bas';
+import weights from './examples/weights.bas';
 import countdown from './examples/countdown.bas';
 import curves from './examples/curves.bas';
 import word from './examples/word.bas';
@@ -26,7 +29,7 @@ import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
+const examples = {total, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -58,13 +61,20 @@ function idle() {
     timer = undefined;
     button.textContent = '▶ Run';
 }
-function showLimits(wide) {
+function showLimits(wide, machine) {
     if (hosted()) {
         byId('limits').textContent = 'CrispBASIC WASM · 30 s · 64 KiB output · text in CrispBASIC Font';
         return;
     }
     if (specialized()) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
+        return;
+    }
+    if (machine === 'exchange' || machine === 'switches') {
+        standaloneLimit = machine === 'exchange' ? 512 : 4096;
+        byId('limits').textContent = machine === 'exchange'
+            ? 'Compare and swap · 10 signed cells · ±999 · 512 instructions'
+            : 'Boolean array · 256 cells · up to 4096 loop body operations';
         return;
     }
     const mode = wide ? `WIDE ±${target.wideMax}` : `Byte 0–${target.maxValue}`;
