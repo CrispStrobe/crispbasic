@@ -58,7 +58,7 @@ test('one tagged commit supplies all desktop packages and both WASM variants', (
     const platforms = ['macos-arm64', 'macos-x64', 'linux-arm64', 'linux-x64', 'windows-arm64', 'windows-x64'];
     assert.ok(desktop.includes('platform: [' + platforms.join(', ') + ']'));
     assert.ok(desktop.includes('uses: ./.github/workflows/ide-macos-preview.yml'));
-    assert.ok(release.includes('needs: [source, native, wasm, portable-cli, board-targets, release-desktop]'));
+    assert.ok(release.includes('needs: [source, native, wasm, portable-cli, release-desktop]'));
     assert.ok(release.includes('for target in ' + platforms.join(' ') + '; do'));
     const desktopArtifact = 'name: ${{ inputs.platform }}-compiled-ide-package-${{ github.sha }}';
     for (const name of ['preview', 'linux', 'windows']) assert.ok(jobBlock(preview, name).includes(desktopArtifact));
@@ -133,16 +133,18 @@ function jobSelected(filename, name, item) {
     return Boolean(actionsValue(match[1], qualificationContext(item)));
 }
 
-test('the native matrix reuses the required source job on a release rehearsal', () => {
-    const native = jobBlock(workflow, 'native');
-    const step = native.match(/- name: Check source preparation and release workflow\n\s+(?:#.*\n\s+)*if: \$\{\{ (.+) \}\}/);
-    assert.ok(step);
-    const selected = (event, releaseDryRun) =>
-        Boolean(actionsValue(step[1], qualificationContext({event, releaseDryRun})));
-    assert.equal(selected('workflow_dispatch', true), false);
-    assert.equal(selected('workflow_dispatch', false), true);
-    assert.equal(selected('push', false), true);
-    assert.equal(selected('pull_request', false), true);
+test('one source checkout covers ancestry, package and pinned supplier for releases', () => {
+    const source = jobBlock(workflow, 'source');
+    assert.match(source, /fetch-depth: 0/);
+    assert.match(source, /git merge-base --is-ancestor 7626346440b7dad4691b2e9e782ad2bf3e1e083e HEAD/);
+    assert.match(source, /node scripts\/sync-board-targets.mjs --check/);
+    assert.match(source, /node \.github\/scripts\/check-vendor-export.mjs/);
+    assert.doesNotMatch(jobBlock(workflow, 'native'), /npm test|check-vendor-export/);
+    assert.doesNotMatch(workflow, /^  (?:board-targets|imported-history):/m);
+    assert.match(workflow, /^    branches: \[main\]$/m);
+    assert.match(workflow, /^    tags: \['v\*'\]$/m);
+    for (const name of ['cpu-emulation.yml', 'sdl-bundles.yml'])
+        assert.doesNotMatch(qualificationWorkflows[name], /^  push:/m);
 });
 
 test('qualification labels select every host job and its WASM prerequisite', () => {

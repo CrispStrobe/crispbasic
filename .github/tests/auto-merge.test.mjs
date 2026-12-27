@@ -223,11 +223,11 @@ test('gh JSON reads and head-leased writes retain their original request and res
     }
 });
 
-test('Markdown-only PR requires all three successful baseline executions', () => {
+test('Markdown-only PR requires the consolidated source check', () => {
     const evidence = proof();
     assert.deepEqual(evaluateEvidence(evidence), []);
     evidence.runs[0].jobs.pop();
-    assert.match(evaluateEvidence(evidence).join('\n'), /Missing executed qualification.*board-targets/);
+    assert.match(evaluateEvidence(evidence).join('\n'), /Missing executed qualification.*source/);
 });
 
 for (const conclusion of ['skipped', 'neutral', 'failure', 'cancelled', 'timed_out', 'action_required']) {
@@ -346,7 +346,7 @@ test('successful status and API-supplied fields cannot replace unavailable job l
 });
 
 test('one stale checkout cannot borrow the current checkout from another selected job', async () => {
-    const evidence = proof();
+    const evidence = proof(['ci:hardware']);
     evidence.runs[0].jobs[1].checkoutSha = other;
     const mock = fakeApi(evidence);
     assert.deepEqual(await mock.run(), {merged: false});
@@ -368,7 +368,7 @@ test('fresh complete current-base execution supersedes older stacked successes',
 });
 
 test('a current-base retry cannot promote stale successful siblings from the old base', async () => {
-    const evidence = proof();
+    const evidence = proof(['ci:hardware']);
     const run = evidence.runs[0];
     const first = clone(run.jobs).map(job => ({...job, checkoutSha: other, run_attempt: 1}));
     first[0].conclusion = 'failure';
@@ -637,7 +637,7 @@ test('a change request beyond the first one hundred reviews still vetoes merging
 });
 
 test('failed-job-only retries preserve unchanged successful siblings', async () => {
-    const evidence = proof();
+    const evidence = proof(['ci:hardware']);
     const run = evidence.runs[0];
     const first = clone(run.jobs).map(job => ({...job, run_attempt: 1}));
     first[0].conclusion = 'failure';

@@ -85,18 +85,38 @@ to check elapsed time and statement counts through the Profile Program menu.
 
 The integration tests that import Brickwright's generator, GUI adapter and
 packaging code live in Brickwright (`npm run test:crispbasic-integration` there).
-The portable `npm test` suite includes release-asset integrity checks. The
-release-event and hardware-selection policy checks live under `.github/tests/` with the workflow they
-inspect; native and CPU-emulation CI run them explicitly. Brickwright's unchanged
-vendor policy excludes `.github/`, so its package tests remain self-contained.
-Both CI routes also export the committed package under the consumer's exact
-`.github/` and `tools/` exclusions, verify every exported Git blob and mode,
-create a local index for the tracked BASIC census, and run its real `npm test`.
+The portable `npm test` suite includes release-asset integrity checks.
+Workflow and integration policy tests live under `.github/tests/`. The
+consumer export excludes `.github/` and `tools/`. Its check verifies each
+exported Git blob and mode, creates an index for the BASIC census and runs
+`npm test` from the exported tree.
 
 ## CI
 
-Ordinary branch pushes and unlabelled PRs run the baseline source/contract,
-imported-history and board-catalog checks. Expanded jobs are selected explicitly:
+Branch pushes run CI on `main`. On other branches a pull request starts
+the checks, avoiding a second run for the same push. Version tags and manual
+dispatches retain their qualification paths.
+
+The `source` job uses one checkout to verify the extracted history and run
+the [checks selected by the changes](../.github/scripts/ci-scope.mjs).
+PRs compare the entire branch from the merge base. Pushes compare the old
+and new tips. Moving a file counts both paths. Mixed changes take the union.
+
+| Changed files | Baseline work |
+| --- | --- |
+| Markdown | Check changed lines for whitespace errors |
+| CrispBASIC Font | Build and shape the standalone fonts and run the font compiler tests |
+| Word font or worksheet | Generate the Word assets and check the font and document |
+| Shared font drawing code or dependencies | Both font suites |
+| Workflow files and tests | Run the workflow contracts |
+| Board pin, catalog or sync script | Check the pinned supplier and run the package tests |
+| Package code | Run the portable and consumer export suites. Shared compiler inputs also run the CrispLib replays. |
+
+Changes to the main CI workflow or its selector, version tags, manual
+CI runs and missing comparisons retain all package, workflow, compiler
+and supplier checks. The browser and hosted font suites require an
+independent WASM build and remain separate. Expanded jobs are selected
+explicitly.
 
 | Request | Expanded scope |
 | --- | --- |
@@ -110,8 +130,8 @@ imported-history and board-catalog checks. Expanded jobs are selected explicitly
 
 Add `ci:full` once to a ready PR to request the complete platform qualification.
 Existing labels also select their tiers on new commits, reopening and marking
-ready for review. Expanded PR jobs wait while a PR is a draft; ordinary source,
-history and board-catalog checks still run. An explicit workflow dispatch can
+ready for review. Draft PRs run the selected baseline checks. Expanded PR jobs wait until
+the PR is ready for review. An explicit workflow dispatch can
 qualify a draft revision. Direct workflow dispatch retains its `suite` selector.
 
 Label events select only the incoming label's tier. Each label has its own
@@ -162,7 +182,7 @@ editor build.
 
 ### Automatic integration
 
-[`auto-merge.yml`](../.github/workflows/auto-merge.yml) reacts to completion of the six
+[`auto-merge.yml`](../.github/workflows/auto-merge.yml) runs its merge job after successful same-repository PR runs of the six
 automatic qualification workflows. It runs the
 [merge policy](../.github/scripts/auto-merge.mjs) from the trusted default-branch revision,
 with no candidate checkout or artifact execution. GitHub does not trigger a
@@ -171,7 +191,7 @@ workflow from an Actions-created `check_suite` completion, so this uses
 
 A same-repository, non-draft PR to `main` can merge only when its current head
 and current base have complete, successful PR qualification. The policy requires
-the three baseline jobs and every expanded matrix job selected by its existing
+the consolidated `source` job and every expanded matrix job selected by its existing
 `ci:*` labels. Changes outside Markdown require `ci:compiler` or `ci:full`;
 Markdown-only changes may use baseline qualification. Labels select work but
 never stand in for executed checks. Missing, skipped, neutral, failed and pending

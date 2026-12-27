@@ -1,7 +1,5 @@
 name: CrispBASIC ARM CPU emulation
 on:
-  push:
-    branches: ['**']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
@@ -42,9 +40,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcc-${{ matrix.triplet }} ${{ matrix.libc }} qemu-user
       - name: Verify source, target and launch contracts
         run: |
-          npm test
-          node --test .github/tests/*.test.mjs
-          node .github/scripts/check-vendor-export.mjs
           python3 -m unittest discover -s tests -p 'test_compiler_cpu_runner.py' -v
       - name: Cross-build the pinned interpreter for the guest CPU
         env:

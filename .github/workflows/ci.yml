@@ -5,7 +5,7 @@ name: CrispBASIC native and WASM runtimes
 # this repository at a pinned commit.
 on:
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['v*']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
@@ -25,16 +25,73 @@ jobs:
   source:
     if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve the extracted package baseline
+        run: git merge-base --is-ancestor 7626346440b7dad4691b2e9e782ad2bf3e1e083e HEAD
+      - name: Select checks from the complete diff and check changed Markdown
+        id: scope
+        run: node .github/scripts/ci-scope.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.scope.outputs.node == 'true'
         with: { node-version: 22 }
-      - run: npm test
-      - run: node --test .github/tests/*.test.mjs
-      - run: node .github/scripts/check-vendor-export.mjs
+      - name: Test the package and its consumer export
+        if: steps.scope.outputs.source == 'true'
+        run: |
+          npm test
+          node .github/scripts/check-vendor-export.mjs
+      - name: Test workflow contracts
+        if: steps.scope.outputs.workflows == 'true'
+        run: node --test .github/tests/*.test.mjs
+
+      - name: Check out bw-board at the pins.json commit
+        if: steps.scope.outputs.board == 'true'
+        run: |
+          set -euo pipefail
+          PIN=$(node -p "require('./pins.json')['bw-board']")
+          git clone --quiet --filter=blob:none --no-checkout https://github.com/CrispStrobe/bw-board.git "$RUNNER_TEMP/bw-board"
+          git -C "$RUNNER_TEMP/bw-board" sparse-checkout set src
+          git -C "$RUNNER_TEMP/bw-board" checkout --quiet "$PIN"
+          test "$(git -C "$RUNNER_TEMP/bw-board" rev-parse HEAD)" = "$PIN"
+      - name: The committed catalog equals the pinned supplier source
+        if: steps.scope.outputs.board == 'true'
+        run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
+
+      - name: Install font build dependencies
+        if: steps.scope.outputs.font == 'true' || steps.scope.outputs.word == 'true'
+        working-directory: experiments/basic-type
+        run: |
+          python3 -m venv "$RUNNER_TEMP/font-venv"
+          "$RUNNER_TEMP/font-venv/bin/python" -m pip install -r requirements.txt
+          echo "$RUNNER_TEMP/font-venv/bin" >> "$GITHUB_PATH"
+      - name: Shape standalone programs in the generated fonts
+        if: steps.scope.outputs.font == 'true'
+        working-directory: experiments/basic-type
+        run: |
+          python build.py
+          python -m unittest test_font test_exchange
+          npm ci --ignore-scripts
+          # The hosted interpreter and browser suites need a separate WASM build.
+          tests=()
+          for file in *.test.mjs; do
+            case "$file" in browser.test.mjs|interpreter.test.mjs) continue ;; esac
+            tests+=("$file")
+          done
+          node --test "${tests[@]}"
+      - name: Check Word font and worksheet
+        if: steps.scope.outputs.word == 'true'
+        working-directory: experiments/basic-type
+        run: |
+          python word.py
+          python word_sample.py
+          python test_word.py
 
       - name: Check out the lowercase hexadecimal encoder and shared vectors
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -42,11 +99,13 @@ jobs:
           path: checkouts/hex-encode
           persist-credentials: false
       - name: Run the hex encoder and decoder through rich C99 and portable C89
+        if: steps.scope.outputs.compiler == 'true'
         run: |
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic .
           python3 checkouts/hex-encode/tools/test-hex_encode-basic-logo.py --installed --basic . --combined
 
       - name: Check out the qualified packed BCD provider and replay
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -54,9 +113,11 @@ jobs:
           path: checkouts/bcd-decode
           persist-credentials: false
       - name: Decode packed BCD with the rich and compact compilers
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/bcd-decode/tools/test-bcd_decode-basic.py --basic .
 
       - name: Check out the bounded ceiling division provider and BASIC replay
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -64,9 +125,11 @@ jobs:
           path: checkouts/ceildiv
           persist-credentials: false
       - name: Run ceiling division through rich C99 and portable C89
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/ceildiv/tools/test-ceildiv-basic.py --basic .
 
       - name: Check out integer square root and its BASIC fixtures
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -74,9 +137,11 @@ jobs:
           path: checkouts/isqrt
           persist-credentials: false
       - name: Replay integer square root through the rich and compact compilers
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/isqrt/tools/test-isqrt-basic.py --basic .
 
       - name: Check out the population-count provider and BASIC replay
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -84,9 +149,11 @@ jobs:
           path: checkouts/popcount16
           persist-credentials: false
       - name: Exercise FNclpopcount16 in generated C99 and compact C89 programs
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/popcount16/tools/test-popcount16-basic.py --basic .
 
       - name: Check out the qualified GCD provider and common vectors
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -94,9 +161,11 @@ jobs:
           path: checkouts/gcd
           persist-credentials: false
       - name: Execute GCD vectors in rich C99 and portable C89 programs
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/gcd/tools/test-gcd-basic.py --basic .
 
       - name: Check out the Gregorian month-length provider and shared vectors
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -104,9 +173,11 @@ jobs:
           path: checkouts/calendar
           persist-credentials: false
       - name: Execute Gregorian calendar vectors against both generated C dialects
+        if: steps.scope.outputs.compiler == 'true'
         run: python3 checkouts/calendar/tools/test-calendar-basic.py --basic .
 
       - name: Check out the qualified Base64 encoder and decoder
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -114,12 +185,14 @@ jobs:
           path: checkouts/crisplib
           persist-credentials: false
       - name: Run Base64 vectors through the installed crispbasic frontend
+        if: steps.scope.outputs.compiler == 'true'
         run: |
           python3 checkouts/crisplib/tools/test-base64-basic-logo.py --installed --basic .
           python3 checkouts/crisplib/tools/test-base64_encode-basic-logo.py --installed --basic .
           python3 checkouts/crisplib/tools/test-base64_encode-basic-logo.py --combined --installed --basic .
 
       - name: Check out the qualified CRC-8/SMBUS provider
+        if: steps.scope.outputs.compiler == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: CrispStrobe/CrispLib
@@ -127,6 +200,7 @@ jobs:
           path: checkouts/crisplib-crc8
           persist-credentials: false
       - name: Run CRC-8/SMBUS vectors and the combined ten-module BASIC program
+        if: steps.scope.outputs.compiler == 'true'
         run: |
           python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --basic .
           python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --basic . --combined
@@ -154,14 +228,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential nasm
-      - name: Check source preparation and release workflow
-        # The release rehearsal already requires the identical source checks
-        # from its source job on this revision.
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.release_dry_run }}
-        run: |
-          npm test
-          node --test .github/tests/*.test.mjs
-          node .github/scripts/check-vendor-export.mjs
       - name: Build the pinned headless core
         run: npm run build:native
       - name: Run real native runtime and CLI tests
@@ -736,39 +802,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  imported-history:
-    # CrispBASIC development now lives here. Keep the extracted history while
-    # allowing new compiler/bundler package changes in this repository.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-      - name: Preserve the extracted package baseline
-        run: git merge-base --is-ancestor 7626346440b7dad4691b2e9e782ad2bf3e1e083e HEAD
-
-  board-targets:
-    # The generated board-target catalog is judged against the real bw-board
-    # source at this repository's own pin (pins.json), not a consumer's.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-      - name: Check out bw-board at the pins.json commit
-        run: |
-          set -euo pipefail
-          PIN=$(node -p "require('./pins.json')['bw-board']")
-          git clone --quiet --filter=blob:none --no-checkout https://github.com/CrispStrobe/bw-board.git "$RUNNER_TEMP/bw-board"
-          git -C "$RUNNER_TEMP/bw-board" sparse-checkout set src
-          git -C "$RUNNER_TEMP/bw-board" checkout --quiet "$PIN"
-          test "$(git -C "$RUNNER_TEMP/bw-board" rev-parse HEAD)" = "$PIN"
-      - name: The committed catalog equals the pinned supplier source
-        run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
-
   release-desktop:
     if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
     name: Release IDEs (${{ matrix.platform }})
@@ -784,7 +817,7 @@ jobs:
   release:
     # A tag publishes the same assets a release dry run stages and checks.
     if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.release_dry_run) }}
-    needs: [source, native, wasm, portable-cli, board-targets, release-desktop]
+    needs: [source, native, wasm, portable-cli, release-desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

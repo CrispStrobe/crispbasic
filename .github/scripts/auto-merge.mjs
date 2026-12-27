@@ -12,7 +12,7 @@ export const workflows = Object.freeze({
 // These are executed matrix names, not skipped pre-expansion placeholders.
 // Contract tests compare this inventory with the actual workflow matrices.
 export const jobGroups = Object.freeze({
-    baseline: {[workflows.ci]: ['source', 'imported-history', 'board-targets']},
+    baseline: {[workflows.ci]: ['source']},
     compiler: {
         [workflows.ci]: ['Native x64', 'Native arm64', 'wasm',
             ...['ubuntu-24.04-arm', 'macos-15', 'macos-15-intel', 'windows-2025', 'windows-11-arm']
