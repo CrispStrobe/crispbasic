@@ -81,7 +81,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
         await display.press('Tab');
         const actual = await display.screenshot();
         await display.evaluate((el, text) => {
-            el.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+            el.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
             el.textContent = text;
         }, expected);
         assert.ok(actual.equals(await display.screenshot()), example + ' export should reproduce the editor screen');
@@ -149,7 +149,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
         // A fading scrollbar from the previous output changes the screenshot.
         element.style.overflow = 'hidden';
         element.style.lineHeight = '1';
-        element.style.fontFeatureSettings = '"calt" 1, "kern" 1';
+        element.style.fontFeatureSettings = '"rlig" 1, "kern" 1';
         element.textContent = window.copied;
     });
     await page.evaluate(() => document.fonts.ready);
@@ -166,7 +166,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
     }
     const shaped = await settledPixels();
     await proof.evaluate(element => {
-        element.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+        element.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
         element.textContent = '*\n**\n***\n****';
     });
     assert.ok(shaped.equals(await settledPixels()), 'the standalone font should draw the same triangle');
@@ -202,7 +202,7 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     await screen.press('Tab');
     const word = await screen.screenshot();
     await screen.evaluate(element => {
-        element.style.fontFeatureSettings = '"calt" 0, "kern" 0';
+        element.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
         element.textContent = '1\n3\n6\n10';
     });
     assert.ok(first.equals(await screen.screenshot()));
@@ -280,7 +280,7 @@ test('live playground shapes the source and desktop expressions in the browser',
     const answer = page.locator('#answer');
     assert.equal(await page.locator('.brand').textContent(), 'CrispBASIC Font');
     assert.doesNotMatch(await page.locator('body').innerText(), /\bWord\b|Microsoft/i);
-    assert.equal(await page.locator('#download a').first().getAttribute('href'), 'CrispBASICFont-Desktop.ttf');
+    assert.equal(await page.locator('#download a').first().getAttribute('href'), 'CrispBASICFont.ttf');
     const check = async (target, plain) => {
         // Keep Chromium's fractional scanline gradient and fading overlay
         // scrollbars out of the glyph comparison.
@@ -290,7 +290,7 @@ test('live playground shapes the source and desktop expressions in the browser',
         });
         const rendered = await target.screenshot();
         await target.evaluate((el, text) => {
-            el.style.fontFeatureSettings = '"calt" 0, "kern" 0, "rlig" 0';
+            el.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
             el.textContent = text;
         }, plain);
         assert.ok(rendered.equals(await target.screenshot()), 'Rendered text should match ' + plain);
@@ -304,6 +304,8 @@ test('live playground shapes the source and desktop expressions in the browser',
     await page.fill('#formula', 'print ; ( 2 + 3 ) * ( 4 - 1 )');
     assert.equal(await answer.textContent(), 'print ; ( 2 + 3 ) * ( 4 - 1 )');
     await check(answer, '15');
+    await page.fill('#formula', 'FOR I=1 TO 119:A=I:NEXT I:PRINT ;A');
+    await check(answer, '119');
     await page.setViewportSize({width: 375, height: 820});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
 });

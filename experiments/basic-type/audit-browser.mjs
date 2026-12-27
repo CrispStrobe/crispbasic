@@ -19,7 +19,7 @@ export async function verifyLayout(cases) {
         }, target);
         async function render(text, enabled) {
             await screen.evaluate((el, {text, enabled}) => {
-                el.style.fontFeatureSettings = enabled ? '"calt" 1, "kern" 1' : '"calt" 0, "kern" 0';
+                el.style.fontFeatureSettings = enabled ? '"rlig" 1, "kern" 1' : '"rlig" 0, "kern" 0';
                 el.textContent = text;
             }, {text, enabled});
             return screen.screenshot();

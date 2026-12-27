@@ -12,7 +12,7 @@ from desktop_sample import DEST, SAMPLES, W, FAMILY
 class DesktopTest(StandaloneCases, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = hb.Font(hb.Face((DEST / 'CrispBASICFont-Desktop.ttf').read_bytes()))
+        cls.font = hb.Font(hb.Face((DEST / 'CrispBASICFont.ttf').read_bytes()))
         cls.fonts = [cls.font]
 
     def check_output(self, program, expected):
@@ -25,7 +25,7 @@ class DesktopTest(StandaloneCases, unittest.TestCase):
         self.check_output("PRINT;12*12:PRINT;15*15", "144\n225")
 
     def test_family(self):
-        with TTFont(DEST / 'CrispBASICFont-Desktop.ttf') as font:
+        with TTFont(DEST / 'CrispBASICFont.ttf') as font:
             self.assertEqual(FAMILY, "CrispBASIC Font")
             self.assertEqual(font['name'].getBestFamilyName(), FAMILY)
             self.assertEqual(font['name'].getDebugName(6), 'CrispBASICFont-Desktop')

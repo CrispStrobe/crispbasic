@@ -16,11 +16,11 @@ export function scopeFor(paths) {
         if (boardInputs.has(path)) checks.board = true;
         if (path.startsWith('experiments/basic-type/')) {
             const file = path.slice('experiments/basic-type/'.length);
-            if (!['desktop.py', 'desktop_sample.py', 'test_desktop.py', 'Apply-CrispBASIC-Font.command'].includes(file))
+            if (!['desktop_sample.py', 'test_desktop.py', 'Apply-CrispBASIC-Font.command'].includes(file))
                 checks.font = true;
             if (['build.py', 'target.json', 'wide.py', 'letters.py', 'string_bank.py', 'screen.py',
                 'membership.py', 'switches.py', 'exchange.py', 'test_font.py', 'index.html',
-                'requirements.txt', 'desktop.py', 'desktop_sample.py', 'test_desktop.py',
+                'requirements.txt', 'layout.py', 'desktop_sample.py', 'test_desktop.py',
                 'Apply-CrispBASIC-Font.command'].includes(file)) checks.desktop = true;
         } else if (path.startsWith('.github/')) {
             checks.workflows = true;

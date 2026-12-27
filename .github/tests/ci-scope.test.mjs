@@ -13,7 +13,8 @@ const pr = {pull_request: {base: {sha: before}, head: {sha: after}}};
 
 test('a change selects only its baseline checks and mixed changes accumulate', () => {
     assert.deepEqual(active(['README.md', 'docs/ci.md', font + 'README.md']), []);
-    assert.deepEqual(active([font + 'desktop.py']), ['desktop']);
+    assert.deepEqual(active([font + 'desktop_sample.py']), ['desktop']);
+    assert.deepEqual(active([font + 'layout.py']), ['font', 'desktop', 'node']);
     assert.deepEqual(active([font + 'runner.mjs', 'README.md']), ['font', 'node']);
     assert.deepEqual(active([font + 'build.py']), ['font', 'desktop', 'node']);
     assert.deepEqual(active([font + 'letters.py']), ['font', 'desktop', 'node']);

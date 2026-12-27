@@ -16,6 +16,8 @@ data = bytearray()
 row = column = 0
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
+    if name == 'erased' and pos.x_advance == 0:
+        continue
     if name == 'tail':
         break
     cell = re.fullmatch(r'R(\d+)C(\d+)', name)

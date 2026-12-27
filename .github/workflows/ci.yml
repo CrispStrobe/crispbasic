@@ -68,11 +68,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/font-venv"
           "$RUNNER_TEMP/font-venv/bin/python" -m pip install -r requirements.txt
           echo "$RUNNER_TEMP/font-venv/bin" >> "$GITHUB_PATH"
-      - name: Shape standalone programs in the generated fonts
+      - name: Build CrispBASIC Font in TTF and WOFF2
+        if: steps.scope.outputs.font == 'true' || steps.scope.outputs.desktop == 'true'
+        working-directory: experiments/basic-type
+        run: python build.py
+      - name: Shape standalone programs in both formats
         if: steps.scope.outputs.font == 'true'
         working-directory: experiments/basic-type
         run: |
-          python build.py
           python -m unittest test_font test_exchange
           npm ci --ignore-scripts
           # The hosted interpreter and browser suites need a separate WASM build.
@@ -82,11 +85,10 @@ jobs:
             tests+=("$file")
           done
           node --test "${tests[@]}"
-      - name: Check desktop font and worksheet
+      - name: Check font and worksheet in documents
         if: steps.scope.outputs.desktop == 'true'
         working-directory: experiments/basic-type
         run: |
-          python desktop.py
           python desktop_sample.py
           python test_desktop.py
 

@@ -1,4 +1,4 @@
-"""Desktop-specific rules for the shared BASIC OpenType machine."""
+"""Input, arithmetic and feature packing for the BASIC OpenType machine."""
 from struct import pack, unpack_from
 from fontTools.ttLib.tables.otBase import OTTableWriter
 
@@ -66,20 +66,23 @@ def arithmetic(glyph, define, lookup, group, n):
     lookup('dropSpent', ["sub [spent usedFactor] by erased;"], phase='math')
 
 
-def serialize(font, table, record, sequence):
+def serialize(font, table, record, sequence, runner):
     # Keep the large feature index array *before* LookupList. Interleaving
     # the two can put even the extension headers out of 16-bit reach.
-    table.FeatureList.FeatureRecord = [record]
-    table.FeatureList.FeatureCount = 1
+    # Feature records are sorted by tag (grun, rlig). Both use the same lookups.
+    table.FeatureList.FeatureRecord = [runner, record]
+    table.FeatureList.FeatureCount = 2
     for script in table.ScriptList.ScriptRecord:
         lang = script.Script.DefaultLangSys
-        lang.FeatureIndex, lang.FeatureCount = [0], 1
+        lang.FeatureIndex, lang.FeatureCount = [0, 1], 2
     parts = []
     for obj in (table.ScriptList, table.FeatureList):
         writer = OTTableWriter(tableTag="GSUB")
         obj.compile(writer, font)
         parts.append(writer.getAllData())
     header = pack(">IHHH", 0x10000, 10, 10+len(parts[0]), 10+len(parts[0])+len(parts[1]))
+    runner.Feature.LookupListIndex = []
+    runner.Feature.LookupCount = 0
     record.Feature.LookupListIndex = []
     record.Feature.LookupCount = 0
     raw = font.getTableData("GSUB")
@@ -89,8 +92,3 @@ def serialize(font, table, record, sequence):
     shifted.extend(shifted[i] for i in sequence)
     directory = pack(f">{len(shifted)+1}H", len(shifted), *shifted)
     return header + b"".join(parts) + directory + raw[off+2+2*len(table.LookupList.Lookup):]
-
-
-if __name__ == '__main__':
-    from build import build
-    build(desktop=True)

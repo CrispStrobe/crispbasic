@@ -17,6 +17,7 @@ export function render(program) {
     let text = '', row = 0, column = 0;
     for (const {codepoint, xAdvance} of buffer.getGlyphInfosAndPositions()) {
         const name = font.glyphName(codepoint);
+        if (name === 'erased' && xAdvance === 0) continue;
         if (name === 'tail') return text;
         const cell = /^R(\d+)C(\d+)$/.exec(name);
         if (cell) {

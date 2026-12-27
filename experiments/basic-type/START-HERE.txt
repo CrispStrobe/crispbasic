@@ -2,11 +2,13 @@ CrispBASIC Font
 ===============
 
 Extract the entire folder. Everything runs offline.
+The same font powers the demos and your documents. Install only the TTF.
+The HTML pages load the compressed WOFF2 copy automatically.
 
 In a document
 -------------
 
-1. Install CrispBASICFont-Desktop.ttf and reopen your document editor.
+1. Install CrispBASICFont.ttf and reopen your document editor.
 2. Open CrispBASIC-Worksheet.docx. The first green line should read 42.
 3. On the next green line type PRINT;9*8 and press Return. You should see 72.
 4. Type PRINT;2+3*4 on the new line. You should see 14.
@@ -67,7 +69,7 @@ For signed arrays, load sort.bas and change > to < to reverse the sort.
 In switches.bas change IF lamps%(i%) to IF NOT lamps%(i%) to see which
 lamps are off. For both, Copy for font produces a line of special symbols.
 Paste the whole line into standalone.html and click outside the screen.
-The browser font runs the comparisons or flips when drawing the result.
+The font runs the comparisons or flips when drawing the result.
 Keep the original BASIC file for edits.
 
 For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
@@ -89,7 +91,7 @@ FOR I=65 TO 90:PRINT CHR$I;:NEXT I
 
 You should see the alphabet. Copying that display gives you the program.
 Use a colon to separate statements or ↵ to represent a new BASIC line.
-Keep it all in one text run with contextual alternates and kerning on.
+Keep it all in one text run with required ligatures and kerning on.
 
 Keep CrispBASICFont.woff2 alongside the HTML files. The browser demos
 need no installation.

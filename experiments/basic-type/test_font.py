@@ -165,7 +165,12 @@ class FontTest(StandaloneCases, unittest.TestCase):
         for suffix in ("ttf", "woff2"):
             with TTFont(DEST / ("CrispBASICFont." + suffix)) as font:
                 self.assertEqual(font["name"].getBestFamilyName(), "CrispBASIC Font")
-                self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Regular")
+                self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Desktop")
+
+    def test_shared_layout(self):
+        with TTFont(DEST / "CrispBASICFont.ttf") as ttf, TTFont(DEST / "CrispBASICFont.woff2") as web:
+            for tag in ("GSUB", "GPOS", "GDEF", "cmap", "hmtx"):
+                self.assertTrue(ttf.getTableData(tag) == web.getTableData(tag), tag)
 
     def test_continuation(self):
         base = TARGET["stateBase"]
@@ -177,8 +182,9 @@ class FontTest(StandaloneCases, unittest.TestCase):
                 buffer = hb.Buffer()
                 buffer.add_codepoints(state)
                 buffer.guess_segment_properties()
-                hb.shape(font, buffer, {"calt": False, "grun": True})
-                ids = [g.codepoint for g in buffer.glyph_infos]
+                hb.shape(font, buffer, {"rlig": False, "grun": True})
+                ids = [g.codepoint for g in buffer.glyph_infos
+                       if font.get_glyph_name(g.codepoint) != "erased"]
                 names = [font.get_glyph_name(gid) for gid in ids]
                 self.assertIn(f"rA{expected}", names)
                 if expected == 91:
@@ -197,8 +203,9 @@ class FontTest(StandaloneCases, unittest.TestCase):
                 buffer = hb.Buffer()
                 buffer.add_codepoints(state)
                 buffer.guess_segment_properties()
-                hb.shape(font, buffer, {"calt": False, "grun": True})
-                ids = [g.codepoint for g in buffer.glyph_infos]
+                hb.shape(font, buffer, {"rlig": False, "grun": True})
+                ids = [g.codepoint for g in buffer.glyph_infos
+                       if font.get_glyph_name(g.codepoint) != "erased"]
                 names = [font.get_glyph_name(gid) for gid in ids]
                 self.assertIn("rStrC120", names)
                 if batch < 2:

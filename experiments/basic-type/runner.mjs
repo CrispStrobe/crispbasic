@@ -282,7 +282,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
 
 // The grun feature shares the standalone font's execution lookups. Its
 // status glyph remains in the buffer, separating output from machine state.
-const features = [new hb.Feature('calt', 0), new hb.Feature('grun', 1)];
+const features = [new hb.Feature('rlig', 0), new hb.Feature('grun', 1)];
 const {steps, maxBatches, stateBase} = target;
 
 export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimit = maxBatches, specialize = false, onCompile} = {}) {
@@ -294,7 +294,7 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
         if (state) buffer.addCodePoints(state);
         else buffer.addText(program);
         buffer.guessSegmentProperties();
-        // Preflight a font export using the same single calt run as a
+        // Preflight a font export using the same single rlig run as a
         // standalone renderer, independent of the runner's batch size.
         hb.shape(font, buffer, emitGrid ? [] : features);
         return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance}) =>
@@ -312,7 +312,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
         const output = [];
         let state;
         for (let batch = 1; ; batch++) {
-            const glyphs = shape(program, state);
+            // Retired marks have no ink and carry no state between batches.
+            const glyphs = shape(program, state).filter(g => g.name !== 'erased');
             if (mode === 'exchange' && glyphs.some(g => g.name === 'exchangeBusy' || g.name === 'exchangeError'))
                 throw new Error(file + ': invalid exchange stream or instruction limit exceeded');
             if (wide && glyphs.some(g => g.name === 'wideError')) {

@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 here = Path(__file__).resolve().parent
 dist = here.parents[1] / ".build" / "basic-type"
 files = [dist / name for name in (
-    "CrispBASICFont-Desktop.ttf", "CrispBASIC-Examples.docx", "CrispBASIC-Worksheet.docx",
+    "CrispBASICFont.ttf", "CrispBASIC-Examples.docx", "CrispBASIC-Worksheet.docx",
     "CrispBASICFont.woff2",
     "index.html", "standalone.html", "run.html",
     "LICENSE.txt", "HarfBuzz-LICENSE.txt", "harfbuzzjs-LICENSE.txt")]
@@ -37,10 +37,6 @@ if __name__ == "__main__":
             dest = site / path.relative_to(dist)
             dest.parent.mkdir(parents=True, exist_ok=True)
             copyfile(path, dest)
-        # Keep the original standalone TTF URL available to existing shapers.
-        # The offline kit offers a single installable TTF. Its editor embeds
-        # the full runtime and standalone.html uses the WOFF2.
-        copyfile(dist / 'CrispBASICFont.ttf', site / 'CrispBASICFont.ttf')
         copyfile(archive, site / archive.name)
         (site / '.nojekyll').touch()
         index = site / 'index.html'

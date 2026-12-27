@@ -11,15 +11,17 @@ no Moonotype code, font outlines or runtime. The earlier
 [Moonotype adaptation](../font/README.md) remains available separately.
 
 To run the demo offline, unzip the kit and open `index.html` in Chromium.
-The kit includes a desktop font, a worksheet and a command for multiline programs.
+The kit includes one font in two formats, a worksheet and a command for
+multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 ### Compatibility snapshot
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF has SHA-256
-`001396dcc49013721fb307e04e67603a8f5a928959a86a43a911aaefe46ed50b`.
-These results cover the browser fonts and editor. The desktop font has its own tests.
+The audited release TTF (1.300) has SHA-256
+`14f4888c42566d6ada46e1f9baa7c8dcc6b77d17d9d7338ce25c9c9720a16851`.
+HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
+disabled. All 44 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
@@ -42,7 +44,7 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 
 ## Use CrispBASIC Font in a document
 
-1. Install [CrispBASICFont-Desktop.ttf](https://crispbasic-font.vercel.app/CrispBASICFont-Desktop.ttf)
+1. Install [CrispBASICFont.ttf](https://crispbasic-font.vercel.app/CrispBASICFont.ttf)
    and fully quit and reopen your document editor. If the first line still
    shows source, check the selected family and restart the editor once more.
 2. Open the [worksheet](https://crispbasic-font.vercel.app/CrispBASIC-Worksheet.docx).
@@ -90,8 +92,8 @@ font to a single selected line. These expressions run during text layout.
 | `print “MixEd  text”` | `MixEd  text` |
 | `for i = 3 to 7 : print ; i ; : next i` | `34567` |
 
-The [desktop profile](desktop.py) and the [browser font](build.py) share
-the same BASIC machine. The desktop font starts automatically through
+The [font builder](build.py) uses the same [OpenType rules](layout.py)
+for the TTF and WOFF2. Both start automatically through
 required ligatures (`rlig`). It can execute 240 statement steps per
 paragraph with ten registers (`A B C I J N S T X Y`), byte arithmetic
 (0–255), conditions, nested loops and text output. Use a colon between
@@ -107,11 +109,9 @@ assignments, a conditional, quoted text and two rows of output. The
 `WIDE` instructions and `A$` string operations can produce blank output,
 `LIMIT` or `ERR` in this editor. For these cases run the original BASIC
 source through **Run Selection**, or use the browser for compiled instructions.
-The desktop TTF separately matched the 44 compiled standalone corpus
-outputs in HarfBuzz. That count measures the font with this shaper.
 
-The browser uses contextual alternates and also exposes a separate
-feature for pausing and resuming execution in the editor.
+The editor disables `rlig` and selects `grun` in the same font. This
+executes 64 steps at a time so the editor can pause and resume execution.
 
 ## Try the standalone font
 
@@ -266,7 +266,7 @@ On **Copy for font**, sort, sets and switches become a single line of
 private-use characters. Paste the entire line into the
 [standalone screen](https://crispbasic-font.vercel.app/standalone.html)
 and click outside it. Keep the BASIC source for editing. These programs
-need the browser font and compiler.
+need the compiler to generate the encoded line.
 
 Try [countdown.bas](examples/countdown.bas) for `WHILE…ENDWHILE` and
 `REPEAT…UNTIL`. The compiler uses a private loop counter and an IF test
@@ -579,12 +579,11 @@ python3.13 -m venv .build/type-venv
 .build/type-venv/bin/python experiments/basic-type/build.py
 .build/type-venv/bin/python experiments/basic-type/test_font.py
 .build/type-venv/bin/python experiments/basic-type/test_exchange.py
-.build/type-venv/bin/python experiments/basic-type/desktop.py
 .build/type-venv/bin/python experiments/basic-type/desktop_sample.py
 .build/type-venv/bin/python experiments/basic-type/test_desktop.py
 ```
 
-This builds both fonts, the example documents and the live preview. For the offline runner
+This builds both font formats, the example documents and the live preview. For the offline runner
 and CLI, use Node.js 22 or later and run these additional commands.
 
 ```sh
@@ -719,7 +718,7 @@ unwrapped text run. The following example draws 15.
   @font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2"); }
   .output {
     font: 20px/1 "CrispBASIC Font";
-    font-feature-settings: "calt", "kern";
+    font-feature-settings: "rlig", "kern";
     letter-spacing: 0;
     white-space: pre;
     min-height: 32em;
@@ -832,8 +831,8 @@ A loop containing PRINT or other operations takes the ordinary path.
 
 ### Resuming execution
 
-Standalone layout uses the OpenType feature `calt`. The runner disables
-`calt` and enables `grun`, which uses the first 64 steps of the same
+Standalone layout uses the OpenType feature `rlig`. The runner disables
+`rlig` and enables `grun`, which uses the first 64 steps of the same
 execution rules and skips the lookup that draws diagnostic messages. This leaves an explicit status glyph
 between the output and the machine state. A printed string such as "LIMIT"
 is ordinary data.

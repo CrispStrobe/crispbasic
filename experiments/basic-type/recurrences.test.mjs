@@ -95,6 +95,7 @@ function render(compiled, font) {
     assert.ok(tail >= 0, 'standalone shaping should finish');
     const output = [];
     for (const glyph of glyphs.slice(0, tail)) {
+        if (glyph === 'erased') continue;
         const cell = /^R\d+C(\d+)$/.exec(glyph);
         if (cell) output.push(Number(cell[1]));
         else if (/^cr\d+$/.test(glyph)) output.push(13, 10);

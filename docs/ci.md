@@ -105,8 +105,8 @@ and new tips. Moving a file counts both paths. Mixed changes take the union.
 | Changed files | Baseline work |
 | --- | --- |
 | Markdown | Check changed lines for whitespace errors |
-| CrispBASIC Font | Build and shape the standalone fonts and run the font compiler tests |
-| Desktop font or worksheet | Generate the Word assets and check the font and document |
+| CrispBASIC Font | Build and shape both formats of the font and run the font compiler tests |
+| Document support or worksheet | Generate the example documents and check the font and worksheet |
 | Shared font drawing code or dependencies | Both font suites |
 | Workflow files and tests | Run the workflow contracts |
 | Board pin, catalog or sync script | Check the pinned supplier and run the package tests |

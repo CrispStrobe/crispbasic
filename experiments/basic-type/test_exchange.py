@@ -48,7 +48,8 @@ class ExchangeTest(unittest.TestCase):
         buf.guess_segment_properties()
         hb.shape(self.font, buf)
         return [(self.font.get_glyph_name(info.codepoint), pos.x_advance)
-                for info, pos in zip(buf.glyph_infos, buf.glyph_positions)]
+                for info, pos in zip(buf.glyph_infos, buf.glyph_positions)
+                if self.font.get_glyph_name(info.codepoint) != "erased"]
 
     def check_rows(self, program, rows):
         result = self.shape(program)
