@@ -1,8 +1,10 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
 import automaton
+import collatz
 import layout
 import membership
+import packed_print
 import switches
 import exchange
 import screen
@@ -387,6 +389,10 @@ def build():
     display()
     # Keep packed program and suspended-state glyph IDs stable.
     glyph("readyTail")
+    for extension in (collatz.generate(glyph, define, lookup, TARGET["collatzBase"], TARGET["collatzSeedMax"]),
+                      packed_print.generate(glyph, define, lookup, TARGET["packedPrintBase"])):
+        assert not cmap.keys() & extension.keys()
+        cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -394,7 +400,7 @@ def build():
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"),
-                       ("collect", "tidy"), ("output", "send"), ("finish", "show")]:
+                       ("collect", "tidy"), ("output", "send"), ("compact", "pked"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
             if stage == phase:
@@ -408,9 +414,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.410
+    fb.font['head'].fontRevision = 1.420
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.410", uniqueFontIdentifier="CrispBASIC Font 1.410",
+                           version="Version 1.420", uniqueFontIdentifier="CrispBASIC Font 1.420",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -432,16 +438,16 @@ def build():
     insert_after("prepare", "openGroups", features["prep"])
     insert_after("step", "readVariables", step)
     # Retired marks carry neither program state nor advances. Collecting
-    # once per four ticks keeps the buffers bounded and reduces lookup aliases.
+    # once per eight ticks keeps the buffers bounded and reduces lookup aliases.
     output = features["send"] * 5
-    byte = [(step + (features["tidy"] if i % 4 == 3 else []) + output)
+    byte = [(step + (features["tidy"] if i % 8 == 7 else []) + output)
             for i in range(STANDALONE)]
     assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
     initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     initial += features["cell"] * automaton.ROWS + features["cfin"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]
-    sequence = prep + [op for tick in byte for op in tick] + features["show"]
+    sequence = prep + [op for tick in byte for op in tick] + features["pked"] + features["show"]
     lookups = table.LookupList.Lookup
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
     record, runner = table.FeatureList.FeatureRecord[:2]
@@ -454,8 +460,10 @@ def build():
     prefix = (indices[:len(initial) + TICKS // wide.BLOCK]
               + indices[wide_end:len(prep) + sum(len(tick) for tick in byte[:TICKS])])
     display_indices = indices[-len(features["show"]):]
+    compact_indices = indices[-len(features["show"]) - len(features["pked"]):-len(features["show"])]
     runner.FeatureTag = "grun"
-    runner.Feature.LookupListIndex = prefix + display_indices[:2] + display_indices[3:]
+    message = [name for phase, name in phases if phase == "finish"].index("message")
+    runner.Feature.LookupListIndex = prefix + compact_indices + display_indices[:message] + display_indices[message+1:]
     runner.Feature.LookupCount = len(runner.Feature.LookupListIndex)
     data = layout.serialize(font, table, record, sequence, runner)
     font["GSUB"] = DefaultTable("GSUB")

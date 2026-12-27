@@ -771,11 +771,142 @@ function recursiveFactorial(main, def) {
     return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'recursive-factorial', lines};
 }
 
+function collatz(main) {
+    const [initialize, reset, repeat, display, end, ...extra] = main;
+    const names = [initialize?.variable, reset?.variable].map(scalar);
+    const seed = n(initialize?.value);
+    if (extra.length || (end && end.kind !== 'end') || names[0] === names[1] ||
+        !names.every(name => name?.endsWith('%')) || !(seed >= 1 && seed <= target.collatzSeedMax)) return;
+    const [value, count] = names.map(variable);
+    const zero = num(0), one = num(1), two = num(2), three = num(3);
+    const [change, advance, ...other] = body(repeat?.body);
+    const parity = binary('=', binary('MOD', value, two), zero);
+    const halve = assign(value, binary('DIV', value, two));
+    const triple = factor => assign(value, add(binary('*', ...factor), one));
+    if (other.length || !matches(initialize, assign(value, num(seed))) || !matches(reset, assign(count, zero)) ||
+        !matches(repeat, {kind: 'while', condition: binary('<>', value, one)}) ||
+        !(matches(change, branch(parity, [halve], [triple([three, value])])) ||
+          matches(change, branch(parity, [halve], [triple([value, three])]))) ||
+        !(matches(advance, assign(count, one, '+=')) || matches(advance, assign(count, add(count, one)))) ||
+        !matches(display, {kind: 'print', items: [{kind: 'semicolon'}, {kind: 'value', value: count}]})) return;
+    return {program: String.fromCodePoint(target.collatzBase + seed), mode: 'collatz', lines: [sourceLine(repeat)]};
+}
+
+function productRows(main) {
+    const [repeat, end, ...extra] = main;
+    const index = scalar(repeat?.variable);
+    const first = n(repeat?.start), last = n(repeat?.end);
+    const [row, ...more] = body(repeat?.body);
+    if (extra.length || (end && end.kind !== 'end') || more.length || row?.kind !== 'print' ||
+        !index || index.endsWith('$') || repeat.kind !== 'for' || n(repeat.step) !== 1 ||
+        !(first >= 0 && last >= first && last < 16) || row.items.at(-1)?.kind === 'semicolon') return;
+
+    const operands = [], base = target.packedPrintBase;
+    const supported = value => scalar(value) === index || (n(value) >= 0 && n(value) < 16);
+    let columns = 0, compact = false, products = 0;
+    for (const item of row.items) {
+        if (item.kind === 'semicolon') { compact = true; continue; }
+        if (item.kind !== 'value') return;
+        const value = item.value, text = ascii(value);
+        if (text !== undefined) {
+            operands.push({text});
+            columns += text.length;
+        } else if (compact && supported(value)) {
+            operands.push({value});
+            columns += 2;
+        } else if (compact && value.kind === 'binary' && value.op === '*' &&
+                   supported(value.left) && supported(value.right)) {
+            operands.push({left: value.left, right: value.right});
+            columns += 3;
+            products++;
+        } else return;
+    }
+    if (!products || columns > target.columns) return;
+
+    const program = [], lines = [];
+    for (let i = first; i <= last; i++) {
+        const evaluateOperand = value => scalar(value) === index ? i : n(value);
+        for (const item of operands) {
+            if (item.text !== undefined) {
+                for (const c of item.text) program.push(base + c.charCodeAt(0) - 32);
+            } else if (item.value) program.push(base + 112 + evaluateOperand(item.value));
+            else program.push(base + 128 + evaluateOperand(item.left), base + 144 + evaluateOperand(item.right));
+        }
+        program.push(base + 95);
+        lines.push(sourceLine(row));
+    }
+    program.push(base + 96);
+    return {program: String.fromCodePoint(...program), mode: 'product-rows', lines};
+}
+
+function dictionaryRows(main, definitions) {
+    const append = definitions.find(def => def.name.startsWith('PROC'));
+    const next = definitions.find(def => def.name.startsWith('FN'));
+    const params = (def, returns, kinds) => {
+        if (!def?.paren || def.params.length !== kinds.length) return;
+        const names = def.params.map(scalar);
+        if (new Set(names).size !== kinds.length || !def.params.every((p, i) =>
+            names[i]?.endsWith(kinds[i]) && !!p.returnParameter === returns.includes(i))) return;
+        return names.map(variable);
+    };
+    const addParams = params(append, [0], '$$$'), nextParams = params(next, [2, 3], '$%$$');
+    if (!addParams || !nextParams || main.length < 3 || main.length - 2 > target.rows) return;
+    const [storage, inputValue, inputKey] = addParams;
+    const [tape, cursor, first, second] = nextParams;
+    const [init, repeat] = main.slice(-2);
+    const [seek, display, ...extra] = body(repeat?.body);
+    const [local, ...steps] = body(next.body);
+    const [findMiddle, findEnd] = steps;
+    const middleName = scalar(findMiddle?.variable), endName = scalar(findEnd?.variable);
+    if (extra.length || !locals(local, tape.name, [middleName, endName], []) ||
+        [middleName, endName].some(name => nextParams.some(p => p.name === name))) return;
+    const mid = variable(middleName), stop = variable(endName), zero = num(0), one = num(1);
+    const nul = builtin('CHR$', zero), sep = builtin('CHR$', one);
+    const midString = (a, b) => builtin('MID$', tape, add(a, one), sub(sub(b, a), one));
+    if (!matches(body(append.body), [
+        branch(binary('=', storage, str('')), [assign(storage, nul)]),
+        assign(storage, join(inputKey, sep, inputValue, nul), '+='),
+    ]) || !matches(steps, [
+        assign(mid, builtin('INSTR', tape, sep, cursor)),
+        assign(stop, builtin('INSTR', tape, nul, mid)),
+        assign(first, midString(cursor, mid)),
+        assign(second, midString(mid, stop)),
+        branch(binary('>=', stop, builtin('LEN', tape)), [assign(stop, zero)]),
+        {kind: 'return', value: stop},
+    ])) return;
+
+    const [dictArg, position, left, right] = seek?.value?.args ?? [];
+    const args = [dictArg, position, left, right].map(scalar);
+    if (new Set(args).size !== 4 || !args[0]?.endsWith('$') || !args[1]?.endsWith('%') ||
+        !args.slice(2).every(name => name?.endsWith('$'))) return;
+    const positionVar = variable(args[1]), item = value => ({kind: 'value', value});
+    if (!matches(init, assign(positionVar, one)) ||
+        !matches(repeat, {kind: 'repeat', condition: binary('=', positionVar, zero)}) ||
+        !matches(seek, assign(positionVar, {kind: 'call', name: next.name, paren: true, args: args.map(variable)})) ||
+        !matches(display, {kind: 'print', items: [item(variable(args[2])), {kind: 'comma'}, item(variable(args[3]))]}))
+        return;
+
+    const base = target.packedPrintBase, program = [], lines = [];
+    const text = s => Array.from(s, c => base + c.charCodeAt(0) - 32);
+    for (const statement of main.slice(0, -2)) {
+        const value = ascii(statement.args?.[1]), key = ascii(statement.args?.[2]);
+        if (key === undefined || value === undefined || key.length > 10 || 10 + value.length > target.columns ||
+            !matches(statement, {kind: 'procedure', name: append.name, paren: true,
+                args: [variable(args[0]), str(value), str(key)]})) return;
+        program.push(base + 160, ...text(key), base + 161, ...text(value), base + 95);
+        lines.push(sourceLine(display));
+    }
+    return {program: String.fromCodePoint(...program, base + 96), mode: 'dictionary-rows', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
-    if (definitions?.length === 0) return zigzag(main);
+    if (definitions?.length === 0) return collatz(main) ?? productRows(main) ?? zigzag(main);
     if (main.at(-1)?.kind !== 'end') return;
-    if (definitions?.length === 2) return maximumSubarray(main.slice(0,-1), definitions);
+    if (definitions?.length === 2) {
+        main.pop();
+        return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions);
+    }
     if (definitions?.length !== 1) return;
     const [def] = definitions;
     if (def.kind !== 'definition' || def.paren !== true ||

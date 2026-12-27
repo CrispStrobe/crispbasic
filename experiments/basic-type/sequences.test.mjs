@@ -8,6 +8,75 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('packed Collatz programs follow the recurrence for every supported seed', () => {
+    const source = `value%=27
+steps%=0
+WHILE value%<>1
+  IF value% MOD 2=0 THEN value%=value% DIV 2 ELSE value%=3*value%+1
+  steps%+=1
+ENDWHILE
+PRINT ;steps%`;
+    const first = compile(source);
+    assert.equal(first.mode, 'collatz');
+    const base = first.program.codePointAt(0) - 27;
+    for (let seed = 1; seed <= 128; seed++) {
+        let value = seed, count = 0;
+        while (value !== 1) {
+            value = value % 2 ? 3 * value + 1 : value / 2;
+            count++;
+        }
+        assert.ok(count <= 192);
+        assert.equal(render(String.fromCodePoint(base + seed)), count + '\r\n', 'seed ' + seed);
+    }
+    assert.equal(compile(source.replace('=27', '=97')).program, String.fromCodePoint(base + 97));
+    assert.equal(compile(source.replace('3*value%', '5*value%')), undefined);
+    assert.equal(compile(source.replace('=27', '=129')), undefined);
+});
+
+test('packed PRINT rows multiply live operands and keep the original layout', () => {
+    const source = 'FOR I=1 TO 5:PRINT ;I;" ";I*I:NEXT I';
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'product-rows');
+    assert.equal(render(compiled.program), '1 1\r\n2 4\r\n3 9\r\n4 16\r\n5 25\r\n');
+    assert.equal(render(compile(source.replace('I*I', 'I*15')).program),
+        '1 15\r\n2 30\r\n3 45\r\n4 60\r\n5 75\r\n');
+    const stream = Array.from(compiled.program);
+    stream[3] = String.fromCodePoint(stream[3].codePointAt(0) + 1);
+    assert.match(render(stream.join('')), /^1 2\r\n/);
+    assert.equal(compile(source.replace('TO 5', 'TO 16')), undefined);
+    assert.equal(compile(source.replace('PRINT ;', 'PRINT ')), undefined);
+});
+
+test('packed dictionary iteration preserves order and measures each field during layout', () => {
+    const source = `PROCappend(data$, "apple", "a")
+PROCappend(data$, "pear", "longer")
+p%=1
+REPEAT
+  p%=FNnextrow(data$, p%, left$, right$)
+  PRINT left$, right$
+UNTIL p%=0
+END
+DEF PROCappend(RETURN text$, value$, key$)
+IF text$="" THEN text$=CHR$(0)
+text$+=key$+CHR$(1)+value$+CHR$(0)
+ENDPROC
+DEF FNnextrow(text$, p%, RETURN left$, RETURN right$)
+LOCAL j%, k%
+j%=INSTR(text$, CHR$(1), p%)
+k%=INSTR(text$, CHR$(0), j%)
+left$=MID$(text$, p%+1, j%-p%-1)
+right$=MID$(text$, j%+1, k%-j%-1)
+IF k%>=LEN(text$) THEN k%=0
+=k%`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'dictionary-rows');
+    assert.equal(render(compiled.program), 'a         apple\r\nlonger    pear\r\n');
+    const glyphs = Array.from(compiled.program);
+    glyphs.splice(2, 0, glyphs[1]);
+    assert.match(render(glyphs.join('')), /^aa {8}apple\r\n/);
+    assert.equal(compile(source.replace('PRINT left$, right$', 'PRINT right$, left$')), undefined);
+});
+
 test('bounded recursive factorial multiplies live results in the font', () => {
     const source = `PRINT ;FNproduct(0)
 PRINT ;FNproduct(6)

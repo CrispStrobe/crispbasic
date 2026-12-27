@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.410) has SHA-256
-`f09e5294bf2a5be694b72806b00d74cce4dc21ee4ca53daec754e3cd8d050243`.
+The audited TTF (1.420) has SHA-256
+`4cf76d5930aeb1e5c08bc22cbae2913b039d6d470588822369f44864b055e880`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 53 standalone outputs matched in both tests.
+disabled. All 54 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 53 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 20 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 54 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 19 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -42,14 +42,19 @@ and reduces the sum modulo ten. Levenshtein distance keeps a rolling row of
 edit costs and computes each minimum in the font. The compiler resolves
 character equality for the supplied strings and lays out the order of the
 updates. Averages/Mode counts equal values during layout and preserves
-tied modes. Greatest Subsequential Sum tracks the best contiguous range
-during layout. The remaining 38 cases need more compiler or font support for
-standalone execution.
+tied modes. Greatest Subsequential Sum tracks the best contiguous range.
+Associative array iteration measures each delimited field during layout
+to place the next field on a ten-column boundary. The remaining 37 cases
+need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
 For the interpreter we compared 86 results with saved expectations and five
 with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-audit).
+
+The compiler packs bounded PRINT loops that multiply operands from 0 to 15.
+The font computes each product. It also executes the Collatz recurrence
+from integer seeds 1 to 128, counting each step until the value reaches 1.
 
 ## Pictures and games
 
