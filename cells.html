@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC Font · Cellular automaton</title>
+<style>
+@font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
+body { margin: 0; color: #182b26; background: #e8ebdf; font: 17px/1.5 system-ui, sans-serif }
+main { width: min(840px, 90%); margin: 6vh auto }
+h1 { margin: .35em 0; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1.5rem 1rem }
+label { display: grid; gap: .25rem; font-weight: 600 }
+input, button { font: inherit; padding: .5em; border: 1px solid #163029; border-radius: 4px; background: #fffdf3 }
+input[type=number] { width: 5ch }
+input[type=text] { width: 23ch; max-width: 70vw; font-family: monospace }
+button { cursor: pointer; background: #d7eddb }
+pre { margin: 0; min-height: 480px; overflow: auto; padding: 20px; color: #91ffad; background: #112823;
+  border: 2px solid #163029; border-radius: 10px; white-space: pre; letter-spacing: 0;
+  font: 20px/1 "CrispBASIC Font", monospace; font-feature-settings: "rlig" 1, "kern" 1 }
+a { color: #126046 }
+</style>
+<main>
+<a href="index.html">CrispBASIC Font</a>
+<h1>Cellular automaton</h1>
+<p>Choose a rule and a starting row. Each new cell depends on the three cells above it.
+Try rules 30, 90 and 110. The font computes the generations and draws them as text.</p>
+<form>
+<label>Rule<input id="rule" type="number" min="0" max="255" value="30" required></label>
+<label>Starting row<input id="seed" type="text" pattern="[01]{1,21}" maxlength="21"
+  spellcheck="false" value="000000000010000000000" required></label>
+<label>Rows<input id="rows" type="number" min="1" max="24" value="16" required></label>
+<button>Draw</button>
+</form>
+<pre aria-label="Cellular automaton output">&#xF2024;&#xF2000;&#xF2002;&#xF2002;&#xF2002;&#xF2003;&#xF2002;&#xF2002;&#xF2002;&#xF2001;&#xF2004;&#xF2004;&#xF2004;&#xF2004;&#xF2004;&#xF2005;</pre>
+<p>Use zero for an empty cell and one for a filled cell. Cells beyond the ends are empty.</p>
+</main>
+<script type="module">
+const base = 0xf2000;
+const form = document.querySelector('form');
+const screen = document.querySelector('pre');
+const rule = document.querySelector('#rule');
+const seed = document.querySelector('#seed');
+const rows = document.querySelector('#rows');
+function draw() {
+  const cells = Array.from(seed.value, digit => 2 + Number(digit));
+  const ticks = Array(rows.valueAsNumber).fill(4);
+  const codes = [6 + rule.valueAsNumber, 0, ...cells, 1, ...ticks, 5];
+  // Give shapers that meter work per input character room for the full grid.
+  screen.textContent = String.fromCodePoint(...codes.map(code => base + code)) + ' '.repeat(1024);
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  draw();
+});
+draw();
+</script>
+</html>

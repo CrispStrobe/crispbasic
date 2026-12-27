@@ -12,6 +12,7 @@ h1 span { font-weight: 400 }
 h1::before { content: ''; display: inline-block; height: .72em; width: .3em; margin-right: .25em;
   background: linear-gradient(#e5572e 30%,transparent 30% 35%,#e99729 35% 65%,transparent 65% 70%,#2b8a64 70%) }
 code, kbd { font: bold 16px Menlo, Consolas, monospace }
+code { overflow-wrap: anywhere }
 kbd { border: 1px solid #acb6a8; border-radius: 4px; padding: 1px 5px }
 section { margin: 24px 0; border: 2px solid #163029; border-radius: 10px; overflow: hidden;
   background: #112823; color: #d7eddb; box-shadow: 0 4px #163029 }
@@ -40,6 +41,8 @@ Use the <a href="run.html">offline runner</a> to copy the results.</p>
 <code>FOR I=65 TO 90:PRINT CHR$I;:NEXT I</code>
 <p>Build a string in a loop and print its length. Change 5 to 9 to add four more letters.</p>
 <code>A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)</code>
+<p>Paste this program into the screen to draw a contour. Change <code>A&lt;5</code> to <code>A&lt;2</code> to shrink it.</p>
+<code id="contour">FOR I=1 TO 5:B=I*I+9-6*I:FOR J=1 TO 5:A=B+J*J+9-6*J:IF A&lt;5 THEN:PRINT "#";:ELSE:PRINT ".";:ENDIF:NEXT J:PRINT:NEXT I</code>
 <p>Try a 240-step program by pasting this line into the screen. It prints 119.</p>
 <code>FOR I=1 TO 119:A=I:NEXT I:PRINT ;A</code>
 <p>For signed arithmetic, paste this line. The font combines the 10,000 increments
