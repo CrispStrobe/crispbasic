@@ -551,16 +551,239 @@ function editDistance(main, def) {
     return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'edit-distance', lines};
 }
 
+function modes(main, def) {
+    const [input, output] = def.params;
+    if (!def.name.startsWith('FN') || ![input, output].every(v => v?.array && !v.name.endsWith('$'))) return;
+    const [local, size, singleton, dim, count, reset, select, result, ...extra] = body(def.body);
+    const [inner, update] = body(count?.body);
+    const [c] = dim?.variables ?? [];
+    const names = [count?.variable, inner?.variable, size?.variable,
+        body(update?.kind === 'inline-if' ? update.clauses?.[0]?.slice(1) : update?.yes)[0]?.variable].map(scalar);
+    if (extra.length || !c?.name.endsWith('%') || !names.every(name => name?.endsWith('%')) ||
+            new Set([input.name, output.name, c.name, ...names]).size !== 7 ||
+            local?.kind !== 'local' || local.variables.length !== 5 ||
+            ![...names.map(variable), {...variable(c.name), indices: []}]
+                .every(expected => local.variables.some(v => matches(v, expected)))) return;
+    const [i, j, last, max] = names.map(variable), zero = num(0), one = num(1);
+    const at = k => cell(input.name, k), out = k => cell(output.name, k);
+    const hits = cell(c.name, i);
+    if (!matches(size, assign(last, extent(input.name))) ||
+        !matches(singleton, branch(binary('=', last, zero), [assign(out(one), at(zero)), {kind: 'return', value: one}])) ||
+        !matches(dim, {kind: 'dim', variables: [cell(c.name, last)]}) ||
+        !matches(count, loop(i, zero, sub(last, one), [
+            loop(j, add(i, one), last, [branch(binary('=', at(i), at(j)), [assign(hits, one, '+=')])]),
+            branch(binary('>', hits, max), [assign(max, hits)]),
+        ])) || !matches(reset, assign(j, zero)) ||
+        !matches(select, loop(i, zero, last, [
+            branch(binary('=', hits, max), [assign(j, one, '+='), assign(out(j), at(i))]),
+        ])) || !matches(result, {kind: 'return', value: j})) return;
+
+    const [declarations] = main;
+    if (declarations?.kind !== 'dim' || !declarations.variables.length) return;
+    const arrays = new Map(), ref = name => ({kind: 'array-ref', name, indices: []});
+    for (const v of declarations.variables) {
+        const bound = n(v.indices?.[0]);
+        if (!(bound >= 0 && bound < 16) || !matches(v, cell(v.name, num(bound))) ||
+            v.name.endsWith('$') || arrays.has(v.name)) return;
+        arrays.set(v.name, {bound});
+    }
+    let cursor = 1;
+    while (main[cursor]?.kind === 'array-assign') {
+        const load = main[cursor++], a = arrays.get(load.variable.name), values = load.values.map(n);
+        if (!a || a.values || values.length !== a.bound + 1 ||
+            !values.every(v => v >= 0 && v <= target.wideMax) ||
+            !matches(load.variable, {...variable(load.variable.name), indices: []})) return;
+        a.values = values;
+    }
+    const [outDim] = main[cursor]?.variables ?? [];
+    const outBound = n(outDim?.indices?.[0]);
+    if (!(outBound >= 1 && outBound <= 16) || outDim.name.endsWith('$') || arrays.has(outDim.name) ||
+            !matches(main[cursor++], {kind: 'dim', variables: [cell(outDim.name, num(outBound))]})) return;
+    const code = [], lines = [];
+    let printed = 0;
+    while (cursor < main.length) {
+        const [heading, display, newline] = main.slice(cursor, cursor+3);
+        cursor += 3;
+        const label = ascii(heading?.items?.[0]?.value), index = scalar(display?.variable);
+        const arrayName = display?.end?.args?.[0]?.name;
+        const values = arrays.get(arrayName)?.values;
+        if (!values || label === undefined || label.includes('"') || !index?.endsWith('%') ||
+                label.length + values.reduce((width, v) => width + String(v).length + 1, 0) > target.columns ||
+                !matches(heading, {kind: 'print', items: [{kind: 'value', value: str(label)}, {kind: 'semicolon'}]}) ||
+                !matches(display, loop(variable(index), one, {kind: 'call', name: def.name, paren: true,
+                    args: [ref(arrayName), ref(outDim.name)]}, [{kind: 'print', items: [
+                    {kind: 'semicolon'}, {kind: 'value', value: cell(outDim.name, variable(index))},
+                    {kind: 'value', value: str(' ')}, {kind: 'semicolon'},
+                ]}])) || !matches(newline, {kind: 'print', items: []})) return;
+        // A repeated value guarantees each mode occurs at least twice.
+        // Use that fact only to check the destination capacity.
+        if (outBound < values.length &&
+                (outBound < Math.floor(values.length / 2) || new Set(values).size === values.length)) return;
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(display)));
+        };
+        if (label) {
+            code.push('PRINT "' + label + '";');
+            for (const _ of label) lines.push(sourceLine(heading));
+        }
+        const slot = k => 'M' + 'ABCDEFGHIJKLMNO'[k];
+        if (values.length >= 16) return;
+        put('A=0', 'MP=A');
+        for (const [k, value] of values.entries()) {
+            put('C=0', 'B=' + value);
+            for (const next of values.slice(k+1))
+                put('A=' + next, 'A=A-B', 'IF A=0 THEN', 'C=C+1', 'ENDIF');
+            put('A=C', slot(k) + '=A', 'A=A-MP', 'IF A>0 THEN', 'A=C', 'MP=A', 'ENDIF');
+        }
+        for (const [k, value] of values.entries())
+            put('A=' + slot(k), 'A=A-MP', 'IF A=0 THEN', 'A=' + value, 'PRINT ;A;', 'PRINT " ";', 'ENDIF');
+        put('PRINT');
+        if (++printed > target.rows || lines.length > target.wideSteps) return;
+    }
+    if (printed) return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'modes', lines};
+}
+
+function maximumSubarray(main, definitions) {
+    const ref = name => ({kind: 'array-ref', name, indices: []});
+    const one = num(1), zero = num(0);
+    const parameter = def => def?.name.startsWith('FN') && def.paren && def.params.length === 1 &&
+        def.params[0].array && !def.params[0].returnParameter ? def.params[0].name : undefined;
+    const shapeList = (name, i, text, first, last) => loop(i, first, last, [
+        assign(text, add({...builtin('STR$', cell(name, i)), hex: false}, str(', ')), '+='),
+    ]);
+    const listResult = text => ({kind: 'return', value: add(builtin('LEFT$', builtin('LEFT$', text)), str(']'))});
+    const [, , firstPrint] = main;
+    const [showCall, joiner, maxCall] = firstPrint?.items ?? [];
+    const label = ascii(joiner?.value);
+    if (label === undefined || label.includes('"')) return;
+    const show = definitions.find(d => d.name === showCall?.value?.name);
+    const best = definitions.find(d => d.name === maxCall?.value?.name);
+    const src = parameter(show), data = parameter(best);
+    if (!src?.endsWith('%') || !data?.endsWith('%') || show === best) return;
+    const [showLocal, showInit, showLoop, showReturn, ...showExtra] = body(show.body);
+    const outName = scalar(showInit?.variable), showVar = scalar(showLoop?.variable);
+    const out = variable(outName);
+    if (showExtra.length || !locals(showLocal, src, [showVar], [outName]) ||
+        !matches(showInit, assign(out, str('['))) ||
+        !matches(showLoop, shapeList(src, variable(showVar), out, zero, extent(src))) ||
+        !matches(showReturn, listResult(out))) return;
+    const [local, initialize, outer, empty, open, collect, done, ...extra] = body(best.body);
+    const [clear, inner] = body(outer?.body);
+    const [, compare] = body(inner?.body);
+    const [save] = body(compare?.yes);
+    const integers = [initialize?.variable, collect?.end, outer?.variable,
+        inner?.variable, save?.variable, clear?.variable].map(scalar);
+    const textName = scalar(open?.variable);
+    if (extra.length || !locals(local, undefined, integers, [textName])) return;
+    const [start, end, i, j, maximum, sum] = integers.map(variable);
+    const text = variable(textName);
+    if (!matches(initialize, assign(start, one)) ||
+        !matches(outer, loop(i, zero, extent(data), [assign(sum, zero), loop(j, i, extent(data), [
+            assign(sum, cell(data, j), '+='),
+            branch(binary('>', sum, maximum), [assign(maximum, sum), assign(start, i), assign(end, j)]),
+        ])])) ||
+        !matches(empty, branch(binary('>', start, end), [{kind: 'return', value: str('[]')}])) ||
+        !matches(open, assign(text, str('['))) ||
+        !matches(collect, shapeList(data, i, text, start, end)) ||
+        !matches(done, listResult(text))) return;
+
+    const code = [], lines = [], tables = new Set();
+    if (!main.length || main.length % 3 || main.length / 3 > target.rows) return;
+    for (let k = 0; k < main.length; k += 3) {
+        const [dim, load, print] = main.slice(k, k+3);
+        const [table] = dim?.variables ?? [];
+        const name = table?.name;
+        const values = load?.values?.map(v => v.kind === 'unary' && v.op === '-' ? -n(v.value) : n(v));
+        if (!name?.endsWith('%') || tables.has(name) || !(values?.length >= 1 && values.length <= 16) ||
+            !values.every(v => Number.isInteger(v) && Math.abs(v) <= 99999) ||
+            !matches(dim, {kind: 'dim', variables: [cell(name, num(values.length - 1))]}) ||
+            !matches(load, {kind: 'array-assign', variable: {...variable(name), indices: []}}) ||
+            !matches(print, {kind: 'print', items: [show, label, best].map(value => ({
+                kind: 'value', value: typeof value === 'string' ? str(value) :
+                    {kind: 'call', name: value.name, paren: true, args: [ref(name)]},
+            }))})) return;
+        tables.add(name);
+        const input = '[' + values.join(', ') + ']' + label + '[';
+        if (input.length + values.join(', ').length + 1 > target.columns) return;
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(print)));
+        };
+        code.push('PRINT "' + input + '";');
+        for (const _ of input) lines.push(sourceLine(print));
+        put('A=0', 'ML=A', 'MM=A', 'MN=A', 'MP=A', 'A=1', 'MO=A');
+        // A negative prefix can only reduce a later sum. Retain zero
+        // prefixes to keep the earliest start when two windows tie.
+        for (const [index, value] of values.entries()) {
+            put('A=MM', 'IF A<0 THEN', 'A=0', 'MM=A', 'A=' + index, 'MN=A', 'ENDIF',
+                'A=' + value, 'A=A+MM', 'MM=A', 'A=A-ML',
+                'IF A>0 THEN', 'A=MM', 'ML=A', 'A=MN', 'MO=A', 'A=' + index, 'MP=A', 'ENDIF');
+        }
+        for (const [index, value] of values.entries()) {
+            put('B=0', 'A=' + index, 'A=A-MO', 'IF A>=0 THEN', 'B=1', 'ENDIF',
+                'A=' + index, 'A=A-MP', 'IF A>0 THEN', 'B=0', 'ENDIF',
+                'IF B>0 THEN', 'A=' + value, 'PRINT ;A;', 'A=' + index,
+                'A=A-MP', 'ELSE', 'A=0', 'ENDIF',
+                'IF A<0 THEN', 'PRINT ", ";', 'ENDIF');
+            lines.push(sourceLine(print));
+        }
+        put('PRINT "]"');
+        lines.push(sourceLine(print));
+    }
+    if (lines.length > target.wideSteps) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'maximum-subarray', lines};
+}
+
+function recursiveFactorial(main, def) {
+    const name = scalar(def.params[0]);
+    if (!name || name.endsWith('$') || !def.name.startsWith('FN') ||
+        !main.length || main.length > target.rows) return;
+    const argument = variable(name), one = num(1);
+    const call = value => ({kind: 'call', name: def.name, paren: true, args: [value]});
+    if (!matches(body(def.body), [branch(binary('<=', argument, one),
+        [{kind: 'return', value: one}],
+        [{kind: 'return', value: binary('*', argument, call(sub(argument, one)))}])])) return;
+
+    const code = [], lines = [];
+    for (const statement of main) {
+        const [, item] = statement.items ?? [];
+        const count = n(item?.value?.args?.[0]);
+        if (!(count >= 0 && count <= 10) || !matches(statement, {
+            kind: 'print',
+            items: [{kind: 'semicolon'}, {kind: 'value', value: call(num(count))}],
+        })) return;
+        const start = code.length;
+        code.push('A=1');
+        // Unroll the bounded calls. Each multiplication uses the previous
+        // result and doubles or adds it in the font.
+        for (let factor = 2; factor <= count; factor++) {
+            const bits = factor.toString(2).slice(1);
+            if (bits.includes('1')) code.push('B=A');
+            for (const bit of bits) {
+                code.push('A=A+A');
+                if (bit === '1') code.push('A=A+B');
+            }
+        }
+        code.push('PRINT ;A');
+        lines.push(...code.slice(start).map(() => sourceLine(statement)));
+    }
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'recursive-factorial', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0) return zigzag(main);
-    if (main.at(-1)?.kind !== 'end' || definitions?.length !== 1) return;
+    if (main.at(-1)?.kind !== 'end') return;
+    if (definitions?.length === 2) return maximumSubarray(main.slice(0,-1), definitions);
+    if (definitions?.length !== 1) return;
     const [def] = definitions;
     if (def.kind !== 'definition' || def.paren !== true ||
         def.params.some(p => p.returnParameter || p.struct)) return;
     main.pop();
-    if (def.params.length === 2) return editDistance(main, def);
+    if (def.params.length === 2) return editDistance(main, def) ?? modes(main, def);
     if (def.params.length !== 1) return;
     return def.params[0].array ? subsequences(main, def) :
-        ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ?? weightedCheckDigit(main, def);
+        ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ??
+        weightedCheckDigit(main, def) ?? recursiveFactorial(main, def);
 }

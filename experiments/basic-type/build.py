@@ -304,15 +304,21 @@ def machine():
         "sub [wPrint @queue] wEol' by qEol;",
         "sub wCls' sent by qCls;",
     ], ["@work", "@queue", "sent"])
-    tick("discard", ["sub @jumps by NULL;", "sub wPrint by NULL;", "sub sent by NULL;", "sub valid by NULL;",
+    tick("discard", ["sub readyTail by tail;", "sub @jumps by NULL;", "sub wPrint by NULL;", "sub sent by NULL;", "sub valid by NULL;",
                      "sub strBlank by NULL;",
                      "sub wEol by NULL;"])
-    tick("errors", ["sub @work by fail;", "sub finished by fail;"])
+    lookup("errorWork", ["sub @work by fail;", "sub finished by fail;"], phase=None)
+    lookup("armTail", ["sub tail' @queue by readyTail;"], ["tail", "@queue"], phase=None)
+    tick("closeStatement", ["sub [@work finished]' lookup errorWork;", "sub tail' lookup armTail;"])
     # Keep the scratch space bounded even when NEXT rewinds a loop.
-    tick("collect", ["sub " + "erased " * i + "by erased;" for i in range(12, 1, -1)], ["erased"])
+    lookup("collect", ["sub " + "erased " * i + "by erased;" for i in range(12, 1, -1)],
+           ["erased"], phase="collect")
     # The tail consumes one queue item and moves right of the emitted cell.
-    lookup("dequeue", [f"sub tail q{t} by send{t};" for t in printable], ["tail", "@queue"], phase="output")
-    lookup("append", [f"sub send{t} by paper{t} tail;" for t in printable], phase="output")
+    # Arm the direct ligature once per statement. Arming an empty queue
+    # costs one contextual match instead of a scan per output character.
+    # Keep the ligature top-level so document shapers can apply it.
+    lookup("dequeue", [f"sub readyTail q{t} by send{t};" for t in printable], ["readyTail", "@queue"], phase="output")
+    lookup("append", [f"sub send{t} by paper{t} readyTail;" for t in printable], phase="output")
     return wide_syntax
 
 
@@ -321,6 +327,7 @@ def display():
         lookup(name, rules, visible, "finish")
     glyph("error")
     glyph("busy")
+    finish("restoreTail", ["sub readyTail by tail;"])
     finish("status", ["sub tail' fail by error;", "sub tail' [@pending @queue] by busy;"],
            ["tail", "fail", "halt", "@pending", "@queue"])
     finish("message", ["sub " + state + " by " +
@@ -378,13 +385,16 @@ def build():
             raise ValueError(f"Overlapping instruction code points: {sorted(hex(i) for i in overlap)}")
         cmap.update(extension)
     display()
+    # Keep packed program and suspended-state glyph IDs stable.
+    glyph("readyTail")
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
     for phase, tag in [("logic", "bits"), ("logicFinish", "bfin"),
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
-                       ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
+                       ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"),
+                       ("collect", "tidy"), ("output", "send"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
             if stage == phase:
@@ -398,9 +408,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.4
+    fb.font['head'].fontRevision = 1.410
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.400", uniqueFontIdentifier="CrispBASIC Font 1.400",
+                           version="Version 1.410", uniqueFontIdentifier="CrispBASIC Font 1.410",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -413,7 +423,7 @@ def build():
     # Give each tick fresh indices, sharing the underlying subtable bytes.
     # Direct dequeues move exactly one cell each. Reserve a fifth
     # cell so five-character literals complete within a statement tick.
-    step = features["tick"] + features["send"] * 5
+    step = list(features["tick"])
     # Evaluate flat parenthesized literal groups before execution and
     # evaluate statement expressions after reading the registers.
     def insert_after(phase, name, passes):
@@ -421,12 +431,17 @@ def build():
         passes[i:i] = features["math"]
     insert_after("prepare", "openGroups", features["prep"])
     insert_after("step", "readVariables", step)
+    # Retired marks carry neither program state nor advances. Collecting
+    # once per four ticks keeps the buffers bounded and reduces lookup aliases.
+    output = features["send"] * 5
+    byte = [(step + (features["tidy"] if i % 4 == 3 else []) + output)
+            for i in range(STANDALONE)]
     assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
     initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     initial += features["cell"] * automaton.ROWS + features["cfin"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]
-    sequence = prep + step * STANDALONE + features["show"]
+    sequence = prep + [op for tick in byte for op in tick] + features["show"]
     lookups = table.LookupList.Lookup
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
     record, runner = table.FeatureList.FeatureRecord[:2]
@@ -437,10 +452,10 @@ def build():
     # the first batch and the display lookups except for the ERR/LIMIT text.
     wide_end = len(prep) - len(features["wend"])
     prefix = (indices[:len(initial) + TICKS // wide.BLOCK]
-              + indices[wide_end:len(prep) + len(step) * TICKS])
+              + indices[wide_end:len(prep) + sum(len(tick) for tick in byte[:TICKS])])
     display_indices = indices[-len(features["show"]):]
     runner.FeatureTag = "grun"
-    runner.Feature.LookupListIndex = prefix + display_indices[:1] + display_indices[2:]
+    runner.Feature.LookupListIndex = prefix + display_indices[:2] + display_indices[3:]
     runner.Feature.LookupCount = len(runner.Feature.LookupListIndex)
     data = layout.serialize(font, table, record, sequence, runner)
     font["GSUB"] = DefaultTable("GSUB")

@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.400) has SHA-256
-`c2080ec8f9e71a9d3f7afbeef56ebe603d61f1f961c36a7b9331f4b61e8148d7`.
+The audited TTF (1.410) has SHA-256
+`f09e5294bf2a5be694b72806b00d74cce4dc21ee4ca53daec754e3cd8d050243`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 51 standalone outputs matched in both tests.
+disabled. All 53 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 51 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 22 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 53 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 20 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -41,7 +41,9 @@ check digits, it multiplies decoded characters by the supplied weights
 and reduces the sum modulo ten. Levenshtein distance keeps a rolling row of
 edit costs and computes each minimum in the font. The compiler resolves
 character equality for the supplied strings and lays out the order of the
-updates. The remaining 40 cases need more compiler or font support for
+updates. Averages/Mode counts equal values during layout and preserves
+tied modes. Greatest Subsequential Sum tracks the best contiguous range
+during layout. The remaining 38 cases need more compiler or font support for
 standalone execution.
 
 For the first two rows we checked the TTF display bytes against the

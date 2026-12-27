@@ -8,12 +8,32 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('bounded recursive factorial multiplies live results in the font', () => {
+    const source = `PRINT ;FNproduct(0)
+PRINT ;FNproduct(6)
+PRINT ;FNproduct(10)
+END
+DEF FNproduct(n%)
+IF n% <= 1 THEN = 1 ELSE = n% * FNproduct(n%-1)`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'recursive-factorial');
+    assert.equal(render(compiled.program), '1\r\n720\r\n3628800\r\n');
+    assert.equal(compile(source.replace('(10)', '(11)')), undefined);
+    assert.equal(compile(source.replace('n%-1', 'n%-2')), undefined);
+});
+
 test('packed WIDE instructions preserve signed literals, indexed data, and output', () => {
     const instructions = ['B=15', 'A=-42', 'M(B)=A', 'A=0', 'A=M(B)',
         'IF A<0 THEN', 'PRINT "negative: ";', 'ELSE', 'PRINT "positive: ";', 'ENDIF', 'PRINT ;A'];
     assert.equal(render(packWide(instructions)), 'negative: -42\r\n');
     assert.equal(render(packWide(instructions)), render('WIDE:' + instructions.join('↵')));
     assert.throws(() => packWide(['A=10000000']), /Cannot encode/);
+});
+
+test('packed programs saved with font version 1.400 still run', () => {
+    // The exported stream for A=7 followed by PRINT ;A.
+    const saved = String.fromCodePoint(0xf2200, 0xf576c, 0xf5638, 0xf2202, 0xf57f0, 0xf2201);
+    assert.equal(render(saved), '7\r\n');
 });
 
 function subsequences(values = ['a', 'bee', 'c', 'd']) {
@@ -231,4 +251,77 @@ NEXT
     assert.equal(result?.mode, 'edit-distance');
     assert.equal(render(result.program), 'Distance 1\r\nDistance 2\r\n');
     assert.equal(compile(source.replace('m%+1', 'm%+2')), undefined);
+});
+
+test('mode selection counts equal values in the font and preserves tied modes', () => {
+    const source = `DIM data%(4)
+data%()=4,1,7,4,1
+DIM answer%(5)
+PRINT "Modes ";
+FOR i%=1 TO FNchoose(data%(),answer%())
+  PRINT ;answer%(i%) " ";
+NEXT
+PRINT
+END
+DEF FNchoose(a%(),b%())
+LOCAL i%,j%,n%,h%(),maximum%
+n%=DIM(a%(),1)
+IF n%=0 THEN b%(1)=a%(0) : =1
+DIM h%(n%)
+FOR i%=0 TO n%-1
+  FOR j%=i%+1 TO n%
+    IF a%(i%)=a%(j%) THEN h%(i%)+=1
+  NEXT
+  IF h%(i%)>maximum% THEN maximum%=h%(i%)
+NEXT
+j%=0
+FOR i%=0 TO n%
+  IF h%(i%)=maximum% THEN j%+=1 : b%(j%)=a%(i%)
+NEXT
+=j%`;
+    const result = compile(source);
+    assert.equal(result?.mode, 'modes');
+    assert.equal(render(result.program), 'Modes 4 1 \r\n');
+    assert.equal(render(compile(source.replace('4,1,7,4,1', '4,1,7,7,7')).program), 'Modes 7 \r\n');
+    assert.equal(compile(source.replace('h%(i%)+=1','h%(i%)+=2')), undefined);
+});
+
+test('maximum contiguous sum keeps the earliest tied interval and handles an empty answer', () => {
+    const source = `DIM data%(4)
+data%()=0,3,-3,3,-1
+PRINT FNlist(data%()) " => " FNbest(data%())
+END
+DEF FNlist(v%())
+LOCAL i%,s$
+s$="["
+FOR i%=0 TO DIM(v%(),1)
+  s$+=STR$(v%(i%))+", "
+NEXT
+=LEFT$(LEFT$(s$))+"]"
+DEF FNbest(v%())
+LOCAL lo%,hi%,i%,j%,m%,sum%,s$
+lo%=1
+FOR i%=0 TO DIM(v%(),1)
+  sum%=0
+  FOR j%=i% TO DIM(v%(),1)
+    sum%+=v%(j%)
+    IF sum%>m% THEN
+      m%=sum%
+      lo%=i%
+      hi%=j%
+    ENDIF
+  NEXT
+NEXT
+IF lo%>hi% THEN ="[]"
+s$="["
+FOR i%=lo% TO hi%
+  s$+=STR$(v%(i%))+", "
+NEXT
+=LEFT$(LEFT$(s$))+"]"`;
+    const result = compile(source);
+    assert.equal(result?.mode, 'maximum-subarray');
+    assert.equal(render(result.program), '[0, 3, -3, 3, -1] => [0, 3]\r\n');
+    assert.equal(render(compile(source.replace('0,3,-3,3,-1', '-1,-2,0,-1,-1')).program),
+        '[-1, -2, 0, -1, -1] => []\r\n');
+    assert.equal(compile(source.replace('IF sum%>m%', 'IF sum%>=m%')), undefined);
 });
