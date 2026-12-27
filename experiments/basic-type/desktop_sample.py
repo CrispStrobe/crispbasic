@@ -1,4 +1,4 @@
-"""Generate an editable Word document. All examples contain only BASIC source."""
+"""Generate an editable document. All examples contain only BASIC source."""
 from xml.sax.saxutils import escape
 from zipfile import ZipFile, ZIP_DEFLATED
 from pathlib import Path
@@ -8,7 +8,7 @@ W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 TYPES = 'http://schemas.openxmlformats.org/package/2006/content-types'
 RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
-WORD = 'CrispBASIC Word'
+FAMILY = 'CrispBASIC Font'
 SAMPLES = ['PRINT;6*7', 'PRINT;12+30', 'PRINT;2+3*4',
            'A=8:B=5:PRINT;A*B', 'FOR I=1 TO 5:PRINT;I;:NEXT I', 'PRINT "Hello BASIC"']
 
@@ -22,16 +22,16 @@ def paragraph(text, font='Arial', size=23, color='19382E', space=160, shaded=Fal
 
 
 def sample():
-    body = paragraph('CrispBASIC Word', size=48, space=180)
-    body += paragraph('Type BASIC in Word', size=29, color='AB441B')
-    body += paragraph('Install CrispBASICWord.ttf and restart Word. Each green line below contains the same '
-                      'code as the line above it. Word runs the green line when it shapes the text.')
+    body = paragraph('CrispBASIC Font', size=48, space=180)
+    body += paragraph('One line of BASIC at a time', size=29, color='AB441B')
+    body += paragraph('Install CrispBASIC Font and reopen this document. Each green line contains the same '
+                      'code as the line above it. The font draws the result.')
     for program in SAMPLES:
         body += paragraph(program, 'Courier New', 22, space=55)
-        body += paragraph(program, WORD, 32, '126046', space=200, shaded=True)
+        body += paragraph(program, FAMILY, 32, '126046', space=200, shaded=True)
     body += paragraph('Try your own calculation', size=28, color='AB441B')
     body += paragraph('Type PRINT;9*8 in a regular font on its own line. Select the characters and choose '
-                      'CrispBASIC Word. To edit, switch back to a regular font. Copying gives you the source.')
+                      'CrispBASIC Font. To edit, switch back to a regular font. Copying gives you the source.')
     body += paragraph('Use straight quotes. Keep each program in one paragraph with uniform formatting. '
                       'This compact font supports small integer expressions, A and B, and short counting loops. '
                       'Use run.html for multiline BASIC.', size=21)
@@ -39,9 +39,9 @@ def sample():
 
 
 def worksheet():
-    body = paragraph('CrispBASIC Word', size=48, space=180)
+    body = paragraph('CrispBASIC Font', size=48, space=180)
     body += paragraph('A calculation per line', size=29, color='AB441B')
-    body += paragraph('Install CrispBASIC Word and reopen Word. The first example below contains '
+    body += paragraph('Install CrispBASIC Font and reopen this worksheet. The first example below contains '
                       'PRINT;6*7 and displays 42. Click the empty green line underneath, '
                       'type PRINT;9*8 and press Return. You should see 72 and another green line.')
     body += paragraph('Try PRINT;2+3*4 or A=8:B=5:PRINT;A*B. Each paragraph starts fresh. '
@@ -57,7 +57,7 @@ LINE_STYLE = f'''<w:styles xmlns:w="{W}">
 <w:style w:type="paragraph" w:styleId="BasicLine">
 <w:name w:val="BASIC line"/><w:basedOn w:val="Normal"/><w:next w:val="BasicLine"/><w:qFormat/>
 <w:pPr><w:shd w:fill="E5F4EB"/><w:spacing w:after="160"/></w:pPr>
-<w:rPr><w:rFonts w:ascii="{WORD}" w:hAnsi="{WORD}" w:cs="{WORD}" w:eastAsia="{WORD}"/>
+<w:rPr><w:rFonts w:ascii="{FAMILY}" w:hAnsi="{FAMILY}" w:cs="{FAMILY}" w:eastAsia="{FAMILY}"/>
 <w:noProof/><w:color w:val="126046"/><w:sz w:val="36"/></w:rPr>
 </w:style></w:styles>'''
 
@@ -93,5 +93,5 @@ def write_document(path, *, sheet=False):
 
 if __name__ == '__main__':
     DEST.mkdir(parents=True, exist_ok=True)
-    write_document(DEST / 'CrispBASIC-Word.docx')
+    write_document(DEST / 'CrispBASIC-Examples.docx')
     write_document(DEST / 'CrispBASIC-Worksheet.docx', sheet=True)

@@ -56,15 +56,15 @@ See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
 **[Run BASIC in a font](https://crispbasic-font.vercel.app/)** ·
-[Word font and worksheet](experiments/basic-type/README.md#try-it-in-microsoft-word) ·
+[Desktop font and worksheet](experiments/basic-type/README.md#use-crispbasic-font-in-a-document) ·
 [Offline kit](https://crispbasic-font.vercel.app/CrispBASICFont.zip)
 
 [CrispBASIC Font](experiments/basic-type/README.md) uses the CrispBASIC parser
 to run small multiline programs in a pixel font, with an offline editor
 and a command-line host for text output. Both also offer the restricted
 CrispBASIC WASM interpreter as a separate execution mode for larger programs.
-[CrispBASIC Word](experiments/basic-type/README.md#try-it-in-microsoft-word)
-is a smaller font for calculations and short counting loops in Word.
+The [desktop download](experiments/basic-type/README.md#use-crispbasic-font-in-a-document)
+includes a worksheet for short calculations and a macOS command for multiline programs.
 The [Moonotype adaptation](experiments/font/README.md)
 supports a larger subset of BASIC on one line. Both demos run offline.
 

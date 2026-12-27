@@ -11,7 +11,7 @@ no Moonotype code, font outlines or runtime. The earlier
 [Moonotype adaptation](../font/README.md) remains available separately.
 
 To run the demo offline, unzip the kit and open `index.html` in Chromium.
-The **Microsoft Word** section includes the font, a worksheet and examples.
+The kit includes a desktop font, a worksheet and a command for multiline programs.
 
 ### Compatibility snapshot
 
@@ -19,8 +19,7 @@ We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
 The audited TTF has SHA-256
 `001396dcc49013721fb307e04e67603a8f5a928959a86a43a911aaefe46ed50b`.
-These results cover the browser fonts and editor. The Word font has its
-own smaller test suite.
+These results cover the browser fonts and editor. The desktop font has its own tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
@@ -41,34 +40,40 @@ interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
 For the interpreter we compared 86 results with saved expectations and five
 with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-audit).
 
-## Try it in Microsoft Word
+## Use CrispBASIC Font in a document
 
-1. Install [CrispBASICWord.ttf](https://crispbasic-font.vercel.app/CrispBASICWord.ttf).
-   Save your work, fully quit Word and reopen it.
+1. Install [CrispBASICFont-Desktop.ttf](https://crispbasic-font.vercel.app/CrispBASICFont-Desktop.ttf)
+   and reopen your document editor.
 2. Open the [worksheet](https://crispbasic-font.vercel.app/CrispBASIC-Worksheet.docx).
-   The first green line should display **42**. Click the empty green line beneath it.
-3. Type `PRINT;9*8`, press Return and type `PRINT;2+3*4`. Word displays
-   **72** and **14**. The **BASIC line** paragraph style keeps the font on
-   new lines. Each paragraph starts with fresh state.
+   The first green line should display **42**.
+3. On the empty green line type `PRINT;9*8`, press Return and type `PRINT;2+3*4`.
+   You should see **72** and **14**. The **BASIC line** style continues on each new paragraph.
 
-In your own document, select one line and choose **CrispBASIC Word**.
-Switch back to a regular font to edit the code. Copying as plain text gives
-you the source. The [examples document](https://crispbasic-font.vercel.app/CrispBASIC-Word.docx)
-shows the same code in a normal font and the Word font.
+In your own document select a line of BASIC and apply **CrispBASIC Font**.
+Switch back to a regular font to edit the code. The [examples](https://crispbasic-font.vercel.app/CrispBASIC-Examples.docx)
+show the source and result together.
 
-Word's font box can shorten both installed names to **CrispBASIC…**.
-If you see pixel letters spelling out the code, type the full name
-**CrispBASIC Word** into the font box and press Return. On macOS you
-can also select the code and double-click
-[Apply-CrispBASIC-Word.command](Apply-CrispBASIC-Word.command) in Finder.
-The shortcut applies that font to the selection in Word and leaves the
-document unsaved. You can run it from the repository root with
-`osascript experiments/basic-type/Apply-CrispBASIC-Word.command`.
+### Run a multiline selection on macOS
 
-We tested these programs with the default settings in Word for Mac 16.111.1.
-Keep each program in one uniformly formatted run. Version 1.100 accepts
-mixed case, spaces around operators, straight or curly double quotes and
-one level of parentheses around numeric expressions.
+Extract the [offline kit](https://crispbasic-font.vercel.app/CrispBASICFont.zip)
+and keep the files together. This command uses Node.js 22 or later.
+Type the following program in a document using an ordinary font.
+
+```basic
+FOR I=1 TO 3
+  PRINT ;I*I
+NEXT
+PRINT "Done"
+```
+
+Select all four lines and double-click **Run-Selection.command** in Finder.
+The bundled WASM interpreter runs locally and opens **1**, **4**, **9** and
+**Done** on separate lines in a new document. Edit the original and run
+the selection again to update the result. A dialog collects program input.
+Use the browser editor for graphics.
+
+The independent **Apply-CrispBASIC-Font.command** shortcut applies the
+font to a single selected line. These expressions run during text layout.
 
 | Source | Display |
 | --- | --- |
@@ -82,16 +87,13 @@ one level of parentheses around numeric expressions.
 | `print “MixEd  text”` | `MixEd  text` |
 | `for i = 3 to 7 : print ; i ; : next i` | `34567` |
 
-The [Word profile](word.py) uses the required ligatures feature (`rlig`).
+The [desktop profile](desktop.py) uses the required ligatures feature (`rlig`).
 It supports short expressions with `+`, `-` and `*` whose operands and
 intermediate values stay within 0–99. Assign one digit each to A and B.
 Counting loops use the form above with ascending single-digit bounds.
-Unsupported input may leave fragments visible or give an incomplete answer.
 
-The full **CrispBASIC Font** uses contextual alternates and more complex
-substitutions. In our Word test the full font showed source by default and
-`ERR` with contextual alternates enabled. Use the browser for the full
-font, multiline programs and programs exported by **Copy for font**.
+The browser version uses contextual alternates for longer programs
+and runs the instructions exported by **Copy for font**.
 
 ## Try the standalone font
 
@@ -246,8 +248,7 @@ On **Copy for font**, sort, sets and switches become a single line of
 private-use characters. Paste the entire line into the
 [standalone screen](https://crispbasic-font.vercel.app/standalone.html)
 and click outside it. Keep the BASIC source for editing. These programs
-need the browser font and compiler. The Word font supports its own
-[smaller language](#try-it-in-microsoft-word).
+need the browser font and compiler.
 
 Try [countdown.bas](examples/countdown.bas) for `WHILE…ENDWHILE` and
 `REPEAT…UNTIL`. The compiler uses a private loop counter and an IF test
@@ -476,7 +477,7 @@ a function with local text variables. The encoded program contains
 PRINT instructions with the resulting labels. **Copy for font** lets
 you inspect that form.
 
-Open [word.bas](examples/word.bas) for a string that changes at runtime.
+Open [letters.bas](examples/letters.bas) for a string that changes at runtime.
 The font stores one mutable string separately from the numeric registers.
 The editor maps the chosen BASIC name to `A$`. In the standalone demo try
 
@@ -560,12 +561,12 @@ python3.13 -m venv .build/type-venv
 .build/type-venv/bin/python experiments/basic-type/build.py
 .build/type-venv/bin/python experiments/basic-type/test_font.py
 .build/type-venv/bin/python experiments/basic-type/test_exchange.py
-.build/type-venv/bin/python experiments/basic-type/word.py
-.build/type-venv/bin/python experiments/basic-type/word_sample.py
-.build/type-venv/bin/python experiments/basic-type/test_word.py
+.build/type-venv/bin/python experiments/basic-type/desktop.py
+.build/type-venv/bin/python experiments/basic-type/desktop_sample.py
+.build/type-venv/bin/python experiments/basic-type/test_desktop.py
 ```
 
-This builds both fonts, the Word sample and the live preview. For the offline runner
+This builds both fonts, the example documents and the live preview. For the offline runner
 and CLI, use Node.js 22 or later and run these additional commands.
 
 ```sh
@@ -586,7 +587,7 @@ Keep the generated files together, including all license notices.
 
 For the live preview, open `.build/basic-type/index.html` in Chromium.
 Edit a program, press Return to add lines, or switch between examples.
-Reset restores the current example. The Word preview uses the compact TTF.
+Reset restores the current example. The calculation preview uses the compact TTF.
 The multiline preview uses the browser WOFF2. Use the fonts only for text
 you want to execute.
 

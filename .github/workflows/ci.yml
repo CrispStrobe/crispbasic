@@ -62,7 +62,7 @@ jobs:
         run: node scripts/sync-board-targets.mjs --check --bw-board-dir "$RUNNER_TEMP/bw-board"
 
       - name: Install font build dependencies
-        if: steps.scope.outputs.font == 'true' || steps.scope.outputs.word == 'true'
+        if: steps.scope.outputs.font == 'true' || steps.scope.outputs.desktop == 'true'
         working-directory: experiments/basic-type
         run: |
           python3 -m venv "$RUNNER_TEMP/font-venv"
@@ -82,13 +82,13 @@ jobs:
             tests+=("$file")
           done
           node --test "${tests[@]}"
-      - name: Check Word font and worksheet
-        if: steps.scope.outputs.word == 'true'
+      - name: Check desktop font and worksheet
+        if: steps.scope.outputs.desktop == 'true'
         working-directory: experiments/basic-type
         run: |
-          python word.py
-          python word_sample.py
-          python test_word.py
+          python desktop.py
+          python desktop_sample.py
+          python test_desktop.py
 
       - name: Check out the lowercase hexadecimal encoder and shared vectors
         if: steps.scope.outputs.compiler == 'true'

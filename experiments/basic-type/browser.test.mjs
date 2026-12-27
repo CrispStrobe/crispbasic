@@ -270,7 +270,7 @@ test('offline interpreter handles input, VDU downloads, graphics, cancellation a
     assert.deepEqual(errors, []);
 });
 
-test('live playground shapes the source and Word expressions in the browser', async t => {
+test('live playground shapes the source and desktop expressions in the browser', async t => {
     const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
     t.after(() => browser.close());
     const page = await browser.newPage({offline: true, viewport: {width: 1280, height: 960}});
@@ -278,6 +278,9 @@ test('live playground shapes the source and Word expressions in the browser', as
     await page.evaluate(() => document.fonts.ready);
     const screen = page.locator('#screen');
     const answer = page.locator('#answer');
+    assert.equal(await page.locator('.brand').textContent(), 'CrispBASIC Font');
+    assert.doesNotMatch(await page.locator('body').innerText(), /\bWord\b|Microsoft/i);
+    assert.equal(await page.locator('#download a').first().getAttribute('href'), 'CrispBASICFont-Desktop.ttf');
     const check = async (target, plain) => {
         // Keep Chromium's fractional scanline gradient and fading overlay
         // scrollbars out of the glyph comparison.
@@ -303,4 +306,18 @@ test('live playground shapes the source and Word expressions in the browser', as
     await check(answer, '15');
     await page.setViewportSize({width: 375, height: 820});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+});
+
+test('offline selection runner accepts document paragraphs and interactive input', async () => {
+    const {runSelection} = await import('../../.build/basic-type/runtime/selection.mjs');
+    const text = async (...args) => Buffer.from(await runSelection(...args)).toString('latin1');
+    assert.equal(await text('FOR I=1 TO 3\r  PRINT ;I*I\rNEXT\vPRINT “Done”\r'), '1\r\n4\r\n9\r\nDone\r\n');
+    const prompts = [];
+    assert.equal(await text('INPUT A%\rPRINT;A%+2', {ask(prompt, type) {
+        prompts.push([prompt, type]);
+        return '40';
+    }}), '? \r\n42\r\n');
+    assert.deepEqual(prompts, [['?', 'line']]);
+    await assert.rejects(runSelection(' \r'), /Select one or more lines/);
+    await assert.rejects(runSelection('ERROR 42,"bad"'), /bad/);
 });

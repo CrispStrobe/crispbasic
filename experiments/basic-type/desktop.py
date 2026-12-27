@@ -1,4 +1,4 @@
-"""A small Word-oriented OpenType profile with conventional short lookups."""
+"""A compact desktop OpenType profile with conventional short lookups."""
 from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -8,7 +8,7 @@ from letters import draw
 DEST = Path(__file__).resolve().parents[2] / '.build' / 'basic-type'
 
 
-def build(family='CrispBASIC Word', feature='rlig'):
+def build(family='CrispBASIC Font', feature='rlig'):
     shapes, metrics, code = {}, {}, ['languagesystem DFLT dflt;', 'languagesystem latn dflt;']
     def glyph(name, text=''):
         shapes[name] = draw(text)
@@ -115,7 +115,7 @@ def build(family='CrispBASIC Word', feature='rlig'):
     arithmetic_passes('parenSum', 'sum', 'sub out0 u43 u48 by out0;')
     lookup('closeParens', [f'sub out{i} u41 by {num(i)};' for i in range(100)])
     arithmetic_passes('outerProduct', 'product', 'sub u48 u42 u48 by u48;')
-    # Word skips nested ligature lookups in some contextual substitutions.
+    # Some text engines skip nested ligature lookups in some contextual substitutions.
     # An accumulator immediately after PRINT makes each addition a direct
     # ligature and preserves left associativity.
     lookup('result', [f'sub start {num(i)} by out{i};' for i in range(100)])
@@ -130,10 +130,10 @@ def build(family='CrispBASIC Word', feature='rlig'):
     fb.setupGlyf(shapes)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=800, descent=-200)
-    fb.font['head'].fontRevision = 1.1
+    fb.font['head'].fontRevision = 1.101
     fb.setupNameTable(dict(familyName=family, styleName='Regular', fullName=family+' Regular',
-        version='Version 1.100', uniqueFontIdentifier=family+' Regular 1.100',
-        psName=family.replace(' ','')+'-Regular', description='Compact BASIC expressions for Word'))
+        version='Version 1.101', uniqueFontIdentifier=family+' Regular 1.101',
+        psName=family.replace(' ','')+'-Desktop', description='Run short BASIC programs in a document'))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     fb.setupPost()
     addOpenTypeFeaturesFromString(fb.font, '\n'.join(code))
@@ -153,7 +153,7 @@ def build(family='CrispBASIC Word', feature='rlig'):
         item.SubTable = tables[name]
         item.SubTableCount = len(item.SubTable)
     DEST.mkdir(exist_ok=True, parents=True)
-    output = DEST / (family.replace(' ','')+'.ttf')
+    output = DEST / (family.replace(' ','')+'-Desktop.ttf')
     fb.save(output)
     print(output)
 

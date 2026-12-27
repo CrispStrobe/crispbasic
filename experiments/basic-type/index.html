@@ -2,11 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrispBASIC · Run BASIC in a font</title>
-<meta name="description" content="Edit a BASIC program and watch OpenType draw the result. Try the browser demo or download the separate Microsoft Word font.">
+<title>CrispBASIC Font · Run BASIC in a font</title>
+<meta name="description" content="Edit a BASIC program and watch OpenType draw the result. Try CrispBASIC Font in your browser or download it for your documents.">
 <style>
 @font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
-@font-face { font-family: "CrispBASIC Word"; src: url("CrispBASICWord.ttf") format("truetype") }
+@font-face { font-family: "CrispBASIC Font Preview"; src: url("CrispBASICFont-Desktop.ttf") format("truetype") }
 :root { --ink:#142e27; --cream:#fffcf1; --muted:#52635b; --line:#b6bcae; --green:#c5f58a; --mono:Menlo,Consolas,monospace }
 * { box-sizing:border-box }
 body { margin:0; color:var(--ink); background:#eeefe6; font:16px/1.5 system-ui,sans-serif }
@@ -46,13 +46,13 @@ textarea:focus,input:focus { outline:3px solid #e99729; outline-offset:-3px }
 pre { font:25px/1 "CrispBASIC Font",monospace; color:#a0faae; font-feature-settings:"calt","kern"; letter-spacing:0; background:repeating-linear-gradient(#0000 0 3px,#0001 3px 4px) }
 .caption { margin:23px 0 40px; font-size:15px; color:var(--muted) }
 .caption a { font-weight:600; color:var(--ink) }
-#word { padding:40px 0; display:grid; grid-template-columns:1fr 1fr; gap:40px; border-block:1px solid var(--line); align-items:center }
-#word p { margin:16px 0 22px }
+#download { padding:40px 0; display:grid; grid-template-columns:1fr 1fr; gap:40px; border-block:1px solid var(--line); align-items:center }
+#download p { margin:16px 0 22px }
 .row.links { justify-content:flex-start; gap:9px }
-.word-try { padding:26px; background:#e2e7d8; border-radius:12px }
+.formula-try { padding:26px; background:#e2e7d8; border-radius:12px }
 label, .eyebrow { font:bold 13px/1.3 var(--mono); letter-spacing:.08em }
 input { font:18px/1.5 var(--mono); border:1px solid #a6b0a1; padding:11px 15px; border-radius:5px; background:var(--cream); color:var(--ink); width:100%; margin:12px 0 20px }
-#answer { display:block; min-height:54px; white-space:pre; overflow:auto; margin:6px 0; font:40px/1.25 "CrispBASIC Word",monospace; color:#126046; letter-spacing:0 }
+#answer { display:block; min-height:54px; white-space:pre; overflow:auto; margin:6px 0; font:40px/1.25 "CrispBASIC Font Preview",monospace; color:#126046; letter-spacing:0 }
 details { padding:23px 0; max-width:80ch }
 summary { font-weight:bold; cursor:pointer }
 details p { margin:12px 0 0 }
@@ -63,22 +63,22 @@ code { font-family:var(--mono) }
   header { gap:16px }
   nav { gap:16px; font-size:13px }
   h1 { margin-top:26px }
-  .console,#word { grid-template-columns:1fr }
-  #word { gap:20px; padding:28px 0 }
+  .console,#download { grid-template-columns:1fr }
+  #download { gap:20px; padding:28px 0 }
   .examples { margin-top:20px }
   button { font-size:12px; padding:8px }
   #reset { margin-left:0 }
   textarea,pre { padding:14px; height:238px; font-size:16px }
   pre { font-size:20px }
   .bar { padding:12px 14px }
-  .word-try { padding:18px }
+  .formula-try { padding:18px }
   .caption { margin-bottom:25px }
 }
 </style>
 <main>
 <header>
-  <div class="brand"><i aria-hidden="true"></i>CrispBASIC</div>
-  <nav aria-label="Explore"><a href="#word">Microsoft Word</a><a href="run.html">Full editor ↗</a><a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type">GitHub ↗</a></nav>
+  <div class="brand"><i aria-hidden="true"></i>CrispBASIC Font</div>
+  <nav aria-label="Explore"><a href="#download">Download</a><a href="run.html">Full editor ↗</a><a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type">GitHub ↗</a></nav>
 </header>
 <h1>Run BASIC <span>in a font.</span></h1>
 <p class="intro">Change <code>TO 6</code> to <code>TO 8</code>. OpenType runs the loop as your browser draws the text.</p>
@@ -109,28 +109,28 @@ PRINT "TOTAL ";S</textarea>
   <p>Copying the display gives you the source. <a href="run.html">Open the editor</a> for copyable output.</p>
   <a href="standalone.html">Try without JavaScript →</a>
 </div>
-<section id="word">
+<section id="download">
   <div>
-    <h2>CrispBASIC Word</h2>
-    <p>Install the Word font, quit and reopen Microsoft Word, then type on the green line in the worksheet. In your own document, select one line and choose <strong>CrispBASIC Word</strong>. Switch back to a normal font to edit.</p>
+    <h2>Download CrispBASIC Font</h2>
+    <p>Install the font and open the worksheet. Type <code>PRINT;9*8</code> on the empty green line to see <strong>72</strong>. In your own document, select a line of BASIC and apply <strong>CrispBASIC Font</strong>.</p>
+    <p>For multiline programs on macOS, select the code in your document and open <strong>Run-Selection.command</strong> from the offline kit. The local interpreter opens the output in a new document. Requires Node.js 22 or later.</p>
     <div class="row links">
-      <a class="action" download href="CrispBASICWord.ttf">↓ Word font</a>
+      <a class="action" download href="CrispBASICFont-Desktop.ttf">↓ Font (.ttf)</a>
       <a class="action light" download href="CrispBASIC-Worksheet.docx">↓ Worksheet</a>
-      <a class="action light" download href="CrispBASIC-Word.docx">↓ Examples</a>
+      <a class="action light" download href="CrispBASIC-Examples.docx">↓ Examples</a>
     </div>
   </div>
-  <div class="word-try">
-    <label for="formula">TRY THE WORD FONT</label>
+  <div class="formula-try">
+    <label for="formula">TRY A CALCULATION</label>
     <input id="formula" value="PRINT;6*7" spellcheck="false" autocorrect="off" autocapitalize="off">
     <div class="eyebrow">DISPLAY</div>
-    <output for="formula" id="answer" aria-label="Word font preview">PRINT;6*7</output>
-    <small>Try <code>PRINT;2+3*4</code> or <code>A=8:B=5:PRINT;A*B</code>. Keep each calculation and its intermediate values between 0 and 99.</small>
+    <output for="formula" id="answer" aria-label="CrispBASIC Font preview">PRINT;6*7</output>
+    <small>Try <code>PRINT;2+3*4</code> or <code>A=8:B=5:PRINT;A*B</code>.</small>
   </div>
 </section>
 <details>
   <summary>What does the font actually run?</summary>
   <p>The editor above replaces line breaks with ↵ and passes that single line to the font. Its substitution rules implement registers, arithmetic, loops, comparisons and printing. Use unsigned integers up to 255. Long programs can reach the font or browser’s limits.</p>
-  <p>The smaller Word font uses different rules for short calculations, text and counting loops. A new paragraph starts a new program. Unsupported input may show partial results.</p>
   <p>In the <a href="run.html">full editor</a>, choose <strong>sequence.bas</strong> and press Run. Each new number is the sum of the previous three. Change the starting values <code>1,2,4</code> and run it again.</p>
   <p>Choose <strong>sort.bas</strong> and press Run. Change a signed value and run it again. The font compares and swaps the numbers. Try <strong>sets.bas</strong> and change <code>%0110</code> to <code>%0111</code> to give the two palettes a colour in common.</p>
 </details>

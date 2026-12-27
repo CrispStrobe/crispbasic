@@ -35,3 +35,14 @@ for (const name of ['index.html', 'standalone.html']) copyFileSync(name, join(di
 cpSync('examples', join(dist, 'examples'), {recursive: true});
 copyFileSync('../../native/BBCSDL-LICENSE.txt', join(dist, 'BBCSDL-LICENSE.txt'));
 cpSync('../../wasm/licenses', join(dist, 'wasm-licenses'), {recursive: true});
+
+// The optional macOS command uses the same restricted runtime as the editor.
+// Keep it local to the offline archive, independent of the installed font.
+const runtimeDir = join(dist, 'runtime');
+await build({
+    entryPoints: {selection: 'selection.mjs', worker: '../../src/wasm-worker.mjs'},
+    bundle: true, minify: true, platform: 'node', target: 'node22', format: 'esm',
+    outdir: runtimeDir, outExtension: {'.js': '.mjs'}
+});
+for (const name of ['crispbasic.mjs', 'crispbasic.wasm'])
+    copyFileSync(join('../../.build/wasm', name), join(runtimeDir, name));

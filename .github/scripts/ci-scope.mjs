@@ -10,16 +10,16 @@ const boardInputs = new Set(['pins.json', 'scripts/sync-board-targets.mjs', 'src
 // requests retain all of the package, supplier and compiler checks.
 export function scopeFor(paths) {
     const all = !paths?.length;
-    const checks = {source: all, workflows: all, board: all, compiler: all, font: false, word: false};
+    const checks = {source: all, workflows: all, board: all, compiler: all, font: false, desktop: false};
     for (const path of paths ?? []) {
         if (/\.md$/i.test(path)) continue;
         if (boardInputs.has(path)) checks.board = true;
         if (path.startsWith('experiments/basic-type/')) {
             const file = path.slice('experiments/basic-type/'.length);
-            if (!['word.py', 'word_sample.py', 'test_word.py', 'Apply-CrispBASIC-Word.command'].includes(file))
+            if (!['desktop.py', 'desktop_sample.py', 'test_desktop.py', 'Apply-CrispBASIC-Font.command'].includes(file))
                 checks.font = true;
-            if (['letters.py', 'requirements.txt', 'word.py', 'word_sample.py', 'test_word.py',
-                'Apply-CrispBASIC-Word.command'].includes(file)) checks.word = true;
+            if (['letters.py', 'requirements.txt', 'desktop.py', 'desktop_sample.py', 'test_desktop.py',
+                'Apply-CrispBASIC-Font.command'].includes(file)) checks.desktop = true;
         } else if (path.startsWith('.github/')) {
             checks.workflows = true;
             if (path === '.github/scripts/check-vendor-export.mjs') checks.source = true;

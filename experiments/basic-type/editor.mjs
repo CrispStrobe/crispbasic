@@ -15,7 +15,7 @@ import sort from './examples/sort.bas';
 import weights from './examples/weights.bas';
 import countdown from './examples/countdown.bas';
 import curves from './examples/curves.bas';
-import word from './examples/word.bas';
+import letters from './examples/letters.bas';
 import alphabet from './examples/alphabet.bas';
 import basket from './examples/basket.bas';
 import labels from './examples/labels.bas';
@@ -32,7 +32,7 @@ import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, sequence, sets, change, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
+const examples = {total, sequence, sets, change, switches, sort, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');

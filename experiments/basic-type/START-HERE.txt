@@ -3,27 +3,37 @@ CrispBASIC Font
 
 Extract the entire folder. Everything runs offline.
 
-Microsoft Word
---------------
+In a document
+-------------
 
-1. Install CrispBASICWord.ttf. Save your work, fully quit Word and reopen it.
+1. Install CrispBASICFont-Desktop.ttf and reopen your document editor.
 2. Open CrispBASIC-Worksheet.docx. The first green line should read 42.
-3. Type PRINT;9*8 on the next green line. Press Return and type PRINT;2+3*4.
-   The worksheet keeps the font for each new line. You should see 72 and 14.
-   Switch to an ordinary font to edit. Copying as plain text gives you the
-   code. Open CrispBASIC-Word.docx for six worked examples.
+3. On the next green line type PRINT;9*8 and press Return. You should see 72.
+4. Type PRINT;2+3*4 on the new line. You should see 14.
 
-If the code stays visible in pixel letters, type the full name
-CrispBASIC Word in the font box and press Return. Both font names may
-appear shortened to CrispBASIC… in the toolbar. On macOS you can also
-select the BASIC line and double-click Apply-CrispBASIC-Word.command
-in Finder. This changes only the font of the selection in Word.
+For a calculation in your own document, select one line and apply
+CrispBASIC Font. Switch back to a regular font to edit. See
+CrispBASIC-Examples.docx for six examples. The desktop font handles
+small expressions, quoted text and short counting loops.
 
-Use one paragraph per program. Try print ; (2 + 3) * 4 or print “Hello”.
-Word has its own small font for arithmetic
-in the range 0 to 99, single-digit A and B, counting loops and quoted text.
-Use run.html for multiline BASIC. Copy for font targets CrispBASIC Font,
-which is a different font from CrispBASIC Word.
+Multiline programs on macOS
+---------------------------
+
+Keep the extracted folder together. Run Selection needs Node.js 22 or
+later. Type these four lines in a document in a regular font.
+
+FOR I=1 TO 3
+  PRINT ;I*I
+NEXT
+PRINT "Done"
+
+Select the four lines. Double-click Run-Selection.command in Finder.
+The local CrispBASIC interpreter runs the selection and opens the text
+output in a new document. The original stays intact. If the program asks
+for input, enter an answer in the dialog. Edit the source and run again.
+
+Apply-CrispBASIC-Font.command applies the font to a single selected line.
+Use run.html for graphics or for a browser editor on any platform.
 
 Offline editor
 --------------
@@ -35,7 +45,7 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
-Try word.bas to build ABCDEF one letter at a time in the font. Change
+Try letters.bas to build ABCDEF one letter at a time in the font. Change
 the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
 Try countdown.bas for WHILE and REPEAT loops.
 
@@ -52,7 +62,7 @@ In switches.bas change IF lamps%(i%) to IF NOT lamps%(i%) to see which
 lamps are off. For both, Copy for font produces a line of special symbols.
 Paste the whole line into standalone.html and click outside the screen.
 The browser font runs the comparisons or flips when drawing the result.
-Keep the original BASIC file for edits. Word uses its own smaller language.
+Keep the original BASIC file for edits.
 
 For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
 expand Program input if it needs answers, and press Run. Save .vdu keeps
@@ -76,8 +86,7 @@ Use a colon to separate statements or ↵ to represent a new BASIC line.
 Keep it all in one text run with contextual alternates and kerning on.
 
 Keep CrispBASICFont.woff2 alongside the HTML files. The browser demos
-need no installation. CrispBASICFont.ttf is for other compatible shapers.
-For Microsoft Word, install only CrispBASICWord.ttf.
+need no installation.
 
 The font supports a small subset of BASIC. Use the editor to check your
 source and to compile functions, arrays and literal strings. Programs

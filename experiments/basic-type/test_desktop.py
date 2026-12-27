@@ -1,17 +1,18 @@
-"""Check the real Word font with default shaping features and the editable DOCX."""
+"""Check the desktop font with default shaping features and the editable DOCX."""
 import re
 import unittest
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
 import uharfbuzz as hb
-from word_sample import DEST, SAMPLES, W, WORD
+from fontTools.ttLib import TTFont
+from desktop_sample import DEST, SAMPLES, W, FAMILY
 
 
-class WordTest(unittest.TestCase):
+class DesktopTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.font = hb.Font(hb.Face((DEST / 'CrispBASICWord.ttf').read_bytes()))
+        cls.font = hb.Font(hb.Face((DEST / 'CrispBASICFont-Desktop.ttf').read_bytes()))
 
     def check_output(self, program, expected):
         buf = hb.Buffer()
@@ -29,6 +30,12 @@ class WordTest(unittest.TestCase):
         self.assertEqual(''.join(output), expected)
         self.assertEqual(sum(p.x_advance for p in buf.glyph_positions), 600 * len(expected))
 
+    def test_family(self):
+        with TTFont(DEST / 'CrispBASICFont-Desktop.ttf') as font:
+            self.assertEqual(FAMILY, "CrispBASIC Font")
+            self.assertEqual(font['name'].getBestFamilyName(), FAMILY)
+            self.assertEqual(font['name'].getDebugName(6), 'CrispBASICFont-Desktop')
+
     def test_examples(self):
         for program, expected in zip(SAMPLES, ['42', '42', '14', '40', '12345', 'Hello BASIC'], strict=True):
             with self.subTest(program=program):
@@ -41,7 +48,7 @@ class WordTest(unittest.TestCase):
         self.check_output('FOR I=0 TO 9:PRINT;I;:NEXT I', '0123456789')
         self.check_output('PRINT "PRINT;6*7"', 'PRINT;6*7')
 
-    def test_word_input(self):
+    def test_desktop_input(self):
         self.check_output(' \u00a0pRiNt ; 9 * 8 \u202f ', '72')
         self.check_output(' a = 8 : b = 5 : pRINt ; a * b ', '40')
         self.check_output('  foR i = 1 tO 5 : pRiNt ; i ; : nExT i ', '12345')
@@ -55,12 +62,12 @@ class WordTest(unittest.TestCase):
         self.check_output('print ; (18 - 2 - 5) + 3', '14')
 
     def test_document(self):
-        with ZipFile(DEST / 'CrispBASIC-Word.docx') as document:
+        with ZipFile(DEST / 'CrispBASIC-Examples.docx') as document:
             tree = ElementTree.fromstring(document.read('word/document.xml'))
         runs = [(r.findtext(f'{{{W}}}t'), r.find(f'.//{{{W}}}rFonts').get(f'{{{W}}}ascii'))
                 for r in tree.iter(f'{{{W}}}r')]
-        self.assertEqual([r for r in runs if r[1] in ('Courier New', WORD)],
-                         [(source, family) for source in SAMPLES for family in ('Courier New', WORD)])
+        self.assertEqual([r for r in runs if r[1] in ('Courier New', FAMILY)],
+                         [(source, family) for source in SAMPLES for family in ('Courier New', FAMILY)])
 
     def test_worksheet_inherits_font_on_return(self):
         ns = {'w': W}
@@ -69,7 +76,7 @@ class WordTest(unittest.TestCase):
             tree = ElementTree.fromstring(document.read('word/document.xml'))
         style = styles.find("w:style[@w:styleId='BasicLine']", ns)
         self.assertEqual(style.find("w:next", ns).get(f'{{{W}}}val'), 'BasicLine')
-        self.assertEqual(style.find("w:rPr/w:rFonts", ns).get(f'{{{W}}}ascii'), WORD)
+        self.assertEqual(style.find("w:rPr/w:rFonts", ns).get(f'{{{W}}}ascii'), FAMILY)
         lines = tree.findall('.//w:p', ns)[-2:]
         self.assertEqual([p.findtext('w:r/w:t', namespaces=ns) for p in lines], ['PRINT;6*7', ''])
         for line in lines:

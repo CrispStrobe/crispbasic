@@ -18,7 +18,7 @@ const fixtures = {
     sort: [-7, -7, 0, 4, 28, 105].map(n => String(n).padStart(10)).join('') + '\n',
     weights: '15\n',
     countdown: '5 4 3 2 1 GO\n2 4 6 8 10 DONE\n',
-    word: 'ABCDEF:6\n',
+    letters: 'ABCDEF:6\n',
     alphabet: 'CrispBASIC\nABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n',
     basket: 'Basket: 57\n',
     labels: 'UK / London\nJapan / Tokyo\n',
