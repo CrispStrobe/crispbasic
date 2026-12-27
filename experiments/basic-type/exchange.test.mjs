@@ -289,3 +289,54 @@ test('guarded scheduling refuses changes to prefix reversal and heap descent', (
         heapRoutine.replace('parent%=child%', 'parent%=origin%')
     ]) assert.equal(compile(guardedProgram(changed, values)), undefined);
 });
+
+test('next permutation selects the successor at layout time, including ties and wraparound', async () => {
+    const {render} = await import('./test-shape.mjs');
+    const {encodeExchange} = await import('./vector.mjs');
+    const source = `DIM keys%(2)
+keys%()=2,-1,-1
+FOR step%=1 TO 4
+  FOR index%=0 TO DIM(keys%(),1)
+    PRINT keys%(index%);
+  NEXT
+  PRINT
+  PROCadvance(keys%())
+NEXT
+END
+DEF PROCadvance(data%())
+LOCAL top%,pivot%,other%
+top%=DIM(data%(),1)
+IF top%<1 THEN
+  ENDPROC
+ENDIF
+pivot%=top%-1
+WHILE data%(pivot%)>=data%(pivot%+1)
+  pivot%-=1
+  IF pivot%<0 THEN
+    PROCflip(data%(),0,top%)
+    ENDPROC
+  ENDIF
+ENDWHILE
+other%=top%
+WHILE data%(other%)<=data%(pivot%)
+  other%-=1
+ENDWHILE
+SWAP data%(pivot%),data%(other%)
+PROCflip(data%(),pivot%+1,top%)
+ENDPROC
+DEF PROCflip(items%(),lo%,hi%)
+WHILE lo%<hi%
+  SWAP items%(lo%),items%(hi%)
+  lo%+=1
+  hi%-=1
+ENDWHILE
+ENDPROC`;
+    const plan = compile(source);
+    assert.deepEqual(plan.pairs, compile(source.replace('2,-1,-1', '3,5,4')).pairs);
+    const rows = sets => sets.map(row => row.map(n => String(n).padStart(10)).join('') + '\r\n').join('');
+    assert.equal(render(encodeExchange(plan).program), rows([[2,-1,-1],[-1,-1,2],[-1,2,-1],[2,-1,-1]]));
+    assert.equal(render(encodeExchange({...plan, values: [3,5,4]}).program),
+        rows([[3,5,4],[4,3,5],[4,5,3],[5,3,4]]));
+    assert.equal(compile(source.replace('>=', '>')), undefined);
+    assert.equal(compile(source.replace('hi%-=1', 'hi%-=2')), undefined);
+});

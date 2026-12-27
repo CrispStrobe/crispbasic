@@ -2,6 +2,8 @@
 
 REGS = 'ABCIJLKP'  # I/J = counters, L/K = remaining iterations, P = print scratch
 PUBLIC = 'ABCIJ'
+MEMORY = ['M' + c for c in 'ABCDEFGHIJKLMNOP']
+PORT = 'Z'
 
 
 def generate(glyph, define, lookup, group, newline, digits):
@@ -29,7 +31,7 @@ def generate(glyph, define, lookup, group, newline, digits):
     for name in ('wideHead', 'wideSink', 'wideBack', 'wideStop', 'wideFault', 'wideFrame',
                  'wideBusy', 'wideResume', 'wideError', 'wideDead', 'wideBoot', 'wideStart', 'negativeSink', 'wideZero'):
         glyph(name)
-    for r in REGS:
+    for r in REGS + PORT:
         bank('regW' + r)
     for name in ('argX', 'argY', 'res', 'carry', 'outDigit'):
         bank(name)
@@ -37,7 +39,7 @@ def generate(glyph, define, lookup, group, newline, digits):
 
     # X is the destination. Y supplies the second operand. A result retains
     # its carry (or borrow) until the adjacent higher digit has consumed it.
-    for r in REGS:
+    for r in REGS + PORT:
         reg = 'regW' + r
         for arg in 'XY':
             transform('load' + arg + r, reg, subst('mark' + arg + r, '@' + reg, '@arg' + arg))
@@ -83,7 +85,7 @@ def generate(glyph, define, lookup, group, newline, digits):
         transform('applyCopy' + order, 'argX', 'digitCopy' + order)
 
     def binary(op, dst, src):
-        order = 'XY' if REGS.index(dst) < REGS.index(src) else 'YX'
+        order = 'XY' if (REGS + PORT).index(dst) < (REGS + PORT).index(src) else 'YX'
         return call('do' + op + dst + src, 'loadX' + dst, 'loadY' + src,
                     'apply' + op + order, 'checkWide', 'store' + dst, 'release' + src)
 
@@ -162,6 +164,21 @@ def generate(glyph, define, lookup, group, newline, digits):
                 for op, value in [('Copy', b), ('Add', a + '+' + b), ('Sub', a + '-' + b)]:
                     instruction(op + a + b, a + '=' + value, binary(op, a, b))
 
+    # Map one addressed cell to the shared port for a single instruction.
+    # Cells follow A in each decimal plane, so the existing arithmetic and
+    # carry rules work in the same order as for any other register pair.
+    transfers = [('Load', 'A=', binary('Copy', 'A', PORT)),
+                 ('Store', None, binary('Copy', PORT, 'A')),
+                 ('Plus', 'A=A+', binary('Add', 'A', PORT)),
+                 ('Minus', 'A=A-', binary('Sub', 'A', PORT))]
+    for slot in MEMORY:
+        bank('regW' + slot)
+        transform('open' + slot, 'regW' + slot, subst('map' + slot, '@regW' + slot, '@regWZ'))
+        transform('close' + slot, 'regWZ', subst('unmap' + slot, '@regWZ', '@regW' + slot))
+        for op, prefix, action in transfers:
+            instruction(op + slot, prefix + slot if prefix else slot + '=A',
+                        f'open{slot} lookup {action} lookup close{slot}')
+
     # Independent counters and frames let an outer loop re-enter the inner FOR.
     glyph('wideInner')
     glyph('wideBackJ')
@@ -237,6 +254,20 @@ def generate(glyph, define, lookup, group, newline, digits):
             instruction('Field' + tag + a, 'PRINT,' + a + end, field)
         for semi in ['', ';']:
             instruction('Print' + a, 'PRINT' + semi + a, action)
+    # Narrow nonnegative fields retain the low places only after checking
+    # that the high places are zero. The normal leading-zero pass pads them.
+    for width in (4, 5, 6):
+        label = 'Narrow' + str(width)
+        check = proc('check' + label, [
+            f"ignore sub wideHead' {'@regWA ' * width}{'regWA0 ' * (digits - width)};",
+            "sub wideHead' by wideFault;"], ['wideHead', '@regWA'])
+        slots = ' '.join('placeW' + str(k) for k in reversed(range(width)))
+        proc('slots' + label, [f'sub wideSink by fieldStart {slots} wideSink;'])
+        allocate = proc('allocate' + label, [f"sub wideHead' wideSink' lookup slots{label};"],
+                        ['wideHead', 'wideSink'])
+        write = proc('write' + label, ["sub wideHead' " + "@places' lookup copyPrintedDigit " * width + ";"],
+                     ['wideHead', '@places'])
+        instruction(label, f'PRINT#{width}A;', call('do' + label, check, 'doCopyPA', allocate, write))
     for i in letters:
         instructions['Char' + str(i)] = 'putChar'
     instruction('Line', 'PRINT', 'putChar')
@@ -244,7 +275,7 @@ def generate(glyph, define, lookup, group, newline, digits):
                      'sub endQuoteW wa59 wideEol by opQuote;', 'sub endQuoteW wideEol by opLine;'])
     instructions['Quote'] = None
 
-    # Tests are evaluated against the sign extension and all six digits.
+    # Tests are evaluated against the sign extension and all decimal places.
     # On a miss, seek the next delimiter instead of stepping over the body.
     glyph('wideSkip')
     for r in PUBLIC:
@@ -294,8 +325,19 @@ def generate(glyph, define, lookup, group, newline, digits):
     lookup('requireDigits', ["sub @literalOp' wideEol by wideFault;"])
     lookup('checkWideChars', ['sub [@wideChars startQuoteW endQuoteW] by wideFault;'])
     lookup('startPC', ["sub wideBoot @opcodes' by @live;"], ['wideBoot', '@opcodes','@live'])
-    memory = ' '.join('regW' + r + '0' for _ in range(digits) for r in REGS)
-    lookup('initWide', [f'sub wideBoot by wideHead wideSink {memory};'])
+    # Mark filters scan past unused cells. Only allocate the planes needed
+    # by this stream, so ordinary WIDE loops retain their small footprint.
+    def initialize(slots):
+        cells = ' '.join('regW' + r + '0' for _ in range(digits) for r in [*REGS, *slots])
+        return f'sub wideBoot by wideHead wideSink {cells};'
+
+    for end in (16, 12, 8, 4):
+        name = f'wideBank{end}'
+        define(name, [prefix + op + slot for slot in MEMORY[end-4:end]
+                      for op, _, _ in transfers for prefix in ('op', 'pc')])
+        proc('allocate' + name, [initialize(MEMORY[:end])])
+        lookup('init' + name, [f"sub wideBoot' lookup allocate{name} @{name};"], ['wideBoot', '@' + name])
+    lookup('initWide', [initialize([])])
 
     lookup('rejectWide', ["sub wideHead' wideFault by wideFault;"], ['wideHead', 'wideFault'])
     lookup('resumeWide', ['sub wideResume by wideHead wideSink;'])

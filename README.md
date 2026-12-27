@@ -55,9 +55,9 @@ node bin/crispbasic.mjs compile examples/structured.bas -o .build/structured
 See the [examples](examples), [workflow guide](docs/workflows.md),
 and [compiler target list](COMPILATION-TARGETS.md) for more routes.
 
-**[Run BASIC in a font](https://crispstrobe.github.io/crispbasic/)** ·
+**[Run BASIC in a font](https://crispbasic-font.vercel.app/)** ·
 [Word font and worksheet](experiments/basic-type/README.md#try-it-in-microsoft-word) ·
-[Offline kit](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICFont.zip)
+[Offline kit](https://crispbasic-font.vercel.app/CrispBASICFont.zip)
 
 [CrispBASIC Font](experiments/basic-type/README.md) uses the CrispBASIC parser
 to run small multiline programs in a pixel font, with an offline editor

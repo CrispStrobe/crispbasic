@@ -5,7 +5,8 @@ const base = 0xf0000;
 const code = n => String.fromCodePoint(base + n);
 
 export function encodeExchange({values, pairs}, filename) {
-    if (values.length < 2 || values.length > 10 || pairs.length + values.length + 2 > 512 ||
+    const rows = 1 + pairs.filter(op => op.action === 'print').length;
+    if (values.length < 2 || values.length > 10 || pairs.length + rows * values.length + 2 > 512 ||
         !values.every(n => Number.isInteger(n) && Math.abs(n) <= 999))
         throw Error(filename + ': compare-exchange operands exceed the font limits');
     // Signed decimal, ordered by sign then by magnitude (complemented
@@ -17,8 +18,16 @@ export function encodeExchange({values, pairs}, filename) {
     const output = [code(0)];
     for (let digit = 0; digit < 4; digit++)
         for (let i = 0; i < registers.length; i++) output.push(code(16 + 10*i + Number(registers[i][digit])));
+    function snapshot() {
+        for (let i = 0; i < values.length; i++) output.push(code(0x170+i));
+        output.push(code(0x17a));
+    }
     const index = n => Number.isInteger(n) && n >= 0 && n < 20;
     for (const instruction of pairs) {
+        if (instruction.action === 'print') {
+            snapshot();
+            continue;
+        }
         const direct = Array.isArray(instruction);
         if (!direct) {
             // Reserve guard 20 for unconditional instructions. In the
@@ -42,7 +51,7 @@ export function encodeExchange({values, pairs}, filename) {
             throw Error(filename + ': invalid exchange pair');
         output.push(code(256 + 10*left + right));
     }
-    for (let i = 0; i < values.length; i++) output.push(code(0x170+i));
-    output.push(code(0x17a), code(0x17b));
+    snapshot();
+    output.push(code(0x17b));
     return {program: output.join(''), filename, mode: 'exchange', lines: [], needsScreen: false};
 }

@@ -39,6 +39,10 @@ Try word.bas to build ABCDEF one letter at a time in the font. Change
 the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
 Try countdown.bas for WHILE and REPEAT loops.
 
+Try sequence.bas to add the previous three terms in the font. Change
+1,2,4 to 2,3,7 and press Run. The next three terms are 12, 22 and 41.
+Use Copy for font and paste the line into standalone.html to run it there.
+
 Try sets.bas and change %0110 to %0111. The two palettes now share red.
 In change.bas, edit the argument of FNcoins to change the mix of tens,
 fives and ones that the font displays.

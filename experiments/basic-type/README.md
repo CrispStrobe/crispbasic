@@ -1,8 +1,9 @@
 # CrispBASIC Font
 
-[Live demo](https://crispstrobe.github.io/crispbasic/) ·
-[Multiline editor](https://crispstrobe.github.io/crispbasic/run.html) ·
-[Offline kit](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICFont.zip)
+[Live demo](https://crispbasic-font.vercel.app/) ·
+[Multiline editor](https://crispbasic-font.vercel.app/run.html) ·
+[Standalone screen](https://crispbasic-font.vercel.app/standalone.html) ·
+[Offline kit](https://crispbasic-font.vercel.app/CrispBASICFont.zip)
 
 CrispBASIC Font runs small BASIC programs during OpenType text layout.
 Type a program, apply the font and see its output. The font uses
@@ -17,21 +18,23 @@ The **Microsoft Word** section includes the font, a worksheet and examples.
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
 The audited TTF has SHA-256
-`b998ee082e5f71a1b115648ae4d54518f47d981031dc81746247ea5a0291f596`.
+`001396dcc49013721fb307e04e67603a8f5a928959a86a43a911aaefe46ed50b`.
 These results cover the browser fonts and editor. The Word font has its
 own smaller test suite.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 36 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 37 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 44 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 29 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
-All 27 previous standalone cases still pass. Nine more now run in the
-font after compilation. They cover binary search, finding a shared
-directory, removing duplicates, Roman numeral encoding, three set
-operations, heap sort and pancake sort. The remaining 55 cases need
-more compiler or font support for standalone execution.
+All 36 previous standalone cases still pass. The eight additions cover
+matrix powers, vector products, two Pascal triangle programs, n-step
+Fibonacci sequences, permutations, non-continuous subsequences and range
+extraction. The compiler recognizes bounded forms of these algorithms.
+Range extraction in particular can take several seconds to shape.
+The remaining 47 cases need more compiler or font support for standalone
+execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
@@ -40,9 +43,9 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 
 ## Try it in Microsoft Word
 
-1. Install [CrispBASICWord.ttf](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASICWord.ttf).
+1. Install [CrispBASICWord.ttf](https://crispbasic-font.vercel.app/CrispBASICWord.ttf).
    Save your work, fully quit Word and reopen it.
-2. Open the [worksheet](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASIC-Worksheet.docx).
+2. Open the [worksheet](https://crispbasic-font.vercel.app/CrispBASIC-Worksheet.docx).
    The first green line should display **42**. Click the empty green line beneath it.
 3. Type `PRINT;9*8`, press Return and type `PRINT;2+3*4`. Word displays
    **72** and **14**. The **BASIC line** paragraph style keeps the font on
@@ -50,7 +53,7 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 
 In your own document, select one line and choose **CrispBASIC Word**.
 Switch back to a regular font to edit the code. Copying as plain text gives
-you the source. The [examples document](https://raw.githubusercontent.com/CrispStrobe/crispbasic/gh-pages/CrispBASIC-Word.docx)
+you the source. The [examples document](https://crispbasic-font.vercel.app/CrispBASIC-Word.docx)
 shows the same code in a normal font and the Word font.
 
 Word's font box can shorten both installed names to **CrispBASIC…**.
@@ -186,6 +189,13 @@ font performs the multiplication. The audit counts these modes separately.
 
 ### Font mode
 
+Choose [sequence.bas](examples/sequence.bas) and press **Run**. Starting from
+1, 2 and 4, the next three terms are 7, 13 and 24. Edit the initial values
+and run again. For a standalone test, use **Copy for font**, paste into
+[the standalone screen](https://crispbasic-font.vercel.app/standalone.html)
+and click outside it. Each addition runs in the font. The compiler rotates
+the three memory addresses so it can reuse the oldest cell for each new sum.
+
 In **Examples**, choose [sets.bas](examples/sets.bas) and press **Run**.
 Change `%0110` to `%0111` and run it again. Red joins the cool colours
 and the last line changes from `No overlap` to `Shared colours`. Each
@@ -234,7 +244,7 @@ the shorter string.
 
 On **Copy for font**, sort, sets and switches become a single line of
 private-use characters. Paste the entire line into the
-[standalone screen](https://crispstrobe.github.io/crispbasic/standalone.html)
+[standalone screen](https://crispbasic-font.vercel.app/standalone.html)
 and click outside it. Keep the BASIC source for editing. These programs
 need the browser font and compiler. The Word font supports its own
 [smaller language](#try-it-in-microsoft-word).
@@ -310,7 +320,7 @@ WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I
 
 | Capability | Byte mode | WIDE |
 | --- | --- | --- |
-| Integers | 0 to 255 | −99,999 to 99,999 |
+| Integers | 0 to 255 | −9,999,999 to 9,999,999 |
 | Registers | Ten | Three data registers plus I and J |
 | Arithmetic | Addition, subtraction, multiplication | Addition, subtraction, literal multipliers |
 | Control flow | Nested FOR, IF, END | Two nested FOR levels, one active IF, END |
@@ -327,7 +337,16 @@ change the sign of A in this encoded program.
 WIDE:A=-325:IF A<0 THEN:PRINT "Owed: ";:PRINT ;A:ELSE:PRINT "Paid":ENDIF
 ```
 
-The compiler maps data names to A, B and C. Temporary values also occupy
+WIDE also has 16 scratch cells called MA through MP. The compiler uses
+these for bounded recurrences and matrix and vector products. In a raw
+line, use `MA=A` to store, `A=MA` to load, and `A=A+MA` or `A=A-MA`
+to combine values. This example displays 1750000.
+
+```text
+WIDE:A=1250000:MA=A:A=3000000:A=A-MA:PRINT ;A
+```
+
+The general WIDE compiler maps data names to A, B and C. Temporary values also occupy
 these registers. Multiplication by a literal on the right becomes doubles
 and adds or subtracts. Comparisons use a signed difference unless the
 right side is zero. Every intermediate result must fit the signed range.
@@ -335,7 +354,7 @@ Only one IF can be active at a time. Both inline and block IF are accepted.
 
 Loops use one read-only counter name per depth, mapped to I and J.
 The outer loop starts at 0 or 1 and the inner loop starts at 1.
-Both need STEP 1 and a literal end from the start through 99,998.
+Both need STEP 1 and a literal end from the start through 9,999,998.
 Raw WIDE instructions include `A=-1234`, `B=A`, `A=A+B`, `A=A-I`,
 `A=A+A`, `A=A+1`, `A=A-1`, `FOR I=1 TO 10`, `NEXT I`, `IF A<0 THEN`,
 `ELSE`, `ENDIF`, `PRINT ;A` and `END`. Use one PRINT per item and a trailing
@@ -578,7 +597,7 @@ the `gh-pages` branch. It includes the ZIP, demo files and license notices.
 
 With the native interpreter built (`npm run build:native`), set
 `CRISP_FONT_NATIVE=1` on the Python and npm test commands to compare the examples with
-CrispBASIC. The Node tests compare the twenty-two Font examples byte for byte with the
+CrispBASIC. The Node tests compare the twenty-three Font examples byte for byte with the
 native VDU stream. Python tests check characters, rows and advances in both
 font formats. The Chromium test compares the pixels of the compiled triangle
 in WOFF2 with the same four rows rendered as plain text.
@@ -781,7 +800,7 @@ has a live glyph that serves as the program counter. Each loop depth has its own
 count. A false test advances to the instruction after ELSE or ENDIF. Each callable block runs up to 16 dispatches.
 The machine stops at an explicit END or an implicit final stop instruction.
 
-Six decimal digits store each register in ten's complement, with the
+Eight decimal digits store each register in ten's complement, with the
 highest digit reserved for sign extension. Mark filters isolate source
 and destination digits from interleaved registers. The font computes
 carries and borrows from low to high and checks the signed range after
@@ -802,10 +821,10 @@ is ordinary data.
 
 On `busy` or `wideBusy`, the runner appends the output bytes to a private buffer and
 passes the remaining glyphs back to HarfBuzz using the font's private-use
-character map. U+E000 reopens the default output queue.
+character map. U+F4000 reopens the default output queue.
 WIDE uses the private code point for `wideResume` to restore the head and
 output position. Each following code point
-encodes a glyph ID relative to U+E000. Registers, pending and completed
+encodes a glyph ID relative to U+F4000. Registers, pending and completed
 instructions, loop frames and queued print items all survive. The host
 keeps the glyph order intact, even when a batch ends between the two
 coordinates of a cursor move. These glyph IDs are local to the font build.

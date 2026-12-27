@@ -87,6 +87,12 @@ test('offline Run returns copyable text and clears stale results', async t => {
         assert.ok(actual.equals(await display.screenshot()), example + ' export should reproduce the editor screen');
         await display.evaluate(el => el.style.removeProperty('font-feature-settings'));
     }
+    await page.selectOption('#example', 'sequence');
+    await page.click('#run');
+    await page.waitForFunction(() => document.querySelector('#result').textContent.includes('274'));
+    assert.equal(await result.textContent(), '    1    2    4    7   13   24   44   81  149  274\n');
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /^WIDE:A=1↵MA=A↵A=2↵MB=A/);
     await page.selectOption('#example', 'balance');
     assert.match(await page.locator('#limits').textContent(), /WIDE.*2048/);
     await page.click('#run');

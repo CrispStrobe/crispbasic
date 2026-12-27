@@ -7,6 +7,7 @@ import {isWide} from './wide.mjs';
 import {createExecution, createRunner} from './runner.mjs';
 import font from '../../.build/basic-type/CrispBASICFont.ttf';
 import target from './target.json' with {type: 'json'};
+import sequence from './examples/sequence.bas';
 import sets from './examples/sets.bas';
 import change from './examples/change.bas';
 import switches from './examples/switches.bas';
@@ -31,7 +32,7 @@ import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, sets, change, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
+const examples = {total, sequence, sets, change, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');

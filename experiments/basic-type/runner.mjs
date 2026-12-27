@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileLinear} from './linear.mjs';
+import {compileRecurrences} from './recurrences.mjs';
+import {compileSequences} from './sequences.mjs';
 import {compileIndexedSearch} from './indexed-search.mjs';
 import {compileMembership} from './membership.mjs';
 import {compilePower} from './power.mjs';
@@ -35,7 +38,8 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
             const fused = compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
-                compileMembership(parsed, filename);
+                compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
+                compileRecurrences(parsed, filename) ?? compileSequences(parsed, filename);
             if (fused) return {...fused, filename, needsScreen: false};
         }
         const booleanLayout = !isWide(source) && booleanFields(parsed.main, parsed.parser.definitions, columns);

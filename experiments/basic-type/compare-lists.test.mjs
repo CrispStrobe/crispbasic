@@ -9,9 +9,9 @@ const compile = source => compileLists(parseCompilerSource(source), 'fixture.bas
 
 function comparison(final = '<') {
     return `DIM cold(1), hot(1), longer(2)
-cold()=-99999,20
-hot()=99999,-20
-longer()=-99999,20,3
+cold()=-9999999,20
+hot()=9999999,-20
+longer()=-9999999,20,3
 IF FNbefore(cold(),hot()) PRINT "first" ELSE PRINT "second"
 IF FNbefore(cold(),longer()) THEN
   PRINT "prefix"
@@ -36,9 +36,9 @@ IF y(at%)<x(at%) THEN =${final === '<' ? 'FALSE' : 'TRUE'}
 test('font compares signed lists, retains the first difference and checks prefix length', () => {
     const result = compile(comparison());
     assert.equal(result?.wide, true);
-    assert.match(result.program, /B=-50000↵C=49999↵B=B-C↵IF A=0 THEN↵A=B/);
+    assert.match(result.program, /B=-5000000↵C=4999999↵B=B-C↵IF A=0 THEN↵A=B/);
     assert.equal(render(result.program), 'first\r\nprefix\r\n0\r\n0\r\n');
-    const changed = result.program.replace('B=-50000', 'B=50000');
+    const changed = result.program.replace('B=-5000000', 'B=5000000');
     assert.equal(render(changed), 'second\r\nprefix\r\n0\r\n0\r\n');
 });
 

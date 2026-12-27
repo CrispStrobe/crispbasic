@@ -374,7 +374,7 @@ def build():
     for gid, name in enumerate(glyphs):
         if (name.startswith(("p", "d", "r", "q", "count", "limit", "op", "lit"))
                 or name in {"anchor", "wideEol", "wideDead", "wideFrame", "wideInner", "wideResume"}):
-            assert 0xE000 <= base + gid <= 0xF8FF
+            assert 0xF4000 <= base + gid <= 0xFFFFD
             cmap[base + gid] = name
     cmap.update(membership.generate(glyph, define, lookup))
     cmap.update(switches.generate(glyph, define, lookup))

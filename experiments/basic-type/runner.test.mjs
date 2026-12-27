@@ -11,6 +11,7 @@ const font = readFileSync(join(root, '.build/basic-type/CrispBASICFont.ttf'));
 const run = createRunner(font);
 const vdu = createRunner(font, {vdu: true});
 const fixtures = {
+    sequence: '    1    2    4    7   13   24   44   81  149  274\n',
     sets: 'Warm: red/gold\nCool: green/blue\nTogether: red/green/blue/gold\nNo overlap\n',
     change: '27: TTF..\n14: T....\n',
     switches: 'Lamp 2\nLamp 3\nLamp 4\nLamp 8\nLamp 9\nLamp 10\n',
@@ -191,9 +192,9 @@ PRINT ;A`;
     assert.equal(run(source), '-1\n50000\n99998\n-1\n');
     assert.equal(run('REM WIDE\nPRINT ;2300-5000'), '-2700\n');
     assert.equal(run('REM WIDE\nA=-1\nB=2\nA=B-A\nPRINT ;A'), '3\n');
-    assert.throws(() => run('REM WIDE\nA=99999\nA=A+1'), /:3: WIDE arithmetic/);
-    assert.throws(() => run('REM WIDE\nA=-99999\nA=A-1'), /:3: WIDE arithmetic/);
-    assert.throws(() => run('REM WIDE\nA=100000'), /up to 99999/);
+    assert.throws(() => run('REM WIDE\nA=9999999\nA=A+1'), /:3: WIDE arithmetic/);
+    assert.throws(() => run('REM WIDE\nA=-9999999\nA=A-1'), /:3: WIDE arithmetic/);
+    assert.throws(() => run('REM WIDE\nA=10000000'), /up to 9999999/);
     assert.equal(run('REM WIDE\nPRINT "text"'), 'text\n');
 });
 
@@ -214,7 +215,7 @@ test('wide compiler emits arithmetic instructions and the font fuses the counted
     const one = createRunner(font, {batchLimit: 1});
     assert.equal(one(source), '-2500\n10001\n');
     assert.equal(one(source.replace('+1', '-1')), '-22500\n10001\n');
-    assert.throws(() => one(source.replace('-12500', '95000')), /:4: WIDE arithmetic/);
+    assert.throws(() => one(source.replace('-12500', '9995000')), /:4: WIDE arithmetic/);
 });
 
 test('WIDE selects paths by signed comparison and resumes inside both loops', () => {
@@ -224,7 +225,7 @@ test('WIDE selects paths by signed comparison and resumes inside both loops', ()
     assert.equal(run('REM WIDE\nA=5\nIF A>3 PRINT "yes" ELSE PRINT "no"'), 'yes\n');
     assert.throws(() => run('REM WIDE\nIF 1 THEN\nIF 1 PRINT "x"\nENDIF'), /active IF/);
     assert.throws(() => run('REM WIDE\nIF 0 THEN A=8\nPRINT ;A'), /before use/);
-    assert.throws(() => run('REM WIDE\nPRINT "test"\nA=99999\nA=A+1'), /:4: WIDE arithmetic/);
+    assert.throws(() => run('REM WIDE\nPRINT "test"\nA=9999999\nA=A+1'), /:4: WIDE arithmetic/);
 });
 
 test('literal tables, guarded lookup, reductions and zero-based products', () => {

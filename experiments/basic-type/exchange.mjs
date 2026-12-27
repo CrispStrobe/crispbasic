@@ -344,9 +344,72 @@ function inlinePairs(source, name, size) {
     if (schedule(source) && comparisons) return pairs;
 }
 
+// The pivot and its successor are selected in the font. Each transition
+// includes only potential comparisons, independent of the current values.
+function permutations(outer, definitions, table, size) {
+    if (definitions.length !== 2 || outer.kind !== 'for' || !scalarName(outer.variable) ||
+        integer(outer.start) !== 1 || integer(outer.step) !== 1) return;
+    const rows = integer(outer.end);
+    if (!(rows >= 1 && rows <= 32)) return;
+    const [show, newline, next, ...extra] = executable(outer.body);
+    const counter = scalarName(show?.variable);
+    if (extra.length || !counter || counter === outer.variable.name ||
+        !match(show, loop(variable(counter), zero, dimensionOf(table),
+            {kind: 'print', items: [{kind: 'value', value: element(table, variable(counter))}, {kind: 'semicolon'}]})) ||
+        !match(newline, {kind: 'print', items: []}) || next?.kind !== 'procedure' ||
+        !match(next, call(next.name, ref(table)))) return;
+    const step = definitions.find(d => d.name === next.name), flip = definitions.find(d => d !== step);
+    const params = procedureParams(step, 1, table);
+    if (!params || !flip?.name.startsWith('PROC') || flip.params.length !== 3 ||
+        flip.params.some(v => v.returnParameter || v.struct)) return;
+    const [a] = params, [arg, start, stop] = flip.params;
+    const b = arrayName(arg), lo = scalarName(start), hi = scalarName(stop);
+    if (!arg.array || !b || !lo || !hi || new Set([b, lo, hi]).size !== 3 || suffix(b) !== suffix(a)) return;
+    const first = variable(lo), last = variable(hi);
+    const repeat = (condition, ...actions) => ({kind: 'while', condition, body: statements(...actions)});
+    if (!match(flip.body, statements(repeat(binary('<', first, last),
+        swap(element(b, first), element(b, last)), assign(first, one, '+='), assign(last, one, '-='))))) return;
+    const actions = executable(step.body);
+    const local = actions.shift();
+    const names = [0, 2, 4].map(i => scalarName(actions[i]?.variable));
+    if (local?.kind !== 'local' || names.includes(undefined) || new Set([a, ...names]).size !== 4) return;
+    const declared = local.variables.map(scalarName);
+    if (declared.includes(undefined) || declared.includes(a) || new Set(declared).size !== declared.length ||
+        !names.every(n => declared.includes(n))) return;
+    const [end, pivot, candidate] = names.map(variable);
+    const value = element(a, pivot), after = binary('+', pivot, one);
+    const reverse = from => call(flip.name, ref(a), from, end);
+    if (!match(actions, statements(assign(end, dimensionOf(a)), branch(binary('<', end, one), earlyReturn),
+        assign(pivot, lessOne(end)), repeat(binary('>=', value, element(a, after)),
+            assign(pivot, one, '-='), branch(binary('<', pivot, zero), reverse(zero), earlyReturn)),
+        assign(candidate, end), repeat(binary('<=', element(a, candidate), value), assign(candidate, one, '-=')),
+        swap(value, element(a, candidate)), reverse(after)))) return;
+
+    const pairs = [];
+    function reverseSuffix(from, guard) {
+        for (let left = from, right = size - 1; left < right; left++, right--)
+            pairs.push({action: 'force', left, right, guard});
+    }
+    const none = 19;
+    for (let row = 1; row < rows; row++) {
+        pairs.push({action: 'print'}, {set: none});
+        for (let i = size - 2; i >= 0; i--)
+            pairs.push({action: 'probe', left: i + 1, right: i, guard: none, target: i});
+        for (let i = 0; i < size - 1; i++) {
+            // Moving to the second bank of cursor states on the first
+            // successful swap prevents any earlier successor from winning.
+            for (let j = size - 1; j > i; j--)
+                pairs.push({action: 'follow', left: j, right: i, guard: i, target: i + 10});
+            reverseSuffix(i + 1, i + 10);
+        }
+        reverseSuffix(0, none);
+    }
+    if (pairs.length + (rows-1)*size + size + 2 <= 512) return pairs;
+}
+
 export function compileExchange(parsed) {
     const main = executable(parsed?.main), definitions = parsed?.parser?.definitions;
-    if (main.length < 6 || !Array.isArray(definitions) || definitions.length > 3) return;
+    if ((main.length !== 4 && main.length < 6) || !Array.isArray(definitions) || definitions.length > 3) return;
     const [dim, initial] = main, [display, newline, end] = main.slice(-3);
     const sorts = main.slice(2, -3);
     const table = dim.variables?.[0], name = table?.name;
@@ -356,6 +419,12 @@ export function compileExchange(parsed) {
     if (initial.kind !== 'array-assign' || arrayName(initial.variable) !== name || initial.values.length !== size) return;
     const values = initial.values.map(integer);
     if (values.some(n => !(n >= -999 && n <= 999))) return;
+    if (main.length === 4) {
+        if (end.kind !== 'end') return;
+        const pairs = permutations(main[2], definitions, name, size);
+        if (pairs) return {values, pairs};
+        return;
+    }
     const counter = scalarName(display.variable);
     const query = {kind: 'array-query', variable: {kind: 'variable', name, indices: []}, axis: one};
     if (!counter || ![number(dimension), query].some(bound => match(display, loop(variable(counter), zero, bound,
