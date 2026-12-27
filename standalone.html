@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrispBASIC Font · Standalone</title>
+<style>
+@font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
+body { margin: 0; background: #e8ebdf; color: #182b26; font: 17px/1.5 system-ui, sans-serif }
+main { width: min(840px, 90%); margin: 6vh auto }
+h1 { margin: 0 0 .45em; font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em }
+h1 span { font-weight: 400 }
+h1::before { content: ''; display: inline-block; height: .72em; width: .3em; margin-right: .25em;
+  background: linear-gradient(#e5572e 30%,transparent 30% 35%,#e99729 35% 65%,transparent 65% 70%,#2b8a64 70%) }
+code, kbd { font: bold 16px Menlo, Consolas, monospace }
+kbd { border: 1px solid #acb6a8; border-radius: 4px; padding: 1px 5px }
+section { margin: 24px 0; border: 2px solid #163029; border-radius: 10px; overflow: hidden;
+  background: #112823; color: #d7eddb; box-shadow: 0 4px #163029 }
+header { padding: 12px 20px; font: bold 14px Menlo, Consolas, monospace; border-bottom: 1px solid #ccffcc30 }
+header::before { content: 'OUTPUT  ·  Click to edit' }
+section:focus-within header::before { content: 'SOURCE  ·  Press Tab to run' }
+pre { margin: 0; padding: 20px; min-height: 640px; overflow: auto; white-space: pre; letter-spacing: 0;
+  font: 20px/1 "CrispBASIC Font", monospace; font-feature-settings: "calt" 1, "kern" 1; color: #91ffad; cursor: text }
+pre:focus { background: #fffdf3; color: #173a30; font: 17px/1.6 Menlo, Consolas, monospace;
+  outline: 2px solid #e99729; outline-offset: -2px }
+</style>
+<main>
+<h1>CrispBASIC<span> Font</span></h1>
+<p>This font runs BASIC during text layout. Click the screen to edit the program. Change <code>TO 4</code> to <code>TO 6</code>
+and press <kbd>Tab</kbd> or click outside the screen to see the new running totals.</p>
+<section>
+<header></header>
+<pre contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Encoded BASIC program">S=0↵FOR I=1 TO 4↵S=S+I↵PRINT ;S↵NEXT I</pre>
+</section>
+<p>Use a colon <code>:</code> between statements. For a new BASIC line, copy
+<code>↵</code>, <code>␤</code>, <code>␊</code> or <code>⏎</code>.
+Keep the program on one physical line. Reload to reset.</p>
+<p>Copying the screen gives you the source.
+Use the <a href="run.html">offline runner</a> to copy the results.</p>
+<p>Print A through Z from character codes. Change 65 and 90 to 97 and 122 for lowercase.</p>
+<code>FOR I=65 TO 90:PRINT CHR$I;:NEXT I</code>
+<p>Build a string in a loop and print its length. Change 5 to 9 to add four more letters.</p>
+<code>A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)</code>
+<p>Try a 240-step program by pasting this line into the screen. It prints 119.</p>
+<code>FOR I=1 TO 119:A=I:NEXT I:PRINT ;A</code>
+<p>For signed arithmetic, paste this line. The font combines the 10,000 increments
+into one addition and prints −2500 and 10001.</p>
+<code>WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I</code>
+<p>This one tests a signed balance, then prints a label and the number on one line.</p>
+<code>WIDE:A=-325:IF A&lt;0 THEN:PRINT "Owed: ";:PRINT ;A:ELSE:PRINT "Paid":ENDIF</code>
+</main>
+</html>
