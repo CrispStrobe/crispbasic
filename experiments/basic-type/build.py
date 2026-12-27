@@ -1,5 +1,6 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
+import desktop as document
 import membership
 import switches
 import exchange
@@ -16,6 +17,7 @@ from fontTools.otlLib.builder import buildLigatureSubstSubtable
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from letters import draw
 
+DESKTOP = False
 DEST = Path(__file__).resolve().parents[2] / ".build" / "basic-type"
 TARGET = json.loads(Path(__file__).with_name("target.json").read_text())
 N, TICKS = TARGET["maxValue"] + 1, TARGET["steps"]
@@ -53,18 +55,28 @@ def define(name, seq):
 
 
 def lookup(name, rules, visible=None, phase="prepare"):
+    if DESKTOP and name in ("wideFuse", "equality", "stringTokens", "targets", "requireDigits",
+                             "bitPrint", "memberWriteWord", "memberSeparatorCut"):
+        # Earlier passes retire spaces and other tokens by replacing them
+        # with an inert mark. Preserve adjacency across those slots.
+        visible = [m for m in marks if m != "erased"]
     flags = ""
     if visible:
         flags = f"lookupflag UseMarkFilteringSet {group(visible)};"
     emit(f"lookup {name} useExtension {{ {flags}")
-    code.extend(rules)
+    code.extend(rule.replace("by NULL;", "by erased;") if DESKTOP else rule for rule in rules)
     emit(f"}} {name};")
     if phase:
         phases.append((phase, name))
 
 
 def tick(name, rules, visible=None):
-    lookup(name, rules, visible, "step")
+    if DESKTOP and name in ("skip", "coordinates", "position", "printing"):
+        # Keep complex dispatch tables out of the repeated validation path.
+        lookup(name + "Body", rules, visible, None)
+        lookup(name, [f"sub {group(visible)}' lookup {name}Body;"], visible, "step")
+    else:
+        lookup(name, rules, visible, "step")
 
 
 def src(c):
@@ -78,13 +90,16 @@ def spell(word):
 def lexer():
     chars = [glyph(f"u{i}", chr(i)) for i in ASCII] + [glyph(f"u{BREAK}", ":")]
     define("chars", chars)
+    if DESKTOP:
+        chars.extend(glyph(f"u{i}", c) for i, c in document.EXTRA.items())
+    define("inputLine", chars)
     glyph("boot")
     glyph("eof")
     # Anchor both ends before folding characters into tokens.
     lookup("openLine", [f"sub {c} by boot {c};" for c in chars], phase=None)
-    lookup("startLine", ["ignore sub @chars @chars';", "sub @chars' lookup openLine;"])
+    lookup("startLine", ["ignore sub @inputLine @inputLine';", "sub @inputLine' lookup openLine;"])
     lookup("endLine", [f"sub {c} by {c} eof;" for c in chars], phase=None)
-    lookup("lastChar", ["ignore sub @chars' @chars;", "sub @chars' lookup endLine;"])
+    lookup("lastChar", ["ignore sub @inputLine' @inputLine;", "sub @inputLine' lookup endLine;"])
 
     wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])))
     # If the shaper gives up before cleanup, leave a visible diagnostic
@@ -97,7 +112,10 @@ def lexer():
     define("quoted", quoted)
     define("commentable", ["@charsASCII", "@quoted", "quoteStart", "@pending"])
     define("inside", ["quoteStart"] + [q for q in quoted if q != "quoteEnd"])
-    lookup("quotes", ["sub @inside @charsASCII' by @quoted;", "sub u34' by quoteStart;"])
+    if DESKTOP:
+        document.quotes(glyph, define, lookup, group, ASCII)
+    else:
+        lookup("quotes", ["sub @inside @charsASCII' by @quoted;", "sub u34' by quoteStart;"])
     words = {"PRINT": "Print", "FOR": "For", "NEXT": "Next", "TO": "To",
              "CLS": "Cls", "CHR$": "Chr", "TAB": "Tab", "LET": "Let", "REM": "Rem", "END": "End",
              "IF": "If", "THEN": "Then", "ELSE": "Else", "ENDIF": "Endif",
@@ -117,7 +135,11 @@ def lexer():
     raw.update({src(k): v for k, v in COMPARISONS.items() if len(k) == 1})
     raw.update({"u58": "Eol", f"u{BREAK}": "Eol", "eof": "Eol",
                 "u44": "Comma", "u43": "Plus", "u45": "Minus", "u42": "Times", "u59": "Semi"})
+    if DESKTOP:
+        raw.update({"u40": "Open", "u41": "Close"})
     lookup("tokens", [f"sub {c} by p{raw.get(c, 'Bad')};" for c in chars + ["eof"]])
+    if DESKTOP:
+        document.parentheses(define, lookup, N)
     string_bank.memory(glyph, define, lookup, ASCII)
     registers = "tail " + " ".join(f"r{v}0" for v in VARS)
     lookup("memory", [f"sub boot by {registers};",
@@ -187,6 +209,8 @@ def machine():
               + list(COMPARISONS.values())
               + "Cls Chr Tab Comma If Then Else Endif Print For Next To Let Rem End Eol Plus Minus Times Semi Bad".split()
               + string_bank.TOKENS)
+    if DESKTOP:
+        tokens += ["Open", "Close"]
     for prefix, cls in [("p", "pending"), ("d", "done"), ("w", "work")]:
         define(cls, [glyph(prefix + t) for t in tokens])
     define("values", ["w" + v for v in values])
@@ -241,12 +265,14 @@ def machine():
     tick("readVariables", [f"sub w{v}' lookup read{v};" for v in VARS]
          + ["sub wStrLen' lookup stringLength;"])
 
-    # Reserve two extension lookups. Populate their subtables in bulk
-    # after feature compilation to avoid quadratic parsing of 65k rules.
-    for name, op in [("multiply", "Times"), ("sum", "Plus")]:
-        lookup(name, [f"sub wV0 w{op} wV0 by wV0;"], ["@work"], "math")
-        tick("apply"+name, [f"sub @values' lookup {name};"], ["@work"])
-    tick("moreSum", ["sub @values' lookup sum;"], ["@work"])
+    if DESKTOP:
+        document.arithmetic(glyph, define, lookup, group, N)
+    else:
+        # Fill the two large extension lookups after feature compilation.
+        for name, op in [("multiply", "Times"), ("sum", "Plus")]:
+            lookup(name, [f"sub wV0 w{op} wV0 by wV0;"], ["@work"], "math")
+            tick("apply"+name, [f"sub @values' lookup {name};"], ["@work"])
+        tick("moreSum", ["sub @values' lookup sum;"], ["@work"])
 
     loops()
     branches()
@@ -299,12 +325,17 @@ def machine():
                      "sub strBlank by NULL;",
                      "sub wEol by NULL;"])
     tick("errors", ["sub @work by fail;", "sub finished by fail;"])
+    if DESKTOP:
+        # Keep the scratch space bounded even when NEXT rewinds a loop.
+        tick("collect", ["sub " + "erased " * i + "by erased;" for i in range(12, 1, -1)], ["erased"])
     # The tail consumes one queue item and moves right of the emitted cell.
-    lookup("dequeue", [f"sub tail q{t} by send{t};" for t in printable], ["tail", "@queue"], phase=None)
-    lookup("append", [f"sub send{t} by paper{t} tail;" for t in printable], phase=None)
+    output = "output" if DESKTOP else None
+    lookup("dequeue", [f"sub tail q{t} by send{t};" for t in printable], ["tail", "@queue"], phase=output)
+    lookup("append", [f"sub send{t} by paper{t} tail;" for t in printable], phase=output)
     # Both operations start at the tail position. One contextual lookup
     # can perform them in order and share both tables across all steps.
-    lookup("emitCell", ["sub tail' lookup dequeue lookup append;"], phase="output")
+    if not DESKTOP:
+        lookup("emitCell", ["sub tail' lookup dequeue lookup append;"], phase="output")
 
 
 def display():
@@ -361,13 +392,20 @@ def arithmetic(lookup, ops):
     lookup.SubTableCount = len(lookup.SubTable)
 
 
-def build():
+def build(*, desktop=False):
+    global DESKTOP
+    DESKTOP = desktop
+    if DESKTOP:
+        emit("languagesystem DFLT dflt; languagesystem latn dflt;")
+        glyph("erased")
     machine()
     # Reserve private-use characters for a suspended execution. Code point
     # stateBase reintroduces the output tail. Following code points encode
     # machine glyph IDs directly, preserving loop frames and queued output.
     base = TARGET["stateBase"]
     cmap = {i: f"u{i}" for i in ASCII+[BREAK]}
+    if DESKTOP:
+        cmap.update({i: f"u{i}" for i in document.EXTRA})
     # Printable line symbols share the newline token, including after REM.
     cmap.update({ord(c): f"u{BREAK}" for c in TARGET["lineAliases"]})
     cmap[base] = "tail"
@@ -398,9 +436,16 @@ def build():
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
-    fb.setupNameTable(dict(familyName="CrispBASIC Font", styleName="Regular",
-                           fullName="CrispBASIC Font Regular", psName="CrispBASICFont-Regular",
-                           description="Run small BASIC programs with OpenType contextual alternates."))
+    if DESKTOP:
+        fb.font['head'].fontRevision = 1.2
+        fb.setupNameTable(dict(familyName=document.FAMILY, styleName="Regular",
+                               version="Version 1.200", uniqueFontIdentifier="CrispBASIC Font Desktop 1.200",
+                               fullName=document.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
+                               description="Run BASIC programs during document layout."))
+    else:
+        fb.setupNameTable(dict(familyName="CrispBASIC Font", styleName="Regular",
+                               fullName="CrispBASIC Font Regular", psName="CrispBASICFont-Regular",
+                               description="Run small BASIC programs with OpenType contextual alternates."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     fb.setupPost()
     font = fb.font
@@ -409,52 +454,67 @@ def build():
     features = {r.FeatureTag: r.Feature.LookupListIndex for r in table.FeatureList.FeatureRecord}
     # Shapers run a lookup once per feature, even if its index occurs twice.
     # Give each tick fresh indices, sharing the underlying subtable bytes.
-    step = features["tick"] + features["send"] * 4
+    # Direct desktop dequeues move exactly one cell each. Reserve a fifth
+    # cell so five-character literals complete within a statement tick.
+    step = features["tick"] + features["send"] * (5 if DESKTOP else 4)
+    if DESKTOP:
+        # Evaluate flat parenthesized literal groups before execution and
+        # evaluate statement expressions after reading the registers.
+        def insert_after(phase, name, passes):
+            i = [n for p, n in phases if p == phase].index(name) + 1
+            passes[i:i] = features["math"]
+        insert_after("prepare", "openGroups", features["prep"])
+        insert_after("step", "readVariables", step)
     assert TICKS <= STANDALONE and TICKS % 16 == TARGET["wideSteps"] % 16 == 0
     initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
     sequence = prep + step * STANDALONE + features["show"]
     lookups = table.LookupList.Lookup
-    multiply, add = features["math"]
-    arithmetic(lookups[multiply], [("Times", int.__mul__)])
-    arithmetic(lookups[add], [("Plus", int.__add__), ("Minus", int.__sub__)])
+    if not DESKTOP:
+        multiply, add = features["math"]
+        arithmetic(lookups[multiply], [("Times", int.__mul__)])
+        arithmetic(lookups[add], [("Plus", int.__add__), ("Minus", int.__sub__)])
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
-    # Reserve lightweight entries. Serializing the full arithmetic tables
-    # once per tick would require hundreds of MB of intermediate objects.
-    small = next(item for item in lookups
-                 if item.LookupType == 7 and item.SubTable[0].ExtensionLookupType == 1
-                 and len(item.SubTable[0].ExtSubTable.mapping) == 1)
-    lookups.extend([small] * len(sequence))
-    table.LookupList.LookupCount = len(lookups)
     record, runner = table.FeatureList.FeatureRecord[:2]
-    record.FeatureTag = "calt"
+    record.FeatureTag = "rlig" if DESKTOP else "calt"
     record.Feature.LookupListIndex = indices
     record.Feature.LookupCount = len(indices)
-    # The runner yields sooner for Stop and progress updates. It shares
-    # the first batch and the display lookups except for the ERR/LIMIT text.
-    wide_end = len(prep) - len(features["wend"])
-    prefix = (indices[:len(initial) + TICKS // 16]
-              + indices[wide_end:len(prep) + len(step) * TICKS])
-    display_indices = indices[-len(features["show"]):]
-    runner.FeatureTag = "grun"
-    runner.Feature.LookupListIndex = prefix + display_indices[:1] + display_indices[2:]
-    runner.Feature.LookupCount = len(runner.Feature.LookupListIndex)
-    table.FeatureList.FeatureRecord = [record, runner]
-    table.FeatureList.FeatureCount = 2
-    lang = table.ScriptList.ScriptRecord[0].Script.DefaultLangSys
-    lang.FeatureIndex, lang.FeatureCount = [0, 1], 2
-    # LookupList entries are 16-bit offsets from the same origin. Point
-    # each reserved entry at the already-serialized lookup for that pass.
-    data = bytearray(font.getTableData("GSUB"))
-    start = unpack_from(">H", data, 8)[0] + 2
-    for target, original in zip(indices, sequence):
-        a, b = start + 2*target, start + 2*original
-        data[a:a+2] = data[b:b+2]
+    if DESKTOP:
+        data = document.serialize(font, table, record, sequence)
+    else:
+        # Reserve lightweight entries. Serializing the full arithmetic tables
+        # once per tick would require hundreds of MB of intermediate objects.
+        small = next(item for item in lookups
+                     if item.LookupType == 7 and item.SubTable[0].ExtensionLookupType == 1
+                     and len(item.SubTable[0].ExtSubTable.mapping) == 1)
+        lookups.extend([small] * len(sequence))
+        table.LookupList.LookupCount = len(lookups)
+        # The runner yields sooner for Stop and progress updates. It shares
+        # the first batch and the display lookups except for the ERR/LIMIT text.
+        wide_end = len(prep) - len(features["wend"])
+        prefix = (indices[:len(initial) + TICKS // 16]
+                  + indices[wide_end:len(prep) + len(step) * TICKS])
+        display_indices = indices[-len(features["show"]):]
+        runner.FeatureTag = "grun"
+        runner.Feature.LookupListIndex = prefix + display_indices[:1] + display_indices[2:]
+        runner.Feature.LookupCount = len(runner.Feature.LookupListIndex)
+        table.FeatureList.FeatureRecord = [record, runner]
+        table.FeatureList.FeatureCount = 2
+        lang = table.ScriptList.ScriptRecord[0].Script.DefaultLangSys
+        lang.FeatureIndex, lang.FeatureCount = [0, 1], 2
+        data = bytearray(font.getTableData("GSUB"))
+        start = unpack_from(">H", data, 8)[0] + 2
+        for target, original in zip(indices, sequence):
+            a, b = start + 2*target, start + 2*original
+            data[a:a+2] = data[b:b+2]
     font["GSUB"] = DefaultTable("GSUB")
     font["GSUB"].data = bytes(data)
     DEST.mkdir(parents=True, exist_ok=True)
     print(f"{len(glyphs)} glyphs, {len(indices)} passes", flush=True)
+    if DESKTOP:
+        font.save(DEST / "CrispBASICFont-Desktop.ttf")
+        return
     font.save(DEST / "CrispBASICFont.ttf")
     font.flavor = "woff2"
     font.save(DEST / "CrispBASICFont.woff2")

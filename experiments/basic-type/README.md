@@ -43,7 +43,8 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 ## Use CrispBASIC Font in a document
 
 1. Install [CrispBASICFont-Desktop.ttf](https://crispbasic-font.vercel.app/CrispBASICFont-Desktop.ttf)
-   and reopen your document editor.
+   and fully quit and reopen your document editor. If the first line still
+   shows source, check the selected family and restart the editor once more.
 2. Open the [worksheet](https://crispbasic-font.vercel.app/CrispBASIC-Worksheet.docx).
    The first green line should display **42**.
 3. On the empty green line type `PRINT;9*8`, press Return and type `PRINT;2+3*4`.
@@ -78,7 +79,9 @@ font to a single selected line. These expressions run during text layout.
 | Source | Display |
 | --- | --- |
 | `PRINT;6*7` | `42` |
-| `PRINT;12+30` | `42` |
+| `PRINT;12*12` | `144` |
+| `X=12:Y=13:PRINT;X*Y` | `156` |
+| `FOR I=1 TO 9:S=S+I:NEXT:PRINT;S` | `45` |
 | `PRINT;2+3*4` | `14` |
 | `A=8:B=5:PRINT;A*B` | `40` |
 | `FOR I=1 TO 5:PRINT;I;:NEXT I` | `12345` |
@@ -87,13 +90,28 @@ font to a single selected line. These expressions run during text layout.
 | `print “MixEd  text”` | `MixEd  text` |
 | `for i = 3 to 7 : print ; i ; : next i` | `34567` |
 
-The [desktop profile](desktop.py) uses the required ligatures feature (`rlig`).
-It supports short expressions with `+`, `-` and `*` whose operands and
-intermediate values stay within 0–99. Assign one digit each to A and B.
-Counting loops use the form above with ascending single-digit bounds.
+The [desktop profile](desktop.py) and the [browser font](build.py) share
+the same BASIC machine. The desktop font starts automatically through
+required ligatures (`rlig`). It can execute 240 statement steps per
+paragraph with ten registers (`A B C I J N S T X Y`), byte arithmetic
+(0–255), conditions, nested loops and text output. Use a colon between
+statements. Pressing Return starts a fresh program. Each extra output row
+needs a blank line of space below the paragraph.
 
-The browser version uses contextual alternates for longer programs
-and runs the instructions exported by **Copy for font**.
+Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
+displays **119**. To avoid a pause on each edit, type in a regular font
+and apply CrispBASIC Font to the whole selection when ready.
+
+In a desktop editor on macOS we verified this loop, expressions, register
+assignments, a conditional, quoted text and two rows of output. The
+`WIDE` instructions and `A$` string operations can produce blank output,
+`LIMIT` or `ERR` in this editor. For these cases run the original BASIC
+source through **Run Selection**, or use the browser for compiled instructions.
+The desktop TTF separately matched the 44 compiled standalone corpus
+outputs in HarfBuzz. That count measures the font with this shaper.
+
+The browser uses contextual alternates and also exposes a separate
+feature for pausing and resuming execution in the editor.
 
 ## Try the standalone font
 

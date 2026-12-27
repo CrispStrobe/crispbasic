@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from build import BREAK, DEST, TARGET
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGE = (DEST / "index.html").read_text()
+PAGE = Path(__file__).with_name("index.html").read_text()
 TOTAL = re.search(r"<textarea[^>]*>(.*?)</textarea>", PAGE, re.S)[1]
 SQUARES, FIB, HELLO = re.findall(r"`([^`]+)`", PAGE)
 CASES = [
@@ -43,11 +43,7 @@ def load_font(ext):
     return hb.Font(hb.Face(data.getvalue()))
 
 
-class FontTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.fonts = [load_font(ext) for ext in ("ttf", "woff2")]
-
+class StandaloneCases:
     def shape(self, font, program):
         buffer = hb.Buffer()
         buffer.add_str(program.replace("\n", chr(BREAK)))
@@ -71,12 +67,6 @@ class FontTest(unittest.TestCase):
             else:
                 self.assertEqual(pos.x_advance, 0, name)
         return result
-
-    def test_family(self):
-        for suffix in ("ttf", "woff2"):
-            with TTFont(DEST / ("CrispBASICFont." + suffix)) as font:
-                self.assertEqual(font["name"].getBestFamilyName(), "CrispBASIC Font")
-                self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Regular")
 
     def test_computed_characters(self):
         for font in self.fonts:
@@ -164,6 +154,18 @@ class FontTest(unittest.TestCase):
             ]:
                 with self.subTest(program=program):
                     self.assertEqual(self.shape(font, 'WIDE:' + program), text)
+
+
+class FontTest(StandaloneCases, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fonts = [load_font(ext) for ext in ("ttf", "woff2")]
+
+    def test_family(self):
+        for suffix in ("ttf", "woff2"):
+            with TTFont(DEST / ("CrispBASICFont." + suffix)) as font:
+                self.assertEqual(font["name"].getBestFamilyName(), "CrispBASIC Font")
+                self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Regular")
 
     def test_continuation(self):
         base = TARGET["stateBase"]

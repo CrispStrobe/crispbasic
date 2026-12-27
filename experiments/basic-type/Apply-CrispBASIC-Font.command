@@ -18,7 +18,7 @@ end run
 on checkSelection(sourceLine)
     if sourceLine ends with return and (length of sourceLine) > 1 then set sourceLine to text 1 thru -2 of sourceLine
     if sourceLine contains return or sourceLine contains linefeed or sourceLine contains (character id 11) then error "Select only one BASIC line."
-    ignoring case, white space
-        if not (sourceLine starts with "PRINT" or sourceLine starts with "FORI=" or sourceLine starts with "A=" or sourceLine starts with "B=") then error "Select one complete BASIC line, such as PRINT;6*7."
+    ignoring white space
+        if sourceLine is "" then error "Select a BASIC program first."
     end ignoring
 end checkSelection

@@ -9,8 +9,8 @@ R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 TYPES = 'http://schemas.openxmlformats.org/package/2006/content-types'
 RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 FAMILY = 'CrispBASIC Font'
-SAMPLES = ['PRINT;6*7', 'PRINT;12+30', 'PRINT;2+3*4',
-           'A=8:B=5:PRINT;A*B', 'FOR I=1 TO 5:PRINT;I;:NEXT I', 'PRINT "Hello BASIC"']
+SAMPLES = ['PRINT;6*7', 'PRINT;12*12', 'PRINT;2+3*4',
+           'X=12:Y=13:PRINT;X*Y', 'FOR I=1 TO 9:S=S+I:NEXT:PRINT;S', 'PRINT "Hello BASIC"']
 
 
 def paragraph(text, font='Arial', size=23, color='19382E', space=160, shaded=False):
@@ -23,7 +23,7 @@ def paragraph(text, font='Arial', size=23, color='19382E', space=160, shaded=Fal
 
 def sample():
     body = paragraph('CrispBASIC Font', size=48, space=180)
-    body += paragraph('One line of BASIC at a time', size=29, color='AB441B')
+    body += paragraph('One program per paragraph', size=29, color='AB441B')
     body += paragraph('Install CrispBASIC Font and reopen this document. Each green line contains the same '
                       'code as the line above it. The font draws the result.')
     for program in SAMPLES:
@@ -32,8 +32,8 @@ def sample():
     body += paragraph('Try your own calculation', size=28, color='AB441B')
     body += paragraph('Type PRINT;9*8 in a regular font on its own line. Select the characters and choose '
                       'CrispBASIC Font. To edit, switch back to a regular font. Copying gives you the source.')
-    body += paragraph('Use straight quotes. Keep each program in one paragraph with uniform formatting. '
-                      'This compact font supports small integer expressions, A and B, and short counting loops. '
+    body += paragraph('Keep each program in one paragraph with uniform formatting. '
+                      'Separate statements with a colon. Try changing the upper limit of the FOR loop. '
                       'Use run.html for multiline BASIC.', size=21)
     return body
 
@@ -46,9 +46,11 @@ def worksheet():
                       'type PRINT;9*8 and press Return. You should see 72 and another green line.')
     body += paragraph('Try PRINT;2+3*4 or A=8:B=5:PRINT;A*B. Each paragraph starts fresh. '
                       'Switch a line to a regular font to see the code again.')
-    for text in ('PRINT;6*7', ''):
-        body += (f'<w:p><w:pPr><w:pStyle w:val="BasicLine"/></w:pPr>'
-                 f'<w:r><w:t>{text}</w:t></w:r></w:p>')
+    # Resolve the family on a real run before inheriting it from the
+    # paragraph style. Style-only documents can silently use a fallback.
+    body += paragraph('PRINT;6*7', FAMILY, 36, '126046', shaded=True)
+    body += ('<w:p><w:pPr><w:pStyle w:val="BasicLine"/></w:pPr>'
+             '<w:r><w:t></w:t></w:r></w:p>')
     return body
 
 

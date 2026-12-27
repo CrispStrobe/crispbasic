@@ -13,8 +13,14 @@ In a document
 
 For a calculation in your own document, select one line and apply
 CrispBASIC Font. Switch back to a regular font to edit. See
-CrispBASIC-Examples.docx for six examples. The desktop font handles
-small expressions, quoted text and short counting loops.
+CrispBASIC-Examples.docx for six examples. Try this in one paragraph.
+
+FOR I=1 TO 9:S=S+I:NEXT:PRINT;S
+
+You should see 45. Change 9 to 10 and the answer becomes 55. Each
+paragraph starts a fresh program with up to 240 statement steps.
+Type in a regular font and apply the font to the complete program.
+Leave room below the paragraph if it prints several rows.
 
 Multiline programs on macOS
 ---------------------------

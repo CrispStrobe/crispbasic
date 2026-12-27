@@ -1,162 +1,96 @@
-"""A compact desktop OpenType profile with conventional short lookups."""
-from pathlib import Path
-from fontTools.fontBuilder import FontBuilder
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.otlLib.builder import buildLigatureSubstSubtable
-from letters import draw
+"""Desktop-specific rules for the shared BASIC OpenType machine."""
+from struct import pack, unpack_from
+from fontTools.ttLib.tables.otBase import OTTableWriter
 
-DEST = Path(__file__).resolve().parents[2] / '.build' / 'basic-type'
+FAMILY = 'CrispBASIC Font'
+EXTRA = {9: ' ', 160: ' ', **dict.fromkeys(range(0x2000, 0x200B), ' '), 0x202F: ' ',
+         0x2018: '`', 0x2019: "'", 0x201C: '"', 0x201D: '"'}
 
 
-def build(family='CrispBASIC Font', feature='rlig'):
-    shapes, metrics, code = {}, {}, ['languagesystem DFLT dflt;', 'languagesystem latn dflt;']
-    def glyph(name, text=''):
-        shapes[name] = draw(text)
-        # A leading narrow character (e.g. 1 in 15) must not pull the
-        # second digit to the left when both digits share an outline.
-        shapes[name].recalcBounds({})
-        metrics[name] = (600 * len(text), getattr(shapes[name], 'xMin', 0))
-        return name
+def quotes(glyph, define, lookup, group, ascii_codes):
+    # Recognise both quote styles before folding case or spaces. A straight
+    # quote inside a curly-quoted string (or vice versa) is literal data.
+    chars = ascii_codes + list(EXTRA)
+    rules = []
+    for prefix, end in [('straight', 34), ('curly', 8221)]:
+        glyph(prefix + 'Open')
+        define(prefix + 'Text', [glyph(prefix + str(i)) for i in chars if i != end])
+        escaped = group(prefix + str(i) if i != end else 'quoteEnd' for i in chars)
+        rules.append(f"sub [{prefix}Open @{prefix}Text] @inputText' by {escaped};")
+    define('inputText', [f'u{i}' for i in chars])
+    lookup('quotes', rules + ["sub u34' by straightOpen;", "sub u8220' by curlyOpen;"])
+    lookup('normalize', ['sub straightOpen by quoteStart;', 'sub curlyOpen by quoteStart;']
+           + [f'sub u{i} by u{i-32};' for i in range(97, 123)]
+           + [f'sub u{i} by u{ord(c)};' for i, c in EXTRA.items()]
+           + [f'sub {prefix}{i} by pQ{ord(EXTRA[i]) if i in EXTRA else i};'
+              for prefix, end in [('straight', 34), ('curly', 8221)] for i in chars if i != end])
 
-    def chars(text):
-        return ' '.join('u'+str(ord(c)) for c in text)
 
-    def group(name, entries):
-        code.append(f'@{name} = [{" ".join(entries)}];')
+def parentheses(define, lookup, n):
+    tokens = [f'V{i}' for i in range(n)] + ['Plus', 'Times', 'Minus']
+    define("literals", ["p" + t for t in tokens])
+    define("inner", ["w" + t for t in tokens])
+    scope = ["@pending", "@work"]
+    lookup("openGroups", ["sub [pOpen @inner] @literals' by @inner;"], scope)
+    lookup("closeGroups", [f"sub pOpen wV{i} pClose by pV{i};" for i in range(n)], scope)
 
-    def lookup(name, entries, *, ignore_space=True):
-        code.append(f'lookup {name} {{')
-        if ignore_space:
-            code.append('lookupflag IgnoreMarks;')
-        code.extend(entries)
-        code.append(f'}} {name};')
-        passes.append(name)
 
-    glyph('.notdef', '?')
-    spelling = {i: chr(i) for i in range(32, 127)}
-    extra_spaces = [9, 0xA0, *range(0x2000, 0x200B), 0x202F]
-    spelling.update(dict.fromkeys(extra_spaces, ' '))
-    spelling.update({0x2018: '\x60', 0x2019: "'", 0x201C: '"', 0x201D: '"'})
-    cmap = {i: glyph(f'u{i}', text) for i, text in spelling.items()}
-    passes = []
-    glyph('start', 'ERR')
-    glyph('closed')
-    glyph('loop')
-    glyph('blank')
-    group('inputText', cmap.values())
-    quote_rules = []
-    quote_modes = [('Straight', 'quote', 34, 34, 'q'), ('Curly', 'smartQuote', 0x201C, 0x201D, 's')]
-    for mode, marker, opening, closing, prefix in quote_modes:
-        glyph(marker)
-        escaped = [glyph(f'{prefix}{i}', text) if i != closing else 'closed' for i, text in spelling.items()]
-        group('body'+mode, [marker] + [g for g in escaped if g != 'closed'])
-        group('escaped'+mode, escaped)
-        quote_rules.append(f"sub @body{mode} @inputText' by @escaped{mode};")
-    quote_rules.extend(f"sub u{opening}' by {marker};" for _, marker, opening, _, _ in quote_modes)
-    lookup('quotes', quote_rules, ignore_space=False)
-    group('lowercase', [f'u{i}' for i in range(97, 123)])
-    group('uppercase', [f'u{i}' for i in range(65, 91)])
-    group('spaces', [f'u{i}' for i in (32, *extra_spaces)])
-    lookup('normalize', ['sub @lowercase by @uppercase;', 'sub @spaces by blank;'], ignore_space=False)
-    lookup('header', [f'sub {chars(w)} by start;' for w in ['PRINT;', 'PRINT']] +
-           [f'sub {chars("FORI=")} by loop;'])
-    lookup('text', [f'sub start {marker} by {marker};' for _, marker, _, _, _ in quote_modes])
+def arithmetic(glyph, define, lookup, group, n):
+    # Scan a chain from left to right. Each right operand becomes the
+    # accumulator for the next operation. A failed operation stays visible
+    # to the error pass. Use single substitutions for the dispatch table:
+    # some desktop engines skip ligatures called from a contextual lookup.
+    values = [f'wV{i}' for i in range(n)]
+    define('negative', [glyph(f'negative{i}') for i in range(n)])
+    define('factors', [glyph(f'factor{i}') for i in range(n)])
+    define('operands', ['@values', '@negative', '@factors'])
+    scope = ['@work', '@negative', '@factors', 'fail']
+    rules = []
+    for i in range(n):
+        sums = values[i:] + ['fail'] * i
+        differences = values[i::-1] + ['fail'] * (n-i-1)
+        products = [values[i*j] if i*j < n else 'fail' for j in range(n)]
+        results = group(sums + differences + products)
+        rules.append(f"sub wV{i} [wPlus wMinus wTimes] @operands' by {results};")
+    lookup('accumulate', rules, scope, None)
+    glyph('spent')
+    glyph('usedFactor')
+    lookup('operands', ["sub wTimes @values' by @factors;"], scope, 'math')
+    lookup('products', ["sub @factors' lookup accumulate;"], scope, 'math')
+    lookup('reduceProducts', ["sub @values' wTimes @values by usedFactor;",
+                              "sub usedFactor wTimes' by usedFactor;"], scope + ['usedFactor'], 'math')
+    lookup('negate', ["sub wMinus @values' by @negative;"], scope, 'math')
+    lookup('sumChain', ["sub [@values @negative]' lookup accumulate;"], scope, 'math')
+    lookup('reduceChain', ["sub @values' [wPlus wMinus] @values by spent;",
+                           "sub spent [wPlus wMinus]' by spent;"], scope + ['spent'], 'math')
+    lookup('dropSpent', ["sub [spent usedFactor] by erased;"], phase='math')
 
-    # Each iteration expands the live counter into a visible digit and
-    # a new counter. Reaching the saved limit emits only the final digit.
-    glyph('showCounter')
-    lookup('loopBody', [f'sub {chars(":")} start {chars("I;:NEXT" + end)} by showCounter;'
-                        for end in ('I','')])
-    glyph('to')
-    lookup('limit', [f'sub {chars("TO")} by to;'])
-    lookup('loopRange', [f'sub loop u{i+48} to u{j+48} showCounter by {glyph(f"i{i}to{j}")};'
-                         for i in range(10) for j in range(i,10)])
-    for step in range(10):
-        lookup(f'tick{step}', [f'sub i{i}to{j} by u{i+48}' +
-                              (f' i{i+1}to{j}' if i < j else '') + ';'
-                              for i in range(10) for j in range(i,10)])
 
-    def num(i):
-        return f'u{i+48}' if i < 10 else f'n{i}'
-    for i in range(10, 100):
-        glyph(num(i), str(i))
-    for i in range(100):
-        glyph(f'out{i}', str(i))
-    group('numbers', [num(i) for i in range(100)])
-    group('operators', ['u42','u43','u45'])
-    lookup('numbers', [f'sub {chars(str(i))} by {num(i)};' for i in range(10,100)])
-    # Fold a single-digit assignment and the following colon into one
-    # stored value. The next PRINT can read up to two such bindings.
-    for name in 'AB':
-        group('set'+name, [glyph(f'set{name}{i}', 'ERR') for i in range(10)])
-    lookup('assign', [f'sub {chars(name+"="+str(i)+":")} by set{name}{i};'
-                      for name in 'AB' for i in range(10)])
-    group('sets', ['@setA','@setB'])
-    for name in 'AB':
-        lookup('read'+name, [f"sub set{name}{i} {middle}start {prefix}u{ord(name)}' by {num(i)};"
-                             for i in range(10) for middle in ('', '@set'+('A' if name == 'B' else 'B')+' ')
-                             for prefix in ('','[@numbers u65 u66] @operators ')])
-    for step in range(2):
-        lookup(f'consume{step}', [f'sub set{name}{i} start by start;' for name in 'AB' for i in range(10)])
-    # Resolve one operation at a time from the left. Products come first.
-    # Preserve the binding order of addition and subtraction in mixed chains.
-    # Populate large ligature sets after feaLib resolves lookup references.
-    arithmetic = {}
-    def arithmetic_passes(prefix, name, rule):
-        for step in range(4):
-            lookup(f'{prefix}{step}', [rule])
-            arithmetic[len(passes) - 1] = name
-
-    arithmetic_passes('product', 'product', 'sub u48 u42 u48 by u48;')
-    # A flat parenthesized expression uses the same direct accumulator as
-    # PRINT. Resolve its products before opening it, then use its result
-    # as a numeric operand in the surrounding expression.
-    lookup('openParens', [f'sub u40 {num(i)} by out{i};' for i in range(100)])
-    arithmetic_passes('parenSum', 'sum', 'sub out0 u43 u48 by out0;')
-    lookup('closeParens', [f'sub out{i} u41 by {num(i)};' for i in range(100)])
-    arithmetic_passes('outerProduct', 'product', 'sub u48 u42 u48 by u48;')
-    # Some text engines skip nested ligature lookups in some contextual substitutions.
-    # An accumulator immediately after PRINT makes each addition a direct
-    # ligature and preserves left associativity.
-    lookup('result', [f'sub start {num(i)} by out{i};' for i in range(100)])
-    arithmetic_passes('sum', 'sum', 'sub out0 u43 u48 by out0;')
-    code.append(f'feature {feature} {{')
-    code.extend('lookup '+name+';' for name in passes)
-    code.append(f'}} {feature};')
-    code.append('table GDEF { GlyphClassDef , , [blank], ; } GDEF;')
-    fb = FontBuilder(1000, isTTF=True)
-    fb.setupGlyphOrder(list(shapes))
-    fb.setupCharacterMap(cmap)
-    fb.setupGlyf(shapes)
-    fb.setupHorizontalMetrics(metrics)
-    fb.setupHorizontalHeader(ascent=800, descent=-200)
-    fb.font['head'].fontRevision = 1.101
-    fb.setupNameTable(dict(familyName=family, styleName='Regular', fullName=family+' Regular',
-        version='Version 1.101', uniqueFontIdentifier=family+' Regular 1.101',
-        psName=family.replace(' ','')+'-Desktop', description='Run short BASIC programs in a document'))
-    fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
-    fb.setupPost()
-    addOpenTypeFeaturesFromString(fb.font, '\n'.join(code))
-    tables = {}
-    for name, ops in [('product', [('*', int.__mul__)]), ('sum', [('+', int.__add__), ('-', int.__sub__)])]:
-        lhs = num if name == 'product' else lambda i: f'out{i}'
-        tables[name] = []
-        for start in range(0, 100, 25):
-            rules = {(lhs(i), chars(op), num(j)):lhs(fn(i,j))
-                     for i in range(start, start+25) for j in range(100)
-                     for op, fn in ops if 0 <= fn(i,j) < 100}
-            tables[name].append(buildLigatureSubstSubtable(rules))
-    gsub = fb.font['GSUB'].table
-    indices = gsub.FeatureList.FeatureRecord[0].Feature.LookupListIndex
-    for pos, name in arithmetic.items():
-        item = gsub.LookupList.Lookup[indices[pos]]
-        item.SubTable = tables[name]
-        item.SubTableCount = len(item.SubTable)
-    DEST.mkdir(exist_ok=True, parents=True)
-    output = DEST / (family.replace(' ','')+'-Desktop.ttf')
-    fb.save(output)
-    print(output)
+def serialize(font, table, record, sequence):
+    # Keep the large feature index array *before* LookupList. Interleaving
+    # the two can put even the extension headers out of 16-bit reach.
+    table.FeatureList.FeatureRecord = [record]
+    table.FeatureList.FeatureCount = 1
+    for script in table.ScriptList.ScriptRecord:
+        lang = script.Script.DefaultLangSys
+        lang.FeatureIndex, lang.FeatureCount = [0], 1
+    parts = []
+    for obj in (table.ScriptList, table.FeatureList):
+        writer = OTTableWriter(tableTag="GSUB")
+        obj.compile(writer, font)
+        parts.append(writer.getAllData())
+    header = pack(">IHHH", 0x10000, 10, 10+len(parts[0]), 10+len(parts[0])+len(parts[1]))
+    record.Feature.LookupListIndex = []
+    record.Feature.LookupCount = 0
+    raw = font.getTableData("GSUB")
+    off = unpack_from(">H", raw, 8)[0]
+    offsets = unpack_from(f">{len(table.LookupList.Lookup)}H", raw, off+2)
+    shifted = [o + len(sequence)*2 for o in offsets]
+    shifted.extend(shifted[i] for i in sequence)
+    directory = pack(f">{len(shifted)+1}H", len(shifted), *shifted)
+    return header + b"".join(parts) + directory + raw[off+2+2*len(table.LookupList.Lookup):]
 
 
 if __name__ == '__main__':
-    build()
+    from build import build
+    build(desktop=True)
