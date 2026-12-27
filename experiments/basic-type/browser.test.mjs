@@ -66,6 +66,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
     await standalone.goto(new URL('../../.build/basic-type/standalone.html', import.meta.url).href);
     const display = standalone.locator('pre');
     for (const [example, base, expected] of [
+        ['sets', 0xf0203, 'Warm: red/gold\nCool: green/blue\nTogether: red/green/blue/gold\nNo overlap\n'],
         ['switches', 0xf0200, 'Lamp 2\nLamp 3\nLamp 4\nLamp 8\nLamp 9\nLamp 10\n'],
         ['sort', 0xf0000, [-7, -7, 0, 4, 28, 105].map(n => String(n).padStart(10)).join('') + '\n']
     ]) {

@@ -73,6 +73,24 @@ class ExchangeTest(unittest.TestCase):
         program += [compare(6, 9), compare(1, 0)] + print_row() + [END]
         self.check_rows(program, [initial, swapped, initial])
 
+    def test_cursor_gates_real_swaps(self):
+        def command(guard, modifier):
+            return BASE + 0x1000 + 64 * guard + modifier
+
+        # Set the index to 10. Probe 0 > 1, selecting 11 if true.
+        # Only the selected branch swaps. The next comparison both
+        # swaps and follows the greater value to its original address.
+        operations = [command(20, 41 + 10), BASE + 0x17C,
+                      command(10, 1 + 11), compare(0, 1),
+                      command(10, 0), compare(2, 3),
+                      command(11, 0), compare(3, 4),
+                      command(11, 21 + 2), compare(0, 2),
+                      command(2, 0), compare(4, 5)]
+        for inputs, expected in [([9, 1, 2, 3, 4, 5], [2, 1, 9, 4, 5, 3]),
+                                 ([1, 9, 2, 3, 4, 5], [1, 9, 3, 2, 4, 5])]:
+            self.check_rows(memory(inputs + [0]*4) + operations + print_row() + [END],
+                            [expected + [0]*4])
+
     def test_requires_end_within_budget(self):
         start = memory([0] * CELLS)
         exact = start + [compare(0, 9)] * (STEPS - 1) + [END]

@@ -272,21 +272,24 @@ def generate(glyph, define, lookup, group, newline, digits):
     lookup('stripQuoteW', ['sub opQuote by NULL;'])
     tests = ['op' + name for name in instructions if name[:2] in ('Eq', 'Ne', 'Lt', 'Le', 'Gt', 'Ge') and len(name) == 3]
     define('wideTests', tests)
+    # A resumed stream already passed validation. A live opcode or a
+    # consumed FOR header must still separate the delimiters on its sides.
+    # Otherwise two successive completed loops can look like NEXT NEXT.
     lookup('validateIf', ["sub [@wideTests opElse] @wideTests' by wideFault;",
                           "sub [wideBoot opEndIf] [opElse opEndIf]' by wideFault;",
                           "sub opElse opElse' by wideFault;", "sub [@wideTests opElse] wideEof' by wideFault;"],
-           ['wideBoot', '@wideTests', 'opElse', 'opEndIf', 'wideEof'])
+           ['wideBoot', '@wideTests', 'opElse', 'opEndIf', 'wideEof', '@live'])
     lookup('validateInner', ["sub opInner opInner' by wideFault;", "sub [wideBoot opNextJ] opNextJ' by wideFault;",
-                             "sub opInner wideEof' by wideFault;"], ['wideBoot', 'opInner', 'opNextJ', 'wideEof'])
+                             "sub opInner wideEof' by wideFault;"], ['wideBoot', 'opInner', 'opNextJ', 'wideEof', 'wideInner', '@live'])
     define('outer', ['opFor', 'opForZero'])
     lookup('validateLoops', ["sub @outer @outer' by wideFault;",
                              "sub [wideBoot opNext] opNext' by wideFault;",
                              "sub @outer wideEof' by wideFault;"],
-           ['wideBoot', '@outer', 'opNext', 'wideEof'])
+           ['wideBoot', '@outer', 'opNext', 'wideEof', 'wideFrame', 'wideDead', '@live'])
     lookup('wideEnd', ['sub wideEof by opEnd;'])
     proc('fuseCount', [f'sub op{op} opNext by op{dest};' for op, dest in fused.items()])
-    lookup('fuseLoop', ["sub opFor @opcodes' lookup fuseCount opNext;"], ['@opcodes'])
-    lookup('fuseEmpty', ["sub opFor opNext' by opEmptyLoop;"], ['@opcodes'])
+    lookup('fuseLoop', ["sub opFor @opcodes' lookup fuseCount opNext;"], ['@opcodes', '@live'])
+    lookup('fuseEmpty', ["sub opFor opNext' by opEmptyLoop;"], ['@opcodes', '@live'])
     define('literalOp', ['op' + name for name in literal_ops])
     lookup('requireDigits', ["sub @literalOp' wideEol by wideFault;"])
     lookup('checkWideChars', ['sub [@wideChars startQuoteW endQuoteW] by wideFault;'])

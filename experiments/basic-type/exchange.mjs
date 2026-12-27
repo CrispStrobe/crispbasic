@@ -134,6 +134,127 @@ function stooge(def, params) {
         match(recurse, branch(binary('>', span, one), offset(op), before, after, before)));
 }
 
+const dimensionOf = name => ({kind: 'array-query', variable: {kind: 'variable', name, indices: []}, axis: one});
+const descending = (variable, start, end, ...body) => ({...loop(variable, start, end, ...body), step: number(-1)});
+const earlyReturn = {kind: 'return', value: null};
+const integerNames = names => names.every(name => name?.endsWith('%'));
+
+function procedureParams(def, arity, table) {
+    if (def?.kind !== 'definition' || def.paren !== true || !def.name.startsWith('PROC') ||
+            def.params.length !== arity || def.params.some(p => p.returnParameter || p.struct || p.structArray)) return;
+    const [arg, ...rest] = def.params;
+    const name = arrayName(arg), scalars = rest.map(scalarName);
+    if (!name || arg.array !== true || suffix(name) !== suffix(table) || !integerNames(scalars) ||
+            new Set([name, ...scalars]).size !== arity) return;
+    return [name, ...scalars];
+}
+
+function pancake(def, flip, table) {
+    const params = procedureParams(def, 1, table), flipParams = procedureParams(flip, 2, table);
+    if (!params || !flipParams) return false;
+    const [a] = params, [b, length] = flipParams;
+    const [local, outer, ...rest] = executable(def.body);
+    const [initial, scan] = executable(outer?.body);
+    const names = [scalarName(outer?.variable), scalarName(scan?.variable), scalarName(initial?.variable)];
+    const [guard, flipLocal, decrement, swaps, ...extra] = executable(flip.body);
+    const flipIndex = scalarName(swaps?.variable);
+    if (rest.length || extra.length || !integerNames([...names, flipIndex]) ||
+            !locals(local, params, names) || !locals(flipLocal, flipParams, [flipIndex])) return false;
+    const [end, j, maximum] = names.map(variable), i = variable(flipIndex), n = variable(length), two = number(2);
+    if (!match(outer, descending(end, binary('+', dimensionOf(a), one), two,
+        assign(maximum, zero), loop(j, one, lessOne(end),
+            branch(binary('>', element(a, j), element(a, maximum)), assign(maximum, j))),
+        assign(maximum, one, '+='), branch(binary('<', maximum, end),
+            branch(binary('>', maximum, one), call(flip.name, ref(a), maximum)), call(flip.name, ref(a), end))))) return false;
+    return match(guard, branch(binary('<', n, two), earlyReturn)) && match(decrement, assign(n, one, '-=')) &&
+        match(swaps, loop(i, zero, binary('DIV', n, two), swap(element(b, i), element(b, binary('-', n, i)))));
+}
+
+function heap(def, prepare, sift, table) {
+    const params = procedureParams(def, 1, table), prepareParams = procedureParams(prepare, 1, table),
+        siftParams = procedureParams(sift, 3, table);
+    if (!params || !prepareParams || !siftParams) return false;
+    const [a] = params, [b] = prepareParams, [cells, start, last] = siftParams;
+    const [local, setup, extract, ...rest] = executable(def.body);
+    const [prepareLocal, bound, build, ...extra] = executable(prepare.body);
+    const [siftLocal, initialize, walk, ...other] = executable(sift.body);
+    const endName = scalarName(extract?.variable), startName = scalarName(build?.variable), boundName = scalarName(bound?.variable);
+    const [initChild, select, advance, ...unused] = executable(walk?.body);
+    const childName = scalarName(initChild?.variable), rootName = scalarName(initialize?.variable);
+    if (rest.length || extra.length || other.length || unused.length ||
+            !integerNames([endName, startName, boundName, childName, rootName]) ||
+            !locals(local, params, [endName]) || !locals(prepareLocal, prepareParams, [startName, boundName]) ||
+            !locals(siftLocal, siftParams, [childName, rootName])) return false;
+    const end = variable(endName), from = variable(startName), maximum = variable(boundName),
+        child = variable(childName), root = variable(rootName), limit = variable(last), two = number(2);
+    if (!match(setup, call(prepare.name, ref(a))) || !match(extract, descending(end, dimensionOf(a), one,
+        swap(element(a, end), element(a, zero)), call(sift.name, ref(a), zero, lessOne(end)))) ||
+        !match(bound, assign(maximum, dimensionOf(b))) || !['/', 'DIV'].some(op => match(build,
+            descending(from, binary(op, lessOne(maximum), two), zero, call(sift.name, ref(b), from, maximum))))) return false;
+
+    const left = binary('+', binary('*', root, two), one), right = binary('+', child, one);
+    if (walk.kind !== 'while' || !match(initialize, assign(root, variable(start))) ||
+        !match(walk.condition, binary('<=', left, limit)) || !match(initChild, assign(child, left))) return false;
+    const within = binary('<=', right, limit), larger = binary('<', element(cells, child), element(cells, right));
+    const choose = assign(child, one, '+=');
+    const joined = {kind: 'inline-if', clauses: [[{kind: 'inline-if-guard', condition: within},
+        {kind: 'inline-if-guard', condition: larger}, choose]]};
+    if (!match(select, joined) && !match(select, branch(within, branch(larger, choose)))) return false;
+    const swapRoot = branch(binary('<', element(cells, root), element(cells, child)),
+        swap(element(cells, root), element(cells, child)), assign(root, child));
+    return match(advance, {...swapRoot, no: statements(earlyReturn)});
+}
+
+function pancakePairs(size) {
+    const pairs = [];
+    function reverse(end, guard) {
+        for (let left = 0, right = end; left < right; left++, right--)
+            pairs.push({left, right, action: 'force', ...(guard === undefined ? {} : {guard})});
+    }
+    for (let end = size - 1; end > 0; end--) {
+        pairs.push({set: 0});
+        for (let candidate = 1; candidate <= end; candidate++)
+            for (let previous = 0; previous < candidate; previous++)
+                pairs.push({left: candidate, right: previous, action: 'probe', guard: previous, target: candidate});
+        // When the maximum is already last, these two reversals cancel.
+        for (let maximum = 1; maximum <= end; maximum++) reverse(maximum, maximum);
+        reverse(end);
+    }
+    return pairs;
+}
+
+function heapPairs(size) {
+    const pairs = [];
+    function sift(start, end) {
+        pairs.push({set: start});
+        for (let root = start; root * 2 + 1 <= end; root++) {
+            const left = root * 2 + 1, right = left + 1;
+            pairs.push({set: 10 + left, guard: root});
+            if (right <= end) pairs.push({left: right, right: left, action: 'probe', guard: 10 + left, target: 10 + right});
+            pairs.push({left, right: root, action: 'follow', guard: 10 + left, target: left});
+            if (right <= end) pairs.push({left: right, right: root, action: 'follow', guard: 10 + right, target: right});
+        }
+    }
+    for (let start = Math.floor((size - 2) / 2); start >= 0; start--) sift(start, size - 1);
+    for (let end = size - 1; end > 0; end--) {
+        pairs.push({left: 0, right: end, action: 'force'});
+        sift(0, end - 1);
+    }
+    return pairs;
+}
+
+function guardedPairs(sort, definitions, table, size) {
+    if (sort.kind !== 'procedure' || !match(sort, call(sort.name, ref(table)))) return;
+    const entry = definitions.find(def => def.name === sort.name);
+    if (definitions.length === 2 && pancake(entry, definitions.find(def => def !== entry), table))
+        return pancakePairs(size);
+    if (definitions.length !== 3 || !entry) return;
+    const [, setup] = executable(entry.body);
+    const prepare = definitions.find(def => def !== entry && def.name === setup?.name);
+    const sift = definitions.find(def => def !== entry && def !== prepare);
+    if (heap(entry, prepare, sift, table)) return heapPairs(size);
+}
+
 function insertionPairs(size, gap, pairs) {
     // Once insertion stops, every remaining pair belongs to the already
     // ordered part of that stride and therefore cannot exchange.
@@ -225,7 +346,7 @@ function inlinePairs(source, name, size) {
 
 export function compileExchange(parsed) {
     const main = executable(parsed?.main), definitions = parsed?.parser?.definitions;
-    if (main.length < 6 || !Array.isArray(definitions) || definitions.length > 1) return;
+    if (main.length < 6 || !Array.isArray(definitions) || definitions.length > 3) return;
     const [dim, initial] = main, [display, newline, end] = main.slice(-3);
     const sorts = main.slice(2, -3);
     const table = dim.variables?.[0], name = table?.name;
@@ -247,6 +368,11 @@ export function compileExchange(parsed) {
     }
     if (sorts.length !== 1) return;
     const [sort] = sorts;
+    if (definitions.length > 1) {
+        const pairs = guardedPairs(sort, definitions, name, size);
+        if (pairs && pairs.length + size + 2 <= 512) return {values, pairs};
+        return;
+    }
     const [def] = definitions;
     if (def.kind !== 'definition' || def.paren !== true || !def.name.startsWith('PROC') ||
         sort.kind !== 'procedure' || sort.name !== def.name || sort.paren !== true || sort.args.length !== def.params.length ||

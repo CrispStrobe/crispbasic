@@ -1,5 +1,6 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
+import membership
 import switches
 import exchange
 import screen
@@ -375,13 +376,15 @@ def build():
                 or name in {"anchor", "wideEol", "wideDead", "wideFrame", "wideInner", "wideResume"}):
             assert 0xE000 <= base + gid <= 0xF8FF
             cmap[base + gid] = name
+    cmap.update(membership.generate(glyph, define, lookup))
     cmap.update(switches.generate(glyph, define, lookup))
     cmap.update(exchange.generate(glyph, define, lookup, group))
     display()
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
-    for phase, tag in [("exchange", "exch"), ("exchangeFinish", "exfn"),
+    for phase, tag in [("logic", "bits"), ("logicFinish", "bfin"),
+                       ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"), ("output", "send"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
@@ -408,7 +411,8 @@ def build():
     # Give each tick fresh indices, sharing the underlying subtable bytes.
     step = features["tick"] + features["send"] * 4
     assert TICKS <= STANDALONE and TICKS % 16 == TARGET["wideSteps"] % 16 == 0
-    initial = features["prep"] + features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
+    initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
+    initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // 16) + features["wend"]
     sequence = prep + step * STANDALONE + features["show"]
     lookups = table.LookupList.Lookup

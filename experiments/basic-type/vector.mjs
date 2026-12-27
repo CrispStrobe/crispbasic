@@ -17,7 +17,27 @@ export function encodeExchange({values, pairs}, filename) {
     const output = [code(0)];
     for (let digit = 0; digit < 4; digit++)
         for (let i = 0; i < registers.length; i++) output.push(code(16 + 10*i + Number(registers[i][digit])));
-    for (const [left, right] of pairs) {
+    const index = n => Number.isInteger(n) && n >= 0 && n < 20;
+    for (const instruction of pairs) {
+        const direct = Array.isArray(instruction);
+        if (!direct) {
+            // Reserve guard 20 for unconditional instructions. In the
+            // other cases the shaper compares it to the live cursor.
+            const {set, guard, action, target} = instruction;
+            let modifier;
+            if (index(set)) modifier = 41 + set;
+            else if (action === 'force') modifier = 0;
+            else if (action === 'probe' && index(target)) modifier = 1 + target;
+            else if (action === 'follow' && index(target)) modifier = 21 + target;
+            if (modifier === undefined || (guard !== undefined && !index(guard)))
+                throw Error(filename + ': invalid exchange cursor instruction');
+            output.push(code(0x1000 + (guard ?? 20)*64 + modifier));
+            if (index(set)) {
+                output.push(code(0x17c));
+                continue;
+            }
+        }
+        const [left, right] = direct ? instruction : [instruction.left, instruction.right];
         if (![left, right].every(i => Number.isInteger(i) && i >= 0 && i < values.length) || left === right)
             throw Error(filename + ': invalid exchange pair');
         output.push(code(256 + 10*left + right));

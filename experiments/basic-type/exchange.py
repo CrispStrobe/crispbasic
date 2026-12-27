@@ -51,13 +51,57 @@ def generate(glyph, define, lookup, group):
     cmap.update({BASE + 0x170 + i: name for i, name in enumerate(prints)})
     cmap[BASE + 0x17A] = glyph("exLine")
     cmap[BASE + 0x17B] = glyph("exEnd")
-    define("exOps", [*pairs.values(), *prints, "exLine", "exEnd"])
+    cmap[BASE + 0x17C] = glyph("exSet")
+    define("exOps", [*pairs.values(), *prints, "exLine", "exEnd", "exSet"])
+
+    # Optional prefix on each instruction. A guard tests a live index,
+    # and a modifier controls the action taken after the comparison.
+    # 0..9 address cells, 10..19 can hold transient selection states.
+    states = range(20)
+    define("exCursor", [glyph(f"exCursor{i}") for i in states])
+    glyph("exSkip")
+    modifiers = {}
+    for guard in range(21):
+        for action in range(61):
+            name = glyph(f"exCmd{guard}_{action}")
+            modifiers[guard, action] = name
+            cmap[BASE + 0x1000 + 64 * guard + action] = name
+
+    def commands(name, predicate):
+        define(name, [v for (g, a), v in modifiers.items() if predicate(g, a)])
+
+    define("exCommands", list(modifiers.values()))
+    commands("exForce", lambda g, a: a == 0)
+    commands("exProbe", lambda g, a: 1 <= a <= 20)
+    commands("exAlways", lambda g, a: g == 20)
+    for i in states:
+        commands(f"exGuard{i}", lambda g, a: g == i)
+        commands(f"exSetTo{i}", lambda g, a: a == 41 + i)
+        commands(f"exMoveTo{i}", lambda g, a: a in (1 + i, 21 + i))
 
     signs = " ".join(group(f"exCell{i}V{v}" for v in range(2)) for i in range(CELLS))
     plane = " ".join(f"@exCell{i}" for i in range(CELLS))
     mem = " ".join([signs] + [plane] * (DIGITS - 1))
-    proc("exStart", ["sub exBoot by exHead exSink;"])
-    proc("exOpen", [f"sub exBoot' lookup exStart {mem} @exOps;"], phase="prepare")
+    proc("exStart", ["sub exBoot by exHead exCursor0 exSink;"])
+    proc("exOpen", [f"sub exBoot' lookup exStart {mem} [@exOps @exCommands];"], phase="prepare")
+
+    # Include the next operand in the filter so an unprefixed instruction
+    # cannot pick up a modifier from a later instruction.
+    dispatch = ["exHead", "exSwap", "@exCursor", "@exCommands", "@exOps"]
+    proc("exGuard", ["ignore sub exHead' @exCursor @exAlways;"] +
+         [f"ignore sub exHead' exCursor{i} @exGuard{i};" for i in states] +
+         ["sub exHead' @exCursor @exCommands by exSkip;"], dispatch)
+    # Nested calls always start at the head. Mark both input positions
+    # explicitly so the second substitution writes the adjacent cursor.
+    for i in states:
+        proc(f"exChoose{i}", [f"sub @exCursor by exCursor{i};"])
+    proc("exSetIndex", [f"sub exHead' @exCursor' lookup exChoose{i} @exSetTo{i};"
+                        for i in states], dispatch)
+    proc("exMoveIndex", [f"sub exSwap' @exCursor' lookup exChoose{i} @exMoveTo{i};"
+                         for i in states], dispatch)
+    proc("exModify", ["sub exHead' @exCursor @exForce by exSwap;",
+                      "sub exSwap' @exCursor @exProbe by exHead;"], dispatch)
+    proc("exResume", ["sub exSkip by exHead;"])
 
     actions = ["exHead", "@exOps"]
     proc("exRead", [
@@ -112,10 +156,13 @@ def generate(glyph, define, lookup, group):
     proc("exStop", ["sub exHead' exEnd by exDone;"], actions)
     # Keep the buffer length stable while the head is dispatching lookups.
     # Deleting an opcode can make HarfBuzz revisit the head in the same pass.
-    proc("exRetireOp", ["sub @exOps by exRetired;"])
-    proc("exNext", ["sub [exHead exDone]' @exOps' lookup exRetireOp;"], [*actions, "exDone"])
-    call("exStep", "exRead", "exCompare", "exWrite", "exAllocate", "exCapture",
-         "exReleasePrint", "exStop", "exNext")
+    proc("exRetireOp", ["sub [@exOps @exCommands] by exRetired;"])
+    proc("exNext", ["sub exHead' @exCommands' lookup exRetireOp @exOps' lookup exRetireOp;",
+                    "sub [exHead exDone]' @exOps' lookup exRetireOp;"],
+         [*actions, "exDone", "@exCommands"])
+    call("exStep", "exGuard", "exSetIndex", "exRead", "exCompare", "exMoveIndex", "exModify",
+         "exWrite", "exAllocate", "exCapture",
+         "exReleasePrint", "exStop", "exResume", "exNext")
     call("exBlock", *(["exStep"] * BLOCK))
     call("exRun", "exBlock", phase="exchange")
 
@@ -126,7 +173,7 @@ def generate(glyph, define, lookup, group):
                         "sub exDone exSink' by tail;",
                         "sub exHead exSink' by exchangeBusy;",
                         "sub exBoot' by exchangeError;"], ["exHead", "exDone", "exSink", "exBoot", "@exOps"])
-    finish("exClose", ["sub [exHead exDone exRetired] by NULL;"])
+    finish("exClose", ["sub [exHead exDone exRetired @exCursor] by NULL;"])
     finish("exTrimField", [
         "sub [exFieldPositive exFieldSpace] exDigit0' @exDigits by exFieldSpace;",
         "sub [exFieldNegative exFieldMinus] exDigit0' @exDigits by exFieldMinus;",

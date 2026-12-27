@@ -11,6 +11,8 @@ const font = readFileSync(join(root, '.build/basic-type/CrispBASICFont.ttf'));
 const run = createRunner(font);
 const vdu = createRunner(font, {vdu: true});
 const fixtures = {
+    sets: 'Warm: red/gold\nCool: green/blue\nTogether: red/green/blue/gold\nNo overlap\n',
+    change: '27: TTF..\n14: T....\n',
     switches: 'Lamp 2\nLamp 3\nLamp 4\nLamp 8\nLamp 9\nLamp 10\n',
     sort: [-7, -7, 0, 4, 28, 105].map(n => String(n).padStart(10)).join('') + '\n',
     weights: '15\n',

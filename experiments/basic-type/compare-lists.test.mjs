@@ -1,31 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import * as hb from 'harfbuzzjs';
+import {render} from './test-shape.mjs';
 import {parseCompilerSource} from '../../src/compiler/index.mjs';
 import {compileLists} from './compare-lists.mjs';
 
-const fontBytes = readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url));
-const font = new hb.Font(new hb.Face(new hb.Blob(Uint8Array.from(fontBytes).buffer)));
 const compile = source => compileLists(parseCompilerSource(source), 'fixture.bas');
-
-function render(program) {
-    const buffer = new hb.Buffer();
-    buffer.addText(program);
-    buffer.guessSegmentProperties();
-    hb.shape(font, buffer);
-    let text = '';
-    for (const {codepoint} of buffer.getGlyphInfosAndPositions()) {
-        const name = font.glyphName(codepoint);
-        if (name === 'tail') return text;
-        const cell = /^R\d+C(\d+)$/.exec(name);
-        if (cell) text += String.fromCharCode(Number(cell[1]));
-        else if (/^cr\d+$/.test(name)) text += '\r\n';
-        else assert.fail('Unexpected standalone glyph ' + name);
-    }
-    assert.fail('Standalone font did not finish');
-}
 
 function comparison(final = '<') {
     return `DIM cold(1), hot(1), longer(2)

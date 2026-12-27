@@ -7,6 +7,8 @@ import {isWide} from './wide.mjs';
 import {createExecution, createRunner} from './runner.mjs';
 import font from '../../.build/basic-type/CrispBASICFont.ttf';
 import target from './target.json' with {type: 'json'};
+import sets from './examples/sets.bas';
+import change from './examples/change.bas';
 import switches from './examples/switches.bas';
 import sort from './examples/sort.bas';
 import weights from './examples/weights.bas';
@@ -29,7 +31,7 @@ import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
+const examples = {total, sets, change, switches, sort, weights, countdown, word, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -68,6 +70,13 @@ function showLimits(wide, machine) {
     }
     if (specialized()) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
+        return;
+    }
+    if (machine === 'sets' || machine === 'membership') {
+        standaloneLimit = 1;
+        byId('limits').textContent = machine === 'sets'
+            ? 'Set operations · 8 bits · 144 columns per line'
+            : 'Text comparisons · printable ASCII · 144 columns';
         return;
     }
     if (machine === 'exchange' || machine === 'switches') {

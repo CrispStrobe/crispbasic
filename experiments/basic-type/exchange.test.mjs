@@ -173,3 +173,119 @@ test('inline scheduling refuses effects, dynamic indices, and excess work', () =
         'FOR repeat%=1 TO 1000000000\nIF cells%(0)>cells%(0) THEN SWAP cells%(0),cells%(0)\nNEXT'
     ]) assert.equal(compile(inlineProgram(body)), undefined);
 });
+
+const pancakeRoutine = `DEF PROCarrange(items%())
+LOCAL span%, scan%, biggest%
+FOR span%=DIM(items%(),1)+1 TO 2 STEP -1
+  biggest%=0
+  FOR scan%=1 TO span%-1
+    IF items%(scan%)>items%(biggest%) THEN biggest%=scan%
+  NEXT
+  biggest%+=1
+  IF biggest%<span% THEN
+    IF biggest%>1 THEN PROCreverse(items%(),biggest%)
+    PROCreverse(items%(),span%)
+  ENDIF
+NEXT
+ENDPROC
+DEF PROCreverse(series%(), length%)
+IF length%<2 THEN ENDPROC
+LOCAL index%
+length%-=1
+FOR index%=0 TO length% DIV 2
+  SWAP series%(index%),series%(length%-index%)
+NEXT
+ENDPROC`;
+
+const heapRoutine = `DEF PROCarrange(items%())
+LOCAL stop%
+PROCbuild(items%())
+FOR stop%=DIM(items%(),1) TO 1 STEP -1
+  SWAP items%(stop%),items%(0)
+  PROCdrop(items%(),0,stop%-1)
+NEXT
+ENDPROC
+DEF PROCbuild(records%())
+LOCAL origin%, limit%
+limit%=DIM(records%(),1)
+FOR origin%=(limit%-1) DIV 2 TO 0 STEP -1
+  PROCdrop(records%(),origin%,limit%)
+NEXT
+ENDPROC
+DEF PROCdrop(heap%(), origin%, limit%)
+LOCAL parent%, child%
+parent%=origin%
+WHILE parent%*2+1<=limit%
+  child%=parent%*2+1
+  IF child%+1<=limit% THEN
+    IF heap%(child%)<heap%(child%+1) THEN child%+=1
+  ENDIF
+  IF heap%(parent%)<heap%(child%) THEN
+    SWAP heap%(parent%),heap%(child%)
+    parent%=child%
+  ELSE
+    ENDPROC
+  ENDIF
+ENDWHILE
+ENDPROC`;
+
+function guardedProgram(routine, values) {
+    return `DIM cells%(${values.length - 1})
+cells%()=${values.join(',')}
+PROCarrange(cells%())
+FOR show%=0 TO DIM(cells%(),1)
+  PRINT cells%(show%);
+NEXT
+PRINT
+END
+${routine}`;
+}
+
+function executeGuarded({values, pairs}) {
+    const cells = values.slice();
+    let cursor;
+    for (const {left, right, action, guard, set, target} of pairs) {
+        if (guard !== undefined && guard !== cursor) continue;
+        if (set !== undefined) cursor = set;
+        else if (action === 'force' || cells[left] > cells[right]) {
+            if (action !== 'probe') [cells[left], cells[right]] = [cells[right], cells[left]];
+            if (target !== undefined) cursor = target;
+        }
+    }
+    return cells;
+}
+
+test('pancake and heap schedules sort live data using bounded cursor operations', () => {
+    for (const [routine, actions] of [[pancakeRoutine, ['force','probe']], [heapRoutine, ['force','probe','follow']]]) {
+        for (let n = 2; n <= 10; n++) {
+            const values = Array.from({length: n}, (_, i) => (37 * i + n) % 17 - i);
+            const result = compile(guardedProgram(routine, values));
+            assert.deepEqual(result?.values, values);
+            assert.ok(result.pairs.length + n + 2 <= 512);
+            for (const op of result.pairs) {
+                for (const cursor of [op.guard, op.set, op.target])
+                    assert.ok(cursor === undefined || (Number.isInteger(cursor) && cursor >= 0 && cursor < 20));
+                if (op.set === undefined) {
+                    assert.ok(actions.includes(op.action));
+                    assert.ok(op.left >= 0 && op.left < n && op.right >= 0 && op.right < n);
+                }
+            }
+            const sorted = values.toSorted((a, b) => a - b);
+            for (const alternate of [values, values.toReversed(), sorted, Array(n).fill(-999)]) {
+                const alternative = compile(guardedProgram(routine, alternate));
+                assert.deepEqual(alternative.pairs, result.pairs);
+                assert.deepEqual(executeGuarded(alternative), alternate.toSorted((a, b) => a - b));
+            }
+        }
+    }
+});
+
+test('guarded scheduling refuses changes to prefix reversal and heap descent', () => {
+    const values = [8, 1, -3, 5];
+    for (const changed of [
+        pancakeRoutine.replace('length% DIV 2', 'length% DIV 3'),
+        pancakeRoutine.replace('items%(scan%)>items%(biggest%)', 'items%(scan%)<items%(biggest%)'),
+        heapRoutine.replace('child%+1<=limit%', 'child%+1<limit%'),
+        heapRoutine.replace('parent%=child%', 'parent%=origin%')
+    ]) assert.equal(compile(guardedProgram(changed, values)), undefined);
+});

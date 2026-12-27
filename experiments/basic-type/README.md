@@ -17,21 +17,21 @@ The **Microsoft Word** section includes the font, a worksheet and examples.
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
 The audited TTF has SHA-256
-`d79ee472f808d5b04d75914180b27184ee165b25e6a3ab6789562ffb06255cd8`.
+`b998ee082e5f71a1b115648ae4d54518f47d981031dc81746247ea5a0291f596`.
 These results cover the browser fonts and editor. The Word font has its
 own smaller test suite.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 27 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 46 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 36 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 37 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
-Eight programs that previously needed precomputation now run in the
-font after compilation. They cover 100 doors, equilibrium indices,
-numeric list ordering, Roman numeral decoding and four sorting algorithms.
-The remaining 64 cases still need more compiler or font support for
-standalone execution.
+All 27 previous standalone cases still pass. Nine more now run in the
+font after compilation. They cover binary search, finding a shared
+directory, removing duplicates, Roman numeral encoding, three set
+operations, heap sort and pancake sort. The remaining 55 cases need
+more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
@@ -186,14 +186,31 @@ font performs the multiplication. The audit counts these modes separately.
 
 ### Font mode
 
-The **Examples** menu includes three programs for exploring arrays.
+In **Examples**, choose [sets.bas](examples/sets.bas) and press **Run**.
+Change `%0110` to `%0111` and run it again. Red joins the cool colours
+and the last line changes from `No overlap` to `Shared colours`. Each
+label has one bit in an eight-bit set. The compiler sends the mask,
+bit index, label and separator for each candidate. The font tests bits,
+applies AND, OR, EOR and NOT, and prints separators between selected
+labels. A power set must fit on one 144-column line.
+
+[change.bas](examples/change.bas) uses three denominations. For 27, the
+font takes two tens, a five and two ones and displays `TTF..`. Edit the
+argument to either function call to change the amount. The compiler
+bounds the number of attempts. WIDE compares the remainder and subtracts
+each denomination before printing its token. The Roman numeral encoder
+uses the same operations.
+
 Run [sort.bas](examples/sort.bas), change `>` to `<` in the IF, and run it
 again. The six values now run from 105 down to −7. The compiler expands
 the two FOR loops into pairs of array indices. The font compares the
 original signed numbers and swaps them in memory. Up to ten cells in
 the range −999 to 999 fit, with 512 instructions including output and END.
-The same instructions can implement bounded bubble, insertion, shell and
-stooge sort procedures.
+The same instructions support bounded bubble, insertion, shell and
+stooge sort procedures. Heap and pancake sort also use a cursor stored
+in the font. A comparison can move the cursor, and a later instruction
+can check its current value before swapping two cells. The compiler
+enumerates possible moves. The font takes the path chosen by the values.
 
 In [switches.bas](examples/switches.bas), multiples of two and three flip
 a lamp. Numbers 6 and 12 flip twice and stay dark. Change the final test
@@ -208,9 +225,15 @@ compares successive ranks and adds or subtracts each weight. WIDE can
 also compare numeric lists in order and filter indices by comparing
 prefix and suffix sums.
 
-These are bounded source patterns, with constant array sizes and fixed
-traversal order. On **Copy for font**, sort and switches become a single
-line of private-use characters. Paste the entire line into the
+These are bounded source patterns. Array sizes and literal inputs
+must be known at compile time. For binary search, the compiler lists
+the possible addresses at each probe distance. The font chooses the
+address and compares the key. String comparisons for duplicate removal
+and common paths use character pairs, including padding past the end of
+the shorter string.
+
+On **Copy for font**, sort, sets and switches become a single line of
+private-use characters. Paste the entire line into the
 [standalone screen](https://crispstrobe.github.io/crispbasic/standalone.html)
 and click outside it. Keep the BASIC source for editing. These programs
 need the browser font and compiler. The Word font supports its own
@@ -555,7 +578,7 @@ the `gh-pages` branch. It includes the ZIP, demo files and license notices.
 
 With the native interpreter built (`npm run build:native`), set
 `CRISP_FONT_NATIVE=1` on the Python and npm test commands to compare the examples with
-CrispBASIC. The Node tests compare the twenty Font examples byte for byte with the
+CrispBASIC. The Node tests compare the twenty-two Font examples byte for byte with the
 native VDU stream. Python tests check characters, rows and advances in both
 font formats. The Chromium test compares the pixels of the compiled triangle
 in WOFF2 with the same four rows rendered as plain text.

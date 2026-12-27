@@ -39,6 +39,10 @@ Try word.bas to build ABCDEF one letter at a time in the font. Change
 the upper bound from 5 to 9 and run again to see ABCDEFGHIJ:10.
 Try countdown.bas for WHILE and REPEAT loops.
 
+Try sets.bas and change %0110 to %0111. The two palettes now share red.
+In change.bas, edit the argument of FNcoins to change the mix of tens,
+fives and ones that the font displays.
+
 For signed arrays, load sort.bas and change > to < to reverse the sort.
 In switches.bas change IF lamps%(i%) to IF NOT lamps%(i%) to see which
 lamps are off. For both, Copy for font produces a line of special symbols.
