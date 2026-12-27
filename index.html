@@ -6,7 +6,6 @@
 <meta name="description" content="Edit a BASIC program and watch OpenType draw the result. Try CrispBASIC Font in your browser or download it for your documents.">
 <style>
 @font-face { font-family: "CrispBASIC Font"; src: url("CrispBASICFont.woff2") format("woff2") }
-@font-face { font-family: "CrispBASIC Font Preview"; src: url("CrispBASICFont-Desktop.ttf") format("truetype") }
 :root { --ink:#142e27; --cream:#fffcf1; --muted:#52635b; --line:#b6bcae; --green:#c5f58a; --mono:Menlo,Consolas,monospace }
 * { box-sizing:border-box }
 body { margin:0; color:var(--ink); background:#eeefe6; font:16px/1.5 system-ui,sans-serif }
@@ -43,7 +42,7 @@ article + article .bar { border-color:#ccffcc30 }
 textarea,pre { border:0; margin:0; padding:21px 22px; width:100%; height:306px; white-space:pre; tab-size:2; background:transparent; display:block; overflow:auto }
 textarea { resize:none; font:18px/1.63 var(--mono); color:inherit }
 textarea:focus,input:focus { outline:3px solid #e99729; outline-offset:-3px }
-pre { font:25px/1 "CrispBASIC Font",monospace; color:#a0faae; font-feature-settings:"calt","kern"; letter-spacing:0; background:repeating-linear-gradient(#0000 0 3px,#0001 3px 4px) }
+pre { font:25px/1 "CrispBASIC Font",monospace; color:#a0faae; font-feature-settings:"rlig","kern"; letter-spacing:0; background:repeating-linear-gradient(#0000 0 3px,#0001 3px 4px) }
 .caption { margin:23px 0 40px; font-size:15px; color:var(--muted) }
 .caption a { font-weight:600; color:var(--ink) }
 #download { padding:40px 0; display:grid; grid-template-columns:1fr 1fr; gap:40px; border-block:1px solid var(--line); align-items:center }
@@ -52,7 +51,7 @@ pre { font:25px/1 "CrispBASIC Font",monospace; color:#a0faae; font-feature-setti
 .formula-try { padding:26px; background:#e2e7d8; border-radius:12px }
 label, .eyebrow { font:bold 13px/1.3 var(--mono); letter-spacing:.08em }
 input { font:18px/1.5 var(--mono); border:1px solid #a6b0a1; padding:11px 15px; border-radius:5px; background:var(--cream); color:var(--ink); width:100%; margin:12px 0 20px }
-#answer { display:block; min-height:54px; white-space:pre; overflow:auto; margin:6px 0; font:40px/1.25 "CrispBASIC Font Preview",monospace; color:#126046; letter-spacing:0 }
+#answer { display:block; min-height:54px; white-space:pre; overflow:auto; margin:6px 0; font:40px/1.25 "CrispBASIC Font",monospace; color:#126046; letter-spacing:0 }
 details { padding:23px 0; max-width:80ch }
 summary { font-weight:bold; cursor:pointer }
 details p { margin:12px 0 0 }
@@ -112,10 +111,10 @@ PRINT "TOTAL ";S</textarea>
 <section id="download">
   <div>
     <h2>Download CrispBASIC Font</h2>
-    <p>Install the font and open the worksheet. Type <code>PRINT;9*8</code> on the empty green line to see <strong>72</strong>. For a longer program, type <code>FOR I=1 TO 9:S=S+I:NEXT:PRINT;S</code> in one paragraph. Select it and apply <strong>CrispBASIC Font</strong> to see <strong>45</strong>.</p>
+    <p>Install version 1.300 and open the worksheet. Type <code>PRINT;9*8</code> on the empty green line to see <strong>72</strong>. For a longer program, type <code>FOR I=1 TO 9:S=S+I:NEXT:PRINT;S</code> in one paragraph. Select it and apply <strong>CrispBASIC Font</strong> to see <strong>45</strong>.</p>
     <p>For multiline programs on macOS, select the code in your document and open <strong>Run-Selection.command</strong> from the offline kit. The local interpreter opens the output in a new document. Requires Node.js 22 or later.</p>
     <div class="row links">
-      <a class="action" download href="CrispBASICFont-Desktop.ttf">↓ Font (.ttf)</a>
+      <a class="action" download href="CrispBASICFont.ttf">↓ Font (.ttf)</a>
       <a class="action light" download href="CrispBASIC-Worksheet.docx">↓ Worksheet</a>
       <a class="action light" download href="CrispBASIC-Examples.docx">↓ Examples</a>
     </div>
@@ -137,7 +136,7 @@ PRINT "TOTAL ";S</textarea>
 <footer>
   <a download href="CrispBASICFont.zip">↓ Offline kit (.zip)</a>
   <a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type">Source and documentation ↗</a>
-  <a download href="CrispBASICFont.woff2">Browser font (.woff2)</a>
+  <a download href="CrispBASICFont.woff2">Web format (.woff2)</a>
   <a download href="LICENSE.txt">License</a>
 </footer>
 </main>
