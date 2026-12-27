@@ -45,6 +45,8 @@ Use the <a href="run.html">offline runner</a> to copy the results.</p>
 <p>For signed arithmetic, paste this line. The font combines the 10,000 increments
 into one addition and prints −2500 and 10001.</p>
 <code>WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I</code>
+<p>Save 1,250,000 in MA, then subtract it from 3,000,000. Try changing the first number. The initial result is 1750000.</p>
+<code>WIDE:A=1250000:MA=A:A=3000000:A=A-MA:PRINT ;A</code>
 <p>This one tests a signed balance, then prints a label and the number on one line.</p>
 <code>WIDE:A=-325:IF A&lt;0 THEN:PRINT "Owed: ";:PRINT ;A:ELSE:PRINT "Paid":ENDIF</code>
 </main>
