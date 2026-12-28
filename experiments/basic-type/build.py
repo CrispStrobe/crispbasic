@@ -446,9 +446,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.520
+    fb.font['head'].fontRevision = 1.530
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.520", uniqueFontIdentifier="CrispBASIC Font 1.520",
+                           version="Version 1.530", uniqueFontIdentifier="CrispBASIC Font 1.530",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

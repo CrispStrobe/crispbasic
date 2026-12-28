@@ -9,6 +9,36 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('entropy counts live characters and formats the rounded sum', () => {
+    const source = `PRINT FNmeasure("ABBA")
+END
+DEF FNmeasure(text$)
+LOCAL symbols$, hits%, length%, terms(), keys%, i%, j%
+symbols$ = ""
+length% = LEN(text$)
+FOR i%=1 TO length%
+  IF INSTR(symbols$, MID$(text$,i%,1))=0 THEN symbols$ += MID$(text$,i%,1)
+NEXT i%
+keys% = LEN(symbols$)
+DIM terms(keys%-1)
+FOR i%=1 TO keys%
+  hits%=0
+  FOR j%=1 TO length%
+    IF MID$(symbols$,i%,1)=MID$(text$,j%,1) THEN hits%+=1
+  NEXT j%
+  terms(i%-1)=(hits%/length%)*FNlogbase(hits%/length%)
+NEXT i%
+= -SUM(terms())
+DEF FNlogbase(x)
+= LN(x)/LN(2)`;
+    const {mode, program} = compile(source);
+    assert.equal(mode, 'entropy');
+    assert.equal(render(program), '         1\r\n');
+    assert.equal(render(program.replaceAll('A=66↵', 'A=65↵')), '        -0\r\n');
+    assert.equal(render(compile(source.replace('ABBA', 'AAAB')).program), '0.811278124\r\n');
+    assert.equal(compile(source.replace('/LN(2)', '/LN(3)')), undefined);
+});
+
 test('number names select words and punctuation from the shaped decimal groups', () => {
     const b = target.numberNamesBase, paper = target.packedPrintBase;
     const renderGroups = (billions, millions, thousands, units) =>

@@ -33,6 +33,7 @@
   "partitionBase": 1040128,
   "partitionLimit": 4,
   "numberNamesBase": 1047040,
+  "entropyMaxLength": 10,
   "numberNameWords": [
     "billion", "million", "thousand", "hundred", "ninety", "eighty", "seventy", "sixty",
     "fifty", "forty", "thirty", "twenty", "nineteen", "eighteen", "seventeen", "sixteen",

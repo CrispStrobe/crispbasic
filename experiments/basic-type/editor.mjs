@@ -128,6 +128,11 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Number names · ±2,147,483,647 · ' + target.rows + ' output rows';
         return;
     }
+    if (machine === 'entropy') {
+        standaloneLimit = target.wideSteps;
+        byId('limits').textContent = 'Entropy · up to ' + target.entropyMaxLength + ' input characters';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'
