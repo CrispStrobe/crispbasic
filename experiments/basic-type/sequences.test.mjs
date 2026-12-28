@@ -9,6 +9,17 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('logic puzzle keeps one failed statement and discards assignments with multiple failures', () => {
+    const base = target.logicPuzzleBase, stop = target.packedPrintBase + 96;
+    const assignment = (...statements) => base + statements.reduce((mask, i) => mask | (1 << (i - 1)), 0);
+    const solution = assignment(1, 3, 4, 6, 7, 11), nearMiss = assignment(1, 4);
+    const program = String.fromCodePoint(assignment(), nearMiss, solution, stop);
+    assert.equal(render(program), 'Near miss with statements 1 4 true (failed 8).\r\n' +
+        'Solution! with statements 1 3 4 6 7 11 true.\r\n');
+    assert.equal(render(program.replace(String.fromCodePoint(solution), String.fromCodePoint(assignment(1)))),
+        'Near miss with statements 1 4 true (failed 8).\r\n');
+});
+
 test('packed IBAN checks compute remainders and select the diagnostic in the font', () => {
     const base = target.ibanBase, paper = target.packedPrintBase;
     const text = (value, bank) => Array.from(value, char => bank + char.charCodeAt(0) - 32);
