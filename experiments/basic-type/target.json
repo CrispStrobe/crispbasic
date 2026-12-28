@@ -34,6 +34,9 @@
   "partitionLimit": 4,
   "numberNamesBase": 1047040,
   "entropyMaxLength": 10,
+  "deviationBase": 1048064,
+  "deviationMaxCount": 8,
+  "deviationMaxValue": 9,
   "numberNameWords": [
     "billion", "million", "thousand", "hundred", "ninety", "eighty", "seventy", "sixty",
     "fifty", "forty", "thirty", "twenty", "nineteen", "eighteen", "seventeen", "sixteen",

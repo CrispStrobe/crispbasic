@@ -1892,6 +1892,69 @@ function splitRows(main, def) {
         return {program: code.join(target.separator), mode: 'split-rows', lines};
 }
 
+function cumulativeDeviation(main, def, dataEntries) {
+    const [setLimit, iterate] = main;
+    const [read, display] = body(iterate?.body);
+    const [storage, dim, increment] = body(def.body);
+    const limitName = scalar(setLimit?.variable), limit = n(setLimit?.value);
+    const loopName = scalar(iterate?.variable), input = scalar(read?.variables?.[0]);
+    const indexName = scalar(increment?.variable), tableName = dim?.variables?.[0]?.name;
+    const parameter = scalar(def.params[0]), count = n(iterate?.end);
+    const {deviationBase: base, deviationMaxCount: bound, deviationMaxValue: ceiling,
+        packedPrintBase: paper} = target;
+    if (main.length !== 2 || !def.name.startsWith('FN') || !limitName || /[%$]$/.test(limitName) ||
+        !input || /[%$]$/.test(input) || !parameter || /[%$]$/.test(parameter) ||
+        !tableName || /[%$]$/.test(tableName) || !loopName?.endsWith('%') || !indexName?.endsWith('%') ||
+        !(count >= 1 && count <= bound && limit >= count && limit <= 256) ||
+        new Set([limitName, tableName, indexName, parameter]).size !== 4 ||
+        new Set([limitName, input, loopName, tableName]).size !== 4) return;
+    const length = variable(limitName), cursor = variable(indexName), value = variable(parameter);
+    const table = {...variable(tableName), indices: []};
+    const reduce = name => ({kind: 'array-reduce', name, variable: table});
+    const squared = expression => binary('^', expression, num(2));
+    const divide = expression => binary('/', expression, cursor);
+    const one = num(1);
+    if (!matches(setLimit, assign(length, num(limit))) ||
+        !matches(body(def.body), [
+            {kind: 'private', variables: [table, cursor]},
+            {kind: 'dim', variables: [cell(tableName, length)]},
+            assign(cursor, one, '+='), assign(cell(tableName, cursor), value),
+            {kind: 'return', value: builtin('SQR', sub(divide(squared(reduce('MOD'))), squared(divide(reduce('SUM')))))},
+        ])) return;
+
+    const [lead, separator] = [0, 3].map(i => ascii(display?.items?.[i]?.value));
+    if (lead === undefined || separator === undefined || lead.length + separator.length + 12 > target.columns) return;
+    const inputVar = variable(input), item = value => ({kind: 'value', value});
+    if (!matches(iterate, loop(variable(loopName), one, num(count), [
+        {kind: 'read', variables: [inputVar]},
+        {kind: 'print', items: [
+            item(str(lead)), {kind: 'semicolon'}, item(inputVar), item(str(separator)),
+            item({kind: 'call', name: def.name, paren: true, args: [inputVar]}),
+        ]},
+    ]))) return;
+    const fields = dataEntries.flatMap(entry => entry.value.split(','));
+    if (fields.length !== count || fields.some(field => !/^ *\d+ *$/.test(field))) return;
+    const values = fields.map(Number);
+    // A nonconstant prefix avoids a zero produced by subtracting two
+    // rounded squares in the interpreter's MOD(list()) expression.
+    if (values.some(value => value > ceiling) || (count > 1 && values[0] === values[1])) return;
+
+    const size = ceiling + 1, code = [];
+    const text = s => Array.from(s, c => paper + c.charCodeAt(0) - 32);
+    for (const [i, sample] of values.entries()) {
+        code.push(...text(lead), paper + 112 + sample, ...text(separator), base);
+        // n*sum(x^2)-sum(x)^2 equals the sum of squared pair differences.
+        // Emit the pairs for each prefix so the font can evaluate the rows
+        // in parallel, with one accumulator per row.
+        for (let j = 1; j <= i; j++) {
+            for (let k = 0; k < j; k++) code.push(base + 1 + values[k], base + 1 + size + values[j]);
+        }
+        code.push(base + 1 + 2 * size + i, paper + 95);
+    }
+    return {program: String.fromCodePoint(...code, paper + 96), mode: 'cumulative-deviation',
+        lines: values.map(() => sourceLine(display))};
+}
+
 function entropy(main, definitions) {
     const [evaluate, logarithm] = definitions;
     const [display] = main;
@@ -2090,5 +2153,6 @@ export function compileSequences(parsed, _filename) {
     if (def.params.length !== 1) return;
     return def.params[0].array ? subsequences(main, def) ?? rootMeanSquare(main, def) :
         ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ??
-        weightedCheckDigit(main, def) ?? recursiveFactorial(main, def) ?? numberNames(main, def);
+        weightedCheckDigit(main, def) ?? recursiveFactorial(main, def) ?? numberNames(main, def) ??
+        cumulativeDeviation(main, def, parsed.parser.dataEntries);
 }

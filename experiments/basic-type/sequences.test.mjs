@@ -9,6 +9,19 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('cumulative deviation sums live pair differences for each prefix', () => {
+    const b = target.deviationBase, size = target.deviationMaxValue + 1, paper = target.packedPrintBase;
+    const left = value => b + 1 + value, right = value => b + 1 + size + value;
+    const count = n => b + 2 * size + n;
+    const eol = paper + 95, stop = paper + 96;
+    const program = String.fromCodePoint(b, count(1), eol,
+        b, left(1), right(3), count(2), eol,
+        b, left(1), right(3), left(1), right(5), left(3), right(5), count(3), eol, stop);
+    assert.equal(render(program), '0\r\n1\r\n1.63299316\r\n');
+    const revised = program.replaceAll(String.fromCodePoint(right(5)), String.fromCodePoint(right(3)));
+    assert.equal(render(revised), '0\r\n1\r\n0.942809042\r\n');
+});
+
 test('entropy counts live characters and formats the rounded sum', () => {
     const source = `PRINT FNmeasure("ABBA")
 END
