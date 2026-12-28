@@ -9,6 +9,18 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('number names select words and punctuation from the shaped decimal groups', () => {
+    const b = target.numberNamesBase, paper = target.packedPrintBase;
+    const renderGroups = (billions, millions, thousands, units) =>
+        render(String.fromCodePoint(b + billions, b + 1002, b + millions, b + 1001,
+            b + thousands, b + 1000, b + units, paper + 95, paper + 96));
+    assert.equal(renderGroups(0, 0, 0, 0), 'zero\r\n');
+    assert.equal(renderGroups(0, 1, 0, 21), 'one million and twenty-one \r\n');
+    assert.equal(renderGroups(0, 1, 0, 121), 'one million, one hundred and twenty-one \r\n');
+    assert.equal(renderGroups(0, 1, 1, 0), 'one million, one thousand  \r\n');
+    assert.equal(renderGroups(2, 0, 310, 0), 'two billion, three hundred and ten thousand  \r\n');
+});
+
 test('ordered partitions use the supplied multiplicities during shaping', () => {
     const base = target.partitionBase, limit = target.partitionLimit;
     const tupleSpace = limit ** limit;

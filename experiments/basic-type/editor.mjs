@@ -123,6 +123,11 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Ordered partitions · up to ' + target.partitionLimit + ' groups and positions';
         return;
     }
+    if (machine === 'number-names') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Number names · ±2,147,483,647 · ' + target.rows + ' output rows';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'
