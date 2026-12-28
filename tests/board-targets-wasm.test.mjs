@@ -39,7 +39,7 @@ test('named board execution requires the actual built WASM engine', async () => 
 test('real-WASM execution anchors cover every admitted logical profile', () => {
     assert.deepEqual([...new Set(targets.map(target => target.id))].sort(),
         listBoardTargets().map(target => target.id).sort());
-    assert.equal(new Set(targets.map(target => target.id)).size, 18);
+    assert.equal(new Set(targets.map(target => target.id)).size, 19);
 });
 
 for (const target of targets) {
