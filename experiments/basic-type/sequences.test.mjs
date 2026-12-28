@@ -8,6 +8,37 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('multisplit preserves delimiter order, skips consumed bytes and compares suffixes in the font', () => {
+    const source = `DIM separators$(1)
+separators$()="--","-"
+PRINT FNsplit("a-b--c-",separators$(),TRUE)
+END
+DEF FNsplit(text$,delims$(),details%)
+LOCAL hit%,i%,chosen%,first%,cursor%,out$
+cursor%=1
+REPEAT
+first%=LEN(text$)
+FOR i%=0 TO DIM(delims$(),1)
+hit%=INSTR(text$,delims$(i%),cursor%)
+IF hit% IF hit%<first% first%=hit% : chosen%=i%
+NEXT
+IF first%<LEN(text$) THEN
+out$+=""""+MID$(text$,cursor%,first%-cursor%)+""""
+IF details% out$+=" ("+delims$(chosen%)+") " ELSE out$+=", "
+cursor%=first%+LEN(delims$(chosen%))
+ENDIF
+UNTIL first%=LEN(text$)
+=out$+""""+MID$(text$,cursor%)+""""`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'split-rows');
+    assert.equal(render(compiled.program), '"a" (-) "b" (--) "c-"\r\n');
+    assert.equal(render(compiled.program.replace('IF 98=45 THEN', 'IF 45=45 THEN')),
+        '"a" (--) "" (--) "c-"\r\n');
+    assert.equal(render(compile(source.replace('"--","-"', '"-","--"')).program),
+        '"a" (-) "b" (-) "" (-) "c-"\r\n');
+    assert.equal(compile(source.replace('hit%<first%', 'hit%<=first%')), undefined);
+});
+
 test('packed tree traversal sorts labels and preserves insertion order for equal keys', () => {
     const source = `DIM keys$(4), weights%(4), low%(4), high%(4)
 free%=1

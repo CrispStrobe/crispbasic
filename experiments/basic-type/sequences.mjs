@@ -1253,6 +1253,99 @@ function treeRows(main, definitions, dataEntries) {
     return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'tree-rows', lines};
 }
 
+function splitRows(main, def) {
+    const [input, delimiters, show] = [scalar(def.params[0]), array(def.params[1]), scalar(def.params[2])];
+    if (!def.name.startsWith('FN') || !input?.endsWith('$') || !delimiters || !def.params[1].array ||
+        !show?.endsWith('%')) return;
+    const [local, start, repeat] = body(def.body);
+    const [reset, scan, extract] = body(repeat?.body);
+    const [probe, nearest] = body(scan?.body);
+    const [append, decorate] = body(extract?.yes);
+    const names = [probe?.variable, scan?.variable, nearest?.clauses?.[0]?.[3]?.variable,
+        reset?.variable, start?.variable, append?.variable].map(scalar);
+    if (!locals(local, input, names.slice(0, 5), names.slice(5)) ||
+        new Set([input, delimiters, show, ...names]).size !== 9) return;
+    const [hit, index, chosen, match, cursor, out] = names.map(variable);
+    const text = variable(input), length = builtin('LEN', text), quote = str('"');
+    const before = ascii(decorate?.clauses?.[0]?.[1]?.value?.left?.left);
+    const after = ascii(decorate?.clauses?.[0]?.[1]?.value?.right);
+    const separator = ascii(decorate?.clauses?.[1]?.[0]?.value);
+    if ([before, after, separator].includes(undefined)) return;
+    const delimiter = cell(delimiters, chosen);
+    const find = loop(index, num(0), extent(delimiters), [
+        assign(hit, builtin('INSTR', text, cell(delimiters, index), cursor)),
+        {kind: 'inline-if', clauses: [[
+            {kind: 'inline-if-guard', condition: hit},
+            {kind: 'inline-if-guard', condition: binary('<', hit, match)},
+            assign(match, hit), assign(chosen, index),
+        ]]},
+    ]);
+    const consume = branch(binary('<', match, length), [
+        assign(out, join(quote, builtin('MID$', text, cursor, sub(match, cursor)), quote), '+='),
+        branch(variable(show), [assign(out, join(str(before), delimiter, str(after)), '+=')],
+            [assign(out, str(separator), '+=')]),
+        assign(cursor, add(match, builtin('LEN', delimiter))),
+    ]);
+    if (!matches(body(def.body), [
+        {kind: 'local'}, assign(cursor, num(1)),
+        {kind: 'repeat', body: sequence(assign(match, length), find, consume), condition: binary('=', match, length)},
+        {kind: 'return', value: join(out, quote, builtin('MID$', text, cursor), quote)},
+    ])) return;
+
+    const [dim, initialize, ...prints] = main;
+    const table = dim?.variables?.[0]?.name;
+    const entries = initialize?.values?.map(ascii) ?? [];
+    if (entries.length < 1 || entries.length > 8 || entries.some(s => !s || s.length > target.ifDepth) ||
+        !table?.endsWith('$') || !matches(dim, {kind: 'dim', variables: [cell(table, num(entries.length - 1))]}) ||
+        initialize?.kind !== 'array-assign' || array(initialize.variable) !== table || prints.length > target.rows) return;
+
+    const code = [], lines = [];
+    let used = false;
+    // CHR$ leaves quotes unambiguous in the font's single-line instruction stream.
+    const fields = value => value.split(/(")/).filter(Boolean).map(s => s === '"' ? 'CHR$34' : '"' + s + '"').join(';');
+    for (const statement of prints) {
+        const put = (...items) => {
+            code.push(...items);
+            lines.push(...items.map(() => sourceLine(statement)));
+        };
+        if (statement.kind !== 'print' || statement.items.length !== 1 || statement.items[0].kind !== 'value') return;
+        const value = statement.items[0].value, literal = ascii(value);
+        if (literal !== undefined) {
+            if (literal.length > target.columns) return;
+            put(literal ? 'PRINT ' + fields(literal) : 'PRINT');
+            continue;
+        }
+        if (value?.kind !== 'call' || value.name !== def.name || value.paren !== true || value.args.length !== 3 ||
+            array(value.args[1]) !== table || value.args[2].kind !== 'constant' ||
+            !['TRUE', 'FALSE'].includes(value.args[2].value)) return;
+        const source = ascii(value.args[0]), decorated = value.args[2].value === 'TRUE';
+        const overhead = 2 + (decorated ? before.length + after.length : separator.length);
+        if (source === undefined || 2 + source.length + Math.max(0, source.length - 1) * overhead > target.columns)
+            return;
+        used = true;
+        put('I=1', 'PRINT CHR$34;');
+        // An INSTR result at LEN is excluded by the source's strict comparison.
+        // Check the remaining delimiter bytes and advance the cursor in the font.
+        for (let offset = 0; offset < source.length; offset++) {
+            const position = offset + 1;
+            for (const entry of entries) {
+                if (position === source.length || entry[0] !== source[offset] || offset + entry.length > source.length)
+                    continue;
+                put('IF I<=' + position + ' THEN');
+                for (let i = 1; i < entry.length; i++)
+                    put('IF ' + source.charCodeAt(offset + i) + '=' + entry.charCodeAt(i) + ' THEN');
+                const gap = decorated ? before + entry + after : separator;
+                put('I=' + (position + entry.length), 'PRINT ' + fields('"' + gap + '"') + ';',
+                    ...Array(entry.length).fill('ENDIF'));
+            }
+            put('IF I<=' + position + ' THEN', 'PRINT ' + fields(source[offset]) + ';', 'ENDIF');
+        }
+        put('PRINT CHR$34');
+    }
+    if (used && code.length <= target.standaloneSteps)
+        return {program: code.join(target.separator), mode: 'split-rows', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
@@ -1269,6 +1362,7 @@ export function compileSequences(parsed, _filename) {
     if (def.kind !== 'definition' || def.paren !== true ||
         def.params.some(p => p.returnParameter || p.struct)) return;
     main.pop();
+    if (def.params.length === 3) return splitRows(main, def);
     if (def.params.length === 2) return editDistance(main, def) ?? modes(main, def) ?? movingAverage(main, def);
     if (def.params.length !== 1) return;
     return def.params[0].array ? subsequences(main, def) :

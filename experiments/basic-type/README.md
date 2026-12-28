@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.450) has SHA-256
 `ea70329d50315441b0734dc50a78b2d62715809ac72d322892970d1e4b79f2a8`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 56 standalone outputs matched in both tests.
+disabled. All 57 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 56 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 17 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 57 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 16 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -47,8 +47,10 @@ Associative array iteration measures each delimited field during layout
 to place the next field on a ten-column boundary. Simple moving averages
 keep each window's total in the font and select the formatted decimal
 when printing. The binary-tree example uses stable compare-and-swap passes
-on the keys to reproduce the in-order traversal. The remaining 35 cases
-need more compiler or font support for standalone execution.
+on the keys to reproduce the in-order traversal. Multisplit checks delimiter
+suffixes and advances the field cursor in the font, preserving delimiter
+order at ties. The remaining 34 cases need more compiler or font support
+for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
