@@ -3,6 +3,7 @@ import json
 import automaton
 import collatz
 import decisions
+import packed_display
 import factorial
 import fibonacci
 import layout
@@ -425,6 +426,12 @@ def build():
                                                         TARGET["deviationMaxCount"], TARGET["deviationMaxValue"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
+    colour_map, layers = packed_display.colour(glyph, define, lookup, emit, glyphs, marks,
+                                        TARGET["colourBase"], ROWS, COLS)
+    for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
+                      packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"])):
+        assert not cmap.keys() & extension.keys()
+        cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -448,14 +455,15 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.551
+    fb.font['head'].fontRevision = 1.560
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.551", uniqueFontIdentifier="CrispBASIC Font 1.551",
+                           version="Version 1.560", uniqueFontIdentifier="CrispBASIC Font 1.560",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     fb.setupPost()
     font = fb.font
+    packed_display.palette(font, layers, TARGET["colours"])
     addOpenTypeFeaturesFromString(font, "\n".join(code))
     table = font["GSUB"].table
     features = {r.FeatureTag: r.Feature.LookupListIndex for r in table.FeatureList.FeatureRecord}

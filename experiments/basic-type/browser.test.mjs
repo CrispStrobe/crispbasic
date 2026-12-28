@@ -403,3 +403,21 @@ test('offline selection runner accepts document paragraphs and interactive input
     await assert.rejects(runSelection(' \r'), /Select one or more lines/);
     await assert.rejects(runSelection('ERROR 42,"bad"'), /bad/);
 });
+
+test('standalone colour and cursor instructions react to changed operands with scripting off', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {default: target} = await import('./target.json', {with: {type: 'json'}});
+    const {program} = compileGrid('COLOUR 128:COLOUR 1:PRINT "ABC":COLOUR 143:PRINT "C"');
+    const cp = String.fromCodePoint;
+    const cases = [1, 4].map(ink => ({row: {}, program: program.replace(cp(target.colourBase + 1), cp(target.colourBase + ink)),
+        colours: Buffer.from([17, 128, 17, ink, 65, 66, 67, 13, 10, 17, 143, 67, 13, 10])}));
+    // The second unit move changes the position of both subsequent fields.
+    const c = target.cursorBase, end = cp(target.packedPrintBase + 96);
+    const field = (dx, dy, value) => cp(c + 1 + dx, c + 6, c + 4 + dy, c + 10 + value, c + 8);
+    for (const [dx, dy, text] of [[1, 0, ' 1 2\n   3'], [0, 1, ' 1\n 2\n 3']]) {
+        cases.push({row: {}, program: field(0, 0, 1) + field(dx, dy, 2) + field(0, 1, 3) + end, text});
+    }
+    await verifyLayout(cases);
+    for (const {row, text} of cases) assert.ok(row.pixelsMatch, text ?? 'colour control');
+});

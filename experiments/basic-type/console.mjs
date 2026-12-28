@@ -2,8 +2,8 @@
 // Text and a small graphics preview for the interpreter's raw VDU stream.
 // Keep the original bytes available for exact replay or a different renderer.
 const widths = [0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,0,0,1,9,8,5,0,0,4,4,0,2];
-const colours = ['#000','#e33','#3e3','#ed3','#35e','#e3e','#3ee','#eee',
-    '#777','#f66','#6f6','#ff6','#69f','#f6f','#6ff','#fff'];
+import target from './target.json' with {type: 'json'};
+const {colours} = target;
 const word = (lo, hi) => (lo | hi << 8) << 16 >> 16;
 function palette(n) {
     return colours[n] ?? 'rgb(' + [(n & 7) * 36, ((n >> 3) & 7) * 36, ((n >> 6) & 3) * 85].join(',') + ')';

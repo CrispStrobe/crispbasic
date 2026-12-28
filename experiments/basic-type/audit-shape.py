@@ -1,4 +1,4 @@
-"""Shape one compiled line, emitting only the verified sequential VDU stream."""
+"""Shape one compiled line, emitting only the verified VDU stream."""
 import json
 from pathlib import Path
 import re
@@ -14,14 +14,47 @@ buffer.guess_segment_properties()
 hb.shape(font, buffer)
 data = bytearray()
 row = column = 0
+ink = paper = None
+pending_paper = pending_tab = False
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
     if name == 'erased' and pos.x_advance == 0:
         continue
+    bg = re.fullmatch(r'bg(\d+)R(\d+)', name)
+    fg = re.fullmatch(r'ink(\d+)C(\d+)', name)
+    colour = re.fullmatch(r'colour(\d+)', name)
+    vertical = re.fullmatch(r'cursorY(\d+)', name)
+    horizontal = re.fullmatch(r'tabAdvance([23])_(\d+)', name)
+    if pending_paper and not fg or pending_tab and not vertical:
+        sys.exit('Incomplete colour cell or TAB')
+    if pos.x_offset or pos.y_offset != (-1000 * row if bg or fg else 0):
+        sys.exit('Unexpected glyph displacement')
     if name == 'tail':
         break
     cell = re.fullmatch(r'R(\d+)C(\d+)', name)
-    if cell:
+    if colour and not pos.x_advance:
+        value = int(colour[1])
+        data.extend((17, value))
+        if value >= 128:
+            paper = value - 128
+        else:
+            ink = value
+    elif bg and not pos.x_advance and int(bg[1]) == paper and int(bg[2]) == row:
+        pending_paper = True
+    elif fg and pending_paper and int(fg[1]) == ink and pos.x_advance == 600:
+        if column >= target['columns'] or row >= target['rows']:
+            sys.exit('Colour cell outside screen')
+        data.append(int(fg[2]))
+        column += 1
+        pending_paper = False
+    elif horizontal and not column and pos.x_advance == 600 * int(horizontal[1]) * int(horizontal[2]):
+        column = pos.x_advance // 600
+        pending_tab = True
+    elif vertical and pending_tab and not pos.x_advance:
+        row = int(vertical[1])
+        data.extend((31, column, row))
+        pending_tab = False
+    elif cell:
         if int(cell[1]) != row or pos.x_advance != 600 or column >= target['columns']:
             sys.exit('Invalid position or output exceeds the font screen')
         column += 1

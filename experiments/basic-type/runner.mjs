@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileDisplay} from './display.mjs';
 import {compileLinear} from './linear.mjs';
 import {compileRecurrences} from './recurrences.mjs';
 import {compileSequences} from './sequences.mjs';
@@ -35,7 +36,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
         if (!isWide(source)) {
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
@@ -285,7 +286,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
 const features = [new hb.Feature('rlig', 0), new hb.Feature('grun', 1)];
 const {steps, maxBatches, stateBase} = target;
 
-export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimit = maxBatches, specialize = false, onCompile} = {}) {
+export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimit = maxBatches, specialize = false, onCompile, onColour} = {}) {
     if (!Number.isInteger(batchLimit) || batchLimit < 1 || batchLimit > maxBatches)
         throw new RangeError(`Batch limit must be between 1 and ${maxBatches}`);
     const font = new hb.Font(new hb.Face(new hb.Blob(Uint8Array.from(bytes).buffer)));
@@ -297,8 +298,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
         // Preflight a font export using the same single rlig run as a
         // standalone renderer, independent of the runner's batch size.
         hb.shape(font, buffer, emitGrid ? [] : features);
-        return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance}) =>
-            ({id: codepoint, name: font.glyphName(codepoint), xAdvance}));
+        return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance, yOffset}) =>
+            ({id: codepoint, name: font.glyphName(codepoint), xAdvance, yOffset}));
     }
 
     // Each next() runs exactly one shaping pass. Yield between passes so
@@ -339,6 +340,7 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
             if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
             decodeVDU(glyphs.slice(0, marker), output);
             if (glyphs[marker].name === 'tail') {
+                if (mode === 'colour') onColour?.(Uint8Array.from(output));
                 if (vdu && !emitGrid) return Uint8Array.from(output);
                 const text = screenText(output);
                 if (vdu) return Uint8Array.from(output);
@@ -375,10 +377,37 @@ export function createRunner(bytes, options) {
 // coordinates are bytes, even when they happen to be control characters.
 function decodeVDU(glyphs, bytes) {
     let row = 0, column = 0;
-    for (const {name, xAdvance} of glyphs) {
+    let ink, paper, pendingPaper = false, pendingTab = false;
+    for (const {name, xAdvance, yOffset} of glyphs) {
+        const colour = /^colour(\d+)$/.exec(name);
+        const background = /^bg(\d+)R(\d+)$/.exec(name);
+        const foreground = /^ink(\d+)C(\d+)$/.exec(name);
+        const vertical = /^cursorY(\d+)$/.exec(name);
+        const horizontal = /^tabAdvance([23])_(\d+)$/.exec(name);
+        if (pendingPaper && !foreground || pendingTab && !vertical)
+            throw new Error('Incomplete coloured cell or TAB');
         const cell = /^R(\d+)C(\d+)$/.exec(name);
         const cursor = /^paper([XY])(\d+)$/.exec(name);
-        if (cell) {
+        if (colour && !xAdvance) {
+            const value = +colour[1];
+            if (value >= 128) paper = value - 128;
+            else ink = value;
+            bytes.push(17, value);
+        } else if (background && +background[1] === paper && +background[2] === row &&
+                   !xAdvance && yOffset === -1000 * row) {
+            pendingPaper = true;
+        } else if (foreground && pendingPaper && +foreground[1] === ink && xAdvance === 600 && yOffset === -1000 * row) {
+            pendingPaper = false;
+            bytes.push(+foreground[2]);
+            column++;
+        } else if (horizontal && !column && xAdvance === 600 * horizontal[1] * horizontal[2]) {
+            column = xAdvance / 600;
+            pendingTab = true;
+        } else if (vertical && pendingTab && !xAdvance) {
+            row = +vertical[1];
+            bytes.push(31, column, row);
+            pendingTab = false;
+        } else if (cell) {
             if (+cell[1] !== (row < rows ? row : 0) || xAdvance !== 600)
                 throw new Error('Invalid character position');
             bytes.push(+cell[2]);
@@ -398,6 +427,7 @@ function decodeVDU(glyphs, bytes) {
             throw new Error('Incomplete CrispBASIC Font output');
         }
     }
+    if (pendingPaper || pendingTab) throw new Error('Incomplete coloured cell or TAB');
 }
 
 // Replay only the text controls emitted by CrispBASIC Font. Overwriting a cell leaves
@@ -408,6 +438,9 @@ export function screenText(bytes) {
     for (let i = 0; i < bytes.length; i++) {
         const value = bytes[i];
         switch (value) {
+        case 17:
+            i++;
+            break;
         case 31:
             x = bytes[++i];
             y = bytes[++i];

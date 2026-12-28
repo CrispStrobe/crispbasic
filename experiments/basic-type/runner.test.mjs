@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    colours: '  CrispBASIC Font  \n'.repeat(16),
     sequence: '    1    2    4    7   13   24   44   81  149  274\n',
     sets: 'Warm: red/gold\nCool: green/blue\nTogether: red/green/blue/gold\nNo overlap\n',
     change: '27: TTF..\n14: T....\n',

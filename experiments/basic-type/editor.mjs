@@ -35,9 +35,10 @@ import primes from './examples/primes.bas';
 import sort_small from './examples/sort_small.bas';
 import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
+import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -50,7 +51,7 @@ const result = byId('result');
 const status = byId('status');
 const example = byId('example');
 let standaloneLimit;
-const run = createExecution(font, {onCompile: showLimits});
+const run = createExecution(font, {onCompile: showLimits, onColour: bytes => { rawOutput = bytes; }});
 const fontText = createRunner(font, {emitGrid: true});
 const staticRun = createExecution(font, {specialize: true, onCompile: showLimits});
 const staticText = createRunner(font, {specialize: true, emitGrid: true});
@@ -76,6 +77,15 @@ function showLimits(wide, machine) {
     }
     if (specialized()) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
+        return;
+    }
+    if (['colour', 'cursor', 'element-wise'].includes(machine)) {
+        standaloneLimit = 1;
+        byId('limits').textContent = {
+            colour: 'Colour text · 16 foreground and background colours · 144 × 32 cells',
+            cursor: 'Spiral matrix · sides 1 to ' + target.cursorSize + ' · positioned numeric fields',
+            'element-wise': 'Element-wise arithmetic · operands 0–9 · up to 32 entries per matrix',
+        }[machine];
         return;
     }
     if (machine === 'sets' || machine === 'membership') {
@@ -224,7 +234,10 @@ function execute() {
                 return;
             }
             idle();
-            result.textContent = value;
+            if (rawOutput) {
+                renderConsole(rawOutput, result, graphics);
+                byId('vdu').hidden = byId('vdu').disabled = false;
+            } else result.textContent = value;
             const overBudget = !specialized() && (batches - 1) * target.steps >= standaloneLimit;
             byId('encode').disabled = overBudget || !source.value.trim();
             byId('copy').disabled = byId('download').disabled = !value;
@@ -314,5 +327,6 @@ byId('copy').onclick = async () => {
         report('Output selected. Use Ctrl / ⌘ + C to copy.');
     }
 };
-load('total.bas', total);
+if (location.hash === '#colours') load('colours.bas', colours);
+else load('total.bas', total);
 execute();

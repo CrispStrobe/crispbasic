@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: BSD-3-Clause
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {compileGrid, createRunner} from './runner.mjs';
+import {render} from './test-shape.mjs';
+import target from './target.json' with {type: 'json'};
+
+const font = readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url));
+const run = createRunner(font, {emitGrid: true, vdu: true});
+const text = createRunner(font);
+const cp = String.fromCodePoint;
+
+test('COLOUR retains independent registers across held lines and control-valued indices', () => {
+    const source = 'COLOUR 128:COLOUR 10:PRINT "A";:COLOUR 141:PRINT "B":COLOUR 13:PRINT "C"';
+    assert.deepEqual([...run(source)], [17, 128, 17, 10, 65, 17, 141, 66, 13, 10, 17, 13, 67, 13, 10]);
+    assert.equal(text(source), 'AB\nC\n');
+    assert.throws(() => compileGrid(source.replace('141', '144')), /vdu-colour/);
+    assert.throws(() => compileGrid(source.replace('141', '15+missing')), /vdu-colour/);
+    assert.throws(() => compileGrid(source.replace('"C"', '1')), /vdu-colour/);
+});
+
+const matrix = (op, rhs) => `DIM u(1,1),v(1,1),z(1,1)
+u()=1,0,9,7
+v()=3,7,9,2
+z()=u() ${op} ${rhs}
+PRINT FNformat(z())
+END
+DEF FNformat(m())
+LOCAL y%,x%,s$
+s$="["
+FOR y%=0 TO DIM(m(),1)
+  s$+="["
+  FOR x%=0 TO DIM(m(),2)
+    s$+=STR$(m(y%,x%))+", "
+  NEXT
+  s$=LEFT$(LEFT$(s$))+"]"
+NEXT
+=s$+"]"`;
+
+test('element-wise PRINT dispatches two operands during shaping', () => {
+    const {program, mode} = compileGrid(matrix('/', 'v()'));
+    assert.equal(mode, 'element-wise');
+    assert.equal(render(program), '[[0.333333333, 0][1, 3.5]]\r\n');
+    const base = target.digitMathBase;
+    assert.equal(render(program.replace(cp(base + 3), cp(base + 4))), '[[0.25, 0][1, 3.5]]\r\n');
+    assert.equal(render(program.replace(cp(base + 41), cp(base + 51))), '[[1, 0][1, 3.5]]\r\n');
+    assert.equal(text(matrix('-', '5')), '[[-4, -5][4, 2]]\n');
+    assert.equal(text(matrix('*', 'v()')), '[[3, 0][81, 14]]\n');
+    for (const source of [matrix('/', '0'), matrix('+', '10'), matrix('/', 'v()').replace('3,7', '0,7'),
+        matrix('+', '1').replace('m(y%,x%)', 'm(x%,y%)'), matrix('*', '2').replace('2\nPRINT', '2\nPRINT 1\nPRINT')])
+        assert.throws(() => compileGrid(source));
+});
+
+const spiral = n => `d%=${n}
+@%=LENSTR$(d%*d%-1)+1
+l%=0:r%=d%-1:t%=0:b%=d%-1
+DIM m%(r%,b%)
+s%=0:x%=0:y%=0
+FOR p%=0 TO d%*d%-1
+  m%(x%,y%)=p%
+  PRINT TAB(x%*@%,y%) p%
+  CASE s% OF
+    WHEN 0:IF x%<r% THEN x%+=1 ELSE s%=1:y%+=1:t%+=1
+    WHEN 1:IF y%<b% THEN y%+=1 ELSE s%=2:x%-=1:r%-=1
+    WHEN 2:IF x%>l% THEN x%-=1 ELSE s%=3:y%-=1:b%-=1
+    WHEN 3:IF y%>t% THEN y%-=1 ELSE s%=0:x%+=1:l%+=1
+  ENDCASE
+NEXT
+END`;
+
+test('relative TAB fields return to column zero and traverse both directions', () => {
+    assert.equal(text(spiral(1)), ' 0\n');
+    assert.equal(text(spiral(3)), ' 0 1 2\n 7 8 3\n 6 5 4\n');
+    assert.equal(text(spiral(4)), '  0  1  2  3\n 11 12 13  4\n 10 15 14  5\n  9  8  7  6\n');
+    for (let size = 1; size <= target.cursorSize; size++) {
+        const bytes = run(spiral(size)), width = size < 4 ? 2 : 3;
+        assert.equal(bytes.length, size * size * (width + 5));
+        const cells = new Set();
+        for (let i = 0; i < bytes.length; i += width + 5) {
+            assert.equal(bytes[i], 31);
+            const x = bytes[i + 1] / width, y = bytes[i + 2];
+            assert.ok(Number.isInteger(x) && x < size && y < size);
+            cells.add(x + y * size);
+        }
+        assert.equal(cells.size, size * size);
+    }
+    for (const bad of [spiral(0), spiral(11), spiral(5).replace('y%-=1', 'y%+=1'),
+        spiral(5).replace('x%*@%', 'y%*@%')]) assert.throws(() => compileGrid(bad));
+});
