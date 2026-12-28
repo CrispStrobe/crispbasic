@@ -113,6 +113,11 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'IBAN checksum · modulo 97 · up to 34 characters per record, excluding spaces';
         return;
     }
+    if (machine === 'logic-puzzle') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Twelve Statements · ' + (1 << target.logicPuzzleStatements.length).toLocaleString('en-US') + ' assignments';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'

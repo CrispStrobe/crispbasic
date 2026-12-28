@@ -1017,6 +1017,69 @@ function trialDivisionRows(main) {
     ]);
 }
 
+function logicPuzzleRows(main) {
+    const [initialize, dim, enumerate, end, ...extra] = main;
+    const statements = target.logicPuzzleStatements, size = statements.length;
+    const [postulate, ...rest] = body(enumerate?.body), display = rest.pop();
+    const resultArray = dim?.variables?.[0]?.name, truthArray = dim?.variables?.[1]?.name;
+    const [sizeName, candidateName, indexName] = [initialize?.variable, enumerate?.variable, postulate?.variable].map(scalar);
+    const [nearBranch] = display?.branches ?? [];
+    const [, identify] = body(nearBranch?.body);
+    const [, identifyMiss] = body(identify?.body);
+    const missName = scalar(identifyMiss?.yes?.[0]?.variable ?? identifyMiss?.clauses?.[0]?.[1]?.variable);
+    const names = [sizeName, candidateName, indexName, resultArray, truthArray, missName];
+    if (extra.length || end?.kind !== 'end' || !names.every(name => name?.endsWith('%')) ||
+        new Set(names).size !== names.length || rest.length !== size) return;
+    const [length, candidate, index, miss] = [sizeName, candidateName, indexName, missName].map(variable);
+    const one = num(1), two = num(2), zero = num(0), last = num(size);
+    const truth = at => cell(truthArray, at), pass = at => cell(resultArray, at);
+    const negate = value => ({kind: 'unary', op: 'NOT', value});
+    const negative = value => ({kind: 'unary', op: '-', value: num(value)});
+    function formula(expression) {
+        if (typeof expression === 'number') return truth(num(expression));
+        const [operator, ...args] = expression;
+        if (operator === 'size') return binary('=', length, num(args[0]));
+        if (operator === 'count') {
+            const [count, ...bits] = args;
+            return binary('=', bits.map(formula).reduce(add), negative(count));
+        }
+        if (operator === 'not') return negate(formula(args[0]));
+        return binary(operator === 'xor' ? 'EOR' : operator.toUpperCase(), ...args.map(formula));
+    }
+    const predicates = statements.map((expression, i) => {
+        const at = num(i + 1);
+        return assign(pass(at), binary('=', truth(at), formula(expression)));
+    });
+    const field = value => ({kind: 'value', value}), semi = {kind: 'semicolon'};
+    const printHeld = text => ({kind: 'print', items: [field(str(text)), semi]});
+    const printIndex = branch(truth(index), [{kind: 'print', items: [semi, field(index), field(str(' ')), semi]}]);
+    const report = {kind: 'case', value: {kind: 'array-reduce', name: 'SUM',
+        variable: {kind: 'variable', name: resultArray, indices: []}},
+        branches: [
+            {values: [negative(size - 1)], body: sequence(
+                printHeld('Near miss with statements '),
+                loop(index, one, last, [printIndex, branch(negate(pass(index)), [assign(miss, index)])]),
+                {kind: 'print', items: [field(str('true (failed ')), semi, field(miss), field(str(').'))]},
+            )},
+            {values: [negative(size)], body: sequence(
+                printHeld('Solution! with statements '), loop(index, one, last, [printIndex]), print(str('true.')),
+            )},
+        ],
+        otherwise: sequence(),
+    };
+    const postulateBits = loop(index, one, last, [assign(truth(index),
+        binary('<>', binary('AND', candidate, binary('^', two, sub(index, one))), zero))]);
+    if (!matches(initialize, assign(length, last)) ||
+        !matches(dim, {kind: 'dim', variables: [pass(length), truth(length)]}) ||
+        !matches(enumerate, loop(candidate, zero, sub(binary('^', two, length), one),
+            [postulateBits, ...predicates, report]))) return;
+    // One glyph per assignment keeps the amount of initial substitution
+    // small enough for desktop shapers. The font still checks every statement.
+    const masks = Array.from({length: 1 << size}, (_, i) => target.logicPuzzleBase + i);
+    const program = String.fromCodePoint(...masks, target.packedPrintBase + 96);
+    return {program, mode: 'logic-puzzle', lines: masks.map(() => sourceLine(enumerate))};
+}
+
 function insertionRows(main, data) {
     const [input, read, output, insert, display, end, ...extra] = main;
     const source = input?.variables?.[0]?.name, sorted = output?.variables?.[0]?.name;
@@ -1718,7 +1781,8 @@ export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
         return collatz(main) ?? boundedFibonacci(main) ?? smallSortRows(main) ?? productRows(main) ??
-            decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main) ?? insertionRows(main, parsed.parser.dataEntries);
+            decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main) ??
+            logicPuzzleRows(main) ?? insertionRows(main, parsed.parser.dataEntries);
     if (main.at(-1)?.kind !== 'end') return;
     if (definitions?.length >= 2 && definitions.length <= 3) {
         const aligned = alignedColumns(main.slice(0, -1), definitions, parsed.parser.dataEntries);
