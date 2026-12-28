@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.430) has SHA-256
 `3cc35f775b32e81bb4d931a7e7220bc44afa9d2c6b84bf7b0ac8434be832f0db`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 54 standalone outputs matched in both tests.
+disabled. All 55 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 54 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 19 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 55 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 18 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -44,8 +44,10 @@ character equality for the supplied strings and lays out the order of the
 updates. Averages/Mode counts equal values during layout and preserves
 tied modes. Greatest Subsequential Sum tracks the best contiguous range.
 Associative array iteration measures each delimited field during layout
-to place the next field on a ten-column boundary. The remaining 37 cases
-need more compiler or font support for standalone execution.
+to place the next field on a ten-column boundary. Simple moving averages
+keep each window's total in the font and select the formatted decimal
+when printing. The remaining 36 cases need more compiler or font support
+for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
