@@ -1892,6 +1892,83 @@ function splitRows(main, def) {
         return {program: code.join(target.separator), mode: 'split-rows', lines};
 }
 
+function numberNames(main, def) {
+    const [dim, initialize, display] = main;
+    const source = dim?.variables?.[0]?.name;
+    const index = scalar(display?.variable), argument = scalar(def.params[0]);
+    if (main.length !== 3 || !source?.endsWith('%') || !index?.endsWith('%') ||
+        !argument?.endsWith('%') || !def.name.startsWith('FN') || source === index) return;
+    const values = initialize?.values;
+    if (!values?.length || values.length > target.rows ||
+        !matches(dim, {kind: 'dim', variables: [cell(source, num(values.length - 1))]}) ||
+        !matches(initialize, {kind: 'array-assign', variable: {...variable(source), indices: []}})) return;
+    const call = value => ({kind: 'call', name: def.name, paren: true, args: [value]});
+    if (!matches(display, loop(variable(index), num(0), extent(source),
+        [print(call(cell(source, variable(index))))]))) return;
+
+    const [local, , divisors, names, , , , scan, returned] = body(def.body);
+    const divisor = divisors?.variable?.name, namesTable = names?.variable?.name;
+    const counter = scalar(scan?.variable), value = scalar(body(body(scan?.body)[0]?.yes)[0]?.variable);
+    const output = scalar(returned?.value);
+    if (![divisor, counter, value].every(name => name?.endsWith('%')) ||
+        !namesTable?.endsWith('$') || !output?.endsWith('$') ||
+        new Set([argument, divisor, namesTable, counter, value, output]).size !== 6) return;
+    const [a, i, t, out] = [argument, counter, value, output].map(variable);
+    const words = target.numberNameWords, last = num(words.length - 1);
+    const table = name => ({...variable(name), indices: []});
+    const stop = value => ({kind: 'return', value});
+    const append = value => assign(out, value, '+=');
+    const unary = value => ({kind: 'unary', op: '-', value});
+    const comparison = (op, x, y) => binary(op, x, num(y));
+    const and = (left, right) => binary('AND', left, right);
+    const guard = (condition, statement) => [{kind: 'inline-if-guard', condition}, statement];
+    const inline = (...clauses) => ({kind: 'inline-if', clauses});
+    const when = (test, text) => ({values: [test], body: sequence(append(str(text)))});
+    const factors = [1e9, 1e6, 1000, 100, 90, 80, 70, 60, 50, 40, 30, 20,
+        ...Array.from({length: 18}, (_, i) => 19 - i)];
+    const d = cell(divisor, i), small = comparison('<=', i, 3), nonzero = comparison('<>', t, 0);
+    if (local?.variables?.length !== 5 ||
+        ![table(divisor), table(namesTable), i, t, out].every(v => local.variables.some(x => matches(x, v))) ||
+        !matches(body(def.body), [
+            {kind: 'local'}, {kind: 'dim', variables: [cell(divisor, last), cell(namesTable, last)]},
+            {kind: 'array-assign', variable: table(divisor), values: factors.map(num)},
+            {kind: 'array-assign', variable: table(namesTable), values: words.map(str)},
+            branch(comparison('<', a, 0), [stop(add(str('minus '), call(unary(a))))]),
+            branch(comparison('=', a, 0), [stop(str('zero'))]),
+            branch(comparison('=', a, 1), [stop(str('one '))]),
+            loop(i, num(0), extent(divisor), [branch(binary('>=', a, d), [
+                assign(t, binary('DIV', a, d)),
+                inline(guard(and(comparison('=', t, 1), comparison('<', i, 4)), append(str('one '))),
+                    guard(comparison('<>', t, 1), append(call(t)))),
+                append(cell(namesTable, i)), assign(t, binary('MOD', a, d)),
+                {kind: 'case', value: {kind: 'constant', value: 'TRUE'}, branches: [
+                    when(and(and(comparison('>', i, 3), comparison('<', i, 12)), nonzero), '-'),
+                    when(and(small, comparison('>=', t, 100)), ', '),
+                    when(and(and(small, nonzero), comparison('<', t, 100)), ' and '),
+                ], otherwise: sequence(append(str(' ')))},
+                inline(guard(t, append(call(t))), guard(comparison('<', i, 12), append(str(' ')))),
+                {kind: 'exit', loop: 'for', variable: null},
+            ])]), stop(out),
+        ])) return;
+
+    const base = target.numberNamesBase, paper = target.packedPrintBase, program = [];
+    for (const value of values) {
+        const negative = value.kind === 'unary' && value.op === '-';
+        const magnitude = n(negative ? value.value : value);
+        if (!(magnitude >= 0 && magnitude <= 2147483647)) return;
+        if (negative && magnitude) {
+            for (const ch of 'minus ') program.push(paper + ch.charCodeAt(0) - 32);
+        }
+        for (let rank = 3; rank >= 0; rank--) {
+            program.push(base + Math.floor(magnitude / 1000 ** rank) % 1000);
+            if (rank) program.push(base + 999 + rank);
+        }
+        program.push(paper + 95);
+    }
+    return {program: String.fromCodePoint(...program, paper + 96), mode: 'number-names',
+        lines: values.map(() => sourceLine(display))};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
@@ -1919,5 +1996,5 @@ export function compileSequences(parsed, _filename) {
     if (def.params.length !== 1) return;
     return def.params[0].array ? subsequences(main, def) ?? rootMeanSquare(main, def) :
         ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ??
-        weightedCheckDigit(main, def) ?? recursiveFactorial(main, def);
+        weightedCheckDigit(main, def) ?? recursiveFactorial(main, def) ?? numberNames(main, def);
 }

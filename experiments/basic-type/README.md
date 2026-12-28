@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.510) has SHA-256
-`b9c8e9ce31c9f7d56caa0585eda9bc15627dd7428dc2ccbf943ded30dd2545b0`.
+The audited TTF (1.520) has SHA-256
+`d6685409a24a3c7ef6626d3456af74f2063b5b8e0ed53a0f6ab7a99be874207b`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 63 standalone outputs matched in both tests.
+disabled. All 64 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 63 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 11 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 64 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 10 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -62,8 +62,11 @@ Statements, the compiler supplies all 4,096 assignments and the font checks
 each statement separately. It prints the solution and assigns a failure
 number to each near miss. Ordered Partitions supplies candidate assignments
 in lexical order. The font compares their group counts with the requested
-multiplicities and prints the matching partitions. The remaining 28 cases
-need more compiler or font support for standalone execution.
+multiplicities and prints the matching partitions. Number Names splits
+literal integers into groups of three decimal digits. The font spells out
+each group, omits zero groups, and chooses the separators from the remaining
+value. The remaining 27 cases need more compiler or font support for
+standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.

@@ -32,6 +32,13 @@
   "logicPuzzleBase": 1035264,
   "partitionBase": 1040128,
   "partitionLimit": 4,
+  "numberNamesBase": 1047040,
+  "numberNameWords": [
+    "billion", "million", "thousand", "hundred", "ninety", "eighty", "seventy", "sixty",
+    "fifty", "forty", "thirty", "twenty", "nineteen", "eighteen", "seventeen", "sixteen",
+    "fifteen", "fourteen", "thirteen", "twelve", "eleven", "ten", "nine", "eight",
+    "seven", "six", "five", "four", "three", "two"
+  ],
   "logicPuzzleStatements": [
     ["size", 12],
     ["count", 3, 7, 8, 9, 10, 11, 12],

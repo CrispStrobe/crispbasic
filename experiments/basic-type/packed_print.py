@@ -160,3 +160,62 @@ def partition_rows(glyph, define, lookup, base, limit):
     lookup('partitionOutput', outputs, phase='compact')
     lookup('partitionDiscard', ['sub [@partitionCounts @partitionCandidates] by erased;'], phase='compact')
     return cmap
+
+
+def number_names(glyph, define, lookup, base, words):
+    """Spell decimal groups and select punctuation from the remaining value."""
+    chunks = [glyph(f'nameChunk{i}') for i in range(1000)]
+    scales = [glyph(f'nameScale{i}') for i in range(1, 4)]
+    define('nameNonzero', chunks[1:])
+    define('nameUnitsLow', chunks[1:100])
+    define('nameUnitsHigh', chunks[100:])
+    zero = chunks[0]
+    zero_word = glyph('nameZero')
+    lookup('nameZeroValue', [
+        f'sub {zero} {scales[2]} {zero} {scales[1]} {zero} {scales[0]} {zero} by {zero_word};',
+    ], phase='compact')
+
+    def paper(text):
+        return ' '.join(f'paperQ{ord(c)}' for c in text)
+
+    suffixes = (', ', ' and ', '  ')
+    punctuation, output = [], [f'sub {zero_word} by {paper("zero")};']
+    for rank, (scale, word) in enumerate(zip(scales, reversed(words[:3])), 1):
+        comma, conjunction, exact = [glyph(f'nameScale{rank}Form{i}') for i in range(len(suffixes))]
+        punctuation.append(f"sub {zero} {scale}' by erased;")
+        # A nonzero group above the units is at least 1,000. Otherwise
+        # the units group determines whether to use a comma or "and".
+        skipped = ''
+        for later in reversed(scales[:rank - 1]):
+            punctuation.append(f"sub @nameNonzero {scale}'{skipped} @nameNonzero {later} by {comma};")
+            skipped += f' {zero} {later}'
+        for units, form in [('nameUnitsHigh', comma), ('nameUnitsLow', conjunction), (zero, exact)]:
+            group = units if units == zero else '@' + units
+            punctuation.append(f"sub @nameNonzero {scale}'{skipped} {group} by {form};")
+        output.extend(f'sub {form} by {paper(word + suffix)};'
+                      for form, suffix in zip([comma, conjunction, exact], suffixes))
+    lookup('namePunctuation', punctuation, phase='compact')
+
+    hundreds = [[glyph(f'nameHundred{i}Form{form}') for form in range(2)] for i in range(1, 10)]
+    rests = [glyph(f'nameRest{i}') for i in range(1, 100)]
+    units = ['one'] + list(reversed(words[12:]))
+    tens = list(reversed(words[4:12]))
+    split = [f'sub {zero} by erased;']
+    for i, chunk in enumerate(chunks[1:], 1):
+        hundred, rest = divmod(i, 100)
+        parts = ([hundreds[hundred - 1][bool(rest)]] if hundred else []) + ([rests[rest - 1]] if rest else [])
+        split.append(f'sub {chunk} by ' + ' '.join(parts) + ';')
+    lookup('nameSplitHundreds', split, phase='compact')
+    for digit, forms in enumerate(hundreds):
+        prefix = units[digit] + ' ' + words[3]
+        output.extend(f'sub {form} by {paper(prefix + suffix)};'
+                      for form, suffix in zip(forms, suffixes[1:][::-1]))
+    for i, rest in enumerate(rests, 1):
+        if i < 20:
+            text = units[i - 1] + ' '
+        else:
+            ten, unit = divmod(i, 10)
+            text = tens[ten - 2] + ('-' + units[unit - 1] + ' ' if unit else '  ')
+        output.append(f'sub {rest} by {paper(text)};')
+    lookup('nameWords', output, phase='compact')
+    return dict(enumerate(chunks + scales, base))
