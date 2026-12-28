@@ -151,13 +151,13 @@ def loops():
         glyph(name)
     tick("anchorLoop", ["sub wTo @values dEol' by push;"], ["wTo", "@values", "dEol"])
     tick("pushFrame", ["sub push by counterSlot limitSlot anchor;"])
-    tick("saveCounter", [f"sub wSet{v} counterSlot' by count{v};" for v in VARS],
-         ["@sets", "counterSlot"])
+    lookup("saveCounter", [f"sub wSet{v} counterSlot' by count{v};" for v in VARS],
+           ["@sets", "counterSlot"], phase=None)
     # Share this large dispatch table across ticks. Revalidating 256
     # contexts per step can exhaust the shaper's GSUB validation budget.
     lookup("saveLimitValue", [f"sub wV{i} limitSlot' by limit{i};" for i in range(N)],
            ["@values", "limitSlot"], phase=None)
-    tick("saveLimit", ["sub limitSlot' lookup saveLimitValue;"])
+    tick("saveLoopFrame", ["sub counterSlot' lookup saveCounter;", "sub limitSlot' lookup saveLimitValue;"])
     lookup("pastEnd", [f"sub limit{i} wNext' @sets {group(f'wV{j}' for j in range(i+1,N))} by finished;"
                        for i in range(N-1)], ["@limits", "wNext", "@sets", "@values"], phase=None)
     tick("testLimit", ["sub wNext' lookup pastEnd;"])
@@ -448,9 +448,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.540
+    fb.font['head'].fontRevision = 1.551
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.540", uniqueFontIdentifier="CrispBASIC Font 1.540",
+                           version="Version 1.551", uniqueFontIdentifier="CrispBASIC Font 1.551",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
