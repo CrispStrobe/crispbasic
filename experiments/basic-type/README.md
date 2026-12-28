@@ -20,8 +20,8 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.420) has SHA-256
-`4cf76d5930aeb1e5c08bc22cbae2913b039d6d470588822369f44864b055e880`.
+The audited TTF (1.430) has SHA-256
+`3cc35f775b32e81bb4d931a7e7220bc44afa9d2c6b84bf7b0ac8434be832f0db`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 54 standalone outputs matched in both tests.
 
@@ -55,6 +55,8 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 The compiler packs bounded PRINT loops that multiply operands from 0 to 15.
 The font computes each product. It also executes the Collatz recurrence
 from integer seeds 1 to 128, counting each step until the value reaches 1.
+The FizzBuzz and Primes examples use font lookups to test each candidate
+for divisibility and select the output during shaping.
 
 ## Pictures and games
 
@@ -652,7 +654,7 @@ the `gh-pages` branch. It includes the ZIP, demo files and license notices.
 
 With the native interpreter built (`npm run build:native`), set
 `CRISP_FONT_NATIVE=1` on the Python and npm test commands to compare the examples with
-CrispBASIC. The Node tests compare the twenty-three Font examples byte for byte with the
+CrispBASIC. The Node tests compare the Font examples byte for byte with the
 native VDU stream. Python tests check characters, rows and advances in both
 font formats. The Chromium test compares the pixels of the compiled triangle
 in WOFF2 with the same four rows rendered as plain text.

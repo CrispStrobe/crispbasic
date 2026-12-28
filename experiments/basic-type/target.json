@@ -10,6 +10,8 @@
   "collatzBase": 1028096,
   "collatzSeedMax": 128,
   "packedPrintBase": 1028352,
+  "decisionBase": 1030144,
+  "decisionSize": 32,
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,

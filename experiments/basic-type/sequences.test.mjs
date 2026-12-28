@@ -8,6 +8,46 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('packed divisibility branches select the first matching PRINT row during layout', () => {
+    const source = `FOR I%=1 TO 15
+IF I% MOD 15=0 THEN
+  PRINT "FizzBuzz"
+ELSE
+  IF I% MOD 3=0 THEN
+    PRINT "Fizz"
+  ELSE
+    IF I% MOD 5=0 THEN PRINT "Buzz" ELSE PRINT ;I%
+  ENDIF
+ENDIF
+NEXT I%`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'decision-rows');
+    assert.equal(render(compiled.program),
+        '1\r\n2\r\nFizz\r\n4\r\nBuzz\r\nFizz\r\n7\r\n8\r\nFizz\r\nBuzz\r\n11\r\nFizz\r\n13\r\n14\r\nFizzBuzz\r\n');
+    assert.match(render(compile(source.replace('"FizzBuzz"', '"Both"')).program), /Both\r\n$/);
+    const glyphs = Array.from(compiled.program);
+    glyphs[0] = String.fromCodePoint(glyphs[0].codePointAt(0) + 14);
+    assert.match(render(glyphs.join('')), /^FizzBuzz\r\n2\r\n/);
+    assert.equal(compile(source.replace('MOD 5=0', 'MOD 5=1')), undefined);
+});
+
+test('packed trial division leaves candidate filtering to layout', () => {
+    const source = `FOR N%=2 TO 20
+P%=1
+IF N%>2 THEN
+  FOR D%=2 TO N%-1
+    IF N% MOD D%=0 THEN P%=0
+  NEXT D%
+ENDIF
+IF P% THEN PRINT ;N%
+NEXT N%`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'decision-rows');
+    assert.equal(render(compiled.program), '2\r\n3\r\n5\r\n7\r\n11\r\n13\r\n17\r\n19\r\n');
+    assert.match(render(compile(source.replace('TO 20', 'TO 31')).program), /23\r\n29\r\n31\r\n$/);
+    assert.equal(compile(source.replace('P%=0', 'P%=1')), undefined);
+});
+
 test('packed Collatz programs follow the recurrence for every supported seed', () => {
     const source = `value%=27
 steps%=0

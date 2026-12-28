@@ -28,11 +28,13 @@ import diamond from './examples/diamond.bas';
 import total from './examples/total.bas';
 import squares from './examples/squares.bas';
 import fibonacci from './examples/fibonacci.bas';
+import fizzbuzz from './examples/fizzbuzz.bas';
+import primes from './examples/primes.bas';
 import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, sequence, sets, change, switches, sort, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, triangle, branch, screen};
+const examples = {total, sequence, sets, change, switches, sort, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -85,6 +87,12 @@ function showLimits(wide, machine) {
         byId('limits').textContent = machine === 'exchange'
             ? 'Compare and swap · 10 signed cells · ±999 · 512 instructions'
             : 'Boolean array · 256 cells · up to 4096 loop body operations';
+        return;
+    }
+    if (machine === 'decision-rows') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Divisibility and trial division · operands up to ' +
+            target.decisionSize + ' · ' + target.rows + ' output rows';
         return;
     }
     const mode = wide ? `WIDE ±${target.wideMax}` : `Byte 0–${target.maxValue}`;

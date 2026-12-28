@@ -2,6 +2,7 @@
 import json
 import automaton
 import collatz
+import decisions
 import layout
 import membership
 import packed_print
@@ -390,13 +391,14 @@ def build():
     # Keep packed program and suspended-state glyph IDs stable.
     glyph("readyTail")
     for extension in (collatz.generate(glyph, define, lookup, TARGET["collatzBase"], TARGET["collatzSeedMax"]),
-                      packed_print.generate(glyph, define, lookup, TARGET["packedPrintBase"])):
+                      packed_print.generate(glyph, define, lookup, TARGET["packedPrintBase"]),
+                      decisions.generate(glyph, define, lookup, TARGET["decisionBase"], TARGET["decisionSize"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
-    for phase, tag in [("logic", "bits"), ("logicFinish", "bfin"),
+    for phase, tag in [("route", "rout"), ("logic", "bits"), ("logicFinish", "bfin"),
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"),
@@ -414,9 +416,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.420
+    fb.font['head'].fontRevision = 1.430
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.420", uniqueFontIdentifier="CrispBASIC Font 1.420",
+                           version="Version 1.430", uniqueFontIdentifier="CrispBASIC Font 1.430",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -443,7 +445,7 @@ def build():
     byte = [(step + (features["tidy"] if i % 8 == 7 else []) + output)
             for i in range(STANDALONE)]
     assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
-    initial = features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
+    initial = features["rout"] + features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     initial += features["cell"] * automaton.ROWS + features["cfin"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]

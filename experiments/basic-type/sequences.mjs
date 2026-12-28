@@ -839,6 +839,110 @@ function productRows(main) {
     return {program: String.fromCodePoint(...program), mode: 'product-rows', lines};
 }
 
+function packDecisionRows(first, last, choicesAt) {
+    const program = [], lines = [];
+    const size = target.decisionSize, base = target.decisionBase;
+    for (let i = first; i <= last; i++) {
+        for (const {fields, line, divisor} of choicesAt(i)) {
+            program.push(base + (divisor ? 128 + (divisor - 1) * size + i : 96));
+            if (fields) {
+                for (const field of fields)
+                    for (const c of field ?? String(i)) program.push(base + c.charCodeAt(0) - 32);
+                program.push(base + 95);
+            }
+            lines.push(line);
+        }
+        program.push(base + 97);
+    }
+    program.push(target.packedPrintBase + 96);
+    return {program: String.fromCodePoint(...program), mode: 'decision-rows', lines};
+}
+
+function decisionRows(main) {
+    const [repeat, end, ...extra] = main;
+    const index = scalar(repeat?.variable);
+    const first = n(repeat?.start), last = n(repeat?.end);
+    const size = target.decisionSize;
+    if (extra.length || (end && end.kind !== 'end') || repeat?.kind !== 'for' ||
+        !index || index.endsWith('$') || n(repeat.step) !== 1 ||
+        !(first >= 0 && last >= first && last < size)) return;
+
+    const choices = [];
+    let remaining = body(repeat.body);
+    function printRow(statements) {
+        const [row] = statements;
+        if (statements.length !== 1 || row.kind !== 'print' || row.items.at(-1)?.kind === 'semicolon') return;
+        const fields = [];
+        let columns = 0, compact = false;
+        for (const item of row.items) {
+            if (item.kind === 'semicolon') { compact = true; continue; }
+            if (item.kind !== 'value') return;
+            const text = ascii(item.value);
+            if (text !== undefined) {
+                columns += text.length;
+                fields.push(text);
+            } else if (compact && scalar(item.value) === index) {
+                columns += String(last).length;
+                fields.push(null);
+            } else return;
+        }
+        if (columns <= target.columns) return {fields, line: sourceLine(row)};
+    }
+
+    while (remaining.length === 1) {
+        const [test] = remaining;
+        let condition, yes, no;
+        if (test.kind === 'if' && !test.physicalEmptyThen && !test.sharedEndif) {
+            ({condition, yes, no} = test);
+        } else if (test.kind === 'inline-if' && test.clauses.length <= 2) {
+            const [[guard, ...branch], other = []] = test.clauses;
+            if (guard?.kind !== 'inline-if-guard') return;
+            condition = guard.condition;
+            yes = branch;
+            no = other;
+        } else break;
+        const divisor = n(condition?.left?.right);
+        const row = printRow(body(yes));
+        if (!(divisor >= 1 && divisor <= size) || !row ||
+            !matches(condition, binary('=', binary('MOD', variable(index), num(divisor)), num(0)))) return;
+        choices.push({...row, divisor});
+        if (choices.length > target.ifDepth) return;
+        remaining = body(no);
+    }
+    if (!choices.length) return;
+    const fallback = printRow(remaining);
+    if (!fallback) return;
+    choices.push(fallback);
+    return packDecisionRows(first, last, () => choices);
+}
+
+function trialDivisionRows(main) {
+    const [repeat, end, ...extra] = main;
+    const [reset, check, display] = body(repeat?.body);
+    const [trial] = body(check?.yes);
+    const names = [repeat?.variable, trial?.variable, reset?.variable].map(scalar);
+    const first = n(repeat?.start), last = n(repeat?.end);
+    if (extra.length || (end && end.kind !== 'end') || new Set(names).size !== 3 ||
+        !names.every(name => name?.endsWith('%')) || !(first >= 2 && last >= first && last < target.decisionSize))
+        return;
+    const [candidate, divisor, prime] = names.map(variable);
+    const zero = num(0), one = num(1), two = num(2);
+    const markComposite = branch(binary('=', binary('MOD', candidate, divisor), zero), [assign(prime, zero)]);
+    const trials = loop(divisor, two, sub(candidate, one), [markComposite]);
+    const printed = {kind: 'print', items: [{kind: 'semicolon'}, {kind: 'value', value: candidate}]};
+    if (!matches(repeat, loop(candidate, num(first), num(last), [
+        assign(prime, one),
+        branch(binary('>', candidate, two), [trials]),
+        branch(prime, [printed]),
+    ]))) return;
+    // Each successful divisibility test selects an empty branch. Layout
+    // prints the fallback only when no divisor divided the candidate.
+    return packDecisionRows(first, last, value => [
+        ...Array.from({length: value - 2}, (_, i) => ({divisor: i + 2, line: sourceLine(trial)})),
+        {fields: [null], line: sourceLine(display)},
+    ]);
+}
+
 function dictionaryRows(main, definitions) {
     const append = definitions.find(def => def.name.startsWith('PROC'));
     const next = definitions.find(def => def.name.startsWith('FN'));
@@ -901,7 +1005,8 @@ function dictionaryRows(main, definitions) {
 
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
-    if (definitions?.length === 0) return collatz(main) ?? productRows(main) ?? zigzag(main);
+    if (definitions?.length === 0)
+        return collatz(main) ?? productRows(main) ?? decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main);
     if (main.at(-1)?.kind !== 'end') return;
     if (definitions?.length === 2) {
         main.pop();
