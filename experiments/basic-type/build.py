@@ -420,7 +420,9 @@ def build():
                       packed_print.partition_rows(glyph, define, lookup, TARGET["partitionBase"],
                                                   TARGET["partitionLimit"]),
                       packed_print.number_names(glyph, define, lookup, TARGET["numberNamesBase"],
-                                                TARGET["numberNameWords"])):
+                                                TARGET["numberNameWords"]),
+                      packed_print.cumulative_deviation(glyph, define, lookup, TARGET["deviationBase"],
+                                                        TARGET["deviationMaxCount"], TARGET["deviationMaxValue"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
@@ -432,7 +434,7 @@ def build():
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"),
                        ("collect", "tidy"), ("output", "send"), ("checksum", "cksm"),
-                       ("compact", "pked"), ("finish", "show")]:
+                       ("deviationPair", "dvpr"), ("deviationStep", "dvst"), ("compact", "pked"), ("finish", "show")]:
         emit(f"feature {tag} {{")
         for stage, name in phases:
             if stage == phase:
@@ -446,9 +448,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.530
+    fb.font['head'].fontRevision = 1.540
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.530", uniqueFontIdentifier="CrispBASIC Font 1.530",
+                           version="Version 1.540", uniqueFontIdentifier="CrispBASIC Font 1.540",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -484,7 +486,9 @@ def build():
     prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]
     # Keep one Fibonacci seed in the stream until the display approaches.
     # Materializing the rows earlier makes unrelated interpreters scan them.
+    deviation_count = TARGET["deviationMaxCount"]
     compact = (features["fibr"] * fibonacci.PASSES + features["cksm"] * TARGET["ibanDigitsMax"]
+               + features["dvpr"] + features["dvst"] * (deviation_count * (deviation_count - 1) // 2)
                + features["pked"])
     sequence = prep + [op for tick in byte for op in tick] + compact + features["show"]
     lookups = table.LookupList.Lookup

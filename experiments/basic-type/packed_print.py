@@ -1,6 +1,7 @@
 """Compact PRINT rows with integer products and delimited text fields."""
 
-from itertools import product
+from itertools import combinations_with_replacement, product
+from math import isqrt, sqrt
 
 
 def generate(glyph, define, lookup, base):
@@ -219,3 +220,47 @@ def number_names(glyph, define, lookup, base, words):
         output.append(f'sub {rest} by {paper(text)};')
     lookup('nameWords', output, phase='compact')
     return dict(enumerate(chunks + scales, base))
+
+
+def cumulative_deviation(glyph, define, lookup, base, maximum_count, maximum_value):
+    """Accumulate squared differences and print each prefix's deviation."""
+    left = [glyph(f'deviationLeft{i}') for i in range(maximum_value + 1)]
+    right = [glyph(f'deviationRight{i}') for i in range(maximum_value + 1)]
+    differences = [glyph(f'deviationDifference{i}') for i in range(maximum_value + 1)]
+    counts = [glyph(f'deviationCount{i}') for i in range(1, maximum_count + 1)]
+    maximum_sum = (maximum_count // 2) * ((maximum_count + 1) // 2) * maximum_value ** 2
+    sums = [glyph(f'deviationSum{i}') for i in range(maximum_sum + 1)]
+    define('deviationDifferences', differences)
+    define('deviationSums', sums)
+    lookup('deviationPair', [f'sub {a} {b} by {differences[abs(i - j)]};'
+                             for i, a in enumerate(left) for j, b in enumerate(right)], phase='deviationPair')
+    # Each pass consumes the next pair of every row. The next row's
+    # initial accumulator prevents a lookup from crossing that boundary.
+    accumulate = []
+    # Split the ligature table into two subtables so its local offsets fit
+    # without using extra subtable references on each repeated pass.
+    block_size = (len(sums) + 1) // 2
+    for start in range(0, len(sums), block_size):
+        if start:
+            accumulate.append('subtable;')
+        for s in range(start, min(start + block_size, len(sums))):
+            last = min(maximum_value, isqrt(maximum_sum - s))
+            accumulate.extend(f'sub {sums[s]} {differences[d]} by {sums[s + d*d]};'
+                              for d in range(last + 1))
+    lookup('deviationAccumulate', accumulate, ['@deviationSums', '@deviationDifferences'], phase='deviationStep')
+
+    select, output = [], []
+    labels = {}
+    for n, count in enumerate(counts, 1):
+        reachable = set()
+        for samples in combinations_with_replacement(range(maximum_value + 1), n):
+            reachable.add(n * sum(value * value for value in samples) - sum(samples) ** 2)
+        for total in sorted(reachable):
+            text = format(sqrt(total) / n, '.9g')
+            if text not in labels:
+                label = labels[text] = glyph(f'deviationPrint{len(labels)}')
+                output.append(f'sub {label} by ' + ' '.join(f'paperQ{ord(c)}' for c in text) + ';')
+            select.append(f'sub {sums[total]} {count} by {labels[text]};')
+    lookup('deviationSnapshot', select, phase='compact')
+    lookup('deviationOutput', output, phase='compact')
+    return dict(enumerate([sums[0]] + left + right + counts, base))

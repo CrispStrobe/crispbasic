@@ -133,6 +133,12 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Entropy · up to ' + target.entropyMaxLength + ' input characters';
         return;
     }
+    if (machine === 'cumulative-deviation') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Cumulative standard deviation · up to ' + target.deviationMaxCount +
+            ' samples from 0 to ' + target.deviationMaxValue;
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'

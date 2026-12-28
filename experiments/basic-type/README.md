@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.530) has SHA-256
-`85cabfe41341b91544b59554da91f71c624e4de4f3968801ba1f0e71fd0b925c`.
+The audited TTF (1.540) has SHA-256
+`9a65917d59efced491fb33278511ebfd0b28199890bee6fe492f3ddcf298ad5a`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 65 standalone outputs matched in both tests.
+disabled. All 66 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 65 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 9 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 66 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 8 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -68,8 +68,12 @@ each group, omits zero groups, and chooses the separators from the remaining
 value. For Entropy, the compiler supplies decimal logarithm contributions
 indexed by frequency. WIDE counts the characters in a literal of up to
 ten ASCII characters, selects and sums the terms, and formats the rounded
-result. The remaining 26 cases need more compiler or font support for
-standalone execution.
+result. For Cumulative Standard Deviation, the font squares and sums the
+pair differences within each prefix and selects the rounded deviation
+from the resulting total and sample count. It accepts up to eight
+single-digit samples with distinct first and second values when there
+are multiple samples. The remaining 25 cases need more compiler or font
+support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
