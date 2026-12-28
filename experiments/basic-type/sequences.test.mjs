@@ -8,6 +8,34 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('moving-average windows keep independent live totals and format each result', () => {
+    const source = `limit=5
+FOR n=1 TO 3
+PRINT "N";n TAB(4)" A";FNmean(n,2) TAB(18)" B";FNmean(n,3)
+NEXT
+FOR n=3 TO 1 STEP -1
+PRINT "N";n TAB(4)" A";FNmean(n,2) TAB(18)" B";FNmean(n,3)
+NEXT
+END
+DEF FNmean(value, p%)
+PRIVATE cells(), sums(), cursor%(), filled%()
+DIM cells(limit,limit), sums(limit)
+DIM cursor%(limit), filled%(limit)
+sums(p%)+=value-cells(p%,cursor%(p%))
+cells(p%,cursor%(p%))=value
+cursor%(p%)=(cursor%(p%)+1) MOD p%
+IF filled%(p%)<p% THEN filled%(p%)+=1
+=sums(p%)/filled%(p%)`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'moving-average');
+    const expected = [
+        [1, '1', '1'], [2, '1.5', '1.5'], [3, '2.5', '2'],
+        [3, '3', '2.66666667'], [2, '2.5', '2.66666667'], [1, '1.5', '2'],
+    ].map(([value, a, b]) => ('N' + value + '   A' + a).padEnd(18) + ' B' + b + '\r\n').join('');
+    assert.equal(render(compiled.program), expected);
+    assert.equal(compile(source.replace('MOD p%', 'MOD limit')), undefined);
+});
+
 test('packed divisibility branches select the first matching PRINT row during layout', () => {
     const source = `FOR I%=1 TO 15
 IF I% MOD 15=0 THEN

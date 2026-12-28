@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import target from './target.json' with {type: 'json'};
+import {numberText} from './numeric-format.mjs';
 
 const body = items => (items ?? []).filter(s => s.kind !== 'noop');
 const scalar = v => v?.kind === 'variable' && v.indices == null && !v.struct ? v.name : undefined;
@@ -1003,6 +1004,103 @@ function dictionaryRows(main, definitions) {
     return {program: String.fromCodePoint(...program, base + 96), mode: 'dictionary-rows', lines};
 }
 
+function movingAverage(main, def) {
+    const [setLimit, ...loops] = main;
+    const [input, period] = def.params.map(scalar);
+    const limitName = scalar(setLimit?.variable), limit = n(setLimit?.value);
+    const [storage, dataDimension, stateDimension, ...actions] = body(def.body);
+    const names = storage?.variables?.map(v => v.indices?.length === 0 && !v.struct ? v.name : undefined);
+    if (!def.name.startsWith('FN') || !input || input.endsWith('$') || !period?.endsWith('%') ||
+        !limitName || limitName.endsWith('$') || !(limit >= 1 && limit <= 16) || !loops.length ||
+        !matches(setLimit, assign(variable(limitName), num(limit))) ||
+        storage?.kind !== 'private' || names?.length !== 4 || names.some(name => !name || name.endsWith('$'))) return;
+    const [data, sum, cursor, count] = names;
+    if (new Set([input, period, limitName, ...names]).size !== 7) return;
+    const bound = variable(limitName), width = variable(period), value = variable(input);
+    const at = cell(cursor, width), total = cell(sum, width), filled = cell(count, width);
+    const sample = {...variable(data), indices: [width, at]};
+    const one = num(1);
+    if (!matches(dataDimension, {kind: 'dim', variables: [
+        {...variable(data), indices: [bound, bound]}, cell(sum, bound),
+    ]}) || !matches(stateDimension, {kind: 'dim', variables: [cell(cursor, bound), cell(count, bound)]}) ||
+        !matches(actions, [
+            assign(total, sub(value, sample), '+='),
+            assign(sample, value),
+            assign(at, binary('MOD', add(at, one), width)),
+            branch(binary('<', filled, width), [assign(filled, one, '+=')]),
+            {kind: 'return', value: binary('/', total, filled)},
+        ])) return;
+
+    const firstRow = body(loops[0].body)[0];
+    const items = firstRow?.items;
+    const labels = [0, 4, 8].map(i => ascii(items?.[i]?.value));
+    const tabs = [3, 7].map(i => n(items?.[i]?.args?.[0]));
+    const periods = [6, 10].map(i => n(items?.[i]?.value?.args?.[1]));
+    if (!labels.every(label => label !== undefined && !label.includes('"')) ||
+        !tabs.every(stop => stop >= 0 && stop < target.columns) ||
+        !periods.every(p => p >= 1 && p <= limit) || periods[0] === periods[1]) return;
+
+    const schedule = [];
+    for (const repeat of loops) {
+        const indexName = scalar(repeat.variable), first = n(repeat.start), last = n(repeat.end);
+        const descending = repeat.step?.kind === 'unary' && repeat.step.op === '-' && n(repeat.step.value) === 1;
+        if (!indexName || indexName.endsWith('$') || indexName === limitName ||
+            !(first >= 0 && first <= 15 && last >= 0 && last <= 15) ||
+            (descending ? first < last : first > last || n(repeat.step) !== 1)) return;
+        const index = variable(indexName), field = value => ({kind: 'value', value});
+        const semi = {kind: 'semicolon'};
+        const fields = [field(str(labels[0])), semi, field(index)];
+        for (let j = 0; j < 2; j++) fields.push({kind: 'tab', args: [num(tabs[j])]}, field(str(labels[j+1])), semi,
+            field({kind: 'call', name: def.name, paren: true, args: [index, num(periods[j])]}));
+        const expected = loop(index, num(first), num(last), [{kind: 'print', items: fields}]);
+        if (descending) expected.step = {kind: 'unary', op: '-', value: one};
+        if (!matches(repeat, expected)) return;
+        const step = descending ? -1 : 1;
+        for (let v = first; v !== last + step; v += step)
+            schedule.push({value: v, line: sourceLine(body(repeat.body)[0])});
+        if (schedule.length > target.rows) return;
+    }
+
+    const min = Math.min(...schedule.map(row => row.value)), max = Math.max(...schedule.map(row => row.value));
+    const code = ['A=0', 'MA=A', 'MB=A'], lines = Array(3).fill(sourceLine(setLimit));
+    const slots = ['MA', 'MB'];
+    const widths = [tabs[1] - tabs[0] - labels[1].length, target.columns - tabs[1] - labels[2].length];
+    for (const [i, {value, line}] of schedule.entries()) {
+        const emit = (...instructions) => {
+            code.push(...instructions);
+            lines.push(...instructions.map(() => line));
+        };
+        const text = s => {
+            if (!s) return;
+            code.push('PRINT "' + s + '";');
+            for (const _ of s) lines.push(line);
+        };
+        const prefix = labels[0] + value;
+        if (prefix.length > tabs[0]) return;
+        text(prefix.padEnd(tabs[0]));
+        for (const [j, period] of periods.entries()) {
+            const count = Math.min(i + 1, period);
+            const outgoing = i >= period ? schedule[i - period].value : 0;
+            const slot = slots[j];
+            // The input order fixes the outgoing cell. GSUB updates the live
+            // total and selects its decimal projection for this denominator.
+            emit('A=' + slot, 'B=' + value, 'A=A+B', 'B=' + outgoing, 'A=A-B', slot + '=A',
+                'B=' + (min * count), 'A=A-B');
+            text(labels[j+1]);
+            for (let candidate = min * count; candidate <= max * count; candidate++) {
+                const formatted = numberText(candidate / count);
+                if (formatted.length > widths[j]) return;
+                emit('IF A=0 THEN');
+                text(j === 0 ? formatted.padEnd(widths[j]) : formatted);
+                emit('ENDIF', 'A=A-1');
+            }
+        }
+        emit('PRINT');
+        if (lines.length > target.wideSteps) return;
+    }
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'moving-average', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
@@ -1017,7 +1115,7 @@ export function compileSequences(parsed, _filename) {
     if (def.kind !== 'definition' || def.paren !== true ||
         def.params.some(p => p.returnParameter || p.struct)) return;
     main.pop();
-    if (def.params.length === 2) return editDistance(main, def) ?? modes(main, def);
+    if (def.params.length === 2) return editDistance(main, def) ?? modes(main, def) ?? movingAverage(main, def);
     if (def.params.length !== 1) return;
     return def.params[0].array ? subsequences(main, def) :
         ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ??
