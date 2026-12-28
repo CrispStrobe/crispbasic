@@ -30,6 +30,8 @@
   "ibanBase": 1034496,
   "ibanDigitsMax": 64,
   "logicPuzzleBase": 1035264,
+  "partitionBase": 1040128,
+  "partitionLimit": 4,
   "logicPuzzleStatements": [
     ["size", 12],
     ["count", 3, 7, 8, 9, 10, 11, 12],

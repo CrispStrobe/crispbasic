@@ -9,6 +9,21 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('ordered partitions use the supplied multiplicities during shaping', () => {
+    const base = target.partitionBase, limit = target.partitionLimit;
+    const tupleSpace = limit ** limit;
+    const countsBase = base + limit * limit * tupleSpace + (limit + 1) ** limit;
+    const requested = countsBase + 1 + (limit + 1);
+    const tupleBase = base + (limit + 1) * tupleSpace;
+    const tuples = [0, 1, limit, limit + 1];
+    const program = String.fromCodePoint(
+        ...tuples.flatMap(key => [requested, tupleBase + key]), target.packedPrintBase + 96,
+    );
+    assert.equal(render(program), ' ( 1 ) ( 2 )\r\n ( 2 ) ( 1 )\r\n');
+    const revised = program.replaceAll(String.fromCodePoint(requested), String.fromCodePoint(countsBase + 2));
+    assert.equal(render(revised), ' ( 1 2 ) ( )\r\n');
+});
+
 test('logic puzzle keeps one failed statement and discards assignments with multiple failures', () => {
     const base = target.logicPuzzleBase, stop = target.packedPrintBase + 96;
     const assignment = (...statements) => base + statements.reduce((mask, i) => mask | (1 << (i - 1)), 0);

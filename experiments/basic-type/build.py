@@ -416,7 +416,9 @@ def build():
                                                   TARGET["alignedFieldsBase"], TARGET["alignedFieldsMax"]),
                       packed_print.iban_rows(glyph, define, lookup, group, TARGET["ibanBase"]),
                       logic_puzzle.generate(glyph, define, lookup, TARGET["logicPuzzleBase"],
-                                            TARGET["logicPuzzleStatements"])):
+                                            TARGET["logicPuzzleStatements"]),
+                      packed_print.partition_rows(glyph, define, lookup, TARGET["partitionBase"],
+                                                  TARGET["partitionLimit"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
@@ -442,9 +444,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.500
+    fb.font['head'].fontRevision = 1.510
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.500", uniqueFontIdentifier="CrispBASIC Font 1.500",
+                           version="Version 1.510", uniqueFontIdentifier="CrispBASIC Font 1.510",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
