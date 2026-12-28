@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.450) has SHA-256
-`ea70329d50315441b0734dc50a78b2d62715809ac72d322892970d1e4b79f2a8`.
+The audited TTF (1.460) has SHA-256
+`c7c14c00b6b103389126d054c06bbef7d670afef2723c6fa5a76064c7d133a85`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 57 standalone outputs matched in both tests.
+disabled. All 58 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 57 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 16 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 58 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 15 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -49,8 +49,9 @@ keep each window's total in the font and select the formatted decimal
 when printing. The binary-tree example uses stable compare-and-swap passes
 on the keys to reproduce the in-order traversal. Multisplit checks delimiter
 suffixes and advances the field cursor in the font, preserving delimiter
-order at ties. The remaining 34 cases need more compiler or font support
-for standalone execution.
+order at ties. Root mean square accumulates squares and extracts and rounds
+decimal digits in the font for bounded arrays of positive integers. The
+remaining 33 cases need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
@@ -60,8 +61,9 @@ with native CrispBASIC. See [the audit instructions](#run-the-external-corpus-au
 The compiler packs bounded PRINT loops that multiply operands from 0 to 15.
 The font computes each product. It also executes the Collatz recurrence
 from integer seeds 1 to 128, counting each step until the value reaches 1.
-The FizzBuzz and Primes examples use font lookups to test each candidate
-for divisibility and select the output during shaping.
+FizzBuzz encodes each candidate once. Font lookups test divisibility by three
+and five and select the two label fragments or display the candidate.
+The Primes example uses font lookups to test possible divisors.
 The bounded Fibonacci example advances seed pairs in the font up to
 10, 100, or 1,000. The small-array sort compares and exchanges up to five
 values from 0 to 15 during layout.

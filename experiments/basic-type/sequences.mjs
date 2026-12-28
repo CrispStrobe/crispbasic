@@ -913,6 +913,25 @@ function packDecisionRows(first, last, choicesAt) {
     return {program: String.fromCodePoint(...program), mode: 'decision-rows', lines};
 }
 
+function packPairedDivision(first, last, choices) {
+    if (choices.length !== 4) return;
+    const [both, left, right, otherwise] = choices;
+    const [a, b] = target.pairedDivisors;
+    if (left.divisor !== a || right.divisor !== b || both.divisor !== a * b ||
+        !matches(otherwise.fields, [null]) ||
+        [both, left, right].some(choice => choice.fields.includes(null)) ||
+        both.fields.join('') !== left.fields.join('') + right.fields.join('')) return;
+    const base = target.pairedDivisionBase, text = base + target.decisionSize;
+    const field = row => Array.from(row.fields.join(''), char => text + char.charCodeAt(0) - 32);
+    const leftText = field(left), rightText = field(right), program = [], lines = [];
+    for (let i = first; i <= last; i++) {
+        program.push(base + i, ...leftText, text + 95, ...rightText, text + 96);
+        lines.push(both.line);
+    }
+    program.push(target.packedPrintBase + 96);
+    return {program: String.fromCodePoint(...program), mode: 'decision-rows', lines};
+}
+
 function decisionRows(main) {
     const [repeat, end, ...extra] = main;
     const index = scalar(repeat?.variable);
@@ -968,7 +987,7 @@ function decisionRows(main) {
     const fallback = printRow(remaining);
     if (!fallback) return;
     choices.push(fallback);
-    return packDecisionRows(first, last, () => choices);
+    return packPairedDivision(first, last, choices) ?? packDecisionRows(first, last, () => choices);
 }
 
 function trialDivisionRows(main) {
@@ -1253,6 +1272,88 @@ function treeRows(main, definitions, dataEntries) {
     return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'tree-rows', lines};
 }
 
+function rootMeanSquare(main, def) {
+    const [arg] = def.params;
+    const [dim, load, display, ...extra] = main;
+    const table = dim?.variables?.[0]?.name;
+    const values = load?.values?.map(n) ?? [];
+    if (extra.length || !def.name.startsWith('FN') || !arg.array || arg.indices?.length !== 0 ||
+        arg.name.endsWith('$') || !table || table.endsWith('$') || values.length < 1 || values.length > 16 ||
+        values.some(value => !(value >= 1 && value <= 10)) || values.every(value => value === 10)) return;
+    const ref = name => ({name, indices: []});
+    const norm = {kind: 'array-reduce', name: 'MOD', variable: ref(arg.name)};
+    if (!matches(dim, {kind: 'dim', variables: [cell(table, num(values.length - 1))]}) ||
+        !matches(load, {kind: 'array-assign', variable: ref(table)}) ||
+        !matches(display, print({kind: 'call', name: def.name, args: [{kind: 'array-ref', ...ref(table)}]})) ||
+        !matches(body(def.body), [
+            {kind: 'return', value: binary('/', norm, builtin('SQR', add(extent(arg.name), num(1))))},
+        ])) return;
+
+    // The input bounds give one integer digit. Retain nine significant
+    // digits and compute one more to round the displayed result.
+    const count = values.length, radix = count * 100000;
+    const code = [], line = sourceLine(display);
+    const put = (...items) => code.push(...items);
+    const digits = Array.from('EFGHIJKLMN', letter => 'M' + letter);
+    const times = scale => {
+        put('B=A', 'A=A+A');
+        if (scale === 100) put('A=A+B', 'A=A+A', 'A=A+A');
+        put('A=A+A', 'A=A+B', 'A=A+A');
+        if (scale === 100) put('A=A+A');
+    };
+    function shift(low, high, scale) {
+        const unit = radix / scale;
+        // Split before multiplying so each limb fits in WIDE. C holds
+        // the carry into the high limb throughout the two multiplications.
+        put('A=' + low, 'C=0');
+        for (let bit = scale === 100 ? 64 : 8; bit; bit >>= 1)
+            put('B=' + bit * unit, 'A=A-B', 'IF A<0 THEN', 'A=A+B',
+                'ELSE', 'B=' + bit, 'C=C+B', 'ENDIF');
+        times(scale);
+        put(low + '=A', 'A=' + high);
+        times(scale);
+        put('A=A+C', high + '=A');
+    }
+
+    // MA:MB holds the remaining numerator, with MA the low limb.
+    // MC:MD holds 20 times the root prefix times the sample count.
+    // Each accepted digit increment subtracts count*(20*prefix + 2*d + 1).
+    put('A=0');
+    for (const value of values) {
+        put('B=' + value);
+        for (let i = 0; i < value; i++) put('A=A+B');
+    }
+    put('MA=A', 'A=0', 'MB=A', 'MC=A', 'MD=A');
+    for (const [i, digit] of digits.entries()) {
+        if (i) {
+            shift('MA', 'MB', 100);
+            shift('MC', 'MD', 10);
+        }
+        put('A=0', digit + '=A', 'FOR I=1 TO 9',
+            'A=MA', 'A=A-MC', 'B=' + count, 'A=A-B', 'B=0',
+            'IF A<0 THEN', 'B=' + radix, 'A=A+B', 'B=1', 'ENDIF',
+            'C=A', 'A=MB', 'A=A-MD', 'A=A-B',
+            'IF A>=0 THEN', 'MB=A', 'A=C', 'MA=A',
+            'A=MC', 'B=' + 2 * count, 'A=A+B', 'MC=A',
+            'A=' + digit, 'A=A+1', digit + '=A', 'ENDIF', 'NEXT I');
+    }
+
+    put('A=' + digits.at(-1), 'B=5', 'A=A-B', 'C=0', 'IF A>=0 THEN', 'C=1', 'ENDIF');
+    const rounded = digits.slice(0, -1);
+    for (const digit of [...rounded].reverse())
+        put('A=' + digit, 'A=A+C', 'C=0', 'B=10', 'A=A-B',
+            'IF A<0 THEN', 'A=A+B', 'ELSE', 'C=1', 'ENDIF', digit + '=A');
+    put('C=0');
+    for (let i = 1; i < rounded.length; i++)
+        put('A=' + rounded[i], 'IF A>0 THEN', 'C=' + i, 'ENDIF');
+    put('A=' + rounded[0], 'PRINT ;A;', 'IF C>0 THEN', 'PRINT ".";', 'ENDIF');
+    for (let i = 1; i < rounded.length; i++)
+        put('A=C', 'B=' + i, 'A=A-B', 'IF A>=0 THEN', 'A=' + rounded[i], 'PRINT ;A;', 'ENDIF');
+    put('PRINT');
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'root-mean-square',
+        lines: code.map(() => line)};
+}
+
 function splitRows(main, def) {
     const [input, delimiters, show] = [scalar(def.params[0]), array(def.params[1]), scalar(def.params[2])];
     if (!def.name.startsWith('FN') || !input?.endsWith('$') || !delimiters || !def.params[1].array ||
@@ -1365,7 +1466,7 @@ export function compileSequences(parsed, _filename) {
     if (def.params.length === 3) return splitRows(main, def);
     if (def.params.length === 2) return editDistance(main, def) ?? modes(main, def) ?? movingAverage(main, def);
     if (def.params.length !== 1) return;
-    return def.params[0].array ? subsequences(main, def) :
+    return def.params[0].array ? subsequences(main, def) ?? rootMeanSquare(main, def) :
         ranges(main, def) ?? duration(main, def) ?? concatenatedIntegers(main, def) ??
         weightedCheckDigit(main, def) ?? recursiveFactorial(main, def);
 }

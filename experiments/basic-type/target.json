@@ -21,6 +21,8 @@
   "productRowsBase": 1033472,
   "factorialBase": 1033728,
   "factorialMax": 10,
+  "pairedDivisionBase": 1033792,
+  "pairedDivisors": [3, 5],
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,

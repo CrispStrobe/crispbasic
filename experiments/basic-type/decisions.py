@@ -37,3 +37,46 @@ def generate(glyph, define, lookup, base, size):
     lookup('decisionOutput', ["sub @decisionInk by @decisionPaper;",
                               f"sub {discard} by erased;"], phase='compact')
     return cmap
+
+
+def paired(glyph, define, lookup, base, size, divisors):
+    """Print two independent literal fields or the live candidate value."""
+    incoming = [glyph(f'pairCandidate{n}') for n in range(size)]
+    raw = [glyph(f'pairText{c}') for c in range(32, 127)]
+    first = [glyph(f'pairFirstInk{c}') for c in range(32, 127)]
+    second = [glyph(f'pairSecondInk{c}') for c in range(32, 127)]
+    heads = [glyph(f'pairMatch{mask}') for mask in range(1, 4)]
+    split = glyph('pairSplit')
+    enabled = glyph('pairEnableSecond')
+    end = glyph('pairEnd')
+    cmap = dict(enumerate(incoming, base))
+    cmap.update(enumerate(raw + [split, end], base + size))
+    define('pairText', raw)
+    define('pairFirstInk', first)
+    define('pairSecondInk', second)
+    define('pairHeads', heads)
+    define('pairPaper', [f'paperQ{c}' for c in range(32, 127)])
+    cases = []
+    for n, seed in enumerate(incoming):
+        mask = sum(1 << i for i, d in enumerate(divisors) if n % d == 0)
+        if mask:
+            cases.append(f'sub {seed} by {heads[mask - 1]};')
+        else:
+            cases.append(f'sub {seed} by ' + ' '.join(f'paperQ{c}' for c in str(n).encode()) + ';')
+    lookup('pairTest', cases, phase='compact')
+    controls = ['@pairHeads', split, enabled, end]
+    lookup('pairSelectSecond', [f"sub [{heads[1]} {heads[2]}] {split}' by {enabled};"],
+           controls, phase='compact')
+    lookup('pairWriteFirst', [
+        f"sub [{heads[0]} {heads[2]} @pairFirstInk] @pairText' by @pairFirstInk;",
+    ], [*controls, '@pairText', '@pairFirstInk'], phase='compact')
+    lookup('pairWriteSecond', [
+        f"sub [{enabled} @pairSecondInk] @pairText' by @pairSecondInk;",
+    ], [*controls, '@pairText', '@pairSecondInk'], phase='compact')
+    lookup('pairOutput', [
+        'sub @pairFirstInk by @pairPaper;',
+        'sub @pairSecondInk by @pairPaper;',
+        f'sub {end} by paperEol;',
+        f'sub [@pairHeads @pairText {split} {enabled}] by erased;',
+    ], phase='compact')
+    return cmap

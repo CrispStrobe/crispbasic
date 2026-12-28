@@ -5,8 +5,23 @@ import {parseCompilerSource} from '../../src/compiler/index.mjs';
 import {compileSequences} from './sequences.mjs';
 import {render} from './test-shape.mjs';
 import {packWide} from './pack-wide.mjs';
+import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
+
+test('root mean square accumulates squares and rounds live decimal digits', () => {
+    const source = `DIM samples(1)
+samples()=1,2
+PRINT FNquadratic(samples())
+END
+DEF FNquadratic(a())=MOD(a())/SQR(DIM(a(),1)+1)`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'root-mean-square');
+    assert.equal(render(compiled.program), '1.58113883\r\n');
+    assert.equal(render(compiled.program.replace('B=1↵A=A+B', 'B=3↵A=A+B')), '1.87082869\r\n');
+    assert.equal(render(compile(source.replace('1,2', '3,3')).program), '3\r\n');
+    assert.equal(compile(source.replace('/SQR', '*SQR')), undefined);
+});
 
 test('multisplit preserves delimiter order, skips consumed bytes and compares suffixes in the font', () => {
     const source = `DIM separators$(1)
@@ -162,9 +177,12 @@ ENDIF
 NEXT I%`;
     const compiled = compile(source);
     assert.equal(compiled.mode, 'decision-rows');
+    assert.equal(compiled.program.codePointAt(0), target.pairedDivisionBase + 1);
     assert.equal(render(compiled.program),
         '1\r\n2\r\nFizz\r\n4\r\nBuzz\r\nFizz\r\n7\r\n8\r\nFizz\r\nBuzz\r\n11\r\nFizz\r\n13\r\n14\r\nFizzBuzz\r\n');
-    assert.match(render(compile(source.replace('"FizzBuzz"', '"Both"')).program), /Both\r\n$/);
+    const custom = compile(source.replace('"FizzBuzz"', '"Both"'));
+    assert.equal(custom.program.codePointAt(0), target.decisionBase + 128 + 14 * target.decisionSize + 1);
+    assert.match(render(custom.program), /Both\r\n$/);
     const glyphs = Array.from(compiled.program);
     glyphs[0] = String.fromCodePoint(glyphs[0].codePointAt(0) + 14);
     assert.match(render(glyphs.join('')), /^FizzBuzz\r\n2\r\n/);
