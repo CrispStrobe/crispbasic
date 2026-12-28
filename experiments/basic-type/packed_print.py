@@ -33,3 +33,42 @@ def product_rows(glyph, lookup, base):
     lookup('packedProductRows', [f'sub {name} by paperV{a} paperQ32 paperV{a * b} paperEol;'
                                  for (a, b), name in pairs.items()], phase='compact')
     return {base + 16 * a + b: name for (a, b), name in pairs.items()}
+
+
+def aligned_fields(glyph, define, lookup, group, base, maximum):
+    """Measure literal fields, find a shared width and right-pad each one."""
+    text = [glyph(f'alignText{c}') for c in range(32, 127)]
+    start, end = glyph('alignStart'), glyph('alignEnd')
+    lengths = [glyph(f'alignLength{n}') for n in range(maximum + 1)]
+    widths = [glyph(f'alignWidth{n}') for n in range(maximum + 1)]
+    pads = [glyph(f'alignPad{n}') for n in range(maximum + 1)]
+    measured = [glyph(f'alignMeasured{n}') for n in range(maximum + 1)]
+    define('alignText', text)
+    define('alignWidths', widths)
+    define('alignPaper', [f'paperQ{c}' for c in range(32, 127)])
+    lookup('alignMeasure', [
+        f"sub {start} " + '@alignText ' * n + f"{end}' by {tag};"
+        for n, tag in enumerate(measured)
+    ], ['@alignText', start, end], phase='compact')
+    lookup('alignDuplicateLength', [
+        f'sub {tag} by {length} {width};'
+        for tag, length, width in zip(measured, lengths, widths)
+    ], phase='compact')
+    lookup('alignSuffixMax', [
+        f"rsub {group(widths[:n])}' {widths[n]} by {widths[n]};"
+        for n in range(1, maximum + 1)
+    ], ['@alignWidths'], phase='compact')
+    lookup('alignShareWidth', [
+        f"sub {widths[n]} {group(widths[:n])}' by {widths[n]};"
+        for n in range(1, maximum + 1)
+    ], ['@alignWidths'], phase='compact')
+    lookup('alignPadding', [
+        f'sub {lengths[actual]} {widths[width]} by {pads[width - actual]};'
+        for width in range(maximum + 1) for actual in range(width + 1)
+    ], phase='compact')
+    lookup('alignOutput', [
+        'sub @alignText by @alignPaper;',
+        f'sub [{start} {pads[0]}] by erased;',
+        *[f'sub {pad} by ' + ' '.join(['paperQ32'] * n) + ';' for n, pad in enumerate(pads) if n],
+    ], phase='compact')
+    return dict(enumerate(text + [start, end], base))

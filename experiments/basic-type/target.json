@@ -25,6 +25,8 @@
   "pairedDivisors": [3, 5],
   "decisionEqualityBase": 1033984,
   "decisionEqualitySize": 26,
+  "alignedFieldsBase": 1034240,
+  "alignedFieldsMax": 16,
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,

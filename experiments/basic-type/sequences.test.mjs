@@ -9,6 +9,52 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('aligned fields measure the widest literal during shaping and preserve empty fields', () => {
+    const source = `DATA 2
+DATA "a|bb"
+DATA "cccc|d|"
+width%=0
+READ count%
+FOR i%=1 TO count%
+READ row$
+REPEAT
+part$=FNfield(row$,"|")
+IF LEN(part$)>width% THEN width%=LEN(part$)
+UNTIL part$=""
+NEXT
+@%=width%
+RESTORE
+READ count%
+FOR i%=1 TO count%
+READ row$
+REPEAT
+part$=FNfield(row$,"|")
+PRINT FNformat(part$,width%,"left"),;
+UNTIL part$=""
+PRINT
+NEXT
+END
+DEF FNfield(row$,delimiter$)
+PRIVATE cursor%
+LOCAL previous%
+IF cursor%=0 THEN previous%=1 ELSE previous%=cursor%+LEN(delimiter$)
+cursor%=INSTR(row$+delimiter$,delimiter$,previous%)
+IF cursor%=0 THEN ="" ELSE =MID$(row$,previous%,cursor%-previous%)+" "
+DEF FNformat(part$,field%,mode$)
+IF part$="" THEN =""
+CASE mode$ OF
+WHEN "right": = STRING$(field%-LEN(part$)," ")+part$
+ENDCASE
+=part$`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'aligned-fields');
+    const expected = (records, width) => records.map(row => row.map(word => word.padEnd(width)).join('') + '\r\n').join('');
+    assert.equal(render(compiled.program), expected([['a', 'bb'], ['cccc', 'd', '']], 5));
+    const c = String.fromCodePoint(target.alignedFieldsBase + 'c'.charCodeAt(0) - 32);
+    assert.equal(render(compiled.program.replace(c.repeat(4), c)), expected([['a', 'bb'], ['c', 'd', '']], 3));
+    assert.equal(compile(source.replace('"left"', '"right"')), undefined);
+});
+
 test('root mean square accumulates squares and rounds live decimal digits', () => {
     const source = `DIM samples(1)
 samples()=1,2

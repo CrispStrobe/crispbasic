@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.470) has SHA-256
-`884ff31980201fec4a7fb44693ea4df3c926679482550d83de71ce1bd0542364`.
+The audited TTF (1.480) has SHA-256
+`fc92429bf97b7fccdef9fa7263c16edf78e5c997edd2985f5870e06494d6f185`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 59 standalone outputs matched in both tests.
+disabled. All 60 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 59 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 15 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 60 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 14 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -53,8 +53,10 @@ order at ties. Root mean square accumulates squares and rounds decimal digits
 in the font. A reusable loop computes the later digits for arrays of up to
 16 positive integers from 1 to 10 with a mean square below 100. For string
 insertion sort with distinct uppercase initials, the font tests unsorted
-records against each output initial and skips gaps in the alphabet. The
-remaining 32 cases need more compiler or font support for standalone execution.
+records against each output initial and skips gaps in the alphabet. For
+Align Columns, the font measures the literal fields, propagates the largest
+width across rows, and pads each field to that width. The remaining 31 cases
+need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.

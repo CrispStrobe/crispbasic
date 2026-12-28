@@ -1066,6 +1066,93 @@ function insertionRows(main, data) {
     return {program: String.fromCodePoint(...program), mode: 'string-sort', lines};
 }
 
+function alignedColumns(main, definitions, data) {
+    const [initialize, readCount, measure, formatting, reset, rereadCount, display, ...extra] = main;
+    const [readText, scan] = body(measure?.body);
+    const [next] = body(scan?.body);
+    const [, printing] = body(display?.body);
+    const [, field] = body(printing?.body);
+    const fetch = next?.value, justify = field?.items?.[0]?.value;
+    const tokenizer = definitions.find(def => def.paren && def.name === fetch?.name && def.params.length === 2);
+    const alignment = definitions.find(def => def.paren && def.name === justify?.name && def.params.length === 3);
+    const delimiter = ascii(fetch?.args?.[1]);
+    if (extra.length || delimiter?.length !== 1 || !tokenizer || !alignment ||
+        [tokenizer, alignment].some(def => def.params.some(p => p.returnParameter || p.struct))) return;
+    const names = [initialize?.variable, readCount?.variables?.[0], measure?.variable,
+        readText?.variables?.[0], next?.variable].map(scalar);
+    if (!names.slice(0, 3).every(name => name?.endsWith('%')) ||
+        !names.slice(3).every(name => name?.endsWith('$')) || new Set(names).size !== names.length) return;
+    const [width, count, position, text, word] = names.map(variable);
+    const one = num(1), zero = num(0), empty = str('');
+    const read = variable => ({kind: 'read', variables: [variable]});
+    const repeat = (...statements) => ({kind: 'repeat', condition: binary('=', word, empty), body: sequence(...statements)});
+    const call = (def, ...args) => ({kind: 'call', name: def.name, paren: true, args});
+    const getWord = assign(word, call(tokenizer, text, str(delimiter)));
+    const length = builtin('LEN', word);
+    const printField = {kind: 'print', items: [{kind: 'value', value: call(alignment, word, width, str('left'))},
+        {kind: 'comma'}, {kind: 'semicolon'}]};
+    if (!matches(main, [
+        assign(width, zero), read(count), loop(position, one, count, [
+            read(text), repeat(getWord, branch(binary('>', length, width), [assign(width, length)])),
+        ]),
+        assign(variable('@%'), width), {kind: 'restore', line: null}, read(count),
+        loop(position, one, count, [read(text), repeat(getWord, printField), {kind: 'print', items: []}]),
+    ])) return;
+
+    const aligned = alignment.sharedBody ? definitions.find(def => def.sharedRoutine && def.name === alignment.name) : alignment;
+    const [alignedWord, fieldSize, mode] = alignment.params.map(scalar);
+    if (!aligned || definitions.length !== (aligned === alignment ? 2 : 3) ||
+        !alignedWord?.endsWith('$') || !fieldSize?.endsWith('%') || !mode?.endsWith('$') ||
+        new Set([alignedWord, fieldSize, mode]).size !== 3 ||
+        (aligned !== alignment && !matches(body(alignment.body), [
+            {kind: 'return', value: {kind: 'call', key: aligned.key, args: []}},
+        ]))) return;
+    const inputWord = variable(alignedWord), [blank, choice, returned, ...tail] = body(aligned.body);
+    const result = value => ({kind: 'return', value});
+    if (tail.length || !matches(blank, branch(binary('=', inputWord, empty), [result(empty)])) ||
+        !matches(choice, {kind: 'case', value: variable(mode), otherwise: sequence()}) ||
+        choice.branches.some(arm => arm.values.some(value => ascii(value) === undefined || ascii(value) === 'left')) ||
+        !matches(returned, result(inputWord))) return;
+
+    const [sourceName, separatorName] = tokenizer.params.map(scalar);
+    const [save, local, , , , fallthrough] = body(tokenizer.body);
+    const cursorName = scalar(save?.variables?.[0]), previousName = scalar(local?.variables?.[0]);
+    if (![sourceName, separatorName].every(name => name?.endsWith('$')) ||
+        ![cursorName, previousName].every(name => name?.endsWith('%')) ||
+        new Set([sourceName, separatorName, cursorName, previousName]).size !== 4) return;
+    const [source, separator, cursor, previous] = [sourceName, separatorName, cursorName, previousName].map(variable);
+    const cursorEmpty = binary('=', cursor, zero);
+    const split = [
+        {kind: 'private', variables: [cursor]}, {kind: 'local', variables: [previous]},
+        branch(cursorEmpty, [assign(previous, one)], [assign(previous, add(cursor, builtin('LEN', separator)))]),
+        assign(cursor, builtin('INSTR', add(source, separator), separator, previous)),
+        branch(cursorEmpty, [result(empty)], [result(add(builtin('MID$', source, previous, sub(cursor, previous)), str(' ')))]),
+    ];
+    if (fallthrough && aligned !== alignment) split.push(result({kind: 'call', key: aligned.key, args: []}));
+    if (!matches(body(tokenizer.body), split)) return;
+
+    const [lineCount, ...records] = data.map(entry => entry.value);
+    if (!/^ *\d+ *$/.test(lineCount) || Number(lineCount) !== records.length ||
+        !records.length || records.length > target.rows) return;
+    const rows = records.map(record => /^ *"([ -!#-~]*)" *$/.exec(record)?.[1]);
+    if (rows.includes(undefined)) return;
+    const fields = rows.map(row => row.split(delimiter).map(token => token + ' '));
+    const longest = Math.max(...fields.flat().map(token => token.length));
+    if (longest > target.alignedFieldsMax || fields.some(row => row.length * longest > target.columns)) return;
+    const base = target.alignedFieldsBase, eol = target.packedPrintBase + 95, stop = eol + 1, code = [];
+    for (const row of fields) {
+        for (const token of row) {
+            code.push(base + 95);
+            for (const ch of token) code.push(base + ch.charCodeAt(0) - 32);
+            code.push(base + 96);
+        }
+        code.push(eol);
+    }
+    code.push(stop);
+    return {program: String.fromCodePoint(...code), mode: 'aligned-fields',
+        lines: rows.map(() => sourceLine(field))};
+}
+
 function dictionaryRows(main, definitions) {
     const append = definitions.find(def => def.name.startsWith('PROC'));
     const next = definitions.find(def => def.name.startsWith('FN'));
@@ -1515,6 +1602,10 @@ export function compileSequences(parsed, _filename) {
         return collatz(main) ?? boundedFibonacci(main) ?? smallSortRows(main) ?? productRows(main) ??
             decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main) ?? insertionRows(main, parsed.parser.dataEntries);
     if (main.at(-1)?.kind !== 'end') return;
+    if (definitions?.length >= 2 && definitions.length <= 3) {
+        const aligned = alignedColumns(main.slice(0, -1), definitions, parsed.parser.dataEntries);
+        if (aligned) return aligned;
+    }
     if (definitions?.length === 2) {
         main.pop();
         return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions) ??
