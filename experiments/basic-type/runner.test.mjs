@@ -44,6 +44,7 @@ const fixtures = {
     squares: '1 x 1 = 1\n2 x 2 = 4\n3 x 3 = 9\n4 x 4 = 16\n5 x 5 = 25\n6 x 6 = 36\n7 x 7 = 49\n8 x 8 = 64\n',
     fibonacci: '0\n1\n1\n2\n3\n5\n8\n',
     fibonacci_limit: '0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n55\n89\n144\n233\n377\n610\n987\n',
+    factorial: '3628800\n',
     fizzbuzz: '1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n',
     primes: '2\n3\n5\n7\n11\n13\n17\n19\n',
     sort_small: '1\n3\n5\n7\n9\n'

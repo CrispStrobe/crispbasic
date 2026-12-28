@@ -3,6 +3,7 @@ import json
 import automaton
 import collatz
 import decisions
+import factorial
 import fibonacci
 import layout
 import membership
@@ -309,12 +310,17 @@ def machine():
         "sub [wPrint @queue] wEol' by qEol;",
         "sub wCls' sent by qCls;",
     ], ["@work", "@queue", "sent"])
-    tick("discard", ["sub readyTail by tail;", "sub @jumps by NULL;", "sub wPrint by NULL;", "sub sent by NULL;", "sub valid by NULL;",
-                     "sub strBlank by NULL;",
-                     "sub wEol by NULL;"])
-    lookup("errorWork", ["sub @work by fail;", "sub finished by fail;"], phase=None)
+    discarded = ["wPrint", "sent", "valid", "strBlank", "wEol"]
+    define("discardedWork", ["@jumps", *discarded])
+    define("invalidWork", ["w" + t for t in tokens if "w" + t not in discarded] + ["finished"])
+    lookup("discardWork", ["sub @discardedWork by erased;"], phase=None)
+    lookup("errorWork", ["sub @invalidWork by fail;"], phase=None)
+    lookup("resetTail", ["sub readyTail by tail;"], phase=None)
     lookup("armTail", ["sub tail' @queue by readyTail;"], ["tail", "@queue"], phase=None)
-    tick("closeStatement", ["sub [@work finished]' lookup errorWork;", "sub tail' lookup armTail;"])
+    # Each role occupies a disjoint set of glyphs. Closing the statement in
+    # one pass saves a lookup reference for every byte-machine tick.
+    tick("closeStatement", ["sub [@discardedWork @invalidWork tail readyTail]' "
+                            "lookup discardWork lookup errorWork lookup resetTail lookup armTail;"])
     # Keep the scratch space bounded even when NEXT rewinds a loop.
     lookup("collect", ["sub " + "erased " * i + "by erased;" for i in range(12, 1, -1)],
            ["erased"], phase="collect")
@@ -399,7 +405,8 @@ def build():
                                          TARGET["fibonacciBounds"]),
                       small_sort.generate(glyph, lookup, TARGET["smallSortBase"], TARGET["smallSortSize"],
                                           TARGET["smallSortMax"]),
-                      packed_print.product_rows(glyph, lookup, TARGET["productRowsBase"])):
+                      packed_print.product_rows(glyph, lookup, TARGET["productRowsBase"]),
+                      factorial.generate(glyph, define, lookup, TARGET["factorialBase"], TARGET["factorialMax"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
@@ -424,9 +431,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.440
+    fb.font['head'].fontRevision = 1.450
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.440", uniqueFontIdentifier="CrispBASIC Font 1.440",
+                           version="Version 1.450", uniqueFontIdentifier="CrispBASIC Font 1.450",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

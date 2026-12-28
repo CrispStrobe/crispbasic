@@ -8,6 +8,46 @@ import {packWide} from './pack-wide.mjs';
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('packed tree traversal sorts labels and preserves insertion order for equal keys', () => {
+    const source = `DIM keys$(4), weights%(4), low%(4), high%(4)
+free%=1
+base%=0
+FOR i%=1 TO 4
+READ label$, weight%
+PROCinsert(label$,weight%)
+NEXT
+PROCwalk(base%)
+END
+DATA amber,7, Alpine,2, amber,8, elm,3
+DEF PROCinsert(k$,v%)
+keys$(free%)=k$
+weights%(free%)=v%
+low%(free%)=0
+high%(free%)=0
+IF base%=0 THEN base%=1:free%=2:ENDPROC
+position%=base%
+found%=FALSE
+REPEAT
+IF k$<keys$(position%) THEN
+IF low%(position%)<>0 THEN position%=low%(position%) ELSE low%(position%)=free%:found%=TRUE
+ELSE
+IF high%(position%)<>0 THEN position%=high%(position%) ELSE high%(position%)=free%:found%=TRUE
+ENDIF
+UNTIL found%
+free%+=1
+ENDPROC
+DEF PROCwalk(node%)
+IF low%(node%)<>0 THEN PROCwalk(low%(node%))
+PRINT keys$(node%);TAB(12);weights%(node%)
+IF high%(node%)<>0 THEN PROCwalk(high%(node%))
+ENDPROC`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'tree-rows');
+    assert.equal(render(compiled.program), 'Alpine      2\r\namber       7\r\namber       8\r\nelm         3\r\n');
+    assert.equal(compile(source.replace('amber,8', 'ambergris,8')), undefined);
+    assert.equal(compile(source.replace('IF k$<', 'IF k$>')), undefined);
+});
+
 test('moving-average windows keep independent live totals and format each result', () => {
     const source = `limit=5
 FOR n=1 TO 3

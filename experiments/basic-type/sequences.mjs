@@ -750,26 +750,17 @@ function recursiveFactorial(main, def) {
     for (const statement of main) {
         const [, item] = statement.items ?? [];
         const count = n(item?.value?.args?.[0]);
-        if (!(count >= 0 && count <= 10) || !matches(statement, {
+        if (!(count >= 0 && count <= target.factorialMax) || !matches(statement, {
             kind: 'print',
             items: [{kind: 'semicolon'}, {kind: 'value', value: call(num(count))}],
         })) return;
-        const start = code.length;
-        code.push('A=1');
-        // Unroll the bounded calls. Each multiplication uses the previous
-        // result and doubles or adds it in the font.
-        for (let factor = 2; factor <= count; factor++) {
-            const bits = factor.toString(2).slice(1);
-            if (bits.includes('1')) code.push('B=A');
-            for (const bit of bits) {
-                code.push('A=A+A');
-                if (bit === '1') code.push('A=A+B');
-            }
-        }
-        code.push('PRINT ;A');
-        lines.push(...code.slice(start).map(() => sourceLine(statement)));
+        code.push(target.factorialBase + count);
+        lines.push(sourceLine(statement));
     }
-    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'recursive-factorial', lines};
+    code.push(target.packedPrintBase + 96);
+    // Reserve room for the expanded decimal cells in document shapers.
+    const program = String.fromCodePoint(...code) + '\u{F2203}'.repeat(Math.max(0, 12 - code.length));
+    return {program, mode: 'recursive-factorial', lines};
 }
 
 function collatz(main) {
@@ -1164,6 +1155,104 @@ function movingAverage(main, def) {
     return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'moving-average', lines};
 }
 
+function treeRows(main, definitions, dataEntries) {
+    const [dim, initialize, clear, readLoop, showCall, ...extra] = main;
+    const [read, appendCall] = body(readLoop?.body);
+    const append = definitions.find(def => def.name === appendCall?.name);
+    const show = definitions.find(def => def.name === showCall?.name);
+    const arrays = dim?.variables?.map(v => v.name);
+    const size = n(readLoop?.end), capacity = n(dim?.variables?.[0]?.indices?.[0]);
+    if (extra.length || arrays?.length !== 4 || !arrays[0]?.endsWith('$') ||
+        !arrays.slice(1).every(name => name?.endsWith('%')) ||
+        !(size >= 1 && size <= 10 && capacity >= size && capacity <= 1024) || !append || !show || show === append ||
+        ![append, show].every(def => def.kind === 'definition' && def.name.startsWith('PROC') &&
+            def.paren && def.params.every(p => !p.returnParameter))) return;
+    const [names, values, left, right] = arrays;
+    const [nextName, rootName, loopName] = [initialize?.variable, clear?.variable, readLoop?.variable].map(scalar);
+    const [keyName, valueName] = read?.variables?.map(scalar) ?? [];
+    const globals = [...arrays, nextName, rootName, loopName, keyName, valueName];
+    if (![nextName, rootName, loopName, valueName].every(name => name?.endsWith('%')) ||
+        !keyName?.endsWith('$') || new Set(globals).size !== globals.length) return;
+    const next = variable(nextName), root = variable(rootName), index = variable(loopName);
+    const key = variable(keyName), value = variable(valueName), zero = num(0), one = num(1);
+    const proc = (def, ...args) => ({kind: 'procedure', name: def.name, paren: true, args});
+    if (!matches(dim, {kind: 'dim', variables: arrays.map(name => cell(name, num(capacity)))}) ||
+        !matches(initialize, assign(next, one)) || !matches(clear, assign(root, zero)) ||
+        !matches(readLoop, loop(index, one, num(size), [{kind: 'read', variables: [key, value]}, proc(append, key, value)])) ||
+        !matches(showCall, proc(show, root))) return;
+
+    const [insertKey, insertValue] = append.params.map(scalar), [showNode] = show.params.map(scalar);
+    const [, , , , , select, reset] = body(append.body);
+    const [nodeName, doneName] = [select?.variable, reset?.variable].map(scalar);
+    if (append.params.length !== 2 || show.params.length !== 1 || !insertKey?.endsWith('$') ||
+        ![insertValue, showNode, nodeName, doneName].every(name => name?.endsWith('%')) ||
+        new Set([nextName, rootName, insertKey, insertValue, nodeName, doneName]).size !== 6 ||
+        [nodeName, doneName].some(name => globals.includes(name)) || showNode === rootName) return;
+    const node = variable(nodeName), done = variable(doneName), cursor = variable(showNode);
+    const inputKey = variable(insertKey), inputValue = variable(insertValue);
+    const flag = value => ({kind: 'constant', value});
+    const follow = child => branch(binary('<>', cell(child, node), zero),
+        [assign(node, cell(child, node))], [assign(cell(child, node), next), assign(done, flag('TRUE'))]);
+    if (!matches(body(append.body), [
+        assign(cell(names, next), inputKey), assign(cell(values, next), inputValue),
+        assign(cell(left, next), zero), assign(cell(right, next), zero),
+        branch(binary('=', root, zero), [assign(root, one), assign(next, num(2)), {kind: 'return', value: null}]),
+        assign(node, root), assign(done, flag('FALSE')),
+        {kind: 'repeat', condition: done, body: sequence(
+            branch(binary('<', inputKey, cell(names, node)), [follow(left)], [follow(right)]),
+        )},
+        assign(next, one, '+='),
+    ])) return;
+    const [ , display] = body(show.body);
+    const tab = n(display?.items?.[2]?.args?.[0]);
+    if (!(tab >= 1 && tab + 7 <= target.columns)) return;
+    const walk = child => branch(binary('<>', cell(child, cursor), zero), [proc(show, cell(child, cursor))]);
+    const item = value => ({kind: 'value', value}), semi = {kind: 'semicolon'};
+    if (!matches(body(show.body), [walk(left), {kind: 'print', items: [
+        item(cell(names, cursor)), semi, {kind: 'tab', args: [num(tab)]}, semi, item(cell(values, cursor)),
+    ]}, walk(right)])) return;
+
+    const fields = dataEntries.flatMap(entry => entry.value.split(','));
+    if (fields.length !== size * 2) return;
+    const prefixes = new Map(), records = [];
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    for (let i = 0; i < size; i++) {
+        const label = /^ *([A-Za-z]+)$/.exec(fields[2*i])?.[1];
+        const raw = fields[2*i+1].trim(), value = Number(raw);
+        if (!label || label.length > tab || !/^\d+$/.test(raw) || value > target.wideMax) return;
+        const prefix = label.slice(0,3);
+        if (prefixes.has(prefix) && prefixes.get(prefix) !== label) return;
+        prefixes.set(prefix, label);
+        const lexical = Array.from(prefix.padEnd(3, ' ')).reduce((acc, c) => acc * 53 + alphabet.indexOf(c) + 1, 0);
+        // The indices break ties in source order, matching in-order traversal
+        // of a tree that inserts equal keys to the right.
+        records.push({key: lexical * size + i, label, value});
+    }
+
+    const code = [], lines = [], slot = i => 'M' + 'ABCDEFGHIJ'[i], line = sourceLine(display);
+    const put = (...instructions) => {
+        code.push(...instructions);
+        lines.push(...instructions.map(() => line));
+    };
+    for (const [i, record] of records.entries()) put('A=' + record.key, slot(i) + '=A');
+    for (let i = 1; i < size; i++) {
+        for (let j = i; j > 0; j--) {
+            const a = slot(j - 1), b = slot(j);
+            put('A=' + a, 'A=A-' + b, 'IF A>0 THEN', 'A=' + a, 'B=A', 'A=' + b, a + '=A', 'A=B', b + '=A', 'ENDIF');
+        }
+    }
+    for (let i = 0; i < size; i++) {
+        for (const record of records) {
+            put('A=' + slot(i), 'B=' + record.key, 'A=A-B', 'IF A=0 THEN');
+            code.push('PRINT "' + record.label.padEnd(tab) + '";');
+            for (let column = 0; column < tab; column++) lines.push(line);
+            put('A=' + record.value, 'PRINT ;A', 'ENDIF');
+        }
+    }
+    if (lines.length > target.wideSteps) return;
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'tree-rows', lines};
+}
+
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
@@ -1172,7 +1261,8 @@ export function compileSequences(parsed, _filename) {
     if (main.at(-1)?.kind !== 'end') return;
     if (definitions?.length === 2) {
         main.pop();
-        return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions);
+        return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions) ??
+            treeRows(main, definitions, parsed.parser.dataEntries);
     }
     if (definitions?.length !== 1) return;
     const [def] = definitions;

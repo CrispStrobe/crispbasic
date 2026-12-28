@@ -19,6 +19,8 @@
   "smallSortSize": 5,
   "smallSortMax": 15,
   "productRowsBase": 1033472,
+  "factorialBase": 1033728,
+  "factorialMax": 10,
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,

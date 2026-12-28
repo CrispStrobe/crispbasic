@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.440) has SHA-256
-`b6c251217ceffd7e61a133dceb8e874cc77ae427c9e8dae68afd62bb76f1ca03`.
+The audited TTF (1.450) has SHA-256
+`ea70329d50315441b0734dc50a78b2d62715809ac72d322892970d1e4b79f2a8`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 55 standalone outputs matched in both tests.
+disabled. All 56 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 55 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 18 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 56 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 17 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -46,8 +46,9 @@ tied modes. Greatest Subsequential Sum tracks the best contiguous range.
 Associative array iteration measures each delimited field during layout
 to place the next field on a ten-column boundary. Simple moving averages
 keep each window's total in the font and select the formatted decimal
-when printing. The remaining 36 cases need more compiler or font support
-for standalone execution.
+when printing. The binary-tree example uses stable compare-and-swap passes
+on the keys to reproduce the in-order traversal. The remaining 35 cases
+need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.
@@ -62,6 +63,8 @@ for divisibility and select the output during shaping.
 The bounded Fibonacci example advances seed pairs in the font up to
 10, 100, or 1,000. The small-array sort compares and exchanges up to five
 values from 0 to 15 during layout.
+Recursive factorial accepts arguments from 0 to 10 and multiplies the
+live decimal digits during layout.
 
 ## Pictures and games
 
