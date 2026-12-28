@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.500) has SHA-256
-`4394133448671b5ec7e7dff358ad3d4e6a3d352f4529ac50b0db22ffae0372fc`.
+The audited TTF (1.510) has SHA-256
+`b9c8e9ce31c9f7d56caa0585eda9bc15627dd7428dc2ccbf943ded30dd2545b0`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 62 standalone outputs matched in both tests.
+disabled. All 63 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 62 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 12 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 63 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 11 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -60,8 +60,10 @@ the program's country table and normalized literal records. The font computes
 the modulo-97 remainder and compares the resulting check digits. For Twelve
 Statements, the compiler supplies all 4,096 assignments and the font checks
 each statement separately. It prints the solution and assigns a failure
-number to each near miss. The remaining 29 cases need more compiler or font
-support for standalone execution.
+number to each near miss. Ordered Partitions supplies candidate assignments
+in lexical order. The font compares their group counts with the requested
+multiplicities and prints the matching partitions. The remaining 28 cases
+need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.

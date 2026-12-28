@@ -1,5 +1,7 @@
 """Compact PRINT rows with integer products and delimited text fields."""
 
+from itertools import product
+
 
 def generate(glyph, define, lookup, base):
     cmap = {base + c - 32: f'paperQ{c}' for c in range(32, 127)}
@@ -117,3 +119,44 @@ def iban_rows(glyph, define, lookup, group, base):
         f'sub [@ibanDiagnostic {tens} {ones}] by erased;',
     ], phase='compact')
     return dict(enumerate(digits + [remainders[0]] + supplied + text + [end], base))
+
+
+def partition_rows(glyph, define, lookup, base, limit):
+    """Select ordered partitions by the multiplicities of each candidate."""
+    tuple_space = limit ** limit
+    counts_space = (limit + 1) ** limit
+    counts_base = base + limit * limit * tuple_space
+    cmap, profiles = {}, {}
+    candidates, matches, outputs = [], [], []
+    for groups in range(1, limit + 1):
+        for size in range(1, limit + 1):
+            tuple_base = base + ((groups - 1) * limit + size - 1) * tuple_space
+            for assignment in product(range(groups), repeat=size):
+                offset = 0
+                for group in assignment:
+                    offset = offset * limit + group
+                key = tuple_base + offset
+                counts = [assignment.count(group) for group in range(groups)]
+                signature = (groups - 1) * counts_space + sum(
+                    count * (limit + 1) ** i for i, count in enumerate(counts)
+                )
+                if signature not in profiles:
+                    profiles[signature] = cmap[counts_base + signature] = glyph(f'partitionCounts{signature}')
+                candidate = cmap[key] = glyph(f'partitionCandidate{key - base}')
+                selected = glyph(f'partitionChosen{key - base}')
+                candidates.append(candidate)
+                matches.append(f'sub {profiles[signature]} {candidate} by {selected};')
+                paper = []
+                for group in range(groups):
+                    paper.extend(['paperQ32', 'paperQ40', 'paperQ32'])
+                    for position, assigned in enumerate(assignment, 1):
+                        if assigned == group:
+                            paper.extend([f'paperV{position}', 'paperQ32'])
+                    paper.append('paperQ41')
+                outputs.append(f'sub {selected} by ' + ' '.join(paper) + ' paperEol;')
+    define('partitionCounts', list(profiles.values()))
+    define('partitionCandidates', candidates)
+    lookup('partitionSelect', matches, phase='compact')
+    lookup('partitionOutput', outputs, phase='compact')
+    lookup('partitionDiscard', ['sub [@partitionCounts @partitionCandidates] by erased;'], phase='compact')
+    return cmap

@@ -118,6 +118,11 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Twelve Statements · ' + (1 << target.logicPuzzleStatements.length).toLocaleString('en-US') + ' assignments';
         return;
     }
+    if (machine === 'ordered-partitions') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Ordered partitions · up to ' + target.partitionLimit + ' groups and positions';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'

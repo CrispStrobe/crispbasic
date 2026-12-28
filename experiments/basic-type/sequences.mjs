@@ -1216,6 +1216,121 @@ function alignedColumns(main, definitions, data) {
         lines: rows.map(() => sourceLine(field))};
 }
 
+function orderedPartitions(main, definitions) {
+    const format = definitions.find(def => body(def.body).some(s => s.kind === 'repeat'));
+    const advance = definitions.find(def => def !== format);
+    if (!format || !advance || [format, advance].some(def => !def.name.startsWith('FN') ||
+        !def.paren || def.params.length !== 1 || !def.params[0].array ||
+        def.params[0].returnParameter || def.params[0].struct ||
+        !def.params[0].name.endsWith('%'))) return;
+    const whole = (kind, name) => ({kind, name, indices: []});
+    const localSet = (statement, expected) => statement?.kind === 'local' &&
+        statement.variables.length === expected.length &&
+        expected.every(v => statement.variables.some(actual => matches(actual, v)));
+    const [advanceLocals, pivot, , setRight] = body(advance.body);
+    const names = [scalar(pivot?.variable), scalar(setRight?.variable)];
+    const arrayName = advance.params[0].name, one = num(1), zero = num(0);
+    if (!names.every(name => name?.endsWith('%')) || new Set([...names, arrayName]).size !== 3) return;
+    const [i, j] = names.map(variable);
+    const last = extent(arrayName), item = index => cell(arrayName, index);
+    const swap = {kind: 'swap', left: item(i), right: item(j)};
+    const result = value => ({kind: 'return', value});
+    const constant = value => ({kind: 'constant', value});
+    const backward = {
+        ...loop(i, sub(last, one), zero, [
+            branch(binary('<', item(i), item(add(i, one))), [{kind: 'exit', loop: 'for', variable: null}]),
+        ]),
+        step: {kind: 'unary', op: '-', value: one},
+    };
+    const whileLoop = (condition, ...items) => ({kind: 'while', condition, body: sequence(...items)});
+    if (!localSet(advanceLocals, [i, j]) || !matches(body(advance.body), [
+        {kind: 'local'}, backward, branch(binary('<', i, zero), [result(constant('FALSE'))]),
+        assign(j, last), whileLoop(binary('<=', item(j), item(i)), assign(j, one, '-=')),
+        swap, assign(i, one, '+='), assign(j, last),
+        whileLoop(binary('<', i, j), swap, assign(i, one, '+='), assign(j, one, '-=')),
+        result(constant('TRUE')),
+    ])) return;
+
+    const [local, dimensions, allocate, initialize, , returned] = body(format.body);
+    const [copy] = body(initialize?.body);
+    const copyBody = body(body(copy?.yes)[0]?.body);
+    const countsName = format.params[0].name, tuple = allocate?.variables?.[0]?.name;
+    const loopNames = [scalar(initialize?.variable), scalar(body(copy?.yes)[0]?.variable),
+        scalar(dimensions?.variable), scalar(copyBody[1]?.variable)];
+    const output = scalar(returned?.value);
+    if (!tuple?.endsWith('%') || !output?.endsWith('$') || !loopNames.every(name => name?.endsWith('%')) ||
+        new Set([countsName, tuple, output, ...loopNames]).size !== 7) return;
+    const [group, position, bound, cursor] = loopNames.map(variable), text = variable(output);
+    const count = cell(countsName, group), append = value => assign(text, value, '+=');
+    const sum = {kind: 'array-reduce', name: 'SUM', variable: whole('variable', countsName)};
+    const advanceCall = {kind: 'call', name: advance.name, paren: true, args: [whole('array-ref', tuple)]};
+    if (!localSet(local, [group, position, bound, cursor, text, whole('variable', tuple)]) ||
+        !matches(body(format.body), [
+            {kind: 'local'}, assign(bound, extent(countsName)),
+            {kind: 'dim', variables: [cell(tuple, sub(sum, one))]},
+            loop(group, zero, bound, [branch(count, [
+                loop(position, one, count, [assign(cell(tuple, cursor), group), assign(cursor, one, '+=')]),
+            ])]),
+            {kind: 'repeat', condition: {kind: 'unary', op: 'NOT', value: advanceCall}, body: sequence(
+                loop(group, zero, bound, [
+                    append(str(' ( ')), loop(position, zero, extent(tuple), [
+                        branch(binary('=', cell(tuple, position), group), [
+                            append(add(builtin('STR$', add(position, one)), str(' '))),
+                        ]),
+                    ]), append(str(')')),
+                ]),
+                append(add(builtin('CHR$', num(13)), builtin('CHR$', num(10)))),
+            )},
+            result(text),
+        ])) return;
+
+    const limit = target.partitionLimit, base = target.partitionBase, tupleSpace = limit ** limit;
+    const countSpace = (limit + 1) ** limit, countsBase = base + limit * limit * tupleSpace;
+    const paper = target.packedPrintBase, eol = paper + 95, stop = paper + 96;
+    const factorials = [1, 1, 2, 6, 24], code = [], lines = [], namesUsed = new Set();
+    let rows = 0;
+    for (let at = 0; at < main.length;) {
+        const dim = main[at++], load = main[at++];
+        const arrayName = dim?.variables?.[0]?.name;
+        const counts = load?.values?.map(n), groups = counts?.length;
+        if (!arrayName?.endsWith('%') || namesUsed.has(arrayName) || !(groups >= 1 && groups <= limit) ||
+            !matches(dim, {kind: 'dim', variables: [cell(arrayName, num(groups - 1))]}) ||
+            !matches(load, {kind: 'array-assign', variable: whole('variable', arrayName)}) ||
+            counts.some(value => !(value >= 0 && value <= limit))) return;
+        namesUsed.add(arrayName);
+        const title = ascii(main[at]?.items?.[0]?.value);
+        if (title !== undefined && matches(main[at], print(str(title)))) {
+            if (title.length > target.columns) return;
+            code.push(...Array.from(title, ch => paper + ch.charCodeAt(0) - 32), eol);
+            lines.push(sourceLine(main[at++]));
+            rows++;
+        }
+        const show = main[at++];
+        if (!matches(show, print({kind: 'call', name: format.name, paren: true, args: [whole('array-ref', arrayName)]}))) return;
+        const size = counts.reduce((total, count) => total + count, 0);
+        if (!(size >= 1 && size <= limit)) return;
+        rows += 1 + factorials[size] / counts.reduce((ways, count) => ways * factorials[count], 1);
+        if (rows > target.rows) return;
+        const signature = (groups - 1) * countSpace + counts.reduce(
+            (key, count, group) => key + count * (limit + 1) ** group, 0,
+        );
+        const tupleBase = base + ((groups - 1) * limit + size - 1) * tupleSpace;
+        // Emit the Cartesian product in lexical order. The font compares
+        // each candidate's multiplicities with the supplied counts.
+        for (let ordinal = 0; ordinal < groups ** size; ordinal++) {
+            let remaining = ordinal, tupleKey = 0;
+            for (let position = 0; position < size; position++) {
+                tupleKey += remaining % groups * limit ** position;
+                remaining = Math.floor(remaining / groups);
+            }
+            code.push(countsBase + signature, tupleBase + tupleKey);
+            lines.push(sourceLine(show));
+        }
+        code.push(eol);
+    }
+    if (rows) return {program: String.fromCodePoint(...code, stop), mode: 'ordered-partitions', lines};
+}
+
 function ibanRows(main, definitions) {
     const [initialize, ...invocations] = main;
     const tableName = scalar(initialize?.variable), tableText = literalText(initialize?.value);
@@ -1791,7 +1906,8 @@ export function compileSequences(parsed, _filename) {
     if (definitions?.length === 2) {
         main.pop();
         return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions) ??
-            treeRows(main, definitions, parsed.parser.dataEntries) ?? ibanRows(main, definitions);
+            treeRows(main, definitions, parsed.parser.dataEntries) ??
+            orderedPartitions(main, definitions) ?? ibanRows(main, definitions);
     }
     if (definitions?.length !== 1) return;
     const [def] = definitions;
