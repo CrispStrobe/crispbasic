@@ -43,6 +43,9 @@
   "digitMathBase": 1048896,
   "cursorBase": 1048960,
   "cursorSize": 10,
+  "dotBase": 1049088,
+  "dotLimit": 7,
+  "fftBase": 1049152,
   "numberNameWords": [
     "billion", "million", "thousand", "hundred", "ninety", "eighty", "seventy", "sixty",
     "fifty", "forty", "thirty", "twenty", "nineteen", "eighteen", "seventeen", "sixteen",

@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.560) has SHA-256
-`0b372294dea5118e608318f864bab3136732d7f0d53f0cb4822db4186fca58db`.
+The audited TTF (1.570) has SHA-256
+`fc49ea672e35156310e496110a0cbf3c5b6ce3d8a8acc000a84c0e5a035b641d`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 70 standalone outputs matched in both tests.
+disabled. All 72 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 70 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 7 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 72 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 6 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,27 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 21 cases need more compiler or font
+are multiple samples. The remaining 19 cases need more compiler or font
 support for standalone execution.
+
+The [vector and FFT compiler](transforms.mjs) and [font lookups](transforms.py)
+add two cases in 1.570.
+
+* Quaternion uses signed dot products for the rows of the multiplication
+  matrix. The font accumulates up to four products per field and can take
+  the square root for a vector length. Components must be integers from
+  −7 to 7. [Edit the vector example](https://crispbasic-font.vercel.app/run.html#vectors)
+  to try different components.
+* Fast Fourier Transform takes eight binary samples. The compiler orders
+  the samples and emits instructions for three stages of complex addition,
+  subtraction and rotation. The font computes the eight frequency bins
+  and formats the real and imaginary parts to six significant digits.
+
+We checked all 256 binary inputs against native CrispBASIC. All 2,048
+formatted output pairs matched, as did 20 signed quaternion variants.
+To compare the FFT with an independent direct transform, run
+`CRISP_FONT_CORPUS=/path/to/bbcbasic node --test experiments/basic-type/transforms.test.mjs`
+after building the font.
 
 The [display compiler](display.mjs) and [font lookups](packed_display.py)
 add four cases in 1.560.
@@ -110,7 +129,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.560 TTF used in the corpus audit ran these seven programs.
+The same 1.570 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -120,13 +139,13 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.303 / 1 | 0.696 / 3 | 0.683 / 3 |
-| FizzBuzz to 15 | 1.655 / 2 | 1.821 / 13 | 1.710 / 12 |
-| Fibonacci below 1,000 | 0.579 / 1 | 1.569 / 8 | 1.424 / 6 |
-| Primes to 20 | 1.170 / 2 | 2.577 / 24 | 2.375 / 13 |
-| Recursive factorial of 10 | 0.520 / 1 | 1.400 / 12 | 1.575 / 8 |
-| Sort five numbers | 1.005 / 1 | 2.206 / 22 | 2.003 / 13 |
-| Collatz from 27 | 0.263 / 1 | 4.967 / 36 | 2.997 / 16 |
+| Squares 1–5 | 0.283 / 1 | 0.673 / 3 | 0.663 / 3 |
+| FizzBuzz to 15 | 1.578 / 2 | 1.785 / 13 | 1.684 / 12 |
+| Fibonacci below 1,000 | 0.580 / 1 | 1.592 / 8 | 1.475 / 6 |
+| Primes to 20 | 1.105 / 2 | 2.575 / 24 | 2.349 / 13 |
+| Recursive factorial of 10 | 0.421 / 1 | 1.412 / 12 | 1.546 / 8 |
+| Sort five numbers | 0.882 / 1 | 2.307 / 22 | 2.080 / 13 |
+| Collatz from 27 | 0.205 / 1 | 4.565 / 36 | 2.821 / 16 |
 
 Timings vary with the machine and system load. FizzBuzz had the smallest
 margin in this run. All seven compiled programs also matched the expected
@@ -205,7 +224,7 @@ statements. Pressing Return starts a fresh program. Each extra output row
 needs a blank line of space below the paragraph.
 
 Each tick saves the FOR counter and limit in one lookup. The font uses
-16,316 substitution subtable references out of a budget of 16,383.
+16,350 substitution subtable references out of a budget of 16,383.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
@@ -213,10 +232,11 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.560 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S` displayed **45**.
+1.570 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S` displayed **45**.
 Adding a space between `PRINT` and `;` in that line gave a blank result.
-The compiled inverse video example displayed both colours. The
-`WIDE` instructions and `A$` string operations can produce blank output,
+The compiled inverse video example displayed both colours. The compiled
+vector example displayed lengths 5 and 3.74165739 and dot product −10.
+The `WIDE` instructions and `A$` string operations can produce blank output,
 `LIMIT` or `ERR` in this editor. For these cases run the original BASIC
 source through **Run Selection**, or use the browser for compiled instructions.
 

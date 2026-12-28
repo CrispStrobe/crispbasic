@@ -35,10 +35,11 @@ import primes from './examples/primes.bas';
 import sort_small from './examples/sort_small.bas';
 import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
+import vectors from './examples/vectors.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, vectors, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -79,9 +80,11 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
         return;
     }
-    if (['colour', 'cursor', 'element-wise'].includes(machine)) {
+    if (['colour', 'cursor', 'element-wise', 'vector', 'fourier'].includes(machine)) {
         standaloneLimit = 1;
         byId('limits').textContent = {
+            vector: 'Signed vectors · up to four components · operands ±' + target.dotLimit,
+            fourier: 'Radix-2 Fourier transform · eight binary samples · six significant digits',
             colour: 'Colour text · 16 foreground and background colours · 144 × 32 cells',
             cursor: 'Spiral matrix · sides 1 to ' + target.cursorSize + ' · positioned numeric fields',
             'element-wise': 'Element-wise arithmetic · operands 0–9 · up to 32 entries per matrix',
@@ -327,6 +330,7 @@ byId('copy').onclick = async () => {
         report('Output selected. Use Ctrl / ⌘ + C to copy.');
     }
 };
-if (location.hash === '#colours') load('colours.bas', colours);
+if (location.hash === '#vectors') load('vectors.bas', vectors);
+else if (location.hash === '#colours') load('colours.bas', colours);
 else load('total.bas', total);
 execute();

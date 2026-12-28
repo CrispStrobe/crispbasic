@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileTransforms} from './transforms.mjs';
 import {compileDisplay} from './display.mjs';
 import {compileLinear} from './linear.mjs';
 import {compileRecurrences} from './recurrences.mjs';
@@ -36,7 +37,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
         if (!isWide(source)) {
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??

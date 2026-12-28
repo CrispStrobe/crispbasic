@@ -15,6 +15,7 @@ import exchange
 import screen
 import small_sort
 import string_bank
+import transforms
 import wide
 from pathlib import Path
 from shutil import copyfile
@@ -429,7 +430,9 @@ def build():
     colour_map, layers = packed_display.colour(glyph, define, lookup, emit, glyphs, marks,
                                         TARGET["colourBase"], ROWS, COLS)
     for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
-                      packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"])):
+                      packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"]),
+                      transforms.dot_products(glyph, define, lookup, TARGET["dotBase"], TARGET["dotLimit"]),
+                      transforms.fourier(glyph, lookup, TARGET["fftBase"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
@@ -455,9 +458,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.560
+    fb.font['head'].fontRevision = 1.570
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.560", uniqueFontIdentifier="CrispBASIC Font 1.560",
+                           version="Version 1.570", uniqueFontIdentifier="CrispBASIC Font 1.570",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -498,6 +501,10 @@ def build():
     compact = (features["fibr"] * fibonacci.PASSES + features["cksm"] * TARGET["ibanDigitsMax"]
                + features["dvpr"] + features["dvst"] * (deviation_count * (deviation_count - 1) // 2)
                + features["pked"])
+    # Each invocation consumes one more term in every dot product.
+    dot_add = [name for phase, name in phases if phase == "compact"].index("dotAdd")
+    compact_end = len(compact) - len(features["pked"]) + dot_add
+    compact[compact_end:compact_end] = [compact[compact_end]] * 3
     sequence = prep + [op for tick in byte for op in tick] + compact + features["show"]
     lookups = table.LookupList.Lookup
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
