@@ -23,6 +23,8 @@
   "factorialMax": 10,
   "pairedDivisionBase": 1033792,
   "pairedDivisors": [3, 5],
+  "decisionEqualityBase": 1033984,
+  "decisionEqualitySize": 26,
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,

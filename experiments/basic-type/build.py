@@ -408,13 +408,15 @@ def build():
                       packed_print.product_rows(glyph, lookup, TARGET["productRowsBase"]),
                       factorial.generate(glyph, define, lookup, TARGET["factorialBase"], TARGET["factorialMax"]),
                       decisions.paired(glyph, define, lookup, TARGET["pairedDivisionBase"],
-                                       TARGET["decisionSize"], TARGET["pairedDivisors"])):
+                                       TARGET["decisionSize"], TARGET["pairedDivisors"]),
+                      decisions.equality(glyph, define, lookup, TARGET["decisionEqualityBase"],
+                                         TARGET["decisionEqualitySize"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
-    for phase, tag in [("route", "rout"), ("fibonacci", "fibr"), ("sort0", "srte"), ("sort1", "srto"),
+    for phase, tag in [("keyEquality", "kequ"), ("route", "rout"), ("fibonacci", "fibr"), ("sort0", "srte"), ("sort1", "srto"),
                        ("logic", "bits"), ("logicFinish", "bfin"),
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
@@ -433,9 +435,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.460
+    fb.font['head'].fontRevision = 1.470
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.460", uniqueFontIdentifier="CrispBASIC Font 1.460",
+                           version="Version 1.470", uniqueFontIdentifier="CrispBASIC Font 1.470",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -462,7 +464,7 @@ def build():
     byte = [(step + (features["tidy"] if i % 8 == 7 else []) + output)
             for i in range(STANDALONE)]
     assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
-    initial = list(features["rout"])
+    initial = features["kequ"] + features["rout"]
     for i in range(TARGET["smallSortSize"]):
         initial += features["srto" if i % 2 else "srte"]
     initial += features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]

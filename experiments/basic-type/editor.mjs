@@ -98,6 +98,11 @@ function showLimits(wide, machine) {
             target.decisionSize + ' · ' + target.rows + ' output rows';
         return;
     }
+    if (machine === 'string-sort') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'String sort · up to ' + target.decisionEqualitySize + ' distinct uppercase initials';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'

@@ -80,3 +80,16 @@ def paired(glyph, define, lookup, base, size, divisors):
         f'sub [@pairHeads @pairText {split} {enabled}] by erased;',
     ], phase='compact')
     return cmap
+
+
+def equality(glyph, define, lookup, base, size):
+    """Compare two independent operands before the ordinary row selector."""
+    keys = [glyph(f'decisionKey{n}') for n in range(size)]
+    values = [glyph(f'decisionValue{n}') for n in range(size)]
+    define('decisionKeys', keys)
+    define('decisionValues', values)
+    lookup('decisionEqual', [f"sub {key} {value}' by decisionAccept;" for key, value in zip(keys, values)],
+           ['@decisionKeys', '@decisionValues', 'decisionAccept', 'decisionBoundary'], phase='keyEquality')
+    lookup('decisionUnequal', ['sub @decisionValues by decisionReject;', 'sub @decisionKeys by erased;'],
+           phase='keyEquality')
+    return dict(enumerate(keys + values, base))

@@ -23,6 +23,33 @@ DEF FNquadratic(a())=MOD(a())/SQR(DIM(a(),1)+1)`;
     assert.equal(compile(source.replace('/SQR', '*SQR')), undefined);
 });
 
+test('bounded string insertion sort selects occupied initials in the font', () => {
+    const source = `10 DIM names$(3)
+20 FOR i%=1 TO 3
+30 READ names$(i%)
+40 NEXT
+50 DIM sorted$(3)
+60 FOR o%=1 TO 3
+70 FOR p%=o% TO 1 STEP -1
+80 IF sorted$(p%-1)>names$(o%) THEN sorted$(p%)=sorted$(p%-1) ELSE GOTO 100
+90 NEXT
+100 sorted$(p%)=names$(o%)
+110 NEXT
+120 FOR i%=1 TO 3
+130 PRINT sorted$(i%)
+140 NEXT
+150 END
+160 DATA Dog, Cat, Ape`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'string-sort');
+    assert.equal(render(compiled.program), 'Ape\r\nCat\r\nDog\r\n');
+    const firstValue = target.decisionEqualityBase + target.decisionEqualitySize;
+    const updated = compiled.program.replace(String.fromCodePoint(firstValue + 3), String.fromCodePoint(firstValue));
+    assert.equal(render(updated), 'Dog\r\nCat\r\nDog\r\n');
+    assert.equal(compile(source.replace('Cat', 'Doe')), undefined);
+    assert.equal(compile(source.replace('GOTO 100', 'GOTO 110')), undefined);
+});
+
 test('multisplit preserves delimiter order, skips consumed bytes and compares suffixes in the font', () => {
     const source = `DIM separators$(1)
 separators$()="--","-"

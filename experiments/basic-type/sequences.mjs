@@ -1017,6 +1017,55 @@ function trialDivisionRows(main) {
     ]);
 }
 
+function insertionRows(main, data) {
+    const [input, read, output, insert, display, end, ...extra] = main;
+    const source = input?.variables?.[0]?.name, sorted = output?.variables?.[0]?.name;
+    const size = n(input?.variables?.[0]?.indices?.[0]);
+    const [shift, store] = body(insert?.body);
+    const names = [read?.variable, insert?.variable, shift?.variable, display?.variable].map(scalar);
+    if (extra.length || end?.kind !== 'end' || !source?.endsWith('$') || !sorted?.endsWith('$') || source === sorted ||
+        !(size >= 1 && size <= target.decisionEqualitySize) || !names.every(name => name?.endsWith('%')) ||
+        new Set(names.slice(0, 3)).size !== 3 || !Number.isInteger(store?.lineEntry)) return;
+    const [readAt, next, cursor, showAt] = names.map(variable);
+    const one = num(1), limit = num(size), declaration = name => ({kind: 'dim', variables: [cell(name, limit)]});
+    const previous = cell(sorted, sub(cursor, one)), current = cell(source, next), slot = cell(sorted, cursor);
+    const backward = {
+        ...loop(cursor, next, one, [
+            branch(binary('>', previous, current), [assign(slot, previous)], [{kind: 'goto', target: num(store.lineEntry)}]),
+        ]),
+        step: {kind: 'unary', op: '-', value: one},
+    };
+    if (!matches(input, declaration(source)) || !matches(output, declaration(sorted)) ||
+        !matches(read, loop(readAt, one, limit, [{kind: 'read', variables: [cell(source, readAt)]}])) ||
+        !matches(insert, loop(next, one, limit, [backward, assign(slot, current)])) ||
+        !matches(display, loop(showAt, one, limit, [print(cell(sorted, showAt))]))) return;
+
+    const records = data.flatMap(entry => entry.value.split(',')).map(field => field.replace(/^ +| +$/g, ''));
+    if (records.length !== size || records.some(s => s.length > target.columns || !/^[A-Z][A-Za-z ]*$/.test(s))) return;
+    const letter = s => s.charCodeAt(0) - 65;
+    if (new Set(records.map(letter)).size !== size) return;
+    const base = target.decisionBase, equality = target.decisionEqualityBase, count = target.decisionEqualitySize;
+    const program = [], lines = [];
+    // Distinct initials determine the lexical order. Group by coarse ranges
+    // to shorten the stream, and send each range's records in source order.
+    // The font checks each exact initial and omits the unoccupied rows.
+    for (let first = 0; first < count; first += 8) {
+        const last = Math.min(first + 8, count);
+        const candidates = records.filter(record => letter(record) >= first && letter(record) < last);
+        for (let key = first; key < last; key++) {
+            for (const record of candidates) {
+                program.push(equality + key, equality + count + letter(record));
+                for (const ch of record) program.push(base + ch.charCodeAt(0) - 32);
+                program.push(base + 95);
+                lines.push(sourceLine(display));
+            }
+            program.push(base + 97);
+        }
+    }
+    program.push(target.packedPrintBase + 96);
+    return {program: String.fromCodePoint(...program), mode: 'string-sort', lines};
+}
+
 function dictionaryRows(main, definitions) {
     const append = definitions.find(def => def.name.startsWith('PROC'));
     const next = definitions.find(def => def.name.startsWith('FN'));
@@ -1324,19 +1373,32 @@ function rootMeanSquare(main, def) {
         for (let i = 0; i < value; i++) put('A=A+B');
     }
     put('MA=A', 'A=0', 'MB=A', 'MC=A', 'MD=A');
-    for (const [i, digit] of digits.entries()) {
-        if (i) {
-            shift('MA', 'MB', 100);
-            shift('MC', 'MD', 10);
-        }
-        put('A=0', digit + '=A', 'FOR I=1 TO 9',
+    function extractDigit(digit, counter) {
+        put('A=0', digit + '=A', 'FOR ' + counter + '=1 TO 9',
             'A=MA', 'A=A-MC', 'B=' + count, 'A=A-B', 'B=0',
             'IF A<0 THEN', 'B=' + radix, 'A=A+B', 'B=1', 'ENDIF',
             'C=A', 'A=MB', 'A=A-MD', 'A=A-B',
             'IF A>=0 THEN', 'MB=A', 'A=C', 'MA=A',
             'A=MC', 'B=' + 2 * count, 'A=A+B', 'MC=A',
-            'A=' + digit, 'A=A+1', digit + '=A', 'ENDIF', 'NEXT I');
+            'A=' + digit, 'A=A+1', digit + '=A', 'ENDIF', 'NEXT ' + counter);
     }
+    const scaleRemainder = () => {
+        shift('MA', 'MB', 100);
+        shift('MC', 'MD', 10);
+    };
+    const leadingDigits = 3;
+    for (let i = 0; i < leadingDigits; i++) {
+        if (i) scaleRemainder();
+        extractDigit(digits[i], 'I');
+    }
+    // Keep the first stages explicit to give small input arrays enough
+    // source glyphs for shapers that set the work budget from input length.
+    put('FOR I=1 TO ' + (digits.length - leadingDigits));
+    scaleRemainder();
+    extractDigit('MO', 'J');
+    // The integer digit sits at address 4. Each outer iteration stores the
+    // next fractional digit immediately after its predecessor.
+    put('A=I', 'B=' + (4 + leadingDigits - 1), 'A=A+B', 'B=A', 'A=MO', 'M(B)=A', 'NEXT I');
 
     put('A=' + digits.at(-1), 'B=5', 'A=A-B', 'C=0', 'IF A>=0 THEN', 'C=1', 'ENDIF');
     const rounded = digits.slice(0, -1);
@@ -1451,7 +1513,7 @@ export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
         return collatz(main) ?? boundedFibonacci(main) ?? smallSortRows(main) ?? productRows(main) ??
-            decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main);
+            decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main) ?? insertionRows(main, parsed.parser.dataEntries);
     if (main.at(-1)?.kind !== 'end') return;
     if (definitions?.length === 2) {
         main.pop();
