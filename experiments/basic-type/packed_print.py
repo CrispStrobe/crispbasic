@@ -24,3 +24,12 @@ def generate(glyph, define, lookup, base):
                          for n, pad in enumerate(pads, 1)] +
            [f'sub {start} by erased;', f'sub {end} by tail;'], phase='compact')
     return cmap
+
+
+def product_rows(glyph, lookup, base):
+    # A row showing an operand and its product needs only one pair token.
+    # The compiler supplies the two operands and the font forms the product.
+    pairs = {(a, b): glyph(f'packedProductRow{a}_{b}') for a in range(16) for b in range(16)}
+    lookup('packedProductRows', [f'sub {name} by paperV{a} paperQ32 paperV{a * b} paperEol;'
+                                 for (a, b), name in pairs.items()], phase='compact')
+    return {base + 16 * a + b: name for (a, b), name in pairs.items()}

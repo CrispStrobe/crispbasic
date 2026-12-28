@@ -3,12 +3,14 @@ import json
 import automaton
 import collatz
 import decisions
+import fibonacci
 import layout
 import membership
 import packed_print
 import switches
 import exchange
 import screen
+import small_sort
 import string_bank
 import wide
 from pathlib import Path
@@ -392,13 +394,19 @@ def build():
     glyph("readyTail")
     for extension in (collatz.generate(glyph, define, lookup, TARGET["collatzBase"], TARGET["collatzSeedMax"]),
                       packed_print.generate(glyph, define, lookup, TARGET["packedPrintBase"]),
-                      decisions.generate(glyph, define, lookup, TARGET["decisionBase"], TARGET["decisionSize"])):
+                      decisions.generate(glyph, define, lookup, TARGET["decisionBase"], TARGET["decisionSize"]),
+                      fibonacci.generate(glyph, lookup, TARGET["fibonacciBase"], TARGET["fibonacciSeedSize"],
+                                         TARGET["fibonacciBounds"]),
+                      small_sort.generate(glyph, lookup, TARGET["smallSortBase"], TARGET["smallSortSize"],
+                                          TARGET["smallSortMax"]),
+                      packed_print.product_rows(glyph, lookup, TARGET["productRowsBase"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
-    for phase, tag in [("route", "rout"), ("logic", "bits"), ("logicFinish", "bfin"),
+    for phase, tag in [("route", "rout"), ("fibonacci", "fibr"), ("sort0", "srte"), ("sort1", "srto"),
+                       ("logic", "bits"), ("logicFinish", "bfin"),
                        ("exchange", "exch"), ("exchangeFinish", "exfn"),
                        ("automaton", "cell"), ("automatonFinish", "cfin"),
                        ("wide", "wide"), ("wideFinish", "wend"), ("math", "math"), ("prepare", "prep"), ("step", "tick"),
@@ -416,9 +424,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.430
+    fb.font['head'].fontRevision = 1.440
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.430", uniqueFontIdentifier="CrispBASIC Font 1.430",
+                           version="Version 1.440", uniqueFontIdentifier="CrispBASIC Font 1.440",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -445,11 +453,17 @@ def build():
     byte = [(step + (features["tidy"] if i % 8 == 7 else []) + output)
             for i in range(STANDALONE)]
     assert TICKS <= STANDALONE and TICKS % wide.BLOCK == TARGET["wideSteps"] % wide.BLOCK == 0
-    initial = features["rout"] + features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
+    initial = list(features["rout"])
+    for i in range(TARGET["smallSortSize"]):
+        initial += features["srto" if i % 2 else "srte"]
+    initial += features["prep"] + features["bits"] * switches.DEPTH + features["bfin"]
     initial += features["exch"] * (exchange.STEPS // exchange.BLOCK) + features["exfn"]
     initial += features["cell"] * automaton.ROWS + features["cfin"]
     prep = initial + features["wide"] * (TARGET["wideSteps"] // wide.BLOCK) + features["wend"]
-    sequence = prep + [op for tick in byte for op in tick] + features["pked"] + features["show"]
+    # Keep one Fibonacci seed in the stream until the display approaches.
+    # Materializing the rows earlier makes unrelated interpreters scan them.
+    compact = features["fibr"] * fibonacci.PASSES + features["pked"]
+    sequence = prep + [op for tick in byte for op in tick] + compact + features["show"]
     lookups = table.LookupList.Lookup
     indices = list(range(len(lookups), len(lookups) + len(sequence)))
     record, runner = table.FeatureList.FeatureRecord[:2]
@@ -462,7 +476,7 @@ def build():
     prefix = (indices[:len(initial) + TICKS // wide.BLOCK]
               + indices[wide_end:len(prep) + sum(len(tick) for tick in byte[:TICKS])])
     display_indices = indices[-len(features["show"]):]
-    compact_indices = indices[-len(features["show"]) - len(features["pked"]):-len(features["show"])]
+    compact_indices = indices[-len(features["show"]) - len(compact):-len(features["show"])]
     runner.FeatureTag = "grun"
     message = [name for phase, name in phases if phase == "finish"].index("message")
     runner.Feature.LookupListIndex = prefix + compact_indices + display_indices[:message] + display_indices[message+1:]

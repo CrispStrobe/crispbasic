@@ -793,6 +793,58 @@ function collatz(main) {
     return {program: String.fromCodePoint(target.collatzBase + seed), mode: 'collatz', lines: [sourceLine(repeat)]};
 }
 
+function boundedFibonacci(main) {
+    const [initialize, seed, repeat, end, ...extra] = main;
+    const [display, remember] = body(repeat?.body);
+    const names = [initialize?.variable, seed?.variable, remember?.variable].map(scalar);
+    const a = n(initialize?.value), b = n(seed?.value), bound = n(repeat?.condition?.right);
+    const size = target.fibonacciSeedSize, profile = target.fibonacciBounds.indexOf(bound);
+    if (extra.length || (end && end.kind !== 'end') || new Set(names).size !== 3 ||
+        !names.every(name => name && !name.endsWith('$')) ||
+        !(profile >= 0 && a >= 0 && a < bound && b >= 1 && b < size && a <= b)) return;
+    const [left, right, previous] = names.map(variable);
+    const row = {kind: 'print', items: [{kind: 'semicolon'}, {kind: 'value', value: left}]};
+    if (!matches(initialize, assign(left, num(a))) || !matches(seed, assign(right, num(b))) ||
+        !matches(repeat, {kind: 'while', condition: binary('<', left, num(bound)), body: sequence(
+            row, assign(previous, left), assign(left, right), assign(right, add(right, previous)),
+        )})) return;
+    // Reserve room for the rows in shapers that limit expansion relative
+    // to the input length. The existing packed WIDE pad carries no state.
+    const seedCode = target.fibonacciBase + (profile * size + a) * size + b;
+    const program = String.fromCodePoint(seedCode) + '\u{F2203}'.repeat(32);
+    return {program, mode: 'additive-recurrence', lines: [sourceLine(display)]};
+}
+
+function smallSortRows(main) {
+    const [dim, initialize, sort, display, end, ...extra] = main;
+    const name = dim?.variables?.[0]?.name;
+    const last = n(dim?.variables?.[0]?.indices?.[0]);
+    const [inner] = body(sort?.body);
+    const names = [sort?.variable, inner?.variable, display?.variable].map(scalar);
+    if (extra.length || (end && end.kind !== 'end') || !name?.endsWith('%') ||
+        new Set([name, ...names]).size !== 4 || !names.every(name => name?.endsWith('%')) ||
+        !(last >= 1 && last < target.smallSortSize)) return;
+    const [i, j, k] = names.map(variable);
+    const zero = num(0), one = num(1), limit = num(last);
+    const values = initialize?.values?.map(n);
+    if (!matches(dim, {kind: 'dim', variables: [cell(name, limit)]}) ||
+        !matches(initialize, {kind: 'array-assign', variable: {...variable(name), indices: []}}) ||
+        values?.length !== last + 1 || !values.every(value => value >= 0 && value <= target.smallSortMax)) return;
+    const at = index => cell(name, index);
+    const exchange = (left, right) => branch(binary('>', at(left), at(right)), [
+        {kind: 'swap', left: at(left), right: at(right)},
+    ]);
+    const bubble = loop(i, one, limit, [loop(j, zero, sub(limit, i), [exchange(j, add(j, one))])]);
+    const selection = loop(i, zero, num(last - 1), [loop(j, add(i, one), limit, [exchange(i, j)])]);
+    const row = {kind: 'print', items: [{kind: 'semicolon'}, {kind: 'value', value: at(k)}]};
+    if (!(matches(sort, bubble) || matches(sort, selection)) || !matches(display, loop(k, zero, limit, [row])))
+        return;
+    const width = target.smallSortMax + 1, base = target.smallSortBase;
+    const program = String.fromCodePoint(...values.map((value, slot) => base + slot * width + value),
+        target.packedPrintBase + 96);
+    return {program, mode: 'small-sort', lines: [sourceLine(sort), sourceLine(display)]};
+}
+
 function productRows(main) {
     const [repeat, end, ...extra] = main;
     const index = scalar(repeat?.variable);
@@ -825,15 +877,26 @@ function productRows(main) {
     if (!products || columns > target.columns) return;
 
     const program = [], lines = [];
+    const [heading, spacer, pair] = operands;
+    const key = value => scalar(value) ?? n(value);
+    let multiplier;
+    if (operands.length === 3 && heading.value && spacer.text === ' ' && pair.left) {
+        if (key(heading.value) === key(pair.left)) multiplier = pair.right;
+        if (key(heading.value) === key(pair.right)) multiplier = pair.left;
+    }
     for (let i = first; i <= last; i++) {
         const evaluateOperand = value => scalar(value) === index ? i : n(value);
-        for (const item of operands) {
-            if (item.text !== undefined) {
-                for (const c of item.text) program.push(base + c.charCodeAt(0) - 32);
-            } else if (item.value) program.push(base + 112 + evaluateOperand(item.value));
-            else program.push(base + 128 + evaluateOperand(item.left), base + 144 + evaluateOperand(item.right));
+        if (multiplier) {
+            program.push(target.productRowsBase + 16 * evaluateOperand(heading.value) + evaluateOperand(multiplier));
+        } else {
+            for (const item of operands) {
+                if (item.text !== undefined) {
+                    for (const c of item.text) program.push(base + c.charCodeAt(0) - 32);
+                } else if (item.value) program.push(base + 112 + evaluateOperand(item.value));
+                else program.push(base + 128 + evaluateOperand(item.left), base + 144 + evaluateOperand(item.right));
+            }
+            program.push(base + 95);
         }
-        program.push(base + 95);
         lines.push(sourceLine(row));
     }
     program.push(base + 96);
@@ -1104,7 +1167,8 @@ function movingAverage(main, def) {
 export function compileSequences(parsed, _filename) {
     const main = body(parsed?.main), definitions = parsed?.parser?.definitions;
     if (definitions?.length === 0)
-        return collatz(main) ?? productRows(main) ?? decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main);
+        return collatz(main) ?? boundedFibonacci(main) ?? smallSortRows(main) ?? productRows(main) ??
+            decisionRows(main) ?? trialDivisionRows(main) ?? zigzag(main);
     if (main.at(-1)?.kind !== 'end') return;
     if (definitions?.length === 2) {
         main.pop();

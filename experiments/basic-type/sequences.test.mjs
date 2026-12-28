@@ -36,6 +36,47 @@ IF filled%(p%)<p% THEN filled%(p%)+=1
     assert.equal(compile(source.replace('MOD p%', 'MOD limit')), undefined);
 });
 
+test('packed Fibonacci computes each term and stops at the source bound', () => {
+    const source = `A%=0
+B%=1
+WHILE A%<1000
+  PRINT ;A%
+  T%=A%
+  A%=B%
+  B%=B%+T%
+ENDWHILE`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'additive-recurrence');
+    assert.equal(render(compiled.program),
+        [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987].join('\r\n') + '\r\n');
+    assert.equal(render(compile(source.replace('<1000', '<10')).program), '0\r\n1\r\n1\r\n2\r\n3\r\n5\r\n8\r\n');
+    const [seed, ...padding] = Array.from(compiled.program);
+    assert.equal(render(String.fromCodePoint(seed.codePointAt(0) + 1) + padding.join('')),
+        [0, 2, 2, 4, 6, 10, 16, 26, 42, 68, 110, 178, 288, 466, 754].join('\r\n') + '\r\n');
+    assert.equal(compile(source.replace('B%+T%', 'B%-T%')), undefined);
+});
+
+test('packed small arrays compare and swap live cells', () => {
+    const source = `DIM A%(4)
+A%()=5,3,9,1,7
+FOR I%=1 TO 4
+  FOR J%=0 TO 4-I%
+    IF A%(J%)>A%(J%+1) THEN SWAP A%(J%),A%(J%+1)
+  NEXT J%
+NEXT I%
+FOR K%=0 TO 4
+  PRINT ;A%(K%)
+NEXT K%`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'small-sort');
+    assert.equal(render(compiled.program), '1\r\n3\r\n5\r\n7\r\n9\r\n');
+    assert.equal(render(compile(source.replace('5,3,9,1,7', '15,0,15,0,8')).program), '0\r\n0\r\n8\r\n15\r\n15\r\n');
+    const glyphs = Array.from(compiled.program);
+    glyphs[0] = String.fromCodePoint(glyphs[0].codePointAt(0) - 5);
+    assert.equal(render(glyphs.join('')), '0\r\n1\r\n3\r\n7\r\n9\r\n');
+    assert.equal(compile(source.replace('>A%(J%+1)', '<A%(J%+1)')), undefined);
+});
+
 test('packed divisibility branches select the first matching PRINT row during layout', () => {
     const source = `FOR I%=1 TO 15
 IF I% MOD 15=0 THEN
@@ -109,8 +150,9 @@ test('packed PRINT rows multiply live operands and keep the original layout', ()
     assert.equal(render(compile(source.replace('I*I', 'I*15')).program),
         '1 15\r\n2 30\r\n3 45\r\n4 60\r\n5 75\r\n');
     const stream = Array.from(compiled.program);
-    stream[3] = String.fromCodePoint(stream[3].codePointAt(0) + 1);
+    stream[0] = String.fromCodePoint(stream[0].codePointAt(0) + 1);
     assert.match(render(stream.join('')), /^1 2\r\n/);
+    assert.match(render(compile(source.replace('" "', '" = "')).program), /^1 = 1\r\n/);
     assert.equal(compile(source.replace('TO 5', 'TO 16')), undefined);
     assert.equal(compile(source.replace('PRINT ;', 'PRINT ')), undefined);
 });

@@ -20,8 +20,8 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.430) has SHA-256
-`3cc35f775b32e81bb4d931a7e7220bc44afa9d2c6b84bf7b0ac8434be832f0db`.
+The audited TTF (1.440) has SHA-256
+`b6c251217ceffd7e61a133dceb8e874cc77ae427c9e8dae68afd62bb76f1ca03`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 55 standalone outputs matched in both tests.
 
@@ -59,6 +59,9 @@ The font computes each product. It also executes the Collatz recurrence
 from integer seeds 1 to 128, counting each step until the value reaches 1.
 The FizzBuzz and Primes examples use font lookups to test each candidate
 for divisibility and select the output during shaping.
+The bounded Fibonacci example advances seed pairs in the font up to
+10, 100, or 1,000. The small-array sort compares and exchanges up to five
+values from 0 to 15 during layout.
 
 ## Pictures and games
 

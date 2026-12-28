@@ -88,6 +88,11 @@ def serialize(font, table, record, sequence, runner):
     raw = font.getTableData("GSUB")
     off = unpack_from(">H", raw, 8)[0]
     offsets = unpack_from(f">{len(table.LookupList.Lookup)}H", raw, off+2)
+    # HarfBuzz validates every subtable reference, including lookup aliases.
+    counts = [unpack_from(">H", raw, off + offset + 4)[0] for offset in offsets]
+    subtable_count = sum(counts) + sum(counts[i] for i in sequence)
+    if subtable_count >= 16384:
+        raise ValueError(f"GSUB exceeds the shaper's subtable budget ({subtable_count} references)")
     shifted = [o + len(sequence)*2 for o in offsets]
     shifted.extend(shifted[i] for i in sequence)
     directory = pack(f">{len(shifted)+1}H", len(shifted), *shifted)

@@ -4,7 +4,7 @@ REGS = 'ABCIJLKP'  # I/J = counters, L/K = remaining iterations, P = print scrat
 PUBLIC = 'ABCIJ'
 MEMORY = ['M' + c for c in 'ABCDEFGHIJKLMNOP']
 PORT = 'Z'
-BLOCK = 32
+BLOCK = 64
 
 
 def generate(glyph, define, lookup, group, newline, digits):
@@ -390,8 +390,8 @@ def generate(glyph, define, lookup, group, newline, digits):
     subst('skipDone', 'wideSkip', 'wideHead')
     call('stepW', 'dispatchW', 'finishW', 'finishInner', 'advanceW', 'jumpW', 'jumpInner',
          'skipW', 'backDone', 'innerDone', 'skipDone')
-    # Chain short dispatch bursts within a lookup. This doubles the work
-    # per outer pass without increasing the nesting depth of each opcode.
+    # Group one runner batch in a top-level lookup. A longer burst leaves
+    # room in the lookup directory while preserving the number of steps.
     call('blockW', *(['stepW'] * BLOCK))
     lookup('runWide', ["sub wideHead' lookup blockW;"], phase='wide')
 
