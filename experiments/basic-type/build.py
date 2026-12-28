@@ -168,7 +168,7 @@ def loops():
     tick("pop", ["sub anchor' finished by retired;"], ["anchor", "finished"])
     tick("popFrame", ["sub @counter' @limits retired by NULL;", "sub @limits' retired by NULL;"],
          ["@counter", "@limits", "retired"])
-    lookup("restoreLoop", ["sub again by wEol;", "sub retired by dEol;"], phase=None)
+    tick("restore", ["sub again by wEol;", "sub retired by dEol;"])
 
 
 def branches():
@@ -266,10 +266,7 @@ def machine():
 
     loops()
     branches()
-    # Frame markers and variable registers are disjoint, and the register
-    # lookups ignore either form of the frame markers.
-    tick("writeVariables", [f"sub @reg{v}' lookup clear{v} lookup write{v};" for v in VARS]
-         + ["sub [again retired]' lookup restoreLoop;"])
+    tick("writeVariables", [f"sub @reg{v}' lookup clear{v} lookup write{v};" for v in VARS])
 
     # Check the whole statement before erasing the working tokens.
     lookup("validateStatement", [
@@ -451,9 +448,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.550
+    fb.font['head'].fontRevision = 1.551
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.550", uniqueFontIdentifier="CrispBASIC Font 1.550",
+                           version="Version 1.551", uniqueFontIdentifier="CrispBASIC Font 1.551",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
