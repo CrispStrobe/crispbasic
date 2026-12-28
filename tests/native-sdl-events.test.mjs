@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Revision 5 events on native BBCSDL. Each case runs a program in the pinned
 // SDL interpreter and the compiled form of the same program through the
-// native dispatcher, and compares stdout byte for byte.
+// native dispatcher, and checks their output against the event contract.
 //
 // Injection: the reference program pushes SDL_QUIT events into SDL's queue
 // with SDL_PushEvent; the compiled program has no SYS, so the
@@ -88,6 +88,16 @@ async function compiled(t, directory, source, signals) {
     return {stdout: Buffer.from(result.stdout).toString('latin1'), status: result.exitCode, requests};
 }
 
+function assertTimerOutput(stdout, engine) {
+    // The independently scheduled runs can receive another tick between the
+    // loop exit and ON TIME OFF. Both must deliver WM_TIMER and stop counting.
+    const fields = /^(\d+),275,0,0\r\n(\d+)\r\n$/.exec(stdout);
+    assert.ok(fields, engine + ' must report WM_TIMER with zero parameters: ' + JSON.stringify(stdout));
+    const [, before, after] = fields;
+    assert.ok(Number(before) >= 2, engine + ' must deliver at least two timer events');
+    assert.equal(after, before, engine + ' must stop delivering timer events after ON TIME OFF');
+}
+
 const cases = [
     {name: "two queued close events nest and carry WM_CLOSE", signals: [2], program: [
         'PRINT ;@msg%;",";@wparam%;",";@lparam%',
@@ -98,7 +108,7 @@ const cases = [
         'DEF PROCa', 'ON CLOSE LOCAL PRINT "inner|";:RETURN', MARKER, 'WAIT 150', 'ENDPROC']},
     {name: 'QUIT inside a close handler ends the program', signals: [1], program: [
         'ON CLOSE IF @lparam%=0 PRINT "bye" : QUIT ELSE RETURN', MARKER, 'WAIT 150', 'PRINT "not reached"', 'QUIT']},
-    {name: 'ON TIME from the real timer, then OFF', signals: [], program: [
+    {name: 'ON TIME from the real timer, then OFF', signals: [], checkOutput: assertTimerOutput, program: [
         'n%=0', 'ON TIME n%+=1 : RETURN', 'REPEAT UNTIL n%>=2', 'ON TIME OFF',
         'PRINT ;n%;",";@msg%;",";@wparam%;",";@lparam%', 'WAIT 60', 'PRINT ;n%', 'QUIT']}
 ];
@@ -115,7 +125,12 @@ for (const item of cases) {
         assert.equal(expected.status, 0, expected.stderr);
         const actual = await compiled(t, directory, item.program.join('\n') + '\n', item.signals);
         assert.equal(actual.status, 0);
-        assert.equal(actual.stdout, expected.stdout);
+        if (item.checkOutput) {
+            item.checkOutput(expected.stdout, 'BBCSDL');
+            item.checkOutput(actual.stdout, 'Compiled BASIC');
+        } else {
+            assert.equal(actual.stdout, expected.stdout);
+        }
         t.diagnostic(JSON.stringify({stdout: expected.stdout,
             requests: actual.requests.filter(([operation]) => operation !== 24 || actual.requests.length < 40)}));
     });
