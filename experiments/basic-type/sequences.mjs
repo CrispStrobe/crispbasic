@@ -1153,6 +1153,124 @@ function alignedColumns(main, definitions, data) {
         lines: rows.map(() => sourceLine(field))};
 }
 
+function ibanRows(main, definitions) {
+    const [initialize, ...invocations] = main;
+    const tableName = scalar(initialize?.variable), tableText = literalText(initialize?.value);
+    const procedure = definitions.find(def => def.name === invocations[0]?.name);
+    const mod97 = definitions.find(def => def !== procedure);
+    if (!tableName?.endsWith('$') || initialize.kind !== 'assign' || initialize.op !== '=' ||
+        !tableText || !/^(?:[A-Z]{2}\d{2} )*[A-Z]{2}\d{2} ?$/.test(tableText) ||
+        !procedure || !mod97 || !procedure.name.startsWith('PROC') || !mod97.name.startsWith('FN') ||
+        [procedure, mod97].some(def => !def.paren || def.params.length !== 1 ||
+            def.params[0].returnParameter || def.params[0].struct) || invocations.length > target.rows) return;
+    const [local, start, clear, , found, validate, prefix, display] = body(procedure.body);
+    const [compact, , , checkLength] = body(validate?.yes);
+    const [rotate, decimal, convert, calculate, , checkMatch] = body(checkLength?.yes);
+    const [asc] = body(convert?.body);
+    const [unknown] = body(validate?.no), [wrongLength] = body(checkLength?.no), [wrongDigits] = body(checkMatch?.no);
+    const param = scalar(procedure.params[0]);
+    const integers = [start, found, clear, asc, calculate].map(s => scalar(s?.variable));
+    const strings = [unknown, compact, rotate, decimal].map(s => scalar(s?.variable));
+    if (!param?.endsWith('$') || !locals(local, param, integers, strings) ||
+        [param, ...strings, ...integers].includes(tableName)) return;
+    const [i, match, expectedLength, character, check, error, digital, temporary, digits] =
+        [...integers, ...strings].map(variable);
+    const input = variable(param), table = variable(tableName), zero = num(0), one = num(1), two = num(2);
+    const len = value => builtin('LEN', value), left = value => builtin('LEFT$', value, two);
+    const mid = (value, ...args) => builtin('MID$', value, ...args);
+    const number = value => builtin('VAL', value), decimalText = value => builtin('STR$', value);
+    const whileLoop = (condition, ...statements) => ({kind: 'while', condition, body: sequence(...statements)});
+    const callMod = suffix => ({kind: 'call', name: mod97.name, paren: true, args: [add(digits, suffix)]});
+    const messages = [unknown, wrongLength, wrongDigits].map(s => ascii(s?.value?.left));
+    const prefixError = ascii(prefix?.clauses?.[1]?.[1]?.value?.left), label = ascii(display?.items?.[0]?.value);
+    const tab = n(display?.items?.[3]?.args?.[0]);
+    if ([...messages, prefixError, label].includes(undefined) || !(tab >= 2 && tab <= target.columns)) return;
+    const [countryMessage, lengthMessage, checksumMessage] = messages.map(str);
+    const output = (value, terminator) => ({kind: 'print', items: [{kind: 'value', value}, terminator]});
+    const semi = {kind: 'semicolon'}, field = value => ({kind: 'value', value});
+    const fits = branch(match, [
+        assign(temporary, add(mid(digital, num(5)), mid(digital, one, two))),
+        assign(digits, str('')), loop(i, one, len(temporary), [
+            assign(character, builtin('ASC', mid(temporary, i, one))),
+            branch(binary('>', character, num(57)),
+                [assign(digits, decimalText(sub(character, num(55))), '+=')],
+                [assign(digits, decimalText(sub(character, num(48))), '+=')]),
+        ]),
+        assign(check, sub(num(98), callMod(str('00')))),
+        assign(match, binary('=', number(mid(input, num(3), two)), check)),
+        branch(match, [
+            assign(match, binary('=', callMod(builtin('RIGHT$', add(str('0'), decimalText(check)), two)), one)),
+            branch(match, [], [assign(error, {kind: 'string'})]),
+        ], [assign(error, add(checksumMessage, decimalText(check)))]),
+    ], [assign(error, add(lengthMessage, decimalText(expectedLength)))]);
+    const scanCountry = whileLoop(binary('AND', binary('=', expectedLength, zero), binary('<', i, len(table))),
+        branch(binary('=', left(input), mid(table, i, two)), [assign(expectedLength, number(mid(table, add(i, two), two)))]),
+        assign(i, num(5), '+='));
+    if (!matches(body(procedure.body), [
+        {kind: 'local'}, assign(i, one), assign(expectedLength, zero), scanCountry,
+        assign(match, binary('>', expectedLength, zero)),
+        branch(match, [
+            assign(digital, str('')), loop(i, one, len(input), [
+                branch(binary('>', mid(input, i, one), str(' ')), [assign(digital, mid(input, i, one), '+=')]),
+            ]), assign(match, binary('=', expectedLength, len(digital))), fits,
+        ], [assign(error, add(countryMessage, left(input)))]),
+        branch(match, [output(str('  '), semi)], [output(str('in'), semi), assign(error, add(str(prefixError), error))]),
+        {kind: 'print', items: [field(str(label)), semi, field(input), {kind: 'tab', args: [num(tab)]}, field(error)]},
+    ])) return;
+
+    const modulusInput = scalar(mod97.params[0]), bufferName = scalar(body(mod97.body)[0]?.variables?.[0]);
+    if (!modulusInput?.endsWith('$') || !locals(body(mod97.body)[0], modulusInput, [], [bufferName])) return;
+    const value = variable(modulusInput), buffer = variable(bufferName);
+    const remainder = binary('MOD', number(add(buffer, builtin('LEFT$', value, num(7)))), num(97));
+    if (!matches(body(mod97.body), [
+        {kind: 'local'}, assign(buffer, left(value)), assign(value, mid(value, num(3))),
+        whileLoop(binary('>', value, str('')),
+            assign(buffer, builtin('RIGHT$', add(str('0'), decimalText(remainder)), two)),
+            assign(value, mid(value, num(8)))),
+        {kind: 'return', value: number(buffer)},
+    ])) return;
+
+    const countries = new Map();
+    for (const entry of tableText.trimEnd().split(' ')) {
+        const code = entry.slice(0, 2), length = Number(entry.slice(2));
+        if (countries.has(code) || length < 4 || length > 34) return;
+        countries.set(code, length);
+    }
+    const base = target.ibanBase, paper = target.packedPrintBase, program = [], lines = [];
+    const text = (value, bank = paper) => Array.from(value, char => bank + char.charCodeAt(0) - 32);
+    let runsChecksum = false;
+    for (const statement of invocations) {
+        const original = ascii(statement.args?.[0]);
+        if (original === undefined || !matches(statement, {kind: 'procedure', name: procedure.name, paren: true,
+            args: [str(original)]}) || original.length + label.length + 2 > tab) return;
+        const code = original.slice(0, 2), expected = countries.get(code), normalized = original.replaceAll(' ', '');
+        const row = (label + original).padEnd(tab - 2);
+        const reason = expected === undefined ? messages[0] + code :
+            normalized.length !== expected ? messages[1] + expected : undefined;
+        if (reason !== undefined) {
+            if (tab + prefixError.length + reason.length > target.columns) return;
+            program.push(...text('in' + row + prefixError + reason));
+        } else {
+            const supplied = original.slice(2, 4);
+            if (!/^\d{2}$/.test(supplied) || !/^[A-Z]{2}\d{2}[A-Z0-9]*$/.test(normalized) ||
+                tab + prefixError.length + messages[2].length + 2 > target.columns) return;
+            // This is the literal normalization only. Layout advances the
+            // decimal remainder and compares the supplied check digits.
+            const rotated = normalized.slice(4) + code;
+            const decimal = rotated.replace(/[A-Z]/g, char => String(char.charCodeAt(0) - 55));
+            if (decimal.length > target.ibanDigitsMax) return;
+            program.push(base + 10);
+            for (const digit of decimal) program.push(base + Number(digit));
+            program.push(base + 11 + Number(supplied), ...text(row), ...text(prefixError + messages[2], base + 111), base + 206);
+            runsChecksum = true;
+        }
+        program.push(paper + 95);
+        lines.push(sourceLine(statement));
+    }
+    program.push(paper + 96);
+    if (runsChecksum) return {program: String.fromCodePoint(...program), mode: 'iban-checksum', lines};
+}
+
 function dictionaryRows(main, definitions) {
     const append = definitions.find(def => def.name.startsWith('PROC'));
     const next = definitions.find(def => def.name.startsWith('FN'));
@@ -1609,7 +1727,7 @@ export function compileSequences(parsed, _filename) {
     if (definitions?.length === 2) {
         main.pop();
         return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions) ??
-            treeRows(main, definitions, parsed.parser.dataEntries);
+            treeRows(main, definitions, parsed.parser.dataEntries) ?? ibanRows(main, definitions);
     }
     if (definitions?.length !== 1) return;
     const [def] = definitions;

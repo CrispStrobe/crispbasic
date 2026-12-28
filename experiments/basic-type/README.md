@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.480) has SHA-256
-`fc92429bf97b7fccdef9fa7263c16edf78e5c997edd2985f5870e06494d6f185`.
+The audited TTF (1.490) has SHA-256
+`492659157b2c89150815d29d5c1e2cf33c7a3cd2ee8d87b81c741c841df1a5bb`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 60 standalone outputs matched in both tests.
+disabled. All 61 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 60 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 14 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 61 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 13 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -55,8 +55,10 @@ in the font. A reusable loop computes the later digits for arrays of up to
 insertion sort with distinct uppercase initials, the font tests unsorted
 records against each output initial and skips gaps in the alphabet. For
 Align Columns, the font measures the literal fields, propagates the largest
-width across rows, and pads each field to that width. The remaining 31 cases
-need more compiler or font support for standalone execution.
+width across rows, and pads each field to that width. The IBAN example uses
+the program's country table and normalized literal records. The font computes
+the modulo-97 remainder and compares the resulting check digits. The
+remaining 30 cases need more compiler or font support for standalone execution.
 
 For the first two rows we checked the TTF display bytes against the
 interpreter and compared WOFF2 pixels in Chromium with page JavaScript off.

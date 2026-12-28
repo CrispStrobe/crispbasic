@@ -27,6 +27,8 @@
   "decisionEqualitySize": 26,
   "alignedFieldsBase": 1034240,
   "alignedFieldsMax": 16,
+  "ibanBase": 1034496,
+  "ibanDigitsMax": 64,
   "ifDepth": 4,
   "rows": 32,
   "columns": 144,
