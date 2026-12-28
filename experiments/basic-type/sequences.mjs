@@ -1892,6 +1892,100 @@ function splitRows(main, def) {
         return {program: code.join(target.separator), mode: 'split-rows', lines};
 }
 
+function entropy(main, definitions) {
+    const [evaluate, logarithm] = definitions;
+    const [display] = main;
+    const input = ascii(display?.items?.[0]?.value?.args?.[0]);
+    const argument = scalar(evaluate.params[0]), logArg = scalar(logarithm.params[0]);
+    if (main.length !== 1 || !input || input.length > target.entropyMaxLength || !argument?.endsWith('$') ||
+        !logArg || /[%$]$/.test(logArg) ||
+        !definitions.every(def => def.name.startsWith('FN') && def.params.length === 1 &&
+            def.paren && !def.params[0].returnParameter)) return;
+    const call = (def, value) => ({kind: 'call', name: def.name, paren: true, args: [value]});
+    const returned = value => ({kind: 'return', value});
+    const [local, initialize, length, collect, size, dim, collectRatio] = body(evaluate.body);
+    const [reset, tally] = body(collectRatio?.body);
+    const names = [scalar(initialize?.variable), scalar(reset?.variable), scalar(length?.variable),
+        dim?.variables?.[0]?.name, scalar(size?.variable), scalar(collect?.variable), scalar(tally?.variable)];
+    const [unique, count, inputLength, ratios, uniqueLength, i, j] = names.map(variable);
+    const table = {...ratios, indices: []};
+    if (!names[0]?.endsWith('$') || [1, 2, 4, 5, 6].some(k => !names[k]?.endsWith('%')) ||
+        !names[3] || /[%$]$/.test(names[3]) || new Set([...names, argument]).size !== 8 ||
+        local?.variables?.length !== names.length ||
+        ![unique, count, inputLength, table, uniqueLength, i, j].every(v => local.variables.some(x => matches(x, v))))
+        return;
+    const x = variable(argument), log = variable(logArg), zero = num(0), one = num(1);
+    const slice = (text, index) => builtin('MID$', text, index, one);
+    const ratio = binary('/', count, inputLength);
+    if (!matches(display, print(call(evaluate, str(input)))) ||
+        !matches(body(logarithm.body), [returned(binary('/', builtin('LN', log), builtin('LN', num(2))))]) ||
+        !matches(body(evaluate.body), [
+            {kind: 'local'}, assign(unique, str('')), assign(inputLength, builtin('LEN', x)),
+            loop(i, one, inputLength, [branch(binary('=', builtin('INSTR', unique, slice(x, i)), zero),
+                [assign(unique, slice(x, i), '+=')])]),
+            assign(uniqueLength, builtin('LEN', unique)), {kind: 'dim', variables: [cell(names[3], sub(uniqueLength, one))]},
+            loop(i, one, uniqueLength, [
+                assign(count, zero),
+                loop(j, one, inputLength, [branch(binary('=', slice(unique, i), slice(x, j)),
+                    [assign(count, one, '+=')])]),
+                assign(cell(names[3], sub(i, one)), binary('*', ratio, call(logarithm, ratio))),
+            ]),
+            returned({kind: 'unary', op: '-', value: {kind: 'array-reduce', name: 'SUM', variable: table}}),
+        ])) return;
+
+    // Keep twelve fractional digits across two limbs. The font computes the
+    // histogram, selects each term by its count and adds it to the sum.
+    const radix = 1000000, code = ['A=0', 'MA=A', 'MB=A'];
+    const put = (...items) => code.push(...items);
+    const terms = Array.from({length: input.length}, (_, i) => {
+        const p = (i + 1) / input.length;
+        return Math.round(-p * Math.log2(p) * radix ** 2);
+    });
+    for (const char of new Set(input)) {
+        put('C=0', 'B=' + char.charCodeAt(0));
+        for (const sample of input)
+            put('A=' + sample.charCodeAt(0), 'A=A-B', 'IF A=0 THEN', 'C=C+1', 'ENDIF');
+        for (const [i, term] of terms.entries()) {
+            if (!term) continue;
+            put('A=C', 'B=' + (i + 1), 'A=A-B', 'IF A=0 THEN', 'A=MA',
+                'B=' + term % radix, 'A=A+B', 'MA=A', 'A=MB', 'B=' + Math.floor(term / radix),
+                'A=A+B', 'MB=A', 'ENDIF');
+        }
+    }
+
+    put('A=MB', 'IF A=0 THEN', 'A=MA', 'ENDIF', 'IF A=0 THEN', 'PRINT "        -0"', 'END', 'ENDIF');
+    // Before rounding the low limb can hold several terms. Each carry keeps
+    // one fractional digit place in the high limb.
+    const carry = ['A=MA', 'B=' + radix, 'A=A-B', 'IF A>=0 THEN', 'MA=A',
+        'A=MB', 'A=A+1', 'MB=A', 'ENDIF'];
+    put('FOR I=1 TO ' + input.length, ...carry, 'NEXT I');
+    put('A=MB', 'B=' + radix, 'A=A-B', 'IF A<0 THEN', 'B=500', 'ELSE', 'B=5000', 'ENDIF',
+        'A=MA', 'A=A+B', 'MA=A', ...carry);
+    const digits = Array.from('CDEFGHIJKL', c => 'M' + c);
+    for (const [i, digit] of digits.entries()) {
+        const limb = i <= 6 ? 'MB' : 'MA';
+        const unit = 10 ** (i <= 6 ? 6 - i : 12 - i);
+        put('C=0', 'A=' + limb);
+        for (const bit of [8, 4, 2, 1])
+            put('B=' + bit * unit, 'A=A-B', 'IF A<0 THEN', 'A=A+B',
+                'ELSE', 'B=' + bit, 'C=C+B', 'ENDIF');
+        put(limb + '=A', 'A=C', digit + '=A');
+    }
+    // Positive results with an integer part use eight fractional places.
+    // Trim trailing zeroes before applying the default ten-column PRINT field.
+    put('A=MC', 'IF A>0 THEN', 'A=0', 'ML=A', 'ENDIF', 'C=0');
+    for (const [i, digit] of digits.slice(1).entries())
+        put('A=' + digit, 'IF A>0 THEN', 'C=' + (i + 1), 'ENDIF');
+    put('IF C=0 THEN', 'PRINT "         ";', 'A=MC', 'PRINT ;A', 'END', 'ENDIF',
+        'FOR I=1 TO 7', 'A=C', 'A=A+I', 'B=9', 'A=A-B', 'IF A<0 THEN', 'PRINT " ";', 'ENDIF', 'NEXT I',
+        'A=MC', 'PRINT ;A;', 'PRINT ".";');
+    for (const [i, digit] of digits.slice(1).entries())
+        put('A=C', 'B=' + (i + 1), 'A=A-B', 'IF A>=0 THEN', 'A=' + digit, 'PRINT ;A;', 'ENDIF');
+    put('PRINT');
+    return {program: 'WIDE:' + code.join(target.separator), wide: true, mode: 'entropy',
+        lines: code.map(() => sourceLine(display))};
+}
+
 function numberNames(main, def) {
     const [dim, initialize, display] = main;
     const source = dim?.variables?.[0]?.name;
@@ -1984,7 +2078,7 @@ export function compileSequences(parsed, _filename) {
         main.pop();
         return maximumSubarray(main, definitions) ?? dictionaryRows(main, definitions) ??
             treeRows(main, definitions, parsed.parser.dataEntries) ??
-            orderedPartitions(main, definitions) ?? ibanRows(main, definitions);
+            orderedPartitions(main, definitions) ?? ibanRows(main, definitions) ?? entropy(main, definitions);
     }
     if (definitions?.length !== 1) return;
     const [def] = definitions;
