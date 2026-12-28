@@ -20,8 +20,8 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.540) has SHA-256
-`9a65917d59efced491fb33278511ebfd0b28199890bee6fe492f3ddcf298ad5a`.
+The audited TTF (1.550) has SHA-256
+`f90f7cf23d03e36a9b818b183dd726a77819bd9a2efa712355f0f4845e894f3c`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 66 standalone outputs matched in both tests.
 
@@ -163,6 +163,10 @@ paragraph with ten registers (`A B C I J N S T X Y`), byte arithmetic
 (0–255), conditions, nested loops and text output. Use a colon between
 statements. Pressing Return starts a fresh program. Each extra output row
 needs a blank line of space below the paragraph.
+
+Each tick saves the FOR counter and limit in one lookup and restores
+finished loop markers during the variable-write lookup. The font uses
+15,902 substitution subtable references, down from 16,382 in 1.540.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
