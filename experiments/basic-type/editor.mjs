@@ -103,6 +103,16 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'String sort · up to ' + target.decisionEqualitySize + ' distinct uppercase initials';
         return;
     }
+    if (machine === 'aligned-fields') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Aligned fields · width up to ' + target.alignedFieldsMax + ' columns per field';
+        return;
+    }
+    if (machine === 'iban-checksum') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'IBAN checksum · modulo 97 · up to 34 characters per record, excluding spaces';
+        return;
+    }
     if (machine === 'additive-recurrence' || machine === 'small-sort') {
         standaloneLimit = target.rows;
         byId('limits').textContent = machine === 'additive-recurrence'

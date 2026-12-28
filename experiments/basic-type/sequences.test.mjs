@@ -9,6 +9,67 @@ import target from './target.json' with {type: 'json'};
 
 const compile = s => compileSequences(parseCompilerSource(s), 'fixture.bas');
 
+test('packed IBAN checks compute remainders and select the diagnostic in the font', () => {
+    const base = target.ibanBase, paper = target.packedPrintBase;
+    const text = (value, bank) => Array.from(value, char => bank + char.charCodeAt(0) - 32);
+    const row = (decimal, supplied) => [
+        base + 10, ...Array.from(decimal, digit => base + Number(digit)), base + 11 + supplied,
+        ...text('valid', paper), ...text(' expected ', base + 111), base + 206, paper + 95,
+    ];
+    const digits = '9600012345'.repeat(6) + '6789';
+    const check = 98 - Number((BigInt(digits) * 100n) % 97n);
+    const program = String.fromCodePoint(...row('32', 2), ...row('32', 3), ...row(digits, check), paper + 96);
+    assert.equal(render(program), '  valid\r\ninvalid expected 2\r\n  valid\r\n');
+    assert.equal(render(program.replace(String.fromCodePoint(base + 3), String.fromCodePoint(base + 4))),
+        'invalid expected 69\r\ninvalid expected 2\r\n  valid\r\n');
+});
+
+test('aligned fields measure the widest literal during shaping and preserve empty fields', () => {
+    const source = `DATA 2
+DATA "a|bb"
+DATA "cccc|d|"
+width%=0
+READ count%
+FOR i%=1 TO count%
+READ row$
+REPEAT
+part$=FNfield(row$,"|")
+IF LEN(part$)>width% THEN width%=LEN(part$)
+UNTIL part$=""
+NEXT
+@%=width%
+RESTORE
+READ count%
+FOR i%=1 TO count%
+READ row$
+REPEAT
+part$=FNfield(row$,"|")
+PRINT FNformat(part$,width%,"left"),;
+UNTIL part$=""
+PRINT
+NEXT
+END
+DEF FNfield(row$,delimiter$)
+PRIVATE cursor%
+LOCAL previous%
+IF cursor%=0 THEN previous%=1 ELSE previous%=cursor%+LEN(delimiter$)
+cursor%=INSTR(row$+delimiter$,delimiter$,previous%)
+IF cursor%=0 THEN ="" ELSE =MID$(row$,previous%,cursor%-previous%)+" "
+DEF FNformat(part$,field%,mode$)
+IF part$="" THEN =""
+CASE mode$ OF
+WHEN "right": = STRING$(field%-LEN(part$)," ")+part$
+ENDCASE
+=part$`;
+    const compiled = compile(source);
+    assert.equal(compiled.mode, 'aligned-fields');
+    const expected = (records, width) => records.map(row => row.map(word => word.padEnd(width)).join('') + '\r\n').join('');
+    assert.equal(render(compiled.program), expected([['a', 'bb'], ['cccc', 'd', '']], 5));
+    const c = String.fromCodePoint(target.alignedFieldsBase + 'c'.charCodeAt(0) - 32);
+    assert.equal(render(compiled.program.replace(c.repeat(4), c)), expected([['a', 'bb'], ['c', 'd', '']], 3));
+    assert.equal(compile(source.replace('"left"', '"right"')), undefined);
+});
+
 test('root mean square accumulates squares and rounds live decimal digits', () => {
     const source = `DIM samples(1)
 samples()=1,2

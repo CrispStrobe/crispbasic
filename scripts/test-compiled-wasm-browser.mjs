@@ -81,7 +81,7 @@ const requiredFixtureIds = [
         ['wasm32-wasi', 'wasm32-brickwright'].map(target => `${target}-${name}`)),
     ...BOARD_PROFILE_CASES.map(profile => 'board-' + profile.id)
 ];
-assert.equal(requiredFixtureIds.length, options.errorTrapping ? 68 : 44,
+assert.equal(requiredFixtureIds.length, options.errorTrapping ? 69 : 45,
     'the complete requested console and board application matrix is required');
 assert.deepEqual(manifest.fixtures.map(fixture => fixture.id).sort(), requiredFixtureIds.sort(),
     'browser qualification requires the complete application matrix, not a manifest-selected subset');
