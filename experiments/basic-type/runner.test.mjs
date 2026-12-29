@@ -394,3 +394,20 @@ test('an immediate explicit error transfers its literal arguments to the handler
     assert.equal(compileGrid(source).textSpecialized, true);
     assert.equal(run(source), '128 Oops\n');
 });
+
+test('precomputed layout handles numeric input, byte arithmetic and hexadecimal fields', () => {
+    const precompute = createRunner(font, {specialize: true});
+    assert.equal(precompute('INPUT n%\nPRINT ;n%*3', 'n.bas', '14'), '? \n42\n');
+    assert.equal(precompute('DIM b&(1):b&()=257,511:PRINT ~b&(0) b&(1)'), '         1        FF\n');
+    assert.throws(() => precompute('INPUT n%\nPRINT n%'), /Supply one line/);
+    assert.throws(() => precompute('DIM a%(16384):PRINT 1'), /size limit/);
+});
+
+test('coloured line exports enforce the pen, screen and stroke budget', () => {
+    for (const [source, reason] of [
+        ['DRAW 7,7', /GCOL/],
+        ['GCOL 0,8:DRAW 7,7', /GCOL/],
+        ['GCOL 0,2:MOVE 0,1024:DRAW 7,7', /on-screen/],
+        ['GCOL 0,2:FOR i%=1 TO 24:MOVE 0,0:DRAW 1279,1023:NEXT', /Too many/],
+    ]) assert.throws(() => compileGrid('MODE 8:' + source), reason);
+});

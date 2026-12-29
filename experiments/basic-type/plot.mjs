@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {body, n, sourceLine} from './patterns.mjs';
+import {createSpecializer} from './specialize.mjs';
 import target from './target.json' with {type: 'json'};
 
 function command(row) {
@@ -82,13 +83,91 @@ export function compilePlot({main, parser}) {
         program: String.fromCodePoint(...program, target.packedPrintBase + 96)};
 }
 
+// A closed MODE 8 program supplies absolute vertices and palette changes.
+// Compile the line error phase into groups of four major-axis steps. The
+// font expands each direction/mask, applies the pen and positions the run.
+export function compileColourPlot({main, parser, prepared}, refuse) {
+    const rows = body(main);
+    if (rows[0]?.kind !== 'vdu-mode' || n(rows[0].mode) !== 8 ||
+        !rows.some(row => row.kind === 'vdu-plot' || row.body?.some(s => s.kind === 'vdu-plot'))) return;
+    const base = target.plotBase, colour = base + 5500, codes = [colour];
+    const state = new Map([['@%', 0x90a]]);
+    let pen, x = 0, y = 0, draws = 0;
+    function place(a, b) {
+        codes.push(base + 96 + a % 32, base + 128 + (a >> 5),
+            base + 160 + b % 32, base + 192 + (b >> 5));
+    }
+    function command(row, [op, u, v]) {
+        if (row.kind === 'vdu-gcol') {
+            if (row.args.length !== 2 || op !== 0 || u < 0 || u > 7)
+                refuse(row, 'Expected GCOL 0,0 to GCOL 0,7');
+            pen = colour + 1 + u;
+            codes.push(pen);
+        } else {
+            if (![4, 5].includes(op) || u < 0 || u >= 1280 || v < 0 || v >= 1024)
+                refuse(row, 'Expected an on-screen MOVE or DRAW');
+            const a = u >> 1, b = v >> 1;
+            place(a, b);
+            codes.push(colour + 9 + (op - 4) * 4 + (u & 1) + 2 * (v & 1));
+            if (op === 5) {
+                if (!pen) refuse(row, 'Select a GCOL before DRAW');
+                draws++;
+                const vertical = Math.abs(b - y) > Math.abs(a - x);
+                const length = Math.max(Math.abs(a - x), Math.abs(b - y));
+                const rise = Math.min(Math.abs(a - x), Math.abs(b - y));
+                const major = Math.min(vertical ? y : x, vertical ? b : a);
+                const reverse = vertical ? y > b : x > a;
+                const start = vertical ? x : y, end = vertical ? a : b;
+                const direction = Math.sign(end - start);
+                const axis = (vertical ? 2 : 0) + (reverse ? direction > 0 : direction < 0);
+                // Half-way ties stay on the starting side in either direction.
+                function minor(i) {
+                    const step = reverse ? length - i : i;
+                    return length ? start + direction * Math.floor((2 * step * rise + length - 1) / (2 * length)) : start;
+                }
+                for (let i = 0; i <= length; i += 4) {
+                    const last = Math.min(length, i + 3);
+                    let bits = 1 << (last - i);
+                    for (let j = i; j < last; j++)
+                        if (minor(j) !== minor(j+1)) bits |= 1 << (j - i);
+                    if (vertical) place(minor(i), major + i);
+                    else place(major + i, minor(i));
+                    codes.push(pen, colour + 32 + (bits === 1 ? 0 : axis * 16) + bits);
+                }
+            }
+            [x, y] = [a, b];
+        }
+        if (codes.length > 16000) refuse(row, 'Too many coloured strokes');
+    }
+    const {statement} = createSpecializer(parser.definitions, refuse, null, parser.dataEntries, prepared.lines, command);
+    for (const row of rows.slice(1)) {
+        if (row.kind === 'end') break;
+        if (statement(row, state)) refuse(row, 'Unexpected control transfer in drawing');
+    }
+    if (!draws) refuse(rows[0], 'Expected at least one DRAW');
+    return {mode: 'strokes', lines: rows.map(sourceLine),
+        program: String.fromCodePoint(...codes, target.packedPrintBase + 96)};
+}
+
 export function decodePlot(glyphs) {
-    if (glyphs[0]?.name !== 'plotMode') throw Error('Missing PLOT canvas');
-    const bytes = [12];
+    const coloured = glyphs[0]?.name === 'plotMode8';
+    if (!coloured && glyphs[0]?.name !== 'plotMode') throw Error('Missing PLOT canvas');
+    const bytes = coloured ? [22, 8] : [12];
     for (const {name, xAdvance, xOffset, yOffset} of glyphs) {
         if (xAdvance) throw Error('Unexpected PLOT advance');
         if (/^plotTile\d+$/.test(name)) continue;
         if (/^plot(Mode|Field[0-3]V\d+)$/.test(name) && !xOffset && !yOffset) continue;
+        if (coloured) {
+            if (name === 'plotMode8' || /^plotInk[0-7]Run\d+$/.test(name)) continue;
+            const pen = /^plotPen([0-7])$/.exec(name);
+            if (pen) { bytes.push(18, 0, +pen[1]); continue; }
+            const point = /^plotPoint([0-7])$/.exec(name);
+            if (!point) throw Error('Invalid colour stroke');
+            const bits = +point[1];
+            const x = xOffset / 25 + (bits & 1), y = 1022 + yOffset / 25 + ((bits >> 1) & 1);
+            bytes.push(25, 4 + (bits >> 2), x & 255, x >> 8, y & 255, y >> 8);
+            continue;
+        }
         const stroke = /^plotStroke\d+$/.test(name);
         const x = xOffset / 50 + (stroke ? 24 : 0), y = 511 + yOffset / 50;
         if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= 640 || y < 0 || y >= 512)

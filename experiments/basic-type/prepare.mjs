@@ -13,16 +13,20 @@ export function prepareLayout(parsed, refuse) {
     let budget = 8192, format = 0x90a;
     const {expr, statement} = createSpecializer(parsed.parser.definitions, refuse, print, parsed.parser.dataEntries, parsed.prepared.lines);
     function print(s, bindings) {
-        const word = bindings.get('@%');
+        // The high byte affects STR$ evaluation, not PRINT field layout.
+        const word = bindings.get('@%') & 0xffffff;
         if (word !== format) {
             format = word;
             statements.push({kind: 'assign', op: '=', t: s.t,
                 variable: {kind: 'variable', name: '@%', t: s.t}, value: literal(word, s)});
         }
         const items = [];
+        let hex = false;
         for (const item of s.items) {
             if (--budget < 0) refuse(s, 'Too many specialized PRINT items');
-            if (item.kind === 'value') {
+            if (item.kind === 'hex') {
+                hex = true;
+            } else if (item.kind === 'value') {
                 const value = expr(item.value, bindings);
                 if (typeof value === 'string') {
                     budget -= value.length;
@@ -31,6 +35,10 @@ export function prepareLayout(parsed, refuse) {
                         if (index) items.push({kind: 'newline'});
                         items.push({...item, value: literal(part, item.value)});
                     }
+                } else if (hex) {
+                    if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647)
+                        refuse(item.value, 'Hexadecimal PRINT needs a 32-bit integer');
+                    items.push({...item, value: {...literal(value, item.value), hexText: (value >>> 0).toString(16).toUpperCase()}});
                 } else items.push({...item, value: literal(value, item.value)});
             } else if (item.args) items.push({...item, args: item.args.map(a => literal(expr(a, bindings), a))});
             else items.push(item);
@@ -40,6 +48,10 @@ export function prepareLayout(parsed, refuse) {
     }
     for (const s of parsed.main) {
         if (s.kind === 'end') break;
+        if (s.kind === 'vdu-bytes' && s.bytes.length === 1 && s.bytes[0] === 12) {
+            statements.push(s);
+            continue;
+        }
         if (statement(s, state)) refuse(s, 'Unexpected control transfer at top level');
     }
     if (!statements.length) refuse(parsed.main[0], 'No printable layout');
@@ -47,6 +59,7 @@ export function prepareLayout(parsed, refuse) {
     // values and unsupported field precision are formatted at compile time.
     let wide = false;
     const main = formatFields(statements, refuse, (node, word) => {
+        if (node.hexText) return node.hexText;
         const n = node.kind === 'unary' ? -Number(node.value.value) : Number(node.value);
         if (Object.is(n, -0) && (word >>> 16) === 0) return '-0';
         if (!Number.isFinite(n)) refuse(node, 'Expected a finite number');

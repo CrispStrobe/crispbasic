@@ -2,7 +2,7 @@
 import {compileWord32} from './word32.mjs';
 import {compileHofstadter} from './hofstadter.mjs';
 import {compileChart, decodeChart} from './chart.mjs';
-import {compilePlot, decodePlot} from './plot.mjs';
+import {compileColourPlot, compilePlot, decodePlot} from './plot.mjs';
 import {compileBitmap} from './bitmap.mjs';
 import {compileTextTable} from './text-table.mjs';
 import {compileCoins} from './coins.mjs';
@@ -45,9 +45,17 @@ const {registers, separator, maxValue, comparisons, ifDepth, rows, columns} = ta
 // Static specialization is requested separately and labelled in every host.
 export function compileGrid(source, filename = 'main.bas', {specialize = false, input = ''} = {}) {
     const parsed = parseCompilerSource(source, {filename});
+    const strokes = compileColourPlot(parsed, refuse);
+    if (strokes) return {...strokes, filename};
     let lowered;
-    if (specialize) lowered = prepareLayout(parsed, refuse);
-    else {
+    if (specialize) {
+        // Closed drawings already lower to concrete display instructions.
+        const drawing = compilePlot(parsed) ?? compileChart(parsed) ?? compileBitmap(parsed) ?? compileDisplay(parsed);
+        if (['chart', 'plot', 'bitmap', 'ramps', 'colour'].includes(drawing?.mode))
+            return {...drawing, filename};
+        if (parsed.main.some(s => s.kind === 'input')) bindInput(parsed, input, refuse);
+        lowered = prepareLayout(parsed, refuse);
+    } else {
         if (!isWide(source)) {
             const bound = bindInput(parsed, input, refuse);
             if (bound) return {...bound, filename};
@@ -325,8 +333,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
             if (marker < 0 && wide)
                 throw new Error(`${file}: WIDE reached the text shaper's work limit`);
             if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
-            if (mode === 'chart' || mode === 'plot' || mode === 'ramps' || mode === 'bitmap') {
-                const decode = mode === 'chart' ? decodeChart : mode === 'plot' ? decodePlot : mode === 'bitmap' ? decodeBitmap : decodeRamps;
+            if (mode === 'chart' || mode === 'plot' || mode === 'strokes' || mode === 'ramps' || mode === 'bitmap') {
+                const decode = mode === 'chart' ? decodeChart : (mode === 'plot' || mode === 'strokes') ? decodePlot : mode === 'bitmap' ? decodeBitmap : decodeRamps;
                 const bytes = decode(glyphs.slice(0, marker));
                 onColour?.(bytes);
                 return vdu ? bytes : emitGrid ? program : '';

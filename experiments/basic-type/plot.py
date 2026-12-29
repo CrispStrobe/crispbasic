@@ -74,3 +74,54 @@ def generate(glyph, define, lookup, emit, glyphs, layers, base):
             emit(f'pos {v} <0 0 0 0> @plotVectors <{x} {y} 0 0>;')
         emit(f'}} plotPlace{i}; }} kern;')
     return cmap
+
+
+def colour_strokes(glyph, define, lookup, emit, glyphs, layers, base):
+    """Expand direction and minor-axis step bits into four-pixel colour strokes."""
+    cmap = {base: glyph('plotMode8')}
+    lookup('plotStart8', ["sub plotMode8 by plotMode8 " +
+           ' '.join(f'plotTile{i}' for i in range(16)) + ';'], phase='compact')
+    pens = [glyph(f'plotPen{i}') for i in range(8)]
+    cmap.update(enumerate(pens, base + 1))
+    # Preserve the low graphics-unit bits even at odd MOVE/DRAW coordinates.
+    vertices = [glyph(f'plotPoint{n}') for n in range(8)]
+    cmap.update(enumerate(vertices, base + 9))
+    strokes, rules = [], []
+    for axis in range(4):
+        for bits in range(1, 16):
+            if bits == 1 and axis:
+                continue
+            index = axis * 16 + bits
+            pen = TTGlyphPen(None)
+            minor = 0
+            for i in range(bits.bit_length()):
+                x, y = (minor, i) if axis >= 2 else (i, minor)
+                left, top = (x + 3) * 50, 800 + y * 50
+                pen.moveTo((left, top))
+                for p in [(left + 50, top), (left + 50, top - 50), (left, top - 50)]:
+                    pen.lineTo(p)
+                pen.closePath()
+                if bits & (1 << i):
+                    minor += -1 if axis % 2 else 1
+            shape = glyph(f'plotRun{index}')
+            glyphs[shape] = pen.glyph()
+            key = cmap[base + 32 + index] = glyph(f'plotBits{index}')
+            for i, colour in enumerate(pens):
+                ink = glyph(f'plotInk{i}Run{index}')
+                layers[ink] = [(shape, i)]
+                strokes.append(ink)
+                rules.append(f'sub {colour} {key} by {ink};')
+    lookup('plotPaint', rules, phase='compact')
+    define('plotColourRuns', strokes)
+    emit('feature kern { pos @plotColourRuns <-150 0 0 0>; } kern;')
+    define('plotColourMarks', vertices + strokes)
+    for i, count in enumerate([32, 20, 32, 16]):
+        fields = [f'plotField{i}V{n}' for n in range(count)]
+        emit(f'feature kern {{ lookup plotOrigin{i} {{')
+        emit("lookupflag UseMarkFilteringSet [@plotColourMarks " + ' '.join(fields) + "];")
+        for j, field in enumerate(fields):
+            amount = 50 * (j * (32 if i % 2 else 1) - (511 if i == 3 else 0))
+            x, y = (amount, 0) if i < 2 else (0, amount)
+            emit(f'pos {field} <0 0 0 0> @plotColourMarks <{x} {y} 0 0>;')
+        emit(f'}} plotOrigin{i}; }} kern;')
+    return cmap

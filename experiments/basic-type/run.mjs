@@ -5,7 +5,7 @@ import {sourceFromFileBytes} from '../../src/file-source.mjs';
 import {createWasmSession} from '../../src/wasm-session.mjs';
 import {displayVDU} from './console.mjs';
 
-const usage = `Usage: node experiments/basic-type/run.mjs [--specialize|--input FILE] [--vdu|--emit-font] FILE.bas|-
+const usage = `Usage: node experiments/basic-type/run.mjs [--specialize] [--input FILE] [--vdu|--emit-font] FILE.bas|-
        node experiments/basic-type/run.mjs --interpreter [--input FILE] [--vdu] FILE.bas|FILE.bbc|-`;
 const timeoutMs = 30000;
 const maxOutputBytes = 65536;
@@ -43,8 +43,7 @@ async function main() {
             allowPositionals: true
         });
         const emitFont = values['emit-font'] || values['emit-grid'];
-        if ((values.interpreter && values.specialize) || !positionals[0] || positionals.length !== 1 || (emitFont && (values.interpreter || values.vdu)) ||
-                (values.input !== undefined && values.specialize)) {
+        if ((values.interpreter && values.specialize) || !positionals[0] || positionals.length !== 1 || (emitFont && (values.interpreter || values.vdu))) {
             console.error(usage);
             return 2;
         }

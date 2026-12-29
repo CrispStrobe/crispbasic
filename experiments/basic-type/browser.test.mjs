@@ -526,6 +526,24 @@ test('PLOT places edited points, flips shared vertices and draws segmented lines
     for (const [i, {row}] of cases.entries()) assert.equal(row.pixelsMatch, true, 'PLOT case ' + i);
 });
 
+test('MODE 8 draws coloured chords and odd vertices in the standalone font', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid, createRunner} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/curves.bas', import.meta.url), 'utf8');
+    const run = createRunner(readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url)), {vdu: true});
+    const cases = [source, source.replaceAll('3*a', '2*a').replaceAll('460', '303').replace('MOD 7', 'MOD 5'),
+        'MODE 8:GCOL 0,4:MOVE 1279,1023:DRAW 0,7:GCOL 0,2:DRAW 511,1021:DRAW 511,1021'
+    ].map(input => {
+        const graphics = execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input});
+        assert.deepEqual(Buffer.from(run(input)), graphics);
+        return {row: {}, program: compileGrid(input).program, graphics};
+    });
+    await verifyLayout(cases);
+    for (const [i, {row}] of cases.entries()) assert.equal(row.pixelsMatch, true, 'MODE 8 case ' + i);
+});
+
 test('chart heights stay live after export and grid spacing follows the axis loop', async () => {
     const {verifyLayout} = await import('./audit-browser.mjs');
     const {compileGrid} = await import('./runner.mjs');
@@ -648,7 +666,6 @@ test('editor compares every engine and example pairing with interpreter output',
             change('engine', engine);
             for (const name of options('example')) {
                 change('example', name);
-                const hint = id('status').textContent;
                 id('run').click();
                 const start = performance.now();
                 while (id('run').textContent.includes('Stop')) {
@@ -657,7 +674,7 @@ test('editor compares every engine and example pairing with interpreter output',
                 }
                 const canvas = id('graphics');
                 rows.push({
-                    engine, name, hint, selected: id('engine').value, file: id('name').textContent,
+                    engine, name, selected: id('engine').value, file: id('name').textContent,
                     error: id('status').classList.contains('error'), status: id('status').textContent,
                     output: [id('result').textContent, canvas.hidden ? null : canvas.toDataURL()]
                 });
@@ -666,24 +683,13 @@ test('editor compares every engine and example pairing with interpreter output',
         return rows;
     });
     assert.equal(rows.length, 144);
-    const unsupported = {
-        font: ['curves'],
-        specialized: ['mix', 'q', 'chart', 'plot', 'orbits', 'ramps', 'lu', 'portions', 'palette', 'colours', 'curves', 'screen'],
-        interpreter: []
-    };
-    for (const {engine, name, selected, file, hint, status, error, output} of rows) {
+    for (const {engine, name, selected, file, status, error, output} of rows) {
         const label = engine + '/' + name;
         assert.equal(selected, engine, label);
         assert.equal(file, name + '.bas', label);
-        assert.equal(error, unsupported[engine].includes(name), label + ' ' + status);
-        if (error) {
-            assert.match(hint, /Choose .*Interpreter/);
-            assert.equal(status, hint);
-            assert.deepEqual(output, ['', null], label);
-        } else {
-            const reference = rows.find(row => row.engine === 'interpreter' && row.name === name);
-            assert.deepEqual(output, reference.output, label);
-            assert.ok(output[0] || output[1], label);
-        }
+        assert.equal(error, false, label + ' ' + status);
+        const reference = rows.find(row => row.engine === 'interpreter' && row.name === name);
+        assert.deepEqual(output, reference.output, label);
+        assert.ok(output[0] || output[1], label);
     }
 });

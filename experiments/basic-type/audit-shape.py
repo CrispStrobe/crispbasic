@@ -79,9 +79,9 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
         continue
     if chart and not chart_done:
         sys.exit('Incomplete chart')
-    if name == 'plotMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
+    if name in ('plotMode', 'plotMode8') and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
         plot = True
-        data.append(12)
+        data.extend([12] if name == 'plotMode' else [22, 8])
         continue
     if plot and name != 'tail':
         if pos.x_advance:
@@ -93,6 +93,20 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
                 sys.exit('Misplaced PLOT tile')
             continue
         if re.fullmatch(r'plotField[0-3]V\d+', name) and not (pos.x_offset or pos.y_offset):
+            continue
+        if data[0] == 22:
+            pen = re.fullmatch(r'plotPen([0-7])', name)
+            if pen:
+                data.extend([18, 0, int(pen[1])])
+                continue
+            if re.fullmatch(r'plotInk[0-7]Run\d+', name):
+                continue
+            vertex = re.fullmatch(r'plotPoint([0-7])', name)
+            if not vertex or pos.x_offset % 50 or pos.y_offset % 50:
+                sys.exit('Invalid MODE 8 vertex')
+            bits = int(vertex[1])
+            chart_plot(4 + (bits >> 2), pos.x_offset // 25 + (bits & 1),
+                       1022 + pos.y_offset // 25 + ((bits >> 1) & 1))
             continue
         x, y = pos.x_offset, pos.y_offset + 25550
         if name.startswith('plotStroke'):

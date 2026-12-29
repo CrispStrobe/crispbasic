@@ -69,24 +69,14 @@ const result = byId('result');
 const status = byId('status');
 const example = byId('example');
 let standaloneLimit;
-const run = createExecution(font, {onCompile: showLimits, onColour: bytes => { rawOutput = bytes; }});
+const callbacks = {onCompile: showLimits, onColour: bytes => { rawOutput = bytes; }};
+const run = createExecution(font, callbacks);
 const fontText = createRunner(font, {emitGrid: true});
-const staticRun = createExecution(font, {specialize: true, onCompile: showLimits});
+const staticRun = createExecution(font, {specialize: true, ...callbacks});
 const staticText = createRunner(font, {specialize: true, emitGrid: true});
 const button = byId('run');
 let timer;
 let filename;
-let engineChosen = false;
-// These restrictions apply only to the original examples. Edits and user
-// files always go through the selected compiler without catalogue hints.
-const noLayout = new Set([mix, q, chart, plot, orbits, ramps, lu, portions, palette, colours, curves, screen]);
-function alternative() {
-    const original = examples[filename.slice(0, -4)];
-    if (!original || source.value !== original || hosted()) return '';
-    if (original === curves) return 'Interpreter · WASM';
-    return specialized() && noLayout.has(original) ? 'Font or Interpreter · WASM' : '';
-}
-
 function report(message, error = false) {
     status.classList.toggle('error', error);
     status.textContent = message;
@@ -104,10 +94,10 @@ function showLimits(wide, machine) {
         return;
     }
     if (specialized()) {
-        byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
+        byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders text or graphics';
         return;
     }
-    if (['word32', 'hofstadter', 'chart', 'plot', 'bitmap', 'ramps', 'colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
+    if (['word32', 'hofstadter', 'chart', 'plot', 'strokes', 'bitmap', 'ramps', 'colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
         standaloneLimit = 1;
         byId('limits').textContent = {
             vector: 'Signed vectors · up to four components · operands ±' + target.dotLimit,
@@ -116,6 +106,7 @@ function showLimits(wide, machine) {
             word32: '32-bit words · eight rows of 16 values · rotation by 1 to 31 bits',
             hofstadter: 'Hofstadter Q · cached operands · indices 1 to 100,000',
             chart: 'Line chart · up to ten samples · 0 to 180',
+            strokes: 'MODE 8 · compiler calculates vertices · font paints coloured strokes',
             plot: 'Absolute PLOT · 640 × 512 pixels · even coordinates',
             bitmap: 'Bitmap · 200 × 200 pixels · eight RGB colours',
             ramps: 'Greyscale bands · 640 × 512 pixels · 2 to 64 bars per row',
@@ -213,15 +204,13 @@ function clear() {
     rawOutput = undefined;
     byId('vdu').disabled = true;
     byId('vdu').hidden = !hosted();
-    byId('inputArea').hidden = !hosted() && (specialized() || !/\bINPUT\b/i.test(source.value));
+    byId('inputArea').hidden = !hosted() && !/\bINPUT\b/i.test(source.value);
     byId('encode').hidden = hosted();
     graphics.hidden = true;
     result.hidden = false;
     result.textContent = '';
     byId('encode').disabled = byId('copy').disabled = byId('download').disabled = true;
-    const other = alternative();
-    if (other) return report(filename + ' is unavailable in this engine. Choose ' + other + '.');
-    report(specialized() ? 'The compiler precomputes this program. Only the resulting PRINT instructions run in the font.' :
+    report(specialized() ? 'The compiler precomputes this program. The font renders the resulting display instructions.' :
         hosted() ? 'The interpreter runs BASIC. The font displays the text.' :
         'Ready. Press Run or Ctrl / ⌘ + Enter.');
 }
@@ -288,7 +277,7 @@ function execute() {
             byId('encode').disabled = overBudget || !source.value.trim();
             byId('copy').disabled = byId('download').disabled = !value;
             if (specialized()) {
-                report('Precomputed layout. Copy for font exports only the resulting PRINT instructions.');
+                report('Precomputed layout. Copy for font exports the resulting display instructions.');
             } else if (!graphics.hidden) {
                 report('Finished. Copy for font exports the drawing instructions.');
             } else if (batches > 1) {
@@ -300,9 +289,7 @@ function execute() {
             }
         } catch (error) {
             idle();
-            const other = alternative();
-            report(other ? filename + ' is unavailable in this engine. Choose ' + other + '.' :
-                error.message + ' Try Interpreter · WASM for broader BASIC support.', true);
+            report(error.message + ' Try Interpreter · WASM for broader BASIC support.', true);
         }
     }
     advance();
@@ -314,18 +301,13 @@ function save(name, text, type = 'text/plain;charset=utf-8') {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-for (const name of Object.keys(examples)) example.add(new Option(name + '.bas' + (name === 'curves' ? ' · WASM' : ''), name));
+for (const name of Object.keys(examples)) example.add(new Option(name + '.bas', name));
 example.onchange = () => {
     if (!example.value) return;
-    if (!engineChosen) engine.value = example.value === 'curves' ? 'interpreter' : 'font';
     load(example.value + '.bas', examples[example.value]);
     example.value = '';
 };
-engine.onchange = () => {
-    engineChosen = true;
-    clear();
-};
-input.oninput = source.oninput = clear;
+engine.onchange = input.oninput = source.oninput = clear;
 byId('vdu').onclick = () => {
     if (rawOutput) save(filename.replace(/\.[^.]*$/, '') + '.vdu', rawOutput, 'application/octet-stream');
 };
@@ -381,24 +363,7 @@ byId('copy').onclick = async () => {
         report('Output selected. Use Ctrl / ⌘ + C to copy.');
     }
 };
-if (location.hash === '#calculator') load('calculator.bas', calculator);
-else if (location.hash === '#portions') load('portions.bas', portions);
-else if (location.hash === '#solve') load('solve.bas', solve);
-else if (location.hash === '#gcd') load('gcd.bas', gcd);
-else if (location.hash === '#mix') load('mix.bas', mix);
-else if (location.hash === '#q') load('q.bas', q);
-else if (location.hash === '#chart') load('chart.bas', chart);
-else if (location.hash === '#plot') load('plot.bas', plot);
-else if (location.hash === '#orbits') load('orbits.bas', orbits);
-else if (location.hash === '#ramps') load('ramps.bas', ramps);
-else if (location.hash === '#dispatch') load('dispatch.bas', dispatch);
-else if (location.hash === '#coins') load('coins.bas', coins);
-else if (location.hash === '#lu') load('lu.bas', lu);
-else if (location.hash === '#quadratic') load('quadratic.bas', quadratic);
-else if (location.hash === '#cholesky') load('cholesky.bas', cholesky);
-else if (location.hash === '#distance') load('distance.bas', distance);
-else if (location.hash === '#vectors') load('vectors.bas', vectors);
-else if (location.hash === '#palette') load('palette.bas', palette);
-else if (location.hash === '#colours') load('colours.bas', colours);
-else load('total.bas', total);
+const initial = location.hash.slice(1);
+const name = Object.hasOwn(examples, initial) ? initial : 'total';
+load(name + '.bas', examples[name]);
 execute();

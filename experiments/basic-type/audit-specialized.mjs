@@ -81,7 +81,7 @@ for (const {path, input, bytes, sha256, reference} of cohort) {
             row.stage = 'specialized-empty';
             continue;
         }
-        row.mode = compiled.wide ? 'wide' : 'byte';
+        row.mode = compiled.mode ?? (compiled.wide ? 'wide' : 'byte');
     } catch (error) {
         row.stage = 'specialized-compile-error';
         row.error = diagnostic(error);
@@ -104,7 +104,11 @@ for (const {path, input, bytes, sha256, reference} of cohort) {
     if (!reference.completed) continue;
     row.expectedSha256 = reference.outputSha256;
     row.vduMatch = row.bytes === reference.bytes && row.outputSha256 === reference.outputSha256;
-    if (browser && row.vduMatch) layouts.push({row, program, text: screenText(output)});
+    if (browser && row.vduMatch) {
+        if (['chart', 'plot', 'strokes', 'ramps', 'bitmap'].includes(row.mode))
+            layouts.push({row, program, graphics: output});
+        else layouts.push({row, program, text: screenText(output), colours: row.mode === 'colour' ? output : undefined});
+    }
 }
 
 let chromium, woff2;

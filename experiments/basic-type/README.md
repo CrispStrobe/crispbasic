@@ -25,15 +25,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.680) has SHA-256
-`f9a2dea315620193f09b4b582b29fa14b9e78adeef81a6bd0219365968b9d686`.
+The audited TTF (1.690) has SHA-256
+`c66d6e7cad781b8afc7a4f5cfeb199bed726ef79d2ea29fd077892070a2babd3`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 91 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
 | Standalone font after compilation | 91 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Precomputed layout | 0 additional cases | The compiler evaluates the program and the font renders the resulting display instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 The [execution set](https://github.com/CrispStrobe/bbcbasic/blob/64e4aa67d1ecacaf2d98861adc587adad48c46ba/qualification/corpus.json)
@@ -329,7 +329,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.680 TTF used in the corpus audit ran these seven programs.
+The 1.690 TTF ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 405 interleaved runs per font with instrumented
@@ -339,17 +339,17 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.580 / 1 | 0.631 / 3 | 0.621 / 3 |
-| FizzBuzz to 15 | 1.207 / 2 | 1.618 / 13 | 1.520 / 12 |
-| Fibonacci below 1,000 | 0.566 / 1 | 1.421 / 8 | 1.296 / 6 |
-| Primes to 20 | 1.233 / 3 | 2.383 / 24 | 2.191 / 13 |
-| Recursive factorial of 10 | 0.519 / 1 | 1.317 / 12 | 1.463 / 8 |
-| Sort five numbers | 0.886 / 1 | 2.079 / 22 | 1.905 / 13 |
-| Collatz from 27 | 0.233 / 1 | 4.446 / 36 | 2.678 / 16 |
+| Squares 1–5 | 0.696 / 1 | 0.742 / 3 | 0.730 / 3 |
+| FizzBuzz to 15 | 1.429 / 2 | 1.940 / 13 | 1.798 / 12 |
+| Fibonacci below 1,000 | 0.673 / 1 | 1.738 / 8 | 1.558 / 6 |
+| Primes to 20 | 1.614 / 3 | 3.380 / 24 | 3.067 / 13 |
+| Recursive factorial of 10 | 0.652 / 1 | 1.851 / 12 | 1.966 / 8 |
+| Sort five numbers | 1.094 / 1 | 2.659 / 22 | 2.399 / 13 |
+| Collatz from 27 | 0.305 / 1 | 5.867 / 36 | 3.494 / 16 |
 
 Timings vary with the machine and system load. CrispBASIC Font used less
 fuel and had a lower median CPU time on all seven programs in this run.
-The measurements ran separately from the full regression suite.
+Other jobs were active during this run.
 Packing pairs of letters reduced the FizzBuzz instruction stream from
 166 to 106 characters. The font still checks both divisors for each
 candidate and expands the selected labels during layout.
@@ -357,6 +357,19 @@ All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
+
+[Draw coloured chords](https://crispbasic-font.vercel.app/run.html#curves)
+with **curves.bas**. Change both occurrences of `3*a` to `2*a` and press
+**Run**. Use **Copy for font** and paste the full line into the standalone
+screen to draw it without JavaScript.
+
+For these MODE 8 drawings the compiler evaluates the loop and trigonometry,
+splits each line into runs of up to four pixels and records the direction
+and minor-axis steps. OpenType substitutions choose each stroke and ink.
+Positioning lookups place them on a 640 × 512 canvas. The editor retains
+the original odd and even graphics coordinates for **Save .vdu**.
+Use `GCOL 0,n` with n from 0 to 7, absolute MOVE and DRAW inside
+0–1279 by 0–1023, and up to 16,000 encoded symbols before the terminator.
 
 [Plot a data series](https://crispbasic-font.vercel.app/run.html#chart)
 or open **chart.bas** offline. Change the third reading from 35 to 72,
@@ -676,13 +689,14 @@ Each run has a 30-second deadline and a 64 KiB display output limit.
 **Stop** cancels the worker. There is no persistent interpreter session.
 **Copy for font** is unavailable in Interpreter mode.
 
-Load [curves.bas](examples/curves.bas) for a graphics example. This
-example defaults to the interpreter. Other examples default to Font.
-Choosing an engine explicitly keeps that choice when loading another example.
-All 48 examples run in Interpreter, and all except `curves.bas` run in Font.
-Precomputed layout supports 36 examples. The editor suggests a compatible
-engine when a selected example is unsupported. **Save .vdu**
-preserves the original display bytes, including graphics commands.
+All 48 examples run in **Font**, **Precomputed layout** and **Interpreter**.
+Choosing another example keeps the current engine. The selector test checks
+all 144 pairings with the supplied input. In Chromium it compares the text
+and canvas image against the interpreter. In Safari 26.2 we compared the
+text and number of painted pixels. This check covers the built-in examples.
+The separate 91-program corpus measures standalone exports.
+
+**Save .vdu** preserves the original display bytes, including graphics commands.
 The canvas previews lines, points, filled rectangles and basic colours.
 It approximates display modes, palette and text placement. A byte match
 does not guarantee an identical picture. **Save .txt** saves the text pane.
@@ -691,8 +705,9 @@ does not guarantee an identical picture. **Save .txt** saves the text pane.
 
 Select **Precomputed layout** to evaluate a program with known inputs
 in the compiler. The [evaluator](specialize.mjs) handles a bounded subset
-of arrays, routines, loops and DATA. The font receives only the resulting
-PRINT instructions. For example, **Copy for font** exports `PRINT 42` for
+of arrays, routines, loops and DATA. It can bind supplied numeric INPUT
+records and evaluate arrays of up to 16,384 cells. The font receives the
+resulting text or drawing instructions. For example, **Copy for font** exports `PRINT 42` for
 `PRINT ;6*7`. In Font mode the exported program is `PRINT 6*7` and the
 font performs the multiplication. The audit counts these modes separately.
 

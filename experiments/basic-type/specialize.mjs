@@ -3,7 +3,7 @@
 // handed back as AST nodes for the compiler to lower to font instructions.
 import {numberText} from './numeric-format.mjs';
 
-const maxSteps = 4000000, maxDepth = 32, maxLocals = 4096, maxCells = 8192, maxString = 1024;
+const maxSteps = 4000000, maxDepth = 32, maxLocals = 4096, maxCells = 16384, maxString = 1024;
 const arrayKey = name => name + '()';
 const routineKey = node => node.key ?? node.name + ((node.paren ?? !!(node.params ?? node.args).length) ? '(' : '');
 const staticInteger = name => /^[A-Z]%$/.test(name);
@@ -18,7 +18,7 @@ export function literal(value, node) {
 
 // Scalar bindings are numbers or Latin-1 strings. Array bindings use name()
 // and hold a row-major values array plus the length of each dimension.
-export function createSpecializer(definitions, refuse, onPrint, dataEntries = [], lines) {
+export function createSpecializer(definitions, refuse, onPrint, dataEntries = [], lines, onPlot) {
     const routines = new Map(definitions.map(def => [routineKey(def), def]));
     const privateSites = new WeakMap();
     const basicLines = new Set((lines ?? dataEntries).map(line => line.basicLine));
@@ -42,6 +42,7 @@ export function createSpecializer(definitions, refuse, onPrint, dataEntries = []
     }
     function typed(name, value, node) {
         if (stringType(name)) return text(value, node);
+        if (name.endsWith('&')) return integer(value, node) & 255;
         if (name.endsWith('%%')) return integer(value, node);
         if (name.endsWith('%')) {
             const n = integer(value, node);
@@ -53,7 +54,7 @@ export function createSpecializer(definitions, refuse, onPrint, dataEntries = []
     }
     function nameOf(node) {
         if (!['variable', 'array-ref'].includes(node.kind) || typeof node.name !== 'string' ||
-            (!/^[a-z_]\w*(?:\$|%%?)?$/i.test(node.name) && (node.name !== '@%' || node.indices)))
+            (!/^[a-z_]\w*(?:[$&]|%%?)?$/i.test(node.name) && (node.name !== '@%' || node.indices)))
             refuse(node, 'requires a named scalar or array');
         return node.name;
     }
@@ -286,7 +287,7 @@ export function createSpecializer(definitions, refuse, onPrint, dataEntries = []
             if (p.array) {
                 const name = nameOf(arg);
                 if (arg.indices?.length !== 0 ||
-                    p.name.match(/(?:\$|%%?)$/)?.[0] !== name.match(/(?:\$|%%?)$/)?.[0])
+                    p.name.match(/(?:[$&]|%%?)$/)?.[0] !== name.match(/(?:[$&]|%%?)$/)?.[0])
                     refuse(arg, 'requires a matching whole-array argument');
                 if (p.returnParameter) {
                     const key = arrayKey(name);
@@ -414,6 +415,13 @@ export function createSpecializer(definitions, refuse, onPrint, dataEntries = []
         charge(s);
         switch (s.kind) {
         case 'noop': return;
+        case 'vdu-plot': case 'vdu-gcol':
+            if (onPlot) {
+                const args = s.kind === 'vdu-plot' ? [s.k, s.x, s.y] : s.args;
+                onPlot(s, args.map(arg => integer(expr(arg, bindings), arg)));
+                return;
+            }
+            return refuse(s, 'cannot specialize statement ' + s.kind);
         case 'print':
             if (onPrint) { onPrint(s, bindings); return; }
             return refuse(s, 'cannot specialize PRINT');

@@ -134,11 +134,11 @@ Keep the original BASIC file for edits.
 For a larger program choose Interpreter · WASM. Open a .bas or .bbc file,
 expand Program input if it needs answers, and press Run. Save .vdu keeps
 the exact display bytes. The interpreter runs the program and the font
-displays the text. Choose curves.bas to see a graphics preview. Choosing
-one of the other examples switches back to Font mode.
+displays the text. Choose curves.bas to see a graphics preview. All 48
+examples work in each engine. Switching examples keeps the selected engine.
 
 Precomputed layout runs the calculations in the compiler. Copy for font
-then gives you only the resulting PRINT instructions.
+then gives you the resulting text or drawing instructions.
 
 Standalone browser demo
 -----------------------

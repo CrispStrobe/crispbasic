@@ -103,7 +103,7 @@ for (const path of candidates) {
     if (row.stage === 'completed') {
         if (wasm) await compare(row, source, entry);
         try {
-            const graphics = row.mode === 'chart' || row.mode === 'plot' || row.mode === 'ramps' || row.mode === 'bitmap';
+            const graphics = row.mode === 'chart' || row.mode === 'plot' || row.mode === 'strokes' || row.mode === 'ramps' || row.mode === 'bitmap';
             if (!graphics) screenText(Buffer.from(row.output, 'base64'));
             row.screen = true;
             if (browser && row.standalone && row.reference.match) {
