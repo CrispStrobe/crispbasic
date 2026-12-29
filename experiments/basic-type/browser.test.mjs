@@ -587,3 +587,41 @@ test('hex word output follows table and operand edits in the exported font strea
     await verifyLayout(cases);
     for (const {row} of cases) assert.equal(row.pixelsMatch, true);
 });
+
+test('hosted WebKit preview keeps edits current and reuses shaped examples', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.addInitScript(() => Object.defineProperty(navigator, 'vendor', {value: 'Apple Computer, Inc.'}));
+    await page.route('https://preview.test/**', route => {
+        const name = new URL(route.request().url()).pathname.slice(1) || 'index.html';
+        if (!['index.html', 'preview.js', 'playground.js', 'CrispBASICFont.ttf'].includes(name))
+            return route.abort();
+        return route.fulfill({path: join(import.meta.dirname, '../../.build/basic-type', name)});
+    });
+    await page.goto('https://preview.test/');
+    const ready = text => page.waitForFunction(text => {
+        const screen = document.querySelector('#screen');
+        return screen.textContent.includes(text) && !!screen.querySelector('svg path');
+    }, text);
+    await ready('TO 6');
+    await page.getByText('Squares', {exact: true}).click();
+    await ready('TO 9');
+    await page.getByText('Greeting', {exact: true}).click();
+    await ready('Hello, BASIC');
+    const screen = page.locator('#screen');
+    const greeting = await screen.innerHTML();
+    // Cached switches must finish during the click, without another worker round trip.
+    assert.deepEqual(await page.evaluate(() => [1, 3].map(i => {
+        document.querySelectorAll('button')[i].click();
+        return document.querySelectorAll('#screen path').length;
+    })), [51, 48]);
+    await page.fill('#source', 'PRINT;2+3');
+    await page.fill('#source', 'PRINT;6*7');
+    await ready('PRINT;6*7');
+    await page.waitForSelector('#answer svg path');
+    const paths = el => [...el.querySelectorAll('path')].map(path => path.outerHTML);
+    assert.deepEqual(await screen.evaluate(paths), await page.locator('#answer').evaluate(paths));
+    await page.click('#reset');
+    assert.equal(await screen.innerHTML(), greeting);
+});

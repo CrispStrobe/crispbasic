@@ -8,8 +8,8 @@ import {fileURLToPath} from 'node:url';
 process.chdir(import.meta.dirname);
 const dist = '../../.build/basic-type';
 const hb = fileURLToPath(import.meta.resolve('harfbuzzjs'));
-const {outputFiles} = await build({
-    entryPoints: ['editor.mjs'], bundle: true, format: 'esm', platform: 'browser',
+const shaperBuild = {
+    bundle: true, format: 'esm', platform: 'browser',
     write: false, minify: true, external: ['module'],
     loader: {'.bas': 'text', '.ttf': 'binary', '.wasm': 'binary'},
     // Pass the bundled shaper to Emscripten so file:// works without fetch.
@@ -26,12 +26,15 @@ const {outputFiles} = await build({
             });
         }
     }]
-});
+};
+const {outputFiles} = await build({...shaperBuild, entryPoints: ['editor.mjs']});
+const preview = await build({...shaperBuild, entryPoints: ['preview.mjs']});
+writeFileSync(join(dist, 'preview.js'), preview.outputFiles[0].text);
 const template = readFileSync('run.html', 'utf8');
 writeFileSync(join(dist, 'run.html'), template.replace('/* bundle */', () => outputFiles[0].text));
 copyFileSync(join(dirname(hb), '../LICENSE'), join(dist, 'harfbuzzjs-LICENSE.txt'));
 copyFileSync('HarfBuzz-LICENSE.txt', join(dist, 'HarfBuzz-LICENSE.txt'));
-for (const name of ['index.html', 'standalone.html', 'cells.html']) copyFileSync(name, join(dist, name));
+for (const name of ['index.html', 'standalone.html', 'cells.html', 'playground.js']) copyFileSync(name, join(dist, name));
 const courier = await build({entryPoints: ['courier.mjs'], bundle: true, format: 'esm',
     platform: 'browser', write: false, minify: true});
 writeFileSync(join(dist, 'courier.html'),

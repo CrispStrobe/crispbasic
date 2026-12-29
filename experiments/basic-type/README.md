@@ -12,6 +12,11 @@ Type a program, apply the font and see its output. The font uses
 no Moonotype code, font outlines or runtime. The earlier
 [Moonotype adaptation](../font/README.md) remains available separately.
 
+On the hosted playground, WebKit uses HarfBuzz in a background worker to
+shape the same TTF and draws its glyph outlines as SVG. It prepares the
+four examples once per page visit. Edits take priority over pending examples.
+Other browsers and the offline playground use native font layout.
+
 To run the demo offline, unzip the kit and open `index.html` in Chromium.
 The kit includes one font in two formats, a worksheet and a command for
 multiline programs. Install the TTF. The web pages load the WOFF2 automatically.

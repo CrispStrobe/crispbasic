@@ -37,6 +37,9 @@ if __name__ == "__main__":
             dest = site / path.relative_to(dist)
             dest.parent.mkdir(parents=True, exist_ok=True)
             copyfile(path, dest)
+        # The WebKit preview module fetches the TTF over HTTP only.
+        for name in ('preview.js', 'playground.js'):
+            copyfile(dist / name, site / name)
         copyfile(archive, site / archive.name)
         (site / '.nojekyll').touch()
         index = site / 'index.html'
