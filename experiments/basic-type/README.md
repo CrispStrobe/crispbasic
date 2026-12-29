@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.611) has SHA-256
-`642d8a2da7c6319ce06b432cb3b0cabcc612420abe936b84f1b6f2393b25b99c`.
+The audited TTF (1.620) has SHA-256
+`3e30fb890f66278f4e5e1419622a0a5fc70c064e83c1f10a199440261469dd91`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 83 standalone outputs matched in both tests.
+disabled. All 84 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 83 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 84 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,23 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 8 cases need more compiler or font
+are multiple samples. The remaining 7 cases need more compiler or font
 support for standalone execution.
+
+The [message demo](https://crispbasic-font.vercel.app/run.html#dispatch)
+uses a two-dimensional string table. Change `!Check lights` to
+`?Check lights` and press **Run** to switch the punctuation. **Copy for
+font** exports the selector, the match keys and every alternative.
+The font compares the keys in order and prints the first matching
+`WHEN` branch or the `OTHERWISE` fallback.
+
+The [table compiler](text-table.mjs) accepts a read-only table of up to
+128 printable ASCII strings and one procedure containing a string
+`CASE`. It expands bounded forward and backward loops, resolves table
+references, string slices and simple conditions, and sends up to 12,000
+instruction and text characters to the font. This path handles the
+41-line cumulative verse example. The extra rows use vertical positioning
+to keep the glyph outlines within TrueType coordinate limits.
 
 Version 1.611 restores the instruction addresses used before 1.610.
 If you exported packed WIDE programs using 1.610, use **Copy for font**
@@ -266,7 +281,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.611 TTF used in the corpus audit ran these seven programs.
+The same 1.620 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -276,16 +291,16 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.678 / 1 | 0.744 / 3 | 0.692 / 3 |
-| FizzBuzz to 15 | 1.696 / 2 | 1.843 / 13 | 1.678 / 12 |
-| Fibonacci below 1,000 | 0.611 / 1 | 1.667 / 8 | 1.463 / 6 |
-| Primes to 20 | 1.452 / 3 | 2.720 / 24 | 2.455 / 13 |
-| Recursive factorial of 10 | 0.517 / 1 | 1.423 / 12 | 1.575 / 8 |
-| Sort five numbers | 1.012 / 1 | 2.251 / 22 | 2.040 / 13 |
-| Collatz from 27 | 0.283 / 1 | 4.944 / 36 | 2.925 / 16 |
+| Squares 1–5 | 0.272 / 1 | 0.345 / 3 | 0.349 / 3 |
+| FizzBuzz to 15 | 0.855 / 2 | 0.977 / 13 | 0.929 / 12 |
+| Fibonacci below 1,000 | 0.266 / 1 | 0.711 / 8 | 0.639 / 6 |
+| Primes to 20 | 0.736 / 3 | 1.537 / 24 | 1.392 / 13 |
+| Recursive factorial of 10 | 0.240 / 1 | 0.775 / 12 | 0.894 / 8 |
+| Sort five numbers | 0.406 / 1 | 1.150 / 22 | 1.103 / 13 |
+| Collatz from 27 | 0.127 / 1 | 2.375 / 36 | 1.382 / 16 |
 
-Timings vary with the machine and system load. Moonotype finished FizzBuzz
-0.018 ms faster in this run. All seven compiled programs also matched the expected
+Timings vary with the machine and system load. CrispBASIC Font used less
+fuel and had a lower median CPU time on all seven programs in this run. All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
@@ -363,7 +378,7 @@ needs a blank line of space below the paragraph.
 
 Each tick saves the FOR counter and limit in one lookup. All ticks share
 the lookups that remove consumed arithmetic operands. The font uses
-15,880 substitution subtable references out of a budget of 16,383.
+16,113 substitution subtable references out of a budget of 16,383.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
@@ -371,7 +386,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.611 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.620 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.
@@ -973,7 +988,7 @@ tries one standalone layout. For a faster standalone audit, add
 `--python .build/type-venv/bin/python`. This checks the single layout in
 native HarfBuzz and runs the JavaScript batching path only for programs
 that need screen replay or fail the single layout. It compares exact VDU bytes with any manifest
-expectation and checks the 144 × 32 screen. `--wasm` additionally runs every
+expectation and checks the 144 × 48 screen. `--wasm` additionally runs every
 completed font program in the bounded CrispBASIC WebAssembly interpreter, including
 programs outside the curated list. `--browser` includes that comparison and
 checks the standalone WOFF2 against reference text in offline Chromium
@@ -1102,8 +1117,9 @@ and prints `BIG` followed by a newline.
   optional `ELSE` and `ENDIF` on separate lines. Up to four levels can nest.
   Comparisons support `=`, `<>`, `<`, `>`, `<=` and `>=`. The compiler also
   accepts a numeric condition and compares it with zero.
-- Sequential output fits 144 columns and 32 visible rows. The transcript
-  can retain one final empty CRLF after row 32. In the runner, `CLS`
+- Sequential output fits 144 columns and 48 visible rows. Colour output
+  supports 32 rows. The plain text transcript
+  can retain one final empty CRLF after row 48. In the runner, `CLS`
   clears the screen and homes the cursor. Use
   `PRINT TAB(column,row);"X";` to overwrite a cell. Coordinates start at
   (0,0) in the upper left and end at (47,15). The text screen does not scroll.

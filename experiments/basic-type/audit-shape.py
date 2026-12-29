@@ -27,7 +27,8 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     horizontal = re.fullmatch(r'tabAdvance([23])_(\d+)', name)
     if pending_paper and not fg or pending_tab and not vertical:
         sys.exit('Incomplete colour cell or TAB')
-    if pos.x_offset or pos.y_offset != (-1000 * row if bg or fg else 0):
+    shift = target['rowShift'] if row >= 32 and name.startswith('R') else 0
+    if pos.x_offset or pos.y_offset != -1000 * (row if bg or fg else shift):
         sys.exit('Unexpected glyph displacement')
     if name == 'tail':
         break

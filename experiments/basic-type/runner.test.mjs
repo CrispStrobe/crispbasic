@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    dispatch: 'Studio: Check lights!\nStage: Sound ready?\nLobby: Open doors\nBooth: Start recording!\n',
     coins: '       242 combinations\n',
     palette: (' '.repeat(96) + '\n').repeat(4),
     lu: 'Lower\n1.00000, 0.00000\n0.50000, 1.00000\n\nUpper\n4.00000, 8.00000\n0.00000, -1.00000\n\n' +
@@ -100,10 +101,10 @@ test('unsupported constructs and mistakes fail with location', () => {
 test('machine state distinguishes errors from literal output', () => {
     assert.equal(run('PRINT "ERR":PRINT "LIMIT"'), 'ERR\nLIMIT\n');
     assert.equal(run('FOR I=1 TO 90\nA=I\nNEXT I\nPRINT ;A'), '90\n');
-    assert.throws(() => run('PRINT "' + 'a'.repeat(145) + '"'), /144 × 32/);
-    assert.equal(run('PRINT\n'.repeat(33)), '\n'.repeat(33));
-    assert.throws(() => run('PRINT\n'.repeat(34)), /overflow/);
-    assert.throws(() => run('PRINT\n'.repeat(32) + 'PRINT "x"'), /144 × 32/);
+    assert.throws(() => run('PRINT "' + 'a'.repeat(145) + '"'), /144 × 48/);
+    assert.equal(run('PRINT\n'.repeat(49)), '\n'.repeat(49));
+    assert.throws(() => run('PRINT\n'.repeat(50)), /overflow/);
+    assert.throws(() => run('PRINT\n'.repeat(48) + 'PRINT "x"'), /144 × 48/);
     assert.equal(run('PRINT ;8;'), '8');
     assert.equal(run('PRINT "ok":END:PRINT "later"'), 'ok\n');
     assert.equal(run('REM empty'), '');

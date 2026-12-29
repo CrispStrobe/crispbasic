@@ -365,8 +365,14 @@ def display():
     finish("numberLines",
            [f"sub line{i} paperEol' by line{min(i+1,ROWS)};" for i in range(1, ROWS+1)]
            + ["sub paperEol' by line1;"], ["@breaks", "paperEol"])
+    # Keep outline coordinates inside signed 16-bit bounds. Shift the
+    # lower rows as a group with GPOS, alongside the carriage returns.
+    shift = TARGET["rowShift"]
     for row in range(ROWS):
-        define(f"row{row}", [glyph(f"R{row}C{i}", chr(i), row) for i in PRINTABLE])
+        baseline = row if row < 32 else row - shift
+        define(f"row{row}", [glyph(f"R{row}C{i}", chr(i), baseline) for i in PRINTABLE])
+    lower = group(f"@row{row}" for row in range(32, ROWS))
+    emit(f"feature kern {{ pos {lower} <0 {-1000 * shift} 0 0>; }} kern;")
     # Each row has a distinct glyph set with a
     # shifted baseline. All intermediate ink glyphs have zero advance.
     for row in range(1, ROWS):
@@ -415,9 +421,13 @@ def build():
             raise ValueError(f"Overlapping instruction code points: {sorted(hex(i) for i in overlap)}")
         cmap.update(extension)
     display()
-    for prefix in ["blockInk", *(f"R{row}C" for row in range(ROWS))]:
+    for prefix in ["blockInk", *(f"R{row}C" for row in range(32))]:
         name = prefix + str(ord("£"))
         extra[name] = glyphs.pop(name)
+    # Append extended rows after all glyphs from 1.611.
+    for row in range(32, ROWS):
+        for name in [f"line{row + 1}", *(f"R{row}C{i}" for i in PRINTABLE)]:
+            extra[name] = glyphs.pop(name)
     # Keep packed program and suspended-state glyph IDs stable.
     glyph("readyTail")
     for extension in (collatz.generate(glyph, define, lookup, TARGET["collatzBase"], TARGET["collatzSeedMax"]),
@@ -453,7 +463,7 @@ def build():
             cmap[address] = name
         glyphs[name] = shape
     colour_map, layers = packed_display.colour(glyph, define, lookup, emit, glyphs, marks,
-                                        TARGET["colourBase"], ROWS, COLS,
+                                        TARGET["colourBase"], TARGET["colourRows"], COLS,
                                         TARGET["paletteBase"], TARGET["paperCount"])
     for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
                       packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"]),
@@ -491,9 +501,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.611
+    fb.font['head'].fontRevision = 1.620
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.611", uniqueFontIdentifier="CrispBASIC Font 1.611",
+                           version="Version 1.620", uniqueFontIdentifier="CrispBASIC Font 1.620",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

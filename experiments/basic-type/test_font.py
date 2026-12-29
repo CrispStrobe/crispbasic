@@ -57,6 +57,7 @@ class StandaloneCases:
             cell = re.fullmatch(r"R(\d+)C(\d+)", name)
             if cell:
                 self.assertEqual(int(cell[1]), row)
+                self.assertEqual(pos.y_offset, -1000 * TARGET["rowShift"] if row >= 32 else 0)
                 result += chr(int(cell[2]))
                 column += 1
                 self.assertEqual(pos.x_advance, 600)

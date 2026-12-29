@@ -39,6 +39,7 @@ import calculator from './examples/calculator.bas';
 import portions from './examples/portions.bas';
 import solve from './examples/solve.bas';
 import gcd from './examples/gcd.bas';
+import dispatch from './examples/dispatch.bas';
 import coins from './examples/coins.bas';
 import lu from './examples/lu.bas';
 import quadratic from './examples/quadratic.bas';
@@ -49,7 +50,7 @@ import palette from './examples/palette.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, dispatch, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -120,6 +121,11 @@ function showLimits(wide, machine) {
         standaloneLimit = target.rows;
         byId('limits').textContent = 'Divisibility and trial division · operands up to ' +
             target.decisionSize + ' · ' + target.rows + ' output rows';
+        return;
+    }
+    if (machine === 'text-table') {
+        standaloneLimit = target.rows;
+        byId('limits').textContent = 'Text table · CASE selection in font · 128 entries · ' + target.rows + ' rows';
         return;
     }
     if (machine === 'string-sort') {
@@ -347,6 +353,7 @@ if (location.hash === '#calculator') load('calculator.bas', calculator);
 else if (location.hash === '#portions') load('portions.bas', portions);
 else if (location.hash === '#solve') load('solve.bas', solve);
 else if (location.hash === '#gcd') load('gcd.bas', gcd);
+else if (location.hash === '#dispatch') load('dispatch.bas', dispatch);
 else if (location.hash === '#coins') load('coins.bas', coins);
 else if (location.hash === '#lu') load('lu.bas', lu);
 else if (location.hash === '#quadratic') load('quadratic.bas', quadratic);

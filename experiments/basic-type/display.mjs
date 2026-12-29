@@ -52,7 +52,7 @@ function colourText(main) {
                     row++;
                 }
             } else return false;
-            if (codes.length > 12000 || row > target.rows || (row === target.rows && column)) return false;
+            if (codes.length > 12000 || row > target.colourRows || (row === target.colourRows && column)) return false;
             lines.push(sourceLine(s));
         }
         return true;

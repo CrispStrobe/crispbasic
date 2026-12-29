@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try dispatch.bas to choose a message style with CASE. Change !Check lights
+to ?Check lights and press Run. Copy for font exports all three styles.
+
 Try coins.bas to count combinations of 1, 5, 10 and 25. Change
 amount%=100 to amount%=50 and run again. The count changes from 242 to 49.
 

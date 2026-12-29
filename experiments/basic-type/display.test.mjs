@@ -20,6 +20,12 @@ test('COLOUR retains independent registers across held lines and control-valued 
     assert.throws(() => compileGrid(source.replace('"C"', '1')), /vdu-colour/);
 });
 
+test('the colour row codes stop before the carriage return range', () => {
+    const source = 'MODE 8:COLOUR 128:FOR i%=1 TO 32:PRINT "A":NEXT';
+    assert.equal(text(source), 'A\n'.repeat(32));
+    assert.throws(() => compileGrid(source.replace('TO 32', 'TO 33')));
+});
+
 test('MODE 8 supplies white ink and preserves every background byte', () => {
     const source = 'MODE 8:FOR i%=128 TO 192+63:COLOUR i%:PRINT "A";:NEXT:PRINT';
     const expected = [22, 8];

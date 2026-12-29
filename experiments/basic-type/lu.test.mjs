@@ -25,11 +25,11 @@ test('LU changes the permutation and rejects singular inputs or changed algorith
         assert.throws(() => compileGrid(demo.replace(part, other)));
 });
 
-test('only an empty final CRLF may follow 32 visible rows', () => {
-    const full = 'X\r\n'.repeat(32);
-    const output = render('WIDE:' + 'PRINT "X"↵'.repeat(32) + 'PRINT');
+test('only an empty final CRLF may follow 48 visible rows', () => {
+    const full = 'X\r\n'.repeat(48);
+    const output = render('WIDE:' + 'PRINT "X"↵'.repeat(48) + 'PRINT');
     assert.equal(output, full + '\r\n');
-    assert.equal(screenText(Buffer.from(output)), 'X\n'.repeat(32) + '\n');
+    assert.equal(screenText(Buffer.from(output)), 'X\n'.repeat(48) + '\n');
     for (const suffix of ['X', '\r\nX', '\r\n\r\n'])
         assert.throws(() => screenText(Buffer.from(full + suffix)), /screen|overflow/);
 });

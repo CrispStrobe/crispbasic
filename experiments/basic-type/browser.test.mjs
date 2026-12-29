@@ -176,9 +176,10 @@ test('offline Run returns copyable text and clears stale results', async t => {
 test('standalone layout runs edited source with JavaScript disabled', async t => {
     const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
     t.after(() => browser.close());
-    const page = await browser.newPage({offline: true, javaScriptEnabled: false, viewport: {width: 1280, height: 1100}});
+    const page = await browser.newPage({offline: true, javaScriptEnabled: false, viewport: {width: 1280, height: 1500}});
     await page.goto(new URL('../../.build/basic-type/standalone.html', import.meta.url).href);
     const screen = page.locator('pre');
+    await page.evaluate(() => document.fonts.ready);
     const first = await screen.screenshot();
     const source = (await screen.textContent()).replace('TO 4', 'TO 6');
     await screen.click();
@@ -188,6 +189,7 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     assert.equal(await screen.textContent(), source);
     const calculations = [];
     for (const [program, expected] of [
+        ['FOR I=1 TO 48:PRINT ;I:NEXT I', Array.from({length: 48}, (_, i) => i + 1).join('\n')],
         ['FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S', '45'],
         ['FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S', '45'],
         ['A=255:B=7:PRINT ;A DIV B;",";A MOD B', '36,3'],
