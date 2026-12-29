@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import {formatFields, printItems} from './print.mjs';
+import {matches, variable, num, binary, add, sub, assign, loop, branch, sequence} from './patterns.mjs';
 import target from './target.json' with {type: 'json'};
 
 const limit = 9999999;
@@ -292,8 +293,115 @@ function vectorProducts(parsed) {
     return out.result();
 }
 
+// A fixed integer coefficient matrix determines a sequence of row operations.
+// Keep each column, including every right-hand side, in live WIDE cells.
+function rowReduction(parsed) {
+    const [dim, initial, call, display, end, ...extra] = real(parsed.main);
+    check(!extra.length && end?.kind === 'end' && call?.kind === 'procedure' && display?.kind === 'for'
+        && parsed.parser.definitions.length === 1 && initial?.kind === 'array-assign');
+    const matrix = ref(initial.variable), shape = dim?.variables?.[0]?.indices;
+    const rows = integer(shape?.[0]) + 1, cols = integer(shape?.[1]) + 1;
+    const row = scalar(display.variable), col = scalar(real(display.body)[0]?.variable);
+    check(numeric(matrix) && !matrix.endsWith('%') && rows >= 2 && cols >= rows && rows * cols <= 16
+        && initial.values.length === rows * cols && numeric(row) && numeric(col) && row !== col);
+    const whole = name => ({kind: 'variable', name, indices: []});
+    const at = (name, ...indices) => ({kind: 'variable', name, indices});
+    const zero = num(0), one = num(1), r = variable(row), c = variable(col);
+    check(matches(dim, {kind: 'dim', variables: [at(matrix, num(rows - 1), num(cols - 1))]})
+        && matches(call.args, [{kind: 'array-ref', name: matrix, indices: []}])
+        && matches(display, loop(r, zero, num(rows - 1), [
+            loop(c, zero, num(cols - 1), [{kind: 'print', items: [
+                {kind: 'value', value: at(matrix, r, c)}, {kind: 'semicolon'}]}]),
+            {kind: 'print', items: []},
+        ])));
+    const [def] = parsed.parser.definitions, m = ref(def.params[0]);
+    const body = real(def.body), names = body[0]?.variables?.map(scalar) ?? [];
+    check(def.name === call.name && def.params.length === 1 && !def.params[0].returnParameter
+        && numeric(m) && !m.endsWith('%') && names.length === 7 && names.every(numeric)
+        && !names[6].endsWith('%') && new Set([...names, m]).size === 8);
+    const [lead, height, width, i, j, pivot, value] = names.map(variable);
+    const cell = (x, y) => at(m, x, y);
+    const size = axis => add({kind: 'array-query', variable: whole(m), axis: num(axis)}, one);
+    const across = statement => loop(j, zero, sub(width, one), [statement]);
+    const stop = {kind: 'exit', loop: 'for', variable: null};
+    const equal = (a, b) => binary('=', a, b), different = (a, b) => binary('<>', a, b);
+    check(matches(body, [
+        {kind: 'local', variables: names.map(variable)}, assign(height, size(1)), assign(width, size(2)),
+        loop(pivot, zero, sub(height, one), [
+            branch(binary('>=', lead, width), [stop]), assign(i, pivot),
+            {kind: 'while', condition: equal(cell(i, lead), zero), body: sequence(
+                assign(i, one, '+='), branch(equal(i, height), [
+                    assign(i, pivot), assign(lead, one, '+='), branch(equal(lead, width), [stop]),
+                ]))},
+            across({kind: 'swap', left: cell(i, j), right: cell(pivot, j)}),
+            assign(value, cell(pivot, lead)),
+            branch(different(value, zero), [across(assign(cell(pivot, j), value, '/='))]),
+            loop(i, zero, sub(height, one), [branch(different(i, pivot), [
+                assign(value, cell(i, lead)), across(assign(cell(i, j), binary('*', cell(pivot, j), value), '-=')),
+            ])]),
+            assign(lead, one, '+='),
+        ]),
+    ]));
+
+    const out = writer(), line = call.t.line;
+    const cells = initial.values.map((node, id) => {
+        const value = integer(node), slot = cellName(id);
+        check(value !== undefined && !Object.is(value, -0));
+        out.emit('A=' + value, initial.t.line);
+        out.emit(slot + '=A', initial.t.line);
+        return {slot, value};
+    });
+    const table = Array.from({length: rows}, (_, k) => cells.slice(k * cols, (k + 1) * cols));
+    for (let k = 0; k < rows; k++) {
+        const next = table.findIndex((a, index) => index >= k && a[k].value !== 0);
+        check(next >= 0);
+        [table[k], table[next]] = [table[next], table[k]];
+        const divisor = table[k][k].value;
+        check(Math.abs(divisor) === 1);
+        if (divisor < 0) for (const x of table[k]) {
+            out.emit('A=0', line);
+            out.emit('A=A-' + x.slot, line);
+            out.emit(x.slot + '=A', line);
+            x.value = -x.value;
+        }
+        for (const other of table) {
+            if (other === table[k]) continue;
+            const factor = other[k].value;
+            for (const [j, x] of other.entries()) {
+                const y = table[k][j];
+                // Track bounds and IEEE signed zero for BASIC's numeric fields.
+                x.value -= factor * y.value;
+                check(Math.abs(x.value) <= limit);
+                if (!factor) continue;
+                out.emit('A=' + x.slot, line);
+                check(Math.abs(factor) <= target.wideSteps);
+                for (let n = 0; n < Math.abs(factor); n++)
+                    out.emit((factor < 0 ? 'A=A+' : 'A=A-') + y.slot, line);
+                out.emit(x.slot + '=A', line);
+            }
+        }
+    }
+    for (const values of table) {
+        for (const x of values) {
+            out.emit('A=' + x.slot, display.t.line);
+            // WIDE integers have no signed zero. Guard the minus sign so
+            // editing an exported operand can still display a nonzero result.
+            if (Object.is(x.value, -0)) {
+                out.emit('IF A=0 THEN', display.t.line);
+                out.emit('PRINT "        -";', display.t.line, 9);
+                out.emit('PRINT ;A;', display.t.line);
+                out.emit('ELSE', display.t.line);
+                out.emit('PRINT ,A;', display.t.line);
+                out.emit('ENDIF', display.t.line);
+            } else out.emit('PRINT ,A;', display.t.line);
+        }
+        out.emit('PRINT', display.t.line);
+    }
+    return out.result();
+}
+
 export function compileLinear(parsed, _filename) {
-    for (const lower of [matrixPowers, vectorProducts]) {
+    for (const lower of [matrixPowers, rowReduction, vectorProducts]) {
         try { return lower(parsed); }
         catch (error) { if (error !== unsupported) throw error; }
     }

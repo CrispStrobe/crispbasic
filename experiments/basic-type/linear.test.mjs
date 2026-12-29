@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {render as shape} from './test-shape.mjs';
 import test from 'node:test';
 import {parseCompilerSource} from '../../src/compiler/index.mjs';
 import {compileLinear} from './linear.mjs';
@@ -100,4 +102,23 @@ test('unverified power identities and products of two mutable vectors decline lo
     assert.equal(compile(powers.replace('destination(pos%,pos%)=1', 'destination(pos%,pos%)=2')), undefined);
     assert.equal(compile(powers.replace('destination().matrix()', 'matrix().destination()')), undefined);
     assert.equal(compile(vectors.replace('PROCbend(head(),work(),work())', 'PROCbend(work(),work(),work())')), undefined);
+});
+
+const solve = readFileSync(new URL('./examples/solve.bas', import.meta.url), 'utf8');
+test('row reduction applies the same operations to edited right-hand sides in one layout', () => {
+    const {program} = compile(solve);
+    const fields = rows => rows.map(row => row.map(n => String(n).padStart(10)).join('') + '\r\n').join('');
+    assert.equal(shape(program), fields([[1, 0, 3], ['-0', 1, 4]]));
+    assert.equal(shape(program.replace('A=18↵', 'A=19↵')), fields([[1, 0, 5], ['-0', 1, 3]]));
+    const swap = solve.replace('1,2,11, 2,3,18', '0,1,7, 1,2,17');
+    assert.equal(shape(compile(swap).program), fields([[1, 0, 3], [0, 1, 7]]));
+});
+
+test('row reduction rejects nonunit pivots, missing pivots, overflow and changed loop semantics', () => {
+    for (const [from, to] of [['1,2,11', '2,2,11'], ['2,3,18', '2,4,18'], ['11,', '9999999,'],
+        ['-=a', '+=a'], ['col%+=1', 'col%+=2'], ['/=scale', '*=scale'], ['p%<>y%', 'p%=y%'],
+        ['PRINT system(y%,x%);', 'PRINT system(x%,y%);']]) {
+        assert.ok(solve.includes(from));
+        assert.equal(compile(solve.replaceAll(from, to)), undefined);
+    }
 });

@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 73 standalone outputs matched in both tests.
+disabled. All 74 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 73 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 5 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 74 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 4 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,24 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 18 cases need more compiler or font
+are multiple samples. The remaining 17 cases need more compiler or font
 support for standalone execution.
+
+[Solve two equations](https://crispbasic-font.vercel.app/run.html#solve) uses
+the [row reduction compiler](linear.mjs) with the existing 1.590 font.
+The example represents `x + 2y = 11` and `2x + 3y = 18`. Read the answers
+in the last column. Change 18 to 19 to see the solution change from
+(3, 4) to (5, 3).
+
+For Reduced Row Echelon Form, the compiler checks the elimination routine
+and traces the integer matrix to schedule row swaps and signed additions,
+check bounds and preserve BASIC's negative zero formatting. The font
+executes those arithmetic operations on all columns in WIDE scratch cells.
+Recompile after changing coefficients because the pivot schedule can
+change. The supported matrices have at least two rows, at least as many
+columns as rows, at most 16 cells and a pivot of +1 or −1 in each
+successive column after row swaps. We compared 25 variants of the
+right-hand side against native BASIC.
 
 In 1.580, Old Russian Measure of Length uses two arithmetic instructions.
 The font divides the amount by the destination scale, then multiplies by
@@ -514,7 +530,7 @@ WIDE:A=-12500:FOR I=1 TO 10000:A=A+1:NEXT I:PRINT ;A:PRINT ;I
 | --- | --- | --- |
 | Integers | 0 to 255 | −9,999,999 to 9,999,999 |
 | Registers | Ten | Three data registers plus I and J |
-| Arithmetic | Addition, subtraction, multiplication | Addition, subtraction, literal multipliers |
+| Arithmetic | Addition, subtraction, multiplication, DIV, MOD | Addition, subtraction, literal multipliers |
 | Control flow | Nested FOR, IF, END | Two nested FOR levels, one active IF, END |
 | PRINT | Text, numbers, cursor moves | Text, numbers and semicolons |
 | Standalone step ceiling | 240 | 4,096 internal instructions |
