@@ -184,6 +184,17 @@ class FontTest(StandaloneCases, unittest.TestCase):
                 self.assertEqual(font["name"].getBestFamilyName(), "CrispBASIC Font")
                 self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Desktop")
 
+    def test_saved_instruction_addresses(self):
+        # Programs and continuations exported with 1.600 use these addresses.
+        saved = {0xF4123: "pQ65", 0xF5539: "wideResume", 0xF5638: "lit07",
+                 0xF5824: "opChar65", 0xF5AA4: "rStrC65", 0xFADB5: "pDiv",
+                 0xFADB6: "pMod", 0xFADB7: "dDiv", 0xFADB8: "dMod"}
+        with TTFont(DEST / "CrispBASICFont.ttf") as font:
+            cmap = font.getBestCmap()
+            for address, name in saved.items():
+                self.assertEqual(cmap.get(address), name)
+                self.assertEqual(TARGET["stateBase"] + font.getGlyphID(name), address)
+
     def test_shared_layout(self):
         with TTFont(DEST / "CrispBASICFont.ttf") as ttf, TTFont(DEST / "CrispBASICFont.woff2") as web:
             for tag in ("GSUB", "GPOS", "GDEF", "cmap", "hmtx"):

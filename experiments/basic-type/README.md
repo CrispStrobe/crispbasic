@@ -20,8 +20,8 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.610) has SHA-256
-`8ae05fd19e8fc1af6b49fc2f4e3a9748dff880994cd033ee8c673639c9e76471`.
+The audited TTF (1.611) has SHA-256
+`642d8a2da7c6319ce06b432cb3b0cabcc612420abe936b84f1b6f2393b25b99c`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 83 standalone outputs matched in both tests.
 
@@ -74,6 +74,10 @@ from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
 are multiple samples. The remaining 8 cases need more compiler or font
 support for standalone execution.
+
+Version 1.611 restores the instruction addresses used before 1.610.
+If you exported packed WIDE programs using 1.610, use **Copy for font**
+again with the original BASIC source in the updated editor.
 
 The [coin demo](https://crispbasic-font.vercel.app/run.html#coins) counts
 ways to make 100 with coins worth 1, 5, 10 and 25. Change `amount%=100`
@@ -262,7 +266,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.610 TTF used in the corpus audit ran these seven programs.
+The same 1.611 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -272,16 +276,16 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.350 / 1 | 0.791 / 3 | 0.762 / 3 |
-| FizzBuzz to 15 | 1.746 / 2 | 2.001 / 13 | 1.821 / 12 |
-| Fibonacci below 1,000 | 0.637 / 1 | 1.764 / 8 | 1.598 / 6 |
-| Primes to 20 | 1.499 / 3 | 2.706 / 24 | 2.563 / 13 |
-| Recursive factorial of 10 | 0.536 / 1 | 1.462 / 12 | 1.571 / 8 |
-| Sort five numbers | 0.940 / 1 | 2.374 / 22 | 2.111 / 13 |
-| Collatz from 27 | 0.290 / 1 | 5.166 / 36 | 3.025 / 16 |
+| Squares 1–5 | 0.678 / 1 | 0.744 / 3 | 0.692 / 3 |
+| FizzBuzz to 15 | 1.696 / 2 | 1.843 / 13 | 1.678 / 12 |
+| Fibonacci below 1,000 | 0.611 / 1 | 1.667 / 8 | 1.463 / 6 |
+| Primes to 20 | 1.452 / 3 | 2.720 / 24 | 2.455 / 13 |
+| Recursive factorial of 10 | 0.517 / 1 | 1.423 / 12 | 1.575 / 8 |
+| Sort five numbers | 1.012 / 1 | 2.251 / 22 | 2.040 / 13 |
+| Collatz from 27 | 0.283 / 1 | 4.944 / 36 | 2.925 / 16 |
 
-Timings vary with the machine and system load. FizzBuzz had the smallest
-margin in this run. All seven compiled programs also matched the expected
+Timings vary with the machine and system load. Moonotype finished FizzBuzz
+0.018 ms faster in this run. All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
@@ -367,7 +371,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.610 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.611 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.

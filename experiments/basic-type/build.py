@@ -385,6 +385,13 @@ def build():
     division = {name: glyphs.pop(name) for name in list(glyphs)
                 if name in {"pDiv", "dDiv", "wDiv", "pMod", "dMod", "wMod"}
                 or name.startswith(("divisor", "modulus"))}
+    # Append new character glyphs after the original machine. Saved WIDE
+    # programs encode opcodes as stateBase + glyph ID, as do resumptions.
+    extra = {}
+    for prefix in ("pQ", "dQ", "wQ", "qQ", "paperQ", "sendQ", "u", "wa",
+                   "opChar", "pcChar", "straight", "curly", "rStrC", "strNew", "strRead"):
+        name = prefix + str(ord("£"))
+        extra[name] = glyphs.pop(name)
     # Reserve private-use characters for a suspended execution. Code point
     # stateBase reintroduces the output tail. Following code points encode
     # machine glyph IDs directly, preserving loop frames and queued output.
@@ -408,6 +415,9 @@ def build():
             raise ValueError(f"Overlapping instruction code points: {sorted(hex(i) for i in overlap)}")
         cmap.update(extension)
     display()
+    for prefix in ["blockInk", *(f"R{row}C" for row in range(ROWS))]:
+        name = prefix + str(ord("£"))
+        extra[name] = glyphs.pop(name)
     # Keep packed program and suspended-state glyph IDs stable.
     glyph("readyTail")
     for extension in (collatz.generate(glyph, define, lookup, TARGET["collatzBase"], TARGET["collatzSeedMax"]),
@@ -452,6 +462,12 @@ def build():
                       transforms.fourier(glyph, lookup, TARGET["fftBase"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
+    for name, shape in extra.items():
+        if name.startswith(("p", "d", "r", "q", "op")):
+            address = base + len(glyphs)
+            assert address not in cmap and address <= 0xFFFFD
+            cmap[address] = name
+        glyphs[name] = shape
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -475,9 +491,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.610
+    fb.font['head'].fontRevision = 1.611
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.610", uniqueFontIdentifier="CrispBASIC Font 1.610",
+                           version="Version 1.611", uniqueFontIdentifier="CrispBASIC Font 1.611",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
