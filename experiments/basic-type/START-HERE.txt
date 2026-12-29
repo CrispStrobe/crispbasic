@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try cholesky.bas to factor a symmetric matrix. Change the bottom-right
+entry from 29 to 38 and run again. The last row changes from 3 2 4 to 3 2 5.
+
 Try distance.bas to calculate the great-circle distance from London to
 New York. Change the radius from 6371 to 6372.8 and press Run again.
 

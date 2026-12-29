@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 78 standalone outputs matched in both tests.
+disabled. All 79 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 78 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 1 additional case | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 79 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,21 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 13 cases need more compiler or font
+are multiple samples. The remaining 12 cases need more compiler or font
 support for standalone execution.
+
+The [Cholesky demo](https://crispbasic-font.vercel.app/run.html#cholesky)
+factors a symmetric matrix into a lower triangle and its transpose.
+Change the final input from 29 to 38 to change the last diagonal from
+4 to 5. The [compiler](cholesky.mjs) recognizes both row-first and
+column-first routines. It calculates the factors to plan square-root
+divisors, elimination coefficients, loop bounds and rounding corrections.
+The font uses earlier entries in each row to perform the subtractions,
+divide exact integer results and assemble five-place decimal fields.
+This path handles selected symmetric 2×2 through 4×4 integer matrices
+with entries of magnitude up to 255. It requires positive pivots and
+supports signed integer factors or nonnegative fixed-point factors
+with magnitudes below 20. Recompile after changing the source matrix.
 
 The [great-circle demo](https://crispbasic-font.vercel.app/run.html#distance)
 uses the haversine formula. The [distance compiler](distance.mjs) also
