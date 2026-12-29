@@ -110,6 +110,7 @@ PRINT "TOTAL ";S</textarea>
   <a href="run.html#portions">Try numeric input →</a>
   <a href="run.html#solve">Solve two equations →</a>
   <a href="run.html#gcd">Find a greatest common divisor →</a>
+  <a href="run.html#mix">Mix two hex words →</a>
   <a href="run.html#q">Explore Hofstadter Q →</a>
   <a href="run.html#chart">Plot a data series →</a>
   <a href="run.html#plot">Draw a kite →</a>
@@ -131,7 +132,7 @@ PRINT "TOTAL ";S</textarea>
 <section id="download">
   <div>
     <h2>Download CrispBASIC Font</h2>
-    <p>Install version 1.670 and open the worksheet. Type <code>PRINT;9*8</code> on the empty green line to see <strong>72</strong>. For a longer program, type <code>FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S</code> in one paragraph. Select it and apply <strong>CrispBASIC Font</strong> to see <strong>45</strong>.</p>
+    <p>Install version 1.680 and open the worksheet. Type <code>PRINT;9*8</code> on the empty green line to see <strong>72</strong>. For a longer program, type <code>FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S</code> in one paragraph. Select it and apply <strong>CrispBASIC Font</strong> to see <strong>45</strong>.</p>
     <p>For multiline programs on macOS, select the code in your document and open <strong>Run-Selection.command</strong> from the offline kit. The local interpreter opens the output in a new document. Requires Node.js 22 or later.</p>
     <div class="row links">
       <a class="action" download href="CrispBASICFont.ttf">↓ Font (.ttf)</a>
@@ -147,6 +148,11 @@ PRINT "TOTAL ";S</textarea>
     <small>Try <code>PRINT;2+3*4</code> or <code>A=8:B=5:PRINT;A*B</code>.</small>
   </div>
 </section>
+<details>
+  <summary>91 of 91 test programs run in the standalone font after compilation</summary>
+  <p>All 91 programs in the <a href="https://github.com/CrispStrobe/crispbasic/tree/main/experiments/basic-type#compatibility-snapshot">execution test set</a> matched the interpreter’s output and the reference pixels with page JavaScript off. The compiler recognizes specific program structures.</p>
+  <p>Try <a href="run.html#mix">mix.bas</a>. Change the offset to <code>&amp;00000002</code>, press Run and choose Copy for font. Paste into the <a href="standalone.html">standalone screen</a> and press Tab. Only the first hex word changes.</p>
+</details>
 <details>
   <summary>What does the font actually run?</summary>
   <p>The editor above replaces line breaks with ↵ and passes that single line to the font. Its substitution rules implement registers, arithmetic, loops, comparisons and printing. Use unsigned integers up to 255. Long programs can reach the font or browser’s limits.</p>
