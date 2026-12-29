@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.640) has SHA-256
-`542213b115532346232daf9fc59b634679743e99eb3a7ddb018eb80a7a1f9b73`.
+The audited TTF (1.650) has SHA-256
+`ae4c316e76d80f563dd89b3d4becb232af2b15f668871cee62c4255dc5e1fffe`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 87 standalone outputs matched in both tests.
+disabled. All 88 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 87 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 88 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,7 +72,7 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 4 cases need more compiler or font
+are multiple samples. The remaining 3 cases need more compiler or font
 support for standalone execution.
 
 The [message demo](https://crispbasic-font.vercel.app/run.html#dispatch)
@@ -281,29 +281,55 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.640 TTF used in the corpus audit ran these seven programs.
+The same 1.650 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
-answers before timing 81 interleaved runs per font with instrumented
+answers before timing 405 interleaved runs per font with instrumented
 HarfBuzz 15.1.0. CrispBASIC starts from compiled instructions. The other
 fonts start from their benchmark source strings. These measurements
 exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.546 / 1 | 0.621 / 3 | 0.592 / 3 |
-| FizzBuzz to 15 | 1.285 / 3 | 1.503 / 13 | 1.359 / 12 |
-| Fibonacci below 1,000 | 0.524 / 1 | 1.370 / 8 | 1.254 / 6 |
-| Primes to 20 | 1.213 / 3 | 2.258 / 24 | 2.141 / 13 |
-| Recursive factorial of 10 | 0.407 / 1 | 1.259 / 12 | 1.406 / 8 |
-| Sort five numbers | 0.808 / 1 | 2.046 / 22 | 1.788 / 13 |
-| Collatz from 27 | 0.248 / 1 | 4.025 / 36 | 2.552 / 16 |
+| Squares 1–5 | 0.703 / 1 | 0.802 / 3 | 0.790 / 3 |
+| FizzBuzz to 15 | 1.701 / 3 | 1.929 / 13 | 1.784 / 12 |
+| Fibonacci below 1,000 | 0.640 / 1 | 1.679 / 8 | 1.505 / 6 |
+| Primes to 20 | 1.383 / 3 | 2.775 / 24 | 2.566 / 13 |
+| Recursive factorial of 10 | 0.551 / 1 | 1.547 / 12 | 1.688 / 8 |
+| Sort five numbers | 1.001 / 1 | 2.289 / 22 | 2.069 / 13 |
+| Collatz from 27 | 0.313 / 1 | 5.039 / 36 | 2.988 / 16 |
 
 Timings vary with the machine and system load. CrispBASIC Font used less
-fuel and had a lower median CPU time on all seven programs in this run. All seven compiled programs also matched the expected
+fuel and had a lower median CPU time on all seven programs in this run.
+An initial 81-run check put Moonotype ahead on FizzBuzz by 0.024 ms.
+All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
+
+[Draw a kite](https://crispbasic-font.vercel.app/run.html#plot) or open
+**plot.bas** offline. Change line 80 from `PLOT 21,700,300` to
+`PLOT 5,700,300` to turn the dotted spine into a solid line. Press
+**Run**, then **Copy for font**. Paste into the standalone screen and
+press Tab. **VDU** saves the original graphics commands for replay.
+
+The [compiler](plot.mjs) accepts `CLS` followed by absolute `PLOT k,x,y`
+or `VDU 25,k,x;y;` commands with even literal coordinates from (0,0) to
+(1278,1022). Use 4, 20 or 68 to move, 5 or 6 for solid lines, 21 or 22
+for dotted lines and 69 or 70 for points. The second drawing code in
+each pair inverts the pixel. Inversion requires disjoint bounding boxes
+or boxes meeting at a shared endpoint. Solid lines support reduced
+integer steps up to 24 pixels per axis. Dotted lines run horizontally,
+vertically or diagonally at 45 degrees for an even number of pixels.
+The compiler allows 4,096 encoded instructions and operands in total.
+
+The compiler splits lines at lattice points and tracks shared endpoints.
+The [font](plot.py) combines four coordinate fields, places reusable
+stroke outlines and switches shared vertices to black when instructed.
+The byte check reads placed command glyphs. A separate browser check
+compares the drawing against an integer line renderer fed by the
+interpreter's VDU bytes. This tests the editor's graphics convention,
+including alternating dots, against the exported font.
 
 [Draw linked rings](https://crispbasic-font.vercel.app/run.html#orbits)
 or choose **orbits.bas** in the offline editor. Change the first radius
@@ -430,7 +456,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.640 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.650 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.

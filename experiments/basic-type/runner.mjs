@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compilePlot, decodePlot} from './plot.mjs';
 import {compileBitmap} from './bitmap.mjs';
 import {compileTextTable} from './text-table.mjs';
 import {compileCoins} from './coins.mjs';
@@ -49,7 +50,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
             if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileBitmap(parsed) ?? compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compilePlot(parsed) ?? compileBitmap(parsed) ?? compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
@@ -321,8 +322,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
             if (marker < 0 && wide)
                 throw new Error(`${file}: WIDE reached the text shaper's work limit`);
             if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
-            if (mode === 'ramps' || mode === 'bitmap') {
-                const decode = mode === 'bitmap' ? decodeBitmap : decodeRamps;
+            if (mode === 'plot' || mode === 'ramps' || mode === 'bitmap') {
+                const decode = mode === 'plot' ? decodePlot : mode === 'bitmap' ? decodeBitmap : decodeRamps;
                 const bytes = decode(glyphs.slice(0, marker));
                 onColour?.(bytes);
                 return vdu ? bytes : emitGrid ? program : '';

@@ -51,15 +51,20 @@ export function displayVDU(bytes, canvas) {
         ctx.fillStyle = ctx.strokeStyle = (op & 3) === 3 ? '#000' : (pen ?? '#fff');
         ctx.globalCompositeOperation = (op & 3) === 2 ? 'difference' : 'source-over';
         switch (op & ~7) {
-        case 0: case 8: case 16: case 24:
-            if (ax === bx && ay === by) ctx.fillRect(ax, ay, 1, 1);
-            else {
-                ctx.beginPath();
-                ctx.moveTo(ax + 0.5, ay + 0.5);
-                ctx.lineTo(bx + 0.5, by + 0.5);
-                ctx.stroke();
+        case 0: case 8: case 16: case 24: {
+            const dx = Math.abs(bx - ax), dy = Math.abs(by - ay);
+            const length = Math.max(dx, dy);
+            let px = ax, py = ay, error = length / 2;
+            for (let i = 0; i <= length; i++) {
+                if (!(op & 8 && i === length) && !(op & 16 && i % 2))
+                    ctx.fillRect(px, py, 1, 1);
+                error -= Math.min(dx, dy);
+                if (dx >= dy || error < 0) px += Math.sign(bx - ax);
+                if (dy > dx || error < 0) py += Math.sign(by - ay);
+                if (error < 0) error += length;
             }
             break;
+        }
         case 64: ctx.fillRect(bx, by, 1, 1); break;
         case 96:
             // RECTANGLE FILL supplies a relative width and height in graphics units.

@@ -55,6 +55,10 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try plot.bas to draw a kite. In line 80 change PLOT 21 to PLOT 5
+and press Run to give the kite a solid spine. Choose Copy for font,
+paste into standalone.html and press Tab to see the drawing.
+
 Try orbits.bas to draw three rings. Change the first radius from 49 to 32
 and press Run. Copy for font exports the drawing for the standalone screen.
 Use the VDU button to save all the plotted points.

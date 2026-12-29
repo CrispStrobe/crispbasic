@@ -502,3 +502,23 @@ test('bitmap origin, ink and radius stay live after exporting the program', asyn
     await verifyLayout(cases);
     for (const {row} of cases) assert.equal(row.pixelsMatch, true);
 });
+
+test('PLOT places edited points, flips shared vertices and draws segmented lines', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const point = 'CLS:PLOT 69,62,20:END';
+    const changed = [...compileGrid(point).program];
+    changed[1] = String.fromCodePoint(changed[1].codePointAt(0) - 1);
+    const cases = [point, point.replace('62', '60'),
+        'CLS:PLOT 70,0,0:PLOT 6,60,88:PLOT 22,160,188:PLOT 70,160,188:END',
+        'CLS:PLOT 4,1278,1022:PLOT 5,1234,992:PLOT 21,1234,0:END',
+        readFileSync(new URL('./examples/plot.bas', import.meta.url), 'utf8')
+    ].map((input, i) => ({
+        row: {}, program: i === 1 ? changed.join('') : compileGrid(input).program,
+        graphics: execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input})
+    }));
+    await verifyLayout(cases);
+    for (const [i, {row}] of cases.entries()) assert.equal(row.pixelsMatch, true, 'PLOT case ' + i);
+});

@@ -15,10 +15,39 @@ hb.shape(font, buffer)
 data = bytearray()
 row = column = 0
 ink = paper = None
-pending_paper = pending_tab = ramps = bitmap = False
+pending_paper = pending_tab = ramps = bitmap = plot = False
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
     if name == 'erased' and pos.x_advance == 0:
+        continue
+    if name == 'plotMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
+        plot = True
+        data.append(12)
+        continue
+    if plot and name != 'tail':
+        if pos.x_advance:
+            sys.exit('Invalid PLOT advance')
+        tile = re.fullmatch(r'plotTile(\d+)', name)
+        if tile:
+            i = int(tile[1])
+            if (pos.x_offset, pos.y_offset) != (8000 * (i % 4), -6400 * (i // 4)):
+                sys.exit('Misplaced PLOT tile')
+            continue
+        if re.fullmatch(r'plotField[0-3]V\d+', name) and not (pos.x_offset or pos.y_offset):
+            continue
+        x, y = pos.x_offset, pos.y_offset + 25550
+        if name.startswith('plotStroke'):
+            x += 1200
+        if x % 50 or y % 50 or not (0 <= x < 32000 and 0 <= y < 25600):
+            sys.exit('Invalid PLOT location')
+        if re.fullmatch(r'plotStroke\d+|plotOp80(Black)?', name):
+            continue
+        op = re.fullmatch(r'plotOp(4|5|6|20|21|22|68|69|70)(Black)?', name)
+        if not op:
+            sys.exit('Invalid PLOT glyph')
+        data.extend((25, int(op[1])))
+        data.extend((x // 25).to_bytes(2, 'little'))
+        data.extend((y // 25).to_bytes(2, 'little'))
         continue
     if name == 'bitmapMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
         bitmap = True

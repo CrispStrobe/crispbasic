@@ -177,3 +177,14 @@ test('line segments preserve both endpoints, ties and all four canvas edges', {s
         assert.deepEqual(Buffer.from(run(input)), expected);
     }
 });
+
+test('absolute PLOT and VDU 25 preserve moves, inversions and screen edges', () => {
+    const source = 'CLS:VDU 25,04,1278;1022;:PLOT 6,1234,992:PLOT 70,1234,992:END';
+    assert.equal(compileGrid(source).mode, 'plot');
+    assert.deepEqual([...run(source)], [12, 25, 4, 254, 4, 254, 3,
+        25, 6, 210, 4, 224, 3, 25, 70, 210, 4, 224, 3]);
+    for (const bad of ['PLOT 69,1280,0', 'PLOT 70,2,1024', 'PLOT 5,1,2',
+        'PLOT 1,0,0', 'PLOT 5,50,2', 'PLOT 22,6,6', 'PLOT 21,12,8',
+        'PLOT 5,12,12:PLOT 70,6,6', 'VDU 25,04,10,12;', 'PLOT 69,X,0'])
+        assert.throws(() => compileGrid('CLS:' + bad + ':END'), bad);
+});

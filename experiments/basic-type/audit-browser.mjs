@@ -35,9 +35,19 @@ export async function verifyLayout(cases) {
         // Replay the interpreter's VDU commands independently of font glyphs.
         // Compare the entire drawing with CSS rectangles in the same position.
         async function referenceGraphics(bytes) {
-            const rectangles = [];
+            const rectangles = [], lit = new Set();
             const context = {
-                fillRect(x, y, w, h) { rectangles.push([this.fillStyle, x, y, w, h]); },
+                fillRect(x, y, w, h) {
+                    let colour = this.fillStyle;
+                    if (w === 1 && h === 1) {
+                        const key = x + ',' + y;
+                        if (this.globalCompositeOperation === 'difference')
+                            colour = lit.has(key) ? '#000' : '#fff';
+                        if (colour === '#fff') lit.add(key);
+                        else lit.delete(key);
+                    }
+                    rectangles.push([colour, x, y, w, h]);
+                },
             };
             const canvas = {getContext: () => context};
             const view = displayVDU(bytes, canvas);
