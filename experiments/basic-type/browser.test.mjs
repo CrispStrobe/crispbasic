@@ -480,3 +480,25 @@ test('standalone colour font paints all four bands and follows edits to exported
     await verifyLayout(cases);
     for (const {row} of cases) assert.equal(row.pixelsMatch, true);
 });
+
+test('bitmap origin, ink and radius stay live after exporting the program', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/orbits.bas', import.meta.url), 'utf8');
+    const {program} = compileGrid(source);
+    const changed = [...program];
+    // Shift the first centre right one pixel, change blue to red and
+    // reduce its radius. Leave the other rings and all padding untouched.
+    for (const [index, delta] of [[1, 1], [5, -3], [6, -17]])
+        changed[index] = String.fromCodePoint(changed[index].codePointAt(0) + delta);
+    const variant = source.replace('69,118,49,0,0,255', '70,118,32,255,0,0');
+    const cases = [source, variant].map((input, i) => ({
+        row: {}, program: i ? changed.join('') : program,
+        graphics: execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input})
+    }));
+    assert.notDeepEqual(cases[0].graphics, cases[1].graphics);
+    await verifyLayout(cases);
+    for (const {row} of cases) assert.equal(row.pixelsMatch, true);
+});

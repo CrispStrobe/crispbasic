@@ -55,6 +55,10 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try orbits.bas to draw three rings. Change the first radius from 49 to 32
+and press Run. Copy for font exports the drawing for the standalone screen.
+Use the VDU button to save all the plotted points.
+
 Open standalone.html#ramps to see four greyscale bands drawn by the font.
 In ramps.bas, change band%+1 to band%+2 to double the number of bars.
 Copy for font exports a ten-character drawing. The VDU download saves

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileBitmap} from './bitmap.mjs';
 import {compileTextTable} from './text-table.mjs';
 import {compileCoins} from './coins.mjs';
 import {compileLU} from './lu.mjs';
@@ -48,7 +49,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
             if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileBitmap(parsed) ?? compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
@@ -280,8 +281,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
         // Preflight a font export using the same single rlig run as a
         // standalone renderer, independent of the runner's batch size.
         hb.shape(font, buffer, emitGrid ? [] : features);
-        return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance, yOffset}) =>
-            ({id: codepoint, name: font.glyphName(codepoint), xAdvance, yOffset}));
+        return buffer.getGlyphInfosAndPositions().map(({codepoint, xAdvance, xOffset, yOffset}) =>
+            ({id: codepoint, name: font.glyphName(codepoint), xAdvance, xOffset, yOffset}));
     }
 
     // Each next() runs exactly one shaping pass. Yield between passes so
@@ -320,8 +321,9 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
             if (marker < 0 && wide)
                 throw new Error(`${file}: WIDE reached the text shaper's work limit`);
             if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
-            if (mode === 'ramps') {
-                const bytes = decodeRamps(glyphs.slice(0, marker));
+            if (mode === 'ramps' || mode === 'bitmap') {
+                const decode = mode === 'bitmap' ? decodeBitmap : decodeRamps;
+                const bytes = decode(glyphs.slice(0, marker));
                 onColour?.(bytes);
                 return vdu ? bytes : emitGrid ? program : '';
             }
@@ -358,6 +360,30 @@ export function createRunner(bytes, options) {
         do result = session.next(); while (!result.done);
         return result.value;
     };
+}
+
+// Only positioning data determines the plotted coordinates. Preserve
+// repeated pixels because each call has its own palette and drawing bytes.
+function decodeBitmap(glyphs) {
+    const bytes = [23, 22, 200, 0, 200, 0, 8, 16, 16, 128];
+    if (glyphs[0]?.name !== 'bitmapMode') throw Error('Missing bitmap canvas');
+    for (const {name, xOffset, yOffset, xAdvance} of glyphs) {
+        if (xAdvance) throw Error('Unexpected bitmap advance');
+        const ink = /^bitmapInk([0-7])$/.exec(name);
+        if (!ink) {
+            if (xOffset || yOffset || !/^bitmap(Mode|Pen[0-7]|(Field|Seed)[0-3]V\d+|[XY]\d+)$/.test(name))
+                throw Error('Invalid bitmap instruction');
+            continue;
+        }
+        const x = xOffset / 25, y = 398 + yOffset / 25;
+        if (x < 0 || y < 0 || x > 398 || y > 398 || x % 2 || y % 2)
+            throw Error('Pixel outside the bitmap');
+        const rgb = [1, 2, 4].map(bit => +ink[1] & bit ? 255 : 0);
+        const point = [x & 255, x >> 8, y & 255, y >> 8];
+        bytes.push(19, 1, 16, ...rgb, 18, 0, 1, 25, 4, ...point, 25, 5, ...point);
+    }
+    if (bytes.length === 10) throw Error('No bitmap pixels');
+    return Uint8Array.from(bytes);
 }
 
 // Read the actual rectangle colours and advances chosen by OpenType.

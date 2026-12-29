@@ -103,11 +103,12 @@ for (const path of candidates) {
     if (row.stage === 'completed') {
         if (wasm) await compare(row, source, entry);
         try {
-            if (row.mode !== 'ramps') screenText(Buffer.from(row.output, 'base64'));
+            const graphics = row.mode === 'ramps' || row.mode === 'bitmap';
+            if (!graphics) screenText(Buffer.from(row.output, 'base64'));
             row.screen = true;
             if (browser && row.standalone && row.reference.match) {
                 const expected = Buffer.from(row.reference.output, 'base64');
-                if (row.mode === 'ramps') layouts.push({row, program, graphics: expected});
+                if (graphics) layouts.push({row, program, graphics: expected});
                 else layouts.push({row, program, text: screenText(expected), colours: mode === 'colour' ? expected : undefined});
             }
         }
@@ -138,7 +139,7 @@ function stats(rows) {
 const summary = {all: stats(results), curated: stats(results.filter(r => r.curated))};
 const reasons = tally(results.filter(r => r.reason), 'reason');
 const compiler = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: import.meta.dirname, encoding: 'utf8'}).trim();
-const sources = Object.fromEntries(['runner.mjs', 'text-table.mjs', 'coins.mjs', 'lu.mjs', 'quadratic.mjs', 'cholesky.mjs', 'distance.mjs', 'clock.mjs', 'rpn.mjs', 'input.mjs', 'transforms.mjs', 'display.mjs', 'patterns.mjs', 'console.mjs', 'linear.mjs', 'recurrences.mjs', 'sequences.mjs',
+const sources = Object.fromEntries(['runner.mjs', 'bitmap.mjs', 'text-table.mjs', 'coins.mjs', 'lu.mjs', 'quadratic.mjs', 'cholesky.mjs', 'distance.mjs', 'clock.mjs', 'rpn.mjs', 'input.mjs', 'transforms.mjs', 'display.mjs', 'patterns.mjs', 'console.mjs', 'linear.mjs', 'recurrences.mjs', 'sequences.mjs',
     'sets.mjs', 'membership.mjs', 'power.mjs', 'tokens.mjs',
     'indexed-search.mjs', 'exchange.mjs', 'vector.mjs', 'switches.mjs', 'compare-lists.mjs', 'scans.mjs', 'ranks.mjs', 'audit-shape.py', 'wide.mjs', 'lower.mjs', 'inline.mjs', 'strings.mjs', 'print.mjs', 'fixed-fields.mjs', 'boolean-fields.mjs', 'search.mjs', 'specialize.mjs', 'numeric-format.mjs', 'prepare.mjs', 'target.json', 'audit.mjs', 'audit-browser.mjs',
     '../../src/compiler/index.mjs'].map(file => [file, hash(readFileSync(new URL(file, import.meta.url)))]));

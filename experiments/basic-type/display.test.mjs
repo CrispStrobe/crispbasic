@@ -129,3 +129,51 @@ test('greyscale rows export counts and directions, with exact VDU geometry', () 
         ['255-shade%', '254-shade%'], ['width%*bar%', 'width%+bar%'], ['GCOL 1', 'GCOL 2']])
         assert.throws(() => compileGrid(source.replace(part, other)));
 });
+
+test('midpoint circles reject clipping, unsupported colours and changes to symmetry', () => {
+    const source = readFileSync(new URL('./examples/orbits.bas', import.meta.url), 'utf8');
+    assert.equal(compileGrid(source).mode, 'bitmap');
+    for (const [before, after] of [['69,118', '20,118'], ['49,0,0,255', '49,0,0,125'],
+        ['v%*2', 'v%*3'], ['balance%>=0', 'balance%>0'], ['b%-u%', 'b%+u%'],
+        ['px%*2', 'px%*3'], ['w%=200', 'w%=201']])
+        assert.throws(() => compileGrid(source.replace(before, after)));
+});
+
+const bitmapCorpus = process.env.CRISP_FONT_CORPUS;
+test('bitmap procedures preserve exact repeated vertices and colour commands', {skip: !bitmapCorpus}, async () => {
+    const {join} = await import('node:path');
+    const {execFileSync} = await import('node:child_process');
+    for (const [name, before, after] of [
+        ['bitmapbresenhams_line_algorithm', 'e < 0', 'e <= 0'],
+        ['bitmapmidpoint_circle_algorithm', 'ddx% + 1', 'ddx% + 2'],
+    ]) {
+        const path = join(bitmapCorpus, 'tier2-copyleft/rosettacode-bbc-basic', name + '.bas');
+        const source = readFileSync(path, 'utf8');
+        assert.equal(compileGrid(source).mode, 'bitmap');
+        assert.deepEqual(Buffer.from(run(source)), execFileSync(process.execPath, ['bin/crispbasic.mjs', path],
+            {cwd: join(import.meta.dirname, '../..')}));
+        const mutant = source.replace(before, after);
+        assert.notEqual(mutant, source);
+        assert.throws(() => compileGrid(mutant));
+    }
+});
+
+test('line segments preserve both endpoints, ties and all four canvas edges', {skip: !bitmapCorpus}, async () => {
+    const {join} = await import('node:path');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(join(bitmapCorpus,
+        'tier2-copyleft/rosettacode-bbc-basic/bitmapbresenhams_line_algorithm.bas'), 'utf8');
+    for (const lines of [
+        [[0, 0, 199, 0], [199, 0, 199, 199], [199, 199, 0, 199], [0, 199, 0, 0]],
+        [[23, 23, 23, 23], [102, 102, 120, 111], [120, 111, 102, 102], [15, 9, 13, 5]],
+        [[19, 19, 129, 99], [132, 180, 51, 81], [22, 92, 42, 86], [23, 53, 34, 41]],
+    ]) {
+        let i = 0;
+        const input = source.replace(/PROCbresenham\(\d[^)]+\)/g,
+            () => 'PROCbresenham(' + lines[i++].join(',') + ',255,0,255)');
+        assert.equal(i, lines.length);
+        const expected = execFileSync(process.execPath, ['run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: import.meta.dirname, input});
+        assert.deepEqual(Buffer.from(run(input)), expected);
+    }
+});

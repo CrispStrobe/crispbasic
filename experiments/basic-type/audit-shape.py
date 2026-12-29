@@ -15,10 +15,32 @@ hb.shape(font, buffer)
 data = bytearray()
 row = column = 0
 ink = paper = None
-pending_paper = pending_tab = ramps = False
+pending_paper = pending_tab = ramps = bitmap = False
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
     if name == 'erased' and pos.x_advance == 0:
+        continue
+    if name == 'bitmapMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
+        bitmap = True
+        data.extend((23, 22, 200, 0, 200, 0, 8, 16, 16, 128))
+        continue
+    if bitmap and name != 'tail':
+        if pos.x_advance:
+            sys.exit('Invalid bitmap advance')
+        ink = re.fullmatch(r'bitmapInk([0-7])', name)
+        if ink:
+            px, py = pos.x_offset, pos.y_offset + 9950
+            if px % 50 or py % 50 or not (0 <= px <= 9950 and 0 <= py <= 9950):
+                sys.exit('Pixel outside 200 by 200 canvas')
+            coords = (px // 25).to_bytes(2, 'little') + (py // 25).to_bytes(2, 'little')
+            data.extend((19, 1, 16))
+            data.extend(255 if int(ink[1]) & mask else 0 for mask in (1, 2, 4))
+            data.extend((18, 0, 1, 25, 4))
+            data.extend(coords)
+            data.extend((25, 5))
+            data.extend(coords)
+        elif pos.x_offset or pos.y_offset or not re.fullmatch(r'bitmap(Pen[0-7]|(Seed|Field)[0-3]V\d+|[XY]\d+)', name):
+            sys.exit('Invalid bitmap marker')
         continue
     bg = re.fullmatch(r'bg(\d+)R(\d+)', name)
     fg = re.fullmatch(r'ink(\d+)C(\d+)', name)

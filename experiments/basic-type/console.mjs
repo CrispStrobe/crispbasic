@@ -11,7 +11,7 @@ function palette(n) {
 
 export function displayVDU(bytes, canvas) {
     let x = 0, y = 0, ink, paper, pen, penIndex, ctx, drawText = false;
-    let gx = 0, gy = 0, ox = 0, oy = 0, w = 640, h = 512;
+    let background = '#000', gx = 0, gy = 0, ox = 0, oy = 0, w = 640, h = 512;
     let rows = [], coloured = false;
     const unsupported = new Set(), custom = new Map();
     function surface() {
@@ -19,17 +19,18 @@ export function displayVDU(bytes, canvas) {
             canvas.width = w;
             canvas.height = h;
             ctx = canvas.getContext('2d', {alpha: false});
-            ctx.fillStyle = '#000';
+            ctx.fillStyle = background;
             ctx.fillRect(0, 0, w, h);
             ctx.font = '14px "CrispBASIC Font", monospace';
         }
         return ctx;
     }
-    function mode(width, height) {
+    function mode(width, height, flags = 0) {
         if (width < 1 || height < 1 || width > 2048 || height > 2048) {
             unsupported.add('screen size');
             return;
         }
+        background = flags & 128 ? '#fff' : '#000';
         w = width;
         h = height;
         ctx = undefined;
@@ -121,7 +122,7 @@ export function displayVDU(bytes, canvas) {
         case 20: ink = paper = pen = penIndex = undefined; custom.clear(); break;
         case 22: mode(640, 512); break;
         case 23:
-            if (a === 22) mode(word(b,c), word(d,e));
+            if (a === 22) mode(word(b,c), word(d,e), args[8]);
             else if (a !== 1) unsupported.add('VDU 23,' + a);
             break;
         case 25: plot(args); break;

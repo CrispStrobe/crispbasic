@@ -135,6 +135,7 @@ def palette(font, layers, colours, paper_count):
     for i in range(len(entries), paper_count):
         entries.append(((i & 7) * 36 / 255, ((i >> 3) & 7) * 36 / 255, (i >> 6) * 85 / 255, 1.0))
     entries.extend((i / 255, i / 255, i / 255, 1.0) for i in range(256))
+    entries.extend((i & 1, (i >> 1) & 1, (i >> 2) & 1, 1.0) for i in range(8))
     font['CPAL'] = buildCPAL([entries])
 
 

@@ -1,6 +1,7 @@
 """Generate a small BASIC interpreter as OpenType lookups."""
 import json
 import automaton
+import bitmap
 import collatz
 import decisions
 import packed_display
@@ -482,6 +483,9 @@ def build():
                                  TARGET["rampBase"], TARGET["paperCount"])
     assert not cmap.keys() & ramps.keys()
     cmap.update(ramps)
+    pixels = bitmap.generate(glyph, define, lookup, emit, glyphs, layers, TARGET["bitmapBase"], TARGET["paperCount"])
+    assert not cmap.keys() & pixels.keys()
+    cmap.update(pixels)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -505,9 +509,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.630
+    fb.font['head'].fontRevision = 1.640
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.630", uniqueFontIdentifier="CrispBASIC Font 1.630",
+                           version="Version 1.640", uniqueFontIdentifier="CrispBASIC Font 1.640",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
