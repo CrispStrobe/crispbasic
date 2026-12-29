@@ -20,8 +20,8 @@ const json = (...args) => {
 test('target discovery reports every admitted board without loading an interpreter', () => {
     const result = json('--list-targets');
     assert.equal(result.schemaVersion, 1);
-    assert.equal(result.targets.length, 18);
-    assert.equal(new Set(result.targets.map(target => target.id)).size, 18);
+    assert.equal(result.targets.length, 19);
+    assert.equal(new Set(result.targets.map(target => target.id)).size, 19);
     for (const target of result.targets) {
         assert.equal(target.execution, 'host-driven-logical-simulation');
         assert.equal(target.hardware, false);
@@ -34,7 +34,7 @@ test('target discovery reports every admitted board without loading an interpret
 
 const requested = [
     ['8051', 'mcu', 8], ['stc15', 'stc15_mcu', 33],
-    ['stm32', 'stm32f030', 17], ['pico', 'pi_pico', 25],
+    ['stm32', 'stm32f030', 17], ['stm32g030', 'stm32g030', 17], ['pico', 'pi_pico', 25],
     ['rp2040', 'pi_pico', 25], ['nano', 'arduino_nano', 13],
     ['8266', 'esp8266', 12], ['esp8266', 'esp8266', 12],
     ['microbit', 'microbit', 2], ['micro:bit', 'microbit', 2],

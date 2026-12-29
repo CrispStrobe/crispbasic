@@ -44,6 +44,7 @@ no source file or execution options.
 | `8051`, `stc8051` | `mcu` | Generic logical P0.0–P7.7 inventory, IDs `8 * port + bit`; this does not assert a physical 8051 package |
 | `stc15`, `stc15f2k60s2` | `stc15_mcu` | Exposed STC15 DIP-40 GPIO pads only |
 | `stm32`, `stm32-f030` | `stm32f030` | STM32F030 TSSOP-20 model: PA0–PA7, PA9, PA10 and PB1 |
+| `stm32g030` | `stm32g030` | STM32G030 logical GPIO model: PA0–PA7, PA9, PA10 and PB1 |
 | `pico`, `rp2040` | `pi_pico` | Pico profile: GP0–GP22 and GP25–GP28 |
 | `nano` | `arduino_nano` | Classic AVR Nano: D0–D13 and A0–A5; excludes A6/A7 |
 | `8266`, `esp-8266` | `esp8266` | GPIO0–GPIO5 and GPIO12–GPIO15; excludes flash pads and GPIO16 |
@@ -55,7 +56,7 @@ particular, `stm32` does not claim every STM32, `nano` does not
 select Nano RP2040 Connect, and `rp2040` does not expose every SoC pad
 or every RP2040 board.
 
-The full catalog includes all 18 admitted profiles: the targets above plus
+The full catalog includes all 19 admitted profiles: the targets above plus
 Arduino Uno/Mega, Calliope mini, Circuit Playground Express, PyBadge,
 ESP32-S040, ATtiny85, ATtiny88, ATtiny88 QFN32 and the Eater 6502 VIA model.
 Canonical underscore names and their hyphen spellings are accepted.

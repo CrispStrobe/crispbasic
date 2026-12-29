@@ -48,7 +48,7 @@ static int safe_path(char *path) {
         }
     }
 }
-static void remove_tree(const wchar_t *path) {
+static void remove_tree_once(const wchar_t *path) {
     DWORD attr=GetFileAttributesW(path);
     if (attr==INVALID_FILE_ATTRIBUTES) return;
     if (!(attr&FILE_ATTRIBUTE_DIRECTORY)) { DeleteFileW(path); return; }
@@ -61,12 +61,25 @@ static void remove_tree(const wchar_t *path) {
         if (find!=INVALID_HANDLE_VALUE) {
             do {
                 if (!wcscmp(entry.cFileName,L".") || !wcscmp(entry.cFileName,L"..")) continue;
-                if (path_join(next,path,entry.cFileName)) remove_tree(next);
+                if (path_join(next,path,entry.cFileName)) remove_tree_once(next);
             } while(FindNextFileW(find,&entry));
             FindClose(find);
         }
     }
     free(pattern);free(next);RemoveDirectoryW(path);
+}
+static void remove_tree(const wchar_t *path) {
+    // A runtime file can still be held briefly after the child exits (for
+    // example, by a scanner). Retry only within our private extraction tree.
+    for (DWORD delay=20;; delay*=2) {
+        remove_tree_once(path);
+        if (GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES) {
+            DWORD error=GetLastError();
+            if (error==ERROR_FILE_NOT_FOUND || error==ERROR_PATH_NOT_FOUND) return;
+        }
+        if (delay>320) return;
+        Sleep(delay);
+    }
 }
 static int private_directory(wchar_t *directory) {
     HANDLE token=NULL; DWORD length=0; PTOKEN_USER user=NULL; LPWSTR sid=NULL; PSECURITY_DESCRIPTOR descriptor=NULL;

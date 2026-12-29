@@ -154,7 +154,7 @@ function checkResult(result, fixture, route) {
 
 const sourceInputs = await fingerprintSources();
 const expectedFixtures = await fixtures();
-assert.equal(expectedFixtures.length, options.errorTrapping ? 68 : 44,
+assert.equal(expectedFixtures.length, options.errorTrapping ? 69 : 45,
     'all existing applications and the explicitly requested error-handler programs are required');
 let manifest;
 if (options.reuse) {
