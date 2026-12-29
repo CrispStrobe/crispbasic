@@ -55,6 +55,10 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try q.bas and change 12345 to 100000. Press Run to see term 48157
+and 49798 decreases. The font stores the recurrence operands for
+indices 1 to 100000 and adds the requested pairs during layout.
+
 Try chart.bas and change the third reading from 35 to 72. Press Run,
 choose Copy for font and paste into standalone.html. Press Tab to see
 the graph. The VDU button saves the drawing commands.

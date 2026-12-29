@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.660) has SHA-256
-`5bd6946a599da6dcbd5f9e891e3e79e2ec1cf0694f7b1dc06a18711d72e18540`.
+The audited TTF (1.670) has SHA-256
+`45160c90d7a8b5b41528a03cd2933bafca28af4a352ad138a85efc72c9c93660`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 89 standalone outputs matched in both tests.
+disabled. All 90 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 89 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 90 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,29 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 2 cases need more compiler or font
+are multiple samples. The remaining case needs more compiler or font
 support for standalone execution.
+
+[Explore Hofstadter Q](https://crispbasic-font.vercel.app/run.html#q)
+or choose **q.bas** offline. Change the last sample from 12345 to 100000.
+The term becomes 48157 and the number of decreases becomes 49798.
+**Copy for font** exports one line to paste into the standalone screen.
+
+This is a bounded implementation with cached operands. At font build
+time, [hofstadter.py](hofstadter.py) walks the recurrence up to 100,000
+and stores the two addends for each term in 32-entry pages. Counts use
+the total before the page and the additional decreases within the page.
+The [compiler](hofstadter.mjs) checks the function body, including both
+indices and the RETURN parameter. It emits page and slot addresses for
+the requested terms and count. During layout the font selects the
+operand pairs, adds decimal digits, propagates carries and removes
+leading zeros. Changing the addresses in an exported line changes the
+answers without recompilation. This avoids replaying 100,000 iterations
+on every edit. It does not provide general recursion or dynamic arrays.
+
+The example accepts a consecutive range of up to 16 terms, one to seven
+individual samples and a final count. Indices run from 1 to 100,000.
+A sample below 4 returns early and leaves the preceding count unchanged.
 
 The [message demo](https://crispbasic-font.vercel.app/run.html#dispatch)
 uses a two-dimensional string table. Change `!Check lights` to
@@ -281,7 +302,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.660 TTF used in the corpus audit ran these seven programs.
+The same 1.670 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 405 interleaved runs per font with instrumented
@@ -291,21 +312,17 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.476 / 1 | 0.570 / 3 | 0.556 / 3 |
-| FizzBuzz to 15 | 1.107 / 3 | 1.269 / 13 | 1.191 / 12 |
-| Fibonacci below 1,000 | 0.489 / 1 | 1.330 / 8 | 1.197 / 6 |
-| Primes to 20 | 1.038 / 3 | 2.095 / 24 | 1.943 / 13 |
-| Recursive factorial of 10 | 0.372 / 1 | 1.159 / 12 | 1.288 / 8 |
-| Sort five numbers | 0.725 / 1 | 1.900 / 22 | 1.717 / 13 |
-| Collatz from 27 | 0.179 / 1 | 3.645 / 36 | 2.215 / 16 |
+| Squares 1–5 | 0.428 / 1 | 0.511 / 3 | 0.508 / 3 |
+| FizzBuzz to 15 | 1.229 / 3 | 1.387 / 13 | 1.273 / 12 |
+| Fibonacci below 1,000 | 0.429 / 1 | 1.128 / 8 | 1.002 / 6 |
+| Primes to 20 | 0.932 / 3 | 1.844 / 24 | 1.747 / 13 |
+| Recursive factorial of 10 | 0.325 / 1 | 0.982 / 12 | 1.074 / 8 |
+| Sort five numbers | 0.612 / 1 | 1.695 / 22 | 1.547 / 13 |
+| Collatz from 27 | 0.202 / 1 | 3.788 / 36 | 2.241 / 16 |
 
 Timings vary with the machine and system load. CrispBASIC Font used less
 fuel and had a lower median CPU time on all seven programs in this run.
-The table shows the run after the regression suite finished. During an
-earlier measurement with tests running concurrently, CrispBASIC led on
-fuel for all seven programs and on time for five. Moonotype was faster
-on squares by 0.023 ms and FizzBuzz by 0.050 ms. Ferristype was faster
-on squares by 0.009 ms.
+The table shows the run after the regression suite finished.
 All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
@@ -481,7 +498,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.660 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.670 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.

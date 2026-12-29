@@ -543,3 +543,27 @@ test('chart heights stay live after export and grid spacing follows the axis loo
     await verifyLayout(cases);
     for (const {row} of cases) assert.equal(row.pixelsMatch, true);
 });
+
+test('Hofstadter Q changes term and decrease count from encoded index operands alone', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {default: target} = await import('./target.json', {with: {type: 'json'}});
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/q.bas', import.meta.url), 'utf8');
+    const {program} = compileGrid(source);
+    const changed = [...program].map(c => c.codePointAt(0));
+    const base = target.hofstadterBase;
+    const slots = changed.flatMap((v, i) => v >= base && v < base + 32 ? [i] : []);
+    for (const index of slots.slice(-2)) {
+        changed[index] = base + 31;
+        changed[index + 1] += Math.floor(99999/32) - Math.floor(12344/32);
+    }
+    const cases = [source, source.replace('12345', '100000')].map((input, i) => ({
+        row: {}, program: i ? String.fromCodePoint(...changed) : program,
+        text: execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input, encoding: 'utf8'})
+    }));
+    assert.notEqual(cases[0].text, cases[1].text);
+    await verifyLayout(cases);
+    for (const {row} of cases) assert.equal(row.pixelsMatch, true);
+});

@@ -38,6 +38,8 @@
   "deviationMaxCount": 8,
   "deviationMaxValue": 9,
   "bitmapBase": 1053184,
+  "hofstadterBase": 1073152,
+  "hofstadterLimit": 100000,
   "chartBase": 1064960,
   "plotBase": 1056768,
   "rampBase": 1052928,

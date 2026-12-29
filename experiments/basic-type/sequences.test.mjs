@@ -762,3 +762,37 @@ NEXT
         '[-1, -2, 0, -1, -1] => []\r\n');
     assert.equal(compile(source.replace('IF sum%>m%', 'IF sum%>=m%')), undefined);
 });
+
+test('Hofstadter Q selects live indices and adds return counts across page boundaries', async () => {
+    const {readFileSync} = await import('node:fs');
+    const {compileGrid} = await import('./runner.mjs');
+    const source = readFileSync(new URL('./examples/q.bas', import.meta.url), 'utf8');
+    const {program, mode} = compileGrid(source);
+    assert.equal(mode, 'hofstadter');
+    const base = target.hofstadterBase;
+    const tokens = [...program].map(c => c.codePointAt(0));
+    const slots = tokens.flatMap((v, i) => v >= base && v < base + 32 ? [i] : []);
+    assert.equal(slots.length, 15);
+    const q = [0, 1, 1], drops = [0, 0, 0];
+    for (let k = 3; k <= target.hofstadterLimit; k++) {
+        q[k] = q[k-q[k-1]] + q[k-q[k-2]];
+        drops[k] = drops[k-1] + Number(q[k] < q[k-1]);
+    }
+    for (const k of [1, 2, 3, 10, 31, 32, 33, 6090, 6091, 12345, 65432, 99999, 100000]) {
+        for (const [j, pos] of slots.slice(-2).entries()) {
+            tokens[pos] = base + (k-1) % 32;
+            tokens[pos+1] = base + 32 + Math.floor((k-1)/32) + j * 3125;
+        }
+        assert.ok(render(String.fromCodePoint(...tokens)).endsWith(
+            'Last sample: ' + q[k] + '\r\nDownward steps: ' + drops[k] + ' so far\r\n'));
+    }
+    // Early returns leave the previous caller's counter unchanged.
+    assert.ok(render(compileGrid(source.replace('12345', '2')).program).endsWith(
+        'Last sample: 1\r\nDownward steps: ' + drops[512] + ' so far\r\n'));
+    for (const [part, other] of [['12345', '100001'], ['512', '0'], ['k%-2', 'k%-3'],
+        ['total%+=1', 'total%+=2'], ['RETURN total%', 'total%'], ['memo%(2)=1', 'memo%(2)=2'],
+        ['<memo%', '>memo%'], ['25 TO 36', '25 TO 41']]) {
+        assert.ok(source.includes(part));
+        assert.throws(() => compileGrid(source.replace(part, other)), part);
+    }
+});

@@ -20,6 +20,8 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    q: 'Q from 25 to 36: 14 14 16 16 16 16 20 17 17 20 21 19 \nMiddle sample: 256\n' +
+        'Last sample: 6377\nDownward steps: 6081 so far\n',
     chart: '',
     plot: '',
     orbits: '',

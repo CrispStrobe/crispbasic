@@ -4,6 +4,7 @@ import automaton
 import bitmap
 import plot
 import chart
+import hofstadter
 import collatz
 import decisions
 import packed_display
@@ -494,6 +495,9 @@ def build():
     graph = chart.generate(glyph, define, lookup, emit, glyphs, layers, TARGET["chartBase"])
     assert not cmap.keys() & graph.keys()
     cmap.update(graph)
+    q = hofstadter.generate(glyph, define, lookup, TARGET["hofstadterBase"], TARGET["hofstadterLimit"])
+    assert not cmap.keys() & q.keys()
+    cmap.update(q)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -517,9 +521,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.660
+    fb.font['head'].fontRevision = 1.670
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.660", uniqueFontIdentifier="CrispBASIC Font 1.660",
+                           version="Version 1.670", uniqueFontIdentifier="CrispBASIC Font 1.670",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
