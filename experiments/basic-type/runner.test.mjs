@@ -20,6 +20,8 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    lu: 'Lower\n1.00000, 0.00000\n0.50000, 1.00000\n\nUpper\n4.00000, 8.00000\n0.00000, -1.00000\n\n' +
+        'Permutation\n0.00000, 1.00000\n1.00000, 0.00000\n\n',
     quadratic: 'Smaller root = 0.667\n',
     cholesky: '         2         0         0\n         1         3         0\n         3         2         4\n',
     distance: 'London to New York = 5570.22218 km\n',
@@ -97,7 +99,9 @@ test('machine state distinguishes errors from literal output', () => {
     assert.equal(run('PRINT "ERR":PRINT "LIMIT"'), 'ERR\nLIMIT\n');
     assert.equal(run('FOR I=1 TO 90\nA=I\nNEXT I\nPRINT ;A'), '90\n');
     assert.throws(() => run('PRINT "' + 'a'.repeat(145) + '"'), /144 × 32/);
-    assert.throws(() => run('PRINT\n'.repeat(33)), /overflow/);
+    assert.equal(run('PRINT\n'.repeat(33)), '\n'.repeat(33));
+    assert.throws(() => run('PRINT\n'.repeat(34)), /overflow/);
+    assert.throws(() => run('PRINT\n'.repeat(32) + 'PRINT "x"'), /144 × 32/);
     assert.equal(run('PRINT ;8;'), '8');
     assert.equal(run('PRINT "ok":END:PRINT "later"'), 'ok\n');
     assert.equal(run('REM empty'), '');

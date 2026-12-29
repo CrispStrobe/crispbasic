@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileLU} from './lu.mjs';
 import {compileQuadratic} from './quadratic.mjs';
 import {compileCholesky} from './cholesky.mjs';
 import {compileDistance} from './distance.mjs';
@@ -45,7 +46,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
             if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
@@ -432,7 +433,10 @@ export function screenText(bytes) {
             x = 0;
             break;
         case 10:
-            if (++y > rows) throw new Error('Screen overflow');
+            // A final empty PRINT after the last visible row adds a CRLF
+            // to the transcript without placing another glyph on screen.
+            if (++y > rows && !(y === rows + 1 && i === bytes.length - 1 && bytes[i - 1] === 13))
+                throw new Error('Screen overflow');
             screen[y] ??= '';
             break;
         default: {

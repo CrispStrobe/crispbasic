@@ -32,6 +32,8 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     if name == 'tail':
         break
     cell = re.fullmatch(r'R(\d+)C(\d+)', name)
+    if row >= target['rows'] and not (row == target['rows'] and not column and name.startswith('cr')):
+        sys.exit('Only one empty trailing return is allowed beyond the visible screen')
     if colour and not pos.x_advance:
         value = int(colour[1])
         data.extend((17, value))
@@ -62,7 +64,7 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     elif name == 'paperCls' and not data and not pos.x_advance:
         data.append(12)
     elif name.startswith('cr'):
-        if pos.x_advance != -600*column or row >= target['rows']:
+        if pos.x_advance != -600*column:
             sys.exit('Invalid return or output exceeds the font screen')
         data.extend(b'\r\n')
         column = 0

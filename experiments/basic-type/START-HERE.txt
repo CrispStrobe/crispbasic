@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try lu.bas to split a matrix into lower and upper triangles. Change b=3
+to b=2 and run again. The last upper entry changes from -1 to -2.
+
 Try quadratic.bas to find the smaller root of a quadratic equation.
 Change c=4 to c=5 and run again. The result changes from 0.667 to 1.000.
 

@@ -23,11 +23,11 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 80 standalone outputs matched in both tests.
+disabled. All 81 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 80 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 81 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,21 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 11 cases need more compiler or font
+are multiple samples. The remaining 10 cases need more compiler or font
 support for standalone execution.
+
+The [LU demo](https://crispbasic-font.vercel.app/run.html#lu) splits
+a two-by-two matrix into lower and upper triangles after a row swap.
+Change `b=3` to `b=2` and the last upper entry changes from −1 to −2.
+The [compiler](lu.mjs) also recognizes the corpus procedures for
+pivoting, elimination and printing. It chooses the permutation from
+the literal input and calculates factors to plan integer multipliers,
+rounding corrections and field widths. The font computes the entries
+using fixed-point arithmetic and reads stored lower entries when
+eliminating terms in the upper triangle. Recompile after editing inputs.
+This path handles selected nonsingular matrices of order two through
+four with integer entries of magnitude up to 32. It rejects unsafe
+pivots, out-of-range intermediates and ambiguous rounding.
 
 The [quadratic demo](https://crispbasic-font.vercel.app/run.html#quadratic)
 solves `3x² − 8x + 4 = 0`. Change `c=4` to `c=5` and the smaller root
@@ -1058,7 +1071,8 @@ and prints `BIG` followed by a newline.
   optional `ELSE` and `ENDIF` on separate lines. Up to four levels can nest.
   Comparisons support `=`, `<>`, `<`, `>`, `<=` and `>=`. The compiler also
   accepts a numeric condition and compares it with zero.
-- Sequential output fits 144 columns and 32 rows. In the runner, `CLS`
+- Sequential output fits 144 columns and 32 visible rows. The transcript
+  can retain one final empty CRLF after row 32. In the runner, `CLS`
   clears the screen and homes the cursor. Use
   `PRINT TAB(column,row);"X";` to overwrite a cell. Coordinates start at
   (0,0) in the upper left and end at (47,15). The text screen does not scroll.

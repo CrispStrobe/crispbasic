@@ -21,13 +21,15 @@ export function render(program) {
         if (name === 'tail') return text;
         const cell = /^R(\d+)C(\d+)$/.exec(name);
         if (cell) {
+            assert.ok(row < target.rows);
             assert.equal(+cell[1], row);
             assert.equal(xAdvance, 600);
             assert.ok(++column <= target.columns);
             text += String.fromCharCode(+cell[2]);
         } else if (/^cr\d+$/.test(name)) {
             assert.equal(xAdvance, column ? -600 * column : 0);
-            assert.ok(++row <= target.rows);
+            assert.ok(row < target.rows || (row === target.rows && !column));
+            row++;
             column = 0;
             text += '\r\n';
         } else assert.fail('Unexpected standalone glyph ' + name);
