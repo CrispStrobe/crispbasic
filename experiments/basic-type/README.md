@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 76 standalone outputs matched in both tests.
+disabled. All 77 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 76 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 3 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 77 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 2 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,17 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 15 cases need more compiler or font
+are multiple samples. The remaining 14 cases need more compiler or font
 support for standalone execution.
+
+For Mean Time of Day, the [clock compiler](clock.mjs) recognizes the
+conversion and averaging functions and turns each literal timestamp into
+a pair of fixed-point vector components. The font adds the vectors,
+divides the totals, rounds to seconds and prints hours, minutes and
+seconds. For example, averaging 23:59:50 and 00:00:20 gives 00:00:05.
+This path accepts two to twelve nearby times. It rejects ambiguous
+midnight endpoints, register overflow and cases where the approximation
+could change the rounded second.
 
 The [calculator compiler](rpn.mjs) recognizes the reverse Polish notation
 calculator's tokenizer, stack procedures and operator dispatch. It plans
