@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.590) has SHA-256
-`6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
+The audited TTF (1.600) has SHA-256
+`30ce054cb0d152c030f0b31548c7949f477c9ab59cce99a868bf963cfdd4f170`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 81 standalone outputs matched in both tests.
+disabled. All 82 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 81 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 82 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,7 +72,7 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 10 cases need more compiler or font
+are multiple samples. The remaining 9 cases need more compiler or font
 support for standalone execution.
 
 The [LU demo](https://crispbasic-font.vercel.app/run.html#lu) splits
@@ -245,7 +245,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.590 TTF used in the corpus audit ran these seven programs.
+The same 1.600 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -255,13 +255,13 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.175 / 1 | 0.516 / 3 | 0.426 / 3 |
-| FizzBuzz to 15 | 0.762 / 2 | 0.962 / 13 | 0.842 / 12 |
-| Fibonacci below 1,000 | 0.320 / 1 | 0.872 / 8 | 0.730 / 6 |
-| Primes to 20 | 0.771 / 3 | 1.567 / 24 | 1.406 / 13 |
-| Recursive factorial of 10 | 0.262 / 1 | 0.801 / 12 | 0.836 / 8 |
-| Sort five numbers | 0.427 / 1 | 1.338 / 22 | 1.141 / 13 |
-| Collatz from 27 | 0.142 / 1 | 3.359 / 36 | 2.029 / 16 |
+| Squares 1–5 | 0.245 / 1 | 0.650 / 3 | 0.620 / 3 |
+| FizzBuzz to 15 | 1.589 / 2 | 1.694 / 13 | 1.601 / 12 |
+| Fibonacci below 1,000 | 0.456 / 1 | 1.343 / 8 | 1.203 / 6 |
+| Primes to 20 | 1.171 / 3 | 2.261 / 24 | 2.067 / 13 |
+| Recursive factorial of 10 | 0.413 / 1 | 1.378 / 12 | 1.514 / 8 |
+| Sort five numbers | 1.024 / 1 | 2.605 / 22 | 2.362 / 13 |
+| Collatz from 27 | 0.188 / 1 | 4.261 / 36 | 2.614 / 16 |
 
 Timings vary with the machine and system load. FizzBuzz had the smallest
 margin in this run. All seven compiled programs also matched the expected
@@ -350,7 +350,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.590 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.600 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.
@@ -452,9 +452,19 @@ Press Tab to see the font paint the rows. The display needs a renderer
 with OpenType colour and kerning support.
 
 The compiler accepts printable ASCII strings, held PRINT lines and
-constant loops with step 1. Set both colours before the first PRINT.
+constant loops with step 1. Set both colours before the first PRINT,
+or start with `MODE 8` for white ink and set the background explicitly.
 Foreground indices range from 0 to 15 and background indices from 128
-to 143. **Save .vdu** keeps the colour commands. **Copy** and **Save .txt**
+to 255. Version 1.600 preserves the first 16 background colours and
+adds 112 entries using the interpreter preview's RGB mapping.
+
+Open the [palette demo](https://crispbasic-font.vercel.app/run.html#palette)
+and replace the three spaces in the first PRINT string with `ABC`.
+The same white letters appear over each of the first 32 swatches.
+The compiler expands the loops and the font selects each cell's
+background and foreground during layout.
+
+**Save .vdu** keeps the colour commands. **Copy** and **Save .txt**
 give you plain text.
 
 ```basic

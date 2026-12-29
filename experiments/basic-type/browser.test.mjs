@@ -427,6 +427,12 @@ test('standalone colour and cursor instructions react to changed operands with s
     const cp = String.fromCodePoint;
     const cases = [1, 4].map(ink => ({row: {}, program: program.replace(cp(target.colourBase + 1), cp(target.colourBase + ink)),
         colours: Buffer.from([17, 128, 17, ink, 65, 66, 67, 13, 10, 17, 143, 67, 13, 10])}));
+    const swatches = compileGrid('MODE 8:COLOUR 144:PRINT "AB":COLOUR 255:PRINT "CD"');
+    for (const paper of [144, 208, 254]) {
+        cases.push({row: {}, program: swatches.program.replace(cp(target.paletteBase + 1),
+            cp(target.paletteBase + 1 + paper - 144)),
+            colours: Buffer.from([22, 8, 17, paper, 65, 66, 13, 10, 17, 255, 67, 68, 13, 10])});
+    }
     // The second unit move changes the position of both subsequent fields.
     const c = target.cursorBase, end = cp(target.packedPrintBase + 96);
     const field = (dx, dy, value) => cp(c + 1 + dx, c + 6, c + 4 + dy, c + 10 + value, c + 8);

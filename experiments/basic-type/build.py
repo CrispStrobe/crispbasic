@@ -443,7 +443,8 @@ def build():
             cmap[address] = name
         glyphs[name] = shape
     colour_map, layers = packed_display.colour(glyph, define, lookup, emit, glyphs, marks,
-                                        TARGET["colourBase"], ROWS, COLS)
+                                        TARGET["colourBase"], ROWS, COLS,
+                                        TARGET["paletteBase"], TARGET["paperCount"])
     for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
                       packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"]),
                       transforms.dot_products(glyph, define, lookup, TARGET["dotBase"], TARGET["dotLimit"]),
@@ -474,15 +475,15 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.590
+    fb.font['head'].fontRevision = 1.600
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.590", uniqueFontIdentifier="CrispBASIC Font 1.590",
+                           version="Version 1.600", uniqueFontIdentifier="CrispBASIC Font 1.600",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     fb.setupPost()
     font = fb.font
-    packed_display.palette(font, layers, TARGET["colours"])
+    packed_display.palette(font, layers, TARGET["colours"], TARGET["paperCount"])
     addOpenTypeFeaturesFromString(font, "\n".join(code))
     table = font["GSUB"].table
     features = {r.FeatureTag: r.Feature.LookupListIndex for r in table.FeatureList.FeatureRecord}

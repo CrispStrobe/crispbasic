@@ -34,7 +34,10 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     cell = re.fullmatch(r'R(\d+)C(\d+)', name)
     if row >= target['rows'] and not (row == target['rows'] and not column and name.startswith('cr')):
         sys.exit('Only one empty trailing return is allowed beyond the visible screen')
-    if colour and not pos.x_advance:
+    if name == 'colourMode8' and not pos.x_advance and not data:
+        data.extend((22, 8))
+        ink = 15
+    elif colour and not pos.x_advance:
         value = int(colour[1])
         data.extend((17, value))
         if value >= 128:

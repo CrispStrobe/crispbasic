@@ -37,6 +37,8 @@
   "deviationBase": 1048064,
   "deviationMaxCount": 8,
   "deviationMaxValue": 9,
+  "paletteBase": 1052672,
+  "paperCount": 128,
   "colourBase": 1048576,
   "colours": ["#000", "#e33", "#3e3", "#ed3", "#35e", "#e3e", "#3ee", "#eee",
               "#777", "#f66", "#6f6", "#ff6", "#69f", "#f6f", "#6ff", "#fff"],

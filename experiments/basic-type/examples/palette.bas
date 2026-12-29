@@ -1,0 +1,22 @@
+MODE 8
+FOR shade%=128 TO 159
+  COLOUR shade%
+  PRINT "   ";
+NEXT
+PRINT
+FOR shade%=160 TO 191
+  COLOUR shade%
+  PRINT "   ";
+NEXT
+PRINT
+FOR shade%=192 TO 223
+  COLOUR shade%
+  PRINT "   ";
+NEXT
+PRINT
+FOR shade%=224 TO 255
+  COLOUR shade%
+  PRINT "   ";
+NEXT
+PRINT
+COLOUR 128

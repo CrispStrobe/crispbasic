@@ -368,7 +368,10 @@ function decodeVDU(glyphs, bytes) {
             throw new Error('Incomplete coloured cell or TAB');
         const cell = /^R(\d+)C(\d+)$/.exec(name);
         const cursor = /^paper([XY])(\d+)$/.exec(name);
-        if (colour && !xAdvance) {
+        if (name === 'colourMode8' && !xAdvance && !bytes.length) {
+            bytes.push(22, 8);
+            ink = 15;
+        } else if (colour && !xAdvance) {
             const value = +colour[1];
             if (value >= 128) paper = value - 128;
             else ink = value;
@@ -418,6 +421,9 @@ export function screenText(bytes) {
     for (let i = 0; i < bytes.length; i++) {
         const value = bytes[i];
         switch (value) {
+        case 22:
+            if (i !== 0 || bytes[++i] !== 8) throw new Error('Unsupported screen mode');
+            break;
         case 17:
             i++;
             break;

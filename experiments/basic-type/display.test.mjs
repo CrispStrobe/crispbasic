@@ -15,9 +15,19 @@ test('COLOUR retains independent registers across held lines and control-valued 
     const source = 'COLOUR 128:COLOUR 10:PRINT "A";:COLOUR 141:PRINT "B":COLOUR 13:PRINT "C"';
     assert.deepEqual([...run(source)], [17, 128, 17, 10, 65, 17, 141, 66, 13, 10, 17, 13, 67, 13, 10]);
     assert.equal(text(source), 'AB\nC\n');
-    assert.throws(() => compileGrid(source.replace('141', '144')), /vdu-colour/);
+    assert.throws(() => compileGrid(source.replace('141', '256')), /vdu-colour/);
     assert.throws(() => compileGrid(source.replace('141', '15+missing')), /vdu-colour/);
     assert.throws(() => compileGrid(source.replace('"C"', '1')), /vdu-colour/);
+});
+
+test('MODE 8 supplies white ink and preserves every background byte', () => {
+    const source = 'MODE 8:FOR i%=128 TO 192+63:COLOUR i%:PRINT "A";:NEXT:PRINT';
+    const expected = [22, 8];
+    for (let paper = 128; paper <= 255; paper++) expected.push(17, paper, 65);
+    assert.deepEqual([...run(source)], [...expected, 13, 10]);
+    assert.equal(text(source), 'A'.repeat(128) + '\n');
+    assert.throws(() => compileGrid(source.replace('MODE 8', 'MODE 7')));
+    assert.throws(() => compileGrid(source.replace('192+63', '192+64')));
 });
 
 const matrix = (op, rhs) => `DIM u(1,1),v(1,1),z(1,1)

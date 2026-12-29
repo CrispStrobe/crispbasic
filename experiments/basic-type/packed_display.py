@@ -72,7 +72,7 @@ def cursor(glyph, define, lookup, widths, marks, base, size):
     return cmap
 
 
-def colour(glyph, define, lookup, emit, glyphs, marks, base, rows, columns):
+def colour(glyph, define, lookup, emit, glyphs, marks, base, rows, columns, palette_base, paper_count):
     """Two independent colour registers select a background and a letter."""
     cmap, layers, final = {}, {}, []
     pen = TTGlyphPen(None)
@@ -81,10 +81,13 @@ def colour(glyph, define, lookup, emit, glyphs, marks, base, rows, columns):
         pen.lineTo(point)
     pen.closePath()
     glyphs[glyph('solidCell')] = pen.glyph()
+    # MODE 8 supplies white ink without a synthetic COLOUR byte in the VDU.
+    mode = cmap[palette_base] = glyph('colourMode8')
     for kind, offset, count, control in [('Paper', 128, rows, 128), ('Ink', 32, 95, 0)]:
-        commands = [glyph(f'colour{control + i}') for i in range(16)]
+        commands = [glyph(f'colour{control + i}') for i in range(paper_count if control else 16)]
         raw = [glyph(f'raw{kind}{j}') for j in range(count)]
-        cmap.update(enumerate(commands, base + (0 if kind == 'Ink' else 16)))
+        cmap.update(enumerate(commands[:16], base + (0 if kind == 'Ink' else 16)))
+        cmap.update(enumerate(commands[16:], palette_base + 1))
         cmap.update(enumerate(raw, base + offset))
         define('raw' + kind, raw)
         rules = []
@@ -107,6 +110,9 @@ def colour(glyph, define, lookup, emit, glyphs, marks, base, rows, columns):
             define(group[1:], selected)
             context = f'[{command} {group}]' if kind == 'Ink' else command
             rules.append(f"sub {context} @raw{kind}' by {group};")
+        if kind == 'Ink':
+            rules.append(f"sub {mode} @rawInk' by @selectedInk15;")
+            commands.append(mode)
         lookup('select' + kind, rules, commands + raw, phase='compact')
     for n in range(columns + 1):
         token = cmap[base + 160 + n] = glyph(f'colourEol{n}')
@@ -115,13 +121,17 @@ def colour(glyph, define, lookup, emit, glyphs, marks, base, rows, columns):
     define('allForegrounds', [name for name in layers if name.startswith('ink')])
     emit('feature kern { lookup colourRows {')
     for row in range(1, rows):
-        define(f'backgrounds{row}', [f'bg{i}R{row}' for i in range(16)])
+        define(f'backgrounds{row}', [f'bg{i}R{row}' for i in range(paper_count)])
         shift = f'<0 {-1000 * row} 0 0>'
         emit(f'pos @backgrounds{row} {shift} @allForegrounds {shift};')
     emit('} colourRows; } kern;')
     return cmap, layers
 
 
-def palette(font, layers, colours):
+def palette(font, layers, colours, paper_count):
     font['COLR'] = buildCOLR(layers, version=0, glyphMap=font.getReverseGlyphMap())
-    font['CPAL'] = buildCPAL([[tuple(int(c, 16) / 15 for c in rgb[1:]) + (1.0,) for rgb in colours]])
+    entries = [tuple(int(c, 16) / 15 for c in rgb[1:]) + (1.0,) for rgb in colours]
+    # Match the interpreter's 3:3:2 palette above the legacy 16 entries.
+    for i in range(len(entries), paper_count):
+        entries.append(((i & 7) * 36 / 255, ((i >> 3) & 7) * 36 / 255, (i >> 6) * 85 / 255, 1.0))
+    font['CPAL'] = buildCPAL([entries])

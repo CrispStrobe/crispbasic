@@ -20,19 +20,22 @@ function colourText(main) {
     function emit(statements, name, value) {
         for (const s of statements) {
             if (s.kind === 'for' && !name) {
-                const counter = scalar(s.variable), first = n(s.start), last = n(s.end);
+                const counter = scalar(s.variable), first = expression(s.start), last = expression(s.end);
                 if (!counter || counter.endsWith('$') || counter === '@%' || n(s.step) !== 1 ||
-                    !(first <= last && last <= 255)) return false;
+                    !(0 <= first && first <= last && last <= 255)) return false;
                 for (let i = first; i <= last; i++) if (!emit(body(s.body), counter, i)) return false;
                 continue;
             }
-            if (s.kind === 'vdu-colour' && s.args.length === 1) {
+            if (s.kind === 'vdu-mode' && s === main[0] && n(s.mode) === 8) {
+                codes.push(target.paletteBase);
+                foreground = true;
+            } else if (s.kind === 'vdu-colour' && s.args.length === 1) {
                 const index = expression(s.args[0], name, value);
                 if (index >= 0 && index < 16) {
                     codes.push(base + index);
                     foreground = true;
-                } else if (index >= 128 && index < 144) {
-                    codes.push(base + 16 + index - 128);
+                } else if (index >= 128 && index < 128 + target.paperCount) {
+                    codes.push(index < 144 ? base + 16 + index - 128 : target.paletteBase + 1 + index - 144);
                     background = true;
                 } else return false;
             } else if (s.kind === 'print' && foreground && background) {
