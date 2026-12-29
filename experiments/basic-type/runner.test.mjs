@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    quadratic: 'Smaller root = 0.667\n',
     cholesky: '         2         0         0\n         1         3         0\n         3         2         4\n',
     distance: 'London to New York = 5570.22218 km\n',
     calculator: '         11\n         16\n   0.666667\n    3.00012\n',

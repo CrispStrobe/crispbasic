@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try quadratic.bas to find the smaller root of a quadratic equation.
+Change c=4 to c=5 and run again. The result changes from 0.667 to 1.000.
+
 Try cholesky.bas to factor a symmetric matrix. Change the bottom-right
 entry from 29 to 38 and run again. The last row changes from 3 2 4 to 3 2 5.
 

@@ -23,11 +23,11 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 79 standalone outputs matched in both tests.
+disabled. All 80 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 79 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 80 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,23 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 12 cases need more compiler or font
+are multiple samples. The remaining 11 cases need more compiler or font
 support for standalone execution.
+
+The [quadratic demo](https://crispbasic-font.vercel.app/run.html#quadratic)
+solves `3x² − 8x + 4 = 0`. Change `c=4` to `c=5` and the smaller root
+changes from 0.667 to 1.000. The font computes the discriminant,
+takes its integer square root by subtracting successive odd numbers
+and divides to three decimal places. This path accepts small integer
+coefficients with a positive leading coefficient, a perfect-square
+discriminant and a nonnegative single-digit result.
+
+For the Problem of Apollonius, the [compiler](quadratic.mjs) reduces
+three literal circle records to a quadratic for each tangency direction.
+It scales the coefficients to integers and supplies the discriminant
+in base four. The font takes the square root one bit at a time, then
+calculates the radius and both coordinates before rounding each field.
+The compiler rejects unsupported scales and rounding ties.
 
 The [Cholesky demo](https://crispbasic-font.vercel.app/run.html#cholesky)
 factors a symmetric matrix into a lower triangle and its transpose.
