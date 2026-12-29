@@ -665,7 +665,8 @@ PRINT "Dark on light"
 
 Select **Interpreter · WASM** for broader BASIC support. It runs the
 restricted CrispBASIC interpreter in a local worker. The font displays
-the resulting text with execution disabled. The editor accepts plain
+the resulting text using an embedded copy of its alphabet with all
+execution rules removed. This prevents WebKit from running the output a second time. The editor accepts plain
 `.bas` files and Russell-tokenized `.bbc` files. Opening a binary file
 decodes it into editable BASIC. **Save .bas** saves the decoded text.
 
@@ -676,7 +677,11 @@ Each run has a 30-second deadline and a 64 KiB display output limit.
 **Copy for font** is unavailable in Interpreter mode.
 
 Load [curves.bas](examples/curves.bas) for a graphics example. This
-example selects the interpreter. Other examples select Font. **Save .vdu**
+example defaults to the interpreter. Other examples default to Font.
+Choosing an engine explicitly keeps that choice when loading another example.
+All 48 examples run in Interpreter, and all except `curves.bas` run in Font.
+Precomputed layout supports 36 examples. The editor suggests a compatible
+engine when a selected example is unsupported. **Save .vdu**
 preserves the original display bytes, including graphics commands.
 The canvas previews lines, points, filled rectangles and basic colours.
 It approximates display modes, palette and text placement. A byte match

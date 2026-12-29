@@ -30,7 +30,8 @@ const shaperBuild = {
 const {outputFiles} = await build({...shaperBuild, entryPoints: ['editor.mjs']});
 const preview = await build({...shaperBuild, entryPoints: ['preview.mjs']});
 writeFileSync(join(dist, 'preview.js'), preview.outputFiles[0].text);
-const template = readFileSync('run.html', 'utf8');
+const template = readFileSync('run.html', 'utf8')
+    .replace('OUTPUT_ALPHABET', readFileSync(join(dist, 'output.woff2')).toString('base64'));
 writeFileSync(join(dist, 'run.html'), template.replace('/* bundle */', () => outputFiles[0].text));
 copyFileSync(join(dirname(hb), '../LICENSE'), join(dist, 'harfbuzzjs-LICENSE.txt'));
 copyFileSync('HarfBuzz-LICENSE.txt', join(dist, 'HarfBuzz-LICENSE.txt'));

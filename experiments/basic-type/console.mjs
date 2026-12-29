@@ -28,7 +28,7 @@ export function displayVDU(bytes, canvas) {
             ctx = canvas.getContext('2d', {alpha: false});
             ctx.fillStyle = background;
             ctx.fillRect(0, 0, w, h);
-            ctx.font = '14px "CrispBASIC Font", monospace';
+            ctx.font = '14px "Output", monospace';
         }
         return ctx;
     }

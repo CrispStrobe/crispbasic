@@ -76,6 +76,16 @@ const staticText = createRunner(font, {specialize: true, emitGrid: true});
 const button = byId('run');
 let timer;
 let filename;
+let engineChosen = false;
+// These restrictions apply only to the original examples. Edits and user
+// files always go through the selected compiler without catalogue hints.
+const noLayout = new Set([mix, q, chart, plot, orbits, ramps, lu, portions, palette, colours, curves, screen]);
+function alternative() {
+    const original = examples[filename.slice(0, -4)];
+    if (!original || source.value !== original || hosted()) return '';
+    if (original === curves) return 'Interpreter · WASM';
+    return specialized() && noLayout.has(original) ? 'Font or Interpreter · WASM' : '';
+}
 
 function report(message, error = false) {
     status.classList.toggle('error', error);
@@ -209,6 +219,8 @@ function clear() {
     result.hidden = false;
     result.textContent = '';
     byId('encode').disabled = byId('copy').disabled = byId('download').disabled = true;
+    const other = alternative();
+    if (other) return report(filename + ' is unavailable in this engine. Choose ' + other + '.');
     report(specialized() ? 'The compiler precomputes this program. Only the resulting PRINT instructions run in the font.' :
         hosted() ? 'The interpreter runs BASIC. The font displays the text.' :
         'Ready. Press Run or Ctrl / ⌘ + Enter.');
@@ -288,7 +300,9 @@ function execute() {
             }
         } catch (error) {
             idle();
-            report(error.message + ' Try Interpreter · WASM for broader BASIC support.', true);
+            const other = alternative();
+            report(other ? filename + ' is unavailable in this engine. Choose ' + other + '.' :
+                error.message + ' Try Interpreter · WASM for broader BASIC support.', true);
         }
     }
     advance();
@@ -303,11 +317,15 @@ function save(name, text, type = 'text/plain;charset=utf-8') {
 for (const name of Object.keys(examples)) example.add(new Option(name + '.bas' + (name === 'curves' ? ' · WASM' : ''), name));
 example.onchange = () => {
     if (!example.value) return;
-    engine.value = example.value === 'curves' ? 'interpreter' : 'font';
+    if (!engineChosen) engine.value = example.value === 'curves' ? 'interpreter' : 'font';
     load(example.value + '.bas', examples[example.value]);
     example.value = '';
 };
-engine.onchange = input.oninput = source.oninput = clear;
+engine.onchange = () => {
+    engineChosen = true;
+    clear();
+};
+input.oninput = source.oninput = clear;
 byId('vdu').onclick = () => {
     if (rawOutput) save(filename.replace(/\.[^.]*$/, '') + '.vdu', rawOutput, 'application/octet-stream');
 };

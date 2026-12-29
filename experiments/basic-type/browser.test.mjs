@@ -146,9 +146,12 @@ test('offline Run returns copyable text and clears stale results', async t => {
     await page.waitForFunction(() => window.copied?.startsWith('FOR A=1 TO 4↵'));
     const proof = page.locator('#result');
     await proof.evaluate(element => {
-        // A fading scrollbar from the previous output changes the screenshot.
+        // Compare glyph pixels without overlay scrollbars or scanline
+        // rounding differences between Chromium compositor layers.
         element.style.overflow = 'hidden';
+        element.style.backgroundImage = 'none';
         element.style.lineHeight = '1';
+        element.style.fontFamily = '"CrispBASIC Font"';
         element.style.fontFeatureSettings = '"rlig" 1, "kern" 1';
         element.textContent = window.copied;
     });
@@ -166,7 +169,7 @@ test('offline Run returns copyable text and clears stale results', async t => {
     }
     const shaped = await settledPixels();
     await proof.evaluate(element => {
-        element.style.fontFeatureSettings = '"rlig" 0, "kern" 0';
+        element.style.removeProperty('font-family');
         element.textContent = '*\n**\n***\n****';
     });
     assert.ok(shaped.equals(await settledPixels()), 'the standalone font should draw the same triangle');
@@ -362,7 +365,7 @@ test('offline interpreter handles input, VDU downloads, graphics, cancellation a
     assert.ok(await page.locator('#graphics').evaluate(el =>
         el.getContext('2d').getImageData(0,0,el.width,el.height).data.some((n,i) => i%4 !== 3 && n)));
     await page.selectOption('#example', 'total');
-    assert.equal(await page.inputValue('#engine'), 'font');
+    assert.equal(await page.inputValue('#engine'), 'interpreter');
     assert.equal(await page.isVisible('#graphics'), false);
     assert.deepEqual(errors, []);
 });
@@ -624,4 +627,63 @@ test('hosted WebKit preview keeps edits current and reuses shaped examples', asy
     assert.deepEqual(await screen.evaluate(paths), await page.locator('#answer').evaluate(paths));
     await page.click('#reset');
     assert.equal(await screen.innerHTML(), greeting);
+});
+
+test('editor compares every engine and example pairing with interpreter output', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true});
+    await page.goto(new URL('../../.build/basic-type/run.html#q', import.meta.url).href);
+    await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Finished'));
+    assert.match(await page.textContent('#result'), /Downward steps: 6081 so far/);
+    const rows = await page.evaluate(async () => {
+        const id = name => document.getElementById(name);
+        const change = (name, value) => {
+            id(name).value = value;
+            id(name).dispatchEvent(new Event('change'));
+        };
+        const options = name => [...id(name).options].map(o => o.value).filter(Boolean);
+        const rows = [];
+        for (const engine of options('engine')) {
+            change('engine', engine);
+            for (const name of options('example')) {
+                change('example', name);
+                const hint = id('status').textContent;
+                id('run').click();
+                const start = performance.now();
+                while (id('run').textContent.includes('Stop')) {
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                    if (performance.now() - start > 90000) throw Error(engine + '/' + name + ' timed out');
+                }
+                const canvas = id('graphics');
+                rows.push({
+                    engine, name, hint, selected: id('engine').value, file: id('name').textContent,
+                    error: id('status').classList.contains('error'), status: id('status').textContent,
+                    output: [id('result').textContent, canvas.hidden ? null : canvas.toDataURL()]
+                });
+            }
+        }
+        return rows;
+    });
+    assert.equal(rows.length, 144);
+    const unsupported = {
+        font: ['curves'],
+        specialized: ['mix', 'q', 'chart', 'plot', 'orbits', 'ramps', 'lu', 'portions', 'palette', 'colours', 'curves', 'screen'],
+        interpreter: []
+    };
+    for (const {engine, name, selected, file, hint, status, error, output} of rows) {
+        const label = engine + '/' + name;
+        assert.equal(selected, engine, label);
+        assert.equal(file, name + '.bas', label);
+        assert.equal(error, unsupported[engine].includes(name), label + ' ' + status);
+        if (error) {
+            assert.match(hint, /Choose .*Interpreter/);
+            assert.equal(status, hint);
+            assert.deepEqual(output, ['', null], label);
+        } else {
+            const reference = rows.find(row => row.engine === 'interpreter' && row.name === name);
+            assert.deepEqual(output, reference.output, label);
+            assert.ok(output[0] || output[1], label);
+        }
+    }
 });

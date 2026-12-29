@@ -387,6 +387,21 @@ def display():
     screen.carriage(glyph, define, finish, emit, marks, COLS)
 
 
+def build_output_alphabet():
+    """Render already computed output without ever executing it again."""
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    with TTFont(DEST / 'CrispBASICFont.ttf', recalcTimestamp=False) as font:
+        # WebKit may still apply required substitutions with rlig disabled.
+        for table in ('GSUB', 'GPOS', 'GDEF', 'COLR', 'CPAL'):
+            del font[table]
+        subsetter = subset.Subsetter()
+        subsetter.populate(unicodes=range(32, 256))
+        subsetter.subset(font)
+        font.flavor = 'woff2'
+        font.save(DEST / 'output.woff2')
+
+
 def build():
     emit("languagesystem DFLT dflt; languagesystem latn dflt;")
     glyph("erased")
@@ -610,6 +625,7 @@ def build():
     font.save(DEST / "CrispBASICFont.ttf")
     font.flavor = "woff2"
     font.save(DEST / "CrispBASICFont.woff2")
+    build_output_alphabet()
     for page in ("index.html", "standalone.html", "cells.html", "courier.html"):
         copyfile(Path(__file__).with_name(page), DEST / page)
     copyfile(Path(__file__).resolve().parents[2] / "LICENSE", DEST / "LICENSE.txt")

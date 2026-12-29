@@ -185,6 +185,12 @@ class FontTest(StandaloneCases, unittest.TestCase):
                 self.assertEqual(font["name"].getBestFamilyName(), "CrispBASIC Font")
                 self.assertEqual(font["name"].getDebugName(6), "CrispBASICFont-Desktop")
 
+    def test_editor_output_cannot_execute(self):
+        with TTFont(DEST / 'output.woff2') as font:
+            self.assertNotIn('GSUB', font)
+            self.assertNotIn('GPOS', font)
+            self.assertTrue(set(range(32, 127)).issubset(font.getBestCmap()))
+
     def test_saved_instruction_addresses(self):
         # Programs and continuations exported with 1.600 use these addresses.
         saved = {0xF4123: "pQ65", 0xF5539: "wideResume", 0xF5638: "lit07",
