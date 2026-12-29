@@ -33,7 +33,7 @@ TAB_ROWS, TAB_COLS = TARGET["tabRows"], TARGET["tabColumns"]
 VARS = TARGET["registers"]
 IF_DEPTH = TARGET["ifDepth"]
 COMPARISONS = TARGET["comparisons"]
-ASCII = list(range(32, 127))
+PRINTABLE = list(range(32, 127)) + [ord("£")]
 # U+21B5 stands for a physical newline, including inside REM.
 BREAK = ord(TARGET["separator"])
 glyphs = {".notdef": draw("?")}
@@ -94,7 +94,7 @@ def spell(word):
 
 
 def lexer():
-    chars = [glyph(f"u{i}", chr(i)) for i in ASCII] + [glyph(f"u{BREAK}", ":")]
+    chars = [glyph(f"u{i}", chr(i)) for i in PRINTABLE] + [glyph(f"u{BREAK}", ":")]
     define("chars", chars)
     chars.extend(glyph(f"u{i}", c) for i, c in layout.EXTRA.items())
     define("inputLine", chars)
@@ -106,17 +106,17 @@ def lexer():
     lookup("endLine", [f"sub {c} by {c} eof;" for c in chars], phase=None)
     lookup("lastChar", ["ignore sub @inputLine' @inputLine;", "sub @inputLine' lookup endLine;"])
 
-    wide_syntax = wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])))
+    wide_syntax = wide.generate(glyph, define, lookup, group, BREAK, len(str(TARGET["wideMax"])), PRINTABLE)
     # If the shaper gives up before cleanup, leave a visible diagnostic
     # on the execution head while preserving its zero-width mark class.
     glyphs["wideHead"] = draw("LIMIT")
 
     # Protect string data before recognizing keywords or stripping whitespace.
-    quoted = [f"pQ{i}" if i != 34 else glyph("quoteEnd") for i in ASCII]
+    quoted = [f"pQ{i}" if i != 34 else glyph("quoteEnd") for i in PRINTABLE]
     glyph("quoteStart")
     define("quoted", quoted)
-    define("commentable", ["@charsASCII", "@quoted", "quoteStart", "@pending"])
-    layout.quotes(glyph, define, lookup, group, ASCII)
+    define("commentable", ["@charsPRINTABLE", "@quoted", "quoteStart", "@pending"])
+    layout.quotes(glyph, define, lookup, group, PRINTABLE)
     words = {"DIV": "Div", "MOD": "Mod", "PRINT": "Print", "FOR": "For", "NEXT": "Next", "TO": "To",
              "CLS": "Cls", "CHR$": "Chr", "TAB": "Tab", "LET": "Let", "REM": "Rem", "END": "End",
              "IF": "If", "THEN": "Then", "ELSE": "Else", "ENDIF": "Endif",
@@ -143,7 +143,7 @@ def lexer():
     raw.update({"u40": "Open", "u41": "Close"})
     lookup("tokens", [f"sub {c} by p{raw.get(c, 'Bad')};" for c in chars + ["eof"]])
     layout.parentheses(define, lookup, N)
-    string_bank.memory(glyph, define, lookup, ASCII)
+    string_bank.memory(glyph, define, lookup, PRINTABLE)
     registers = "tail " + " ".join(f"r{v}0" for v in VARS)
     lookup("memory", [f"sub boot by {registers};",
                       f"sub strBoot by {registers} rStrHead " + " ".join(["rStrGap"] * string_bank.CAPACITY) + ";"])
@@ -207,7 +207,7 @@ def branches():
 
 def machine():
     values = [f"V{i}" for i in range(N)]
-    strings = [f"Q{i}" for i in ASCII]
+    strings = [f"Q{i}" for i in PRINTABLE]
     targets = ["Set" + v for v in VARS]
     tokens = (values + strings + targets + list(VARS)
               + list(COMPARISONS.values())
@@ -237,7 +237,7 @@ def machine():
     define("queuedTexts", ["q"+t for t in strings])
     define("paper", [glyph("paper" + t) for t in printable])
     define("sends", [glyph("send" + t) for t in printable])
-    define("charsASCII", [f"u{i}" for i in ASCII])
+    define("charsPRINTABLE", [f"u{i}" for i in PRINTABLE])
     wide_syntax = lexer()
 
     # Each step copies the next statement to scratch space, leaving the
@@ -293,16 +293,16 @@ def machine():
     pads = [f"sub [wPrint wSemi] wComma' {group('wV'+str(i) for i in range(N) if len(str(i)) == n)} by qPad{10-n};"
             for n in (1, 2, 3) if N > 10 ** (n-1)]
     lookup("chooseWidth", pads, ["@work", "@queue"], phase=None)
-    # Convert a computed ASCII value before the PRINT queue consumes it.
+    # Convert a computed character code before the PRINT queue consumes it.
     # Retain unmatched operands so the error pass catches out-of-range codes.
-    chr_rules = [f"sub wChr {group(f'wV{i}' for i in ASCII)}' by @texts;"] if N > max(ASCII) else []
+    chr_rules = [f"sub wChr {group(f'wV{i}' for i in PRINTABLE)}' by @texts;"] if N > max(PRINTABLE) else []
     tick("coordinates", chr_rules + [
         "sub wComma' lookup chooseWidth;",
         f"sub wTab {group('wV'+str(i) for i in range(TAB_COLS))}' by @queuedX;",
         f"sub @queuedX wComma {group('wV'+str(i) for i in range(TAB_ROWS))}' by @queuedY;",
     ], ["@work", "@queue"])
-    string_bank.edit(glyph, define, lookup, ASCII)
-    string_bank.read(glyph, define, lookup, ASCII)
+    string_bank.edit(glyph, define, lookup, PRINTABLE)
+    string_bank.read(glyph, define, lookup, PRINTABLE)
     tick("position", ["sub rStrHead' lookup editStringBank;",
                       "sub wChr' @texts by NULL;", "sub wCls wEol' by sent;",
                       "sub wTab' @queuedX wComma @queuedY by NULL;",
@@ -353,12 +353,12 @@ def display():
                        for state, text in [("error", "ERR"), ("busy", "LIMIT"),
                                            ("exchangeError", "ERR"), ("exchangeBusy", "LIMIT"),
                                            ("wideError", "ERR"), ("wideBusy", "LIMIT")]])
-    letters = [f"paperQ{i}" for i in ASCII]
+    letters = [f"paperQ{i}" for i in PRINTABLE]
     define("ink", letters)
     finish("padding", [f"sub paperPad{n} by " + " ".join(["paperQ32"] * n) + ";" for n in (7, 8, 9)])
     finish("decimal", [f"sub paperV{i} by " + " ".join(f"paperQ{ord(c)}" for c in str(i)) + ";"
                        for i in range(N)])
-    screen.measure(glyph, define, lookup, finish, ASCII, COLS)
+    screen.measure(glyph, define, lookup, finish, PRINTABLE, COLS)
     # Number each newline, then propagate its row to the following letters.
     breaks = [glyph(f"line{i}") for i in range(1, ROWS+1)]
     define("breaks", breaks)
@@ -366,7 +366,7 @@ def display():
            [f"sub line{i} paperEol' by line{min(i+1,ROWS)};" for i in range(1, ROWS+1)]
            + ["sub paperEol' by line1;"], ["@breaks", "paperEol"])
     for row in range(ROWS):
-        define(f"row{row}", [glyph(f"R{row}C{i}", chr(i), row) for i in ASCII])
+        define(f"row{row}", [glyph(f"R{row}C{i}", chr(i), row) for i in PRINTABLE])
     # Each row has a distinct glyph set with a
     # shifted baseline. All intermediate ink glyphs have zero advance.
     for row in range(1, ROWS):
@@ -389,7 +389,7 @@ def build():
     # stateBase reintroduces the output tail. Following code points encode
     # machine glyph IDs directly, preserving loop frames and queued output.
     base = TARGET["stateBase"]
-    cmap = {i: f"u{i}" for i in ASCII+[BREAK]}
+    cmap = {i: f"u{i}" for i in PRINTABLE+[BREAK]}
     cmap.update({i: f"u{i}" for i in layout.EXTRA})
     # Printable line symbols share the newline token, including after REM.
     cmap.update({ord(c): f"u{BREAK}" for c in TARGET["lineAliases"]})
@@ -475,9 +475,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.600
+    fb.font['head'].fontRevision = 1.610
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.600", uniqueFontIdentifier="CrispBASIC Font 1.600",
+                           version="Version 1.610", uniqueFontIdentifier="CrispBASIC Font 1.610",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
@@ -550,7 +550,7 @@ def build():
         "opcodes": {syntax: codes[name] for syntax, name in wide_syntax.items()},
         "digits": [[codes[f"lit{place}{digit}"] for digit in range(10)]
                    for place in range(len(str(TARGET["wideMax"])))],
-        "characters": {chr(i): codes[f"opChar{i}"] for i in ASCII if i != 34},
+        "characters": {chr(i): codes[f"opChar{i}"] for i in PRINTABLE if i != 34},
     }))
     print(f"{len(glyphs)} glyphs, {len(indices)} passes", flush=True)
     font.save(DEST / "CrispBASICFont.ttf")

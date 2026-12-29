@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Fold only expressions with known text. Byte offsets are one-based in
-// BASIC. The compiler accepts ASCII, including internal delimiter bytes.
+// BASIC. The compiler accepts £ and ASCII, including internal delimiter bytes.
 export function foldText(node, refuse, positions = false) {
     const number = n => ({kind: 'number', value: String(n), t: node.t});
     const text = value => {
-        if (value.length > 1024 || /[^\x00-\x7f]/.test(value))
-            refuse(node, 'requires ASCII strings of at most 1024 bytes');
+        if (value.length > 1024 || /[^\x00-\x7f£]/.test(value))
+            refuse(node, 'requires at most 1024 bytes of ASCII or £');
         return {kind: 'string', value, t: node.t};
     };
     const integer = v => v?.kind === 'number' && /^-?\d+$/.test(v.value) && Math.abs(+v.value) <= 99999;
@@ -26,7 +26,7 @@ export function foldText(node, refuse, positions = false) {
     }
     if (node.kind !== 'builtin') return node;
     const [a,b,c] = node.args;
-    if (node.name === 'CHR$' && integer(a) && +a.value >= 0 && +a.value <= 127)
+    if (node.name === 'CHR$' && integer(a) && +a.value >= 0 && (+a.value <= 127 || +a.value === 163))
         return text(String.fromCharCode(+a.value));
     if (a?.kind !== 'string') return node;
     const s = text(a.value).value;

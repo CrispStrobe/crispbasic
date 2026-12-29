@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.600) has SHA-256
-`30ce054cb0d152c030f0b31548c7949f477c9ab59cce99a868bf963cfdd4f170`.
+The audited TTF (1.610) has SHA-256
+`8ae05fd19e8fc1af6b49fc2f4e3a9748dff880994cd033ee8c673639c9e76471`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 82 standalone outputs matched in both tests.
+disabled. All 83 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 82 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 83 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,25 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 9 cases need more compiler or font
+are multiple samples. The remaining 8 cases need more compiler or font
 support for standalone execution.
+
+The [coin demo](https://crispbasic-font.vercel.app/run.html#coins) counts
+ways to make 100 with coins worth 1, 5, 10 and 25. Change `amount%=100`
+to `amount%=50` and press **Run**. The result changes from 242 to 49.
+
+The [compiler](coins.mjs) recognizes two specific counting loops, including
+the circular table in Count the Coins. It splits the denominations into
+two groups and builds a subtotal table for each. The font combines the
+groups by multiplying counts for complementary amounts and adding the
+products. For large counts it carries at 100,000 between two registers
+and pads the lower five digits with zeros. This lets the font print
+321,335,886 without storing that number in a single seven-digit register.
+
+Use two to eight increasing positive integer denominations starting at
+1 and amounts up to 1,000. In the demo each coin must fit the amount.
+The split must leave at most 80 combinations across all subtotals of the
+larger coins. Register bounds and a 750-instruction limit also apply.
 
 The [LU demo](https://crispbasic-font.vercel.app/run.html#lu) splits
 a two-by-two matrix into lower and upper triangles after a row swap.
@@ -245,7 +262,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.600 TTF used in the corpus audit ran these seven programs.
+The same 1.610 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -255,13 +272,13 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.245 / 1 | 0.650 / 3 | 0.620 / 3 |
-| FizzBuzz to 15 | 1.589 / 2 | 1.694 / 13 | 1.601 / 12 |
-| Fibonacci below 1,000 | 0.456 / 1 | 1.343 / 8 | 1.203 / 6 |
-| Primes to 20 | 1.171 / 3 | 2.261 / 24 | 2.067 / 13 |
-| Recursive factorial of 10 | 0.413 / 1 | 1.378 / 12 | 1.514 / 8 |
-| Sort five numbers | 1.024 / 1 | 2.605 / 22 | 2.362 / 13 |
-| Collatz from 27 | 0.188 / 1 | 4.261 / 36 | 2.614 / 16 |
+| Squares 1–5 | 0.350 / 1 | 0.791 / 3 | 0.762 / 3 |
+| FizzBuzz to 15 | 1.746 / 2 | 2.001 / 13 | 1.821 / 12 |
+| Fibonacci below 1,000 | 0.637 / 1 | 1.764 / 8 | 1.598 / 6 |
+| Primes to 20 | 1.499 / 3 | 2.706 / 24 | 2.563 / 13 |
+| Recursive factorial of 10 | 0.536 / 1 | 1.462 / 12 | 1.571 / 8 |
+| Sort five numbers | 0.940 / 1 | 2.374 / 22 | 2.111 / 13 |
+| Collatz from 27 | 0.290 / 1 | 5.166 / 36 | 3.025 / 16 |
 
 Timings vary with the machine and system load. FizzBuzz had the smallest
 margin in this run. All seven compiled programs also matched the expected
@@ -350,7 +367,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.600 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.610 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.
@@ -793,7 +810,7 @@ FOR I=65 TO 90:PRINT CHR$I;:NEXT I
 
 The font maps the counter value to its printable ASCII character each
 time it reaches PRINT. Change the bounds to 97 and 122 for lowercase.
-Computed CHR$ works in byte mode for codes 32 to 126. A BASIC apostrophe
+Computed CHR$ works in byte mode for codes 32 to 126 and 163 (`£`). A BASIC apostrophe
 inside PRINT starts a new output row.
 
 For known text, the [compiler](strings.mjs) can resolve concatenation,
@@ -814,7 +831,7 @@ A$="":FOR I=0 TO 5:A$+=CHR$65+I:NEXT I:PRINT A$;":";LEN(A$)
 The result is `ABCDEF:6`. Change the final counter value to 9 for
 `ABCDEFGHIJ:10`. In byte mode, initialize with `A$=""`, set a character
 with `A$="X"`, or append one using `A$+="X"` or `A$+=CHR$I`. Each raw
-write accepts one printable ASCII character. The compiler splits longer
+write accepts one printable ASCII character or `£`. The compiler splits longer
 literal assignments into individual writes. LEN, PRINT and subsequent
 assignments read the stored characters across branches, loop iterations
 and batch boundaries. The capacity is 24 characters. Overflow fails the run.
@@ -827,7 +844,7 @@ arguments, local offsets and conditional results. A procedure can update
 a string RETURN argument in a top-level call. A recursive string function
 must have a single argument that gets shorter on each call and fit the
 16-call limit. Internal ASCII delimiters are allowed. The display accepts
-printable ASCII only. The audit marks programs whose text is resolved
+printable ASCII and `£`. The audit marks programs whose text is resolved
 during compilation.
 
 ### Numeric output
@@ -1071,7 +1088,7 @@ and prints `BIG` followed by a newline.
   powers with literal exponents 1–8 to repeated multiplication.
   Try the [greatest common divisor example](https://crispbasic-font.vercel.app/run.html#gcd).
   It uses `A MOD B` to update the remainder until the divisor reaches zero.
-- `PRINT` accepts double-quoted printable ASCII with doubled quotes for a literal quote
+- `PRINT` accepts double-quoted printable ASCII and `£` with doubled quotes for a literal quote
   and numbers. Semicolons separate items. A trailing semicolon suppresses
   the newline. See [numeric output](#numeric-output) for field widths.
 - `FOR I=1 TO 8` saves its own limit. Loops can nest with distinct counters

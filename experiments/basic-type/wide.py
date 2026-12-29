@@ -7,7 +7,7 @@ PORT = 'Z'
 BLOCK = 64
 
 
-def generate(glyph, define, lookup, group, newline, digits):
+def generate(glyph, define, lookup, group, newline, digits, printable):
     """Emit the lexer, subroutines and program counter for arithmetic loops."""
     digits += 1  # one sign extension digit above the magnitude
 
@@ -93,9 +93,9 @@ def generate(glyph, define, lookup, group, newline, digits):
     def unary(op, r):
         return call('do' + op + r, 'loadX' + r, 'apply' + op, 'checkWide', 'store' + r)
 
-    # Convert the ASCII input only if the program begins with WIDE:.
+    # Convert the input only if the program begins with WIDE:.
     # No ordinary Grid tokens are consumed by this path.
-    chars = list(range(32, 127)) + [newline]
+    chars = printable + [newline]
     define('wideChars', [glyph('wa' + str(i)) for i in chars] + [glyph('waEnd')])
     lookup('widePrefix', ['sub boot u87 u73 u68 u69 u58 by wideBoot;'])
     lookup('wideText', ["sub [wideBoot @wideChars] [@chars eof]' by @wideChars;"])
@@ -103,10 +103,10 @@ def generate(glyph, define, lookup, group, newline, digits):
     # A quoted character becomes one instruction, including across resumes.
     glyph('startQuoteW')
     glyph('endQuoteW')
-    letters = [i for i in range(32, 127) if i != 34]
+    letters = [i for i in printable if i != 34]
     define('quotedW', ['opChar' + str(i) for i in letters])
-    quoted = group('opChar' + str(i) if i != 34 else 'endQuoteW' for i in range(32, 127))
-    lookup('wideQuotes', [f"sub [startQuoteW @quotedW] {group('wa'+str(i) for i in range(32, 127))}' by {quoted};",
+    quoted = group('opChar' + str(i) if i != 34 else 'endQuoteW' for i in printable)
+    lookup('wideQuotes', [f"sub [startQuoteW @quotedW] {group('wa'+str(i) for i in printable)}' by {quoted};",
                           "sub wa34' by startQuoteW;"])
     lookup('wideBlanks', ['sub wa32 by NULL;'])
     glyph('wideEol')

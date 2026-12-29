@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node package.mjs",
-    "test": "node --test runner.test.mjs lu.test.mjs quadratic.test.mjs cholesky.test.mjs distance.test.mjs clock.test.mjs rpn.test.mjs input.test.mjs display.test.mjs transforms.test.mjs linear.test.mjs recurrences.test.mjs sequences.test.mjs exchange.test.mjs indexed-search.test.mjs membership.test.mjs power.test.mjs tokens.test.mjs compare-lists.test.mjs array.test.mjs byte-extensions.test.mjs interpreter.test.mjs print.test.mjs specialize.test.mjs",
+    "test": "node --test runner.test.mjs coins.test.mjs lu.test.mjs quadratic.test.mjs cholesky.test.mjs distance.test.mjs clock.test.mjs rpn.test.mjs input.test.mjs display.test.mjs transforms.test.mjs linear.test.mjs recurrences.test.mjs sequences.test.mjs exchange.test.mjs indexed-search.test.mjs membership.test.mjs power.test.mjs tokens.test.mjs compare-lists.test.mjs array.test.mjs byte-extensions.test.mjs interpreter.test.mjs print.test.mjs specialize.test.mjs",
     "test:browser": "node --test browser.test.mjs"
   },
   "dependencies": {

@@ -24,10 +24,10 @@ function integer(node) {
 }
 
 function stringLength(node) {
-    if (node.kind === 'string') return /^[ -~]*$/.test(node.value) ? node.value.length : null;
+    if (node.kind === 'string') return /^[ -~£]*$/.test(node.value) ? node.value.length : null;
     if (node.kind === 'builtin' && node.name === 'CHR$') {
         const byte = integer(node.args[0]);
-        if (byte >= 32 && byte <= 126) return 1;
+        if (byte >= 32 && byte <= 126 || byte === 163) return 1;
     }
     return null;
 }

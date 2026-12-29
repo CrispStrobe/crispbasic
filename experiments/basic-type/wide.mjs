@@ -184,7 +184,7 @@ export function compileWide(main, filename) {
                     const end = hold || i + 1 < values.length ? ';' : '';
                     if (item.value.kind === 'string') {
                         const text = item.value.value;
-                        if (/[^ -~]|"/.test(text)) refuse(item.value, 'requires printable ASCII without embedded quotes');
+                        if (/[^ -~£]|"/.test(text)) refuse(item.value, 'requires printable ASCII or £ without embedded quotes');
                         if (text || !end) emit('PRINT "' + text + '"' + end, s.t.line, text.length + (end ? 0 : 1));
                     } else {
                         emit('PRINT ' + (item.field ? ',' : ';') + operand(item.value, new Set()) + end, s.t.line);

@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try coins.bas to count combinations of 1, 5, 10 and 25. Change
+amount%=100 to amount%=50 and run again. The count changes from 242 to 49.
+
 Try palette.bas to see all 128 background colours. Change the spaces
 inside a PRINT string to ABC to put white letters over the swatches.
 

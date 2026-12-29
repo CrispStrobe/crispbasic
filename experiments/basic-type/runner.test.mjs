@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    coins: '       242 combinations\n',
     palette: (' '.repeat(96) + '\n').repeat(4),
     lu: 'Lower\n1.00000, 0.00000\n0.50000, 1.00000\n\nUpper\n4.00000, 8.00000\n0.00000, -1.00000\n\n' +
         'Permutation\n0.00000, 1.00000\n1.00000, 0.00000\n\n',

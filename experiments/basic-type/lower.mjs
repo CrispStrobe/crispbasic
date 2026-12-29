@@ -30,7 +30,7 @@ export function lowerGrid(main, definitions, filename, wide) {
     }
     function initialize(s) {
         const a = table(s.variable);
-        const valid = v => a.strings ? v.kind === 'string' && !/[^ -~]/.test(v.value) :
+        const valid = v => a.strings ? v.kind === 'string' && !/[^ -~£]/.test(v.value) :
             index(v) !== undefined || (v.kind === 'unary' && v.op === '-' && index(v.value) !== undefined);
         if (a.values || s.variable.indices.length || s.values.length !== a.size || !s.values.every(valid))
             refuse(s, 'requires one literal initializer per array element');

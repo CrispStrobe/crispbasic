@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileCoins} from './coins.mjs';
 import {compileLU} from './lu.mjs';
 import {compileQuadratic} from './quadratic.mjs';
 import {compileCholesky} from './cholesky.mjs';
@@ -46,7 +47,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
             if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??
@@ -116,7 +117,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
         if (v.kind === 'builtin' && v.name === 'CHR$') {
             emit(prefix + 'CHR$' + expression(v.args[0]), s.t.line);
         } else if (v.kind === 'string') {
-            if (/[^ -~]/.test(v.value)) refuse(v, 'Use printable ASCII');
+            if (/[^ -~£]/.test(v.value)) refuse(v, 'Use printable ASCII or £');
             if (!append && !v.value) emit('A$=""', s.t.line);
             for (const ch of v.value) {
                 emit(prefix + (ch === '"' ? 'CHR$34' : '"' + ch + '"'), s.t.line);
@@ -227,8 +228,8 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
                     if (item.value.kind === 'builtin' && item.value.name === 'CHR$')
                         return 'CHR$' + expression(item.value.args[0]);
                     if (item.value.kind !== 'string') return (item.field ? ',' : '') + expression(item.value);
-                    if (/[^ -~]/.test(item.value.value))
-                        refuse(item.value, 'Use printable ASCII');
+                    if (/[^ -~£]/.test(item.value.value))
+                        refuse(item.value, 'Use printable ASCII or £');
                     return item.value.value.split('"').map(part => part ? '"' + part + '"' : '')
                         .join(';CHR$34;').replace(/^;|;$/g, '');
                 }).filter(Boolean);

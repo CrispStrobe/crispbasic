@@ -88,6 +88,7 @@ class StandaloneCases:
         for font in self.fonts:
             self.assertEqual(self.shape(font, "FOR I=1 TO 5:PRINT CHR$I+64;:NEXT I"), "ABCDE")
             self.assertEqual(self.shape(font, "PRINT CHR$34;CHR$58;CHR$126"), '":~\n')
+            self.assertEqual(self.shape(font, 'PRINT "£";CHR$163'), "££\n")
             self.assertIn("ERR", self.shape(font, "PRINT CHR$31"))
 
     def test_string_register(self):

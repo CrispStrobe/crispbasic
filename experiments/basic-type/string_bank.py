@@ -1,4 +1,4 @@
-"""Generate the byte machine's fixed-size printable ASCII string register."""
+"""Generate the byte machine's fixed-size printable string register."""
 
 CAPACITY = 24
 TOKENS = "StrClear StrSet StrAppend StrRead StrLen".split()
