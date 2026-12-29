@@ -5,7 +5,7 @@ import {sourceFromFileBytes} from '../../src/file-source.mjs';
 import {createWasmSession} from '../../src/wasm-session.mjs';
 import {displayVDU} from './console.mjs';
 
-const usage = `Usage: node experiments/basic-type/run.mjs [--specialize] [--vdu|--emit-font] FILE.bas|-
+const usage = `Usage: node experiments/basic-type/run.mjs [--specialize|--input FILE] [--vdu|--emit-font] FILE.bas|-
        node experiments/basic-type/run.mjs --interpreter [--input FILE] [--vdu] FILE.bas|FILE.bbc|-`;
 const timeoutMs = 30000;
 const maxOutputBytes = 65536;
@@ -44,7 +44,7 @@ async function main() {
         });
         const emitFont = values['emit-font'] || values['emit-grid'];
         if ((values.interpreter && values.specialize) || !positionals[0] || positionals.length !== 1 || (emitFont && (values.interpreter || values.vdu)) ||
-                (values.input !== undefined && !values.interpreter)) {
+                (values.input !== undefined && values.specialize)) {
             console.error(usage);
             return 2;
         }
@@ -67,7 +67,8 @@ async function main() {
         const font = readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url));
         const {createRunner} = await import('./runner.mjs');
         const run = createRunner(font, {specialize: options.specialize, vdu: options.vdu, emitGrid: options.emitFont});
-        process.stdout.write(run(source, file));
+        const input = options.input === undefined ? undefined : readFileSync(options.input, 'utf8');
+        process.stdout.write(run(source, file, input));
         return 0;
     } catch (error) {
         console.error(error.message);

@@ -23,11 +23,11 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 74 standalone outputs matched in both tests.
+disabled. All 75 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 74 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 75 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 4 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,8 +72,17 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 17 cases need more compiler or font
+are multiple samples. The remaining 16 cases need more compiler or font
 support for standalone execution.
+
+The MatrixBrandy weekday example now uses the manifest's input record.
+The [input compiler](input.mjs) validates the date loop and calendar
+expressions, binds the date and emits byte arithmetic modulo seven.
+The font calculates the weekday and chooses its name. The original source
+has a trailing space after the outer `THEN`. CrispBASIC therefore applies
+the year adjustment even for a four-digit input. Entering `30,11,2026`
+gives November 30, 3926, a Tuesday. Entering `30,11,26` gives November 30,
+2026, a Monday. The font matched native BASIC on 120 date variants.
 
 [Solve two equations](https://crispbasic-font.vercel.app/run.html#solve) uses
 the [row reduction compiler](linear.mjs) with the existing 1.590 font.
@@ -338,6 +347,21 @@ source separately. Output appears when execution finishes.
 **Font** is the default engine. It runs the compiled instructions during
 shaping. Changing engines is explicit. A font error never triggers an
 interpreter run.
+
+### Supply numbers before export
+
+Open [portions.bas](https://crispbasic-font.vercel.app/run.html#portions)
+and change **Program input** from `23,5` to `32,6`. Press **Run** to get
+five items per person and two left over. **Copy for font** includes the
+numbers in the exported text. The font performs the division and remainder
+when the text is displayed. Change the answers in the editor and export
+again to use different inputs.
+
+In byte mode each top-level `INPUT` reads one line of comma-separated
+integers from 0 to 255. An optional leading prompt appears in the output.
+The calendar example also supports a date validation loop and larger
+year inputs. Use Interpreter mode for interactive reads, string input,
+`GET` or other input loops.
 
 ### Try colour in Font mode
 
@@ -746,6 +770,8 @@ printf 'PRINT ;6*7\n' | node experiments/basic-type/run.mjs --specialize --emit-
 node experiments/basic-type/run.mjs --vdu experiments/basic-type/examples/screen.bas > screen.vdu
 node experiments/basic-type/run.mjs --interpreter --vdu experiments/basic-type/examples/curves.bas > curves.vdu
 node experiments/basic-type/run.mjs --interpreter --input answers.txt quiz.bbc
+printf '23,5\n' > portions.txt
+node experiments/basic-type/run.mjs --input portions.txt --emit-font experiments/basic-type/examples/portions.bas
 ```
 
 `--emit-font` checks that the program finishes in one standalone font run
@@ -983,8 +1009,9 @@ newline or clear takes one item and a cursor move takes two. Long strings,
 loop iterations and temporary assignments spend additional steps.
 The raw preview can show LIMIT for unfinished work or ERR for malformed
 instructions. It lacks the runner's source checks and can display partial
-results. There is no interactive input, floating point, GOTO or general
-procedure stack.
+results. Supply numeric answers before export. The standalone font cannot
+ask for more input during layout. The byte machine lacks floating point,
+GOTO and a general procedure stack.
 
 ## Implementation
 

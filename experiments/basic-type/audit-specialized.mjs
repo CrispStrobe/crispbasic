@@ -41,19 +41,19 @@ if (!execution.length || !Array.isArray(hosted.results) || hosted.results.length
     throw new Error('Hosted report must cover exactly the manifest execution cohort');
 const referenceByPath = new Map(hosted.results.map(row => [row.path, row]));
 if (referenceByPath.size !== execution.length) throw new Error('Duplicate hosted report paths');
-const cohort = execution.map(({path}) => {
+const cohort = execution.map(({path, input}) => {
     const bytes = read(path), sha256 = hash(bytes), reference = referenceByPath.get(path);
     if (reference?.sha256 !== sha256) throw new Error('Hosted report source path or SHA-256 mismatch: ' + path);
     if (typeof reference.completed !== 'boolean' || (reference.completed &&
             (!/^[a-f0-9]{64}$/.test(reference.outputSha256) || !Number.isSafeInteger(reference.bytes) || reference.bytes < 0)))
         throw new Error('Invalid hosted VDU record: ' + path);
-    return {path, bytes, sha256, reference};
+    return {path, input, bytes, sha256, reference};
 });
 
 const font = readFileSync(new URL('../../.build/basic-type/CrispBASICFont.ttf', import.meta.url));
 const run = createRunner(font, {specialize: true, emitGrid: true, vdu: true});
 const results = [], layouts = [];
-for (const {path, bytes, sha256, reference} of cohort) {
+for (const {path, input, bytes, sha256, reference} of cohort) {
     const file = classifyCorpusBytes(bytes);
     const row = {path, sha256, format: file.format};
     results.push(row);
@@ -67,7 +67,7 @@ for (const {path, bytes, sha256, reference} of cohort) {
         continue;
     }
     try {
-        row.stage = compileGrid(source, path).program ? 'ordinary-compiled' : 'ordinary-empty';
+        row.stage = compileGrid(source, path, {input}).program ? 'ordinary-compiled' : 'ordinary-empty';
         continue;
     } catch (error) {
         row.ordinaryError = diagnostic(error);

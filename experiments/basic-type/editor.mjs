@@ -35,13 +35,14 @@ import primes from './examples/primes.bas';
 import sort_small from './examples/sort_small.bas';
 import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
+import portions from './examples/portions.bas';
 import solve from './examples/solve.bas';
 import gcd from './examples/gcd.bas';
 import vectors from './examples/vectors.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, solve, gcd, vectors, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, portions, solve, gcd, vectors, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -176,7 +177,8 @@ function clear() {
     showLimits(isWide(source.value));
     rawOutput = undefined;
     byId('vdu').disabled = true;
-    byId('vdu').hidden = byId('inputArea').hidden = !hosted();
+    byId('vdu').hidden = !hosted();
+    byId('inputArea').hidden = !hosted() && (specialized() || !/\bINPUT\b/i.test(source.value));
     byId('encode').hidden = hosted();
     graphics.hidden = true;
     result.hidden = false;
@@ -189,7 +191,8 @@ function clear() {
 function load(name, text) {
     filename = name;
     byId('name').textContent = name;
-    input.value = '';
+    input.value = text === portions ? '23,5' : '';
+    byId('inputArea').open = text === portions;
     source.value = text;
     clear();
 }
@@ -227,7 +230,7 @@ function execute() {
     }
     clear();
     if (hosted()) return interpret();
-    const session = (specialized() ? staticRun : run)(source.value, filename);
+    const session = (specialized() ? staticRun : run)(source.value, filename, input.value);
     let batches = 0;
     function advance() {
         try {
@@ -309,7 +312,7 @@ byId('download').onclick = () => save(filename.replace(/\.[^.]*$/, '') + '.txt',
 byId('encode').onclick = async () => {
     let program;
     try {
-        program = (specialized() ? staticText : fontText)(source.value, filename);
+        program = (specialized() ? staticText : fontText)(source.value, filename, input.value);
     } catch (error) {
         report(error.message, true);
         return;
@@ -333,7 +336,8 @@ byId('copy').onclick = async () => {
         report('Output selected. Use Ctrl / ⌘ + C to copy.');
     }
 };
-if (location.hash === '#solve') load('solve.bas', solve);
+if (location.hash === '#portions') load('portions.bas', portions);
+else if (location.hash === '#solve') load('solve.bas', solve);
 else if (location.hash === '#gcd') load('gcd.bas', gcd);
 else if (location.hash === '#vectors') load('vectors.bas', vectors);
 else if (location.hash === '#colours') load('colours.bas', colours);

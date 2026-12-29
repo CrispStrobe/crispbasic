@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {bindInput} from './input.mjs';
 import {compileTransforms} from './transforms.mjs';
 import {compileDisplay} from './display.mjs';
 import {compileLinear} from './linear.mjs';
@@ -29,12 +30,14 @@ const {registers, separator, maxValue, comparisons, ifDepth, rows, columns} = ta
 
 // The ordinary compiler preserves runtime arithmetic and control flow.
 // Static specialization is requested separately and labelled in every host.
-export function compileGrid(source, filename = 'main.bas', {specialize = false} = {}) {
+export function compileGrid(source, filename = 'main.bas', {specialize = false, input = ''} = {}) {
     const parsed = parseCompilerSource(source, {filename});
     let lowered;
     if (specialize) lowered = prepareLayout(parsed, refuse);
     else {
         if (!isWide(source)) {
+            const bound = bindInput(parsed, input, refuse);
+            if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
             const fused = compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
@@ -275,8 +278,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
 
     // Each next() runs exactly one shaping pass. Yield between passes so
     // the editor can accept Stop and edits without sharing mutable state.
-    return function* execute(source, filename) {
-        const {program, lines, wide, mode, needsScreen, filename: file} = compileGrid(source, filename, {specialize});
+    return function* execute(source, filename, input) {
+        const {program, lines, wide, mode, needsScreen, filename: file} = compileGrid(source, filename, {specialize, input});
         onCompile?.(!!wide, mode);
         if (emitGrid && needsScreen)
             throw new Error('Mid-program CLS and TAB need the runner. Use Copy in the output pane for this program.');
@@ -336,8 +339,8 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
 
 export function createRunner(bytes, options) {
     const execute = createExecution(bytes, options);
-    return (source, filename) => {
-        const session = execute(source, filename);
+    return (source, filename, input) => {
+        const session = execute(source, filename, input);
         let result;
         do result = session.next(); while (!result.done);
         return result.value;

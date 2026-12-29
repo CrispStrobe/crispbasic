@@ -28,7 +28,10 @@ const print = value => ({kind: 'print', items: [{kind: 'value', value}]});
 
 function matches(node, pattern) {
     if (pattern?.[block]) return Array.isArray(node) && matches(body(node), pattern[block]);
-    if (pattern?.kind === 'number') return n(node) === pattern.value;
+    if (pattern?.kind === 'number') {
+        if (Number.isInteger(pattern.value)) return n(node) === pattern.value;
+        return node?.kind === 'number' && node.value === String(pattern.value);
+    }
     if (pattern?.kind === 'if') {
         if (node?.kind === 'if' && (node.physicalEmptyThen || node.sharedEndif)) return false;
         if (node?.kind === 'inline-if') {

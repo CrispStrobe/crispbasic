@@ -436,3 +436,21 @@ test('standalone colour and cursor instructions react to changed operands with s
     await verifyLayout(cases);
     for (const {row, text} of cases) assert.ok(row.pixelsMatch, text ?? 'colour control');
 });
+
+test('font mode exports the current numeric answers with the arithmetic intact', async t => {
+    const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+    t.after(() => browser.close());
+    const page = await browser.newPage({offline: true});
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard',
+        {value: {writeText: async text => { window.copied = text; }}}));
+    await page.goto(new URL('../../.build/basic-type/run.html#portions', import.meta.url).href);
+    assert.equal(await page.inputValue('#input'), '23,5');
+    assert.equal(await page.textContent('#result'), 'Items, people\nEach gets 4\nLeft over 3\n');
+    await page.fill('#input', '32,6');
+    assert.equal(await page.textContent('#result'), '');
+    assert.equal(await page.isDisabled('#encode'), true);
+    await page.click('#run');
+    assert.equal(await page.textContent('#result'), 'Items, people\nEach gets 5\nLeft over 2\n');
+    await page.click('#encode');
+    assert.match(await page.evaluate(() => window.copied), /A=32↵B=6↵.*A DIV B.*A MOD B/);
+});
