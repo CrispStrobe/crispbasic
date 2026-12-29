@@ -86,3 +86,28 @@ def fourier(glyph, lookup, base):
         previous = stage
     lookup('fftOutput', [f'sub {label} by {paper(text)};' for text, label in labels.items()], phase='compact')
     return cmap
+
+
+def conversions(glyph, lookup, base, scales, maximum):
+    """Evaluate (amount / destination scale) * source scale in BASIC order."""
+    amounts = [glyph(f'scaleAmount{i}') for i in range(maximum + 1)]
+    factors = [glyph(f'scaleFactor{i}') for i in range(len(scales))]
+    divide, multiply, labels = [], [], {}
+    for amount, operand in enumerate(amounts):
+        for j, divisor in enumerate(factors):
+            quotient = glyph(f'scaleRatio{amount}x{j}')
+            divide.append(f'sub {operand} {divisor} by {quotient};')
+            for k, factor in enumerate(factors):
+                value = amount / scales[j] * scales[k]
+                text = format(value, '.9G')
+                if 'E' in text:
+                    significand, exponent = text.split('E')
+                    text = f'{significand}E{int(exponent)}'
+                text = text.rjust(14)
+                if text not in labels:
+                    labels[text] = glyph(f'scaleText{len(labels)}')
+                multiply.append(f'sub {quotient} {factor} by {labels[text]};')
+    lookup('scaleDivide', divide, phase='compact')
+    lookup('scaleMultiply', multiply, phase='compact')
+    lookup('scalePrint', [f'sub {label} by {paper(text)};' for text, label in labels.items()], phase='compact')
+    return dict(enumerate(amounts + factors, base))

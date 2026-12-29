@@ -20,15 +20,15 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.570) has SHA-256
-`fc49ea672e35156310e496110a0cbf3c5b6ce3d8a8acc000a84c0e5a035b641d`.
+The audited TTF (1.580) has SHA-256
+`bf9f9eb56d6d21c6db8b563d9b5b5d38b11ff21a5f445b9d7484d6cbafb1fc18`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 72 standalone outputs matched in both tests.
+disabled. All 73 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 72 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 6 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 73 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 5 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,20 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 19 cases need more compiler or font
+are multiple samples. The remaining 18 cases need more compiler or font
 support for standalone execution.
+
+In 1.580, Old Russian Measure of Length uses two arithmetic instructions.
+The font divides the amount by the destination scale, then multiplies by
+the source scale. It formats each result to nine significant digits in a
+field at least 14 columns wide. We compared all 1,859 combinations of
+integer amounts from 0 to 10 and the 13 [scale factors](target.json)
+with native CrispBASIC. To convert three metres to centimetres, try
+
+```basic
+@%=&90E
+PRINT 3/0.01*1
+```
 
 The [vector and FFT compiler](transforms.mjs) and [font lookups](transforms.py)
 add two cases in 1.570.
@@ -129,7 +141,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.570 TTF used in the corpus audit ran these seven programs.
+The same 1.580 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -139,13 +151,13 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.283 / 1 | 0.673 / 3 | 0.663 / 3 |
-| FizzBuzz to 15 | 1.578 / 2 | 1.785 / 13 | 1.684 / 12 |
-| Fibonacci below 1,000 | 0.580 / 1 | 1.592 / 8 | 1.475 / 6 |
-| Primes to 20 | 1.105 / 2 | 2.575 / 24 | 2.349 / 13 |
-| Recursive factorial of 10 | 0.421 / 1 | 1.412 / 12 | 1.546 / 8 |
-| Sort five numbers | 0.882 / 1 | 2.307 / 22 | 2.080 / 13 |
-| Collatz from 27 | 0.205 / 1 | 4.565 / 36 | 2.821 / 16 |
+| Squares 1–5 | 0.193 / 1 | 0.555 / 3 | 0.573 / 3 |
+| FizzBuzz to 15 | 1.144 / 2 | 1.426 / 13 | 1.313 / 12 |
+| Fibonacci below 1,000 | 0.393 / 1 | 1.205 / 8 | 1.037 / 6 |
+| Primes to 20 | 0.796 / 2 | 1.913 / 24 | 1.792 / 13 |
+| Recursive factorial of 10 | 0.299 / 1 | 1.018 / 12 | 1.164 / 8 |
+| Sort five numbers | 0.592 / 1 | 1.612 / 22 | 1.508 / 13 |
+| Collatz from 27 | 0.158 / 1 | 3.433 / 36 | 2.052 / 16 |
 
 Timings vary with the machine and system load. FizzBuzz had the smallest
 margin in this run. All seven compiled programs also matched the expected
@@ -223,8 +235,9 @@ paragraph with ten registers (`A B C I J N S T X Y`), byte arithmetic
 statements. Pressing Return starts a fresh program. Each extra output row
 needs a blank line of space below the paragraph.
 
-Each tick saves the FOR counter and limit in one lookup. The font uses
-16,350 substitution subtable references out of a budget of 16,383.
+Each tick saves the FOR counter and limit in one lookup. All ticks share
+the lookups that remove consumed arithmetic operands. The font uses
+15,876 substitution subtable references out of a budget of 16,383.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
@@ -232,7 +245,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.570 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S` displayed **45**.
+1.580 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S` displayed **45**.
 Adding a space between `PRINT` and `;` in that line gave a blank result.
 The compiled inverse video example displayed both colours. The compiled
 vector example displayed lengths 5 and 3.74165739 and dot product −10.

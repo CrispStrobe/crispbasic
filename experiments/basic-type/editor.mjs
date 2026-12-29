@@ -80,11 +80,12 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
         return;
     }
-    if (['colour', 'cursor', 'element-wise', 'vector', 'fourier'].includes(machine)) {
+    if (['colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
         standaloneLimit = 1;
         byId('limits').textContent = {
             vector: 'Signed vectors · up to four components · operands ±' + target.dotLimit,
             fourier: 'Radix-2 Fourier transform · eight binary samples · six significant digits',
+            conversion: 'Unit conversions · integer amounts from 0 to ' + target.scaleMax,
             colour: 'Colour text · 16 foreground and background colours · 144 × 32 cells',
             cursor: 'Spiral matrix · sides 1 to ' + target.cursorSize + ' · positioned numeric fields',
             'element-wise': 'Element-wise arithmetic · operands 0–9 · up to 32 entries per matrix',

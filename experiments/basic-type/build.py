@@ -432,6 +432,7 @@ def build():
     for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
                       packed_display.cursor(glyph, define, lookup, widths, marks, TARGET["cursorBase"], TARGET["cursorSize"]),
                       transforms.dot_products(glyph, define, lookup, TARGET["dotBase"], TARGET["dotLimit"]),
+                      transforms.conversions(glyph, lookup, TARGET["scaleBase"], TARGET["scales"], TARGET["scaleMax"]),
                       transforms.fourier(glyph, lookup, TARGET["fftBase"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
@@ -458,9 +459,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.570
+    fb.font['head'].fontRevision = 1.580
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.570", uniqueFontIdentifier="CrispBASIC Font 1.570",
+                           version="Version 1.580", uniqueFontIdentifier="CrispBASIC Font 1.580",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

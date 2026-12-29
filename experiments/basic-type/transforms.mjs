@@ -201,7 +201,8 @@ export function compileTransforms({main, parser}) {
     const statements = body(main), ended = statements.at(-1)?.kind === 'end';
     if (ended) statements.pop();
     if (parser.definitions.length && !ended) return;
-    return fourier(statements, parser.definitions, parser.dataEntries) ?? vectors(statements, parser.definitions);
+    return conversions(statements, parser.definitions) ?? fourier(statements, parser.definitions, parser.dataEntries)
+        ?? vectors(statements, parser.definitions);
 }
 
 const structure = (base, index) => ({kind: 'struct-ref', base, baseIndices: index ? [index] : null, path: []});
@@ -301,4 +302,65 @@ function fourier(main, definitions, data) {
         out.newline(outputLoop);
     }
     return out.finish();
+}
+
+function conversions(main, definitions) {
+    if (!matches(main[0], assign(variable('@%'), num(0x90e))) || main.length < 2) return;
+    const out = output('conversion'), base = target.scaleBase, factor = base + target.scaleMax + 1;
+    const index = v => v?.kind === 'number' ? target.scales.indexOf(Number(v.value)) : -1;
+    const valid = amount => Number.isInteger(amount) && amount >= 0 && amount <= target.scaleMax;
+    const emit = (amount, divisor, multiplier) => out.codes.push(base + amount, factor + divisor, factor + multiplier);
+    if (!definitions.length) {
+        for (const statement of main.slice(1)) {
+            const expr = entry(statement.items?.[0]), ratio = expr?.left;
+            const amount = n(ratio?.left), divisor = index(ratio?.right), multiplier = index(expr?.right);
+            if (!valid(amount) || divisor < 0 || multiplier < 0 ||
+                !matches(statement, print(times(binary('/', num(amount), {}), {})))) return;
+            emit(amount, divisor, multiplier);
+            out.newline(statement);
+        }
+        return out.finish();
+    }
+
+    // Validate the unit lookup and conversion loop before expanding its rows.
+    const [def] = definitions;
+    if (definitions.length !== 1 || !def.name.startsWith('PROC') || def.params.length !== 2) return;
+    const [amount, unit] = def.params.map(scalar), rows = body(def.body);
+    const [names, values, selected, counter] = rows[0]?.variables?.map(v => v.name) ?? [];
+    const labels = rows[3]?.values?.map(ascii), scales = rows[4]?.values?.map(index);
+    if (!distinct([amount, unit, names, values, selected, counter]) || !realName(amount) || !realName(values)
+        || !unit.endsWith('$') || !names.endsWith('$') || !selected.endsWith('%') || !counter.endsWith('%')
+        || !labels?.length || !distinct(labels) || labels.some(s => s.length > target.columns - 20)
+        || scales?.length !== labels.length || scales.some(i => i < 0)) return;
+    const last = num(labels.length - 1), i = variable(counter), which = variable(selected);
+    const x = variable(amount), key = variable(unit), semi = {kind: 'semicolon'};
+    const line = (...items) => ({kind: 'print', items: items.map(v => v === semi ? v : valueItem(v))});
+    const result = times(binary('/', x, cell(values, i)), cell(values, which));
+    if (!matches(rows, [
+        {kind: 'local', variables: [whole(names), whole(values), which, i]},
+        dimension(cell(names, last)), dimension(cell(values, last)),
+        {kind: 'array-assign', variable: whole(names)}, {kind: 'array-assign', variable: whole(values)},
+        assign(which, negate(num(1))),
+        loop(i, num(0), last, [branch(binary('=', cell(names, i), key), [assign(which, i)])]),
+        branch(binary('=', which, negate(num(1))), [line(str("Unknown unit '"), semi, key, semi, str("'"))], [
+            line(semi, x, semi, str(' '), semi, key, semi, str(' =')),
+            loop(i, num(0), last, [branch(binary('<>', i, which), [line(result, semi, str(' '), semi, cell(names, i))])]),
+        ]),
+    ])) return;
+    let used = false;
+    for (const call of main.slice(1)) {
+        if (matches(call, {kind: 'print', items: []})) { out.newline(call); continue; }
+        const count = n(call.args?.[0]), label = ascii(call.args?.[1]), from = labels.indexOf(label);
+        if (!valid(count) || from < 0 || !matches(call, procedure(def.name, num(count), str(label)))) return;
+        out.text(count + ' ' + label + ' =');
+        out.newline(call);
+        for (let j = 0; j < labels.length; j++) {
+            if (j === from) continue;
+            emit(count, scales[j], scales[from]);
+            out.text(' ' + labels[j]);
+            out.newline(call);
+            used = true;
+        }
+    }
+    if (used) return out.finish();
 }

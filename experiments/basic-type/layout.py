@@ -57,12 +57,16 @@ def arithmetic(glyph, define, lookup, group, n):
     glyph('usedFactor')
     lookup('operands', ["sub wTimes @values' by @factors;"], scope, 'math')
     lookup('products', ["sub @factors' lookup accumulate;"], scope, 'math')
-    lookup('reduceProducts', ["sub @values' wTimes @values by usedFactor;",
-                              "sub usedFactor wTimes' by usedFactor;"], scope + ['usedFactor'], 'math')
+    # Dispatch both positions through a single context per tick. The two
+    # cleanup contexts live once in each shared body.
+    lookup('reduceProductsBody', ["sub @values' wTimes @values by usedFactor;",
+                                  "sub usedFactor wTimes' by usedFactor;"], scope + ['usedFactor'], None)
+    lookup('reduceProducts', ["sub [@values wTimes]' lookup reduceProductsBody;"], scope, 'math')
     lookup('negate', ["sub wMinus @values' by @negative;"], scope, 'math')
     lookup('sumChain', ["sub [@values @negative]' lookup accumulate;"], scope, 'math')
-    lookup('reduceChain', ["sub @values' [wPlus wMinus] @values by spent;",
-                           "sub spent [wPlus wMinus]' by spent;"], scope + ['spent'], 'math')
+    lookup('reduceChainBody', ["sub @values' [wPlus wMinus] @values by spent;",
+                               "sub spent [wPlus wMinus]' by spent;"], scope + ['spent'], None)
+    lookup('reduceChain', ["sub [@values wPlus wMinus]' lookup reduceChainBody;"], scope, 'math')
     lookup('dropSpent', ["sub [spent usedFactor] by erased;"], phase='math')
 
 
@@ -91,6 +95,7 @@ def serialize(font, table, record, sequence, runner):
     # HarfBuzz validates every subtable reference, including lookup aliases.
     counts = [unpack_from(">H", raw, off + offset + 4)[0] for offset in offsets]
     subtable_count = sum(counts) + sum(counts[i] for i in sequence)
+    print(f"{subtable_count} GSUB subtable references", flush=True)
     if subtable_count >= 16384:
         raise ValueError(f"GSUB exceeds the shaper's subtable budget ({subtable_count} references)")
     shifted = [o + len(sequence)*2 for o in offsets]

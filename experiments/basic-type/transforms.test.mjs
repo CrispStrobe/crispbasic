@@ -7,6 +7,7 @@ import {parseCompilerSource} from '../../src/compiler/index.mjs';
 import {compileGrid} from './runner.mjs';
 import {compileTransforms} from './transforms.mjs';
 import {render} from './test-shape.mjs';
+import {numberText} from './numeric-format.mjs';
 import target from './target.json' with {type: 'json'};
 
 const compile = source => compileTransforms(parseCompilerSource(source));
@@ -101,6 +102,39 @@ if (corpus) test('all eight FFT bins for each of the 256 binary input vectors', 
                 const expected = samples.reduce((sum, v, j) => sum + v * wave(-2 * Math.PI * k * j / 8), 0);
                 assert.ok(Math.abs(values[part] - expected) < 0.0000051, 'mask ' + mask + ', bin ' + k);
             }
+        }
+    }
+});
+
+test('scale instructions keep the amount, divisor and multiplier live', () => {
+    const source = '@%=&90E\nPRINT 1/0.01*1';
+    const {program, mode} = compileGrid(source);
+    assert.equal(mode, 'conversion');
+    const base = target.scaleBase, factor = base + target.scaleMax + 1;
+    const field = s => s.padStart(14) + '\r\n';
+    assert.equal(render(program), field('100'));
+    assert.equal(render(program.replace(cp(base + 1), cp(base + 10))), field('1000'));
+    assert.equal(render(program.replace(cp(factor + 2), cp(factor))), field('0.001'));
+    assert.equal(render(program.replace(cp(factor + 1), cp(factor + 6))), field('71.12'));
+    for (const edit of ['11/1*1', '1/0*1', '1/0.02*1', '1/1+1', '1/1*1;'])
+        assert.equal(compile(source.replace('1/0.01*1', edit)), undefined);
+});
+
+if (corpus) test('conversion tables follow label order and reject changed loop semantics', () => {
+    const source = readFileSync(join(corpus, 'tier2-copyleft/rosettacode-bbc-basic/old_russian_measure_of_length.bas'), 'utf8');
+    assert.match(render(compile(source.replaceAll('"meter"', '"m"').replace('1, "m"', '3, "m"')).program),
+        /^3 m =\r\n +0.003 kilometer\r\n +300 centimeter/);
+    for (const [from, to] of [['<>', '='], ['12', '11'], ['length /', 'length *'], ['10, "arshin"', '11, "arshin"']])
+        assert.equal(compile(source.replace(from, to)), undefined);
+});
+
+test('all supported scale combinations preserve BASIC field width and precision', () => {
+    for (let amount = 0; amount <= target.scaleMax; amount++) {
+        for (const divisor of target.scales) {
+            const lines = target.scales.map(scale => 'PRINT ' + amount + '/' + divisor + '*' + scale);
+            const expected = target.scales.map(scale => numberText(amount / divisor * scale).padStart(14) + '\r\n');
+            const {program} = compile('@%=&90E\n' + lines.join('\n'));
+            assert.equal(render(program), expected.join(''));
         }
     }
 });
