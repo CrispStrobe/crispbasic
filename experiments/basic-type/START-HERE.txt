@@ -55,6 +55,10 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try chart.bas and change the third reading from 35 to 72. Press Run,
+choose Copy for font and paste into standalone.html. Press Tab to see
+the graph. The VDU button saves the drawing commands.
+
 Try plot.bas to draw a kite. In line 80 change PLOT 21 to PLOT 5
 and press Run to give the kite a solid spine. Choose Copy for font,
 paste into standalone.html and press Tab to see the drawing.

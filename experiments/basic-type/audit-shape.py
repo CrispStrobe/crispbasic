@@ -15,11 +15,70 @@ hb.shape(font, buffer)
 data = bytearray()
 row = column = 0
 ink = paper = None
-pending_paper = pending_tab = ramps = bitmap = plot = False
+pending_paper = pending_tab = ramps = bitmap = plot = chart = False
+height = None
+next_point = None
+chart_done = False
+
+
+def chart_plot(op, x, y):
+    data.extend((25, op))
+    data.extend(x.to_bytes(2, 'little', signed=True))
+    data.extend(y.to_bytes(2, 'little', signed=True))
+
+
+
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
     if name == 'erased' and pos.x_advance == 0:
         continue
+    if name == 'chartMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
+        chart = True
+        data.extend((29, 100, 0, 100, 0, 23, 23, 2, 0, 0, 0, 0, 0, 0, 0, 5))
+        continue
+    if chart and name != 'tail':
+        if pos.x_advance or chart_done:
+            sys.exit('Invalid chart sequence')
+        axis = re.fullmatch(r'chart([XY])(\d+)', name)
+        level = re.fullmatch(r'chartHeight(\d+)', name)
+        if axis:
+            x_tick, value = axis[1] == 'X', int(axis[2])
+            if not value:
+                chart_plot(4, 0, 0)
+                chart_plot(5, 0 if x_tick else 900, 720 if x_tick else 0)
+                continue
+            data.extend((18, 0, 7))
+            if x_tick:
+                chart_plot(4, value * 100, 720)
+                chart_plot(5, value * 100, 0)
+            else:
+                chart_plot(4, 900, value * 4)
+                chart_plot(5, 0, value * 4)
+            data.extend((18, 0, 0))
+            chart_plot(0, -10 if x_tick else -212, -4 if x_tick else 20)
+            data.extend(str(value).rjust(1 if x_tick else 10).encode('ascii'))
+        elif level:
+            height = int(level[1])
+        elif re.fullmatch(r'chart(Stroke\d+|End)', name):
+            x = pos.x_offset - 2500
+            if (height is None or pos.y_offset != (height // 2 - 461) * 50
+                    or x % 2500 or not 0 <= x <= 22500):
+                sys.exit('Invalid chart location')
+            if next_point is None:
+                data.extend((18, 0, 4))
+            elif next_point != (pos.x_offset, pos.y_offset):
+                sys.exit('Disconnected chart stroke')
+            chart_plot(4 if next_point is None else 5, x // 25, height)
+            chart_done = name == 'chartEnd'
+            if not chart_done:
+                rise = int(name.removeprefix('chartStroke')) - 128
+                next_point = pos.x_offset + 2500, pos.y_offset + rise * 50
+            height = None
+        elif not re.fullmatch(r'chart(Tile\d+|Column\d+|[XY]\d+(Part\d|Text))', name):
+            sys.exit('Invalid chart command')
+        continue
+    if chart and not chart_done:
+        sys.exit('Incomplete chart')
     if name == 'plotMode' and not data and not (pos.x_advance or pos.x_offset or pos.y_offset):
         plot = True
         data.append(12)

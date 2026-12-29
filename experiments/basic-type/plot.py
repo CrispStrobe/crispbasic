@@ -21,11 +21,13 @@ def generate(glyph, define, lookup, emit, glyphs, layers, base):
     # glyphs, hiding the whole drawing. Keep each tile below 200 pixels.
     paper = shape('plotPaper', [(0, 0)], 8000, 6400)
     tiles = []
+    positions = []
     for i in range(16):
         tile = glyph(f'plotTile{i}')
         tiles.append(tile)
         layers[tile] = [(paper, 0)]
-        emit(f'feature kern {{ pos {tile} <{8000 * (i % 4)} {-6400 * (i // 4)} 0 0>; }} kern;')
+        positions.append(f'pos {tile} <{8000 * (i % 4)} {-6400 * (i // 4)} 0 0>;')
+    emit('feature kern { lookup plotFixed { ' + ' '.join(positions) + ' } plotFixed; } kern;')
     lookup('plotCanvas', [f"sub plotMode by plotMode {' '.join(tiles)};"], phase='compact')
     pixel = shape('plotPixel', [(0, 0)])
     vectors, rules = [], []

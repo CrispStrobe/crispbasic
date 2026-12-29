@@ -188,3 +188,16 @@ test('absolute PLOT and VDU 25 preserve moves, inversions and screen edges', () 
         'PLOT 5,12,12:PLOT 70,6,6', 'VDU 25,04,10,12;', 'PLOT 69,X,0'])
         assert.throws(() => compileGrid('CLS:' + bad + ':END'), bad);
 });
+
+test('chart scaling keeps half-pixel graphics coordinates and validates both loops', () => {
+    const source = readFileSync(new URL('./examples/chart.bas', import.meta.url), 'utf8');
+    assert.equal(compileGrid(source).mode, 'chart');
+    const data = run(source.replace('48.5', '48.3'));
+    assert.deepEqual([...data.slice(-48, -36)], [25, 4, 100, 0, 88, 0, 25, 5, 200, 0, 193, 0]);
+    for (const [part, other] of [['1,2,3', '1,3,3'], ['22,48.5', '22,48.51'], ['156', '181'],
+        ['48.5', '140'], ['STEP 30', 'STEP 10'], ['-212', '-210'], ['GCOL 4', 'GCOL 2'],
+        ['4*level', '5*level'], ['sample%=0 THEN', 'sample%=1 THEN']]) {
+        assert.ok(source.includes(part));
+        assert.throws(() => compileGrid(source.replace(part, other)), part);
+    }
+});

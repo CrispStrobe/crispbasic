@@ -39,6 +39,7 @@ import calculator from './examples/calculator.bas';
 import portions from './examples/portions.bas';
 import solve from './examples/solve.bas';
 import gcd from './examples/gcd.bas';
+import chart from './examples/chart.bas';
 import plot from './examples/plot.bas';
 import orbits from './examples/orbits.bas';
 import ramps from './examples/ramps.bas';
@@ -53,7 +54,7 @@ import palette from './examples/palette.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, plot, orbits, ramps, dispatch, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, chart, plot, orbits, ramps, dispatch, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -94,12 +95,13 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
         return;
     }
-    if (['plot', 'bitmap', 'ramps', 'colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
+    if (['chart', 'plot', 'bitmap', 'ramps', 'colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
         standaloneLimit = 1;
         byId('limits').textContent = {
             vector: 'Signed vectors · up to four components · operands ±' + target.dotLimit,
             fourier: 'Radix-2 Fourier transform · eight binary samples · six significant digits',
             conversion: 'Unit conversions · integer amounts from 0 to ' + target.scaleMax,
+            chart: 'Line chart · up to ten samples · 0 to 180',
             plot: 'Absolute PLOT · 640 × 512 pixels · even coordinates',
             bitmap: 'Bitmap · 200 × 200 pixels · eight RGB colours',
             ramps: 'Greyscale bands · 640 × 512 pixels · 2 to 64 bars per row',
@@ -361,6 +363,7 @@ if (location.hash === '#calculator') load('calculator.bas', calculator);
 else if (location.hash === '#portions') load('portions.bas', portions);
 else if (location.hash === '#solve') load('solve.bas', solve);
 else if (location.hash === '#gcd') load('gcd.bas', gcd);
+else if (location.hash === '#chart') load('chart.bas', chart);
 else if (location.hash === '#plot') load('plot.bas', plot);
 else if (location.hash === '#orbits') load('orbits.bas', orbits);
 else if (location.hash === '#ramps') load('ramps.bas', ramps);

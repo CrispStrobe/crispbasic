@@ -522,3 +522,24 @@ test('PLOT places edited points, flips shared vertices and draws segmented lines
     await verifyLayout(cases);
     for (const [i, {row}] of cases.entries()) assert.equal(row.pixelsMatch, true, 'PLOT case ' + i);
 });
+
+test('chart heights stay live after export and grid spacing follows the axis loop', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/chart.bas', import.meta.url), 'utf8');
+    const {program} = compileGrid(source);
+    // Raise every sample ten units. The relative stroke choices stay identical.
+    const shifted = [...program];
+    for (let j = shifted.length - 3; j > shifted.length - 25; j -= 3)
+        shifted[j] = String.fromCodePoint(shifted[j].codePointAt(0) + 100);
+    const cases = [source, source.replace('22,48.5,35,90,138.5,110,156,132', '32,58.5,45,100,148.5,120,166,142'),
+        source.replace('30 TO 180 STEP 30', '60 TO 180 STEP 60')].map((input, i) => ({
+        row: {}, program: i === 1 ? shifted.join('') : compileGrid(input).program,
+        graphics: execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input})
+    }));
+    assert.notDeepEqual(cases[0].graphics, cases[1].graphics);
+    await verifyLayout(cases);
+    for (const {row} of cases) assert.equal(row.pixelsMatch, true);
+});

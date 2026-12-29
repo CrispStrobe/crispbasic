@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.650) has SHA-256
-`ae4c316e76d80f563dd89b3d4becb232af2b15f668871cee62c4255dc5e1fffe`.
+The audited TTF (1.660) has SHA-256
+`5bd6946a599da6dcbd5f9e891e3e79e2ec1cf0694f7b1dc06a18711d72e18540`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 88 standalone outputs matched in both tests.
+disabled. All 89 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 88 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 89 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,7 +72,7 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 3 cases need more compiler or font
+are multiple samples. The remaining 2 cases need more compiler or font
 support for standalone execution.
 
 The [message demo](https://crispbasic-font.vercel.app/run.html#dispatch)
@@ -281,7 +281,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.650 TTF used in the corpus audit ran these seven programs.
+The same 1.660 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 405 interleaved runs per font with instrumented
@@ -291,21 +291,46 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.703 / 1 | 0.802 / 3 | 0.790 / 3 |
-| FizzBuzz to 15 | 1.701 / 3 | 1.929 / 13 | 1.784 / 12 |
-| Fibonacci below 1,000 | 0.640 / 1 | 1.679 / 8 | 1.505 / 6 |
-| Primes to 20 | 1.383 / 3 | 2.775 / 24 | 2.566 / 13 |
-| Recursive factorial of 10 | 0.551 / 1 | 1.547 / 12 | 1.688 / 8 |
-| Sort five numbers | 1.001 / 1 | 2.289 / 22 | 2.069 / 13 |
-| Collatz from 27 | 0.313 / 1 | 5.039 / 36 | 2.988 / 16 |
+| Squares 1–5 | 0.476 / 1 | 0.570 / 3 | 0.556 / 3 |
+| FizzBuzz to 15 | 1.107 / 3 | 1.269 / 13 | 1.191 / 12 |
+| Fibonacci below 1,000 | 0.489 / 1 | 1.330 / 8 | 1.197 / 6 |
+| Primes to 20 | 1.038 / 3 | 2.095 / 24 | 1.943 / 13 |
+| Recursive factorial of 10 | 0.372 / 1 | 1.159 / 12 | 1.288 / 8 |
+| Sort five numbers | 0.725 / 1 | 1.900 / 22 | 1.717 / 13 |
+| Collatz from 27 | 0.179 / 1 | 3.645 / 36 | 2.215 / 16 |
 
 Timings vary with the machine and system load. CrispBASIC Font used less
 fuel and had a lower median CPU time on all seven programs in this run.
-An initial 81-run check put Moonotype ahead on FizzBuzz by 0.024 ms.
+The table shows the run after the regression suite finished. During an
+earlier measurement with tests running concurrently, CrispBASIC led on
+fuel for all seven programs and on time for five. Moonotype was faster
+on squares by 0.023 ms and FizzBuzz by 0.050 ms. Ferristype was faster
+on squares by 0.009 ms.
 All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
+
+[Plot a data series](https://crispbasic-font.vercel.app/run.html#chart)
+or open **chart.bas** offline. Change the third reading from 35 to 72,
+press **Run**, then use **Copy for font** and paste into the standalone
+screen. Press Tab to draw the graph. The **VDU** download retains the
+original commands, including half-pixel coordinates.
+
+The [chart compiler](chart.mjs) recognizes the example's fixed axes,
+origin, colours and array loop. Supply two to ten consecutive integer
+x positions in 0–9 and readings from 0 to 180 with at most one decimal
+place. Adjacent readings may differ by up to 128 screen pixels after
+scaling. The vertical tick interval can be 10, 20, 30, 60 or 90.
+Change both the start and the step of the vertical grid loop together.
+
+The compiler selects a relative stroke for each interval. The
+[font](chart.py) scales the original readings, places the strokes,
+and expands each tick into a labelled grid line. A new graphics-text
+screen uses white paper for legible black labels. The preview and font
+use the same 5 × 7 digits and a two-pixel square pen. These are rendering
+choices for this editor. The audit compares the font with a separate
+renderer driven by the interpreter's VDU bytes.
 
 [Draw a kite](https://crispbasic-font.vercel.app/run.html#plot) or open
 **plot.bas** offline. Change line 80 from `PLOT 21,700,300` to
@@ -456,7 +481,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.650 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.660 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.

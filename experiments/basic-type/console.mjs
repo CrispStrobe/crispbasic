@@ -4,6 +4,13 @@
 const widths = [0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,0,0,1,9,8,5,0,0,4,4,0,2];
 import target from './target.json' with {type: 'json'};
 const {colours} = target;
+// Numeric graphics labels use the font's five-column cell on an eight-pixel pitch.
+const digits = [
+    [14,17,19,21,25,17,14], [4,12,4,4,4,4,14], [14,17,1,6,8,16,31],
+    [30,1,1,14,1,1,30], [2,6,10,18,31,2,2], [31,16,16,30,1,1,30],
+    [6,8,16,30,17,17,14], [31,1,2,4,8,8,8], [14,17,17,14,17,17,14],
+    [14,17,17,15,1,2,12],
+];
 const word = (lo, hi) => (lo | hi << 8) << 16 >> 16;
 function palette(n) {
     return colours[n] ?? 'rgb(' + [(n & 7) * 36, ((n >> 3) & 7) * 36, ((n >> 6) & 3) * 85].join(',') + ')';
@@ -12,7 +19,7 @@ function palette(n) {
 export function displayVDU(bytes, canvas) {
     let x = 0, y = 0, ink, paper, pen, penIndex, ctx, drawText = false;
     let background = '#000', gx = 0, gy = 0, ox = 0, oy = 0, w = 640, h = 512;
-    let rows = [], coloured = false;
+    let rows = [], coloured = false, thickness = 1, defaultScreen = true;
     const unsupported = new Set(), custom = new Map();
     function surface() {
         if (!ctx && canvas) {
@@ -35,6 +42,8 @@ export function displayVDU(bytes, canvas) {
         h = height;
         ctx = undefined;
         ink = paper = pen = penIndex = undefined;
+        defaultScreen = false;
+        thickness = 1;
         custom.clear();
         x = y = gx = gy = ox = oy = 0;
         rows = [];
@@ -54,10 +63,15 @@ export function displayVDU(bytes, canvas) {
         case 0: case 8: case 16: case 24: {
             const dx = Math.abs(bx - ax), dy = Math.abs(by - ay);
             const length = Math.max(dx, dy);
+            const size = op & 16 ? 1 : thickness;
+            if (size === 2 && !(op & 24) && (!dx || !dy)) {
+                ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), dx + size, dy + size);
+                break;
+            }
             let px = ax, py = ay, error = length / 2;
             for (let i = 0; i <= length; i++) {
                 if (!(op & 8 && i === length) && !(op & 16 && i % 2))
-                    ctx.fillRect(px, py, 1, 1);
+                    ctx.fillRect(px, py, size, size);
                 error -= Math.min(dx, dy);
                 if (dx >= dy || error < 0) px += Math.sign(bx - ax);
                 if (dy > dx || error < 0) py += Math.sign(by - ay);
@@ -85,7 +99,13 @@ export function displayVDU(bytes, canvas) {
             if (drawText) {
                 if (surface()) {
                     ctx.fillStyle = pen ?? '#fff';
-                    ctx.fillText(char, gx / 2, h - gy / 2);
+                    if (code >= 48 && code <= 57) {
+                        const left = Math.floor(gx/2), top = h - 1 - Math.floor(gy/2);
+                        digits[code - 48].forEach((bits, row) => {
+                            for (let col = 0; col < 5; col++)
+                                if (bits & (16 >> col)) ctx.fillRect(left + col, top + row, 1, 1);
+                        });
+                    } else if (char !== ' ') ctx.fillText(char, gx / 2, h - gy / 2);
                 }
                 gx += 16;
             } else {
@@ -102,7 +122,14 @@ export function displayVDU(bytes, canvas) {
         switch (code) {
         case 0: case 6: case 7: break;
         case 4: drawText = false; break;
-        case 5: drawText = true; break;
+        case 5:
+            // Use light paper for a fresh graphics text surface with black labels.
+            if (defaultScreen && !ctx && pen === undefined) {
+                background = '#fff';
+                pen = '#000';
+            }
+            drawText = true;
+            break;
         case 8: x = Math.max(0, x-1); break;
         case 9: x++; break;
         case 10: y++; break;
@@ -128,6 +155,8 @@ export function displayVDU(bytes, canvas) {
         case 22: mode(640, 512); break;
         case 23:
             if (a === 22) mode(word(b,c), word(d,e), args[8]);
+            else if (a === 23 && [1, 2].includes(word(b,c)) && args.slice(3).every(v => !v))
+                thickness = word(b,c);
             else if (a !== 1) unsupported.add('VDU 23,' + a);
             break;
         case 25: plot(args); break;

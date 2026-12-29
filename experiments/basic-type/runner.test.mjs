@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    chart: '',
     plot: '',
     orbits: '',
     ramps: '',
