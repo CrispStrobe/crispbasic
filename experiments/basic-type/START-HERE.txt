@@ -55,6 +55,9 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Try calculator.bas for powers and division. Change 2/3 to 1/3 and
+press Run. The third row changes from 0.666667 to 0.333333.
+
 Try portions.bas with 23,5 in Program input. Change it to 32,6 and
 press Run. Each person gets 5 items with 2 left over. Copy for font
 includes your answers so the same calculation works offline.

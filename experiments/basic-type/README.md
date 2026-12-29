@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 75 standalone outputs matched in both tests.
+disabled. All 76 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 75 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 4 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 76 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 3 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,25 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 16 cases need more compiler or font
+are multiple samples. The remaining 15 cases need more compiler or font
 support for standalone execution.
+
+The [calculator compiler](rpn.mjs) recognizes the reverse Polish notation
+calculator's tokenizer, stack procedures and operator dispatch. It plans
+loop limits, signs, field widths and decimal places using the literal
+input. WIDE executes the stack arithmetic and prints each intermediate
+stack. The 13 rows end with a power of 65536, a quotient of 0.00012207
+and a sum of 3.00012.
+
+Try [calculator.bas](https://crispbasic-font.vercel.app/run.html#calculator)
+to use the same operations in individual PRINT expressions with
+`@%=&60B`. Change `2/3` to `1/3` and use **Copy for font** again.
+This path accepts up to 32 tokens per expression, 12 stack cells and
+six-digit integer intermediates. Products need one factor of magnitude
+at most 32. Powers accept bases of magnitude up to eight and exponents
+from 1 to 12. Division supports a final positive proper fraction,
+optionally added to a nonnegative integer, when the rounded decimal
+fits the field. Longer programs can exceed the shaper's work limit.
 
 The MatrixBrandy weekday example now uses the manifest's input record.
 The [input compiler](input.mjs) validates the date loop and calendar

@@ -35,6 +35,7 @@ import primes from './examples/primes.bas';
 import sort_small from './examples/sort_small.bas';
 import triangle from './examples/triangle.bas';
 import branch from './examples/branch.bas';
+import calculator from './examples/calculator.bas';
 import portions from './examples/portions.bas';
 import solve from './examples/solve.bas';
 import gcd from './examples/gcd.bas';
@@ -42,7 +43,7 @@ import vectors from './examples/vectors.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, portions, solve, gcd, vectors, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, calculator, portions, solve, gcd, vectors, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -336,7 +337,8 @@ byId('copy').onclick = async () => {
         report('Output selected. Use Ctrl / ⌘ + C to copy.');
     }
 };
-if (location.hash === '#portions') load('portions.bas', portions);
+if (location.hash === '#calculator') load('calculator.bas', calculator);
+else if (location.hash === '#portions') load('portions.bas', portions);
 else if (location.hash === '#solve') load('solve.bas', solve);
 else if (location.hash === '#gcd') load('gcd.bas', gcd);
 else if (location.hash === '#vectors') load('vectors.bas', vectors);

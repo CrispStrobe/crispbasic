@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    calculator: '         11\n         16\n   0.666667\n    3.00012\n',
     solve: '         1         0         3\n        -0         1         4\n',
     gcd: 'GCD = 21\n',
     vectors: 'Length of a = 5\nLength of b = 3.74165739\nDot product = -10\n',
