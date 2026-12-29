@@ -15,7 +15,7 @@ hb.shape(font, buffer)
 data = bytearray()
 row = column = 0
 ink = paper = None
-pending_paper = pending_tab = False
+pending_paper = pending_tab = ramps = False
 for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     name = font.get_glyph_name(info.codepoint)
     if name == 'erased' and pos.x_advance == 0:
@@ -31,7 +31,30 @@ for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions):
     if pos.x_offset or pos.y_offset != -1000 * (row if bg or fg else shift):
         sys.exit('Unexpected glyph displacement')
     if name == 'tail':
+        if ramps and (row != 4 or column):
+            sys.exit('Incomplete greyscale bands')
         break
+    if name == 'rampMode' and not data and not pos.x_advance:
+        ramps = True
+        data.extend((22, 8, 18, 0, 1))
+        continue
+    if ramps:
+        if name == 'rampReturn' and column == 32000 and pos.x_advance == -32000:
+            row += 1
+            column = 0
+            continue
+        bar = re.fullmatch(r'bar(\d+)W(\d+)G(\d+)', name)
+        if not bar or int(bar[1]) != row or int(bar[2]) != pos.x_advance or row >= 4:
+            sys.exit('Invalid greyscale rectangle')
+        grey = int(bar[3])
+        data.extend((19, 1, 16, grey, grey, grey, 25, 4))
+        for value in (column // 25, 768 - 256 * row):
+            data.extend(value.to_bytes(2, 'little'))
+        data.extend((25, 97))
+        data.extend((pos.x_advance // 25).to_bytes(2, 'little'))
+        data.extend((0, 1))
+        column += pos.x_advance
+        continue
     cell = re.fullmatch(r'R(\d+)C(\d+)', name)
     if row >= target['rows'] and not (row == target['rows'] and not column and name.startswith('cr')):
         sys.exit('Only one empty trailing return is allowed beyond the visible screen')

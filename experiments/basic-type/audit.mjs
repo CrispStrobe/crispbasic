@@ -103,11 +103,12 @@ for (const path of candidates) {
     if (row.stage === 'completed') {
         if (wasm) await compare(row, source, entry);
         try {
-            screenText(Buffer.from(row.output, 'base64'));
+            if (row.mode !== 'ramps') screenText(Buffer.from(row.output, 'base64'));
             row.screen = true;
             if (browser && row.standalone && row.reference.match) {
                 const expected = Buffer.from(row.reference.output, 'base64');
-                layouts.push({row, program, text: screenText(expected), colours: mode === 'colour' ? expected : undefined});
+                if (row.mode === 'ramps') layouts.push({row, program, graphics: expected});
+                else layouts.push({row, program, text: screenText(expected), colours: mode === 'colour' ? expected : undefined});
             }
         }
         catch (error) { row.screen = false; row.screenError = error.message; }

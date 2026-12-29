@@ -32,9 +32,35 @@ export async function verifyLayout(cases) {
             }, {text, enabled});
             return screen.screenshot();
         }
-        for (const {row, program, text, colours} of cases) {
+        // Replay the interpreter's VDU commands independently of font glyphs.
+        // Compare the entire drawing with CSS rectangles in the same position.
+        async function referenceGraphics(bytes) {
+            const rectangles = [];
+            const context = {
+                fillRect(x, y, w, h) { rectangles.push([this.fillStyle, x, y, w, h]); },
+            };
+            const canvas = {getContext: () => context};
+            const view = displayVDU(bytes, canvas);
+            if (!view.graphics || view.unsupported.length || rectangles.length < 2)
+                throw Error('Could not render the graphics reference');
+            await screen.evaluate((el, {width, height, rectangles}) => {
+                const picture = document.createElement('span');
+                picture.style.cssText = 'display:block;position:relative;width:' + width + 'px;height:' + height + 'px';
+                for (const [colour, x, y, w, h] of rectangles) {
+                    const tile = document.createElement('span');
+                    Object.assign(tile.style, {position: 'absolute', backgroundColor: colour,
+                        left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px'});
+                    picture.append(tile);
+                }
+                el.replaceChildren(picture);
+            }, {width: canvas.width, height: canvas.height, rectangles});
+            return screen.screenshot();
+        }
+        for (const {row, program, text, colours, graphics} of cases) {
             const actual = await render(program, true);
-            row.pixelsMatch = actual.equals(await render(colours ? displayVDU(colours).runs : text, false));
+            const reference = graphics ? await referenceGraphics(graphics) :
+                await render(colours ? displayVDU(colours).runs : text, false);
+            row.pixelsMatch = actual.equals(reference);
         }
         return browser.version();
     } finally { await browser.close(); }

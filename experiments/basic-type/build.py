@@ -478,6 +478,10 @@ def build():
             assert address not in cmap and address <= 0xFFFFD
             cmap[address] = name
         glyphs[name] = shape
+    ramps = packed_display.ramps(glyph, lookup, emit, glyphs, widths, marks, layers,
+                                 TARGET["rampBase"], TARGET["paperCount"])
+    assert not cmap.keys() & ramps.keys()
+    cmap.update(ramps)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -501,9 +505,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.620
+    fb.font['head'].fontRevision = 1.630
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.620", uniqueFontIdentifier="CrispBASIC Font 1.620",
+                           version="Version 1.630", uniqueFontIdentifier="CrispBASIC Font 1.630",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

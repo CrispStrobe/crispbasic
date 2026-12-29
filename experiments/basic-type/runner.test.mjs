@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    ramps: '',
     dispatch: 'Studio: Check lights!\nStage: Sound ready?\nLobby: Open doors\nBooth: Start recording!\n',
     coins: '       242 combinations\n',
     palette: (' '.repeat(96) + '\n').repeat(4),

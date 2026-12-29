@@ -134,4 +134,46 @@ def palette(font, layers, colours, paper_count):
     # Match the interpreter's 3:3:2 palette above the legacy 16 entries.
     for i in range(len(entries), paper_count):
         entries.append(((i & 7) * 36 / 255, ((i >> 3) & 7) * 36 / 255, (i >> 6) * 85 / 255, 1.0))
+    entries.extend((i / 255, i / 255, i / 255, 1.0) for i in range(256))
     font['CPAL'] = buildCPAL([entries])
+
+
+def ramps(glyph, lookup, emit, glyphs, widths, marks, layers, base, palette_start):
+    """Expand a row count and direction into 640 pixels of COLR rectangles at 20px."""
+    cmap = {base: glyph('rampMode'), base + 1: glyph('rampForward'), base + 2: glyph('rampReverse')}
+    reset = glyph('rampReturn')
+    marks.remove(reset)
+    emit('feature kern { pos rampReturn <0 0 -32000 0>; } kern;')
+    reverse, expand = [], []
+    for row in range(4):
+        top = 800 - 6400 * row
+        for exponent in range(1, 7):
+            count = 1 << exponent
+            advance = 32000 // count
+            pen = TTGlyphPen(None)
+            pen.moveTo((0, top))
+            for point in [(advance, top), (advance, top - 6400), (0, top - 6400)]:
+                pen.lineTo(point)
+            pen.closePath()
+            tile = glyph(f'rampTile{row}N{count}')
+            glyphs[tile] = pen.glyph()
+            key = cmap[base + 8 + row * 8 + exponent] = glyph(f'rampRow{row}N{count}')
+            flipped = glyph(f'rampFlip{row}N{count}')
+            reverse.append(f"sub rampReverse {key}' by {flipped};")
+            for command in (key, flipped):
+                bars = []
+                for i in range(count):
+                    grey = 255 * i // (count - 1)
+                    if command == flipped:
+                        grey = 255 - grey
+                    name = f'bar{row}W{advance}G{grey}'
+                    if name not in layers:
+                        glyph(name)
+                        marks.remove(name)
+                        widths[name] = advance
+                        layers[name] = [(tile, palette_start + grey)]
+                    bars.append(name)
+                expand.append(f"sub {command} by {' '.join(bars)} {reset};")
+    lookup('rampDirection', reverse, phase='compact')
+    lookup('rampExpand', expand + ['sub [rampForward rampReverse] by erased;'], phase='compact')
+    return cmap

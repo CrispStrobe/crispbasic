@@ -20,14 +20,14 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.620) has SHA-256
-`3e30fb890f66278f4e5e1419622a0a5fc70c064e83c1f10a199440261469dd91`.
+The audited TTF (1.630) has SHA-256
+`497f64a7be65557f0e984010c3797da4f54f96751c2afdded133d9986034723c`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 84 standalone outputs matched in both tests.
+disabled. All 85 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 84 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Standalone font after compilation | 85 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
 | Precomputed layout | 0 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
@@ -72,7 +72,7 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 7 cases need more compiler or font
+are multiple samples. The remaining 6 cases need more compiler or font
 support for standalone execution.
 
 The [message demo](https://crispbasic-font.vercel.app/run.html#dispatch)
@@ -281,7 +281,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.620 TTF used in the corpus audit ran these seven programs.
+The same 1.630 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -291,19 +291,38 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.272 / 1 | 0.345 / 3 | 0.349 / 3 |
-| FizzBuzz to 15 | 0.855 / 2 | 0.977 / 13 | 0.929 / 12 |
-| Fibonacci below 1,000 | 0.266 / 1 | 0.711 / 8 | 0.639 / 6 |
-| Primes to 20 | 0.736 / 3 | 1.537 / 24 | 1.392 / 13 |
-| Recursive factorial of 10 | 0.240 / 1 | 0.775 / 12 | 0.894 / 8 |
-| Sort five numbers | 0.406 / 1 | 1.150 / 22 | 1.103 / 13 |
-| Collatz from 27 | 0.127 / 1 | 2.375 / 36 | 1.382 / 16 |
+| Squares 1–5 | 0.431 / 1 | 0.480 / 3 | 0.458 / 3 |
+| FizzBuzz to 15 | 1.008 / 2 | 1.291 / 13 | 1.302 / 12 |
+| Fibonacci below 1,000 | 0.376 / 1 | 1.079 / 8 | 0.941 / 6 |
+| Primes to 20 | 0.867 / 3 | 1.818 / 24 | 1.753 / 13 |
+| Recursive factorial of 10 | 0.287 / 1 | 0.940 / 12 | 1.059 / 8 |
+| Sort five numbers | 0.467 / 1 | 1.431 / 22 | 1.380 / 13 |
+| Collatz from 27 | 0.161 / 1 | 2.922 / 36 | 1.659 / 16 |
 
 Timings vary with the machine and system load. CrispBASIC Font used less
 fuel and had a lower median CPU time on all seven programs in this run. All seven compiled programs also matched the expected
 pixels in Chromium with page JavaScript disabled.
 
 ## Pictures and games
+
+[See the standalone greyscale bands](https://crispbasic-font.vercel.app/standalone.html#ramps)
+or [edit the BASIC program](https://crispbasic-font.vercel.app/run.html#ramps).
+Change `band%+1` to `band%+2` to double the number of bars. Change the
+two counts in the `IF` condition to reverse different bands.
+
+This is a bounded graphics operation. The compiler recognizes the two
+nested loops in [ramps.bas](examples/ramps.bas) with four bands, a
+power-of-two bar count from 2 to 64 and an exponent offset of 0, 1 or 2.
+It exports ten characters, including the direction and count for each
+band. OpenType substitutions expand each pair into a row of coloured
+rectangles using a lookup table of integer grey levels. The font resets
+the horizontal position after each row. At 20 px the image is 640 × 512
+pixels. The renderer needs COLR/CPAL support and kerning enabled.
+
+The editor reconstructs graphics commands from the shaped rectangles
+and offers them as a VDU download. Plain text output is empty. The
+browser audit compares the standalone drawing with CSS rectangles
+positioned and coloured from the interpreter's VDU bytes.
 
 The standalone screen has an editable contour that runs with JavaScript
 disabled. The cellular automaton supports rules 0–255 on an initial row
@@ -378,7 +397,7 @@ needs a blank line of space below the paragraph.
 
 Each tick saves the FOR counter and limit in one lookup. All ticks share
 the lookups that remove consumed arithmetic operands. The font uses
-16,113 substitution subtable references out of a budget of 16,383.
+16,118 substitution subtable references out of a budget of 16,383.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
@@ -386,7 +405,7 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.620 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+1.630 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
 Use a regular space here. A nonbreaking space produced `ERR`.
 The variable division example above displayed **36,3**.
@@ -991,7 +1010,7 @@ that need screen replay or fail the single layout. It compares exact VDU bytes w
 expectation and checks the 144 × 48 screen. `--wasm` additionally runs every
 completed font program in the bounded CrispBASIC WebAssembly interpreter, including
 programs outside the curated list. `--browser` includes that comparison and
-checks the standalone WOFF2 against reference text in offline Chromium
+checks the standalone WOFF2 against reference text or graphics in offline Chromium
 with page JavaScript disabled. Without either flag no reference interpreter
 runs. This audit measures the font subset independently of native code
 generation. Each refusal records the first diagnostic encountered.

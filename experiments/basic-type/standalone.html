@@ -23,6 +23,10 @@ pre { margin: 0; padding: 20px; min-height: 960px; overflow: auto; white-space: 
   font: 20px/1 "CrispBASIC Font", monospace; font-feature-settings: "rlig" 1, "kern" 1; color: #91ffad; cursor: text }
 pre:focus { background: #fffdf3; color: #173a30; font: 17px/1.6 Menlo, Consolas, monospace;
   outline: 2px solid #e99729; outline-offset: -2px }
+#ramps { margin-top: 3em }
+#bands { font: 20px/1 "CrispBASIC Font", monospace; font-feature-settings: "rlig" 1, "kern" 1;
+  width: 640px; height: 512px; white-space: pre; margin: auto }
+.drawing { overflow-x: auto; margin: 20px 0 }
 </style>
 <main>
 <h1>CrispBASIC<span> Font</span></h1>
@@ -52,5 +56,10 @@ into one addition and prints −2500 and 10001.</p>
 <code>WIDE:A=1250000:MA=A:A=3000000:A=A-MA:PRINT ;A</code>
 <p>This one tests a signed balance, then prints a label and the number on one line.</p>
 <code>WIDE:A=-325:IF A&lt;0 THEN:PRINT "Owed: ";:PRINT ;A:ELSE:PRINT "Paid":ENDIF</code>
+<h2 id="ramps">Four bands in ten characters</h2>
+<p>The font draws 4, 8, 16 and 32 bars. Each row has a direction and a subdivision count.
+<a href="run.html#ramps">Edit the BASIC program</a> and change <code>band%+1</code> to <code>band%+2</code>
+to double the number of bars. Use <strong>Copy for font</strong>, paste into the screen above and press Tab.</p>
+<div class="drawing"><div id="bands" role="img" aria-label="Four grey scales with alternating directions and increasingly narrow bars">&#1052928;&#1052929;&#1052938;&#1052930;&#1052947;&#1052929;&#1052956;&#1052930;&#1052965;&#1028448;</div></div>
 </main>
 </html>

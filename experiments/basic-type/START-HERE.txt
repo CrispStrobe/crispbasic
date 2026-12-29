@@ -55,6 +55,11 @@ Open run.html in Chromium or Chrome.
 3. Copy saves the output as ordinary text. Copy for font gives you
    one line of instructions that the font can run during text layout.
 
+Open standalone.html#ramps to see four greyscale bands drawn by the font.
+In ramps.bas, change band%+1 to band%+2 to double the number of bars.
+Copy for font exports a ten-character drawing. The VDU download saves
+the colour and rectangle commands.
+
 Try dispatch.bas to choose a message style with CASE. Change !Check lights
 to ?Check lights and press Run. Copy for font exports all three styles.
 

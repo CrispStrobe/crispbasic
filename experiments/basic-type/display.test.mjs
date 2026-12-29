@@ -104,3 +104,28 @@ test('relative TAB fields return to column zero and traverse both directions', (
     for (const bad of [spiral(0), spiral(11), spiral(5).replace('y%-=1', 'y%+=1'),
         spiral(5).replace('x%*@%', 'y%*@%')]) assert.throws(() => compileGrid(bad));
 });
+
+test('greyscale rows export counts and directions, with exact VDU geometry', () => {
+    const source = readFileSync(new URL('./examples/ramps.bas', import.meta.url), 'utf8');
+    const {mode, program} = compileGrid(source);
+    assert.equal(mode, 'ramps');
+    assert.equal([...program].length, 10);
+    for (const offset of [0, 1, 2]) {
+        const data = run(source.replace('band%+1', 'band%+' + offset));
+        const expected = [22, 8, 18, 0, 1];
+        for (let r = 0; r < 4; r++) {
+            const count = 2 ** (r + 1 + offset), width = 1280 / count;
+            for (let i = 0; i < count; i++) {
+                const level = Math.floor(255 * i / (count - 1));
+                const grey = count === 8 || count === 32 ? 255 - level : level;
+                const x = width * i;
+                expected.push(19, 1, 16, grey, grey, grey, 25, 4, x & 255, x >> 8, 0, 3 - r,
+                    25, 97, width & 255, width >> 8, 0, 1);
+            }
+        }
+        assert.deepEqual([...data], expected);
+    }
+    for (const [part, other] of [['band%+1', 'band%+3'], ['1280/', '1240/'], ['255*', '254*'],
+        ['255-shade%', '254-shade%'], ['width%*bar%', 'width%+bar%'], ['GCOL 1', 'GCOL 2']])
+        assert.throws(() => compileGrid(source.replace(part, other)));
+});

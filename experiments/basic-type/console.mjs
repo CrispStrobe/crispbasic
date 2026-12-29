@@ -10,7 +10,7 @@ function palette(n) {
 }
 
 export function displayVDU(bytes, canvas) {
-    let x = 0, y = 0, ink, paper, pen, ctx, drawText = false;
+    let x = 0, y = 0, ink, paper, pen, penIndex, ctx, drawText = false;
     let gx = 0, gy = 0, ox = 0, oy = 0, w = 640, h = 512;
     let rows = [], coloured = false;
     const unsupported = new Set(), custom = new Map();
@@ -33,7 +33,7 @@ export function displayVDU(bytes, canvas) {
         w = width;
         h = height;
         ctx = undefined;
-        ink = paper = pen = undefined;
+        ink = paper = pen = penIndex = undefined;
         custom.clear();
         x = y = gx = gy = ox = oy = 0;
         rows = [];
@@ -61,6 +61,11 @@ export function displayVDU(bytes, canvas) {
             break;
         case 64: ctx.fillRect(bx, by, 1, 1); break;
         case 96:
+            // RECTANGLE FILL supplies a relative width and height in graphics units.
+            if (op === 97 && bx > ax && by < ay) {
+                ctx.fillRect(ax, by + 1, bx - ax, ay - by);
+                break;
+            }
             ctx.fillRect(Math.min(ax,bx), Math.min(ay,by), Math.abs(bx-ax)+1, Math.abs(by-ay)+1);
             break;
         default: unsupported.add('PLOT ' + op);
@@ -106,10 +111,14 @@ export function displayVDU(bytes, canvas) {
             break;
         case 18:
             if (a) unsupported.add('GCOL ' + a);
+            penIndex = b;
             pen = custom.get(b) ?? palette(b);
             break;
-        case 19: if (b === 16) custom.set(a, 'rgb(' + [c,d,e].join(',') + ')'); else custom.set(a, palette(b)); break;
-        case 20: ink = paper = pen = undefined; custom.clear(); break;
+        case 19:
+            custom.set(a, b === 16 ? 'rgb(' + [c,d,e].join(',') + ')' : palette(b));
+            if (penIndex === a) pen = custom.get(a);
+            break;
+        case 20: ink = paper = pen = penIndex = undefined; custom.clear(); break;
         case 22: mode(640, 512); break;
         case 23:
             if (a === 22) mode(word(b,c), word(d,e));

@@ -113,7 +113,7 @@ export function compileDisplay(parsed) {
     if (ended) main.pop();
     if (parsed.parser.definitions.length)
         return ended ? matrixRows(main, parsed.parser.definitions) : undefined;
-    return spiral(main) ?? colourText(main);
+    return spiral(main) ?? ramps(main) ?? colourText(main);
 }
 
 const decimal = value => ({...builtin('STR$', value), hex: false});
@@ -249,4 +249,48 @@ function matrixRows(main, definitions) {
         if (lines.length > target.rows) return;
     }
     if (lines.length) return packed(codes, 'element-wise', lines);
+}
+
+// A band exports only its direction and subdivision count. The font
+// selects the ordered shades, tile widths and baseline when shaping it.
+function ramps(main) {
+    if (main.length !== 3 || main[2].kind !== 'for') return;
+    const outer = main[2], [power, width, bottom, inner] = body(outer.body);
+    const [intensity, invert] = body(inner?.body);
+    const names = [outer, power, width, bottom, inner, intensity].map(s => scalar(s?.variable));
+    if (names.some(name => !name?.endsWith('%') || name === '@%') || new Set(names).size !== names.length) return;
+    const [row, count, span, y, bar, grey] = names.map(variable);
+    const offset = n(power.value?.right?.right);
+    if (!(offset <= 2)) return;
+    const mul = (a, b) => binary('*', a, b), div = (a, b) => binary('/', a, b);
+    const one = num(1), max = num(255), last = sub(count, one);
+    const reversed = [];
+    function selector(v) {
+        if (v?.kind !== 'binary') return false;
+        if (v.op === 'OR') return selector(v.left) && selector(v.right);
+        if (v.op !== '=' || !matches(v.left, count) || !(n(v.right) <= 255)) return false;
+        reversed.push(n(v.right));
+        return true;
+    }
+    const test = invert?.clauses?.[0]?.[0]?.condition;
+    if (!selector(test) || !matches(main, [
+        {kind: 'vdu-mode', mode: num(8)}, {kind: 'vdu-gcol', args: [one]},
+        loop(row, one, num(4), [
+            assign(count, binary('^', num(2), add(row, num(offset)))),
+            assign(span, div(num(1280), count)),
+            assign(y, mul(num(256), sub(num(4), row))),
+            loop(bar, num(0), last, [
+                assign(grey, div(mul(max, bar), last)),
+                branch(test, [assign(grey, sub(max, grey))]),
+                {kind: 'vdu-colour', args: [one, grey, grey, grey]},
+                {kind: 'vdu-rectangle', mode: 'FILL', x: mul(span, bar), y, w: span, h: num(256), dx: null, dy: null},
+            ]),
+        ]),
+    ])) return;
+    const base = target.rampBase, codes = [base];
+    for (let r = 0; r < 4; r++) {
+        const exponent = r + 1 + offset;
+        codes.push(base + (reversed.includes(2 ** exponent) ? 2 : 1), base + 8 + r * 8 + exponent);
+    }
+    return packed(codes, 'ramps', [sourceLine(outer)]);
 }

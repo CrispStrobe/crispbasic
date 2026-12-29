@@ -462,3 +462,21 @@ test('font mode exports the current numeric answers with the arithmetic intact',
     await page.click('#encode');
     assert.match(await page.evaluate(() => window.copied), /A=32↵B=6↵.*A DIV B.*A MOD B/);
 });
+
+test('standalone colour font paints all four bands and follows edits to exported controls', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/ramps.bas', import.meta.url), 'utf8');
+    const {program} = compileGrid(source);
+    const changed = [...program];
+    changed[1] = changed[3];
+    const cases = [source, source.replace('count%=8', 'count%=4 OR count%=8')].map((input, i) => ({
+        row: {}, program: i ? changed.join('') : program,
+        graphics: execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '--vdu', '-'],
+            {cwd: join(import.meta.dirname, '../..'), input})
+    }));
+    assert.notDeepEqual(cases[0].graphics, cases[1].graphics);
+    await verifyLayout(cases);
+    for (const {row} of cases) assert.equal(row.pixelsMatch, true);
+});

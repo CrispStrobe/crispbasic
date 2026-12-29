@@ -37,6 +37,7 @@
   "deviationBase": 1048064,
   "deviationMaxCount": 8,
   "deviationMaxValue": 9,
+  "rampBase": 1052928,
   "paletteBase": 1052672,
   "paperCount": 128,
   "colourBase": 1048576,

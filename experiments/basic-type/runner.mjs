@@ -320,6 +320,11 @@ export function createExecution(bytes, {vdu = false, emitGrid = false, batchLimi
             if (marker < 0 && wide)
                 throw new Error(`${file}: WIDE reached the text shaper's work limit`);
             if (marker < 0) throw new Error('CrispBASIC Font did not return a valid execution state');
+            if (mode === 'ramps') {
+                const bytes = decodeRamps(glyphs.slice(0, marker));
+                onColour?.(bytes);
+                return vdu ? bytes : emitGrid ? program : '';
+            }
             decodeVDU(glyphs.slice(0, marker), output);
             if (glyphs[marker].name === 'tail') {
                 if (mode === 'colour') onColour?.(Uint8Array.from(output));
@@ -353,6 +358,32 @@ export function createRunner(bytes, options) {
         do result = session.next(); while (!result.done);
         return result.value;
     };
+}
+
+// Read the actual rectangle colours and advances chosen by OpenType.
+// One graphics unit spans 25 font units at the reference display size.
+export function decodeRamps(glyphs) {
+    const bytes = [22, 8, 18, 0, 1];
+    let row = 0, x = 0;
+    for (const [i, {name, xAdvance, yOffset}] of glyphs.entries()) {
+        if (yOffset) throw Error('Unexpected graphics offset');
+        if (!i && name === 'rampMode' && !xAdvance) continue;
+        if (name === 'rampReturn' && x === 1280 && xAdvance === -32000) {
+            row++;
+            x = 0;
+            continue;
+        }
+        const rect = /^bar(\d+)W(\d+)G(\d+)$/.exec(name);
+        const width = xAdvance / 25;
+        if (!i || !rect || row !== +rect[1] || xAdvance !== +rect[2] || x + width > 1280)
+            throw Error('Invalid font rectangle');
+        const grey = +rect[3];
+        bytes.push(19, 1, 16, grey, grey, grey, 25, 4, x & 255, x >> 8, 0, 3 - row,
+            25, 97, width & 255, width >> 8, 0, 1);
+        x += width;
+    }
+    if (row !== 4 || x) throw Error('Incomplete graphics output');
+    return Uint8Array.from(bytes);
 }
 
 // Keep the same byte stream as the native text VDU. In particular, TAB

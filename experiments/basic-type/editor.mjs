@@ -39,6 +39,7 @@ import calculator from './examples/calculator.bas';
 import portions from './examples/portions.bas';
 import solve from './examples/solve.bas';
 import gcd from './examples/gcd.bas';
+import ramps from './examples/ramps.bas';
 import dispatch from './examples/dispatch.bas';
 import coins from './examples/coins.bas';
 import lu from './examples/lu.bas';
@@ -50,7 +51,7 @@ import palette from './examples/palette.bas';
 import colours from './examples/colours.bas';
 import screen from './examples/screen.bas';
 
-const examples = {total, dispatch, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
+const examples = {total, ramps, dispatch, coins, lu, quadratic, cholesky, distance, calculator, portions, solve, gcd, vectors, palette, colours, sequence, sets, change, switches, sort, sort_small, weights, countdown, letters, curves, alphabet, basket, labels, balance, ledger, tables, polynomial, stock, diamond, squares, fibonacci, fibonacci_limit, factorial, fizzbuzz, primes, triangle, branch, screen};
 const byId = id => document.getElementById(id);
 const source = byId('source');
 const engine = byId('engine');
@@ -91,12 +92,13 @@ function showLimits(wide, machine) {
         byId('limits').textContent = 'Precomputed layout · compiler evaluates the program · font renders PRINT instructions';
         return;
     }
-    if (['colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
+    if (['ramps', 'colour', 'cursor', 'element-wise', 'vector', 'fourier', 'conversion'].includes(machine)) {
         standaloneLimit = 1;
         byId('limits').textContent = {
             vector: 'Signed vectors · up to four components · operands ±' + target.dotLimit,
             fourier: 'Radix-2 Fourier transform · eight binary samples · six significant digits',
             conversion: 'Unit conversions · integer amounts from 0 to ' + target.scaleMax,
+            ramps: 'Greyscale bands · 640 × 512 pixels · 2 to 64 bars per row',
             colour: 'Colour text · 16 foreground and 128 background colours · 144 × 32 cells',
             cursor: 'Spiral matrix · sides 1 to ' + target.cursorSize + ' · positioned numeric fields',
             'element-wise': 'Element-wise arithmetic · operands 0–9 · up to 32 entries per matrix',
@@ -265,6 +267,8 @@ function execute() {
             byId('copy').disabled = byId('download').disabled = !value;
             if (specialized()) {
                 report('Precomputed layout. Copy for font exports only the resulting PRINT instructions.');
+            } else if (!graphics.hidden) {
+                report('Finished. Copy for font exports the drawing instructions.');
             } else if (batches > 1) {
                 report(`Finished in ${batches} batches. ` + (overBudget
                     ? `Programs over ${standaloneLimit} steps need the runner.`
@@ -353,6 +357,7 @@ if (location.hash === '#calculator') load('calculator.bas', calculator);
 else if (location.hash === '#portions') load('portions.bas', portions);
 else if (location.hash === '#solve') load('solve.bas', solve);
 else if (location.hash === '#gcd') load('gcd.bas', gcd);
+else if (location.hash === '#ramps') load('ramps.bas', ramps);
 else if (location.hash === '#dispatch') load('dispatch.bas', dispatch);
 else if (location.hash === '#coins') load('coins.bas', coins);
 else if (location.hash === '#lu') load('lu.bas', lu);
