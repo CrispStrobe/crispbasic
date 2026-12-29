@@ -186,6 +186,17 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     await screen.press('Tab');
     const second = await screen.screenshot();
     assert.equal(await screen.textContent(), source);
+    const calculations = [];
+    for (const [program, expected] of [
+        ['FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S', '45'],
+        ['FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S', '45'],
+        ['A=255:B=7:PRINT ;A DIV B;",";A MOD B', '36,3'],
+    ]) {
+        await screen.click();
+        await screen.fill(program);
+        await screen.press('Tab');
+        calculations.push([program, expected, await screen.screenshot()]);
+    }
     const longRuns = [];
     for (const sep of [':', '↵', '␤', '␊', '⏎']) {
         await screen.click();
@@ -216,6 +227,10 @@ test('standalone layout runs edited source with JavaScript disabled', async t =>
     assert.ok(first.equals(await screen.screenshot()));
     await screen.evaluate(element => { element.textContent += '\n15\n21'; });
     assert.ok(second.equals(await screen.screenshot()));
+    for (const [program, expected, pixels] of calculations) {
+        await screen.evaluate((element, text) => { element.textContent = text; }, expected);
+        assert.ok(pixels.equals(await screen.screenshot()), program);
+    }
     await screen.evaluate(element => { element.textContent = '119'; });
     const expected = await screen.screenshot();
     await screen.evaluate(element => { element.textContent = '-2500\n10001'; });

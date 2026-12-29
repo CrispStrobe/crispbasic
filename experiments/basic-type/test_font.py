@@ -69,6 +69,21 @@ class StandaloneCases:
                 self.assertEqual(pos.x_advance, 0, name)
         return result
 
+    def test_print_spacing(self):
+        for font in self.fonts:
+            for gap in ['', ' ', '  ', '   ', '    ', ' ' * 8, ' ' * 9, '\u00a0', '\u202f']:
+                with self.subTest(gap=gap):
+                    self.assertEqual(self.shape(font, f"FOR I=1 TO 9:S=S+I:NEXT I:PRINT{gap};S"), "45\n")
+                    self.assertEqual(self.shape(font, f'PRINT{gap}"PRINT  ;S"'), "PRINT  ;S\n")
+
+    def test_integer_division(self):
+        for font in self.fonts:
+            for expr, result in [('255 DIV 7', 36), ('255 MOD 7', 3), ('(17 MOD 5)*4', 8),
+                                 ('5+20 DIV 3*2', 17), ('200 DIV 10 MOD 6', 2), ('0 MOD 1', 0)]:
+                self.assertEqual(self.shape(font, 'PRINT ;' + expr), str(result) + '\n')
+            for op in ('DIV', 'MOD'):
+                self.assertIn('ERR', self.shape(font, 'PRINT ;42 ' + op + ' 0'))
+
     def test_computed_characters(self):
         for font in self.fonts:
             self.assertEqual(self.shape(font, "FOR I=1 TO 5:PRINT CHR$I+64;:NEXT I"), "ABCDE")

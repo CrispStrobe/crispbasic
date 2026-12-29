@@ -27,7 +27,7 @@ def quotes(glyph, define, lookup, group, ascii_codes):
 
 
 def parentheses(define, lookup, n):
-    tokens = [f'V{i}' for i in range(n)] + ['Plus', 'Times', 'Minus']
+    tokens = [f'V{i}' for i in range(n)] + ['Plus', 'Times', 'Div', 'Mod', 'Minus']
     define("literals", ["p" + t for t in tokens])
     define("inner", ["w" + t for t in tokens])
     scope = ["@pending", "@work"]
@@ -43,25 +43,31 @@ def arithmetic(glyph, define, lookup, group, n):
     values = [f'wV{i}' for i in range(n)]
     define('negative', [glyph(f'negative{i}') for i in range(n)])
     define('factors', [glyph(f'factor{i}') for i in range(n)])
-    define('operands', ['@values', '@negative', '@factors'])
-    scope = ['@work', '@negative', '@factors', 'fail']
+    define('divisors', [glyph(f'divisor{i}') for i in range(n)])
+    define('moduli', [glyph(f'modulus{i}') for i in range(n)])
+    define('productsOps', ['wTimes', 'wDiv', 'wMod'])
+    define('operands', ['@values', '@negative', '@factors', '@divisors', '@moduli'])
+    scope = ['@work', '@negative', '@factors', '@divisors', '@moduli', 'fail']
     rules = []
     for i in range(n):
         sums = values[i:] + ['fail'] * i
         differences = values[i::-1] + ['fail'] * (n-i-1)
         products = [values[i*j] if i*j < n else 'fail' for j in range(n)]
-        results = group(sums + differences + products)
-        rules.append(f"sub wV{i} [wPlus wMinus wTimes] @operands' by {results};")
+        quotients = ['fail'] + [values[i // j] for j in range(1, n)]
+        remainders = ['fail'] + [values[i % j] for j in range(1, n)]
+        results = group(sums + differences + products + quotients + remainders)
+        rules.append(f"sub wV{i} [wPlus wMinus @productsOps] @operands' by {results};")
     lookup('accumulate', rules, scope, None)
     glyph('spent')
     glyph('usedFactor')
-    lookup('operands', ["sub wTimes @values' by @factors;"], scope, 'math')
-    lookup('products', ["sub @factors' lookup accumulate;"], scope, 'math')
+    lookup('operands', ["sub wTimes @values' by @factors;", "sub wDiv @values' by @divisors;",
+                        "sub wMod @values' by @moduli;"], scope, 'math')
+    lookup('products', ["sub [@factors @divisors @moduli]' lookup accumulate;"], scope, 'math')
     # Dispatch both positions through a single context per tick. The two
     # cleanup contexts live once in each shared body.
-    lookup('reduceProductsBody', ["sub @values' wTimes @values by usedFactor;",
-                                  "sub usedFactor wTimes' by usedFactor;"], scope + ['usedFactor'], None)
-    lookup('reduceProducts', ["sub [@values wTimes]' lookup reduceProductsBody;"], scope, 'math')
+    lookup('reduceProductsBody', ["sub @values' @productsOps @values by usedFactor;",
+                                  "sub usedFactor @productsOps' by usedFactor;"], scope + ['usedFactor'], None)
+    lookup('reduceProducts', ["sub [@values @productsOps]' lookup reduceProductsBody;"], scope, 'math')
     lookup('negate', ["sub wMinus @values' by @negative;"], scope, 'math')
     lookup('sumChain', ["sub [@values @negative]' lookup accumulate;"], scope, 'math')
     lookup('reduceChainBody', ["sub @values' [wPlus wMinus] @values by spent;",

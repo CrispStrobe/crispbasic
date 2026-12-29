@@ -87,37 +87,10 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
 
     // Reserve variables from the left and scratch registers from the right.
     // Materialize nested operations to preserve the parser's precedence.
-    let scratch, statementDepth = 0;
+    let scratch;
     function temporary(node, message) {
         if (scratch <= names.size) refuse(node, message);
         return registers[--scratch];
-    }
-    function divide(node) {
-        const quotient = node.op === 'DIV', divisor = Number(node.right.value);
-        const dividend = expression(node.left, true);
-        if (!divisor) {
-            emit('ERR', node.t.line);
-            return '0';
-        }
-        if (divisor === 1) return quotient ? dividend : '0';
-        if (statementDepth >= ifDepth) refuse(node, 'No spare IF level for integer division');
-        const remainder = temporary(node, 'No spare register for the remainder');
-        const result = quotient ? temporary(node, 'No spare register for the quotient') : remainder;
-        const put = text => emit(text, node.t.line);
-        put(remainder + '=' + dividend);
-        if (quotient) put(result + '=0');
-        // Consume one quotient bit per branch, starting at the highest
-        // usable bit. Each subtraction and addition fits in one byte.
-        const weights = [];
-        for (let weight = 1; weight * divisor <= maxValue; weight *= 2) weights.push(weight);
-        for (const weight of weights.reverse()) {
-            const multiple = weight * divisor;
-            put('IF ' + remainder + '>=' + multiple + ' THEN');
-            put(remainder + '=' + remainder + '-' + multiple);
-            if (quotient) put(result + '=' + result + '+' + weight);
-            put('ENDIF');
-        }
-        return result;
     }
     function stringSlot(v) {
         if (!initialized.has(v.name)) refuse(v, 'Assign ' + v.name + ' before using it');
@@ -149,9 +122,6 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
         if (node.kind === 'variable') return slot(node);
         if (node.kind === 'number' && /^\d+$/.test(node.value) && Number(node.value) <= maxValue)
             return String(Number(node.value));
-        if (node.kind === 'binary' && ['DIV', 'MOD'].includes(node.op) && node.right.kind === 'number' &&
-            /^\d+$/.test(node.right.value) && Number(node.right.value) <= maxValue)
-            return divide(node);
         // Reuse a computed base for each factor. Multiplication and
         // overflow checks still execute in the font.
         if (node.kind === 'binary' && node.op === '^' && node.right.kind === 'number' &&
@@ -167,9 +137,10 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
             }
             return power;
         }
-        if (node.kind !== 'binary' || !['+', '-', '*'].includes(node.op))
-            refuse(node, `CrispBASIC Font accepts integers 0–${maxValue}, variables and +, - or *`);
-        const text = expression(node.left, true) + node.op + expression(node.right, true);
+        if (node.kind !== 'binary' || !['+', '-', '*', 'DIV', 'MOD'].includes(node.op))
+            refuse(node, `CrispBASIC Font accepts integers 0–${maxValue}, variables and +, -, *, DIV or MOD`);
+        const op = node.op.length > 1 ? ' ' + node.op + ' ' : node.op;
+        const text = expression(node.left, true) + op + expression(node.right, true);
         if (!nested) return text;
         const temp = temporary(node, 'No spare register for this expression');
         emit(temp + '=' + text, node.t.line);
@@ -199,7 +170,6 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false} 
     function statements(body, depth = 0) {
         for (const s of body) {
             scratch = registers.length;
-            statementDepth = depth;
             switch (s.kind) {
             case 'noop': break;
             case 'assign': {

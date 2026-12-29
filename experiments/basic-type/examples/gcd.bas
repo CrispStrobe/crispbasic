@@ -1,0 +1,10 @@
+A=252
+B=105
+FOR I=1 TO 14
+  IF B>0 THEN
+    T=A MOD B
+    A=B
+    B=T
+  ENDIF
+NEXT I
+PRINT "GCD = ";A

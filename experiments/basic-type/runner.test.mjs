@@ -20,6 +20,7 @@ test('precomputed output packs held PRINT fragments and preserves fields and row
 });
 
 const fixtures = {
+    gcd: 'GCD = 21\n',
     vectors: 'Length of a = 5\nLength of b = 3.74165739\nDot product = -10\n',
     colours: '  CrispBASIC Font  \n'.repeat(16),
     sequence: '    1    2    4    7   13   24   44   81  149  274\n',

@@ -20,8 +20,8 @@ multiline programs. Install the TTF. The web pages load the WOFF2 automatically.
 
 We checked the 91 execution cases at external corpus revision
 `64e4aa67d1ecacaf2d98861adc587adad48c46ba` with Chromium 151.0.7922.34.
-The audited TTF (1.580) has SHA-256
-`bf9f9eb56d6d21c6db8b563d9b5b5d38b11ff21a5f445b9d7484d6cbafb1fc18`.
+The audited TTF (1.590) has SHA-256
+`6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
 disabled. All 73 standalone outputs matched in both tests.
 
@@ -141,7 +141,7 @@ live decimal digits during layout.
 
 ### Paired shaping benchmark
 
-The same 1.580 TTF used in the corpus audit ran these seven programs.
+The same 1.590 TTF used in the corpus audit ran these seven programs.
 Each cell gives the median CPU time in milliseconds and fuel, rounded
 up in units of 4,096 HarfBuzz operations. The test checked the displayed
 answers before timing 81 interleaved runs per font with instrumented
@@ -151,13 +151,13 @@ exclude BASIC compilation, font loading and drawing pixels.
 
 | Program | CrispBASIC Font | Ferristype | Moonotype |
 | --- | ---: | ---: | ---: |
-| Squares 1–5 | 0.193 / 1 | 0.555 / 3 | 0.573 / 3 |
-| FizzBuzz to 15 | 1.144 / 2 | 1.426 / 13 | 1.313 / 12 |
-| Fibonacci below 1,000 | 0.393 / 1 | 1.205 / 8 | 1.037 / 6 |
-| Primes to 20 | 0.796 / 2 | 1.913 / 24 | 1.792 / 13 |
-| Recursive factorial of 10 | 0.299 / 1 | 1.018 / 12 | 1.164 / 8 |
-| Sort five numbers | 0.592 / 1 | 1.612 / 22 | 1.508 / 13 |
-| Collatz from 27 | 0.158 / 1 | 3.433 / 36 | 2.052 / 16 |
+| Squares 1–5 | 0.175 / 1 | 0.516 / 3 | 0.426 / 3 |
+| FizzBuzz to 15 | 0.762 / 2 | 0.962 / 13 | 0.842 / 12 |
+| Fibonacci below 1,000 | 0.320 / 1 | 0.872 / 8 | 0.730 / 6 |
+| Primes to 20 | 0.771 / 3 | 1.567 / 24 | 1.406 / 13 |
+| Recursive factorial of 10 | 0.262 / 1 | 0.801 / 12 | 0.836 / 8 |
+| Sort five numbers | 0.427 / 1 | 1.338 / 22 | 1.141 / 13 |
+| Collatz from 27 | 0.142 / 1 | 3.359 / 36 | 2.029 / 16 |
 
 Timings vary with the machine and system load. FizzBuzz had the smallest
 margin in this run. All seven compiled programs also matched the expected
@@ -218,7 +218,8 @@ font to a single selected line. These expressions run during text layout.
 | `PRINT;6*7` | `42` |
 | `PRINT;12*12` | `144` |
 | `X=12:Y=13:PRINT;X*Y` | `156` |
-| `FOR I=1 TO 9:S=S+I:NEXT:PRINT;S` | `45` |
+| `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` | `45` |
+| `A=255:B=7:PRINT ;A DIV B;",";A MOD B` | `36,3` |
 | `PRINT;2+3*4` | `14` |
 | `A=8:B=5:PRINT;A*B` | `40` |
 | `FOR I=1 TO 5:PRINT;I;:NEXT I` | `12345` |
@@ -237,7 +238,7 @@ needs a blank line of space below the paragraph.
 
 Each tick saves the FOR counter and limit in one lookup. All ticks share
 the lookups that remove consumed arithmetic operands. The font uses
-15,876 substitution subtable references out of a budget of 16,383.
+15,880 substitution subtable references out of a budget of 16,383.
 
 Try `FOR I=1 TO 119:A=I:NEXT I:PRINT ;A`. This uses all 240 steps and
 displays **119**. To avoid a pause on each edit, type in a regular font
@@ -245,8 +246,10 @@ and apply CrispBASIC Font to the whole selection when ready.
 
 In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
-1.580 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT;S` displayed **45**.
-Adding a space between `PRINT` and `;` in that line gave a blank result.
+1.590 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
+with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
+Use a regular space here. A nonbreaking space produced `ERR`.
+The variable division example above displayed **36,3**.
 The compiled inverse video example displayed both colours. The compiled
 vector example displayed lengths 5 and 3.74165739 and dot product −10.
 The `WIDE` instructions and `A$` string operations can produce blank output,
@@ -929,12 +932,14 @@ and prints `BIG` followed by a newline.
 - Ten numeric registers `A B C I J N S T X Y` start at zero. The compiler
   requires assignment before reading a name, including on both paths after
   a branch. It reserves spare registers for intermediate results.
-- All numeric values must be unsigned integers from 0 to 255. Use `+`, `-`
-  and `*`. The compiler handles parentheses and precedence. Integer powers
-  with literal exponents 1–8 lower to repeated multiplication. The compiler
-  emits conditional subtractions for `DIV` and `MOD` by positive byte
-  literals. These operations use temporary registers and an extra IF level.
-  When writing raw instructions, use short expressions such as `A+2*B`.
+- All numeric values must be unsigned integers from 0 to 255. The font
+  evaluates `+`, `-`, `*`, `DIV` and `MOD` directly. Integer division and
+  remainder accept a variable divisor. A zero divisor produces `ERR`.
+  Multiplication, division and remainder run left to right before addition
+  and subtraction. The compiler handles parentheses and lowers integer
+  powers with literal exponents 1–8 to repeated multiplication.
+  Try the [greatest common divisor example](https://crispbasic-font.vercel.app/run.html#gcd).
+  It uses `A MOD B` to update the remainder until the divisor reaches zero.
 - `PRINT` accepts double-quoted printable ASCII with doubled quotes for a literal quote
   and numbers. Semicolons separate items. A trailing semicolon suppresses
   the newline. See [numeric output](#numeric-output) for field widths.

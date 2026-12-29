@@ -10,7 +10,7 @@ TYPES = 'http://schemas.openxmlformats.org/package/2006/content-types'
 RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 FAMILY = 'CrispBASIC Font'
 SAMPLES = ['PRINT;6*7', 'PRINT;12*12', 'PRINT;2+3*4',
-           'X=12:Y=13:PRINT;X*Y', 'FOR I=1 TO 9:S=S+I:NEXT:PRINT;S', 'PRINT "Hello BASIC"']
+           'X=12:Y=13:PRINT;X*Y', 'FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S', 'PRINT "Hello BASIC"']
 
 
 def paragraph(text, font='Arial', size=23, color='19382E', space=160, shaded=False):

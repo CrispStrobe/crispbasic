@@ -117,11 +117,15 @@ def lexer():
     define("quoted", quoted)
     define("commentable", ["@charsASCII", "@quoted", "quoteStart", "@pending"])
     layout.quotes(glyph, define, lookup, group, ASCII)
-    words = {"PRINT": "Print", "FOR": "For", "NEXT": "Next", "TO": "To",
+    words = {"DIV": "Div", "MOD": "Mod", "PRINT": "Print", "FOR": "For", "NEXT": "Next", "TO": "To",
              "CLS": "Cls", "CHR$": "Chr", "TAB": "Tab", "LET": "Let", "REM": "Rem", "END": "End",
              "IF": "If", "THEN": "Then", "ELSE": "Else", "ENDIF": "Endif",
              **{k: v for k, v in COMPARISONS.items() if len(k) == 2}}
-    lookup("keywords", [f"sub {spell(w)} by p{t};" for w, t in words.items()])
+    # Consume the gap as part of PRINT. Leaving another erased mark here
+    # can suppress the last output of a named NEXT in desktop shapers.
+    # Quotes have already converted literal spaces into data tokens.
+    keyword_rules = [f"sub {spell('PRINT' + ' ' * count)} by pPrint;" for count in range(8, 0, -1)]
+    lookup("keywords", keyword_rules + [f"sub {spell(w)} by p{t};" for w, t in words.items()])
     glyph("comment")
     lookup("comments", ["sub [pRem comment] @commentable' by comment;"])
     lookup("strip", [f"sub {c} by NULL;" for c in ["comment", "pRem", "u32", "pLet"]])
@@ -207,7 +211,7 @@ def machine():
     targets = ["Set" + v for v in VARS]
     tokens = (values + strings + targets + list(VARS)
               + list(COMPARISONS.values())
-              + "Cls Chr Tab Comma If Then Else Endif Print For Next To Let Rem End Eol Plus Minus Times Semi Bad".split()
+              + "Cls Chr Tab Comma If Then Else Endif Print For Next To Let Rem End Eol Plus Minus Times Div Mod Semi Bad".split()
               + string_bank.TOKENS)
     tokens += ["Open", "Close"]
     for prefix, cls in [("p", "pending"), ("d", "done"), ("w", "work")]:
@@ -376,6 +380,11 @@ def build():
     emit("languagesystem DFLT dflt; languagesystem latn dflt;")
     glyph("erased")
     wide_syntax = machine()
+    # Preserve the existing glyph IDs, including the hot packed instruction
+    # ranges. Shifting them changes which lookups HarfBuzz can skip.
+    division = {name: glyphs.pop(name) for name in list(glyphs)
+                if name in {"pDiv", "dDiv", "wDiv", "pMod", "dMod", "wMod"}
+                or name.startswith(("divisor", "modulus"))}
     # Reserve private-use characters for a suspended execution. Code point
     # stateBase reintroduces the output tail. Following code points encode
     # machine glyph IDs directly, preserving loop frames and queued output.
@@ -427,6 +436,12 @@ def build():
                                                         TARGET["deviationMaxCount"], TARGET["deviationMaxValue"])):
         assert not cmap.keys() & extension.keys()
         cmap.update(extension)
+    for name, shape in division.items():
+        if name in {"pDiv", "dDiv", "pMod", "dMod"}:
+            address = base + len(glyphs)
+            assert address not in cmap and address < TARGET["collatzBase"]
+            cmap[address] = name
+        glyphs[name] = shape
     colour_map, layers = packed_display.colour(glyph, define, lookup, emit, glyphs, marks,
                                         TARGET["colourBase"], ROWS, COLS)
     for extension in (colour_map, packed_display.arithmetic(glyph, lookup, TARGET["digitMathBase"]),
@@ -459,9 +474,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.580
+    fb.font['head'].fontRevision = 1.590
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.580", uniqueFontIdentifier="CrispBASIC Font 1.580",
+                           version="Version 1.590", uniqueFontIdentifier="CrispBASIC Font 1.590",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
