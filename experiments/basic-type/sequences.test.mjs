@@ -347,6 +347,13 @@ NEXT I%`;
     const compiled = compile(source);
     assert.equal(compiled.mode, 'decision-rows');
     assert.equal(compiled.program.codePointAt(0), target.pairedDivisionBase + 1);
+    assert.equal([...compiled.program].length, 106);
+    const mixed = compile(source.replaceAll('Fizz', 'Zz!').replaceAll('Buzz', 'aAz9'));
+    assert.equal(render(mixed.program), render(compiled.program).replaceAll('Fizz', 'Zz!').replaceAll('Buzz', 'aAz9'));
+    const text = target.pairedDivisionBase + target.decisionSize;
+    const legacy = String.fromCodePoint(target.pairedDivisionBase + 15, text + 33, text + 95, text + 34,
+        text + 96, target.packedPrintBase + 96);
+    assert.equal(render(legacy), 'AB\r\n');
     assert.equal(render(compiled.program),
         '1\r\n2\r\nFizz\r\n4\r\nBuzz\r\nFizz\r\n7\r\n8\r\nFizz\r\nBuzz\r\n11\r\nFizz\r\n13\r\n14\r\nFizzBuzz\r\n');
     const custom = compile(source.replace('"FizzBuzz"', '"Both"'));
@@ -792,6 +799,44 @@ test('Hofstadter Q selects live indices and adds return counts across page bound
     for (const [part, other] of [['12345', '100001'], ['512', '0'], ['k%-2', 'k%-3'],
         ['total%+=1', 'total%+=2'], ['RETURN total%', 'total%'], ['memo%(2)=1', 'memo%(2)=2'],
         ['<memo%', '>memo%'], ['25 TO 36', '25 TO 41']]) {
+        assert.ok(source.includes(part));
+        assert.throws(() => compileGrid(source.replace(part, other)), part);
+    }
+});
+
+test('word pairs carry across nibbles, wrap at 32 bits and rotate in both directions', async () => {
+    const {readFileSync} = await import('node:fs');
+    const {compileGrid} = await import('./runner.mjs');
+    const source = readFileSync(new URL('./examples/mix.bas', import.meta.url), 'utf8');
+    const {program, mode} = compileGrid(source);
+    assert.equal(mode, 'word32');
+    const base = target.word32Base;
+    const tokens = [...program].map(c => c.codePointAt(0));
+    const hex = v => (v >>> 0).toString(16).toUpperCase().padStart(10);
+    for (const [x, y, z] of [[0, 0, 0], [0xffffffff, 1, 0], [0x7fffffff, 1, 0x80000000],
+        [0x13579bdf, 0xfedcba98, 0x2468ace0]]) {
+        for (let j = 0; j < 8; j++) {
+            const shift = 28 - 4*j;
+            tokens[j*18] = base + 128 + 16*j + (x >>> shift & 15);
+            tokens[j*18+1] = base + 16 + (y >>> shift & 15);
+            for (let k = 0; k < 16; k++) tokens[j*18+2+k] = base + 256 + 16*j + k;
+            tokens[148+4*j] = base + 48 + (z >>> shift & 15);
+        }
+        for (let r = 1; r < 32; r++) {
+            for (let j = 0; j < 8; j++) {
+                const pos = 145 + 4*j, from = j + (r >> 2);
+                tokens[pos] = base + 64 + from % 8;
+                tokens[pos+1] = base + 64 + (from+1) % 8;
+                tokens[pos+2] = base + 72 + r % 4;
+            }
+            const sum = x + y, output = (sum << r | sum >>> (32-r)) ^ z;
+            assert.equal(render(String.fromCodePoint(...tokens)), hex(output) + hex(x) + '\r\n');
+        }
+    }
+    for (const [part, other] of [['0,1,2,3', '16,1,2,3'], ['>>> 27', '>>> 26'],
+        ['MOD 16', 'MOD 15'], ['DIV 16', 'DIV 8'], ['AND 255', 'AND 127'],
+        ['pos%*2+1', 'pos%*2+2'], ['number-=2^32', 'number-=2^31'], ['EOR', 'OR'],
+        ['data%(1)=data%(0)', 'data%(1)=word%'], ['PRINT ~', 'PRINT ']]) {
         assert.ok(source.includes(part));
         assert.throws(() => compileGrid(source.replace(part, other)), part);
     }

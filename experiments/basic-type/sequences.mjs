@@ -881,7 +881,18 @@ function packPairedDivision(first, last, choices) {
         [both, left, right].some(choice => choice.fields.includes(null)) ||
         both.fields.join('') !== left.fields.join('') + right.fields.join('')) return;
     const base = target.pairedDivisionBase, text = base + target.decisionSize;
-    const field = row => Array.from(row.fields.join(''), char => text + char.charCodeAt(0) - 32);
+    const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    function field(row) {
+        const label = row.fields.join(''), codes = [];
+        for (let j = 0; j < label.length; j++) {
+            const head = alphabet.indexOf(label[j]), tail = label.charCodeAt(j+1) - 97;
+            if (head >= 0 && tail >= 0 && tail < 26) {
+                codes.push(target.pairedLettersBase + head*26 + tail);
+                j++;
+            } else codes.push(text + label.charCodeAt(j) - 32);
+        }
+        return codes;
+    }
     const leftText = field(left), rightText = field(right), program = [], lines = [];
     for (let i = first; i <= last; i++) {
         program.push(base + i, ...leftText, text + 95, ...rightText, text + 96);

@@ -5,6 +5,7 @@ import bitmap
 import plot
 import chart
 import hofstadter
+import word32
 import collatz
 import decisions
 import packed_display
@@ -498,6 +499,13 @@ def build():
     q = hofstadter.generate(glyph, define, lookup, TARGET["hofstadterBase"], TARGET["hofstadterLimit"])
     assert not cmap.keys() & q.keys()
     cmap.update(q)
+    words = word32.generate(glyph, define, lookup, TARGET["word32Base"])
+    assert not cmap.keys() & words.keys()
+    cmap.update(words)
+    # Keep the glyph IDs of existing compiled programs stable.
+    for address, (name, _) in enumerate(decisions.letter_pairs(), TARGET["pairedLettersBase"]):
+        assert address not in cmap
+        cmap[address] = glyph(name)
     emit(f"table GDEF {{ GlyphClassDef , , {group(marks)}, ; }} GDEF;")
     # Use temporary feature tags to find the start, step and finish lookups
     # after feaLib has added its own nested, contextual lookup definitions.
@@ -521,9 +529,9 @@ def build():
     fb.setupHorizontalMetrics({g: (widths[g], getattr(shape, "xMin", 0)) for g, shape in glyphs.items()})
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     # Preserve the installable family and PostScript ID for upgrades.
-    fb.font['head'].fontRevision = 1.670
+    fb.font['head'].fontRevision = 1.680
     fb.setupNameTable(dict(familyName=layout.FAMILY, styleName="Regular",
-                           version="Version 1.670", uniqueFontIdentifier="CrispBASIC Font 1.670",
+                           version="Version 1.680", uniqueFontIdentifier="CrispBASIC Font 1.680",
                            fullName=layout.FAMILY+" Regular", psName="CrispBASICFont-Desktop",
                            description="Run BASIC programs during OpenType text layout."))
     fb.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)

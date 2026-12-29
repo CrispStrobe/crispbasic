@@ -567,3 +567,23 @@ test('Hofstadter Q changes term and decrease count from encoded index operands a
     await verifyLayout(cases);
     for (const {row} of cases) assert.equal(row.pixelsMatch, true);
 });
+
+test('hex word output follows table and operand edits in the exported font stream', async () => {
+    const {verifyLayout} = await import('./audit-browser.mjs');
+    const {compileGrid} = await import('./runner.mjs');
+    const {execFileSync} = await import('node:child_process');
+    const source = readFileSync(new URL('./examples/mix.bas', import.meta.url), 'utf8');
+    const {program} = compileGrid(source);
+    const cases = [source, source.replace('0,1,2,3', '7,1,2,3'), source.replace('&00000001', '&00000002')]
+        .map((input, i) => {
+            const edited = [...program];
+            const index = 7*18 + (i === 1 ? 2 : 1);
+            if (i) edited[index] = String.fromCodePoint(edited[index].codePointAt(0) + (i === 1 ? 7 : 1));
+            const text = execFileSync(process.execPath, ['experiments/basic-type/run.mjs', '--interpreter', '-'],
+                {cwd: join(import.meta.dirname, '../..'), input, encoding: 'utf8'});
+            return {row: {}, program: edited.join(''), text};
+        });
+    assert.equal(new Set(cases.map(c => c.text)).size, 3);
+    await verifyLayout(cases);
+    for (const {row} of cases) assert.equal(row.pixelsMatch, true);
+});

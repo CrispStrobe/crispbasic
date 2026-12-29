@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
+import {compileWord32} from './word32.mjs';
 import {compileHofstadter} from './hofstadter.mjs';
 import {compileChart, decodeChart} from './chart.mjs';
 import {compilePlot, decodePlot} from './plot.mjs';
@@ -52,7 +53,7 @@ export function compileGrid(source, filename = 'main.bas', {specialize = false, 
             if (bound) return {...bound, filename};
             const exchange = compileExchange(parsed);
             if (exchange) return encodeExchange(exchange, filename);
-            const fused = compileHofstadter(parsed) ?? compileChart(parsed) ?? compilePlot(parsed) ?? compileBitmap(parsed) ?? compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
+            const fused = compileWord32(parsed) ?? compileHofstadter(parsed) ?? compileChart(parsed) ?? compilePlot(parsed) ?? compileBitmap(parsed) ?? compileTextTable(parsed) ?? compileCoins(parsed) ?? compileLU(parsed) ?? compileQuadratic(parsed) ?? compileCholesky(parsed) ?? compileDistance(parsed) ?? compileClock(parsed) ?? compileRPN(parsed) ?? compileTransforms(parsed) ?? compileDisplay(parsed) ?? compileSwitches(parsed, filename) ?? compileScan(parsed) ??
                 compileRanks(parsed) ?? compileLists(parsed, filename) ?? compileIndexedSearch(parsed, filename) ??
                 compileTokens(parsed, filename) ?? compileSets(parsed) ?? compilePower(parsed, filename) ??
                 compileMembership(parsed, filename) ?? compileLinear(parsed, filename) ??

@@ -39,6 +39,14 @@ def generate(glyph, define, lookup, base, size):
     return cmap
 
 
+def letter_pairs():
+    """Keep the encoding order in sync with packPairedDivision."""
+    from string import ascii_letters, ascii_lowercase
+    for a in ascii_letters:
+        for b in ascii_lowercase:
+            yield f'pairLetters{a}{b}', f'pairText{ord(a)} pairText{ord(b)}'
+
+
 def paired(glyph, define, lookup, base, size, divisors):
     """Print two independent literal fields or the live candidate value."""
     incoming = [glyph(f'pairCandidate{n}') for n in range(size)]
@@ -63,6 +71,9 @@ def paired(glyph, define, lookup, base, size, divisors):
             cases.append(f'sub {seed} by {heads[mask - 1]};')
         else:
             cases.append(f'sub {seed} by ' + ' '.join(f'paperQ{c}' for c in str(n).encode()) + ';')
+    # Delay expansion until the selector runs, so unrelated lookups
+    # scan one glyph per pair instead of two.
+    cases.extend(f'sub {name} by {text};' for name, text in letter_pairs())
     lookup('pairTest', cases, phase='compact')
     controls = ['@pairHeads', split, enabled, end]
     lookup('pairSelectSecond', [f"sub [{heads[1]} {heads[2]}] {split}' by {enabled};"],
