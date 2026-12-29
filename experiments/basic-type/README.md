@@ -23,12 +23,12 @@ We checked the 91 execution cases at external corpus revision
 The audited TTF (1.590) has SHA-256
 `6591ea0263bde5485cf910a749e23fcc79b6cf92394a47bcf3d329c163e814c4`.
 HarfBuzz shaped the TTF and Chromium rendered the WOFF2 with JavaScript
-disabled. All 77 standalone outputs matched in both tests.
+disabled. All 78 standalone outputs matched in both tests.
 
 | Mode | Verified cases | What runs |
 | --- | ---: | --- |
-| Standalone font after compilation | 77 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
-| Precomputed layout | 2 additional cases | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
+| Standalone font after compilation | 78 of 91 | The font executes the emitted instructions in one layout. The compiler can resolve literal text and expand fixed loops. |
+| Precomputed layout | 1 additional case | The compiler evaluates the program and the font runs the resulting PRINT instructions. |
 | Interpreter | 91 of 91 | The restricted WASM interpreter runs the original program in the editor. |
 
 Quicksort and counting sort use a sorting network that runs on the original
@@ -72,8 +72,20 @@ result. For Cumulative Standard Deviation, the font squares and sums the
 pair differences within each prefix and selects the rounded deviation
 from the resulting total and sample count. It accepts up to eight
 single-digit samples with distinct first and second values when there
-are multiple samples. The remaining 14 cases need more compiler or font
+are multiple samples. The remaining 13 cases need more compiler or font
 support for standalone execution.
+
+The [great-circle demo](https://crispbasic-font.vercel.app/run.html#distance)
+uses the haversine formula. The [distance compiler](distance.mjs) also
+accepts the corpus version that computes the length of a three-dimensional
+chord. For literal coordinates it evaluates the trigonometric components,
+selects a short interval of the chord-to-distance curve and converts each
+component to a fixed-point contribution using the tangent at the midpoint.
+The font adds these contributions, carries across the decimal point,
+rounds and prints the distance. The compiler checks the approximation
+error against the rounding boundary. This path supports distances from
+1,000 to below 10,000 km with a radius from 6,000 to 7,000 km and
+rejects uncertain rounding.
 
 For Mean Time of Day, the [clock compiler](clock.mjs) recognizes the
 conversion and averaging functions and turns each literal timestamp into
