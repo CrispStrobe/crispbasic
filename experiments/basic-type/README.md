@@ -525,7 +525,14 @@ In a desktop editor on macOS we verified this loop, expressions, register
 assignments, a conditional, quoted text and two rows of output. In the
 1.680 desktop check, `FOR I=1 TO 9:S=S+I:NEXT I:PRINT ;S` displayed **45**
 with zero, one, two, three, four or eight ordinary spaces after `PRINT`.
-Use a regular space here. A nonbreaking space produced `ERR`.
+Use ordinary spaces when typing. A pasted nonbreaking space (U+00A0)
+can produce `ERR` when you apply the font directly. On macOS, select the
+line and run **Apply-CrispBASIC-Font.command**. It changes each U+00A0 in
+the selection to a narrow nonbreaking space (U+202F), including inside
+quoted text, then applies the font. The saved source retains that change.
+We verified **42**, **45** and **A B** after reopening the test document.
+If even `PRINT;6*7` shows boxes after installation, save your work, quit
+the editor completely and reopen it.
 The variable division example above displayed **36,3**.
 The compiled inverse video example displayed both colours. The compiled
 vector example displayed lengths 5 and 3.74165739 and dot product −10.

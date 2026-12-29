@@ -1,4 +1,7 @@
 """Check the desktop font with default shaping features and the editable DOCX."""
+from pathlib import Path
+import shutil
+import subprocess
 import unittest
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -54,6 +57,35 @@ class DesktopTest(StandaloneCases, unittest.TestCase):
         self.check_output('print ; ( 2 + 3 ) * ( 4 - 1 )', '15')
         self.check_output('print ; 2 * (3 + 4 * 5) - 6', '40')
         self.check_output('print ; (18 - 2 - 5) + 3', '14')
+
+    def test_nonbreaking_spaces(self):
+        for gap in (' ', '\u00a0', '\u202f', ' \u202f'):
+            self.check_output(f'PRINT{gap};6*7', '42')
+            self.check_output(f'FOR{gap}I=1 TO 9:S=S+I:NEXT I:PRINT{gap};S', '45')
+        self.check_output('PRINT;"A\u202fB"', 'A B')
+
+    @unittest.skipUnless(shutil.which('osascript'), 'macOS shortcut')
+    def test_shortcut_spaces(self):
+        script = Path(__file__).with_name('Apply-CrispBASIC-Font.command').read_text()
+        # Run only the pure handlers so this test never opens a document.
+        handlers = script[script.index('on gapPositions('):]
+        checks = """
+        set gap to character id 160
+        set narrowGap to character id 8239
+        set example to "A " & gap & gap & narrowGap & "B" & return
+        checkSelection(example)
+        if gapPositions(example) is not {3, 4} then error "Wrong space positions"
+        if gapPositions("A " & narrowGap & "B") is not {} then error "Unexpected change"
+        repeat with badLine in {"", "  ", "A" & return & "B", "A" & linefeed & "B", "A" & character id 11 & "B"}
+            try
+                checkSelection(contents of badLine)
+                error "Invalid selection accepted" number 1234
+            on error messageText number n
+                if n is not -2700 then error messageText number n
+            end try
+        end repeat
+        """
+        subprocess.run(['osascript', '-'], input=checks + handlers, text=True, check=True)
 
     def test_document(self):
         with ZipFile(DEST / 'CrispBASIC-Examples.docx') as document:

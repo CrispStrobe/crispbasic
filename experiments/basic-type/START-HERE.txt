@@ -42,7 +42,11 @@ The local CrispBASIC interpreter runs the selection and opens the text
 output in a new document. The original stays intact. If the program asks
 for input, enter an answer in the dialog. Edit the source and run again.
 
-Apply-CrispBASIC-Font.command applies the font to a single selected line.
+If pasted code gives ERR, select one line and run Apply-CrispBASIC-Font.command.
+It changes nonbreaking spaces (U+00A0) to narrow nonbreaking spaces (U+202F)
+in the selected source, even inside quotes, then applies the font.
+Use ordinary spaces when typing. If PRINT;6*7 shows boxes after installation,
+save your work, quit the editor completely and reopen it.
 Use run.html for graphics or for a browser editor on any platform.
 
 Offline editor
